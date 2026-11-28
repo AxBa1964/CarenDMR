@@ -1,4 +1,9 @@
 # CarenDMR.box (Raspberry Pi OS Lite 64 Bit) – schlanke Abhängigkeiten ohne Qt.
-# Stand 0.2.1.93: reicht für die Codec-Messung (python main.py --codec-benchmark).
-# Audio, Sprachausgabe und Web-Verwaltung ergänzen spätere Versionen.
+# Deckt Codec-Messung (--codec-benchmark), FM-Empfang (--fm-listen),
+# Web-Verwaltung (--box-web) und den DMR-Betrieb (--box) ab.
+#
+# Zusätzlich als System-Paket nötig (apt): libopus0 (FM/Opus),
+# libportaudio2 (Audio-Ein-/Ausgabe für sounddevice).
 numpy>=2.0,<3
+sounddevice>=0.5,<0.6
+scipy>=1.11,<2

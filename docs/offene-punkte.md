@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 27.11.2026, Version 0.2.1.103.
+Einzige Quelle für den Projektstand. Stand: 27.11.2026, Version 0.2.1.104.
 
 ## Stand
 
@@ -48,8 +48,9 @@ Einzige Quelle für den Projektstand. Stand: 27.11.2026, Version 0.2.1.103.
       (ggf. `software_version` noch einstellbar machen) und mit `--fm-listen` prüfen.
       Keine fremde Software-Kennung vortäuschen.
       (Der Monitor-Screenshot mit DK7EE-APP stammte von JayTRX, nicht von CarenFM.)
-- [ ] Danach: Senden (zuerst Papagei TG 9990/9998), Einbindung in
-      Hauptfenster/Easy/Box, FM-Favoriten, `libopus-0.dll` ins Windows-Setup.
+- [x] DMR-Betrieb auf der Box über die Konsole (`--box`), Papagei-Test (0.2.1.104).
+- [ ] Senden im FM-Funknetz (nach CarenFM-Freigabe); PTT über GPIO statt Tastatur;
+      Sprachansagen; `libopus-0.dll` ins Windows-Setup.
 
 ## CarenDMR-Box: Web-Verwaltung (begonnen 0.2.1.97)
 

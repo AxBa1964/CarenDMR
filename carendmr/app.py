@@ -56,6 +56,11 @@ def _build_parser() -> argparse.ArgumentParser:
         ),
     )
     parser.add_argument(
+        "--box",
+        action="store_true",
+        help="Box-Betriebsart: DMR funken über die Konsole (Empfang + PTT per Tastatur)",
+    )
+    parser.add_argument(
         "--box-web",
         action="store_true",
         help="startet die Web-Verwaltung der CarenDMR-Box (Übersicht, DMR-Station)",
@@ -229,8 +234,8 @@ def run(argv: Sequence[str] | None = None) -> int:
     if args.fm_listen and (args.gui or args.easy or args.listen or args.tg_monitor):
         print("--fm-listen kann nicht mit einer anderen Betriebsart kombiniert werden.", file=sys.stderr)
         return 2
-    if args.tg is not None and not args.fm_listen:
-        print("--tg ist nur zusammen mit --fm-listen zulässig.", file=sys.stderr)
+    if args.tg is not None and not (args.fm_listen or args.box):
+        print("--tg ist nur zusammen mit --fm-listen oder --box zulässig.", file=sys.stderr)
         return 2
     if args.duration is not None and not (args.listen or args.fm_listen):
         print("--duration ist nur zusammen mit --listen oder --fm-listen zulässig.", file=sys.stderr)
@@ -259,6 +264,15 @@ def run(argv: Sequence[str] | None = None) -> int:
             wav=args.wav,
             setup_codec=args.setup_codec,
         )
+    if args.box:
+        if any((args.gui, args.easy, args.listen, args.tg_monitor, args.fm_listen, args.codec_benchmark, args.box_web)):
+            print("--box kann nicht mit einer anderen Betriebsart kombiniert werden.", file=sys.stderr)
+            return 2
+        if args.tg is not None and args.tg < 1:
+            print("--tg muss eine positive Zahl sein.", file=sys.stderr)
+            return 2
+        from carendmr.box.operation import run_box_operation
+        return run_box_operation(project_root, talkgroup=args.tg)
     if args.box_web:
         if any((args.gui, args.easy, args.listen, args.tg_monitor, args.fm_listen, args.codec_benchmark)):
             print("--box-web kann nicht mit einer anderen Betriebsart kombiniert werden.", file=sys.stderr)

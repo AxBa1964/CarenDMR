@@ -1,4 +1,4 @@
-# CarenDMR 0.2.1.103
+# CarenDMR 0.2.1.104
 
 Vorbereitung für die Windows-Exe mit Installer:
 
@@ -25,6 +25,9 @@ FM-Funknetz: anmelden und empfangen mit `python main.py --fm-listen`
 
 CarenDMR-Box: Web-Verwaltung mit Übersicht, DMR-Station, Talkgroups/Favoriten,
 Audio, FM-Funknetz, System und Einrichtungsassistent (`python main.py --box-web`).
+
+CarenDMR-Box: DMR-Betrieb über die Konsole (`python main.py --box`),
+Papagei-Test mit `--tg 9990`.
 
 Setup bauen: `build_setup.bat` (Tests, Exe, Installer in einem Schritt).
 

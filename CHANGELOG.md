@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.104 – CarenDMR-Box: DMR-Betrieb über die Konsole
+
+- Neu: `python main.py --box` – die Box funkt DMR ohne Qt. Sie meldet sich bei BrandMeister an (Station aus der Web-Verwaltung), empfängt und gibt den Ton über die USB-Soundkarte aus; Senden per Tastatur (Enter schaltet die Sendung ein/aus), Talkgroup per Zahl wechseln, `s` Status, `q` Ende. Fürs Erste über die Tastatur, später über die GPIO-Tasten.
+- Papagei-Test: `python main.py --box --tg 9990` (wird automatisch Privatruf). So hört man sich zum ersten Mal echt über den Funk, mit der Bandbegrenzung des Codecs.
+- Baut auf dem vorhandenen Funkkern (`bootstrap.build_radio_core`) und dem `OperatingController` auf – derselbe RX→TX→RX-Pfad wie im Hauptfenster.
+- `requirements-box.txt`: zusätzlich `sounddevice` und `scipy`; als System-Paket `libportaudio2` (apt).
+
 ## 0.2.1.103 – Box-Web: freundlicheres Aussehen (gleiche Funktion)
 
 - Die Web-Verwaltung bekommt ein wertigeres, aber weiterhin schlichtes Aussehen: Kopfzeile mit Markenzeichen, Karten-Layout, abgerundete Eingabefelder, farbige Schaltflächen, hell/dunkel je nach System.

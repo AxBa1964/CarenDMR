@@ -89,3 +89,21 @@ aplay -D plughw:CARD=Device,DEV=0 probe.wav
 Der Kartenname (`Device`) steht in der Ausgabe von `arecord -l`; weicht er ab,
 den dort genannten Namen einsetzen. Die Aufnahme `probe.wav` (8 kHz, mono)
 taugt auch als Testsignal für `--wav`.
+
+## 7. DMR funken (Papagei-Test)
+
+Audiogeräte einmal in der Web-Verwaltung wählen (USB-Soundkarte als Mikrofon und
+Lautsprecher), dann:
+
+```bash
+cd ~/CarenDMR
+.venv/bin/python main.py --box --tg 9990
+```
+
+- Enter drücken = Sendung ein, sprechen, Enter = Sendung aus.
+- Der Papagei (9990, automatisch Privatruf) spielt die Aufnahme zurück – so hört
+  man sich echt über den Funk.
+- Zahl eingeben wechselt die Talkgroup, `s` zeigt den Status, `q` beendet.
+
+Zusätzliche Pakete dafür: `sudo apt install -y libportaudio2` und die
+Python-Pakete aus `requirements-box.txt` (sounddevice, scipy).
