@@ -226,3 +226,18 @@ def test_parse_channel():
     import pytest
     with pytest.raises(ValueError):
         parse_channel("262 7")
+
+
+def test_status_shows_receive_counters():
+    from types import SimpleNamespace
+
+    controller = FakeController()
+    core = FakeCore(controller)
+    stats = SimpleNamespace(datagrams=42, voice_bursts=7, decoded_codewords=120)
+    core.receive_service = SimpleNamespace(
+        state_store=SimpleNamespace(get=lambda: SimpleNamespace(statistics=stats)))
+    said: list[str] = []
+    op = BoxOperation(Path("/tmp"), core=core, say=said.append)
+    op.connect(91, 2, "group")
+    op.status()
+    assert any("42 Datagramme" in s and "7 Sprach-Bursts" in s and "120 dekodiert" in s for s in said)

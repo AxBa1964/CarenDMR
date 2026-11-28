@@ -105,11 +105,23 @@ class BoxOperation:
     def toggle_tx(self) -> None:
         self.stop_tx() if self._transmitting else self.start_tx()
 
+    def _statistics(self):
+        try:
+            return self._core.receive_service.state_store.get().statistics
+        except Exception:
+            return None
+
     def status(self) -> None:
         snapshot = self.controller.snapshot()
         state = getattr(snapshot.state, "name", str(snapshot.state))
-        self._say(f"Netz DMR, {self._channel_label()}, Zustand {state}, "
-                  f"{'sendet' if self._transmitting else 'empfängt'}.")
+        line = (f"Netz DMR, {self._channel_label()}, Zustand {state}, "
+                f"{'sendet' if self._transmitting else 'empfängt'}.")
+        stats = self._statistics()
+        if stats is not None:
+            line += (f" Empfang: {stats.datagrams} Datagramme, "
+                     f"{stats.voice_bursts} Sprach-Bursts, "
+                     f"{stats.decoded_codewords} dekodiert.")
+        self._say(line)
 
     def close(self) -> None:
         try:

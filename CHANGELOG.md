@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1.108 – Box-Betrieb: Empfangs-Zähler im Status
+
+- `s` (Status) zeigt jetzt die Empfangs-Zähler: empfangene Datagramme, Sprach-Bursts und dekodierte Codewörter. Damit lässt sich erkennen, ob Daten ankommen, ob Sprache dabei ist und ob der Codec dekodiert – zur Fehlersuche, wenn nichts zu hören ist.
+
 ## 0.2.1.107 – Box-Betrieb zeigt Zeitschlitz und Rufart
 
 - `--box` nennt jetzt klar **Zeitschlitz (TS1/TS2)** und **Rufart (Gruppe/Privat)**, beim Verbinden und im Status (z. B. „Talkgroup 262, Zeitschlitz 2, Gruppenruf“).
