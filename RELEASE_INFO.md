@@ -1,4 +1,4 @@
-# CarenDMR 0.2.1.105
+# CarenDMR 0.2.1.106
 
 Vorbereitung für die Windows-Exe mit Installer:
 

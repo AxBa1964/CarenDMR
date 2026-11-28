@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1.106 – Box-Betrieb zeigt Fehlermeldungen
+
+- `--box` gibt jetzt Fehler- und Warnmeldungen des Funkkerns in der Konsole aus (z. B. „[ERROR] Empfang abgebrochen: …“). Bisher war bei ERROR nur der Zustand sichtbar, nicht der Grund.
+
 ## 0.2.1.105 – Box-Betrieb robuster (warten auf Sendebereitschaft)
 
 - `--box` wartet nach dem Verbinden, bis die Funkverbindung wirklich aktiv ist, und meldet „bereit zum Senden“. Vorher führte ein zu frühes PTT zur Fehlermeldung und beendete das Programm.

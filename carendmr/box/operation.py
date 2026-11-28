@@ -32,6 +32,12 @@ class BoxOperation:
         self.controller = core.controller
         self._say = say
         self._transmitting = False
+        events = getattr(core, "events", None)
+        if events is not None and hasattr(events, "subscribe"):
+            try:
+                events.subscribe(self._on_event)
+            except Exception:
+                pass
         self.talkgroup: int | None = None
         self.timeslot = 2
         self.call_type = "group"
@@ -39,6 +45,13 @@ class BoxOperation:
     @property
     def transmitting(self) -> bool:
         return self._transmitting
+
+    def _on_event(self, event) -> None:
+        """Zeigt Fehler- und Warnmeldungen des Funkkerns in der Konsole."""
+        level = getattr(getattr(event, "level", None), "name", "")
+        message = getattr(event, "message", None) or str(event)
+        if level in ("ERROR", "WARNING"):
+            self._say(f"[{level}] {message}")
 
     def _ready(self) -> bool:
         try:

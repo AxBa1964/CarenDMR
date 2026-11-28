@@ -186,3 +186,19 @@ def test_console_survives_tx_error(tmp_path, monkeypatch):
     rc = run_box_operation(tmp_path, talkgroup=9990, reader=iter(["", "q"]).__next__, say=say.append)
     assert rc == 0  # kein Absturz trotz PTT ohne Verbindung
     assert controller.events[-1] == "disconnect"
+
+
+def test_error_events_are_shown():
+    from carendmr.application.event_service import EventService
+    from carendmr.domain import EventLevel
+
+    controller = FakeController()
+    core = FakeCore(controller)
+    core.events = EventService()
+    said: list[str] = []
+    op = BoxOperation(Path("/tmp"), core=core, say=said.append)
+    core.events.publish("Empfang abgebrochen: TimeoutError: keine Antwort", EventLevel.ERROR,
+                        code="connection.error")
+    core.events.publish("Alles gut", EventLevel.INFO)
+    assert any("ERROR" in s and "Empfang abgebrochen" in s for s in said)
+    assert not any("Alles gut" in s for s in said)  # INFO wird nicht ausgegeben
