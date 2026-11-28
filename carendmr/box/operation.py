@@ -66,20 +66,23 @@ class BoxOperation:
         self.talkgroup, self.timeslot, self.call_type = int(talkgroup), int(timeslot), call_type
         if notice:
             self._say(notice)
-        extra = " (Privatruf)" if call_type == "private" else ""
+        label = self._channel_label()
         # Die Anmeldung läuft im Hintergrund; auf Sendebereitschaft warten.
         timeout = READY_TIMEOUT_SECONDS if wait_seconds is None else wait_seconds
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             if self._ready():
-                self._say(f"Verbunden mit Talkgroup {talkgroup}{extra}. "
-                          "Empfang läuft, bereit zum Senden.")
+                self._say(f"Verbunden: {label}. Empfang läuft, bereit zum Senden.")
                 return True
             time.sleep(0.2)
-        self._say(f"Mit Talkgroup {talkgroup}{extra} verbunden, aber die Funkverbindung ist "
-                  "noch nicht aktiv. Prüfe Station, Server und Netz (Verbindungstest in der "
-                  "Web-Verwaltung). Mit „s“ den Status ansehen.")
+        self._say(f"Mit {label} verbunden, aber die Funkverbindung ist noch nicht aktiv. "
+                  "Prüfe Station, Server und Netz (Verbindungstest in der Web-Verwaltung). "
+                  "Mit „s“ den Status ansehen.")
         return False
+
+    def _channel_label(self) -> str:
+        art = "Privatruf" if self.call_type == "private" else "Gruppenruf"
+        return f"Talkgroup {self.talkgroup}, Zeitschlitz {self.timeslot}, {art}"
 
     def start_tx(self) -> None:
         if self._transmitting:
@@ -105,8 +108,7 @@ class BoxOperation:
     def status(self) -> None:
         snapshot = self.controller.snapshot()
         state = getattr(snapshot.state, "name", str(snapshot.state))
-        tg = self.talkgroup if self.talkgroup is not None else "–"
-        self._say(f"Netz DMR, Talkgroup {tg}, Zustand {state}, "
+        self._say(f"Netz DMR, {self._channel_label()}, Zustand {state}, "
                   f"{'sendet' if self._transmitting else 'empfängt'}.")
 
     def close(self) -> None:
@@ -130,7 +132,27 @@ def default_talkgroup(project_root: Path) -> int:
         return 9990  # Papagei als sicherer Rückfall
 
 
-HELP = "Enter = Senden ein/aus · Zahl = Talkgroup wählen · s = Status · q = Ende"
+HELP = ("Enter = Senden ein/aus · „<TG> [1|2] [gruppe|privat]“ = Talkgroup wählen "
+        "(z. B. 262 2 gruppe) · s = Status · q = Ende")
+
+
+def parse_channel(line: str) -> tuple[int, int, str]:
+    """Zerlegt eine Eingabe wie „262 1 privat“ in (Talkgroup, Zeitschlitz, Rufart)."""
+    parts = line.split()
+    talkgroup = int(parts[0])
+    timeslot = 2
+    call_type = "group"
+    for token in parts[1:]:
+        value = token.strip().lower()
+        if value in ("1", "2"):
+            timeslot = int(value)
+        elif value in ("privat", "private", "p"):
+            call_type = "private"
+        elif value in ("gruppe", "group", "g"):
+            call_type = "group"
+        else:
+            raise ValueError(f"„{token}“ versteht die Box nicht. Erlaubt: 1, 2, gruppe, privat.")
+    return talkgroup, timeslot, call_type
 
 
 def run_box_operation(
@@ -180,8 +202,9 @@ def run_box_operation(
                     operation.toggle_tx()
                 elif line in ("s", "?"):
                     operation.status()
-                elif line.isdigit():
-                    operation.connect(int(line))
+                elif line[:1].isdigit():
+                    talkgroup, timeslot, call_type = parse_channel(line)
+                    operation.connect(talkgroup, timeslot, call_type)
                 else:
                     say(HELP)
             except Exception as error:  # nie wegen eines Bedienfehlers abstürzen

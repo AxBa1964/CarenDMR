@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1.107 – Box-Betrieb zeigt Zeitschlitz und Rufart
+
+- `--box` nennt jetzt klar **Zeitschlitz (TS1/TS2)** und **Rufart (Gruppe/Privat)**, beim Verbinden und im Status (z. B. „Talkgroup 262, Zeitschlitz 2, Gruppenruf“).
+- Talkgroup-Wechsel in der Konsole mit Zeitschlitz und Rufart: `262 1 privat` oder `91 gruppe` (ohne Angabe: TS2, Gruppe; 9990 bleibt automatisch Privatruf).
+
 ## 0.2.1.106 – Box-Betrieb zeigt Fehlermeldungen
 
 - `--box` gibt jetzt Fehler- und Warnmeldungen des Funkkerns in der Konsole aus (z. B. „[ERROR] Empfang abgebrochen: …“). Bisher war bei ERROR nur der Zustand sichtbar, nicht der Grund.

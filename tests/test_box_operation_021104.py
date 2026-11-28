@@ -202,3 +202,27 @@ def test_error_events_are_shown():
     core.events.publish("Alles gut", EventLevel.INFO)
     assert any("ERROR" in s and "Empfang abgebrochen" in s for s in said)
     assert not any("Alles gut" in s for s in said)  # INFO wird nicht ausgegeben
+
+
+def test_channel_label_shown_in_status():
+    from carendmr.box.operation import parse_channel
+
+    op, _, said = _operation()
+    op.connect(262, 1, "group")
+    op.status()
+    assert any("Zeitschlitz 1" in s and "Gruppenruf" in s for s in said)
+    op2, _, said2 = _operation()
+    op2.connect(9990)  # wird Privatruf
+    assert any("Privatruf" in s and "Zeitschlitz 2" in s for s in said2)
+
+
+def test_parse_channel():
+    from carendmr.box.operation import parse_channel
+
+    assert parse_channel("262") == (262, 2, "group")
+    assert parse_channel("262 1") == (262, 1, "group")
+    assert parse_channel("9990 2 privat") == (9990, 2, "private")
+    assert parse_channel("91 gruppe") == (91, 2, "group")
+    import pytest
+    with pytest.raises(ValueError):
+        parse_channel("262 7")
