@@ -171,6 +171,62 @@ funktionieren auch ohne JavaScript.
     durch Ziehen des Netzteils.
   - Jeder Tastendruck unterbricht eine laufende Ansage; PTT wirkt immer sofort.
   - Zusammen 13 Tasten + PTT, alle an GPIO des Pi.
+
+### GPIO-Belegung (Vorschlag, Stand 28.11.2026 – vor dem Löten mit dem Lüfter abgleichen)
+
+Tasten schalten gegen Masse (GND); der Pi nutzt interne Pull-ups
+(`gpiozero`/`RPi.GPIO`, Pull-up, aktiv bei LOW). Angaben in BCM-Nummer und
+physischem Pin der 40-poligen Leiste.
+
+| Funktion | GPIO (BCM) | Pin |
+|---|---|---|
+| Ein/Aus | GPIO3 | 5 |
+| PTT | GPIO4 | 7 |
+| Taste 1 | GPIO17 | 11 |
+| Taste 2 | GPIO27 | 13 |
+| Taste 3 | GPIO22 | 15 |
+| Taste 4 | GPIO5 | 29 |
+| ◀ links (blättern) | GPIO6 | 31 |
+| ▶ rechts (blättern) | GPIO13 | 33 |
+| − leiser | GPIO19 | 35 |
+| + lauter | GPIO26 | 37 |
+| Info / Wo bin ich | GPIO23 | 16 |
+| Netz (DMR/FM) | GPIO24 | 18 |
+| Wer war das? | GPIO25 | 22 |
+| Wiederholen | GPIO12 | 32 |
+| Vibrationsmodul IN | GPIO16 | 36 |
+| Verstärker PAM8302 SD (stumm) | GPIO20 | 38 |
+| Masse (GND, mehrfach) | – | 6, 9, 14, 20, 25, 30, 34, 39 |
+
+- **Ein/Aus an GPIO3 (Pin 5)** ist bewusst gewählt: Der Pi 4 startet aus dem
+  heruntergefahrenen Zustand, wenn GPIO3 gegen Masse gezogen wird (Overlay
+  `gpio-shutdown`). Dieselbe Taste fährt im Betrieb (3 s halten) herunter.
+- **Lüfter zuerst prüfen:** Viele Lüfter hängen nur an 5 V und GND, dann kein
+  Konflikt. Belegt der Lüfter einen GPIO, diesen hier meiden.
+- Jede Taste: ein Draht an ihren GPIO, ein gemeinsamer Draht an eine GND-Leiste.
+
+### Verstärker PAM8302 (Lautsprecher)
+
+- Eingang von der **grünen** Buchse der Soundkarte: Plus (Spitze+Ring) an **A+**,
+  Masse (Schaft) an **A−**.
+- **VIN** an 5 V (Pin 4), **GND** an Pin 6.
+- **OUT+** und **OUT−** an den Lautsprecher – **OUT− nie an Masse** (Brückenausgang).
+- **SD** an **GPIO20 (Pin 38)**: Box schaltet den Verstärker zwischen Tönen stumm.
+- Lautstärke grob am Trimmpoti, fein in der Software.
+
+### Mikrofon gegen Brummen
+
+- Hardware (größter Hebel): Kabel **kurz, verdrillt, geschirmt**, weg von Pi,
+  Netzteil und Lüfter; Ferritkern hilft. Für die fertige Box geschirmtes Kabel.
+- Software: Der DMR-/FM-Codec überträgt nur ~300–3400 Hz und schneidet 50/100-Hz-
+  Brummen ohnehin. Die Sendebearbeitung von CarenDMR enthält zusätzlich einen
+  Hochpass. **Zielkonflikt:** Sendebearbeitung aus = klarer, aber mehr Brummen;
+  an = weniger Brummen, aber dumpfer. Entscheidung: aus lassen (klarer Klang) und
+  das Brummen an der Quelle (geschirmtes Kabel) beseitigen.
+- Pegel: ALSA-Capture der USB-Karte (`amixer -c Device set 'Mic' Capture …`,
+  `sudo alsactl store`), plus Mikrofonpegel in der Box-Web-App, plus Eingangsgain
+  des MD380-Encoders.
+
 - **Quittung:** kurzer
   Vibrationsimpuls bei jedem Tastendruck, Quittung (hoch = OK, tiefer Doppelton +
   lange Vibration = Fehler) über Box-Lautsprecher und Vibrationsmodul.
@@ -304,7 +360,8 @@ Messwerte Pi 4 / Zero 2 W: offen.
 - Gehäuse (3D-Druck, Bambu Lab H2S): vorhandenes Tastenfeld-Gehäuse erweitern oder
   neu konstruieren; Maße nach Lieferung von Pi, Lüfter, Lautsprecher und
   Soundkarte. Lüfter weit weg vom Mikrofon.
-- GPIO-Belegung festlegen (Pins für Lüfter und ggf. späteres I2S-Audio freihalten).
+- GPIO-Belegung: Vorschlag steht oben; beim Löten mit dem Lüfter abgleichen und
+  bestätigen. Pins für ein späteres I2S-Audio-Modul bei Bedarf freihalten.
 - Soll die Web-Verwaltung später auch Gegenstationen anzeigen (aktuell: nein,
   kein Monitoring)?
 
