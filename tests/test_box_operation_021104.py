@@ -241,3 +241,22 @@ def test_status_shows_receive_counters():
     op.connect(91, 2, "group")
     op.status()
     assert any("42 Datagramme" in s and "7 Sprach-Bursts" in s and "120 dekodiert" in s for s in said)
+
+
+def test_console_t_toggles_and_h_helps(tmp_path, monkeypatch):
+    import carendmr.box.operation as module
+
+    class FakeStation:
+        def __init__(self, _root): pass
+        def load(self): return object()
+
+    monkeypatch.setattr("carendmr.application.station_settings_service.StationSettingsService", FakeStation)
+    controller = FakeController()
+    monkeypatch.setattr(module, "BoxOperation",
+                        lambda root, say=print: BoxOperation(root, core=FakeCore(controller), say=say))
+    say: list[str] = []
+    # t = senden ein, t = senden aus, h = Hilfe, q = Ende
+    rc = run_box_operation(tmp_path, talkgroup=91, reader=iter(["t", "t", "h", "q"]).__next__, say=say.append)
+    assert rc == 0
+    assert controller.events.count("ptt_start") == 1 and controller.events.count("ptt_stop") == 1
+    assert any("Bedienung" in s for s in say)

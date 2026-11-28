@@ -144,8 +144,14 @@ def default_talkgroup(project_root: Path) -> int:
         return 9990  # Papagei als sicherer Rückfall
 
 
-HELP = ("Enter = Senden ein/aus · „<TG> [1|2] [gruppe|privat]“ = Talkgroup wählen "
-        "(z. B. 262 2 gruppe) · s = Status · q = Ende")
+HELP = (
+    "Bedienung:\n"
+    "  Enter oder t  = Senden ein/aus (dann sprechen)\n"
+    "  Zahl          = Talkgroup wählen, z. B. 262  oder  9990 2 privat\n"
+    "  s             = Status und Empfangs-Zähler\n"
+    "  h             = diese Hilfe\n"
+    "  q             = Ende"
+)
 
 
 def parse_channel(line: str) -> tuple[int, int, str]:
@@ -200,25 +206,33 @@ def run_box_operation(
         return 2
 
     say(HELP)
-    read = reader or (lambda: input("> "))
+
+    def prompt() -> str:
+        marker = " SENDET" if operation.transmitting else ""
+        return input(f"[TG {operation.talkgroup}{marker}] ")
+
+    read = reader or prompt
     try:
         while True:
             try:
                 line = read().strip()
             except (EOFError, KeyboardInterrupt):
                 break
-            if line == "q":
+            low = line.lower()
+            if low == "q":
                 break
             try:
-                if line == "":
+                if line == "" or low == "t":
                     operation.toggle_tx()
-                elif line in ("s", "?"):
+                elif low in ("s", "status"):
                     operation.status()
+                elif low in ("h", "?", "hilfe", "help"):
+                    say(HELP)
                 elif line[:1].isdigit():
                     talkgroup, timeslot, call_type = parse_channel(line)
                     operation.connect(talkgroup, timeslot, call_type)
                 else:
-                    say(HELP)
+                    say("Nicht verstanden. " + HELP)
             except Exception as error:  # nie wegen eines Bedienfehlers abstürzen
                 say(f"Fehler: {error}")
     finally:

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1.109 – Box-Betrieb: klarere Konsolenführung
+
+- Die Eingabezeile zeigt jetzt immer die aktuelle Talkgroup, z. B. `[TG 91]`, und beim Senden `[TG 9990 SENDET]`.
+- Eindeutige Befehle: `t` (oder Enter) senden ein/aus, Zahl = Talkgroup wählen, `s` Status, `h` Hilfe, `q` Ende. Eine mehrzeilige Hilfe erklärt die Bedienung.
+
 ## 0.2.1.108 – Box-Betrieb: Empfangs-Zähler im Status
 
 - `s` (Status) zeigt jetzt die Empfangs-Zähler: empfangene Datagramme, Sprach-Bursts und dekodierte Codewörter. Damit lässt sich erkennen, ob Daten ankommen, ob Sprache dabei ist und ob der Codec dekodiert – zur Fehlersuche, wenn nichts zu hören ist.
