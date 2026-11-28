@@ -38,10 +38,12 @@ class FakeController:
         self.events.append("disconnect")
         return True
 
+    ready = True
+
     def snapshot(self):
         from types import SimpleNamespace
 
-        return SimpleNamespace(state=SimpleNamespace(name="CONNECTED"))
+        return SimpleNamespace(state=SimpleNamespace(name="CONNECTED"), can_transmit=self.ready)
 
 
 class FakeCore:
@@ -147,3 +149,40 @@ def test_parser_box_option():
 def test_operation_module_is_qt_free():
     text = (Path(__file__).resolve().parents[1] / "carendmr" / "box" / "operation.py").read_text(encoding="utf-8")
     assert "PySide6" not in text
+
+
+def test_connect_waits_for_ready_then_allows_tx():
+    op, controller, said = _operation()
+    assert op.connect(9990, wait_seconds=1.0) is True
+    assert any("bereit zum Senden" in s for s in said)
+    op.start_tx()
+    assert controller.tx
+
+
+def test_tx_blocked_until_ready_no_crash():
+    op, controller, said = _operation()
+    controller.ready = False
+    op.connect(9990, wait_seconds=0.3)  # wird nicht bereit
+    assert any("noch nicht aktiv" in s for s in said)
+    op.start_tx()  # darf NICHT abstürzen
+    assert not controller.tx
+    assert any("erst, wenn die Verbindung aktiv" in s for s in said)
+
+
+def test_console_survives_tx_error(tmp_path, monkeypatch):
+    import carendmr.box.operation as module
+
+    class FakeStation:
+        def __init__(self, _root): pass
+        def load(self): return object()
+
+    monkeypatch.setattr("carendmr.application.station_settings_service.StationSettingsService", FakeStation)
+    monkeypatch.setattr(module, "READY_TIMEOUT_SECONDS", 0.3)
+    controller = FakeController()
+    controller.ready = False  # nie sendebereit
+    monkeypatch.setattr(module, "BoxOperation",
+                        lambda root, say=print: BoxOperation(root, core=FakeCore(controller), say=say))
+    say: list[str] = []
+    rc = run_box_operation(tmp_path, talkgroup=9990, reader=iter(["", "q"]).__next__, say=say.append)
+    assert rc == 0  # kein Absturz trotz PTT ohne Verbindung
+    assert controller.events[-1] == "disconnect"

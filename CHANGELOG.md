@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.105 – Box-Betrieb robuster (warten auf Sendebereitschaft)
+
+- `--box` wartet nach dem Verbinden, bis die Funkverbindung wirklich aktiv ist, und meldet „bereit zum Senden“. Vorher führte ein zu frühes PTT zur Fehlermeldung und beendete das Programm.
+- Ein PTT ohne aktive Verbindung gibt jetzt nur einen Hinweis; die Konsole stürzt bei keinem Bedienfehler mehr ab.
+- Ist die Verbindung nach dem Warten nicht aktiv, weist die Box auf Station, Server und Netz hin (Verbindungstest in der Web-Verwaltung).
+
 ## 0.2.1.104 – CarenDMR-Box: DMR-Betrieb über die Konsole
 
 - Neu: `python main.py --box` – die Box funkt DMR ohne Qt. Sie meldet sich bei BrandMeister an (Station aus der Web-Verwaltung), empfängt und gibt den Ton über die USB-Soundkarte aus; Senden per Tastatur (Enter schaltet die Sendung ein/aus), Talkgroup per Zahl wechseln, `s` Status, `q` Ende. Fürs Erste über die Tastatur, später über die GPIO-Tasten.

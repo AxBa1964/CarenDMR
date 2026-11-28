@@ -6,10 +6,13 @@ Tastatur (später über GPIO). Für den Papagei-Test: ``--box --tg 9990``.
 """
 from __future__ import annotations
 
+import time
 from pathlib import Path
 from typing import Callable
 
 from carendmr.application.channel_rules import required_call_type
+
+READY_TIMEOUT_SECONDS = 12.0
 
 
 class BoxOperationError(RuntimeError):
@@ -37,17 +40,40 @@ class BoxOperation:
     def transmitting(self) -> bool:
         return self._transmitting
 
-    def connect(self, talkgroup: int, timeslot: int = 2, call_type: str = "group") -> None:
+    def _ready(self) -> bool:
+        try:
+            return bool(self.controller.snapshot().can_transmit)
+        except Exception:
+            return False
+
+    def connect(self, talkgroup: int, timeslot: int = 2, call_type: str = "group",
+                *, wait_seconds: float | None = None) -> bool:
         call_type, notice = required_call_type(int(talkgroup), call_type)
         self.controller.connect(int(talkgroup), int(timeslot), call_type)
         self.talkgroup, self.timeslot, self.call_type = int(talkgroup), int(timeslot), call_type
         if notice:
             self._say(notice)
         extra = " (Privatruf)" if call_type == "private" else ""
-        self._say(f"Verbunden: Talkgroup {talkgroup}{extra}.")
+        # Die Anmeldung läuft im Hintergrund; auf Sendebereitschaft warten.
+        timeout = READY_TIMEOUT_SECONDS if wait_seconds is None else wait_seconds
+        deadline = time.monotonic() + timeout
+        while time.monotonic() < deadline:
+            if self._ready():
+                self._say(f"Verbunden mit Talkgroup {talkgroup}{extra}. "
+                          "Empfang läuft, bereit zum Senden.")
+                return True
+            time.sleep(0.2)
+        self._say(f"Mit Talkgroup {talkgroup}{extra} verbunden, aber die Funkverbindung ist "
+                  "noch nicht aktiv. Prüfe Station, Server und Netz (Verbindungstest in der "
+                  "Web-Verwaltung). Mit „s“ den Status ansehen.")
+        return False
 
     def start_tx(self) -> None:
         if self._transmitting:
+            return
+        if not self._ready():
+            self._say("Senden geht erst, wenn die Verbindung aktiv ist. "
+                      "Kurz warten, mit „s“ den Status prüfen und erneut Enter.")
             return
         self.controller.start_ptt()
         self._transmitting = True
@@ -136,17 +162,17 @@ def run_box_operation(
                 break
             if line == "q":
                 break
-            if line == "":
-                operation.toggle_tx()
-            elif line in ("s", "?"):
-                operation.status()
-            elif line.isdigit():
-                try:
+            try:
+                if line == "":
+                    operation.toggle_tx()
+                elif line in ("s", "?"):
+                    operation.status()
+                elif line.isdigit():
                     operation.connect(int(line))
-                except Exception as error:
-                    say(f"Talkgroup-Wechsel fehlgeschlagen: {error}")
-            else:
-                say(HELP)
+                else:
+                    say(HELP)
+            except Exception as error:  # nie wegen eines Bedienfehlers abstürzen
+                say(f"Fehler: {error}")
     finally:
         operation.close()
         say("Betrieb beendet.")
