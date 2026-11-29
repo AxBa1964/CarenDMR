@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.104.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.105.
 
 ## Stand
 
@@ -22,6 +22,7 @@ Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.104.
   `docs/FM_FUNKNETZ.md`; lokal gegen Test-Reflektor geprüft, echter Server noch offen.
 - 0.2.1.97–0.2.1.103: CarenDMR-Box Web-Verwaltung (siehe unten).
 - 0.2.1.104: Tastenfeld-Blende (CAD, STL); Tastenfeld-CAD auf diesen Zweig übernommen.
+- 0.2.1.105: Box-Gehäuse für den Raspberry Pi 4B (`hardware/box/cad/`).
 - Setup 0.2.1.92 gebaut und als `CarenDMR-Setup-0.2.1.92.zip` unter
   dk7ee.de/download abgelegt; Projektseite dk7ee.de/carendmr.html bietet den
   Download direkt an, GitHub nur noch unten als Quellcode-Verweis.
@@ -118,12 +119,11 @@ ist dafür zu klein. Wünsche des Nutzers:
   Podest dadurch ca. 105 tief). Lautsprecher, Vibrationsmodul und Soundkarte
   werden geklebt (keine Halterungen). Lochgitter für den Lautsprecher wie beim
   ersten Gehäuse.
-- Kabeldurchführung: Der USB-C-Stecker muss durchpassen (fertiges Kabel wird
-  durchgeschoben, nicht neu angelötet). Vorschlag: rechteckige Öffnung für den
-  Stecker + aufgeschraubte, geschlitzte Klemmplatte, die das Kabel hält
-  (Zugentlastung), innen zusätzlich Kabelbinder an zwei Pfosten.
-- [ ] Maße des USB-C-Steckers (Breite × Dicke der Steckerhülle) und Kabeldurchmesser.
-- [ ] „jetzt umsetzen“.
+- Kabeldurchführung: Öffnung für den USB-C-Stecker (12 × 6) und Kabelklemme (Kabel Ø4).
+- Soundkarte wird geklemmt (nicht geklebt): Halterung mit Rastnasen.
+- [x] Umgesetzt in 0.2.1.105: `hardware/box/cad/` (README mit Druck, Schrauben, Montage).
+- [ ] Drucken und prüfen: Pi auf den Säulen, Stecker durch die Rückwand, Klemme,
+      Soundkarte in der Halterung (Kartenkörper auch 12,5 hoch?), Schwanenhals fest.
 
 ## Tests in der installierten Exe 0.2.1.92
 

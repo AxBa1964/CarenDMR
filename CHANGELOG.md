@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.105 – CarenDMR-Box: Gehäuse für den Raspberry Pi 4B
+
+- Neues CAD-Modell `hardware/box/cad/box_gehaeuse.py` (STL/STEP in `out/`). Vorne unverändert wie das Tastenfeld-Gehäuse (145 breit, vorne 20 hoch, 7° Schräge, gleiche Tastenplatte und Blende), das Podest hinten 105 statt 45 tief (gesamt 221 × 145 × 52).
+- Pi 4B auf 4 Säulen mit M2,5-Einschmelzmuttern (Lochbild laut offizieller Maßzeichnung), USB-C nach hinten, GPIO nach vorne, Platz für die SD-Karte; Lochgitter über dem Lüfter und Lüftungsschlitze.
+- USB-C-Stromkabel: Öffnung, durch die der Stecker (12 × 6) passt, und aufgeschraubte Kabelklemme mit Schlitz als Zugentlastung.
+- USB-Soundkarte in einer Klemmhalterung mit Rastnasen unter der Tastenplatte; Lautsprecher-Lochgitter wie beim Tastenfeld; Halterung für den Schwanenhals (M10×1, 40 cm) vorne Mitte im verstärkten Deckel, 6 Deckelschrauben.
+
 ## 0.2.1.104 – Tastenfeld: Blende über den Tasten
 
 - Neues Teil `blende` im CAD-Modell des Tastenfelds (`hardware/keypad/cad/tastenfeld.py`, STL/STEP in `out/`): liegt auf der Tastenplatte und verdeckt die Schalter unter den Kappen, wie der Rahmen einer normalen Tastatur.

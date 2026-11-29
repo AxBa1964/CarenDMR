@@ -1,4 +1,4 @@
-# CarenDMR 0.2.1.104
+# CarenDMR 0.2.1.105
 
 Vorbereitung für die Windows-Exe mit Installer:
 
@@ -39,3 +39,5 @@ python main.py --tg-monitor
 Tests: `python -m pytest tests`
 
 Tastenfeld: Blende über den Tasten (`hardware/keypad/cad/out/stl/blende.stl`).
+
+CarenDMR-Box: Gehäuse für den Raspberry Pi 4B (`hardware/box/cad/`).
