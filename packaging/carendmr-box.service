@@ -1,0 +1,15 @@
+[Unit]
+Description=CarenDMR Box (Tastenbetrieb)
+After=network-online.target sound.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@USER@
+WorkingDirectory=@REPO@
+ExecStart=@PYTHON@ main.py --box-keypad
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

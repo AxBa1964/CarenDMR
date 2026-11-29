@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.130 – Autostart beim Booten (systemd)
+
+- Neu: Die Box kann als systemd-Dienst beim Einschalten automatisch starten. Einmalig `sudo bash packaging/install_box_service.sh` auf dem Pi ausführen – danach fährt der Pi beim Stromstecken hoch, startet die Box und meldet sich mit „Box bereit. Tasten sind aktiv.". Kein SSH/Anmelden mehr nötig.
+- Web-Verwaltung → System: neuer Knopf **„Betrieb neu starten"** startet nur die Box-Software neu (zurück in den normalen Tastenbetrieb), ohne den ganzen Pi zu booten. `system_control.restart_service()` ruft `systemctl restart carendmr-box`.
+- Dienst-Vorlage `packaging/carendmr-box.service` und Installer `packaging/install_box_service.sh`; Anleitung in `docs/CARENDMR_BOX_PI_EINRICHTUNG.md` Abschnitt 9.
+
 ## 0.2.1.129 – Mikrofon aufwärmen: erster PTT verliert den Anfang nicht mehr
 
 - Behoben: Beim allerersten Senden nach dem Start verschluckte der Papagei den Anfang der Aussendung (der zweite Durchgang war komplett). Ursache: Der Mikrofon-Eingang (ALSA/dmix) braucht beim ersten Öffnen länger, dabei gehen die ersten Wortanfänge verloren. Die Box wärmt den Eingang jetzt beim Start einmal kurz auf (`warm_up_input`), sodass der erste PTT sofort sauber aufnimmt.

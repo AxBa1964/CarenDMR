@@ -104,6 +104,19 @@ def test_reboot_uses_injected_action(tmp_path):
     assert seen == ["reboot"] and "Neustart läuft" in page
 
 
+def test_restart_service_uses_injected_action(tmp_path):
+    """0.2.1.130: „Betrieb neu starten" (nur die Box-Software)."""
+    seen = []
+    app, token = _app(tmp_path, system_action=lambda action: seen.append(action) or "Betrieb-Neustart wird ausgeführt.")
+    csrf = _csrf(app, token)
+    page = app.handle(Request("POST", "/system", {
+        "csrf": csrf, "aktion": "restart_service"}, {SESSION_COOKIE: token})).body
+    assert seen == ["restart_service"] and "Betrieb-Neustart" in page
+    # Knopf steht auch auf der Seite
+    assert 'value="restart_service"' in app.handle(
+        Request("GET", "/system", {}, {SESSION_COOKIE: token})).body
+
+
 def test_reboot_error_shown(tmp_path):
     def failing(action):
         raise SystemControlError("nur auf der Box möglich")

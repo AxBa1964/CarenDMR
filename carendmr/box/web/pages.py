@@ -577,10 +577,14 @@ def system_page(csrf: str, *, error: str = "", message: str = "") -> str:
         + '(Favoriten, Station, FM und Audio – ohne Kennwörter und Key).</p>'
         + "\n<h2>Box</h2>\n"
         + f'<form method="post" action="/system" style="display:inline"><input type="hidden" name="csrf" value="{escape(csrf)}">'
+        + '<button type="submit" name="aktion" value="restart_service">Betrieb neu starten</button></form>\n'
+        + f'<form method="post" action="/system" style="display:inline"><input type="hidden" name="csrf" value="{escape(csrf)}">'
         + '<button type="submit" name="aktion" value="reboot">Box neu starten</button></form>\n'
         + f'<form method="post" action="/system" style="display:inline"><input type="hidden" name="csrf" value="{escape(csrf)}">'
         + '<button type="submit" name="aktion" value="shutdown">Box herunterfahren</button></form>'
-        + '\n<p class="hint">Neustart und Herunterfahren wirken nur auf der Box (Raspberry Pi).</p>'
+        + '\n<p class="hint">„Betrieb neu starten" startet nur die Box-Software neu (zurück '
+        + 'in den normalen Tastenbetrieb); „Box neu starten"/„Herunterfahren" den ganzen '
+        + 'Raspberry Pi. Wirken nur auf der Box.</p>'
     )
     return page("System", body)
 

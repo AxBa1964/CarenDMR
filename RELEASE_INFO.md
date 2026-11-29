@@ -1,9 +1,15 @@
-# CarenDMR 0.2.1.129
+# CarenDMR 0.2.1.130
 
-Behoben: Beim allerersten Senden nach dem Start verschluckte der Papagei den
-Anfang der Aussendung (der zweite Durchgang war vollständig). Der Mikrofon-Eingang
-braucht beim ersten Öffnen länger (ALSA/dmix-Kaltstart). Die Box wärmt ihn jetzt
-beim Start einmal kurz auf, sodass der erste PTT sofort sauber aufnimmt.
+Autostart beim Booten (systemd).
 
-Testen: auf dem Pi `git pull`, dann `.venv/bin/python main.py --box-keypad`;
-am Papagei (Platz mit 9990) gleich beim ersten Durchgang sprechen.
+Einmalig auf dem Pi einrichten:
+
+  cd ~/CarenDMR
+  git pull
+  sudo bash packaging/install_box_service.sh
+
+Danach startet die Box beim Einschalten automatisch und meldet sich per Ansage –
+ohne SSH/Anmelden. In der Web-Verwaltung (System) gibt es „Betrieb neu starten"
+(nur die Software) neben „Box neu starten"/„Herunterfahren" (ganzer Pi).
+
+Anleitung: docs/CARENDMR_BOX_PI_EINRICHTUNG.md Abschnitt 9.

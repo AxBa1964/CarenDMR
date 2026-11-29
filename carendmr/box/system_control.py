@@ -25,9 +25,17 @@ def _run(command: list[str], what: str) -> str:
     return f"{what} wird ausgeführt."
 
 
+SERVICE_NAME = "carendmr-box.service"
+
+
 def reboot() -> str:
     return _run(["sudo", "systemctl", "reboot"], "Neustart")
 
 
 def shutdown() -> str:
     return _run(["sudo", "systemctl", "poweroff"], "Herunterfahren")
+
+
+def restart_service() -> str:
+    """Startet den Box-Dienst neu (zurück in den normalen Betrieb)."""
+    return _run(["sudo", "systemctl", "restart", SERVICE_NAME], "Betrieb-Neustart")

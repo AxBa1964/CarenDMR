@@ -458,7 +458,7 @@ class BoxWebApp:
             except ValueError as error:
                 return show(error=str(error))
             return show(message="Verwaltungskennwort geändert.")
-        if action in ("reboot", "shutdown"):
+        if action in ("reboot", "shutdown", "restart_service"):
             from carendmr.box.system_control import SystemControlError
 
             try:
@@ -472,7 +472,11 @@ class BoxWebApp:
     def _default_system_action(action: str) -> str:
         from carendmr.box import system_control
 
-        return system_control.reboot() if action == "reboot" else system_control.shutdown()
+        if action == "reboot":
+            return system_control.reboot()
+        if action == "restart_service":
+            return system_control.restart_service()
+        return system_control.shutdown()
 
     def _assistant_steps(self) -> list[tuple[str, str, bool]]:
         return [

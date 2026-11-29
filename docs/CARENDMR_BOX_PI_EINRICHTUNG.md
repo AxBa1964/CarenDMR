@@ -233,3 +233,39 @@ nicht spielen, während der Empfang läuft (Fehler „AlsaOpen failed"). Lösung
 Die Box sagt „Box bereit" (noch vor dem Verbinden) und spricht danach auch während
 des Empfangs. Kommt der Ton verzerrt oder gar nicht, Kartennummer in `/etc/asound.conf`
 prüfen (`aplay -l`) und ob „default" in der Audio-Seite gewählt ist.
+
+## 9. Autostart beim Booten (systemd-Dienst)
+
+Damit die Box nach dem Einschalten von selbst startet (ohne SSH/Anmeldung) und
+sich mit „Box bereit. Tasten sind aktiv." meldet, einmalig den Dienst einrichten:
+
+```bash
+cd ~/CarenDMR
+git pull
+sudo bash packaging/install_box_service.sh
+```
+
+Der Installer legt `/etc/systemd/system/carendmr-box.service` an (mit deinem
+Benutzer und Pfad) und aktiviert den Autostart. Danach:
+
+```bash
+sudo systemctl start carendmr-box      # jetzt sofort starten
+systemctl status carendmr-box          # läuft es?
+journalctl -u carendmr-box -f          # laufende Ausgaben ansehen
+```
+
+Ab jetzt gilt:
+
+- **Einschalten / Strom stecken** → Pi fährt hoch → Box startet automatisch und
+  meldet sich per Ansage.
+- **Großer Kreis 3 s** (oder Web-Verwaltung „Box herunterfahren") → Pi fährt
+  herunter. Beim nächsten Einschalten startet die Box wieder von selbst.
+- **Web-Verwaltung → System → „Betrieb neu starten"** → nur die Box-Software
+  startet neu (zurück in den normalen Tastenbetrieb), ohne den ganzen Pi neu zu
+  booten. „Box neu starten" bootet den ganzen Pi.
+
+Wichtig: Solange der Dienst läuft, **nicht** zusätzlich von Hand
+`python main.py --box-keypad` starten (Soundkarte/Dienst wären doppelt belegt).
+Zum Entwickeln/Testen den Dienst vorher stoppen: `sudo systemctl stop carendmr-box`.
+
+Autostart wieder abschalten: `sudo systemctl disable carendmr-box`.
