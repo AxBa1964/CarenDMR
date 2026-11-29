@@ -160,6 +160,30 @@ Gestenerkennung (kurz/lang/lang-3s/doppelt), `KeypadController`, Ansager
       `/etc/asound.conf` `period_size`/`buffer_size` erhöhen (1024/8192); sonst
       RX-Ausgabe-Blocksize im Code größer. Piper erhöht die Last zusätzlich (aktuell
       espeak aktiv).
+- [ ] **Verzerrter/„zeitlupiger" Empfang + stotternde Ansagen (29.11.2026, Befund, noch offen)**:
+      Tritt „mal bei der Ansage, mal beim Empfang" auf, verschwindet nach
+      `systemctl restart carendmr-box`. Mit `top` bestätigt: **nicht CPU-/RAM-gebunden**
+      (Python ~18–45 % eines Kerns, >80 % idle, >400 MB frei). Befund aus dem
+      Code-Vergleich mit der stabilen PC-Version:
+      **Die PC-Version hat genau EINEN Ausgabestrom** (`BufferedPcmOutput` →
+      ein dauerhaft offener `sd.RawOutputStream`, callback-gesteuert, `audio/pcm_output.py`).
+      Ansagen/TTS laufen am PC über den **Betriebssystem-Mixer** (Windows/mac), also
+      einen anderen logischen Weg – keine Konkurrenz um die Karte.
+      **Die Box öffnet dagegen ZWEI konkurrierende Ströme auf der EINEN USB-Karte:**
+      (1) den dauerhaft offenen RX-Strom und (2) für jede Ansage/jeden Ton einen
+      frischen `sd.play()`-Strom (`box/keypad/announce.py`, Zeile 78/82‑88). Der Pi hat
+      keinen OS-Mixer; beide hängen über `device=None` an ALSA-`dmix` (siehe Kommentar
+      `box/keypad/runner.py:250‑254`). Unter Last (trennen/verbinden/Codec-Anlauf)
+      schafft `dmix` es nicht, beide Ströme rechtzeitig zu füllen → xrun auf dem Strom,
+      der gerade „verliert" → genau „mal Ansage, mal Empfang". Restart räumt den
+      dmix/PortAudio-Zustand auf → wieder sauber. Erklärt auch frühere „AlsaOpen failed"
+      (Kartenkonkurrenz) und warum `buffer_size 8192` den Empfang verlangsamte.
+      **Fix im Stil der PC-Version (nicht neu erfinden): EIN Ausgabe-Besitzer.**
+      Ansagen/Töne durch denselben einen `BufferedPcmOutput`-Strom schieben, den RX
+      nutzt (Software-Mischen in unserem eigenen Puffer, den wir voll kontrollieren),
+      statt einen zweiten ALSA-Strom zu öffnen. Dann sieht ALSA nur noch EINEN Strom,
+      `dmix` wird überflüssig, Ducking wird zum einfachen Pegelabsenken. Umsetzung
+      wartet auf „jetzt umsetzen" (betrifft die Box-Audio-Engine, mit Tests).
 
 ### Ausbau-Ideen (Brainstorm 29.11.2026) – Live-Monitor, Vision, WLAN-Onboarding
 
