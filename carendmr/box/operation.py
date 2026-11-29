@@ -14,7 +14,7 @@ from typing import Callable
 
 from carendmr.application.channel_rules import required_call_type
 
-READY_TIMEOUT_SECONDS = 12.0
+READY_TIMEOUT_SECONDS = 20.0
 _log = logging.getLogger("carendmr.box.keypad")
 
 
@@ -142,7 +142,9 @@ class BoxOperation:
                     self._say(f"Verbunden: {label}. Empfang läuft, bereit zum Senden.")
                 return True
             time.sleep(0.2)
-        _log.warning("connect: nach %.0fs nicht sendebereit (TG=%s)", timeout, talkgroup)
+        state_name = getattr(getattr(self.controller.snapshot(), "state", None), "name", "?")
+        _log.warning("connect: nach %.0fs nicht verbunden (TG=%s), Zustand=%s",
+                     timeout, talkgroup, state_name)
         if self._announce_connect:
             self._say(f"Mit {label} verbunden, aber die Funkverbindung ist noch nicht aktiv. "
                       "Prüfe Station, Server und Netz (Verbindungstest in der Web-Verwaltung). "

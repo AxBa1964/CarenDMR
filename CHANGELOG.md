@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.142 – Verbindungs-Timeout verlängert (12 → 20 s) + Zustand loggen
+
+- Auf stark belegten/langsamen Talkgroups (z. B. TG91 weltweit) oder direkt nach schnellem Umschalten brauchte der Verbindungsaufbau manchmal länger als 12 s, worauf die Box „noch nicht verbunden" meldete, obwohl sie gleich darauf verbunden war. Das Zeitlimit ist jetzt 20 s.
+- Bei Timeout wird der tatsächliche Zustand mitgeloggt (`Zustand=CONNECTING/ERROR/…`), damit wir die Ursache sicher sehen.
+- Hintergrund: BrandMeister erlaubt pro DMR-ID nur eine Verbindung; nach schnellem Umschalten braucht die alte Session serverseitig kurz, bis die neue „durch" ist.
+
 ## 0.2.1.141 – Ansage stottert beim Umschalten nicht mehr (größerer Ausgabepuffer)
 
 - Die Sprach-Ansagen/Töne werden jetzt mit größerem Ausgabepuffer abgespielt (`latency="high"`). Beim Umschalten der Talkgroup ist der Pi kurz unter Last (trennen/verbinden/Codec) – der größere Puffer verhindert, dass die Ansage dabei stottert. Empfang bleibt unverändert.
