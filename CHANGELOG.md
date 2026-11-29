@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1.138 – Web immer erreichbar, Bedienung wirkt sofort
+
+- Die **Web-Verwaltung läuft jetzt ständig** (ab dem Start der Box), erreichbar unter `carendmr-box.local:8080` – kein Affengriff mehr nötig, um sie zu öffnen. Der Dreifachklick auf den großen Kreis **sagt nur noch die Adresse/IP an** (praktisch für die blinde Bedienung).
+- Die **Bedienungs-Einstellungen wirken sofort** (ohne Neustart): Signalton vor/nach dem Senden, Talkgroup-Ansage-Modus und Lautstärke-Stufen werden vor jeder Nutzung frisch aus `keypad.local.json` gelesen – genau wie die Favoriten. Nur das Ansagetempo der espeak-Stimme braucht weiter „Betrieb neu starten".
+
 ## 0.2.1.137 – Web-Seite „Bedienung"
 
 - Neue Seite **Bedienung** in der Web-Verwaltung: Signalton vor dem Senden an/aus, Doppelton nach dem Senden an/aus, Talkgroup-Ansage (Name und Nummer / nur Nummer / nur Name), Lautstärke-Stufen (2–20) und Ansagetempo (Wörter pro Minute, für die espeak-Stimme). Schreibt `config/keypad.local.json` und lässt GPIO/Stimme unangetastet.

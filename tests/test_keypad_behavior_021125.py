@@ -121,6 +121,20 @@ def test_config_behavior_override(tmp_path):
     assert behavior.talkgroup_announce == "nummer" and behavior.volume_levels == 6
 
 
+def test_behavior_provider_is_live(tmp_path):
+    """0.2.1.138: Änderungen an der Bedienung wirken sofort (ohne Neustart)."""
+    from carendmr.box.keypad.config import BehaviorConfig
+
+    state = {"mode": "name_nummer"}
+    actions, voice = _actions(
+        tmp_path, behavior_provider=lambda: BehaviorConfig(talkgroup_announce=state["mode"]))
+    actions.browse(+1)
+    assert voice.spoken[-1] == "Papagei, 9990"
+    state["mode"] = "name"                     # wie eine Web-Änderung
+    actions.browse(+1)
+    assert voice.spoken[-1] == "Papagei"       # sofort wirksam
+
+
 def test_config_behavior_bad_mode_falls_back(tmp_path):
     (tmp_path / "config").mkdir()
     (tmp_path / "config" / "keypad.local.json").write_text(

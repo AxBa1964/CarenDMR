@@ -1,6 +1,10 @@
-# CarenDMR 0.2.1.137
+# CarenDMR 0.2.1.138
 
-Neue Web-Seite „Bedienung": Signaltöne vor/nach dem Senden an/aus, Talkgroup-
-Ansage (Name und Nummer / nur Nummer / nur Name), Lautstärke-Stufen und
-Ansagetempo per Browser einstellen. Schreibt config/keypad.local.json; nach
-„System → Betrieb neu starten" aktiv.
+Web-Verwaltung immer erreichbar, Bedienung wirkt sofort:
+
+- Der Webserver läuft ab dem Start der Box dauerhaft (carendmr-box.local:8080) –
+  kein Affengriff mehr nötig, um ihn zu öffnen. Der Dreifachklick sagt nur noch
+  die Adresse/IP an.
+- Signaltöne, Talkgroup-Ansage-Modus und Lautstärke-Stufen wirken sofort nach dem
+  Speichern (ohne Neustart), genau wie die Favoriten. Nur das Ansagetempo braucht
+  weiter „Betrieb neu starten".

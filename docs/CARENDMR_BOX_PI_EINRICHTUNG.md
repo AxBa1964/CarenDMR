@@ -144,11 +144,13 @@ git pull
   - **PTT** halten: senden
   - **X** und **Netz-Wechsel**: sagen noch „kommt im nächsten Schritt"
   - **◯ großer Kreis** 3 s: Herunterfahren
-  - **◯ großer Kreis dreimal kurz** (klack-klack-klack): Web-Verwaltung starten –
-    die Box sagt die Adresse an (`carendmr-box.local:8080` und die IP). Funk läuft
-    dabei weiter (dank dmix). Im Browser administrieren; zum Zurücksetzen auf den
-    normalen Betrieb in der Web-Verwaltung unter „System" neu starten (sauberer
-    Dienst-Neustart kommt mit dem Autostart, Schritt 4).
+  - Die **Web-Verwaltung läuft immer** (ab dem Start der Box), erreichbar unter
+    `http://carendmr-box.local:8080`. Änderungen an **Talkgroups/Favoriten** und an
+    der Seite **Bedienung** (Signaltöne, Talkgroup-Ansage, Lautstärke-Stufen) wirken
+    **sofort** nach dem Speichern. Audio, DMR-Station und das Ansagetempo wirken erst
+    nach „System → Betrieb neu starten".
+  - **◯ großer Kreis dreimal kurz** (klack-klack-klack): Die Box **sagt die Adresse an**
+    (`carendmr-box.local:8080` und die IP) – praktisch ohne Blick auf den Bildschirm.
 - Beenden mit **Strg+C**.
 
 Audiogeräte vorher einmal in der Web-Verwaltung wählen (USB-Soundkarte). `--box`

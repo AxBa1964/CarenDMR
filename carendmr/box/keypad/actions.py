@@ -18,6 +18,7 @@ import threading
 from typing import Callable
 
 from .announce import Announcer
+from .config import BehaviorConfig
 from .status_info import Runner, box_status
 
 MIN_VOLUME_PERCENT = 0
@@ -54,6 +55,7 @@ class BoxKeypadActions:
         duck: Callable[[bool], None] | None = None,
         shutdown_tone: Callable[[], None] | None = None,
         shutdown_message: str = DEFAULT_SHUTDOWN_MESSAGE,
+        behavior_provider: Callable[[], BehaviorConfig] | None = None,
     ) -> None:
         self._op = operation
         self._fav = favorites
@@ -68,10 +70,15 @@ class BoxKeypadActions:
         # Doppelton „zurück auf Empfang" (nach dem Schließen des Mikrofons).
         self._ptt_tone = ptt_tone
         self._ptt_end_tone = ptt_end_tone
-        self._signal_before_tx = bool(signal_before_tx)
-        self._signal_after_tx = bool(signal_after_tx)
-        self._talkgroup_mode = talkgroup_mode
-        self._volume_levels = max(2, int(volume_levels))
+        # Bedienung: feste Werte als Rückfall; mit behavior_provider werden sie live
+        # aus der Datei gelesen (Web-Änderungen wirken dann sofort, ohne Neustart).
+        self._behavior_fixed = BehaviorConfig(
+            signal_before_tx=bool(signal_before_tx),
+            signal_after_tx=bool(signal_after_tx),
+            talkgroup_announce=talkgroup_mode,
+            volume_levels=max(2, int(volume_levels)),
+        )
+        self._behavior_provider = behavior_provider
         # Startet die Web-Verwaltung (Affengriff: großer Kreis dreimal kurz).
         self._admin_action = admin_action
         # Empfang kurz stummschalten (z. B. während des End-Doppeltons).
@@ -85,6 +92,15 @@ class BoxKeypadActions:
     def _default_background(func: Callable[[], None]) -> None:
         threading.Thread(target=func, daemon=True).start()
 
+    def _behavior(self) -> BehaviorConfig:
+        """Aktuelle Bedien-Einstellungen – live aus der Datei, sonst die festen Werte."""
+        if self._behavior_provider is not None:
+            try:
+                return self._behavior_provider()
+            except Exception:
+                pass
+        return self._behavior_fixed
+
     def _spoken(self, channel) -> str:
         """Ansage-Text für eine Talkgroup je nach Einstellung.
 
@@ -93,9 +109,10 @@ class BoxKeypadActions:
         """
         name = (getattr(channel, "name", "") or "").strip()
         tg = channel.talkgroup
-        if self._talkgroup_mode == "nummer" or not name:
+        mode = self._behavior().talkgroup_announce
+        if mode == "nummer" or not name:
             return f"Talkgroup {tg}"
-        if self._talkgroup_mode == "name":
+        if mode == "name":
             return name
         return f"{name}, {tg}"
 
@@ -109,7 +126,7 @@ class BoxKeypadActions:
             return
         # „Jetzt sprechen"-Piep, solange das Mikrofon noch zu ist (kein Leak),
         # dann Mikrofon auf und Vibration als taktile Bestätigung.
-        if self._signal_before_tx and self._ptt_tone is not None:
+        if self._behavior().signal_before_tx and self._ptt_tone is not None:
             self._ptt_tone()
         self._op.start_tx()
         if self._vibrate is not None:
@@ -123,7 +140,7 @@ class BoxKeypadActions:
         # Mikrofon ist jetzt zu: Doppelton „zurück auf Empfang" (kein Leak). Empfang
         # dabei kurz stumm, damit der gerade wieder anlaufende Empfang den Ton nicht
         # übertönt; danach wieder auf.
-        if self._signal_after_tx and self._ptt_end_tone is not None:
+        if self._behavior().signal_after_tx and self._ptt_end_tone is not None:
             if self._duck is not None:
                 self._duck(True)
             try:
@@ -201,14 +218,16 @@ class BoxKeypadActions:
 
     # ---------------------------------------------------------- Lautstärke
     def _volume_level(self) -> int:
-        step = MAX_VOLUME_PERCENT / self._volume_levels
-        return max(1, min(self._volume_levels, round(self._op.output_volume_percent / step)))
+        levels = self._behavior().volume_levels
+        step = MAX_VOLUME_PERCENT / levels
+        return max(1, min(levels, round(self._op.output_volume_percent / step)))
 
     def volume_step(self, direction: int) -> None:
         # Bedienerfreundliche Stufen 1–10 statt krummer Prozente.
-        step = MAX_VOLUME_PERCENT / self._volume_levels
+        levels = self._behavior().volume_levels
+        step = MAX_VOLUME_PERCENT / levels
         level = self._volume_level()
-        new_level = max(1, min(self._volume_levels, level + (1 if direction > 0 else -1)))
+        new_level = max(1, min(levels, level + (1 if direction > 0 else -1)))
         percent = int(round(new_level * step))
         try:
             self._op.set_output_volume_percent(percent)
@@ -242,11 +261,14 @@ class BoxKeypadActions:
 
     # ------------------------------------------------------- Web-Verwaltung
     def start_admin(self) -> None:
-        """Startet die Web-Verwaltung (läuft dank dmix neben dem Funk weiter)."""
+        """Sagt die Adresse der Web-Verwaltung an (der Server läuft ohnehin ständig).
+
+        Dreimal kurz auf den großen Kreis → die Box nennt Adresse und IP, damit man
+        sie im Browser erreicht.
+        """
         if self._admin_action is None:
             self._say.announce("Verwaltung ist hier nicht verfügbar.")
             return
-        self._say.announce("Verwaltung wird gestartet.")
         try:
             info = self._admin_action()
         except Exception as error:

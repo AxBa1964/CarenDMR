@@ -402,7 +402,9 @@ class BoxWebApp:
             save_behavior(self.project_root, **values)
         except ValueError as error:
             return show(values=values, error=str(error))
-        return show(message='Bedienung gespeichert. Mit „System → Betrieb neu starten“ wird sie aktiv.')
+        return show(message='Bedienung gespeichert. Signaltöne, Talkgroup-Ansage und '
+                            'Lautstärke-Stufen wirken sofort; das Ansagetempo erst nach '
+                            '„System → Betrieb neu starten“.')
 
     def _fm(self, request: Request, token: str | None) -> Response:
         from carendmr.svxreflector.config import FmConfigError, FmFunknetzConfig, fm_draft, save_fm_config

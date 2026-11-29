@@ -291,6 +291,8 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         duck=duck,
         shutdown_tone=shutdown_tone,
         shutdown_message=shutdown_message,
+        # Bedienung live aus der Datei lesen: Web-Änderungen wirken sofort.
+        behavior_provider=lambda: load_keypad_config(project_root).behavior,
     )
     controller = KeypadController(actions)
 
@@ -305,6 +307,13 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         return 2
     for name, pin, error in source.errors:
         say(f"Taste {name} (GPIO{pin}) konnte nicht belegt werden: {error}")
+
+    # Web-Verwaltung sofort starten – immer im Browser erreichbar (ohne Affengriff);
+    # der Dreifachklick sagt dann nur noch die Adresse an.
+    try:
+        admin_start()
+    except Exception as error:
+        say(f"Web-Verwaltung nicht gestartet: {error}")
 
     # Begrüßung zuerst (Soundkarte noch frei), dann auf einer Start-Talkgroup
     # verbinden, damit sofort Empfang läuft.
