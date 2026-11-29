@@ -99,10 +99,17 @@ Einzige Quelle für den Projektstand. Stand: 27.11.2026, Version 0.2.1.103.
 - Wunsch (29.11.2026): Box umschaltbar für Sehende – Farbdisplay mit Touch und
   Drehdrückschalter (wie beim Morse-Trainer) zusätzlich zu Tasten/Ansagen.
   Widerspricht bisher „kein Bildschirm, kein Drehknopf“ im Box-Konzept.
-  GPIO-Bilanz: belegt/geplant ca. 17 (13 Tasten inkl. Ein/Aus an GPIO3, PTT,
-  Vibration, PAM8302-SD, Lüfter), Drehgeber +3, SPI-Display mit Touch +6…8 –
-  bei 26 freien GPIO zu knapp. Empfehlung: Display über HDMI/DSI, Touch über
-  USB/DSI (keine GPIO). Offen: genaues Display-Modell vom Morse-Trainer.
+  Teile vorhanden: Seengreat „2inch LCD Display CTP“ Rev1.1 (SPI-LCD + kapazitiver
+  Touch über I2C; Anschlüsse TP_INT, TP_SDA, TP_SCL, TP_RST, LCD_BL, LCD_CS,
+  LCD_DC, LCD_RST, MOSI, SCK, GND, VCC) und Drehgeber-Modul mit GND, +, SW, DT,
+  CLK (+ an 3,3 V, nicht 5 V).
+  GPIO-Bilanz: geplant ca. 17 (13 Tasten inkl. Ein/Aus an GPIO3, PTT, Vibration,
+  PAM8302-SD, Lüfter) + Display 10 + Drehgeber 3 = 30 > 26 nutzbare GPIO.
+  Lösungsvorschlag: 12 Tasten über I2C-Portexpander MCP23017 (gemeinsamer Bus mit
+  dem Touch, + 1 Interrupt-Pin); Ein/Aus (GPIO3) und PTT bleiben direkt → ca. 20
+  belegt. Touch nicht an I2C1 (GPIO2/3), da GPIO3 = Ein/Aus; stattdessen
+  zusätzlichen I2C-Bus des Pi 4 per Overlay (z. B. i2c3). Display-Controller und
+  Touch-Chip vor Umsetzung im Datenblatt prüfen.
 - FM-Funknetz (SvxReflector, Opus) zusätzlich zu DMR in Box und Client: getrennte
   Einstellungen und Favoriten je Netz, QRZ/ADIF im PC-Client für beide Netze,
   Box ohne QRZ/ADIF, Favoriten-Import/-Export im Web. Details im Box-Konzept. Zugang erhalten (27.11.2026), Rufzeichen `DK7EE-APP`/`DK7EE-TRX`; Test nur in
