@@ -125,11 +125,17 @@ Gestenerkennung (kurz/lang/lang-3s/doppelt), `KeypadController`, Ansager
       Ansage, Lautsprecher vorher still), Empfang während jeder Ansage kurz
       stummgeschaltet (Ducking). Nutzer-Test am Pi: Schritt 2 läuft (Senden,
       Umschalten, Blättern ok; Stimme espeak maschinell, Piper optional).
-- [ ] **Schritt 3 (0.2.1.122)**: „Wer war das?" aus RX-Ereignissen; Netz-Wechsel (Empfang).
-- [ ] **Schritt 4 (0.2.1.123)**: systemd-Autostart beim Booten + Herunterfahren mit
-      Ansage; Feinschliff am Pi.
-- [ ] Prüfen am Pi: fühlt sich die PTT-Vibration als Rückmeldung gut an, oder lieber
-      ein kurzer Ton nach dem Loslassen? Ducking-Stärke (Stumm vs. nur leiser)?
+- [x] **0.2.1.122–124**: Verbindungs-Rückmeldung („verbinde"/„Bereit"), schon-verbunden-
+      Kurzschluss, PTT-Vibration nur beim Senden, „jetzt sprechen"-Piep vor dem Senden,
+      Konsolen-Altlasten raus.
+- [x] **0.2.1.125**: Doppelton nach dem Senden; Lautstärke als Stufe 1–10; Talkgroup-
+      Ansage Name+Nummer/Nummer/Name; alles über `keypad.local.json` (Abschnitt
+      „bedienung") einstellbar.
+- [ ] **0.2.1.126**: Web-Seite „Bedienung" (Signaltöne an/aus, Talkgroup-Ansage-Modus,
+      Lautstärke-Stufen, Ansagegeschwindigkeit) – schreibt `keypad.local.json`.
+- [ ] **Schritt 3 (danach)**: „Wer war das?" aus RX-Ereignissen; Netz-Wechsel (Empfang).
+- [ ] **Schritt 4 (danach)**: systemd-Autostart beim Booten + Herunterfahren mit Ansage.
+- [ ] Prüfen am Pi: Piep/Doppelton gut hörbar? Ducking-Stärke (Stumm vs. nur leiser)?
 - [x] **0.2.1.120**: Ursache gefunden – der Empfang hält die Soundkarte offen
       (`listen.py` `output.start()`), ALSA lässt pro Karte nur ein Programm. Ansage
       läuft jetzt über das Standardgerät; mit ALSA-`dmix` (Anleitung 8.4) teilen sich

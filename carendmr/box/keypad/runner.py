@@ -71,6 +71,29 @@ def _make_ptt_tone(device_index: int | None) -> Callable[[], None]:
     return tone
 
 
+def _make_ptt_end_tone(device_index: int | None) -> Callable[[], None]:
+    """Doppelton „zurück auf Empfang" (spielt nach dem Schließen des Mikrofons)."""
+    import threading
+
+    def tone() -> None:
+        try:
+            import numpy as np
+
+            from carendmr.box.selftest import SAMPLE_RATE, make_tone
+
+            from .announce import play_audio
+
+            gap = np.zeros(int(SAMPLE_RATE * 0.06), dtype="float32")
+            beep = np.concatenate([
+                make_tone(800, 0.08, amplitude=0.4), gap,
+                make_tone(800, 0.08, amplitude=0.4),
+            ])
+            play_audio(beep, SAMPLE_RATE, device_index=device_index, stop=threading.Event())
+        except Exception:
+            pass
+    return tone
+
+
 def _make_vibration(gpio_pin: int) -> tuple[Callable[[], None], Callable[[], None]]:
     """Gibt (pulse, close) für das Vibrationsmodul zurück; leer, wenn kein GPIO."""
     try:
@@ -162,6 +185,11 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         shutdown_action=system_control.shutdown,
         vibrate=vib_pulse,
         ptt_tone=_make_ptt_tone(device_index),
+        ptt_end_tone=_make_ptt_end_tone(device_index),
+        signal_before_tx=config.behavior.signal_before_tx,
+        signal_after_tx=config.behavior.signal_after_tx,
+        talkgroup_mode=config.behavior.talkgroup_announce,
+        volume_levels=config.behavior.volume_levels,
     )
     controller = KeypadController(actions)
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.125 – Tastenbetrieb anpassbar: Doppelton, Lautstärke-Stufen, Talkgroup-Ansage
+
+- Neu: Doppelton „zurück auf Empfang" nach dem Loslassen von PTT (spielt erst, wenn das Mikrofon wieder zu ist). Zusammen mit dem Einzel-Piep vorm Senden weiß man ohne Sehen, wann gesendet wird und wann wieder Empfang ist.
+- Lautstärke jetzt in **Stufen 1–10** statt krummer Prozente – die Box sagt „Lautstärke 5." statt „Lautstärke 200 Prozent.". Die Stufenzahl ist einstellbar.
+- Talkgroup-Ansage wählbar: **Name und Nummer** („Papagei, 9990"), nur Nummer oder nur Name. Standard ist Name und Nummer (Namen sind nicht immer gut verständlich).
+- Alles über `config/keypad.local.json` (Abschnitt „bedienung") einstellbar: `signalton_vor_senden`, `doppelton_nach_senden`, `talkgroup_ansage`, `lautstaerke_stufen`. Eine Bedien-Seite in der Web-Verwaltung folgt.
+
 ## 0.2.1.124 – PTT: „jetzt sprechen"-Piep vor dem Senden
 
 - Neu: Beim PTT ertönt ein kurzer Piep als „jetzt sprechen"-Signal – und zwar **bevor** das Mikrofon geöffnet wird, damit der Piep nicht mitgesendet wird. So weiß man (auch ohne Sehen und ergänzend zur Vibration) genau, ab wann man sprechen kann. Ist die Box nicht sendebereit, kommt kein Piep, sondern die Ansage „Noch nicht verbunden.".

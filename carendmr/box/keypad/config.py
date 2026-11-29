@@ -35,12 +35,26 @@ class TtsConfig:
     espeak_wpm: int = 160
 
 
+TALKGROUP_MODES = ("name_nummer", "nummer", "name")
+DEFAULT_VOLUME_LEVELS = 10
+
+
+@dataclass(frozen=True)
+class BehaviorConfig:
+    """Anpassbare Bedienung/Ansagen (in der Web-Verwaltung einstellbar)."""
+    signal_before_tx: bool = True          # kurzer „jetzt sprechen"-Piep
+    signal_after_tx: bool = True           # Doppelton „zurück auf Empfang"
+    talkgroup_announce: str = "name_nummer"  # name_nummer | nummer | name
+    volume_levels: int = DEFAULT_VOLUME_LEVELS
+
+
 @dataclass(frozen=True)
 class KeypadConfig:
     gpio: dict[str, int] = field(default_factory=lambda: dict(DEFAULT_GPIO))
     vibration_gpio: int = DEFAULT_VIBRATION_GPIO
     volume_step_percent: int = DEFAULT_VOLUME_STEP
     tts: TtsConfig = field(default_factory=TtsConfig)
+    behavior: BehaviorConfig = field(default_factory=BehaviorConfig)
 
 
 def _load_raw(project_root: Path) -> dict:
@@ -88,4 +102,21 @@ def load_keypad_config(project_root: Path) -> KeypadConfig:
         espeak_language=str(raw_tts.get("espeak_language", "de")),
         espeak_wpm=max(80, min(400, wpm)),
     )
-    return KeypadConfig(gpio=gpio, vibration_gpio=vibration, volume_step_percent=step, tts=tts)
+
+    raw_beh = raw.get("bedienung") or {}
+    mode = str(raw_beh.get("talkgroup_ansage", "name_nummer")).lower()
+    if mode not in TALKGROUP_MODES:
+        mode = "name_nummer"
+    try:
+        levels = int(raw_beh.get("lautstaerke_stufen", DEFAULT_VOLUME_LEVELS))
+    except (TypeError, ValueError):
+        levels = DEFAULT_VOLUME_LEVELS
+    levels = max(2, min(20, levels))
+    behavior = BehaviorConfig(
+        signal_before_tx=bool(raw_beh.get("signalton_vor_senden", True)),
+        signal_after_tx=bool(raw_beh.get("doppelton_nach_senden", True)),
+        talkgroup_announce=mode,
+        volume_levels=levels,
+    )
+    return KeypadConfig(gpio=gpio, vibration_gpio=vibration, volume_step_percent=step,
+                        tts=tts, behavior=behavior)

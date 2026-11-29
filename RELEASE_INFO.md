@@ -1,10 +1,12 @@
-# CarenDMR 0.2.1.124
+# CarenDMR 0.2.1.125
 
-PTT im Tastenbetrieb: kurzer „jetzt sprechen"-Piep.
+Tastenbetrieb der Box – anpassbar und bedienerfreundlicher:
 
-Beim Drücken von PTT ertönt ein kurzer Piep als Signal, ab wann man sprechen
-kann – und zwar bevor das Mikrofon geöffnet wird, damit er nicht mitgesendet
-wird. Zusätzlich die Vibration als taktile Bestätigung. Nicht sendebereit →
-kein Piep, sondern „Noch nicht verbunden.".
+- Doppelton „zurück auf Empfang" nach dem Loslassen von PTT (Einzel-Piep beim
+  Senden, Doppelton beim Zurückschalten).
+- Lautstärke in Stufen 1–10 statt krummer Prozente („Lautstärke 5.").
+- Talkgroup-Ansage wählbar: Name und Nummer, nur Nummer oder nur Name.
+- Einstellbar in `config/keypad.local.json` (Abschnitt „bedienung"); eine
+  Bedien-Seite in der Web-Verwaltung folgt.
 
 Testen: auf dem Pi `git pull`, dann `.venv/bin/python main.py --box-keypad`.

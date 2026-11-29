@@ -22,5 +22,11 @@
     "piper_config": "",
     "espeak_language": "de",
     "espeak_wpm": 160
+  },
+  "bedienung": {
+    "signalton_vor_senden": true,
+    "doppelton_nach_senden": true,
+    "talkgroup_ansage": "name_nummer",
+    "lautstaerke_stufen": 10
   }
 }

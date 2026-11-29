@@ -157,13 +157,13 @@ def test_action_ptt(tmp_path):
 
 def test_action_browse_and_select(tmp_path):
     actions, op, _f, voice = _actions(tmp_path)
-    actions.browse(+1)                        # erster Favorit (nur Name, keine Klammer)
-    assert voice.spoken[-1] == "Deutschland"
+    actions.browse(+1)                        # erster Favorit (Name und Nummer)
+    assert voice.spoken[-1] == "Deutschland, 262"
     actions.browse(+1)                        # zweiter
-    assert voice.spoken[-1] == "Papagei"
+    assert voice.spoken[-1] == "Papagei, 9990"
     actions.select_browsed()                  # verbindet, dann kurze Bestätigung
     assert op.connects[-1] == (9990, 2, "private")
-    assert voice.spoken[-2] == "Papagei, verbinde."
+    assert voice.spoken[-2] == "Papagei, 9990, verbinde."
     assert voice.spoken[-1] == "Bereit."
 
 
@@ -182,7 +182,7 @@ def test_action_select_hotlist(tmp_path):
     favorites.assign_hotlist("dmr", 1, 0)     # Platz 1 = Deutschland
     actions.select_hotlist(1)
     assert op.connects[-1] == (262, 2, "group")
-    assert any("Platz 1, Deutschland" in text for text in voice.spoken)
+    assert any("Platz 1, Deutschland, 262" in text for text in voice.spoken)
     assert voice.spoken[-1] == "Bereit."
     actions.select_hotlist(3)                 # frei
     assert "frei" in voice.spoken[-1]
@@ -196,16 +196,22 @@ def test_action_select_already_connected_is_instant(tmp_path):
     op.ready = True
     actions.select_hotlist(1)
     assert op.connects == []                  # kein unnötiges Neu-Verbinden
-    assert voice.spoken[-1] == "Platz 1, Deutschland, bereit."
+    assert voice.spoken[-1] == "Platz 1, Deutschland, 262, bereit."
 
 
-def test_action_volume(tmp_path):
+def test_action_volume_uses_levels(tmp_path):
     actions, op, _f, voice = _actions(tmp_path)
+    # Start 100 % entspricht Stufe 2 (400/10 = 40 je Stufe); +1 -> Stufe 3 = 120 %.
     actions.volume_step(+1)
-    assert op.output_volume_percent == 110 and "110" in voice.spoken[-1]
-    for _ in range(40):
+    assert op.output_volume_percent == 120 and voice.spoken[-1] == "Lautstärke 3."
+    for _ in range(20):
         actions.volume_step(-1)
-    assert op.output_volume_percent == 0      # nicht unter 0
+    assert op.output_volume_percent == 40     # Stufe 1, nicht 0
+    assert voice.spoken[-1] == "Lautstärke 1."
+    for _ in range(20):
+        actions.volume_step(+1)
+    assert op.output_volume_percent == 400    # Stufe 10 (Maximum)
+    assert voice.spoken[-1] == "Lautstärke 10."
 
 
 def test_action_where_am_i_and_status(tmp_path):

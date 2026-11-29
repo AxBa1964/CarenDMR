@@ -39,6 +39,11 @@ class BoxKeypadActions:
         background: Callable[[Callable[[], None]], None] | None = None,
         vibrate: Callable[[], None] | None = None,
         ptt_tone: Callable[[], None] | None = None,
+        ptt_end_tone: Callable[[], None] | None = None,
+        signal_before_tx: bool = True,
+        signal_after_tx: bool = True,
+        talkgroup_mode: str = "name_nummer",
+        volume_levels: int = 10,
     ) -> None:
         self._op = operation
         self._fav = favorites
@@ -49,23 +54,33 @@ class BoxKeypadActions:
         self._shutdown = shutdown_action
         self._background = background or self._default_background
         self._vibrate = vibrate
-        # Kurzer „jetzt sprechen"-Piep, der VOR dem Öffnen des Mikrofons spielt
-        # (damit er nicht mitgesendet wird).
+        # Kurzer „jetzt sprechen"-Piep (vor dem Öffnen des Mikrofons) und
+        # Doppelton „zurück auf Empfang" (nach dem Schließen des Mikrofons).
         self._ptt_tone = ptt_tone
+        self._ptt_end_tone = ptt_end_tone
+        self._signal_before_tx = bool(signal_before_tx)
+        self._signal_after_tx = bool(signal_after_tx)
+        self._talkgroup_mode = talkgroup_mode
+        self._volume_levels = max(2, int(volume_levels))
         self._browse_index = -1
 
     @staticmethod
     def _default_background(func: Callable[[], None]) -> None:
         threading.Thread(target=func, daemon=True).start()
 
-    @staticmethod
-    def _spoken(channel) -> str:
-        """Gut hörbarer Name: der Favoritenname, sonst „Talkgroup <Nummer>".
+    def _spoken(self, channel) -> str:
+        """Ansage-Text für eine Talkgroup je nach Einstellung.
 
-        Keine Klammern/„(9990)" – das liest die Sprachausgabe hölzern vor.
+        name_nummer: „Papagei, 9990" · nummer: „Talkgroup 9990" · name: „Papagei".
+        Ohne Namen wird immer die Nummer gesagt.
         """
         name = (getattr(channel, "name", "") or "").strip()
-        return name if name else f"Talkgroup {channel.talkgroup}"
+        tg = channel.talkgroup
+        if self._talkgroup_mode == "nummer" or not name:
+            return f"Talkgroup {tg}"
+        if self._talkgroup_mode == "name":
+            return name
+        return f"{name}, {tg}"
 
     # --------------------------------------------------------------- PTT
     def ptt_start(self) -> None:
@@ -77,7 +92,7 @@ class BoxKeypadActions:
             return
         # „Jetzt sprechen"-Piep, solange das Mikrofon noch zu ist (kein Leak),
         # dann Mikrofon auf und Vibration als taktile Bestätigung.
-        if self._ptt_tone is not None:
+        if self._signal_before_tx and self._ptt_tone is not None:
             self._ptt_tone()
         self._op.start_tx()
         if self._vibrate is not None:
@@ -86,7 +101,12 @@ class BoxKeypadActions:
     def ptt_stop(self) -> None:
         was_transmitting = getattr(self._op, "transmitting", False)
         self._op.stop_tx()
-        if was_transmitting and self._vibrate is not None:
+        if not was_transmitting:
+            return
+        # Mikrofon ist jetzt zu: Doppelton „zurück auf Empfang" (kein Leak) und Vibration.
+        if self._signal_after_tx and self._ptt_end_tone is not None:
+            self._ptt_end_tone()
+        if self._vibrate is not None:
             self._vibrate()
 
     # ------------------------------------------------- Favoriten/Hotliste
@@ -142,15 +162,22 @@ class BoxKeypadActions:
         self._connect(channel)
 
     # ---------------------------------------------------------- Lautstärke
+    def _volume_level(self) -> int:
+        step = MAX_VOLUME_PERCENT / self._volume_levels
+        return max(1, min(self._volume_levels, round(self._op.output_volume_percent / step)))
+
     def volume_step(self, direction: int) -> None:
-        current = self._op.output_volume_percent
-        target = max(MIN_VOLUME_PERCENT, min(MAX_VOLUME_PERCENT, current + direction * self._step))
+        # Bedienerfreundliche Stufen 1–10 statt krummer Prozente.
+        step = MAX_VOLUME_PERCENT / self._volume_levels
+        level = self._volume_level()
+        new_level = max(1, min(self._volume_levels, level + (1 if direction > 0 else -1)))
+        percent = int(round(new_level * step))
         try:
-            value = self._op.set_output_volume_percent(target)
+            self._op.set_output_volume_percent(percent)
         except Exception as error:
             self._say.announce(f"Lautstärke nicht möglich: {error}")
             return
-        self._say.announce(f"Lautstärke {value} Prozent.")
+        self._say.announce(f"Lautstärke {new_level}.")
 
     # --------------------------------------------------------- Info/Status
     def where_am_i(self) -> None:
