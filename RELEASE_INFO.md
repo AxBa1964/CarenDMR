@@ -1,9 +1,8 @@
-# CarenDMR 0.2.1.140
+# CarenDMR 0.2.1.141
 
-Dienst-Logging live im journal: carendmr-box.service setzt PYTHONUNBUFFERED=1,
-damit alle Ausgaben sofort in journalctl -u carendmr-box erscheinen.
+Sprach-Ansagen stottern beim Umschalten nicht mehr: Ansagen/Töne werden mit
+größerem Ausgabepuffer abgespielt (latency=high). Empfang unverändert.
 
-Auf dem Pi aktualisieren:
-  cd ~/CarenDMR && git pull
-  sudo bash packaging/install_box_service.sh
-  sudo systemctl restart carendmr-box
+Wichtig: Beim dmix in /etc/asound.conf KEINE großen Puffer setzen – buffer_size
+8192 ließ den Empfang roboterhaft/langsam klingen. Die einfache asound.conf aus
+docs/CARENDMR_BOX_PI_EINRICHTUNG.md Abschnitt 8.4 verwenden.

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1.141 – Ansage stottert beim Umschalten nicht mehr (größerer Ausgabepuffer)
+
+- Die Sprach-Ansagen/Töne werden jetzt mit größerem Ausgabepuffer abgespielt (`latency="high"`). Beim Umschalten der Talkgroup ist der Pi kurz unter Last (trennen/verbinden/Codec) – der größere Puffer verhindert, dass die Ansage dabei stottert. Empfang bleibt unverändert.
+- Erkenntnis vom Pi-Test: Ein zu großer dmix-Puffer (`buffer_size 8192`) ließ den Empfang „roboterhaft/in Zeitlupe" klingen – daher bei dmix/dsnoop keine großen Puffer setzen (die einfache asound.conf aus Abschnitt 8.4 verwenden).
+
 ## 0.2.1.140 – Dienst-Logging live im journal
 
 - `carendmr-box.service` setzt `PYTHONUNBUFFERED=1`, damit alle Ausgaben sofort im journal erscheinen (`journalctl -u carendmr-box -f`). Bestehende Installation: `sudo bash packaging/install_box_service.sh` erneut ausführen.

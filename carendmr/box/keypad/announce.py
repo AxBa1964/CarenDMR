@@ -71,7 +71,13 @@ def play_audio(samples, src_rate: int, *, device_index: int | None,
 
     target = _device_samplerate(device_index, src_rate)
     audio = _resample(samples, src_rate, target)
-    sd.play(audio, target, device=device_index)
+    # Größerer Ausgabepuffer (latency="high") für die Ansagen: Beim Umschalten ist
+    # der Pi kurz unter Last (trennen/verbinden/Codec) – ein großer Puffer verhindert,
+    # dass die Ansage dabei stottert. Betrifft nur Ansagen/Töne, nicht den Empfang.
+    try:
+        sd.play(audio, target, device=device_index, latency="high")
+    except TypeError:
+        sd.play(audio, target, device=device_index)
     try:
         while sd.get_stream().active:
             if stop.is_set():
