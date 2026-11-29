@@ -202,10 +202,10 @@ class BoxWebApp:
             network = "dmr"
         csrf = self._sessions.csrf_token(token) or ""
 
-        def show(error: str = "", message: str = "") -> Response:
+        def show(error: str = "", message: str = "", edit=None) -> Response:
             return self._render(pages.favorites_page(
                 network, service.favorites(network), service.hotlist(network),
-                csrf, error=error, message=message,
+                csrf, error=error, message=message, edit=edit,
             ))
 
         if request.method != "POST":
@@ -214,7 +214,17 @@ class BoxWebApp:
                 response.content_type = "application/json; charset=utf-8"
                 response.download_name = f"carendmr-favoriten-{network}.json"
                 return response
-            return show()
+            edit = None
+            raw_edit = str(request.form.get("edit", "")).strip()
+            if raw_edit:
+                try:
+                    index = int(raw_edit)
+                except ValueError:
+                    index = -1
+                favorites = service.favorites(network)
+                if 0 <= index < len(favorites):
+                    edit = (index, favorites[index])
+            return show(edit=edit)
 
         if not self._sessions.check_csrf(token, request.form.get("csrf")):
             return show(error="Sitzung abgelaufen. Bitte erneut absenden.")
@@ -246,6 +256,15 @@ class BoxWebApp:
             )
             service.add_favorite(network, channel)
             return "Favorit hinzugefügt."
+        if action == "update":
+            channel = BoxChannel(
+                talkgroup=to_int("talkgroup"),
+                name=form.get("name", ""),
+                timeslot=int(form.get("timeslot", 2) or 2),
+                call_type=form.get("call_type", "group"),
+            )
+            service.update_favorite(network, to_int("index"), channel)
+            return "Favorit geändert."
         if action == "remove":
             service.remove_favorite(network, to_int("index"))
             return "Favorit entfernt."

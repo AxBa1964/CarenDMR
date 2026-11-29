@@ -81,8 +81,13 @@ table.fav select{width:auto;max-width:20rem;margin-top:0;display:inline-block}
   user-select:none;font-size:1.1rem}
 tr[draggable]{cursor:default}
 tr.dragging{opacity:.45}
-.iconbtn{margin:0 0 0 .25rem;padding:.4rem .6rem;font-size:1rem;line-height:1;min-width:2.3rem}
+.iconbtn{margin:0 0 0 .25rem;padding:.4rem .6rem;font-size:1rem;line-height:1;min-width:2.3rem;
+  vertical-align:middle}
 .iconbtn.wide{min-width:0;padding:.4rem .8rem}
+a.iconbtn{display:inline-block;background:var(--accent);color:var(--accent-text);
+  border:1px solid transparent;border-radius:8px;text-decoration:none;text-align:center}
+a.iconbtn:hover{filter:brightness(1.08)}
+.cancel{margin-left:.8rem}
 details{margin-top:1.1rem;border:1px solid var(--border);border-radius:8px;
   padding:0 .85rem;background:var(--card)}
 details[open]{padding-bottom:.6rem}
@@ -269,7 +274,8 @@ _FAV_DRAG_SCRIPT = """
 
 
 def favorites_page(
-    network: str, favorites, hotlist, csrf: str, *, error: str = "", message: str = ""
+    network: str, favorites, hotlist, csrf: str, *, error: str = "", message: str = "",
+    edit=None,
 ) -> str:
     net_label = "DMR" if network == "dmr" else "FM-Funknetz"
     other = "fm" if network == "dmr" else "dmr"
@@ -280,6 +286,36 @@ def favorites_page(
         f'<p>Netz: <strong>{escape(net_label)}</strong> · '
         f'<a href="/talkgroups?netz={other}">zu {escape(other_label)} wechseln</a></p>'
     )
+
+    # Bearbeiten-Formular (wenn ein Favorit über das ✎ gewählt wurde)
+    edit_html = ""
+    if edit is not None:
+        e_index, e_ch = edit
+        if is_dmr:
+            ts_opts = "".join(
+                f'<option value="{v}"{" selected" if e_ch.timeslot == v else ""}>{v}</option>'
+                for v in (2, 1))
+            ct_opts = (
+                f'<option value="group"{" selected" if e_ch.call_type == "group" else ""}>Gruppe</option>'
+                f'<option value="private"{" selected" if e_ch.call_type == "private" else ""}>privat</option>')
+            edit_dmr = (
+                '<label for="e_ts">Zeitschlitz</label>'
+                f'<select id="e_ts" name="timeslot">{ts_opts}</select>'
+                '<label for="e_ct">Rufart</label>'
+                f'<select id="e_ct" name="call_type">{ct_opts}</select>')
+        else:
+            edit_dmr = ""
+        edit_html = (
+            '<h2>Favorit bearbeiten</h2>\n'
+            f'<form method="post" action="/talkgroups">{_hidden(csrf, network)}'
+            f'<input type="hidden" name="index" value="{e_index}">'
+            + _field("name", "Name", str(e_ch.name), hint="z. B. weltweit")
+            + "\n" + _field("talkgroup", "Talkgroup", str(e_ch.talkgroup), kind="number",
+                            required=True, inputmode="numeric")
+            + "\n" + edit_dmr
+            + '\n<button type="submit" name="aktion" value="update">Änderung speichern</button>'
+            + f'<a href="/talkgroups?netz={network}" class="cancel">Abbrechen</a></form>'
+        )
 
     # Welcher Favorit liegt gerade auf welchem Hotlist-Platz? (für die Vorauswahl)
     index_by_key = {fav.key(network): i for i, fav in enumerate(favorites)}
@@ -351,7 +387,9 @@ def favorites_page(
                 f'<td><span class="fav-name">{label}</span>'
                 f'<span class="fav-detail">{detail}</span></td>'
                 '<td class="cell-actions">'
-                f'<form method="post" action="/talkgroups">{_hidden(csrf, network)}'
+                f'<a class="iconbtn" href="/talkgroups?netz={network}&edit={index}" '
+                f'aria-label="{label}: bearbeiten" title="bearbeiten">✎</a>'
+                f'<form method="post" action="/talkgroups" style="display:inline">{_hidden(csrf, network)}'
                 f'<input type="hidden" name="index" value="{index}">'
                 f'<button class="iconbtn" type="submit" name="aktion" value="up" '
                 f'aria-label="{label}: nach oben" title="nach oben">▲</button>'
@@ -406,7 +444,8 @@ def favorites_page(
         '<button type="submit" name="aktion" value="import">Laden</button></form>\n</details>'
     )
 
-    body = error_box(error) + ok_box(message) + switch + hotlist_html + list_html + add_html + io_html
+    body = (error_box(error) + ok_box(message) + switch + edit_html
+            + hotlist_html + list_html + add_html + io_html)
     return page(f"Talkgroups {net_label}", body)
 
 

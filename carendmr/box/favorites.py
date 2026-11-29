@@ -142,6 +142,20 @@ class BoxFavoritesService:
         self._save()
         return normalized
 
+    def update_favorite(self, network: str, index: int, channel: BoxChannel) -> BoxChannel:
+        """Ändert einen vorhandenen Favoriten (Name, Talkgroup, Zeitschlitz, Rufart)."""
+        self._check(network)
+        favorites = self._data[network]["favorites"]
+        if not 0 <= index < len(favorites):
+            raise BoxFavoritesError("Dieser Favorit ist nicht vorhanden.")
+        normalized = channel.normalized(network)
+        for other, fav in enumerate(favorites):
+            if other != index and fav.key(network) == normalized.key(network):
+                raise BoxFavoritesError("Diese Talkgroup ist bereits in der Liste.")
+        favorites[index] = normalized
+        self._save()
+        return normalized
+
     def remove_favorite(self, network: str, index: int) -> None:
         self._check(network)
         favorites = self._data[network]["favorites"]

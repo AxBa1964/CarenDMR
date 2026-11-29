@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1.128 – Favoriten im Web nachträglich bearbeiten
+
+- Neu: Jeder Favorit hat jetzt einen **✎-Knopf (bearbeiten)**. Damit lassen sich Name, Talkgroup, Zeitschlitz und Rufart eines bestehenden Favoriten ändern – ohne ihn zu löschen und neu anzulegen. Praktisch z. B. um „World-Wide" in „weltweit" umzubenennen, weil die Sprachausgabe englische Namen schlecht ausspricht.
+- `BoxFavoritesService.update_favorite` prüft dabei, dass die Talkgroup nicht schon bei einem anderen Favoriten liegt.
+
 ## 0.2.1.127 – Audio-Feinschliff: Schieberegler, stummes RX-Signal, klarer Doppelton
 
 - Web-Verwaltung: Empfangslautstärke jetzt als **Schieberegler in Stufen 1–10** (wie die Tasten + und − an der Box; Stufe = Prozent ÷ 40), Mikrofon-Lautstärke als **dB-Schieber**. Die Anzeige zeigt die aktuelle Stufe/den dB-Wert live. Box und Web zeigen damit dieselbe Stufe. (Range-Regler sind auch mit Screenreader/Pfeiltasten bedienbar.)
