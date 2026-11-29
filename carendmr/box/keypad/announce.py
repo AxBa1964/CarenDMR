@@ -34,22 +34,44 @@ class FakeVoice:
         self.spoken.append(text)
 
 
-def _play_wav_bytes(wav_bytes: bytes, *, device_index: int | None, stop: threading.Event) -> None:
-    """Spielt WAV-Daten ab und bricht ab, wenn ``stop`` gesetzt wird."""
-    import io
-    import wave
-
+def _resample(samples, src_rate: int, dst_rate: int):
+    """Lineares Umrechnen der Abtastrate (für kurze Ansagen/Töne ausreichend)."""
     import numpy as np
+
+    mono = np.asarray(samples, dtype="float32").reshape(-1)
+    if src_rate == dst_rate or mono.size == 0:
+        return mono
+    count = max(1, int(round(mono.size * dst_rate / float(src_rate))))
+    old = np.linspace(0.0, 1.0, mono.size, endpoint=False, dtype="float64")
+    new = np.linspace(0.0, 1.0, count, endpoint=False, dtype="float64")
+    return np.interp(new, old, mono).astype("float32")
+
+
+def _device_samplerate(device_index: int | None, fallback: int) -> int:
+    """Native Ausgaberate des Geräts (sonst ``fallback``)."""
+    try:
+        import sounddevice as sd
+
+        info = sd.query_devices(device_index if device_index is not None else None, "output")
+        rate = int(round(float(info["default_samplerate"])))
+        return rate if rate > 0 else fallback
+    except Exception:
+        return fallback
+
+
+def play_audio(samples, src_rate: int, *, device_index: int | None,
+               stop: threading.Event) -> None:
+    """Spielt Mono-Audio ab und passt die Rate an die Soundkarte an.
+
+    Die USB-Soundkarte der Box unterstützt oft nur 48000 Hz; Sprachmodelle liefern
+    aber z. B. 22050 Hz. Darum wird vor der Ausgabe auf die Geräterate umgerechnet,
+    sonst scheitert das Öffnen des Ausgangs (ALSA/PortAudio).
+    """
     import sounddevice as sd
 
-    with wave.open(io.BytesIO(wav_bytes), "rb") as wav:
-        rate = wav.getframerate()
-        channels = wav.getnchannels()
-        frames = wav.readframes(wav.getnframes())
-    audio = np.frombuffer(frames, dtype=np.int16).astype("float32") / 32768.0
-    if channels > 1:
-        audio = audio.reshape(-1, channels)
-    sd.play(audio, rate, device=device_index)
+    target = _device_samplerate(device_index, src_rate)
+    audio = _resample(samples, src_rate, target)
+    sd.play(audio, target, device=device_index)
     try:
         while sd.get_stream().active:
             if stop.is_set():
@@ -58,6 +80,24 @@ def _play_wav_bytes(wav_bytes: bytes, *, device_index: int | None, stop: threadi
             stop.wait(0.05)
     finally:
         sd.wait()
+
+
+def _play_wav_bytes(wav_bytes: bytes, *, device_index: int | None, stop: threading.Event) -> None:
+    """Spielt WAV-Daten ab (mit Ratenanpassung) und bricht bei ``stop`` ab."""
+    import io
+    import wave
+
+    import numpy as np
+
+    with wave.open(io.BytesIO(wav_bytes), "rb") as wav:
+        rate = wav.getframerate()
+        channels = wav.getnchannels()
+        frames = wav.readframes(wav.getnframes())
+    audio = np.frombuffer(frames, dtype=np.int16).astype("float32") / 32768.0
+    if channels > 1:
+        # Nur den ersten Kanal verwenden (Ansagen sind mono).
+        audio = audio.reshape(-1, channels)[:, 0]
+    play_audio(audio, rate, device_index=device_index, stop=stop)
 
 
 class EspeakVoice:

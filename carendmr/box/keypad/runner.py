@@ -36,17 +36,19 @@ def build_voice(tts: TtsConfig, *, device_index: int | None = None,
 
 
 def _make_confirm_tone(device_index: int | None) -> Callable[[], None]:
-    """Kurzer Doppel-Piep als Quittung (über die USB-Soundkarte)."""
+    """Kurzer Doppel-Piep als Quittung (über die USB-Soundkarte, mit Ratenanpassung)."""
+    import threading
+
     def tone() -> None:
         try:
             import numpy as np
-            import sounddevice as sd
 
             from carendmr.box.selftest import SAMPLE_RATE, make_tone
 
+            from .announce import play_audio
+
             beep = np.concatenate([make_tone(880, 0.08), make_tone(1175, 0.08)])
-            sd.play(beep, SAMPLE_RATE, device=device_index)
-            sd.wait()
+            play_audio(beep, SAMPLE_RATE, device_index=device_index, stop=threading.Event())
         except Exception:
             pass
     return tone

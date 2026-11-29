@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.118.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.119.
 
 ## Stand
 
@@ -119,9 +119,13 @@ Gestenerkennung (kurz/lang/lang-3s/doppelt), `KeypadController`, Ansager
       Starter `python main.py --box-keypad`. „Wer war das?"/Netz-Wechsel sagen noch
       „kommt im nächsten Schritt". **Nutzer-Test am Pi offen** (siehe
       `docs/CARENDMR_BOX_PI_EINRICHTUNG.md` Abschnitt 8).
-- [ ] **0.2.1.119 (Schritt 3)**: „Wer war das?" aus RX-Ereignissen; Netz-Wechsel (Empfang).
-- [ ] **0.2.1.120 (Schritt 4)**: systemd-Autostart beim Booten + Herunterfahren mit
+- [x] **0.2.1.119 (Fix)**: Ansage-/Ton-Audio auf die Abtastrate der Soundkarte
+      umrechnen (behebt „AlsaOpen failed" beim Start von `--box-keypad`).
+- [ ] **Schritt 3 (0.2.1.120)**: „Wer war das?" aus RX-Ereignissen; Netz-Wechsel (Empfang).
+- [ ] **Schritt 4 (0.2.1.121)**: systemd-Autostart beim Booten + Herunterfahren mit
       Ansage; Feinschliff am Pi.
+- [ ] Bei Bedarf: ALSA-`dmix` auf dem Pi, falls Ansagen während aktivem Empfang
+      auf der USB-Soundkarte blockieren (ein Programm pro Karte ohne Mixing).
 - [ ] Hardware offen: großer Kreis liegt auf GPIO24, kann die Box nicht aus dem Halt
       einschalten (bräuchte GPIO3/Pin 5). Herunterfahren geht; Einschalten vorerst
       per Stromstecken.

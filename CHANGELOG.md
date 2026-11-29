@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1.119 – Ansage-Audio an die Soundkarte anpassen
+
+- Behoben: Beim Tastenbetrieb (`--box-keypad`) ließ sich die Ansage nicht abspielen, es kamen ALSA-Fehler („AlsaOpen failed"). Grund: espeak-ng/Piper liefern z. B. 22050 Hz, die USB-Soundkarte der Box will aber 48000 Hz. Ansagen und Quittungston werden jetzt vor der Ausgabe auf die Abtastrate des Geräts umgerechnet (`play_audio`), sodass sich der Ausgang sauber öffnet.
+- Hinweis: Fällt eine Ansage während aktivem Empfang auf dieselbe Soundkarte, kann sie kurz blockiert sein (ALSA ohne Mixing). Falls das stört, lässt sich auf dem Pi ALSA-`dmix` einrichten – kommt bei Bedarf als Pi-Schritt.
+
 ## 0.2.1.118 – GPIO-Tastensteuerung Schritt 2: Ansagen, echte Aktionen, Pi-Betrieb
 
 - Sprachausgabe (`Announcer`): spricht Ansagen nacheinander, lässt sich unterbrechen (jeder Tastendruck stoppt die laufende Ansage), plus Quittungston und Vibration. Stimme austauschbar: **Piper** (neuronale TTS, gewählt) mit **espeak-ng als automatischem Rückfall** – die Box fällt nie stumm aus. Fake-Stimme für Tests.
