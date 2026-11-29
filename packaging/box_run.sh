@@ -14,9 +14,11 @@ PY=".venv/bin/python"
 code=$?
 
 if [ "$code" -eq 42 ]; then
-  # Box ist sauber beendet → jetzt der hörbare Abschalt-Ton, dann herunterfahren.
-  "$PY" main.py --box-shutdown-signal || true
+  # Box ist sauber beendet. Erst die Daten sichern, DANN der Abschalt-Ton: Nach dem
+  # Ton ist alles auf der SD-Karte und der Strom darf gezogen werden (die grüne
+  # Lampe blinkt evtl. noch, das Herunterfahren läuft dann nur noch aus).
   sync
+  "$PY" main.py --box-shutdown-signal || true
   sudo systemctl poweroff
   exit 0
 fi

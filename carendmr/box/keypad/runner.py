@@ -264,9 +264,15 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
     if managed:
         shutdown_action: Callable[[], None] = shutdown_requested.set
         shutdown_tone = None  # übernimmt das Startscript nach dem Beenden
+        # Das Startscript sichert die Daten (sync) VOR dem Ton – nach dem Ton darf
+        # der Strom gezogen werden, auch wenn die grüne Lampe noch blinkt.
+        shutdown_message = ("Die Box wird heruntergefahren. Nach dem Ton können Sie "
+                            "den Strom ziehen.")
     else:
         shutdown_action = system_control.shutdown
         shutdown_tone = _make_shutdown_tone(device_index)
+        from .actions import DEFAULT_SHUTDOWN_MESSAGE
+        shutdown_message = DEFAULT_SHUTDOWN_MESSAGE
 
     favorites = BoxFavoritesService(project_root)
     admin_start, admin_close = _make_admin_starter(project_root, say)
@@ -284,6 +290,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         admin_action=admin_start,
         duck=duck,
         shutdown_tone=shutdown_tone,
+        shutdown_message=shutdown_message,
     )
     controller = KeypadController(actions)
 

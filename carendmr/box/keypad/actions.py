@@ -24,6 +24,12 @@ MIN_VOLUME_PERCENT = 0
 MAX_VOLUME_PERCENT = 400
 DEFAULT_VOLUME_STEP = 10
 
+# Von Hand gestartet (ohne Dienst): Die Box fährt selbst herunter, poweroff sichert
+# die Daten – darum die Wartezeit-Ansage.
+DEFAULT_SHUTDOWN_MESSAGE = (
+    "Die Box wird heruntergefahren. Bitte etwa zwanzig Sekunden warten, "
+    "bis es still ist. Danach können Sie den Strom ziehen.")
+
 
 class BoxKeypadActions:
     def __init__(
@@ -47,6 +53,7 @@ class BoxKeypadActions:
         admin_action: Callable[[], str | None] | None = None,
         duck: Callable[[bool], None] | None = None,
         shutdown_tone: Callable[[], None] | None = None,
+        shutdown_message: str = DEFAULT_SHUTDOWN_MESSAGE,
     ) -> None:
         self._op = operation
         self._fav = favorites
@@ -71,6 +78,7 @@ class BoxKeypadActions:
         self._duck = duck
         # Letzter, deutlicher Ton beim Herunterfahren (Software ist danach weg).
         self._shutdown_tone = shutdown_tone
+        self._shutdown_message = shutdown_message
         self._browse_index = -1
 
     @staticmethod
@@ -251,9 +259,7 @@ class BoxKeypadActions:
         # Ansage zu Ende sprechen, BEVOR der Pi ausgeht (sonst wird sie abgeschnitten).
         # Die Software kann am Ende nicht mehr piepen, darum nennt die Ansage eine
         # Wartezeit und ein kurzer Abschalt-Ton quittiert den Start.
-        self._say.say_blocking(
-            "Die Box wird heruntergefahren. Bitte etwa zwanzig Sekunden warten, "
-            "bis es still ist. Danach können Sie den Strom ziehen.")
+        self._say.say_blocking(self._shutdown_message)
         if self._shutdown_tone is not None:
             self._shutdown_tone()
         if self._shutdown is None:

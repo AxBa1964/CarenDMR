@@ -1,12 +1,10 @@
-# CarenDMR 0.2.1.134
+# CarenDMR 0.2.1.135
 
-Abschalt-Ton kommt jetzt NACH dem Beenden der Box (wie gewünscht per Startscript):
+Der Abschalt-Ton bedeutet jetzt „Strom darf raus": Das Startscript sichert die
+Daten (sync) vor dem Ton. Nach dem Ton ist alles auf der SD-Karte und der Stecker
+darf gezogen werden – auch wenn die grüne Lampe noch kurz blinkt.
 
-Im Dienst-Betrieb beendet sich die Box über die Aus-Taste nur sauber; das
-Startscript packaging/box_run.sh spielt dann den Abschalt-Ton und fährt erst
-danach den Pi herunter. So weiß man hörbar, dass die Box-Software aus ist.
-
-Bestehende Installation aktualisieren:
+Aktualisieren:
   cd ~/CarenDMR && git pull
-  sudo bash packaging/install_box_service.sh
+  sudo bash packaging/install_box_service.sh   # falls Dienst schon eingerichtet
   sudo systemctl restart carendmr-box

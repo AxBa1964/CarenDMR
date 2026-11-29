@@ -266,10 +266,11 @@ Ab jetzt gilt:
 
 - **Einschalten / Strom stecken** → Pi fährt hoch → Box startet automatisch und
   meldet sich per Ansage.
-- **Großer Kreis 3 s** → Ansage „wird heruntergefahren …", dann (nach dem Beenden
-  der Box) der **Abschalt-Ton**, dann fährt der Pi herunter. Nach etwa 20 Sekunden
-  ist er aus und der Strom kann gezogen werden. Beim nächsten Einschalten startet
-  die Box wieder von selbst.
+- **Großer Kreis 3 s** → Ansage „wird heruntergefahren, nach dem Ton Strom ziehen".
+  Das Startscript sichert dann die Daten (`sync`) und spielt den **Abschalt-Ton**.
+  **Ab dem Ton darf der Strom gezogen werden** – auch wenn die grüne Lampe noch
+  kurz weiterblinkt (der Pi fährt dann nur noch aus; die Daten sind schon sicher).
+  Beim nächsten Einschalten startet die Box wieder von selbst.
 - **Web-Verwaltung → System → „Betrieb neu starten"** → nur die Box-Software
   startet neu (zurück in den normalen Tastenbetrieb), ohne den ganzen Pi neu zu
   booten. „Box neu starten" bootet den ganzen Pi.

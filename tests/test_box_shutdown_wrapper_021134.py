@@ -45,6 +45,18 @@ def test_managed_shutdown_requests_exit_without_poweroff(tmp_path):
     assert any("heruntergefahren" in t for t in voice.spoken)
 
 
+def test_shutdown_message_is_configurable(tmp_path):
+    voice = FakeVoice()
+    actions = BoxKeypadActions(
+        FakeOp(), BoxFavoritesService(tmp_path), Announcer(voice, synchronous=True),
+        shutdown_action=lambda: None,
+        shutdown_message="Die Box wird heruntergefahren. Nach dem Ton können Sie den Strom ziehen.",
+        background=lambda f: f(),
+    )
+    actions.shutdown()
+    assert voice.spoken[0].endswith("Nach dem Ton können Sie den Strom ziehen.")
+
+
 def test_shutdown_exit_code_is_42():
     assert SHUTDOWN_EXIT_CODE == 42
 

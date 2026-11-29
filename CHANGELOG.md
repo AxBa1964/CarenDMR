@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1.135 – Abschalt-Ton bedeutet jetzt „Strom darf raus"
+
+- Das Startscript sichert die Daten (`sync`) jetzt **vor** dem Abschalt-Ton. Damit ist nach dem Ton alles auf der SD-Karte und der Strom darf gezogen werden – auch wenn die grüne Lampe noch kurz weiterblinkt (der Pi fährt dann nur noch aus).
+- Passende Ansage im Dienst-Betrieb: „Die Box wird heruntergefahren. Nach dem Ton können Sie den Strom ziehen." (Von Hand gestartet weiterhin die Wartezeit-Ansage, da dort `poweroff` selbst sichert.)
+
 ## 0.2.1.134 – Abschalt-Ton kommt NACH dem Beenden der Box (Startscript)
 
 - Umgesetzt wie gewünscht: Im Dienst-Betrieb beendet sich die Box über die Aus-Taste nur sauber (statt selbst herunterzufahren); das Startscript `packaging/box_run.sh` spielt **dann** – also nachdem die Box-Software beendet ist – den Abschalt-Ton und fährt erst danach den Pi herunter. So ist der Ton ein zuverlässiger „jetzt ist die Box aus"-Marker.
