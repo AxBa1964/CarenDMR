@@ -41,7 +41,8 @@ def default_key_configs() -> dict[str, KeyConfig]:
     configs[QUIETER] = KeyConfig()
     configs[INFO] = KeyConfig(has_long=True, has_double=True)
     configs[X] = KeyConfig(has_long=True)
-    configs[POWER] = KeyConfig(has_long=True, long_seconds=POWER_LONG_SECONDS)
+    # Großer Kreis: lang (3 s) Herunterfahren, dreimal kurz = Web-Verwaltung starten.
+    configs[POWER] = KeyConfig(has_long=True, has_triple=True, long_seconds=POWER_LONG_SECONDS)
     return configs
 
 
@@ -61,6 +62,7 @@ class KeypadActions(Protocol):
     def who_was_that(self) -> None: ...
     def switch_network(self) -> None: ...
     def shutdown(self) -> None: ...
+    def start_admin(self) -> None: ...
 
 
 class KeypadController:
@@ -86,6 +88,7 @@ class KeypadController:
             (X, Gesture.SHORT): a.who_was_that,
             (X, Gesture.LONG): a.switch_network,
             (POWER, Gesture.LONG): a.shutdown,
+            (POWER, Gesture.TRIPLE): a.start_admin,
         }
         for slot, name in enumerate(FAV, start=1):
             table[(name, Gesture.SHORT)] = (lambda s=slot: a.select_hotlist(s))

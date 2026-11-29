@@ -23,6 +23,7 @@ class Gesture(str, Enum):
     SHORT = "short"
     LONG = "long"
     DOUBLE = "double"
+    TRIPLE = "triple"
     HOLD_START = "hold_start"
     HOLD_END = "hold_end"
 
@@ -36,6 +37,7 @@ class KeyConfig:
     """Welche Gesten eine Taste kennt und mit welchen Schwellen (Sekunden)."""
     has_long: bool = False
     has_double: bool = False
+    has_triple: bool = False
     is_hold: bool = False
     long_seconds: float = DEFAULT_LONG_SECONDS
     double_window: float = DEFAULT_DOUBLE_WINDOW
@@ -46,6 +48,8 @@ class _KeyState:
     press_time: float | None = None
     long_fired: bool = False
     awaiting_double_until: float | None = None
+    clicks: int = 0
+    triple_deadline: float | None = None
 
 
 class GestureRecognizer:
@@ -79,8 +83,14 @@ class GestureRecognizer:
         else:
             self._on_release(key, config, state, now)
 
+    @staticmethod
+    def _reset_clicks(state: _KeyState) -> None:
+        state.clicks = 0
+        state.triple_deadline = None
+
     def _on_press(self, key: str, config: KeyConfig, state: _KeyState, now: float) -> None:
-        if (config.has_double and state.awaiting_double_until is not None
+        if (config.has_double and not config.has_triple
+                and state.awaiting_double_until is not None
                 and now <= state.awaiting_double_until):
             # Zweiter Druck im Fenster → Doppelklick; dieser Druck wird „verbraucht".
             state.awaiting_double_until = None
@@ -97,7 +107,16 @@ class GestureRecognizer:
         held = now - state.press_time
         state.press_time = None
         if config.has_long and held >= config.long_seconds:
+            self._reset_clicks(state)
             self._on_gesture(key, Gesture.LONG)
+            return
+        if config.has_triple:
+            # Dreifachklick: Klicks zählen, bei drei sofort auslösen.
+            state.clicks += 1
+            state.triple_deadline = now + config.double_window
+            if state.clicks >= 3:
+                self._reset_clicks(state)
+                self._on_gesture(key, Gesture.TRIPLE)
             return
         if config.has_double:
             state.awaiting_double_until = now + config.double_window
@@ -111,7 +130,12 @@ class GestureRecognizer:
                     and (now - state.press_time) >= config.long_seconds):
                 state.long_fired = True
                 state.press_time = None
+                self._reset_clicks(state)
                 self._on_gesture(key, Gesture.LONG)
             if state.awaiting_double_until is not None and now > state.awaiting_double_until:
                 state.awaiting_double_until = None
                 self._on_gesture(key, Gesture.SHORT)
+            if state.triple_deadline is not None and now > state.triple_deadline:
+                # Zu wenige Klicks für den Dreifachklick – verwerfen (diese Taste hat
+                # keine Einzel-/Doppelaktion).
+                self._reset_clicks(state)

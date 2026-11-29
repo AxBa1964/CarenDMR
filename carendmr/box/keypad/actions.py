@@ -44,6 +44,7 @@ class BoxKeypadActions:
         signal_after_tx: bool = True,
         talkgroup_mode: str = "name_nummer",
         volume_levels: int = 10,
+        admin_action: Callable[[], str | None] | None = None,
     ) -> None:
         self._op = operation
         self._fav = favorites
@@ -62,6 +63,8 @@ class BoxKeypadActions:
         self._signal_after_tx = bool(signal_after_tx)
         self._talkgroup_mode = talkgroup_mode
         self._volume_levels = max(2, int(volume_levels))
+        # Startet die Web-Verwaltung (Affengriff: großer Kreis dreimal kurz).
+        self._admin_action = admin_action
         self._browse_index = -1
 
     @staticmethod
@@ -111,10 +114,23 @@ class BoxKeypadActions:
 
     # ------------------------------------------------- Favoriten/Hotliste
     def _favorites(self):
+        # Vor dem Lesen neu laden, damit Änderungen aus der Web-Verwaltung
+        # (während die Box läuft) sofort wirken.
+        try:
+            self._fav.load()
+        except Exception:
+            pass
         return self._fav.favorites(self._network)
 
+    def _hotlist(self):
+        try:
+            self._fav.load()
+        except Exception:
+            pass
+        return self._fav.hotlist(self._network)
+
     def select_hotlist(self, slot: int) -> None:
-        hotlist = self._fav.hotlist(self._network)
+        hotlist = self._hotlist()
         channel = hotlist[slot - 1] if 1 <= slot <= len(hotlist) else None
         if channel is None:
             self._say.announce(f"Platz {slot} ist frei.")
@@ -201,6 +217,20 @@ class BoxKeypadActions:
 
     def switch_network(self) -> None:
         self._say.announce("Netzwechsel ist noch nicht eingerichtet.")
+
+    # ------------------------------------------------------- Web-Verwaltung
+    def start_admin(self) -> None:
+        """Startet die Web-Verwaltung (läuft dank dmix neben dem Funk weiter)."""
+        if self._admin_action is None:
+            self._say.announce("Verwaltung ist hier nicht verfügbar.")
+            return
+        self._say.announce("Verwaltung wird gestartet.")
+        try:
+            info = self._admin_action()
+        except Exception as error:
+            self._say.announce(f"Verwaltung konnte nicht starten: {error}")
+            return
+        self._say.announce(f"Verwaltung läuft. {info}" if info else "Verwaltung läuft.")
 
     # ----------------------------------------------------------- Ausschalten
     def shutdown(self) -> None:

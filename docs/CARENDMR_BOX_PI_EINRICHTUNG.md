@@ -144,6 +144,11 @@ git pull
   - **PTT** halten: senden
   - **X** und **Netz-Wechsel**: sagen noch „kommt im nächsten Schritt"
   - **◯ großer Kreis** 3 s: Herunterfahren
+  - **◯ großer Kreis dreimal kurz** (klack-klack-klack): Web-Verwaltung starten –
+    die Box sagt die Adresse an (`carendmr-box.local:8080` und die IP). Funk läuft
+    dabei weiter (dank dmix). Im Browser administrieren; zum Zurücksetzen auf den
+    normalen Betrieb in der Web-Verwaltung unter „System" neu starten (sauberer
+    Dienst-Neustart kommt mit dem Autostart, Schritt 4).
 - Beenden mit **Strg+C**.
 
 Audiogeräte vorher einmal in der Web-Verwaltung wählen (USB-Soundkarte). `--box`

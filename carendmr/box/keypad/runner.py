@@ -124,6 +124,44 @@ def _make_vibration(gpio_pin: int) -> tuple[Callable[[], None], Callable[[], Non
     return pulse, close
 
 
+def _make_admin_starter(project_root: Path, say: Callable[[str], None]):
+    """Liefert (start, close): startet die Web-Verwaltung in einem Thread.
+
+    Dank dmix läuft sie neben dem Funk. ``start`` ist idempotent und gibt eine
+    kurze Adresse für die Ansage zurück.
+    """
+    import threading
+
+    from carendmr.box.web.server import DEFAULT_PORT, make_server
+
+    from .status_info import box_status
+
+    state: dict[str, object] = {"server": None}
+
+    def start() -> str:
+        if state["server"] is not None:
+            return f"Läuft schon. Adresse carendmr-box.local, Port {DEFAULT_PORT}."
+        server = make_server(project_root, port=DEFAULT_PORT)   # OSError → Aufrufer meldet
+        threading.Thread(target=server.serve_forever, name="CarenDMR-BoxWeb", daemon=True).start()
+        state["server"] = server
+        say(f"Web-Verwaltung läuft: http://carendmr-box.local:{DEFAULT_PORT}")
+        ip = box_status().ip_address
+        where = f"Adresse carendmr-box.local, Port {DEFAULT_PORT}."
+        return f"{where} IP {ip}." if ip else where
+
+    def close() -> None:
+        server = state.get("server")
+        if server is not None:
+            try:
+                server.shutdown()
+                server.server_close()
+            except Exception:
+                pass
+            state["server"] = None
+
+    return start, close
+
+
 def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) -> int:
     from carendmr.application.station_settings_service import StationSettingsService
     from carendmr.box import system_control
@@ -179,6 +217,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
     announcer.on_speaking = duck
 
     favorites = BoxFavoritesService(project_root)
+    admin_start, admin_close = _make_admin_starter(project_root, say)
     actions = BoxKeypadActions(
         operation, favorites, announcer,
         volume_step_percent=config.volume_step_percent,
@@ -190,6 +229,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         signal_after_tx=config.behavior.signal_after_tx,
         talkgroup_mode=config.behavior.talkgroup_announce,
         volume_levels=config.behavior.volume_levels,
+        admin_action=admin_start,
     )
     controller = KeypadController(actions)
 
@@ -222,6 +262,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         pass
     finally:
         source.close()
+        admin_close()
         operation.close()
         announcer.close()
         vib_close()

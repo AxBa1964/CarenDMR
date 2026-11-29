@@ -1,12 +1,12 @@
-# CarenDMR 0.2.1.125
+# CarenDMR 0.2.1.126
 
-Tastenbetrieb der Box – anpassbar und bedienerfreundlicher:
+Web-Verwaltung ohne Konsolen-Wechsel starten.
 
-- Doppelton „zurück auf Empfang" nach dem Loslassen von PTT (Einzel-Piep beim
-  Senden, Doppelton beim Zurückschalten).
-- Lautstärke in Stufen 1–10 statt krummer Prozente („Lautstärke 5.").
-- Talkgroup-Ansage wählbar: Name und Nummer, nur Nummer oder nur Name.
-- Einstellbar in `config/keypad.local.json` (Abschnitt „bedienung"); eine
-  Bedien-Seite in der Web-Verwaltung folgt.
+- Großer Kreis dreimal kurz (klack-klack-klack) startet die Web-Verwaltung aus dem
+  laufenden Tastenbetrieb heraus; die Box sagt die Adresse an. Funk und Verwaltung
+  laufen gleichzeitig (dank dmix) – die Box muss nicht beendet werden.
+- Favoriten-Änderungen aus der Web-Verwaltung wirken sofort (Live-Nachladen).
+- Zum Zurücksetzen auf den normalen Betrieb in der Web-Verwaltung unter „System"
+  neu starten (sauberer Dienst-Neustart kommt mit dem Autostart).
 
 Testen: auf dem Pi `git pull`, dann `.venv/bin/python main.py --box-keypad`.

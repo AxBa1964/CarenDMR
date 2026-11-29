@@ -131,8 +131,13 @@ Gestenerkennung (kurz/lang/lang-3s/doppelt), `KeypadController`, Ansager
 - [x] **0.2.1.125**: Doppelton nach dem Senden; Lautstärke als Stufe 1–10; Talkgroup-
       Ansage Name+Nummer/Nummer/Name; alles über `keypad.local.json` (Abschnitt
       „bedienung") einstellbar.
-- [ ] **0.2.1.126**: Web-Seite „Bedienung" (Signaltöne an/aus, Talkgroup-Ansage-Modus,
-      Lautstärke-Stufen, Ansagegeschwindigkeit) – schreibt `keypad.local.json`.
+- [x] **0.2.1.126**: Affengriff – großer Kreis dreimal kurz startet die Web-Verwaltung
+      aus dem Tastenbetrieb (läuft dank dmix parallel zum Funk); Dreifachklick-Geste;
+      Favoriten werden live nachgeladen.
+- [ ] Web-Seite „Bedienung" (Signaltöne an/aus, Talkgroup-Ansage-Modus, Lautstärke-
+      Stufen, Ansagegeschwindigkeit) – schreibt `keypad.local.json`. Dazu: „Betrieb neu
+      starten" in der Web-Verwaltung (sauber mit systemd, Schritt 4), damit geänderte
+      Bedien-Einstellungen ohne SSH wirken.
 - [ ] **Schritt 3 (danach)**: „Wer war das?" aus RX-Ereignissen; Netz-Wechsel (Empfang).
 - [ ] **Schritt 4 (danach)**: systemd-Autostart beim Booten + Herunterfahren mit Ansage.
 - [ ] Prüfen am Pi: Piep/Doppelton gut hörbar? Ducking-Stärke (Stumm vs. nur leiser)?

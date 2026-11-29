@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.126 – Web-Verwaltung per Affengriff starten (ohne Konsole)
+
+- Neu: **Großer Kreis dreimal kurz** (klack-klack-klack) startet die Web-Verwaltung direkt aus dem laufenden Tastenbetrieb. Die Box sagt die Adresse an (`carendmr-box.local:8080` und die IP). Funk und Verwaltung laufen gleichzeitig (dank dmix) – man muss die Box nicht mehr beenden, um zu administrieren.
+- Neue Geste „Dreifachklick" in der Gestenerkennung; der große Kreis: lang (3 s) = Herunterfahren, dreimal kurz = Verwaltung.
+- Favoriten werden im Tastenbetrieb vor jedem Zugriff frisch geladen, sodass Änderungen aus der Web-Verwaltung sofort wirken (ohne Neustart). Andere Bedien-Einstellungen greifen nach einem Neustart.
+- Hinweis: Zum Zurücksetzen auf den normalen Betrieb in der Web-Verwaltung unter „System" neu starten; ein sauberer Dienst-Neustart kommt mit dem Autostart (Schritt 4).
+
 ## 0.2.1.125 – Tastenbetrieb anpassbar: Doppelton, Lautstärke-Stufen, Talkgroup-Ansage
 
 - Neu: Doppelton „zurück auf Empfang" nach dem Loslassen von PTT (spielt erst, wenn das Mikrofon wieder zu ist). Zusammen mit dem Einzel-Piep vorm Senden weiß man ohne Sehen, wann gesendet wird und wann wieder Empfang ist.
