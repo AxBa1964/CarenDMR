@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.104 – Tastenfeld: Blende über den Tasten
+
+- Neues Teil `blende` im CAD-Modell des Tastenfelds (`hardware/keypad/cad/tastenfeld.py`, STL/STEP in `out/`): liegt auf der Tastenplatte und verdeckt die Schalter unter den Kappen, wie der Rahmen einer normalen Tastatur.
+- Öffnungen je Tastengruppe (Kappe 18 + 2 × 0,8 Spiel), 6 mm hoch nach Messung (Kappen-Unterkante 5 mm über der Platte), Kanten angefast, Orientierungsnoppe vorne Mitte. Befestigung mit 4 × M3 × 10 Zylinderkopf, versenkt, in die vorhandenen Einschmelzmuttern.
+- Das CAD-Modell, die Firmware-Dateien und das Tastenfeld-Konzept sind vom Zweig `claude/lucid-dirac-3b4o0u` übernommen (nur `hardware/keypad/` und `docs/TASTENFELD_KONZEPT.md`; der `KeypadService` in CarenDMR noch nicht).
+
 ## 0.2.1.103 – Box-Web: freundlicheres Aussehen (gleiche Funktion)
 
 - Die Web-Verwaltung bekommt ein wertigeres, aber weiterhin schlichtes Aussehen: Kopfzeile mit Markenzeichen, Karten-Layout, abgerundete Eingabefelder, farbige Schaltflächen, hell/dunkel je nach System.

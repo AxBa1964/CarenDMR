@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 27.11.2026, Version 0.2.1.103.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.104.
 
 ## Stand
 
@@ -20,6 +20,8 @@ Einzige Quelle für den Projektstand. Stand: 27.11.2026, Version 0.2.1.103.
   Windows auf dem Laptop).
 - 0.2.1.95: FM-Funknetz Schritt 1 – anmelden und empfangen (`--fm-listen`),
   `docs/FM_FUNKNETZ.md`; lokal gegen Test-Reflektor geprüft, echter Server noch offen.
+- 0.2.1.97–0.2.1.103: CarenDMR-Box Web-Verwaltung (siehe unten).
+- 0.2.1.104: Tastenfeld-Blende (CAD, STL); Tastenfeld-CAD auf diesen Zweig übernommen.
 - Setup 0.2.1.92 gebaut und als `CarenDMR-Setup-0.2.1.92.zip` unter
   dk7ee.de/download abgelegt; Projektseite dk7ee.de/carendmr.html bietet den
   Download direkt an, GitHub nur noch unten als Quellcode-Verweis.
@@ -84,8 +86,12 @@ Skizze: `docs/entwurf/blende_vorschlag.png`. Entschieden:
 - CAD-Modell vom Zweig `claude/lucid-dirac-3b4o0u` auf den Arbeitszweig holen,
   neues Teil `blende` (STEP/STL) in `tastenfeld.py`. Druck Oberseite nach unten.
 - Kappe 7 hoch, Plättchen 2 hoch.
-- [ ] Fehlt: Maß Oberseite Tastenplatte → Oberkante Plättchen (Taste nicht gedrückt).
-- [ ] Danach „jetzt umsetzen“.
+- [x] Gemessen 14 mm → Blende 6 hoch; umgesetzt in 0.2.1.104
+      (`hardware/keypad/cad/out/stl/blende.stl`), Schrauben 4 × M3 × 10 Zylinderkopf.
+- [ ] Blende drucken, aufsetzen, Spiel der Kappen prüfen (sonst `bezel_clear` ändern).
+- [ ] Zweige zusammenführen: `KeypadService` und Tests (0.2.1.93 auf
+      `claude/lucid-dirac-3b4o0u`) fehlen noch auf diesem Zweig; die Versionsnummern
+      0.2.1.93–0.2.1.96 sind auf beiden Zweigen doppelt vergeben.
 
 ## Tests in der installierten Exe 0.2.1.92
 
