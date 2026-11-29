@@ -26,11 +26,15 @@ Alle weiteren Befehle laufen auf dem Pi.
 
 ```bash
 sudo apt update
-sudo apt install -y git cmake ninja-build g++ libboost-dev python3-venv alsa-utils libopus0
+sudo apt install -y git cmake ninja-build g++ libboost-dev python3-venv alsa-utils \
+  libopus0 libportaudio2 swig python3-dev liblgpio-dev tmux
 git clone https://github.com/AxBa1964/CarenDMR.git
 cd CarenDMR
 python3 -m venv .venv
 .venv/bin/pip install -r requirements-box.txt
+# GPIO (Tasten, Vibration) – nur auf dem Pi, braucht die oben installierten
+# Pakete swig und liblgpio-dev:
+.venv/bin/pip install lgpio gpiozero
 ```
 
 Später aktualisieren: `cd ~/CarenDMR && git pull`.
@@ -105,5 +109,5 @@ cd ~/CarenDMR
   man sich echt über den Funk.
 - Zahl eingeben wechselt die Talkgroup, `s` zeigt den Status, `q` beendet.
 
-Zusätzliche Pakete dafür: `sudo apt install -y libportaudio2` und die
-Python-Pakete aus `requirements-box.txt` (sounddevice, scipy).
+Alle nötigen Pakete sind in Schritt 3 oben enthalten (System: `libportaudio2`,
+`swig`, `liblgpio-dev`; Python: `sounddevice`, `scipy`, `lgpio`, `gpiozero`).
