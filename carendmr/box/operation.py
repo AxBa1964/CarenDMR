@@ -62,6 +62,16 @@ class BoxOperation:
     def connect(self, talkgroup: int, timeslot: int = 2, call_type: str = "group",
                 *, wait_seconds: float | None = None) -> bool:
         call_type, notice = required_call_type(int(talkgroup), call_type)
+        # Laufende Sendung und Verbindung erst beenden: Die Zustandsmaschine
+        # erlaubt keinen direkten Wechsel connected -> connecting (wie das
+        # Hauptfenster: erst trennen, dann neu verbinden).
+        if self._transmitting:
+            self.stop_tx()
+        if not getattr(self.controller.snapshot(), "can_edit_parameters", True):
+            try:
+                self.controller.disconnect(wait_timeout=6.0)
+            except Exception:
+                pass
         self.controller.connect(int(talkgroup), int(timeslot), call_type)
         self.talkgroup, self.timeslot, self.call_type = int(talkgroup), int(timeslot), call_type
         if notice:

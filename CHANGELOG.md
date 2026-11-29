@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1.112 – Box-Betrieb: Talkgroup-Wechsel im laufenden Betrieb
+
+- Behoben: Ein Talkgroup-Wechsel bei bestehender Verbindung brach mit „Ungültiger Betriebszustandswechsel: connected -> connecting“ ab. Die Box trennt jetzt erst und verbindet dann neu (wie das Hauptfenster). Eine laufende Sendung wird dabei zuerst beendet.
+
 ## 0.2.1.111 – Mikrofon-Verstärkung für den Sendeweg
 
 - Neu: `tx_input_gain_db` hebt ein leises Mikrofon vor dem Kodieren an (0–24 dB, Standard 0 = unverändert), mit Übersteuerungsschutz. Der bisherige Mikrofonpegel in Prozent konnte nur leiser machen; diese Verstärkung macht wirklich lauter. Für den Desktop ändert sich nichts (Standard 0 dB).

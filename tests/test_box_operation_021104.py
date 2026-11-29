@@ -19,6 +19,7 @@ class FakeController:
 
     def connect(self, tg, ts, call_type):
         self.connected = (tg, ts, call_type)
+        self.connected_state = True
         self.events.append(f"connect {tg} {ts} {call_type}")
         return True
 
@@ -35,15 +36,21 @@ class FakeController:
         return True
 
     def disconnect(self, *, wait_timeout=None):
+        self.connected_state = False
         self.events.append("disconnect")
         return True
 
     ready = True
+    connected_state = False
 
     def snapshot(self):
         from types import SimpleNamespace
 
-        return SimpleNamespace(state=SimpleNamespace(name="CONNECTED"), can_transmit=self.ready)
+        return SimpleNamespace(
+            state=SimpleNamespace(name="CONNECTED"),
+            can_transmit=self.ready,
+            can_edit_parameters=not self.connected_state,
+        )
 
 
 class FakeCore:
@@ -260,3 +267,10 @@ def test_console_t_toggles_and_h_helps(tmp_path, monkeypatch):
     assert rc == 0
     assert controller.events.count("ptt_start") == 1 and controller.events.count("ptt_stop") == 1
     assert any("Bedienung" in s for s in say)
+
+
+def test_switch_talkgroup_disconnects_first():
+    op, controller, said = _operation()
+    op.connect(91)                 # verbunden
+    op.connect(262)                # Wechsel -> erst trennen, dann verbinden
+    assert controller.events == ["connect 91 2 group", "disconnect", "connect 262 2 group"]
