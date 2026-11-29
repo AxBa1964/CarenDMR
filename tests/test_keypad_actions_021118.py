@@ -232,7 +232,10 @@ def test_action_where_am_i_and_status(tmp_path):
     actions, op, _f, voice = _actions(tmp_path)
     op.talkgroup = 262
     actions.where_am_i()
+    # Lautstärke als Stufe, nicht als krummer Prozentwert (0.2.1.146).
     assert "262" in voice.spoken[-1] and "Lautstärke" in voice.spoken[-1]
+    assert "Prozent" not in voice.spoken[-1]
+    assert f"Lautstärke {actions._volume_level()}." in voice.spoken[-1]
     actions.full_status()
     assert "Version" in voice.spoken[-1]
 

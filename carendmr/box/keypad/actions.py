@@ -244,7 +244,9 @@ class BoxKeypadActions:
         else:
             art = "Privatruf" if self._op.call_type == "private" else "Gruppenruf"
             where = f"Talkgroup {talkgroup}, {art}."
-        self._say.announce(f"Netz DMR. {where} Lautstärke {self._op.output_volume_percent} Prozent.")
+        # Lautstärke als Stufe ansagen (wie die Lauter/Leiser-Tasten), nicht als
+        # krummen Prozentwert – sonst hieße es z. B. „280 Prozent" statt „Stufe 7".
+        self._say.announce(f"Netz DMR. {where} Lautstärke {self._volume_level()}.")
 
     def full_status(self) -> None:
         self._say.announce(box_status(runner=self._status_runner).spoken())

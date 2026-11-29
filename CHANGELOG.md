@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1.146 – Box: Info-Ansage nennt die Lautstärke-Stufe (nicht krumme Prozente)
+
+- Die Info-Taste sagte die Lautstärke bisher als rohen Prozentwert („Lautstärke 280 Prozent"), die Lauter/Leiser-Tasten dagegen als Stufe („Lautstärke 7"). Jetzt sagt auch die Info-Ansage die **Stufe 1–10** – einheitlich und verständlich.
+
 ## 0.2.1.145 – Box: Piper resident (Modell einmal laden → Ansagen ~halb so langsam)
 
 - **Ursache der ~3 s Verzögerung pro Ansage:** Die Box startete bei jeder Ansage einen neuen `piper`-Prozess, der das 63-MB-Modell **jedes Mal neu lud**. Messung am Pi 4: Modell laden **1,53 s**, Synthese „warm" **1,33 s** – das Laden war also fast die Hälfte und völlig unnötig wiederholt.

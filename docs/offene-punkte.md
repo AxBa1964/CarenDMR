@@ -1,6 +1,8 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.145.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.146.
+- 0.2.1.146: Info-Ansage nennt die Lautstärke als Stufe 1–10 (nicht mehr als
+  krummen Prozentwert) – einheitlich mit den Lauter/Leiser-Tasten.
 
 ## Stand
 

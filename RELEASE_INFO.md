@@ -1,10 +1,6 @@
-# CarenDMR 0.2.1.145
+# CarenDMR 0.2.1.146
 
-Box: Piper-Ansagen deutlich schneller. Bisher lud die Box bei JEDER Ansage das
-63-MB-Modell neu (Messung Pi 4: 1,53 s laden + 1,33 s synthetisieren = ~3 s). Jetzt
-wird das Modell beim Start EINMAL geladen (residente Python-API) und bleibt im
-Speicher - pro Ansage bleibt nur die Synthese (~1,3 s). Klappt das Laden nicht,
-spricht die Box mit espeak-ng weiter und schreibt den Grund ins Log.
-
-Bei Bedarf noch schneller: kleineres Modell de_DE-thorsten-low oder feste Ansagen
-vorrendern.
+Box: Die Info-Ansage nennt die Lautstärke jetzt als Stufe 1-10 (wie die
+Lauter/Leiser-Tasten) statt als krummen Prozentwert. Vorher sagte sie z. B.
+"Lautstärke 280 Prozent", obwohl die Tasten "Lautstärke 7" ansagen - jetzt
+einheitlich.
