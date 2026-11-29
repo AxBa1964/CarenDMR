@@ -175,3 +175,56 @@ eintragen:
 
 Fehlt Piper oder das Modell, spricht die Box automatisch mit espeak-ng weiter –
 sie fällt nie stumm aus.
+
+### 8.4 Ansage UND Empfang gleichzeitig: ALSA-dmix einrichten (wichtig)
+
+Der Empfang hält die USB-Soundkarte offen, solange die Box verbunden ist. ALSA
+lässt pro Karte aber nur **ein** Programm gleichzeitig – deshalb kann die Ansage
+nicht spielen, während der Empfang läuft (Fehler „AlsaOpen failed"). Lösung:
+**dmix** mischt mehrere Tonquellen auf eine Karte.
+
+1. USB-Soundkarte und ihre Kartennummer finden:
+
+   ```bash
+   aplay -l
+   ```
+   Beispielzeile: `card 1: Device [USB Audio Device], device 0: ...` → Kartennummer **1**.
+
+2. ALSA-Konfiguration anlegen (Kartennummer `1` ggf. ersetzen):
+
+   ```bash
+   sudo tee /etc/asound.conf >/dev/null <<'CONF'
+   pcm.!default {
+       type asym
+       playback.pcm "plug:dmixer"
+       capture.pcm  "plug:dsnooper"
+   }
+   pcm.dmixer {
+       type dmix
+       ipc_key 2048
+       slave { pcm "hw:1,0"; rate 48000; channels 2 }
+   }
+   pcm.dsnooper {
+       type dsnoop
+       ipc_key 2049
+       slave { pcm "hw:1,0"; rate 48000; channels 1 }
+   }
+   ctl.!default { type hw; card 1 }
+   CONF
+   ```
+
+3. In der Web-Verwaltung (Audio) als **Lautsprecher** und **Mikrofon** jeweils den
+   Eintrag **„default"** wählen und speichern. Dann laufen Empfang, Senden und
+   Ansagen alle über dmix und teilen sich die Karte.
+
+4. Testen:
+
+   ```bash
+   cd ~/CarenDMR
+   git pull
+   .venv/bin/python main.py --box-keypad
+   ```
+
+Die Box sagt „Box bereit" (noch vor dem Verbinden) und spricht danach auch während
+des Empfangs. Kommt der Ton verzerrt oder gar nicht, Kartennummer in `/etc/asound.conf`
+prüfen (`aplay -l`) und ob „default" in der Audio-Seite gewählt ist.

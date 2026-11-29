@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.120 – Ansage und Empfang teilen sich die Soundkarte (ALSA dmix)
+
+- Der Empfang hält die USB-Soundkarte offen, solange die Box verbunden ist; ALSA lässt pro Karte nur ein Programm gleichzeitig. Deshalb kam beim Tastenbetrieb weiter „AlsaOpen failed", sobald die Box verbunden war.
+- `--box-keypad` spricht Ansagen und Quittungston jetzt über das ALSA-Standardgerät (`device=None`). Zusammen mit einer dmix-Konfiguration teilen sich Ansage, Empfang und Senden die eine Karte.
+- Begrüßung „Box bereit" wird jetzt vor dem Verbinden gesprochen (Soundkarte noch frei), danach wird verbunden.
+- Neue Anleitung `docs/CARENDMR_BOX_PI_EINRICHTUNG.md` Abschnitt 8.4: `/etc/asound.conf` mit dmix/dsnoop einrichten und in der Web-Verwaltung „default" als Lautsprecher/Mikrofon wählen.
+
 ## 0.2.1.119 – Ansage-Audio an die Soundkarte anpassen
 
 - Behoben: Beim Tastenbetrieb (`--box-keypad`) ließ sich die Ansage nicht abspielen, es kamen ALSA-Fehler („AlsaOpen failed"). Grund: espeak-ng/Piper liefern z. B. 22050 Hz, die USB-Soundkarte der Box will aber 48000 Hz. Ansagen und Quittungston werden jetzt vor der Ausgabe auf die Abtastrate des Geräts umgerechnet (`play_audio`), sodass sich der Ausgang sauber öffnet.

@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.119.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.120.
 
 ## Stand
 
@@ -124,8 +124,11 @@ Gestenerkennung (kurz/lang/lang-3s/doppelt), `KeypadController`, Ansager
 - [ ] **Schritt 3 (0.2.1.120)**: „Wer war das?" aus RX-Ereignissen; Netz-Wechsel (Empfang).
 - [ ] **Schritt 4 (0.2.1.121)**: systemd-Autostart beim Booten + Herunterfahren mit
       Ansage; Feinschliff am Pi.
-- [ ] Bei Bedarf: ALSA-`dmix` auf dem Pi, falls Ansagen während aktivem Empfang
-      auf der USB-Soundkarte blockieren (ein Programm pro Karte ohne Mixing).
+- [x] **0.2.1.120**: Ursache gefunden – der Empfang hält die Soundkarte offen
+      (`listen.py` `output.start()`), ALSA lässt pro Karte nur ein Programm. Ansage
+      läuft jetzt über das Standardgerät; mit ALSA-`dmix` (Anleitung 8.4) teilen sich
+      Ansage, Empfang und Senden die Karte. **Nutzer-Test am Pi offen** (asound.conf
+      einrichten, „default" in der Audio-Seite wählen).
 - [ ] Hardware offen: großer Kreis liegt auf GPIO24, kann die Box nicht aus dem Halt
       einschalten (bräuchte GPIO3/Pin 5). Herunterfahren geht; Einschalten vorerst
       per Stromstecken.

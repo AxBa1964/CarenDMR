@@ -89,7 +89,6 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
     from carendmr.box import system_control
     from carendmr.box.favorites import BoxFavoritesService
     from carendmr.box.operation import BoxOperation, default_talkgroup
-    from carendmr.box.selftest import find_device_index
 
     from .actions import BoxKeypadActions
     from .gpio_source import GpioButtonSource
@@ -103,10 +102,11 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         return 2
 
     config = load_keypad_config(project_root)
-    try:
-        device_index = find_device_index(output=True)
-    except Exception:
-        device_index = None
+    # Ansagen laufen über das ALSA-Standardgerät (device=None). So greift ein
+    # eingerichtetes dmix und Ansage + Empfang teilen sich die Soundkarte. Ohne
+    # dmix kann die Ansage nicht gleichzeitig mit dem Empfang spielen (ALSA lässt
+    # pro Karte nur ein Programm) – siehe docs/CARENDMR_BOX_PI_EINRICHTUNG.md 8.4.
+    device_index = None
 
     voice = build_voice(config.tts, device_index=device_index, say=say)
     vib_pulse, vib_close = _make_vibration(config.vibration_gpio)
@@ -140,13 +140,14 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
     for name, pin, error in source.errors:
         say(f"Taste {name} (GPIO{pin}) konnte nicht belegt werden: {error}")
 
-    # Auf einer Start-Talkgroup verbinden, damit sofort Empfang läuft.
+    # Begrüßung zuerst (Soundkarte noch frei), dann auf einer Start-Talkgroup
+    # verbinden, damit sofort Empfang läuft.
+    announcer.announce("Box bereit. Tasten sind aktiv.")
     try:
         operation.connect(default_talkgroup(project_root))
     except Exception as error:
         say(f"Startverbindung fehlgeschlagen: {error}")
 
-    announcer.announce("Box bereit. Tasten sind aktiv.")
     say("CarenDMR-Box läuft (Tasten aktiv). Beenden mit Strg+C.")
     try:
         while True:
