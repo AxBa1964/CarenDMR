@@ -255,6 +255,14 @@ class BoxWebApp:
         if action == "down":
             service.move_favorite(network, to_int("index"), +1)
             return "Verschoben."
+        if action == "reorder":
+            raw = str(form.get("order", "")).strip()
+            try:
+                order = [int(part) for part in raw.split(",") if part != ""]
+            except ValueError as error:
+                raise BoxFavoritesError("Ungültige Reihenfolge.") from error
+            service.reorder(network, order)
+            return "Reihenfolge gespeichert."
         if action == "assign":
             service.assign_hotlist(network, to_int("slot"), to_int("favorite"))
             return f"Auf Platz {form.get('slot')} gelegt."

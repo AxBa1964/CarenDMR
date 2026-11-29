@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1.116 – Box-Web Talkgroups aufgeräumt
+
+- Breiteres Layout (von 44 auf 68 rem): Das Hauptmenü steht wieder in einer Zeile. Eingabefelder bleiben schmal und lesbar.
+- Favoritenliste als kompakte Tabelle: pro Favorit nur noch eine Zeile mit kleinen Schaltflächen ▲ nach oben, ▼ nach unten, ✕ entfernen (mit Sprachausgabe-Beschriftung). Skaliert auch bei vielen Talkgroups.
+- Neu: Favoriten lassen sich mit der Maus per Ziehen (Drag-and-Drop) umsortieren. Ohne JavaScript und für den Screenreader funktionieren weiter die ▲/▼-Tasten. Die neue Reihenfolge wird serverseitig über die Aktion „reorder" gespeichert.
+- Hotliste 1–4 klarer: kompakte Tabelle; das Auswahlfeld je Taste zeigt die aktuelle Belegung vorausgewählt (oder „— frei, bitte wählen —") statt immer des ersten Favoriten.
+- „Favorit hinzufügen" und „Sichern und laden" sind jetzt ausklappbare Abschnitte, damit Liste und Hotliste im Vordergrund stehen.
+- Funktion, Reihenfolge und Barrierefreiheit (ADR-0014) bleiben unverändert.
+
 ## 0.2.1.115 – Ein Mikrofon-Regler statt zwei
 
 - Vereinfacht: Die Box-Audio-Seite hatte zwei leicht verwechselbare Mikrofon-Regler – einen Prozent-Pegel, der „nur leiser machen“ konnte, und eine dB-Verstärkung. Jetzt gibt es nur noch einen Regler **„Mikrofon-Lautstärke (dB)"** von −20 bis +24 (0 = unverändert, minus = leiser, plus = lauter).

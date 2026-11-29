@@ -30,15 +30,15 @@ html{-webkit-text-size-adjust:100%}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55;
   margin:0;background:var(--bg);color:var(--text);padding:0 16px 48px}
 a{color:var(--accent)}
-.topbar{display:flex;align-items:center;gap:10px;max-width:44rem;margin:0 auto;padding:18px 0 10px}
+.topbar{display:flex;align-items:center;gap:10px;max-width:68rem;margin:0 auto;padding:18px 0 10px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.15rem;color:var(--text)}
 .brand svg{width:28px;height:28px;flex:none;color:var(--accent)}
-nav{display:flex;flex-wrap:wrap;gap:6px;max-width:44rem;margin:0 auto;
+nav{display:flex;flex-wrap:wrap;gap:6px;max-width:68rem;margin:0 auto;
   padding:6px 0 10px;border-bottom:1px solid var(--border)}
 nav a{display:inline-block;padding:8px 13px;border-radius:999px;text-decoration:none;
   color:var(--text);background:transparent}
 nav a:hover{background:rgba(13,125,116,.12)}
-main{max-width:44rem;margin:18px auto 0;background:var(--card);border:1px solid var(--border);
+main{max-width:68rem;margin:18px auto 0;background:var(--card);border:1px solid var(--border);
   border-radius:var(--radius);box-shadow:var(--shadow);padding:24px 26px}
 h1{font-size:1.6rem;margin:0 0 .4rem}
 h2{font-size:1.2rem;margin:1.6rem 0 .25rem;padding-top:1.1rem;border-top:1px solid var(--border)}
@@ -46,9 +46,9 @@ h2:first-of-type{border-top:0;padding-top:.25rem}
 label{display:block;margin-top:1rem;font-weight:600}
 .hint{font-weight:400;color:var(--muted)}
 input[type=text],input[type=number],input[type=password],select,textarea{
-  width:100%;padding:.6rem .7rem;font-size:1rem;margin-top:.35rem;
+  width:100%;max-width:34rem;padding:.6rem .7rem;font-size:1rem;margin-top:.35rem;
   border:1px solid var(--border);border-radius:8px;background:var(--card);color:var(--text)}
-textarea{resize:vertical}
+textarea{max-width:48rem;resize:vertical}
 input:focus-visible,select:focus-visible,textarea:focus-visible,
 button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 button{margin-top:1.25rem;margin-right:.5rem;padding:.65rem 1.25rem;font-size:1rem;font-weight:600;
@@ -65,6 +65,30 @@ li{margin:.55rem 0}
   padding:.75rem 1rem;border-radius:8px;margin-top:1rem}
 .ok{border:1px solid var(--ok-bd);background:var(--ok-bg);color:var(--ok-tx);
   padding:.75rem 1rem;border-radius:8px;margin-top:1rem}
+/* Favoriten- und Hotliste als ruhige Tabelle */
+table.fav{width:100%;border-collapse:collapse;margin:.6rem 0 .2rem}
+table.fav caption{text-align:left;color:var(--muted);font-size:.9rem;padding:.2rem 0 .4rem}
+table.fav th{text-align:left;color:var(--muted);font-weight:600;font-size:.88rem;
+  padding:.3rem .55rem;border-bottom:1px solid var(--border)}
+table.fav td{padding:.45rem .55rem;border-bottom:1px solid var(--border);vertical-align:middle}
+table.fav tr:last-child td{border-bottom:0}
+table.fav form{margin:0;display:inline}
+table.fav select{width:auto;max-width:20rem;margin-top:0;display:inline-block}
+.cell-actions{white-space:nowrap;text-align:right;width:1%}
+.fav-name{font-weight:600}
+.fav-detail{color:var(--muted);font-weight:400}
+.drag-handle{cursor:grab;color:var(--muted);width:1.4rem;text-align:center;
+  user-select:none;font-size:1.1rem}
+tr[draggable]{cursor:default}
+tr.dragging{opacity:.45}
+.iconbtn{margin:0 0 0 .25rem;padding:.4rem .6rem;font-size:1rem;line-height:1;min-width:2.3rem}
+.iconbtn.wide{min-width:0;padding:.4rem .8rem}
+details{margin-top:1.1rem;border:1px solid var(--border);border-radius:8px;
+  padding:0 .85rem;background:var(--card)}
+details[open]{padding-bottom:.6rem}
+summary{cursor:pointer;font-weight:600;padding:.7rem 0;list-style-position:inside}
+.visually-hidden{position:absolute !important;width:1px;height:1px;padding:0;margin:-1px;
+  overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
 @media (max-width:30rem){main{padding:18px 16px}}
 """.strip()
 
@@ -199,6 +223,48 @@ def _hidden(csrf: str, network: str) -> str:
     )
 
 
+# Dünne Hülle: verschiebt Zeilen mit der Maus und schickt die neue Reihenfolge
+# als Aktion „reorder" ab. Ohne JavaScript bleiben die ▲/▼-Tasten der Weg –
+# die eigentliche Umsortier-Logik liegt serverseitig (BoxFavoritesService.reorder).
+_FAV_DRAG_SCRIPT = """
+<script>
+(function(){
+  var body=document.getElementById('fav-rows');
+  if(!body) return;
+  var dragEl=null;
+  body.addEventListener('dragstart',function(e){
+    var tr=e.target.closest('tr[draggable]');
+    if(!tr){return;}
+    dragEl=tr; tr.classList.add('dragging');
+    if(e.dataTransfer){e.dataTransfer.effectAllowed='move';
+      try{e.dataTransfer.setData('text/plain',tr.getAttribute('data-index'));}catch(err){}}
+  });
+  body.addEventListener('dragover',function(e){
+    if(!dragEl){return;}
+    e.preventDefault();
+    var tr=e.target.closest('tr[draggable]');
+    if(!tr||tr===dragEl){return;}
+    var rect=tr.getBoundingClientRect();
+    var after=(e.clientY-rect.top)>rect.height/2;
+    body.insertBefore(dragEl, after?tr.nextSibling:tr);
+  });
+  body.addEventListener('dragend',function(){
+    if(dragEl){dragEl.classList.remove('dragging');}
+    dragEl=null;
+  });
+  body.addEventListener('drop',function(e){
+    e.preventDefault();
+    var rows=body.querySelectorAll('tr[draggable]');
+    var order=[];
+    for(var i=0;i<rows.length;i++){order.push(rows[i].getAttribute('data-index'));}
+    document.getElementById('reorder-order').value=order.join(',');
+    document.getElementById('reorder-form').submit();
+  });
+})();
+</script>
+""".strip()
+
+
 def favorites_page(
     network: str, favorites, hotlist, csrf: str, *, error: str = "", message: str = ""
 ) -> str:
@@ -212,52 +278,104 @@ def favorites_page(
         f'<a href="/talkgroups?netz={other}">zu {escape(other_label)} wechseln</a></p>'
     )
 
-    # Hotliste 1–4
-    slot_options = "".join(
-        f'<option value="{i}">{escape(fav.label())}</option>'
-        for i, fav in enumerate(favorites)
-    )
-    slot_rows = []
-    for slot in range(1, 5):
-        current = hotlist[slot - 1] if slot - 1 < len(hotlist) else None
-        belegt = current.label() if current else "frei"
-        assign = (
-            f'<form method="post" action="/talkgroups" style="display:inline">'
-            f'{_hidden(csrf, network)}'
-            f'<input type="hidden" name="slot" value="{slot}">'
-            f'<label for="fav{slot}">Favorit für Platz {slot}</label>'
-            f'<select id="fav{slot}" name="favorite">{slot_options}</select> '
-            f'<button type="submit" name="aktion" value="assign">auf Platz {slot}</button>'
-            f'</form>'
-        ) if favorites else "<p class=\"hint\">Erst Favoriten anlegen.</p>"
-        clear = (
-            f'<form method="post" action="/talkgroups" style="display:inline">'
-            f'{_hidden(csrf, network)}'
-            f'<input type="hidden" name="slot" value="{slot}">'
-            f'<button type="submit" name="aktion" value="clear_slot">Platz {slot} leeren</button>'
-            f'</form>'
-        ) if current else ""
-        slot_rows.append(f"<li>Platz {slot}: <strong>{escape(belegt)}</strong><br>{assign} {clear}</li>")
-    hotlist_html = "<h2>Hotliste (Tasten 1–4)</h2>\n<ul>\n" + "\n".join(slot_rows) + "\n</ul>"
+    # Welcher Favorit liegt gerade auf welchem Hotlist-Platz? (für die Vorauswahl)
+    index_by_key = {fav.key(network): i for i, fav in enumerate(favorites)}
 
-    # Favoritenliste
-    rows = []
-    for index, fav in enumerate(favorites):
-        buttons = (
-            f'<form method="post" action="/talkgroups" style="display:inline">{_hidden(csrf, network)}'
-            f'<input type="hidden" name="index" value="{index}">'
-            f'<button type="submit" name="aktion" value="up">nach oben</button>'
-            f'<button type="submit" name="aktion" value="down">nach unten</button>'
-            f'<button type="submit" name="aktion" value="remove">entfernen</button></form>'
+    def slot_select(slot: int, current_index) -> str:
+        placeholder = "" if current_index is not None else " selected"
+        options = [
+            f'<option value="" disabled hidden{placeholder}>— frei, bitte wählen —</option>'
+        ]
+        for i, fav in enumerate(favorites):
+            sel = " selected" if i == current_index else ""
+            options.append(f'<option value="{i}"{sel}>{escape(fav.label())}</option>')
+        return (
+            f'<label class="visually-hidden" for="fav{slot}">Favorit für Taste {slot}</label>'
+            f'<select id="fav{slot}" name="favorite">{"".join(options)}</select>'
         )
-        detail = f" · TS{fav.timeslot} · {'privat' if fav.call_type=='private' else 'Gruppe'}" if is_dmr else ""
-        rows.append(f"<li>{escape(fav.label())}{detail}<br>{buttons}</li>")
-    list_html = (
-        "<h2>Favoritenliste</h2>\n<ol>\n" + "\n".join(rows) + "\n</ol>"
-        if favorites else "<h2>Favoritenliste</h2>\n<p class=\"hint\">Noch keine Favoriten.</p>"
-    )
 
-    # Hinzufügen
+    # Hotliste 1–4 als kompakte Tabelle; Auswahlfeld zeigt die aktuelle Belegung.
+    if favorites:
+        hot_rows = []
+        for slot in range(1, 5):
+            current = hotlist[slot - 1] if slot - 1 < len(hotlist) else None
+            current_index = index_by_key.get(current.key(network)) if current else None
+            belegt = current.label() if current else "frei"
+            assign = (
+                f'<form method="post" action="/talkgroups">{_hidden(csrf, network)}'
+                f'<input type="hidden" name="slot" value="{slot}">'
+                f'{slot_select(slot, current_index)}'
+                '<button class="iconbtn wide" type="submit" name="aktion" value="assign">Setzen</button>'
+                '</form>'
+            )
+            clear = (
+                f'<form method="post" action="/talkgroups">{_hidden(csrf, network)}'
+                f'<input type="hidden" name="slot" value="{slot}">'
+                f'<button class="iconbtn wide" type="submit" name="aktion" value="clear_slot" '
+                f'aria-label="Taste {slot} leeren">Leeren</button></form>'
+            ) if current else ""
+            hot_rows.append(
+                f"<tr><td><strong>{slot}</strong></td>"
+                f"<td>{escape(belegt)}</td>"
+                f"<td>{assign} {clear}</td></tr>"
+            )
+        hotlist_html = (
+            "<h2>Hotliste (Tasten 1–4)</h2>\n"
+            '<table class="fav"><caption>Die vier Tasten am Gerät. Das Auswahlfeld '
+            "zeigt die aktuelle Belegung.</caption>\n"
+            "<thead><tr><th>Taste</th><th>Belegt mit</th><th>Ändern</th></tr></thead>\n"
+            "<tbody>\n" + "\n".join(hot_rows) + "\n</tbody></table>"
+        )
+    else:
+        hotlist_html = (
+            "<h2>Hotliste (Tasten 1–4)</h2>\n"
+            '<p class="hint">Erst Favoriten anlegen, dann lassen sie sich auf die '
+            "Tasten 1–4 legen.</p>"
+        )
+
+    # Favoritenliste als Tabelle: Drag-and-Drop (Maus) + ▲ ▼ ✕ (Tastatur/Screenreader).
+    if favorites:
+        fav_rows = []
+        for index, fav in enumerate(favorites):
+            label = escape(fav.label())
+            detail = escape(
+                f" · TS{fav.timeslot} · {'privat' if fav.call_type == 'private' else 'Gruppe'}"
+                if is_dmr else ""
+            )
+            fav_rows.append(
+                f'<tr draggable="true" data-index="{index}">'
+                '<td class="drag-handle" aria-hidden="true" title="Ziehen zum Sortieren">⠿</td>'
+                f'<td><span class="fav-name">{label}</span>'
+                f'<span class="fav-detail">{detail}</span></td>'
+                '<td class="cell-actions">'
+                f'<form method="post" action="/talkgroups">{_hidden(csrf, network)}'
+                f'<input type="hidden" name="index" value="{index}">'
+                f'<button class="iconbtn" type="submit" name="aktion" value="up" '
+                f'aria-label="{label}: nach oben" title="nach oben">▲</button>'
+                f'<button class="iconbtn" type="submit" name="aktion" value="down" '
+                f'aria-label="{label}: nach unten" title="nach unten">▼</button>'
+                f'<button class="iconbtn" type="submit" name="aktion" value="remove" '
+                f'aria-label="{label}: entfernen" title="entfernen">✕</button>'
+                "</form></td></tr>"
+            )
+        reorder_form = (
+            f'<form method="post" action="/talkgroups" id="reorder-form">{_hidden(csrf, network)}'
+            '<input type="hidden" name="aktion" value="reorder">'
+            '<input type="hidden" name="order" id="reorder-order" value=""></form>'
+        )
+        list_html = (
+            "<h2>Favoritenliste</h2>\n"
+            '<table class="fav" id="fav-table"><caption>Mit der Maus ziehen zum '
+            "Sortieren – oder die Tasten ▲ ▼ nutzen.</caption>\n"
+            '<thead><tr><th aria-hidden="true"></th><th>Favorit</th>'
+            '<th class="cell-actions">Sortieren / Entfernen</th></tr></thead>\n'
+            '<tbody id="fav-rows">\n' + "\n".join(fav_rows) + "\n</tbody></table>\n"
+            + reorder_form + "\n" + _FAV_DRAG_SCRIPT
+        )
+    else:
+        list_html = '<h2>Favoritenliste</h2>\n<p class="hint">Noch keine Favoriten.</p>'
+
+    # Favorit hinzufügen (ausklappbar, damit Liste und Hotliste im Vordergrund stehen)
     dmr_fields = (
         '<label for="timeslot">Zeitschlitz</label>'
         '<select id="timeslot" name="timeslot"><option value="2">2</option><option value="1">1</option></select>'
@@ -266,23 +384,23 @@ def favorites_page(
         '<option value="group">Gruppe</option><option value="private">privat</option></select>'
     ) if is_dmr else ""
     add_html = (
-        "<h2>Favorit hinzufügen</h2>\n"
+        "<details><summary>Favorit hinzufügen</summary>\n"
         f'<form method="post" action="/talkgroups">{_hidden(csrf, network)}'
         + _field("name", "Name", hint="z. B. Deutschland")
         + "\n" + _field("talkgroup", "Talkgroup", kind="number", required=True, inputmode="numeric")
         + "\n" + dmr_fields
-        + '\n<button type="submit" name="aktion" value="add">Hinzufügen</button></form>'
+        + '\n<button type="submit" name="aktion" value="add">Hinzufügen</button></form>\n</details>'
     )
 
-    # Import/Export
+    # Import/Export (ausklappbar)
     io_html = (
-        "<h2>Sichern und laden</h2>\n"
+        "<details><summary>Sichern und laden (Import/Export)</summary>\n"
         f'<p><a href="/talkgroups?netz={network}&export=1">Favoriten als Datei speichern (Export)</a></p>\n'
         f'<form method="post" action="/talkgroups">{_hidden(csrf, network)}'
         '<label for="import_text">Favoriten einfügen (JSON)</label>'
-        '<textarea id="import_text" name="import_text" rows="5" style="width:100%"></textarea>'
+        '<textarea id="import_text" name="import_text" rows="5"></textarea>'
         '<label><input type="checkbox" name="replace" value="1"> bestehende Liste ersetzen</label>'
-        '<button type="submit" name="aktion" value="import">Laden</button></form>'
+        '<button type="submit" name="aktion" value="import">Laden</button></form>\n</details>'
     )
 
     body = error_box(error) + ok_box(message) + switch + hotlist_html + list_html + add_html + io_html

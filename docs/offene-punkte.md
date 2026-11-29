@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.115.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.116.
 
 ## Stand
 
@@ -71,28 +71,24 @@ Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.115.
 - [ ] Einrichtungsassistent (abbrechbar, Schritt für Schritt).
 - [ ] Erst auf dem Pi testen; mDNS-Name carendmr-box.local einrichten.
 
-### Optik und Bedienung überarbeiten (gewünscht 29.11.2026)
+### Optik und Bedienung überarbeiten (umgesetzt 0.2.1.116)
 
-Die Web-App ist funktional, aber noch „EDV zu Fuß". 90 % der Einrichtung macht ein
+Die Web-App war funktional, aber noch „EDV zu Fuß". 90 % der Einrichtung macht ein
 Sehender – auch für den soll es bequem sein, ohne die Barrierefreiheit (ADR-0014)
-für Caren aufzugeben. Reihenfolge und Beschriftungen nicht ändern, nur Optik/Bedienung.
+für Caren aufzugeben. Reihenfolge und Beschriftungen unverändert, nur Optik/Bedienung.
 
-- [ ] **Breiteres Layout**: Hauptbereich/Menü von `max-width:44rem` auf ca. 64–72rem.
-      Dann steht das Hauptmenü wieder in einer Zeile (bricht aktuell um). Eingabefelder
-      per `max-width` weiter schmal halten (Lesbarkeit).
-- [ ] **Favoritenliste kompakter**: eine Tabellen-/Zeilenoptik, pro Favorit nur eine
-      Zeile mit kleinen Schaltflächen ▲ nach oben, ▼ nach unten, ✕ entfernen (mit
-      `aria-label`), statt drei großer Buttons je Favorit. Skaliert auch bei 30+ TGs.
-- [ ] **Maus-Komfort (gewählt 29.11.2026)**: Favoriten mit der Maus per Ziehen
-      (Drag-and-Drop) umsortieren, wie bei KDMR. Kleines JavaScript, das die neue
-      Reihenfolge absendet (neue Aktion „reorder"). Die ▲/▼-Buttons bleiben als
-      barrierefreier Weg erhalten (Drag ist nur für Sehende; ohne JS funktioniert
-      weiter alles).
-- [ ] **Hotliste 1–4 klarer**: kompakte 4-Zeilen-Tabelle (Taste 1–4). Das Auswahlfeld
-      je Platz zeigt den aktuell belegten Favoriten vorausgewählt (oder „— frei —"),
-      nicht immer den ersten Eintrag („Deutschland 262"). Setzen/Leeren je Zeile inline.
-- [ ] **Seite ruhiger**: „Favorit hinzufügen" und „Sichern und laden" in ausklappbare
-      Abschnitte (`<details>`), damit Liste und Hotliste im Vordergrund stehen.
+- [x] **Breiteres Layout**: Hauptbereich/Menü von 44 auf 68 rem; Menü in einer Zeile,
+      Eingabefelder per `max-width` weiter schmal (0.2.1.116).
+- [x] **Favoritenliste kompakter**: Tabelle, pro Favorit eine Zeile mit kleinen
+      Schaltflächen ▲/▼/✕ (mit `aria-label`) (0.2.1.116).
+- [x] **Maus-Komfort**: Favoriten per Drag-and-Drop umsortieren (Aktion „reorder",
+      serverseitig getestet); ▲/▼ bleiben als barrierefreier Weg (0.2.1.116).
+- [x] **Hotliste 1–4 klarer**: kompakte Tabelle, Auswahlfeld zeigt die aktuelle
+      Belegung vorausgewählt (oder „— frei, bitte wählen —") (0.2.1.116).
+- [x] **Seite ruhiger**: „Favorit hinzufügen" und „Sichern und laden" als
+      ausklappbare `<details>`-Abschnitte (0.2.1.116).
+- [ ] Noch offen: Am Pi im Browser gegenprüfen (Darstellung, Drag-and-Drop mit der Maus).
+- [ ] Später prüfen: dieselbe kompakte Optik auf den anderen Seiten (Station, FM, Audio)?
 
 ## CarenDMR.box (nach Lieferung des Pi 4)
 

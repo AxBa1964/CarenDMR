@@ -161,6 +161,22 @@ class BoxFavoritesService:
         favorites.insert(new_index, favorites.pop(index))
         self._save()
 
+    def reorder(self, network: str, order: list[int]) -> None:
+        """Setzt die Favoriten-Reihenfolge neu (Drag-and-Drop mit der Maus).
+
+        ``order`` ist eine Permutation der aktuellen Indizes (0..n-1). Passt sie
+        nicht mehr zur Liste (z. B. zwischenzeitlich geändert), bleibt alles
+        unverändert und es gibt einen klaren Hinweis.
+        """
+        self._check(network)
+        favorites = self._data[network]["favorites"]
+        if sorted(order) != list(range(len(favorites))):
+            raise BoxFavoritesError(
+                "Die Reihenfolge passt nicht mehr zur Liste. Bitte Seite neu laden."
+            )
+        self._data[network]["favorites"] = [favorites[i] for i in order]
+        self._save()
+
     # ----------------------------------------------------------- Hotliste
     def hotlist(self, network: str) -> tuple[BoxChannel | None, ...]:
         self._check(network)
