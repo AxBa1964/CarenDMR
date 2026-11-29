@@ -96,6 +96,11 @@ def _build_parser() -> argparse.ArgumentParser:
         help="schließt den Einrichtungs-Hotspot wieder",
     )
     parser.add_argument(
+        "--box-wifi-apply-file",
+        action="store_true",
+        help="liest die WLAN-Datei von der Boot-Partition und verbindet (löscht sie danach)",
+    )
+    parser.add_argument(
         "--port",
         type=int,
         metavar="PORT",
@@ -309,6 +314,9 @@ def run(argv: Sequence[str] | None = None) -> int:
     if args.box_wifi_hotspot_stop:
         from carendmr.box.wifi import run_stop_hotspot
         return run_stop_hotspot(project_root)
+    if args.box_wifi_apply_file:
+        from carendmr.box.wifi import run_apply_wifi_file
+        return run_apply_wifi_file(project_root)
     if args.box_keypad:
         if any((args.gui, args.easy, args.listen, args.tg_monitor, args.fm_listen,
                 args.codec_benchmark, args.box, args.box_web)):

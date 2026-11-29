@@ -1,6 +1,9 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.151.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.152.
+- 0.2.1.152: WLAN-Sicherheitsnetz – PC-editierbare Datei `carendmr-wlan.txt` auf der
+  Boot-Partition; Box verbindet beim Start darüber und löscht sie (Kommando
+  `--box-wifi-apply-file`; auch am Start von `run_box_keypad`). Nutzer-Test am Pi offen.
 - 0.2.1.151: WLAN-Onboarding **Stufe 1** – Modul `box/wifi.py` (nmcli, testbar) +
   Kommandos `--box-wifi-status` (nur anzeigen), `--box-wifi-hotspot` (öffnet
   „CarenDMR-Setup" nur bei fehlendem WLAN), `--box-wifi-hotspot-stop`. Noch nicht
@@ -259,7 +262,7 @@ hat Zugriff auf den laufenden Funkkern. Was die Box hört, kann das Web anzeigen
       (`nmcli dev wifi list`), SSID+Passwort → Verbindung anlegen, verbinden, bei
       Erfolg Hotspot aus + Ansage, bei Fehler zurück + Ansage; (4) läuft früh beim
       Boot, unabhängig vom DMR-Tastenbetrieb; braucht `sudo` für `nmcli`.
-      **Sicherheitsnetz / alternativer Onboarding-Weg (Wunsch 29.11.2026, vor Hotspot-Livetest bauen)**:
+      **Sicherheitsnetz / alternativer Onboarding-Weg (0.2.1.152 UMGESETZT)**:
       WLAN-Datei auf der **bootfs**-Partition (FAT, am Windows/Mac-PC editierbar), z. B.
       `carendmr-wlan.txt` mit SSID+Passwort. Die Box liest sie **früh beim Boot**
       (`/boot/firmware/…`), verbindet per `nmcli dev wifi connect` und **löscht die Datei

@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1.152 – Box: WLAN-Sicherheitsnetz – PC-editierbare WLAN-Datei auf der Boot-Partition
+
+Damit man sich beim WLAN-Einrichten nie aussperrt (kein LAN/Monitor nötig): eine WLAN-Datei auf der **bootfs**-Partition (FAT, am Windows/Mac-PC editierbar).
+
+- Datei `carendmr-wlan.txt` auf der Boot-Partition (`/boot/firmware/…`, ältere Images `/boot/…`) mit SSID + Passwort – entweder `SSID=…`/`PASSWORT=…` (auch mit `:`) oder einfach zwei Zeilen (Netzname, Passwort). Passwort darf leer sein (offenes Netz).
+- Die Box liest die Datei **früh beim Start**, verbindet per `nmcli` und **löscht sie bei Erfolg** (Passwort nicht im Klartext lassen). Bei Fehler bleibt die Datei liegen (zum Korrigieren) + Ansage. Kein Eingriff, wenn keine Datei da ist.
+- Neu: `WifiManager.connect`, `parse_wifi_file`, `apply_boot_wifi_file`; Aufruf am Start von `run_box_keypad` (best effort) und als Kommando `python main.py --box-wifi-apply-file`. Tests: `tests/test_box_wifi_file_021152.py`.
+
 ## 0.2.1.151 – Box: WLAN-Onboarding Stufe 1 (Erkennung, Hotspot, Ansage)
 
 Erste, bewusst **gefahrlose** Stufe des WLAN-Onboardings – die Bausteine, noch nicht automatisch beim Boot. Neues Modul `carendmr/box/wifi.py` mit `nmcli` hinter einem injizierbaren Runner (ohne echtes WLAN testbar).

@@ -248,6 +248,17 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
     _setup_logging(project_root)
     _log.info("Box-Tastenbetrieb startet")
 
+    # Sicherheitsnetz / Onboarding: Liegt eine WLAN-Datei auf der Boot-Partition
+    # (am PC editierbar), damit verbinden und die Datei löschen. Läuft vor allem
+    # anderen, blockiert nie; Ansage über espeak (der gemeinsame Ausgang existiert
+    # hier noch nicht).
+    try:
+        from carendmr.box.wifi import apply_boot_wifi_file
+
+        apply_boot_wifi_file(out=lambda m: _log.info("WLAN-Datei: %s", m))
+    except Exception as error:
+        _log.warning("WLAN-Datei konnte nicht angewendet werden: %s", error)
+
     station = StationSettingsService(project_root)
     try:
         station.load()

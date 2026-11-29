@@ -15,7 +15,15 @@ Raspberry Pi OS Bookworm nutzt NetworkManager; der Hotspot „shared" vergibt
 from __future__ import annotations
 
 import subprocess
+from pathlib import Path
 from typing import Callable, Sequence
+
+# WLAN-Datei auf der Boot-Partition (FAT, am Windows/Mac-PC editierbar). Beim Start
+# gelesen → verbinden → danach gelöscht (Passwort nicht im Klartext lassen).
+BOOT_WIFI_CANDIDATES = (
+    "/boot/firmware/carendmr-wlan.txt",  # Raspberry Pi OS Bookworm
+    "/boot/carendmr-wlan.txt",           # ältere Images
+)
 
 HOTSPOT_SSID = "CarenDMR-Setup"
 HOTSPOT_PASSWORD = "carendmr"
@@ -109,6 +117,18 @@ class WifiManager:
         if code != 0:
             raise WifiError(err.strip() or out.strip() or f"nmcli-Fehler {code}")
 
+    def connect(self, ssid: str, password: str = "") -> None:
+        """Verbindet mit einem WLAN (legt die NM-Verbindung an / bringt sie hoch)."""
+        command = ["sudo", "nmcli", "device", "wifi", "connect", ssid]
+        if password:
+            command += ["password", password]
+        try:
+            code, out, err = self._run(command)
+        except FileNotFoundError as error:
+            raise WifiError("nmcli ist nicht installiert.") from error
+        if code != 0:
+            raise WifiError(err.strip() or out.strip() or f"nmcli-Fehler {code}")
+
 
 def hotspot_announcement(ssid: str = HOTSPOT_SSID, password: str = HOTSPOT_PASSWORD,
                          *, address: str = HOTSPOT_ADDRESS, port: int = HOTSPOT_PORT) -> str:
@@ -175,4 +195,99 @@ def run_stop_hotspot(project_root, *, manager: WifiManager | None = None,
         out(f"Hotspot konnte nicht geschlossen werden: {error}")
         return 2
     out("Hotspot geschlossen. NetworkManager verbindet sich wieder mit bekannten WLANs.")
+    return 0
+
+
+def parse_wifi_file(text: str) -> tuple[str, str] | None:
+    """Liest SSID + Passwort aus der Boot-WLAN-Datei.
+
+    Erlaubt sind ``SSID=...``/``PASSWORT=...`` (oder mit ``:``) in beliebiger
+    Reihenfolge, oder einfach zwei Zeilen: erste = Netzname, zweite = Passwort.
+    Gibt ``None`` zurück, wenn kein Netzname erkennbar ist. Passwort darf leer sein
+    (offenes Netz).
+    """
+    data: dict[str, str] = {}
+    bare: list[str] = []
+    for line in text.splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        sep = "=" if "=" in line else (":" if ":" in line else "")
+        if sep:
+            key, value = line.split(sep, 1)
+            data[key.strip().lower()] = value.strip()
+        else:
+            bare.append(line)
+
+    def pick(keys, index):
+        for key in keys:
+            if data.get(key):
+                return data[key]
+        return bare[index] if len(bare) > index else ""
+
+    ssid = pick(("ssid", "netz", "netzname", "wlan"), 0).strip().strip('"')
+    password = pick(("password", "passwort", "psk", "key"), 1).strip().strip('"')
+    if not ssid:
+        return None
+    return ssid, password
+
+
+def apply_boot_wifi_file(
+    *,
+    candidates: Sequence[str] | None = None,
+    manager: WifiManager | None = None,
+    speak: Callable[[str], None] = _speak_best_effort,
+    out: Callable[[str], None] = print,
+) -> bool:
+    """Liest – falls vorhanden – die Boot-WLAN-Datei und verbindet darüber.
+
+    Rückgabe True, wenn verbunden wurde (Datei dann gelöscht). Keine Datei → False
+    (stiller No-Op). Bei Fehler bleibt die Datei liegen (zum Korrigieren) und es
+    wird eine Ansage gemacht. Verbindet nie, ohne dass eine Datei da ist.
+    """
+    paths = [Path(p) for p in (candidates if candidates is not None else BOOT_WIFI_CANDIDATES)]
+    path = next((p for p in paths if p.is_file()), None)
+    if path is None:
+        return False
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError as error:
+        out(f"WLAN-Datei {path} nicht lesbar: {error}")
+        return False
+    parsed = parse_wifi_file(text)
+    if parsed is None:
+        msg = ("Die WLAN-Datei konnte nicht gelesen werden. Erwartet werden Netzname "
+               "und Passwort.")
+        out(msg)
+        speak(msg)
+        return False
+    ssid, password = parsed
+    wifi = manager or WifiManager()
+    out(f"WLAN-Datei gefunden: verbinde mit „{ssid}“ …")
+    try:
+        wifi.connect(ssid, password)
+    except WifiError as error:
+        msg = (f"Das WLAN {ssid} konnte nicht verbunden werden. Bitte Netzname und "
+               f"Passwort in der Datei prüfen.")
+        out(f"{msg} ({error})")
+        speak(msg)
+        return False
+    # Erfolg: Passwort nicht im Klartext auf der Karte lassen.
+    try:
+        path.unlink()
+    except OSError:
+        pass
+    msg = f"Mit WLAN {ssid} verbunden."
+    out(msg)
+    speak(msg)
+    return True
+
+
+def run_apply_wifi_file(project_root, *, manager: WifiManager | None = None,
+                        out: Callable[[str], None] = print) -> int:
+    applied = apply_boot_wifi_file(manager=manager, out=out)
+    if not applied:
+        out("Keine anwendbare WLAN-Datei gefunden (oder Verbindung nicht möglich). "
+            f"Lege zum Einrichten eine Datei an: {BOOT_WIFI_CANDIDATES[0]} "
+            "mit zwei Zeilen – Netzname und Passwort.")
     return 0
