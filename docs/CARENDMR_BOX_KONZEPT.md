@@ -578,12 +578,19 @@ die gemessene GPIO-Zuordnung (oben).
 | X (25) | „Wer war das?": letzte Station (Rufzeichen, Name, TG, vor wie viel Sekunden) | Netz wechseln DMR ↔ FM, Ansage | – |
 | ◯ großer Kreis (24) | – | 3 s: Herunterfahren mit Ansage | – |
 
-### Sprachausgabe
+### Sprachausgabe (entschieden 29.11.2026: Piper, mit espeak-ng als Rückfall)
 
-- **Vorschlag: `espeak-ng`** (offline, deutsche Stimme, beliebiger Text inkl.
-  Zahlen/Rufzeichen; leichtgewichtig, Pi-tauglich). Installation per `apt`.
-  Klingt etwas roboterhaft. Später optional **Piper** (neuronale TTS, natürlicher,
-  aber schwerer) als austauschbares Backend.
+- **Piper** (neuronale TTS, offline): natürliche deutsche Stimme, beliebiger Text
+  inkl. Zahlen/Rufzeichen. Deutsches Stimmmodell (`.onnx` + `.onnx.json`, de_DE)
+  wird bei der Pi-Einrichtung geladen (nicht im Repo – zu groß), Pfad in
+  `config/keypad.local.json`.
+- **Rückfall `espeak-ng`** (per `apt`): Findet der Ansager Piper oder das
+  Stimmmodell nicht, spricht die Box trotzdem – nur roboterhafter. So fällt sie
+  nie stumm aus. Das TTS-Backend ist austauschbar (`PiperVoice`, `EspeakVoice`,
+  `FakeVoice` für Tests).
+- Rechenlast: Piper synthetisiert kurze Sätze auf dem Pi 4 in ~1 s neben dem
+  Codec. Ansagen vorab rendern und zwischenspeichern (feste Sätze als WAV), damit
+  wiederkehrende Ansagen sofort kommen; dynamische (TG-Nummer, Rufzeichen) live.
 - Ausgabe über dieselbe USB-Soundkarte wie der Empfang; Ansage mischt sich kurz
   über den Empfang (halbduplex-Monitor). Jeder Tastendruck unterbricht eine Ansage.
 

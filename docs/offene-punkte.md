@@ -104,11 +104,9 @@ Gestenerkennung (kurz/lang/lang-3s/doppelt), `KeypadController`, Ansager
 (espeak-ng), kopfloser Betrieb `--box-keypad` + systemd-Autostart. Schrittplan
 0.2.1.117–0.2.1.120.
 
-- [ ] Offene Entscheidungen vor der Umsetzung:
-      (a) Sprachausgabe mit espeak-ng (robust, etwas roboterhaft) oder Piper
-          (natürlicher, schwerer)?
-      (b) Kopflosen Autostart (systemd) gleich in dieser Runde mitbauen?
-      (c) Netz-Wechsel: FM-Empfang jetzt, FM-Senden erst nach CarenFM-Freigabe – ok?
+- [x] Entscheidungen (29.11.2026): (a) Sprachausgabe **Piper**, mit espeak-ng als
+      Rückfall; (b) kopfloser **Autostart (systemd) wird mitgebaut**; (c) Netz-Wechsel:
+      **FM-Empfang ja, FM-Senden erst nach CarenFM-Freigabe**.
 - [ ] Hardware offen: großer Kreis liegt auf GPIO24, kann die Box nicht aus dem Halt
       einschalten (bräuchte GPIO3/Pin 5). Herunterfahren geht; Einschalten vorerst
       per Stromstecken.
