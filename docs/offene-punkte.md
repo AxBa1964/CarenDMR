@@ -150,11 +150,16 @@ Gestenerkennung (kurz/lang/lang-3s/doppelt), `KeypadController`, Ansager
 - [ ] **Schritt 3 (offen)**: „Wer war das?" (letzte Station ansagen) aus RX-Ereignissen;
       Netz-Wechsel DMR↔FM (Empfang). X-Taste sagt dafür noch „kommt im nächsten Schritt".
 
-- [ ] **Audio-Aussetzer / „Haken" (29.11.2026)**: kurze Knackser beim Senden/Empfangen,
-      keine fehlenden Silben – Verdacht Puffer-Unterlauf (xrun) unter Pi-Last.
-      Diagnose: `journalctl -u carendmr-box -f` auf „underrun/xrun" prüfen.
-      Test-Fix: in `/etc/asound.conf` bei dmix/dsnoop `period_size`/`buffer_size` erhöhen
-      (z. B. 1024/8192); ggf. RX-Ausgabe-Blocksize größer. Last prüfen (Codec+dmix).
+- [x] **Verbindungs-Flapper behoben (0.2.1.139, bestätigt 29.11.2026)**: war der
+      Wettlauf zwischen Start-Connect und Tasten-Connect. Mit Serialisierung (Lock)
+      laut Log stabil – jeder connect wird in ~0,3–0,7 s „bereit", auch beim schnellen
+      Umschalten. Logdatei `logs/box_keypad.log` / journal zeigt es.
+- [ ] **Audio-Aussetzer / „Haken" (29.11.2026, noch offen)**: kurze Knackser beim
+      Senden/Empfangen, keine fehlenden Silben – Verdacht Puffer-Unterlauf (xrun) unter
+      Pi-Last. Diagnose: journal auf „underrun/xrun" prüfen. Test-Fix: dmix/dsnoop in
+      `/etc/asound.conf` `period_size`/`buffer_size` erhöhen (1024/8192); sonst
+      RX-Ausgabe-Blocksize im Code größer. Piper erhöht die Last zusätzlich (aktuell
+      espeak aktiv).
 
 ### Ausbau-Ideen (Brainstorm 29.11.2026) – Live-Monitor, Vision, WLAN-Onboarding
 
