@@ -87,7 +87,13 @@ für Caren aufzugeben. Reihenfolge und Beschriftungen unverändert, nur Optik/Be
       Belegung vorausgewählt (oder „— frei, bitte wählen —") (0.2.1.116).
 - [x] **Seite ruhiger**: „Favorit hinzufügen" und „Sichern und laden" als
       ausklappbare `<details>`-Abschnitte (0.2.1.116).
-- [ ] Noch offen: Am Pi im Browser gegenprüfen (Darstellung, Drag-and-Drop mit der Maus).
+- [x] Am Pi im Browser geprüft (29.11.2026): Darstellung passt, Drag-and-Drop mit der
+      Maus funktioniert.
+- [ ] **Scrollposition nach dem Umsortieren halten** (Wunsch 29.11.2026): Nach dem
+      Ziehen lädt die Seite neu und springt ganz nach oben; man muss wieder zur
+      Zeile scrollen. Beim nächsten Mal umsetzen – z. B. im Drag-Skript vor dem
+      Absenden `window.scrollY` in `sessionStorage` sichern und nach dem Neuladen
+      wiederherstellen (gilt sinnvollerweise auch für ▲/▼ und Setzen/Leeren).
 - [ ] Später prüfen: dieselbe kompakte Optik auf den anderen Seiten (Station, FM, Audio)?
 
 ## CarenDMR.box (nach Lieferung des Pi 4)
