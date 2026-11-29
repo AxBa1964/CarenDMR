@@ -255,6 +255,14 @@ hat Zugriff auf den laufenden Funkkern. Was die Box hört, kann das Web anzeigen
       Buchstabieralphabet** (Nutzer: „besser"). Gilt nur für die hörbaren Ansagen;
       der Web-Monitor zeigt das Rufzeichen normal. Technik: Hilfsfunktion
       `phonetic_callsign()` in `box/keypad/actions.py`, Schalter in `BehaviorConfig`.
+- [ ] **WLAN Stufe 2 = der eigentlich gewünschte Hauptweg (29.11.2026)**: Nutzer will NICHT
+      aufschrauben müssen – der Datei-Weg (bootfs) ist nur der Notnagel. Primär: anstecken,
+      einschalten, „kein Netz" → Hotspot geht AUTOMATISCH auf, Einrichtung per Handy/Laptop
+      über eine Setup-Seite (WLAN wählen, Passwort eintragen), ohne Werkzeug/SD-Karte.
+      Baustufe 2a (nächster Schritt): Auto-Erkennung beim Boot + Hotspot + **unauthentifizierte**
+      WLAN-Setup-Seite im Hotspot (Schutz = WPA-Passwort des Hotspots) + Verbinden (nutzt
+      vorhandenes `WifiManager.scan_ssids/connect`) + Ansage. Reboot-Persistenz prüfen
+      (netplan-Befund beachten); Datei-Rückweg bleibt als Sicherheitsnetz.
 - [ ] **WLAN-Onboarding ohne vorhandenes Netz (Konzept 29.11.2026, Entscheidungen getroffen)**:
       Frische SD-Karte ohne WLAN → Box öffnet eigenen Hotspot + Einrichtungsseite.
       Entscheidungen: Hotspot **WPA mit festem Passwort** (Box nennt SSID+Passwort per
