@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.122 – Tastenbetrieb: Ansagen aufgeräumt (Konsolen-Altlasten raus)
+
+- Behoben: Beim Verbinden kam die lange Funkkern-Ansage „Verbunden: Talkgroup 9990, Zeitschlitz 2, Privatruf. Empfang läuft, bereit zum Senden.", die sich mit Begrüßung und Auswahl überlagerte und zerhackte. Im Tastenbetrieb sagt die Box jetzt kurz selbst Bescheid: beim Wählen „Platz 1, Papagei." und nach dem Verbinden „Bereit." (hinten angestellt, unterbricht die Auswahl nicht).
+- Behoben: Beim PTT-Versuch ohne aktive Verbindung kam die Konsolen-Altlast „… mit „s" den Status prüfen und erneut Enter." Jetzt sagt die Box im Tastenbetrieb nur „Noch nicht verbunden."
+- Favoriten werden nur noch mit Namen angesagt (z. B. „Papagei" statt „Papagei (9990)"), damit die Sprachausgabe die Nummern nicht hölzern vorliest. `BoxOperation` kennt dafür `announce_connect` (Verbindungs-Ansagen abschaltbar).
+
 ## 0.2.1.121 – Tastenbetrieb: Ansagen sauber synchronisiert
 
 - Behoben: Beim Senden (PTT) wurde die Ansage „Sendung läuft – jetzt sprechen" über den Lautsprecher gesprochen und vom Mikrofon mit aufgenommen (im Papagei-Echo hörbar). Im Tastenbetrieb gibt es jetzt **keine Sende-Ansage** mehr; die Rückmeldung bei PTT-Start und -Ende übernimmt die **Vibration** (geht nicht ins Mikrofon). Vor dem Senden wird eine laufende Ansage sofort gestoppt.

@@ -120,9 +120,10 @@ class FakeOperation:
     def stop_tx(self) -> None:
         self.tx.append("stop")
 
-    def connect(self, talkgroup, timeslot, call_type) -> None:
+    def connect(self, talkgroup, timeslot, call_type) -> bool:
         self.connects.append((talkgroup, timeslot, call_type))
         self.talkgroup, self.timeslot, self.call_type = talkgroup, timeslot, call_type
+        return True
 
 
 def _actions(tmp_path):
@@ -149,12 +150,14 @@ def test_action_ptt(tmp_path):
 
 def test_action_browse_and_select(tmp_path):
     actions, op, _f, voice = _actions(tmp_path)
-    actions.browse(+1)                        # erster Favorit
-    assert voice.spoken[-1] == "Deutschland (262)"
+    actions.browse(+1)                        # erster Favorit (nur Name, keine Klammer)
+    assert voice.spoken[-1] == "Deutschland"
     actions.browse(+1)                        # zweiter
-    assert voice.spoken[-1] == "Papagei (9990)"
-    actions.select_browsed()                  # verbindet
+    assert voice.spoken[-1] == "Papagei"
+    actions.select_browsed()                  # verbindet, dann kurze Bestätigung
     assert op.connects[-1] == (9990, 2, "private")
+    assert "Wähle Papagei" in voice.spoken[-2]
+    assert voice.spoken[-1] == "Bereit."
 
 
 def test_action_save_hotlist_requires_browse(tmp_path):
@@ -172,8 +175,11 @@ def test_action_select_hotlist(tmp_path):
     favorites.assign_hotlist("dmr", 1, 0)     # Platz 1 = Deutschland
     actions.select_hotlist(1)
     assert op.connects[-1] == (262, 2, "group")
+    assert any("Platz 1, Deutschland" in text for text in voice.spoken)
+    assert voice.spoken[-1] == "Bereit."
     actions.select_hotlist(3)                 # frei
     assert "frei" in voice.spoken[-1]
+    assert len(op.connects) == 1              # auf einen freien Platz wird nicht verbunden
 
 
 def test_action_volume(tmp_path):

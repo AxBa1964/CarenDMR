@@ -23,7 +23,7 @@ class BoxOperation:
     """Dünne, testbare Hülle um den Funkkern für die Box."""
 
     def __init__(self, project_root: Path, *, core=None, say: Callable[[str], None] = print,
-                 announce_tx: bool = True) -> None:
+                 announce_tx: bool = True, announce_connect: bool = True) -> None:
         self.project_root = Path(project_root)
         if core is None:
             from carendmr.bootstrap import build_radio_core
@@ -36,6 +36,10 @@ class BoxOperation:
         # darf während des Sendens nicht sprechen, sonst nimmt das Mikrofon die
         # Ansage mit auf. Die Rückmeldung übernimmt dort die Vibration.
         self._announce_tx = bool(announce_tx)
+        # Im Tastenbetrieb macht die Tastatur die (kurzen) Verbindungs-Ansagen
+        # selbst – die ausführlichen Meldungen des Funkkerns bleiben dann stumm,
+        # damit sich nichts überlagert.
+        self._announce_connect = bool(announce_connect)
         self._transmitting = False
         events = getattr(core, "events", None)
         if events is not None and hasattr(events, "subscribe"):
@@ -104,7 +108,7 @@ class BoxOperation:
                 pass
         self.controller.connect(int(talkgroup), int(timeslot), call_type)
         self.talkgroup, self.timeslot, self.call_type = int(talkgroup), int(timeslot), call_type
-        if notice:
+        if notice and self._announce_connect:
             self._say(notice)
         label = self._channel_label()
         # Die Anmeldung läuft im Hintergrund; auf Sendebereitschaft warten.
@@ -112,12 +116,14 @@ class BoxOperation:
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             if self._ready():
-                self._say(f"Verbunden: {label}. Empfang läuft, bereit zum Senden.")
+                if self._announce_connect:
+                    self._say(f"Verbunden: {label}. Empfang läuft, bereit zum Senden.")
                 return True
             time.sleep(0.2)
-        self._say(f"Mit {label} verbunden, aber die Funkverbindung ist noch nicht aktiv. "
-                  "Prüfe Station, Server und Netz (Verbindungstest in der Web-Verwaltung). "
-                  "Mit „s“ den Status ansehen.")
+        if self._announce_connect:
+            self._say(f"Mit {label} verbunden, aber die Funkverbindung ist noch nicht aktiv. "
+                      "Prüfe Station, Server und Netz (Verbindungstest in der Web-Verwaltung). "
+                      "Mit „s“ den Status ansehen.")
         return False
 
     def _channel_label(self) -> str:
@@ -128,8 +134,9 @@ class BoxOperation:
         if self._transmitting:
             return
         if not self._ready():
-            self._say("Senden geht erst, wenn die Verbindung aktiv ist. "
-                      "Kurz warten, mit „s“ den Status prüfen und erneut Enter.")
+            if self._announce_tx:
+                self._say("Senden geht erst, wenn die Verbindung aktiv ist. "
+                          "Kurz warten, mit „s“ den Status prüfen und erneut Enter.")
             return
         self.controller.start_ptt()
         self._transmitting = True

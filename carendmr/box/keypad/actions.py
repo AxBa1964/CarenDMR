@@ -54,6 +54,15 @@ class BoxKeypadActions:
     def _default_background(func: Callable[[], None]) -> None:
         threading.Thread(target=func, daemon=True).start()
 
+    @staticmethod
+    def _spoken(channel) -> str:
+        """Gut hörbarer Name: der Favoritenname, sonst „Talkgroup <Nummer>".
+
+        Keine Klammern/„(9990)" – das liest die Sprachausgabe hölzern vor.
+        """
+        name = (getattr(channel, "name", "") or "").strip()
+        return name if name else f"Talkgroup {channel.talkgroup}"
+
     # --------------------------------------------------------------- PTT
     def ptt_start(self) -> None:
         # Lautsprecher zuerst still machen, damit die Ansage nicht mitgesendet
@@ -62,6 +71,9 @@ class BoxKeypadActions:
         if self._vibrate is not None:
             self._vibrate()
         self._op.start_tx()
+        if not getattr(self._op, "transmitting", True):
+            # Nicht sendebereit (keine aktive Verbindung) – kurze, passende Ansage.
+            self._say.announce("Noch nicht verbunden.", interrupt=False)
 
     def ptt_stop(self) -> None:
         self._op.stop_tx()
@@ -78,7 +90,7 @@ class BoxKeypadActions:
         if channel is None:
             self._say.announce(f"Platz {slot} ist frei.")
             return
-        self._say.announce(f"Platz {slot}, {channel.label()}.")
+        self._say.announce(f"Platz {slot}, {self._spoken(channel)}.")
         self._connect(channel)
 
     def save_hotlist(self, slot: int) -> None:
@@ -92,7 +104,7 @@ class BoxKeypadActions:
             self._say.announce(f"Speichern nicht möglich: {error}")
             return
         self._say.confirm()
-        self._say.announce(f"Auf Platz {slot} gespeichert: {favorites[self._browse_index].label()}.")
+        self._say.announce(f"Auf Platz {slot} gespeichert: {self._spoken(favorites[self._browse_index])}.")
 
     def browse(self, direction: int) -> None:
         favorites = self._favorites()
@@ -103,13 +115,13 @@ class BoxKeypadActions:
             self._browse_index = 0 if direction > 0 else len(favorites) - 1
         else:
             self._browse_index = (self._browse_index + direction) % len(favorites)
-        self._say.announce(favorites[self._browse_index].label())
+        self._say.announce(self._spoken(favorites[self._browse_index]))
 
     def select_browsed(self) -> None:
         favorites = self._favorites()
         if 0 <= self._browse_index < len(favorites):
             channel = favorites[self._browse_index]
-            self._say.announce(f"Wähle {channel.label()}.")
+            self._say.announce(f"Wähle {self._spoken(channel)}.")
             self._connect(channel)
         else:
             self._say.announce("Kein Favorit gewählt. Erst mit den Pfeiltasten blättern.")
@@ -166,8 +178,12 @@ class BoxKeypadActions:
 
         def work() -> None:
             try:
-                self._op.connect(talkgroup, timeslot, call_type)
-            except Exception as error:
-                self._say.announce(f"Verbindung fehlgeschlagen: {error}")
+                ready = self._op.connect(talkgroup, timeslot, call_type)
+            except Exception:
+                self._say.announce("Keine Verbindung.", interrupt=False)
+                return
+            # Kurze Bestätigung, hinten angestellt (unterbricht die Auswahl nicht).
+            self._say.announce("Bereit." if ready else "Verbindung noch nicht aktiv.",
+                               interrupt=False)
 
         self._background(work)

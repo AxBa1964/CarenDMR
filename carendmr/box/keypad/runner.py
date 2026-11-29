@@ -113,8 +113,11 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
     announcer = Announcer(voice, tone=_make_confirm_tone(device_index), vibration=vib_pulse)
 
     try:
-        # Keine Sende-Ansagen (Lautsprecher darf beim Senden nicht sprechen).
-        operation = BoxOperation(project_root, say=announcer.announce, announce_tx=False)
+        # Keine Sende-Ansagen (Lautsprecher darf beim Senden nicht sprechen) und
+        # keine ausführlichen Verbindungs-Ansagen des Funkkerns – die Tastatur sagt
+        # kurz selbst Bescheid, damit sich nichts überlagert.
+        operation = BoxOperation(project_root, say=announcer.announce,
+                                 announce_tx=False, announce_connect=False)
     except Exception as error:
         say(f"Funkkern konnte nicht gestartet werden: {error}")
         announcer.close()

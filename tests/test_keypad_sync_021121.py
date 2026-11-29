@@ -8,17 +8,22 @@ from carendmr.box.keypad.announce import Announcer, FakeVoice
 
 
 class FakeOperation:
-    def __init__(self) -> None:
+    def __init__(self, *, ready: bool = True) -> None:
         self.talkgroup = None
         self.timeslot = 2
         self.call_type = "group"
         self.tx: list[str] = []
+        self.transmitting = False
+        self._ready = ready
 
     def start_tx(self) -> None:
         self.tx.append("start")
+        if self._ready:
+            self.transmitting = True
 
     def stop_tx(self) -> None:
         self.tx.append("stop")
+        self.transmitting = False
 
 
 def test_announcer_brackets_speaking_with_on_speaking():
@@ -46,6 +51,18 @@ def test_ptt_silences_and_vibrates_without_speech(tmp_path):
     # Vibration als Rückmeldung bei Start und Ende
     assert pulses == ["vib", "vib"]
     assert operation.tx == ["start", "stop"]
+
+
+def test_ptt_not_connected_announces_hint(tmp_path):
+    favorites = BoxFavoritesService(tmp_path)
+    operation = FakeOperation(ready=False)     # nicht sendebereit
+    voice = FakeVoice()
+    actions = BoxKeypadActions(
+        operation, favorites, Announcer(voice, synchronous=True),
+        vibrate=lambda: None, background=lambda f: f(),
+    )
+    actions.ptt_start()
+    assert voice.spoken == ["Noch nicht verbunden."]   # statt Konsolen-Altlast
 
 
 def test_boxoperation_announce_tx_can_be_disabled():
