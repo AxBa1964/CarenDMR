@@ -45,26 +45,34 @@ class _Runner:
         return self.result
 
 
-def test_connect_with_password_builds_command():
+def test_connect_with_password_sets_key_mgmt_explicitly():
     r = _Runner()
     WifiManager(runner=r).connect("MeinNetz", "geheim")
-    assert r.calls[-1] == ["sudo", "nmcli", "device", "wifi", "connect", "MeinNetz",
-                           "password", "geheim"]
+    # Erst eigenes Altprofil löschen, dann anlegen (mit Verschlüsselung), dann hoch.
+    assert r.calls[0] == ["sudo", "nmcli", "connection", "delete", "carendmr-MeinNetz"]
+    add = r.calls[1]
+    assert add[:6] == ["sudo", "nmcli", "connection", "add", "type", "wifi"]
+    assert "carendmr-MeinNetz" in add and "MeinNetz" in add
+    assert "wifi-sec.key-mgmt" in add and "wpa-psk" in add
+    assert "wifi-sec.psk" in add and "geheim" in add
+    assert r.calls[-1] == ["sudo", "nmcli", "connection", "up", "carendmr-MeinNetz"]
 
 
-def test_connect_open_network_without_password():
+def test_connect_open_network_without_security():
     r = _Runner()
     WifiManager(runner=r).connect("OffenesNetz", "")
-    assert r.calls[-1] == ["sudo", "nmcli", "device", "wifi", "connect", "OffenesNetz"]
+    add = r.calls[1]
+    assert "OffenesNetz" in add
+    assert "wifi-sec.key-mgmt" not in add  # offenes Netz: keine Verschlüsselung
 
 
 def test_connect_raises_on_error():
-    r = _Runner((1, "", "Secrets were required, but not provided"))
+    r = _Runner((1, "", "Error: connection activation failed"))
     try:
         WifiManager(runner=r).connect("X", "falsch")
         assert False, "WifiError erwartet"
     except WifiError as error:
-        assert "Secrets" in str(error)
+        assert "activation failed" in str(error)
 
 
 # --------------------------------------------- apply_boot_wifi_file

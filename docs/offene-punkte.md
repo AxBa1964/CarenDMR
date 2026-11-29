@@ -1,6 +1,8 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.152.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.153.
+- 0.2.1.153: WLAN-Verbinden robust (eigenes NM-Profil mit explizitem key-mgmt wpa-psk),
+  behebt „key-mgmt: property is missing" vom Pi-Test. Nutzer-Test erneut offen.
 - 0.2.1.152: WLAN-Sicherheitsnetz – PC-editierbare Datei `carendmr-wlan.txt` auf der
   Boot-Partition; Box verbindet beim Start darüber und löscht sie (Kommando
   `--box-wifi-apply-file`; auch am Start von `run_box_keypad`). Nutzer-Test am Pi offen.

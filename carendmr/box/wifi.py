@@ -118,15 +118,35 @@ class WifiManager:
             raise WifiError(err.strip() or out.strip() or f"nmcli-Fehler {code}")
 
     def connect(self, ssid: str, password: str = "") -> None:
-        """Verbindet mit einem WLAN (legt die NM-Verbindung an / bringt sie hoch)."""
-        command = ["sudo", "nmcli", "device", "wifi", "connect", ssid]
-        if password:
-            command += ["password", password]
+        """Verbindet mit einem WLAN über ein eigenes, eindeutiges NM-Profil.
+
+        Statt ``nmcli device wifi connect`` (das je nach Scan/vorhandenem Profil
+        „key-mgmt: property is missing" wirft) legen wir ein Profil
+        ``carendmr-<SSID>`` mit **explizit** gesetzter Verschlüsselung an. So wird
+        ein bestehendes Profil der SSID nie angefasst und die Verschlüsselungsart
+        fehlt garantiert nicht. Offenes Netz (leeres Passwort) ohne Security.
+        """
+        con_name = f"carendmr-{ssid}"
+        # Nur ein EIGENES, evtl. übrig gebliebenes Profil entfernen (nie ein fremdes).
         try:
-            code, out, err = self._run(command)
+            self._run(["sudo", "nmcli", "connection", "delete", con_name])  # Ergebnis egal
         except FileNotFoundError as error:
             raise WifiError("nmcli ist nicht installiert.") from error
+        add = [
+            "sudo", "nmcli", "connection", "add", "type", "wifi",
+            "con-name", con_name, "ifname", self._iface, "ssid", ssid,
+            "connection.autoconnect", "yes",
+        ]
+        if password:
+            add += ["wifi-sec.key-mgmt", "wpa-psk", "wifi-sec.psk", password]
+        code, out, err = self._run(add)
         if code != 0:
+            raise WifiError(err.strip() or out.strip() or f"nmcli-Fehler {code}")
+        code, out, err = self._run(["sudo", "nmcli", "connection", "up", con_name])
+        if code != 0:
+            # Kaputtes/halbes Profil wieder entfernen, damit es nicht ständig
+            # fehlschlagend autoconnektet.
+            self._run(["sudo", "nmcli", "connection", "delete", con_name])
             raise WifiError(err.strip() or out.strip() or f"nmcli-Fehler {code}")
 
 
