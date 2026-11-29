@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1.111 – Mikrofon-Verstärkung für den Sendeweg
+
+- Neu: `tx_input_gain_db` hebt ein leises Mikrofon vor dem Kodieren an (0–24 dB, Standard 0 = unverändert), mit Übersteuerungsschutz. Der bisherige Mikrofonpegel in Prozent konnte nur leiser machen; diese Verstärkung macht wirklich lauter. Für den Desktop ändert sich nichts (Standard 0 dB).
+- In der Box-Web-App auf der Audio-Seite als „Mikrofon-Verstärkung (dB)“ einstellbar (`config/audio_send.local.json`, dieselbe Datei, die der Funkkern liest).
+
 ## 0.2.1.110 – CarenDMR-Box: Hardware-Selbsttest
 
 - Neu: `python main.py --box-selftest` prüft die Hardware ohne Funk. Menü: 1 Lautsprecher (Tonfolge), 2 Mikrofon (aufnehmen und direkt abspielen), 3 Tasten (jede drücken, wird einzeln gemeldet), 4 Vibration.

@@ -10,6 +10,7 @@ import json
 from pathlib import Path
 
 MAX_PERCENT = 400
+MAX_TX_GAIN_DB = 24
 SETTINGS_FILE = "audio_send.local.json"
 
 
@@ -36,10 +37,15 @@ class BoxAudioSettings:
     def microphone_gain_percent(self) -> int:
         return self._clamp(self._load().get("microphone_gain_percent", 100))
 
-    def save(self, *, output_volume_percent: int, microphone_gain_percent: int) -> None:
+    def tx_input_gain_db(self) -> int:
+        return self._clamp_db(self._load().get("tx_input_gain_db", 0))
+
+    def save(self, *, output_volume_percent: int, microphone_gain_percent: int,
+             tx_input_gain_db: int = 0) -> None:
         data = self._load()
         data["output_volume_percent"] = self._require(output_volume_percent, "Die Lautstärke")
         data["microphone_gain_percent"] = self._require(microphone_gain_percent, "Der Mikrofonpegel")
+        data["tx_input_gain_db"] = self._require_db(tx_input_gain_db, "Die Mikrofon-Verstärkung")
         self._path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self._path.with_suffix(".tmp")
         tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -51,6 +57,23 @@ class BoxAudioSettings:
             return max(0, min(MAX_PERCENT, int(round(float(value)))))
         except (TypeError, ValueError):
             return 100
+
+    @staticmethod
+    def _clamp_db(value: object) -> int:
+        try:
+            return max(0, min(MAX_TX_GAIN_DB, int(round(float(value)))))
+        except (TypeError, ValueError):
+            return 0
+
+    @staticmethod
+    def _require_db(value: object, label: str) -> int:
+        try:
+            number = int(round(float(value)))
+        except (TypeError, ValueError) as error:
+            raise BoxAudioSettingsError(f"{label} muss eine Zahl sein.") from error
+        if not 0 <= number <= MAX_TX_GAIN_DB:
+            raise BoxAudioSettingsError(f"{label} muss zwischen 0 und {MAX_TX_GAIN_DB} dB liegen.")
+        return number
 
     @staticmethod
     def _require(value: object, label: str) -> int:

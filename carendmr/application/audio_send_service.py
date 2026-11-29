@@ -256,7 +256,9 @@ class LivePcmCapture:
                 # 100 % = Faktor 1.0 und damit exakt die 9/10-Referenzstrecke.
                 # Es gibt bewusst keine Verstärkung oberhalb des Rohsignals.
                 tx_factor = max(0.0, min(1.0, service.gain_percent / 100.0))
-                tx_mono = mono * tx_factor
+                # Mikrofon-Verstärkung (0 dB = unverändert); hebt ein leises Mikrofon
+                # an. Das anschließende Clippen schützt vor Übersteuerung.
+                tx_mono = mono * tx_factor * service.tx_input_gain_factor
                 tx_pcm = np.clip(
                     np.rint(np.clip(tx_mono, -1.0, 1.0) * 32767.0),
                     -32768, 32767
@@ -466,6 +468,7 @@ class AudioSendService:
         self._agc_enabled = bool(settings.get("agc_enabled", True))
         self._tx_speech_processing_enabled = bool(settings.get("tx_speech_processing_enabled", True))
         self._tx_audio_tuner_settings = TxAudioTunerSettings.from_dict(settings.get("tx_audio_tuner", {}))
+        self._tx_input_gain_db = self._validate_tx_input_gain(settings.get("tx_input_gain_db", 0.0))
         stored_tx_limit = settings.get("tx_safety_limit_seconds", 300)
         # Der historische 60-Sekunden-Wert war eine frühe Schutzstufe gegen
         # versehentliches Dauersenden. Ab 0.2.1.43 wird genau dieser alte
@@ -561,6 +564,28 @@ class AudioSendService:
     def audio_debug_wav_enabled(self) -> bool:
         return self._audio_debug_wav_enabled
 
+    MAX_TX_INPUT_GAIN_DB = 24.0
+
+    @classmethod
+    def _validate_tx_input_gain(cls, value: object) -> float:
+        try:
+            db = float(value)
+        except (TypeError, ValueError):
+            db = 0.0
+        return max(0.0, min(cls.MAX_TX_INPUT_GAIN_DB, db))
+
+    @property
+    def tx_input_gain_db(self) -> float:
+        return self._tx_input_gain_db
+
+    @property
+    def tx_input_gain_factor(self) -> float:
+        return 10.0 ** (self._tx_input_gain_db / 20.0)
+
+    def set_tx_input_gain_db(self, value: object) -> float:
+        self._tx_input_gain_db = self._validate_tx_input_gain(value)
+        return self._tx_input_gain_db
+
     def set_gain_percent(self, value: object) -> int:
         self._gain_percent = self._validate_gain(value)
         return self._gain_percent
@@ -637,6 +662,7 @@ class AudioSendService:
         debug_enabled_to_persist = self._audio_debug_wav_enabled and not (self._audio_test_armed or self._audio_test_waiting_for_rx)
         payload = {
             "microphone_gain_percent": self._gain_percent,
+            "tx_input_gain_db": self._tx_input_gain_db,
             "output_volume_percent": self._output_volume_percent,
             "output_muted": self._user_muted,
             "agc_enabled": self._agc_enabled,

@@ -286,7 +286,7 @@ def favorites_page(
 
 def audio_page(
     inputs, outputs, current_input, current_output, volume: int, gain: int, csrf: str,
-    *, error: str = "", message: str = "", devices_available: bool = True,
+    *, boost_db: int = 0, error: str = "", message: str = "", devices_available: bool = True,
 ) -> str:
     def options(choices, selected) -> str:
         return "".join(
@@ -319,7 +319,9 @@ def audio_page(
         + _field("volume", "Empfangslautstärke (Prozent)", str(volume), kind="number",
                  inputmode="numeric", hint="0–400")
         + "\n" + _field("gain", "Mikrofonpegel (Prozent)", str(gain), kind="number",
-                        inputmode="numeric", hint="0–400")
+                        inputmode="numeric", hint="0–400, kann nur leiser machen")
+        + "\n" + _field("boost", "Mikrofon-Verstärkung (dB)", str(boost_db), kind="number",
+                        inputmode="numeric", hint="0–24, hebt ein leises Mikrofon beim Senden an")
         + '\n<button type="submit" name="aktion" value="save_levels">Speichern</button></form>'
     )
 

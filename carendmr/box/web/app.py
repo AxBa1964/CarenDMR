@@ -293,7 +293,8 @@ class BoxWebApp:
             return self._render(pages.audio_page(
                 inputs, outputs, current_in, current_out,
                 levels.output_volume_percent(), levels.microphone_gain_percent(),
-                csrf, error=error, message=message, devices_available=devices_ok,
+                csrf, boost_db=levels.tx_input_gain_db(),
+                error=error, message=message, devices_available=devices_ok,
             ))
 
         if request.method != "POST":
@@ -307,6 +308,7 @@ class BoxWebApp:
                 levels.save(
                     output_volume_percent=request.form.get("volume", "100"),
                     microphone_gain_percent=request.form.get("gain", "100"),
+                    tx_input_gain_db=request.form.get("boost", "0"),
                 )
                 return show(message="Lautstärke gespeichert.")
             if audio is None:
