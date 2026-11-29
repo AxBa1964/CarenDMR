@@ -96,6 +96,13 @@ Einzige Quelle für den Projektstand. Stand: 27.11.2026, Version 0.2.1.103.
   Zero 2 W), Web-Verwaltung im Heimnetz, nur Betrieb (kein QRZ/Logbuch/Monitoring).
   Konzept in `docs/CARENDMR_BOX_KONZEPT.md`. Bestellt (27.11.2026): Pi 4 mit Lüfter,
   UGREEN-Soundkarte, Elektret-Kapseln. Erster Schritt: Codec-Messung auf ARM64.
+- Wunsch (29.11.2026): Box umschaltbar für Sehende – Farbdisplay mit Touch und
+  Drehdrückschalter (wie beim Morse-Trainer) zusätzlich zu Tasten/Ansagen.
+  Widerspricht bisher „kein Bildschirm, kein Drehknopf“ im Box-Konzept.
+  GPIO-Bilanz: belegt/geplant ca. 17 (13 Tasten inkl. Ein/Aus an GPIO3, PTT,
+  Vibration, PAM8302-SD, Lüfter), Drehgeber +3, SPI-Display mit Touch +6…8 –
+  bei 26 freien GPIO zu knapp. Empfehlung: Display über HDMI/DSI, Touch über
+  USB/DSI (keine GPIO). Offen: genaues Display-Modell vom Morse-Trainer.
 - FM-Funknetz (SvxReflector, Opus) zusätzlich zu DMR in Box und Client: getrennte
   Einstellungen und Favoriten je Netz, QRZ/ADIF im PC-Client für beide Netze,
   Box ohne QRZ/ADIF, Favoriten-Import/-Export im Web. Details im Box-Konzept. Zugang erhalten (27.11.2026), Rufzeichen `DK7EE-APP`/`DK7EE-TRX`; Test nur in
