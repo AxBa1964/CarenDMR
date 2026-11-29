@@ -175,6 +175,61 @@ class PiperVoice:
         _play_wav_bytes(wav_bytes, player=self._player, stop=stop)
 
 
+def resolve_piper_binary(explicit: str | None = None) -> str | None:
+    """Findet das ``piper``-Kommando – bevorzugt im venv der laufenden Python.
+
+    Der Box-Dienst startet mit ``.venv/bin/python`` ohne das venv zu aktivieren,
+    daher ist ``.venv/bin`` NICHT im PATH. Ein bloßes ``piper`` fände der Dienst
+    nicht. Deshalb zuerst das Kommando neben dem laufenden Interpreter suchen.
+    """
+    import shutil
+    import sys
+
+    if explicit:
+        return explicit
+    candidate = Path(sys.executable).parent / "piper"
+    if candidate.is_file():
+        return str(candidate)
+    return shutil.which("piper")
+
+
+def piper_selftest(binary: str, model_path: Path, config_path: Path | None = None,
+                   *, timeout: float = 20.0) -> tuple[bool, str]:
+    """Prüft einmal, ob Piper mit diesem Modell wirklich WAV erzeugt.
+
+    Nutzt exakt dieselben Argumente wie ``PiperVoice.speak``. Gibt (ok, fehler)
+    zurück; bei Fehlschlag steht in ``fehler`` die (gekürzte) Meldung von Piper,
+    damit eine evtl. abweichende CLI sichtbar wird, statt dass die Box stumm
+    scheitert.
+    """
+    import os
+    import subprocess
+    import tempfile
+
+    name = ""
+    try:
+        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+            name = tmp.name
+        command = [str(binary), "--model", str(model_path), "--output_file", name]
+        if config_path is not None:
+            command += ["--config", str(config_path)]
+        result = subprocess.run(command, input="Test".encode("utf-8"),
+                                capture_output=True, timeout=timeout)
+        ok = result.returncode == 0 and os.path.getsize(name) > 44
+        if ok:
+            return True, ""
+        detail = result.stderr.decode("utf-8", "replace").strip()
+        return False, (detail[:200] if detail else f"Rückgabecode {result.returncode}")
+    except Exception as error:  # FileNotFoundError, Timeout, …
+        return False, f"{type(error).__name__}: {error}"
+    finally:
+        if name:
+            try:
+                os.unlink(name)
+            except OSError:
+                pass
+
+
 class Announcer:
     """Spricht Texte nacheinander; jeder neue Text unterbricht den laufenden.
 

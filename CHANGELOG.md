@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1.144 – Box: Piper robust auswählen (venv-Kommando + Selbsttest, nie stumm)
+
+- `build_voice` sucht das `piper`-Kommando jetzt zuerst **im venv der laufenden Python** (`.venv/bin/piper`). Grund: Der Box-Dienst startet mit `.venv/bin/python` ohne aktiviertes venv, daher ist `piper` nicht im PATH – ein bloßer Aufruf wäre fehlgeschlagen und die Ansage wäre stumm geblieben.
+- Vor der Nutzung macht die Box einen **einmaligen Piper-Selbsttest** (erzeugt kurz ein WAV mit „Test"). Klappt er → Piper. Klappt er nicht → **espeak-ng als Rückfall**, und die genaue Fehlermeldung (z. B. eine abweichende CLI) landet im Log. So wird die Box nie stumm.
+- Log-Meldung „Piper-Stimmmodell nicht gefunden" nennt jetzt den **geprüften Pfad**, damit ein falscher Pfad (z. B. Platzhalter `<benutzer>` statt echtem Benutzernamen) sofort auffällt.
+- Neue Tests `tests/test_box_piper_selection_021144.py` (Binary-Suche, Selbsttest ok/fehlgeschlagen/fehlend, Rückfall-Logik).
+- Hinweis: Der Piper-Modellpfad steht in `config/keypad.local.json` (am Pi, nicht im Repo); er muss auf echte Dateien zeigen (siehe `docs/CARENDMR_BOX_PI_EINRICHTUNG.md` 8.3).
+
 ## 0.2.1.143 – Box: EIN Audio-Ausgang (verzerrter Empfang / stotternde Ansagen behoben)
 
 - **Ursache (durch Vergleich mit der stabilen PC-Version gefunden):** Die PC-Version hat genau EINEN Ausgabestrom; mehrere Töne mischt der Betriebssystem-Mixer. Der Raspberry Pi hat keinen OS-Mixer. Die Box öffnete bisher ZWEI konkurrierende Ströme auf der einen USB-Karte – den Dauerstrom für den Empfang und für jede Ansage/jeden Ton einen zweiten `sd.play()`-Strom. Beide hingen über ALSA-`dmix` an derselben Karte; unter Last (trennen/verbinden/Codec-Anlauf) schaffte `dmix` es nicht, beide rechtzeitig zu füllen → mal verzerrter/„zeitlupiger" Empfang, mal stotternde Ansage. Ein Neustart räumte den Zustand kurz auf. (Mit `top` bestätigt: kein CPU-/RAM-Limit.)

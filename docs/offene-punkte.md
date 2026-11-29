@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.143.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.144.
 
 ## Stand
 
@@ -217,7 +217,12 @@ hat Zugriff auf den laufenden Funkkern. Was die Box hört, kann das Web anzeigen
   Barrierefreiheit (Caren) und Komfort/History (Sehende); funkt überall mit WLAN
   oder Handy-Hotspot.
 - [ ] Feinschliff am Pi: Piep/Doppelton-Lautstärke, Ducking-Stärke, Abschalt-Wartezeit.
-- [ ] Natürliche Stimme Piper statt espeak (optional, Anleitung 8.3) – Nutzer-Entscheidung.
+- [ ] Natürliche Stimme Piper statt espeak (optional, Anleitung 8.3). 0.2.1.144: Auswahl
+      robust (piper aus dem venv + Selbsttest, sonst espeak; nie stumm). **Am Pi (29.11.)
+      lag's nur am Pfad**: `keypad.local.json` `tts.piper_model` stand noch als Platzhalter
+      `/home/<benutzer>/…` statt `/home/axel/…`; Modell + `.onnx.json` liegen in `voices/`,
+      `piper-tts` 1.8.0 installiert. Nutzer korrigiert den Pfad und startet neu;
+      Log zeigt dann „Sprachausgabe: Piper" oder den Selbsttest-Grund.
 - [x] **0.2.1.120**: Ursache gefunden – der Empfang hält die Soundkarte offen
       (`listen.py` `output.start()`), ALSA lässt pro Karte nur ein Programm. Ansage
       läuft jetzt über das Standardgerät; mit ALSA-`dmix` (Anleitung 8.4) teilen sich

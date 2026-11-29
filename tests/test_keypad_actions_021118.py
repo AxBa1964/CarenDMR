@@ -88,11 +88,16 @@ def test_build_voice_uses_espeak_without_model(tmp_path):
     assert isinstance(voice, EspeakVoice)
 
 
-def test_build_voice_uses_piper_with_model(tmp_path):
+def test_build_voice_uses_piper_with_model(tmp_path, monkeypatch):
+    from carendmr.box.keypad import runner
     from carendmr.box.keypad.config import TtsConfig
 
     model = tmp_path / "de.onnx"
     model.write_bytes(b"x")
+    # Seit 0.2.1.144 wird Piper zusätzlich per Selbsttest geprüft (sonst espeak).
+    # Hier beides erfolgreich simulieren, damit der Piper-Pfad gewählt wird.
+    monkeypatch.setattr(runner, "resolve_piper_binary", lambda explicit=None: "/venv/bin/piper")
+    monkeypatch.setattr(runner, "piper_selftest", lambda *a, **k: (True, ""))
     voice = build_voice(TtsConfig(engine="piper", piper_model=str(model)), say=lambda *_: None)
     assert isinstance(voice, PiperVoice)
 
