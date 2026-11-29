@@ -61,6 +61,11 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Box-Betriebsart: DMR funken über die Konsole (Empfang + PTT per Tastatur)",
     )
     parser.add_argument(
+        "--box-selftest",
+        action="store_true",
+        help="Hardware-Selbsttest der Box: Lautsprecher, Mikrofon, Tasten, Vibration (ohne Funk)",
+    )
+    parser.add_argument(
         "--box-web",
         action="store_true",
         help="startet die Web-Verwaltung der CarenDMR-Box (Übersicht, DMR-Station)",
@@ -264,6 +269,9 @@ def run(argv: Sequence[str] | None = None) -> int:
             wav=args.wav,
             setup_codec=args.setup_codec,
         )
+    if args.box_selftest:
+        from carendmr.box.selftest import run_selftest
+        return run_selftest(project_root)
     if args.box:
         if any((args.gui, args.easy, args.listen, args.tg_monitor, args.fm_listen, args.codec_benchmark, args.box_web)):
             print("--box kann nicht mit einer anderen Betriebsart kombiniert werden.", file=sys.stderr)

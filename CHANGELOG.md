@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.110 – CarenDMR-Box: Hardware-Selbsttest
+
+- Neu: `python main.py --box-selftest` prüft die Hardware ohne Funk. Menü: 1 Lautsprecher (Tonfolge), 2 Mikrofon (aufnehmen und direkt abspielen), 3 Tasten (jede drücken, wird einzeln gemeldet), 4 Vibration.
+- So lassen sich Verkabelung, Verstärker, Mikrofon und die GPIO-Tasten sicher prüfen, bevor man BrandMeister testet. Tasten-GPIOs nach `docs/CARENDMR_BOX_KONZEPT.md`.
+- Für Tasten/Vibration auf dem Pi zusätzlich: `.venv/bin/pip install gpiozero lgpio`.
+
 ## 0.2.1.109 – Box-Betrieb: klarere Konsolenführung
 
 - Die Eingabezeile zeigt jetzt immer die aktuelle Talkgroup, z. B. `[TG 91]`, und beim Senden `[TG 9990 SENDET]`.

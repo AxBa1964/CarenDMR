@@ -7,3 +7,5 @@
 numpy>=2.0,<3
 sounddevice>=0.5,<0.6
 scipy>=1.11,<2
+# Nur auf dem Pi für Tasten/Vibration (GPIO); auf PC/macOS nicht installierbar:
+#   .venv/bin/pip install gpiozero lgpio
