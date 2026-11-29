@@ -46,6 +46,7 @@ class BoxKeypadActions:
         volume_levels: int = 10,
         admin_action: Callable[[], str | None] | None = None,
         duck: Callable[[bool], None] | None = None,
+        shutdown_tone: Callable[[], None] | None = None,
     ) -> None:
         self._op = operation
         self._fav = favorites
@@ -68,6 +69,8 @@ class BoxKeypadActions:
         self._admin_action = admin_action
         # Empfang kurz stummschalten (z. B. während des End-Doppeltons).
         self._duck = duck
+        # Letzter, deutlicher Ton beim Herunterfahren (Software ist danach weg).
+        self._shutdown_tone = shutdown_tone
         self._browse_index = -1
 
     @staticmethod
@@ -246,7 +249,13 @@ class BoxKeypadActions:
     # ----------------------------------------------------------- Ausschalten
     def shutdown(self) -> None:
         # Ansage zu Ende sprechen, BEVOR der Pi ausgeht (sonst wird sie abgeschnitten).
-        self._say.say_blocking("Die Box wird heruntergefahren. Bitte warten.")
+        # Die Software kann am Ende nicht mehr piepen, darum nennt die Ansage eine
+        # Wartezeit und ein kurzer Abschalt-Ton quittiert den Start.
+        self._say.say_blocking(
+            "Die Box wird heruntergefahren. Bitte etwa zwanzig Sekunden warten, "
+            "bis es still ist. Danach können Sie den Strom ziehen.")
+        if self._shutdown_tone is not None:
+            self._shutdown_tone()
         if self._shutdown is None:
             return
         try:

@@ -1,8 +1,9 @@
-# CarenDMR 0.2.1.132
+# CarenDMR 0.2.1.133
 
-Die IP-Adresse wird jetzt verständlich angesagt: „192 Punkt 168 Punkt 178 Punkt 2"
-statt als eine große Zahl – beim Affengriff (Web-Verwaltung starten) und im vollen
-Status (Info lang).
+Herunterfahren verständlicher: Die Ansage nennt jetzt eine konkrete Wartezeit
+(„etwa zwanzig Sekunden warten, dann Strom ziehen"), und ein deutlicher,
+absteigender Abschalt-Ton quittiert den Start. Danach ist die Software beendet
+und kann nichts mehr spielen – darum die Wartezeit-Ansage.
 
-Testen: Dienst neu starten (Web → System → „Betrieb neu starten"), dann großen
-Kreis dreimal kurz.
+Testen: Dienst aktualisieren (git pull + Betrieb neu starten), großen Kreis 3 s
+halten.

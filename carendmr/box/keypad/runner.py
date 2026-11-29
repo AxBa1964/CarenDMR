@@ -96,6 +96,30 @@ def _make_ptt_end_tone(device_index: int | None) -> Callable[[], None]:
     return tone
 
 
+def _make_shutdown_tone(device_index: int | None) -> Callable[[], None]:
+    """Deutlicher, absteigender Ton beim Herunterfahren (letztes hörbare Signal)."""
+    import threading
+
+    def tone() -> None:
+        try:
+            import numpy as np
+
+            from carendmr.box.selftest import SAMPLE_RATE, make_tone
+
+            from .announce import play_audio
+
+            gap = np.zeros(int(SAMPLE_RATE * 0.05), dtype="float32")
+            beep = np.concatenate([
+                make_tone(700, 0.12, amplitude=0.45), gap,
+                make_tone(500, 0.12, amplitude=0.45), gap,
+                make_tone(350, 0.18, amplitude=0.45),
+            ])
+            play_audio(beep, SAMPLE_RATE, device_index=device_index, stop=threading.Event())
+        except Exception:
+            pass
+    return tone
+
+
 def _make_vibration(gpio_pin: int) -> tuple[Callable[[], None], Callable[[], None]]:
     """Gibt (pulse, close) für das Vibrationsmodul zurück; leer, wenn kein GPIO."""
     try:
@@ -233,6 +257,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         volume_levels=config.behavior.volume_levels,
         admin_action=admin_start,
         duck=duck,
+        shutdown_tone=_make_shutdown_tone(device_index),
     )
     controller = KeypadController(actions)
 

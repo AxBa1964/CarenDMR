@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1.133 – Herunterfahren: Wartezeit ansagen und Abschalt-Ton
+
+- Die Abschalt-Ansage nennt jetzt eine konkrete Wartezeit: „Die Box wird heruntergefahren. Bitte etwa zwanzig Sekunden warten, bis es still ist. Danach können Sie den Strom ziehen." – so weiß man (ohne Sehen) ungefähr, wann der Stecker raus darf.
+- Dazu ein deutlicher, absteigender **Abschalt-Ton** als letztes hörbares Signal, dass das Herunterfahren startet (danach ist die Software weg und kann nichts mehr spielen).
+
 ## 0.2.1.132 – IP-Adresse hörbar ansagen
 
 - Die IP-Adresse wird jetzt verständlich angesagt: „192 Punkt 168 Punkt 178 Punkt 2" statt als eine große Zahl. Gilt für den Affengriff (Web-Verwaltung starten) und den vollen Status (Info lang).

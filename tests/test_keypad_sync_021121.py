@@ -77,6 +77,26 @@ def test_shutdown_speaks_before_powering_off(tmp_path):
     assert order == ["speak", "poweroff"]
 
 
+def test_shutdown_plays_tone_between_announce_and_poweroff(tmp_path):
+    favorites = BoxFavoritesService(tmp_path)
+    order: list[str] = []
+
+    class RecordingVoice(FakeVoice):
+        def speak(self, text, stop):
+            order.append("speak")
+            super().speak(text, stop)
+
+    actions = BoxKeypadActions(
+        FakeOperation(), favorites, Announcer(RecordingVoice(), synchronous=True),
+        shutdown_action=lambda: order.append("poweroff"),
+        shutdown_tone=lambda: order.append("tone"),
+        background=lambda f: f(),
+    )
+    actions.shutdown()
+    # Erst Ansage fertig, dann Ton, dann Herunterfahren.
+    assert order == ["speak", "tone", "poweroff"]
+
+
 def test_ptt_end_tone_ducks_receive(tmp_path):
     """Beim End-Doppelton wird der Empfang kurz stumm (duck True/False)."""
     favorites = BoxFavoritesService(tmp_path)
