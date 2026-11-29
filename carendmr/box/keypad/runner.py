@@ -248,14 +248,37 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
     _setup_logging(project_root)
     _log.info("Box-Tastenbetrieb startet")
 
+    # WLAN-Ansagen (Onboarding/Datei) mit der schönen Stimme (Piper) sprechen, nicht
+    # mit dem roboterhaften espeak. Die Stimme wird nur bei Bedarf geladen (auf
+    # normalen Boots ohne WLAN-Meldung fällt kein Ladeaufwand an); der gemeinsame
+    # Mixer existiert hier noch nicht, daher über den Standard-Player (sd.play) –
+    # zu diesem Zeitpunkt läuft noch keine zweite Audioausgabe, also kein Konflikt.
+    _wlan_voice: dict = {}
+
+    def wlan_announce(text: str) -> None:
+        if "voice" not in _wlan_voice:
+            try:
+                _wlan_voice["voice"] = build_voice(
+                    load_keypad_config(project_root).tts, say=lambda *_: None)
+            except Exception:
+                _wlan_voice["voice"] = None
+        voice = _wlan_voice["voice"]
+        if voice is not None:
+            try:
+                voice.speak(text, threading.Event())
+                return
+            except Exception:
+                pass
+        from carendmr.box.wifi import _speak_best_effort
+        _speak_best_effort(text)
+
     # Sicherheitsnetz / Onboarding: Liegt eine WLAN-Datei auf der Boot-Partition
     # (am PC editierbar), damit verbinden und die Datei löschen. Läuft vor allem
-    # anderen, blockiert nie; Ansage über espeak (der gemeinsame Ausgang existiert
-    # hier noch nicht).
+    # anderen, blockiert nie.
     try:
         from carendmr.box.wifi import apply_boot_wifi_file
 
-        apply_boot_wifi_file(out=lambda m: _log.info("WLAN-Datei: %s", m))
+        apply_boot_wifi_file(speak=wlan_announce, out=lambda m: _log.info("WLAN-Datei: %s", m))
     except Exception as error:
         _log.warning("WLAN-Datei konnte nicht angewendet werden: %s", error)
 
@@ -265,7 +288,8 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
     try:
         from carendmr.box.onboarding import run_box_onboarding
 
-        run_box_onboarding(project_root, out=lambda m: _log.info("Onboarding: %s", m))
+        run_box_onboarding(project_root, announce=wlan_announce,
+                           out=lambda m: _log.info("Onboarding: %s", m))
     except Exception as error:
         _log.warning("WLAN-Onboarding übersprungen: %s", error)
 
@@ -344,14 +368,20 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
             pass
     announcer.on_speaking = duck
 
-    # Gespeicherte Empfangs-Einstellungen anwenden: automatische Lautstärke-Angleichung
-    # (AGC) an/aus. Standard an; der Mixer liest den Zustand live aus dem Empfangsdienst.
+    # Gespeicherte Empfangs-Einstellungen beim Start anwenden, damit sie einen
+    # Neustart überleben: AGC (an/aus) UND die Empfangslautstärke. Der Mixer liest
+    # beides live aus dem Empfangsdienst; ohne diese Zeilen stünde nach dem Booten
+    # wieder der Standard (AGC an, Lautstärke 100 %).
     try:
         from carendmr.box.audio_settings import BoxAudioSettings
 
-        operation.set_agc_enabled(BoxAudioSettings(project_root).agc_enabled())
+        settings = BoxAudioSettings(project_root)
+        operation.set_agc_enabled(settings.agc_enabled())
+        operation.set_output_volume_percent(settings.output_volume_percent())
+        _log.info("Audio-Einstellungen angewendet: AGC=%s, Lautstärke=%s%%",
+                  settings.agc_enabled(), settings.output_volume_percent())
     except Exception as error:
-        _log.warning("AGC-Einstellung nicht angewendet: %s", error)
+        _log.warning("Audio-Einstellungen nicht angewendet: %s", error)
 
     # Verwalteter Modus (vom Dienst-Wrapper gesetzt): Die Box fährt NICHT selbst
     # herunter, sondern beendet sich sauber; das Startscript spielt dann den

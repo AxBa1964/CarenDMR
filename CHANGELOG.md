@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.158 – Box: Audio-Einstellungen überleben Neustart + Ansagen bei AGC lauter + WLAN-Ansage mit Piper
+
+- **AGC und Empfangslautstärke werden beim Start angewendet** (vorher nur AGC geladen, Lautstärke fiel nach dem Neustart auf 100 % zurück). `run_box_keypad` liest beim Start `BoxAudioSettings` und setzt AGC **und** Lautstärke. (Die Bedienungs-Einstellungen – Signaltöne, Talkgroup-/Rufzeichen-Ansage, Lautstärke-Stufen, Update-Rhythmus, Ansagetempo – wurden schon immer bei jedem Start aus `keypad.local.json` gelesen.)
+- **Ansagen bei AGC an lauter/gleichmäßig**: Ist AGC eingeschaltet, werden auch Tasten-Ansagen und Töne auf ein kräftiges, einheitliches Niveau gehoben (Spitzenwert-Normalisierung je Ansage), damit sie nicht leiser sind als der angeglichene Empfang. Bei AGC aus bleiben sie natürlich. Parameter `ANN_TARGET_PEAK`/`ANN_MAX_GAIN` in `box/audio_output.py`.
+- **WLAN-Ansagen mit der schönen Stimme**: Onboarding- und WLAN-Datei-Ansagen nutzen jetzt Piper (bei Bedarf nachgeladen) statt des roboterhaften espeak; espeak bleibt nur Rückfall. Kein Ladeaufwand auf normalen Boots (nur wenn eine WLAN-Meldung ansteht).
+- Tests: `tests/test_box_agc_021150.py` (Ansage-Leveling), bestehende Audio-/Onboarding-Tests grün.
+
 ## 0.2.1.157 – Box: sudoers-Regel für nmcli/systemctl (WLAN-Onboarding in Produktion)
 
 - `install_box_service.sh` legt jetzt `/etc/sudoers.d/carendmr-box` an: der Box-Benutzer darf `nmcli` und `systemctl` **ohne Passwort** ausführen (validiert mit `visudo`). Nötig, weil der Dienst als normaler Benutzer läuft und sonst `sudo nmcli` (Hotspot/Verbinden) und `sudo systemctl` (Neustart/Herunterfahren) ein Passwort verlangen würden → WLAN-Onboarding und Shutdown scheiterten im Hintergrund. Nach `git pull` einmal `sudo bash packaging/install_box_service.sh` erneut ausführen.

@@ -35,6 +35,12 @@ AGC_MAX_GAIN = 6.0        # leise Stationen so weit anheben
 AGC_ATTACK = 0.04         # Anstieg (leiser -> lauter): ruhig
 AGC_DECAY = 0.12          # Absenkung (lauter -> leiser): schneller, gegen „Knall"
 
+# Ansagen/Töne bei eingeschaltetem AGC auf ein gleichmäßiges, kräftiges Niveau
+# heben (Spitzenwert-Normalisierung je Ansage), damit sie nicht leiser sind als
+# der angeglichene Empfang. Bei AGC aus bleiben Ansagen in natürlicher Lautstärke.
+ANN_TARGET_PEAK = 0.9     # Zielspitze (Anteil der Vollaussteuerung)
+ANN_MAX_GAIN = 8.0        # Begrenzung, damit sehr leise/Stille nicht überhöht wird
+
 
 class BoxMixerOutput:
     """Ein Ausgabestrom mit zwei Lanes (Empfang + Ansage), selbst gemischt."""
@@ -191,9 +197,24 @@ class BoxMixerOutput:
         with self._lock:
             self._rx_buf.clear()
 
+    def _level_announcement(self, arr: Any) -> Any:
+        """Hebt eine Ansage auf ein gleichmäßiges Niveau – nur wenn AGC an ist."""
+        import numpy as np
+
+        if arr.size == 0 or not self._rx_agc_enabled():
+            return arr
+        peak = float(np.max(np.abs(arr)))
+        if peak <= 1e-4:
+            return arr
+        gain = min(ANN_MAX_GAIN, ANN_TARGET_PEAK / peak)
+        return arr * gain
+
     def write_announcement(self, samples: Any, src_rate: int) -> None:
         """Ansage/Ton (float [-1, 1], beliebige Rate) in die Ansage-Lane schreiben."""
-        data = self._encode(samples, int(src_rate), normalized=True)
+        import numpy as np
+
+        arr = self._level_announcement(np.asarray(samples, dtype=np.float32).reshape(-1))
+        data = self._encode(arr, int(src_rate), normalized=True)
         bound = int(self._out_rate * self._announce_buffer_seconds * 2) or (len(data) + 2)
         self._append(self._ann_buf, data, bound, is_rx=False)
 

@@ -55,6 +55,25 @@ def test_agc_off_is_passthrough():
     assert struct.unpack("<2h", data) == (500, -500)
 
 
+def test_announcement_leveled_up_when_agc_on():
+    # Leise Ansage (Spitze 0,1) wird bei AGC an deutlich angehoben.
+    mix = _agc_mixer(True)
+    mix.write_announcement([0.1, -0.1, 0.1, -0.1], src_rate=8000)
+    data = bytearray(8)
+    mix._callback(memoryview(data), 4, None, None)
+    vals = struct.unpack("<4h", data)
+    assert max(abs(v) for v in vals) > 10000  # ohne Leveling wären es ~3277
+
+
+def test_announcement_natural_when_agc_off():
+    mix = _agc_mixer(False)
+    mix.write_announcement([0.1, -0.1], src_rate=8000)
+    data = bytearray(4)
+    mix._callback(memoryview(data), 2, None, None)
+    vals = struct.unpack("<2h", data)
+    assert max(abs(v) for v in vals) < 5000  # natürlich (~3277), nicht angehoben
+
+
 # ---------------------------------------------------- Web-Audio
 
 class _FakeRx:

@@ -1,6 +1,12 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.157.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.158.
+- 0.2.1.158: Audio-Einstellungen (AGC + Lautstärke) werden beim Start angewendet
+  (überleben Neustart); Ansagen bei AGC an lauter/gleichmäßig; WLAN-Ansagen mit Piper
+  statt espeak. Nutzer-Test am Pi offen.
+- Offen (vertagt): WLAN-Datei auf bootfs wird vom Dienst-Benutzer evtl. nicht
+  gelöscht (FAT/root-Rechte) → „Schon verbunden"-Ansage wiederholt sich + Passwort
+  bleibt im Klartext. Fix später: Löschen über eng begrenztes sudo rm o. Ä.
 - 0.2.1.156: Onboarding-Test-Schalter `--force` (Hotspot auch bei WLAN, zum Testen).
 - 0.2.1.157: sudoers-Regel (`/etc/sudoers.d/carendmr-box`) für nmcli+systemctl ohne
   Passwort – Befund am Pi: `sudo -n nmcli` verlangte Passwort, also hätte das
