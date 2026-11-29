@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1.129 – Mikrofon aufwärmen: erster PTT verliert den Anfang nicht mehr
+
+- Behoben: Beim allerersten Senden nach dem Start verschluckte der Papagei den Anfang der Aussendung (der zweite Durchgang war komplett). Ursache: Der Mikrofon-Eingang (ALSA/dmix) braucht beim ersten Öffnen länger, dabei gehen die ersten Wortanfänge verloren. Die Box wärmt den Eingang jetzt beim Start einmal kurz auf (`warm_up_input`), sodass der erste PTT sofort sauber aufnimmt.
+
 ## 0.2.1.128 – Favoriten im Web nachträglich bearbeiten
 
 - Neu: Jeder Favorit hat jetzt einen **✎-Knopf (bearbeiten)**. Damit lassen sich Name, Talkgroup, Zeitschlitz und Rufart eines bestehenden Favoriten ändern – ohne ihn zu löschen und neu anzulegen. Praktisch z. B. um „World-Wide" in „weltweit" umzubenennen, weil die Sprachausgabe englische Namen schlecht ausspricht.

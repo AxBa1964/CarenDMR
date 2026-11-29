@@ -251,6 +251,11 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
     # Begrüßung zuerst (Soundkarte noch frei), dann auf einer Start-Talkgroup
     # verbinden, damit sofort Empfang läuft.
     announcer.announce("Box bereit. Tasten sind aktiv.")
+    # Mikrofon einmal aufwärmen, damit der erste PTT die ersten Wörter nicht verliert.
+    try:
+        operation.warm_up_microphone()
+    except Exception:
+        pass
     try:
         operation.connect(default_talkgroup(project_root))
     except Exception as error:

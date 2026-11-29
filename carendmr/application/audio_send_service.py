@@ -698,6 +698,28 @@ class AudioSendService:
                 self._selected_input = devices[0]
         return devices
 
+    def warm_up_input(self, seconds: float = 0.4) -> bool:
+        """Öffnet den Mikrofon-Eingang einmal kurz, um den ALSA-/dmix-Kaltstart
+        vorwegzunehmen. Sonst verliert die erste echte Aufnahme die ersten
+        Wortanfänge. Gibt True zurück, wenn das Aufwärmen lief.
+        """
+        if self._selected_input is None:
+            try:
+                self.microphones()
+            except Exception:
+                return False
+        if self._selected_input is None or not hasattr(self.backend, "stream_input_blocks_until"):
+            return False
+        try:
+            self.backend.stream_input_blocks_until(
+                input_index=self._selected_input.index, stop_event=Event(),
+                max_duration_seconds=max(0.05, float(seconds)), sample_rate=self.SAMPLE_RATE,
+                channels=self.CHANNELS, block_callback=lambda _block: None, level_callback=None,
+            )
+            return True
+        except Exception:
+            return False
+
     @property
     def selected_input(self) -> AudioDevice | None:
         return self._selected_input

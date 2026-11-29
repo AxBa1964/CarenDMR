@@ -1,8 +1,9 @@
-# CarenDMR 0.2.1.128
+# CarenDMR 0.2.1.129
 
-Favoriten im Web nachträglich bearbeiten.
+Behoben: Beim allerersten Senden nach dem Start verschluckte der Papagei den
+Anfang der Aussendung (der zweite Durchgang war vollständig). Der Mikrofon-Eingang
+braucht beim ersten Öffnen länger (ALSA/dmix-Kaltstart). Die Box wärmt ihn jetzt
+beim Start einmal kurz auf, sodass der erste PTT sofort sauber aufnimmt.
 
-Jeder Favorit hat jetzt einen ✎-Knopf: Name, Talkgroup, Zeitschlitz und Rufart
-lassen sich ändern, ohne den Favoriten zu löschen und neu anzulegen – z. B. um
-„World-Wide" in „weltweit" umzubenennen (die Sprachausgabe spricht deutsche
-Namen besser aus).
+Testen: auf dem Pi `git pull`, dann `.venv/bin/python main.py --box-keypad`;
+am Papagei (Platz mit 9990) gleich beim ersten Durchgang sprechen.

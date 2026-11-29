@@ -59,6 +59,13 @@ class BoxOperation:
     def ready(self) -> bool:
         return self._ready()
 
+    def warm_up_microphone(self, seconds: float = 0.4) -> bool:
+        """Mikrofon einmal kurz öffnen (gegen verlorene Wortanfänge beim ersten PTT)."""
+        try:
+            return bool(self._core.audio_send_service.warm_up_input(seconds))
+        except Exception:
+            return False
+
     @property
     def output_volume_percent(self) -> int:
         try:
