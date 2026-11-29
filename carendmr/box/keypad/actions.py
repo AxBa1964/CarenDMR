@@ -65,19 +65,21 @@ class BoxKeypadActions:
 
     # --------------------------------------------------------------- PTT
     def ptt_start(self) -> None:
-        # Lautsprecher zuerst still machen, damit die Ansage nicht mitgesendet
-        # wird; Rückmeldung per Vibration (geht nicht ins Mikrofon).
+        # Lautsprecher zuerst still machen, damit die Ansage nicht mitgesendet wird.
         self._say.silence()
-        if self._vibrate is not None:
-            self._vibrate()
         self._op.start_tx()
-        if not getattr(self._op, "transmitting", True):
+        if getattr(self._op, "transmitting", False):
+            # Sendung läuft wirklich: Rückmeldung per Vibration (geht nicht ins Mikro).
+            if self._vibrate is not None:
+                self._vibrate()
+        else:
             # Nicht sendebereit (keine aktive Verbindung) – kurze, passende Ansage.
             self._say.announce("Noch nicht verbunden.", interrupt=False)
 
     def ptt_stop(self) -> None:
+        was_transmitting = getattr(self._op, "transmitting", False)
         self._op.stop_tx()
-        if self._vibrate is not None:
+        if was_transmitting and self._vibrate is not None:
             self._vibrate()
 
     # ------------------------------------------------- Favoriten/Hotliste
@@ -90,8 +92,7 @@ class BoxKeypadActions:
         if channel is None:
             self._say.announce(f"Platz {slot} ist frei.")
             return
-        self._say.announce(f"Platz {slot}, {self._spoken(channel)}.")
-        self._connect(channel)
+        self._select(channel, prefix=f"Platz {slot}, ")
 
     def save_hotlist(self, slot: int) -> None:
         favorites = self._favorites()
@@ -120,11 +121,18 @@ class BoxKeypadActions:
     def select_browsed(self) -> None:
         favorites = self._favorites()
         if 0 <= self._browse_index < len(favorites):
-            channel = favorites[self._browse_index]
-            self._say.announce(f"Wähle {self._spoken(channel)}.")
-            self._connect(channel)
+            self._select(favorites[self._browse_index], prefix="")
         else:
             self._say.announce("Kein Favorit gewählt. Erst mit den Pfeiltasten blättern.")
+
+    def _select(self, channel, *, prefix: str) -> None:
+        """Favorit ansagen und verbinden. Schon verbunden → sofort „bereit"."""
+        name = self._spoken(channel)
+        if self._op.talkgroup == channel.talkgroup and getattr(self._op, "ready", False):
+            self._say.announce(f"{prefix}{name}, bereit.")
+            return
+        self._say.announce(f"{prefix}{name}, verbinde.")
+        self._connect(channel)
 
     # ---------------------------------------------------------- Lautstärke
     def volume_step(self, direction: int) -> None:

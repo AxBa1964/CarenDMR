@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.123 – Tastenbetrieb: Verbinden rückmelden, PTT-Vibration nur beim Senden
+
+- Beim Wählen eines Favoriten/Hotlist-Platzes sagt die Box jetzt „… verbinde." und nach ein, zwei Sekunden „Bereit." (vorher kam nach „Platz 4, Papagei" scheinbar nichts, bis die Verbindung stand). Erst bei „Bereit." kann gesendet werden.
+- Ist die Box schon auf der gewählten Talkgroup verbunden, kommt sofort „… bereit." – ohne unnötiges Neu-Verbinden (das hatte eine kurze Lücke verursacht, in der PTT „Noch nicht verbunden" meldete).
+- Die PTT-Vibration kommt nur noch, wenn wirklich gesendet wird. Ist die Verbindung noch nicht aktiv, brummt nichts, sondern es kommt die Ansage „Noch nicht verbunden.".
+
 ## 0.2.1.122 – Tastenbetrieb: Ansagen aufgeräumt (Konsolen-Altlasten raus)
 
 - Behoben: Beim Verbinden kam die lange Funkkern-Ansage „Verbunden: Talkgroup 9990, Zeitschlitz 2, Privatruf. Empfang läuft, bereit zum Senden.", die sich mit Begrüßung und Auswahl überlagerte und zerhackte. Im Tastenbetrieb sagt die Box jetzt kurz selbst Bescheid: beim Wählen „Platz 1, Papagei." und nach dem Verbinden „Bereit." (hinten angestellt, unterbricht die Auswahl nicht).

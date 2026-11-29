@@ -105,6 +105,8 @@ class FakeOperation:
         self._volume = 100
         self.connects: list[tuple] = []
         self.tx: list[str] = []
+        self.ready = False
+        self.transmitting = False
 
     @property
     def output_volume_percent(self) -> int:
@@ -116,13 +118,17 @@ class FakeOperation:
 
     def start_tx(self) -> None:
         self.tx.append("start")
+        if self.ready:
+            self.transmitting = True
 
     def stop_tx(self) -> None:
         self.tx.append("stop")
+        self.transmitting = False
 
     def connect(self, talkgroup, timeslot, call_type) -> bool:
         self.connects.append((talkgroup, timeslot, call_type))
         self.talkgroup, self.timeslot, self.call_type = talkgroup, timeslot, call_type
+        self.ready = True
         return True
 
 
@@ -156,7 +162,7 @@ def test_action_browse_and_select(tmp_path):
     assert voice.spoken[-1] == "Papagei"
     actions.select_browsed()                  # verbindet, dann kurze Bestätigung
     assert op.connects[-1] == (9990, 2, "private")
-    assert "Wähle Papagei" in voice.spoken[-2]
+    assert voice.spoken[-2] == "Papagei, verbinde."
     assert voice.spoken[-1] == "Bereit."
 
 
@@ -180,6 +186,16 @@ def test_action_select_hotlist(tmp_path):
     actions.select_hotlist(3)                 # frei
     assert "frei" in voice.spoken[-1]
     assert len(op.connects) == 1              # auf einen freien Platz wird nicht verbunden
+
+
+def test_action_select_already_connected_is_instant(tmp_path):
+    actions, op, favorites, voice = _actions(tmp_path)
+    favorites.assign_hotlist("dmr", 1, 0)     # Platz 1 = Deutschland (262)
+    op.talkgroup = 262                        # schon auf 262 verbunden und bereit
+    op.ready = True
+    actions.select_hotlist(1)
+    assert op.connects == []                  # kein unnötiges Neu-Verbinden
+    assert voice.spoken[-1] == "Platz 1, Deutschland, bereit."
 
 
 def test_action_volume(tmp_path):

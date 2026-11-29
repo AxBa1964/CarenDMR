@@ -1,11 +1,11 @@
-# CarenDMR 0.2.1.122
+# CarenDMR 0.2.1.123
 
-Tastenbetrieb der Box: Ansagen aufgeräumt.
+Tastenbetrieb der Box: Verbinden wird jetzt zurückgemeldet.
 
-- Beim Verbinden keine lange, überlagernde Funkkern-Ansage mehr. Die Box sagt
-  kurz selbst Bescheid: „Platz 1, Papagei." und danach „Bereit.".
-- Beim PTT ohne Verbindung keine Konsolen-Altlast („mit s prüfen, Enter") mehr,
-  sondern „Noch nicht verbunden.".
-- Favoriten werden nur mit Namen angesagt (nicht mehr „(9990)" mitgelesen).
+- Beim Wählen eines Favoriten/Hotlist-Platzes sagt die Box „… verbinde." und nach
+  ein, zwei Sekunden „Bereit.". Erst bei „Bereit." kann gesendet werden.
+- Schon auf der gewählten Talkgroup verbunden → sofort „… bereit." (kein unnötiges
+  Neu-Verbinden mehr).
+- PTT-Vibration nur, wenn wirklich gesendet wird; sonst Ansage „Noch nicht verbunden.".
 
 Testen: auf dem Pi `git pull`, dann `.venv/bin/python main.py --box-keypad`.
