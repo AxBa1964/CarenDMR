@@ -108,7 +108,10 @@ Einzige Quelle für den Projektstand. Stand: 27.11.2026, Version 0.2.1.103.
   Lösungsvorschlag: 12 Tasten über I2C-Portexpander MCP23017 (gemeinsamer Bus mit
   dem Touch, + 1 Interrupt-Pin); Ein/Aus (GPIO3) und PTT bleiben direkt → ca. 20
   belegt. Touch nicht an I2C1 (GPIO2/3), da GPIO3 = Ein/Aus; stattdessen
-  zusätzlichen I2C-Bus des Pi 4 per Overlay (z. B. i2c3). Display-Controller und
+  zusätzlichen I2C-Bus des Pi 4 per Overlay (z. B. i2c3). Portexpander gewählt:
+  CJMCU-2317 (MCP23017), VCC an 3,3 V, A0–A2 fest an GND, RESET fest an 3,3 V,
+  GPA7/GPB7 nicht als Tasteneingang (laut neuerem Datenblatt nur Ausgang),
+  I2C-Pull-ups am Zusatzbus prüfen (ggf. 4,7 kΩ an 3,3 V). Display-Controller und
   Touch-Chip vor Umsetzung im Datenblatt prüfen.
 - FM-Funknetz (SvxReflector, Opus) zusätzlich zu DMR in Box und Client: getrennte
   Einstellungen und Favoriten je Netz, QRZ/ADIF im PC-Client für beide Netze,
