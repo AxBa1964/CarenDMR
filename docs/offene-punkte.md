@@ -149,6 +149,26 @@ Gestenerkennung (kurz/lang/lang-3s/doppelt), `KeypadController`, Ansager
       (Aktuell nur in der Datei einstellbar; „Betrieb neu starten" ist schon da.)
 - [ ] **Schritt 3 (offen)**: „Wer war das?" (letzte Station ansagen) aus RX-Ereignissen;
       Netz-Wechsel DMR↔FM (Empfang). X-Taste sagt dafür noch „kommt im nächsten Schritt".
+
+### Ausbau-Ideen (Brainstorm 29.11.2026) – Live-Monitor, Vision, WLAN-Onboarding
+
+Architektur-Hebel: Der Webserver läuft im selben Prozess wie der Box-Betrieb und
+hat Zugriff auf den laufenden Funkkern. Was die Box hört, kann das Web anzeigen.
+
+- [ ] **Web-Monitor-Seite** (groß, lohnt sich): Ringpuffer „letzte Stationen"
+      (DMR-ID → Rufzeichen/Name/Land über Kontakt-Auflösung, Talkgroup, Zeit);
+      Web-Seite „Monitor" mit *aktuell/zuletzt gehört*, Liste der letzten ~20 und
+      aktueller Verbindung; Auto-Refresh, barrierefrei (ARIA-Live). **Dieselben
+      Daten speisen die Tasten-Ansage „Wer war das?" (Schritt 3) → einmal bauen,
+      zweimal nutzen.** Dafür den laufenden `receive_service` in die Admin-`BoxWebApp`
+      injizieren (der Runner hat `operation._core.receive_service`).
+- [ ] **WLAN-Onboarding ohne vorhandenes Netz**: AP-/Hotspot-Modus. Kein bekanntes
+      WLAN → Box macht eigenes WLAN „CarenDMR-Setup" auf + Einrichtungsseite (SSID +
+      Passwort eintragen). Auf Pi OS Bookworm über NetworkManager (`nmcli` Hotspot).
+      Interim: WLAN/Hostname/SSH beim Flashen im Raspberry Pi Imager vorab setzen.
+- Vision festgehalten: Box als eigenständiger DMR-Client für beide Welten –
+  Barrierefreiheit (Caren) und Komfort/History (Sehende); funkt überall mit WLAN
+  oder Handy-Hotspot.
 - [ ] Feinschliff am Pi: Piep/Doppelton-Lautstärke, Ducking-Stärke, Abschalt-Wartezeit.
 - [ ] Natürliche Stimme Piper statt espeak (optional, Anleitung 8.3) – Nutzer-Entscheidung.
 - [x] **0.2.1.120**: Ursache gefunden – der Empfang hält die Soundkarte offen
