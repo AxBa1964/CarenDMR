@@ -477,6 +477,8 @@ class BoxWebApp:
                 "talkgroup_announce": config.behavior.talkgroup_announce,
                 "volume_levels": config.behavior.volume_levels,
                 "espeak_wpm": config.tts.espeak_wpm,
+                "callsign_announce": "alphabet" if config.behavior.callsign_phonetic else "kurzform",
+                "contact_update_days": config.behavior.contact_update_days,
             }
 
         def show(values: dict | None = None, error: str = "", message: str = "") -> Response:
@@ -495,13 +497,16 @@ class BoxWebApp:
             "talkgroup_announce": form.get("talkgroup_announce", "name_nummer"),
             "volume_levels": form.get("volume_levels", "10"),
             "espeak_wpm": form.get("espeak_wpm", "160"),
+            "callsign_announce": form.get("rufzeichen_ansage", "alphabet"),
+            "contact_update_days": form.get("kontakt_update_tage", "7"),
         }
         try:
             save_behavior(self.project_root, **values)
         except ValueError as error:
             return show(values=values, error=str(error))
-        return show(message='Bedienung gespeichert. Signaltöne, Talkgroup-Ansage und '
-                            'Lautstärke-Stufen wirken sofort; das Ansagetempo erst nach '
+        return show(message='Bedienung gespeichert. Signaltöne, Talkgroup- und '
+                            'Rufzeichen-Ansage sowie Lautstärke-Stufen wirken sofort; '
+                            'das Ansagetempo und der Kontakt-Update-Rhythmus nach '
                             '„System → Betrieb neu starten“.')
 
     def _fm(self, request: Request, token: str | None) -> Response:

@@ -552,6 +552,18 @@ def bedienung_page(values: dict, csrf: str, *, error: str = "", message: str = "
     def opt(value: str, label: str) -> str:
         return f'<option value="{value}"{" selected" if mode == value else ""}>{escape(label)}</option>'
 
+    callsign_mode = values.get("callsign_announce", "alphabet")
+
+    def opt_call(value: str, label: str) -> str:
+        sel = " selected" if callsign_mode == value else ""
+        return f'<option value="{value}"{sel}>{escape(label)}</option>'
+
+    update_days = str(values.get("contact_update_days", 7))
+
+    def opt_days(value: str, label: str) -> str:
+        sel = " selected" if update_days == value else ""
+        return f'<option value="{value}"{sel}>{escape(label)}</option>'
+
     body = (
         error_box(error) + ok_box(message)
         + '<p>Einstellungen für die Tastenbedienung der Box. Nach dem Speichern über '
@@ -568,6 +580,17 @@ def bedienung_page(values: dict, csrf: str, *, error: str = "", message: str = "
         + f'<select id="tgmode" name="talkgroup_announce">'
         + opt("name_nummer", "Name und Nummer") + opt("nummer", "nur Nummer")
         + opt("name", "nur Name") + '</select>'
+        + '\n<label for="callmode">Rufzeichen-Ansage</label>'
+        + '<select id="callmode" name="rufzeichen_ansage">'
+        + opt_call("alphabet", "Buchstabieralphabet (NATO, z. B. Delta Lima 4 …)")
+        + opt_call("kurzform", "Kurzform (Rufzeichen am Stück)") + '</select>'
+        + '\n<h2>Kontaktdaten</h2>'
+        + '<label for="updays">Automatisch aktualisieren (RadioID: Rufzeichen, Name, Land)</label>'
+        + '<select id="updays" name="kontakt_update_tage">'
+        + opt_days("7", "wöchentlich") + opt_days("14", "alle 14 Tage")
+        + opt_days("30", "alle 30 Tage") + opt_days("0", "nie (nur manuell)") + '</select>'
+        + '\n<p class="hint">Die Box lädt die Kontaktdaten bei Fälligkeit im Hintergrund '
+        + '(Funk läuft weiter) und meldet sich per Ansage. Jederzeit auch von Hand unter „Kontakte".</p>'
         + "\n" + _field("volume_levels", "Lautstärke-Stufen", str(values.get("volume_levels", 10)),
                         kind="number", inputmode="numeric", hint="2–20, Standard 10",
                         minimum=2, maximum=20)

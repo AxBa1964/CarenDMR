@@ -399,6 +399,37 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         _log.exception("Startverbindung fehlgeschlagen")
         say(f"Startverbindung fehlgeschlagen: {error}")
 
+    # Kontaktdaten bei Bedarf automatisch (im Hintergrund) aktualisieren – blockiert
+    # den Funk nie. Rhythmus aus der Bedienung (Standard wöchentlich; 0 = aus).
+    def _contact_autoupdate() -> None:
+        from carendmr.box.keypad.contact_update import contact_update_due
+
+        # Kurzer Vorlauf, damit Begrüßung und Verbindung zuerst fertig sind.
+        if shutdown_requested.wait(15):
+            return
+        while not shutdown_requested.is_set():
+            try:
+                days = load_keypad_config(project_root).behavior.contact_update_days
+                if days > 0:
+                    info = operation._core.receive_service.contacts.info()
+                    if contact_update_due(info.updated_at, days):
+                        announcer.announce("Ich lade die Kontaktdaten, das kann einen Moment dauern.")
+                        try:
+                            operation.update_contacts()
+                            announcer.announce("Kontaktdaten sind geladen.")
+                        except Exception as error:
+                            _log.warning("Kontakt-Update fehlgeschlagen: %s", error)
+                            announcer.announce(
+                                "Die Kontaktdaten konnten nicht geladen werden. Der Kontakt-Server "
+                                "ist nicht erreichbar. Ich arbeite mit dem bisherigen Stand weiter.")
+            except Exception as error:
+                _log.warning("Kontakt-Update-Prüfung fehlgeschlagen: %s", error)
+            # Einmal täglich erneut prüfen (für Boxen, die lange laufen).
+            shutdown_requested.wait(24 * 3600)
+
+    threading.Thread(target=_contact_autoupdate, name="CarenDMR-KontaktUpdate",
+                     daemon=True).start()
+
     say("CarenDMR-Box läuft (Tasten aktiv). Beenden mit Strg+C.")
     try:
         while not shutdown_requested.is_set():

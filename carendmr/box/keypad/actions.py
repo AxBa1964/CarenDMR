@@ -32,9 +32,55 @@ DEFAULT_SHUTDOWN_MESSAGE = (
     "bis es still ist. Danach können Sie den Strom ziehen.")
 
 
-def spoken_station(callsign: str, name: str, country: str, source_id: int) -> str:
-    """Hörbare Kennung: „Rufzeichen, Name, Land" (fehlende Teile werden weggelassen)."""
-    parts = [callsign.strip() or f"DMR-ID {source_id}"]
+# Internationales Buchstabieralphabet (ICAO/NATO). „Whisky" wie vom Nutzer gewünscht.
+_NATO_ALPHABET = {
+    "A": "Alfa", "B": "Bravo", "C": "Charlie", "D": "Delta", "E": "Echo",
+    "F": "Foxtrot", "G": "Golf", "H": "Hotel", "I": "India", "J": "Juliett",
+    "K": "Kilo", "L": "Lima", "M": "Mike", "N": "November", "O": "Oscar",
+    "P": "Papa", "Q": "Quebec", "R": "Romeo", "S": "Sierra", "T": "Tango",
+    "U": "Uniform", "V": "Victor", "W": "Whisky", "X": "X-Ray", "Y": "Yankee",
+    "Z": "Zulu",
+}
+
+
+def phonetic_callsign(callsign: str) -> str:
+    """Buchstabiert ein Rufzeichen: „DL4FCT" → „Delta Lima 4, Foxtrot Charlie Tango".
+
+    Buchstaben werden zu NATO-Wörtern, Ziffern bleiben Zahlen. Nach der ersten
+    Ziffer (Regionskennung) kommt eine kleine Pause (Komma), wie in den Beispielen
+    des Nutzers. Leeres/unbekanntes Zeichen bleibt, wie es ist.
+    """
+    text = (callsign or "").strip().upper()
+    if not text:
+        return ""
+    tokens: list[str] = []
+    split_after: int | None = None
+    for char in text:
+        if char in _NATO_ALPHABET:
+            tokens.append(_NATO_ALPHABET[char])
+        elif char.isdigit():
+            tokens.append(char)
+            if split_after is None:
+                split_after = len(tokens)
+        else:
+            tokens.append(char)
+    if split_after is not None and 0 < split_after < len(tokens):
+        return " ".join(tokens[:split_after]) + ", " + " ".join(tokens[split_after:])
+    return " ".join(tokens)
+
+
+def spoken_station(callsign: str, name: str, country: str, source_id: int,
+                   *, phonetic: bool = False) -> str:
+    """Hörbare Kennung: „Rufzeichen, Name, Land" (fehlende Teile werden weggelassen).
+
+    ``phonetic=True`` buchstabiert das Rufzeichen im NATO-Alphabet.
+    """
+    callsign = (callsign or "").strip()
+    if callsign:
+        spoken_call = phonetic_callsign(callsign) if phonetic else callsign
+    else:
+        spoken_call = f"DMR-ID {source_id}"
+    parts = [spoken_call]
     if name.strip():
         parts.append(name.strip())
     if country.strip():
@@ -305,18 +351,21 @@ class BoxKeypadActions:
     # --------------------------------------------------------- Schritt 3
     def who_was_that(self) -> None:
         """X kurz: Sagt an, wer gerade spricht bzw. zuletzt gehört wurde."""
+        phonetic = bool(getattr(self._behavior(), "callsign_phonetic", True))
         call = self._op.current_call()
         if call is not None:
             contact = getattr(call, "contact", None)
             if contact is not None:
-                who = contact.spoken_identity
+                who = spoken_station(contact.callsign, contact.display_name,
+                                     contact.country, call.source_id, phonetic=phonetic)
             else:
                 who = f"DMR-ID {call.source_id}"
             self._say.announce(f"Es spricht {who}.")
             return
         entry = self._op.last_heard()
         if entry is not None:
-            who = spoken_station(entry.callsign, entry.name, entry.country, entry.source_id)
+            who = spoken_station(entry.callsign, entry.name, entry.country,
+                                 entry.source_id, phonetic=phonetic)
             ago = spoken_ago(entry.ended_at)
             self._say.announce(f"Zuletzt gehört: {who}{(', ' + ago) if ago else ''}.")
             return

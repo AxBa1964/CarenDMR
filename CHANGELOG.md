@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.149 – Box: Kontakte automatisch aktualisieren + Rufzeichen im Buchstabieralphabet
+
+- **Automatisches Kontakt-Update**: Die Box prüft im Hintergrund das Alter der RadioID-Kontaktdaten und lädt sie bei Fälligkeit neu – **ohne den Funk zu blockieren**. Vorher Ansage „Ich lade die Kontaktdaten, das kann einen Moment dauern", danach „Kontaktdaten sind geladen" bzw. bei Fehler „… Kontakt-Server ist nicht erreichbar. Ich arbeite mit dem bisherigen Stand weiter." Rhythmus in der Web-App unter „Bedienung" einstellbar (Standard **wöchentlich**; 14/30 Tage oder „nie"). Prüft kurz nach dem Start (15 s Vorlauf) und danach täglich.
+- **Rufzeichen im Buchstabieralphabet**: In den Sprach-Ansagen („Wer war das?", „zuletzt gehört") wird das Rufzeichen per NATO/ICAO buchstabiert, z. B. „DL4FCT" → „Delta Lima 4, Foxtrot Charlie Tango" (Ziffern als Zahl, kleine Pause nach der Regionsziffer). Web-Einstellung „Rufzeichen-Ansage: Buchstabieralphabet (Standard) / Kurzform". Gilt nur für die Ansagen; der Web-Monitor zeigt das Rufzeichen normal.
+- Neue Bausteine: `phonetic_callsign()` und erweitertes `spoken_station(..., phonetic=)` (`box/keypad/actions.py`), `contact_update_due()` (`box/keypad/contact_update.py`), `BehaviorConfig.callsign_phonetic`/`contact_update_days`, Hintergrund-Thread im Runner. Tests: `tests/test_box_autoupdate_phonetic_021149.py`.
+
 ## 0.2.1.148 – Box: Kontaktauflösung, „Wer war das?" und Web-Monitor (A→B→C)
 
 Einmal gebaut, mehrfach genutzt: Rufzeichen/Name/Land aus der RadioID-Kontaktdatenbank dienen jetzt sowohl der Tasten-Ansage als auch dem Web-Monitor.

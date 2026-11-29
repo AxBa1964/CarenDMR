@@ -39,6 +39,10 @@ TALKGROUP_MODES = ("name_nummer", "nummer", "name")
 DEFAULT_VOLUME_LEVELS = 10
 
 
+CALLSIGN_MODES = ("alphabet", "kurzform")
+CONTACT_UPDATE_CHOICES = (0, 7, 14, 30)
+
+
 @dataclass(frozen=True)
 class BehaviorConfig:
     """Anpassbare Bedienung/Ansagen (in der Web-Verwaltung einstellbar)."""
@@ -46,6 +50,10 @@ class BehaviorConfig:
     signal_after_tx: bool = True           # Doppelton „zurück auf Empfang"
     talkgroup_announce: str = "name_nummer"  # name_nummer | nummer | name
     volume_levels: int = DEFAULT_VOLUME_LEVELS
+    # Rufzeichen in Ansagen buchstabieren (NATO/ICAO) statt am Stück.
+    callsign_phonetic: bool = True
+    # Kontaktdaten automatisch aktualisieren: Intervall in Tagen (0 = nie).
+    contact_update_days: int = 7
 
 
 @dataclass(frozen=True)
@@ -112,11 +120,21 @@ def load_keypad_config(project_root: Path) -> KeypadConfig:
     except (TypeError, ValueError):
         levels = DEFAULT_VOLUME_LEVELS
     levels = max(2, min(20, levels))
+    callsign_mode = str(raw_beh.get("rufzeichen_ansage", "alphabet")).lower()
+    if callsign_mode not in CALLSIGN_MODES:
+        callsign_mode = "alphabet"
+    try:
+        update_days = int(raw_beh.get("kontakt_update_tage", 7))
+    except (TypeError, ValueError):
+        update_days = 7
+    update_days = max(0, min(365, update_days))
     behavior = BehaviorConfig(
         signal_before_tx=bool(raw_beh.get("signalton_vor_senden", True)),
         signal_after_tx=bool(raw_beh.get("doppelton_nach_senden", True)),
         talkgroup_announce=mode,
         volume_levels=levels,
+        callsign_phonetic=(callsign_mode != "kurzform"),
+        contact_update_days=update_days,
     )
     return KeypadConfig(gpio=gpio, vibration_gpio=vibration, volume_step_percent=step,
                         tts=tts, behavior=behavior)
@@ -130,6 +148,8 @@ def save_behavior(
     talkgroup_announce: str,
     volume_levels,
     espeak_wpm,
+    callsign_announce: str = "alphabet",
+    contact_update_days=7,
 ) -> None:
     """Schreibt die Bedien-Einstellungen in ``config/keypad.local.json`` und lässt
     die übrigen Teile (GPIO, Stimme, Vibration) unangetastet. Wirksam nach einem
@@ -149,6 +169,15 @@ def save_behavior(
         raise ValueError("Das Ansagetempo muss eine Zahl sein.") from error
     if not 80 <= wpm <= 400:
         raise ValueError("Das Ansagetempo muss zwischen 80 und 400 liegen.")
+    callsign_mode = str(callsign_announce).lower()
+    if callsign_mode not in CALLSIGN_MODES:
+        raise ValueError("Ungültige Rufzeichen-Ansage.")
+    try:
+        update_days = int(contact_update_days)
+    except (TypeError, ValueError) as error:
+        raise ValueError("Der Aktualisierungs-Rhythmus muss eine Zahl sein.") from error
+    if update_days not in CONTACT_UPDATE_CHOICES:
+        raise ValueError("Der Aktualisierungs-Rhythmus muss 0, 7, 14 oder 30 Tage sein.")
 
     raw = _load_raw(project_root)
     raw["bedienung"] = {
@@ -156,6 +185,8 @@ def save_behavior(
         "doppelton_nach_senden": bool(signal_after_tx),
         "talkgroup_ansage": talkgroup_announce,
         "lautstaerke_stufen": levels,
+        "rufzeichen_ansage": callsign_mode,
+        "kontakt_update_tage": update_days,
     }
     tts = raw.get("tts") if isinstance(raw.get("tts"), dict) else {}
     tts["espeak_wpm"] = wpm

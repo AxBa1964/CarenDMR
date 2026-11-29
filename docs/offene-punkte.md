@@ -1,6 +1,9 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.148.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.149.
+- 0.2.1.149: Kontakte automatisch aktualisieren (Hintergrund, Standard wöchentlich,
+  in der Web-Bedienung einstellbar) + Rufzeichen im Buchstabieralphabet in den
+  Ansagen (umschaltbar, Standard Buchstabieralphabet). Nutzer-Test am Pi offen.
 - 0.2.1.148: A→B→C umgesetzt – Web „Kontakte" (RadioID-Update), Taste „Wer war
   das?" (aktueller/letzter Sprecher mit Name), Web „Monitor" (aktuell + zuletzt
   gehört, barrierefrei, Auto-Refresh). Nutzer-Test am Pi offen.
@@ -220,7 +223,7 @@ hat Zugriff auf den laufenden Funkkern. Was die Box hört, kann das Web anzeigen
       Admin-`BoxWebApp` injizieren (Runner hat `operation._core.receive_service`);
       (c) **Tasten-Ansage „Wer war das?"** aus demselben `current_calls`/`history`
       (`spoken_identity` + „vor X Sekunden") → Schritt 3, einmal bauen, zweimal nutzen.
-- [ ] **Kontakte automatisch aktualisieren (Wunsch 29.11.2026, Entscheidungen getroffen)**:
+- [x] **0.2.1.149 – Kontakte automatisch aktualisieren (umgesetzt)**. Entscheidungen:
       Rhythmus in der Web-App einstellbar, **Standard wöchentlich** (7/14/30 Tage, „nie").
       **Automatisch** (gewählt): beim Start prüft die Box das Alter der Kontaktdaten;
       ist es über dem Rhythmus, lädt sie **im Hintergrund** (Funk läuft weiter, nie
@@ -230,7 +233,7 @@ hat Zugriff auf den laufenden Funkkern. Was die Box hört, kann das Web anzeigen
       zeigt der Monitor die neuen Namen. Technik: `ContactService.update()` in einem
       Daemon-Thread; Alter aus `ContactService.info().updated_at`; Intervall in
       `keypad.local.json`/Bedienung. (Variante „erst nachfragen" wurde NICHT gewählt.)
-- [ ] **Rufzeichen im Buchstabieralphabet ansagen (Wunsch 29.11.2026)**: In den
+- [x] **0.2.1.149 – Rufzeichen im Buchstabieralphabet (umgesetzt)**. In den
       Sprach-Ansagen (z. B. „Wer war das?", „zuletzt gehört") das Rufzeichen per
       NATO-/ICAO-Alphabet buchstabieren, z. B. „DL4FCT" → „Delta Lima 4, Foxtrot
       Charlie Tango", „W3WGS" → „Whisky 3, Whisky Golf Sierra" (Ziffern als Zahl).

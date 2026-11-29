@@ -27,6 +27,8 @@
     "signalton_vor_senden": true,
     "doppelton_nach_senden": true,
     "talkgroup_ansage": "name_nummer",
-    "lautstaerke_stufen": 10
+    "lautstaerke_stufen": 10,
+    "rufzeichen_ansage": "alphabet",
+    "kontakt_update_tage": 7
   }
 }

@@ -9,6 +9,7 @@ from types import SimpleNamespace
 from carendmr.box.favorites import BoxFavoritesService
 from carendmr.box.keypad.actions import BoxKeypadActions, spoken_ago, spoken_station
 from carendmr.box.keypad.announce import Announcer, FakeVoice
+from carendmr.box.keypad.config import BehaviorConfig
 from carendmr.box.web.app import SESSION_COOKIE, BoxWebApp, Request
 from carendmr.box.web.auth import AdminAuth, SessionStore
 
@@ -27,24 +28,39 @@ class _WhoOperation:
         return self._last
 
 
-def _who_actions(tmp_path, *, current=None, last=None):
+def _who_actions(tmp_path, *, current=None, last=None, phonetic=True):
     voice = FakeVoice()
     actions = BoxKeypadActions(
         _WhoOperation(current=current, last=last),
         BoxFavoritesService(tmp_path),
         Announcer(voice, synchronous=True),
+        behavior_provider=lambda: BehaviorConfig(callsign_phonetic=phonetic),
     )
     return actions, voice
 
 
-def test_who_was_that_announces_current_with_contact(tmp_path):
+def _contact(callsign, name, country):
+    return SimpleNamespace(callsign=callsign, display_name=name, country=country)
+
+
+def test_who_was_that_announces_current_plain(tmp_path):
     call = SimpleNamespace(
         source_id=2632198, talkgroup=91, timeslot=2, elapsed_seconds=3.0,
-        contact=SimpleNamespace(spoken_identity="EA1JAX, Jose, Spanien"),
+        contact=_contact("EA1JAX", "Jose", "Spanien"),
     )
-    actions, voice = _who_actions(tmp_path, current=call)
+    actions, voice = _who_actions(tmp_path, current=call, phonetic=False)
     actions.who_was_that()
     assert voice.spoken[-1] == "Es spricht EA1JAX, Jose, Spanien."
+
+
+def test_who_was_that_current_phonetic(tmp_path):
+    call = SimpleNamespace(
+        source_id=2632198, talkgroup=91, timeslot=2, elapsed_seconds=3.0,
+        contact=_contact("DL4FCT", "Hans", "Deutschland"),
+    )
+    actions, voice = _who_actions(tmp_path, current=call, phonetic=True)
+    actions.who_was_that()
+    assert voice.spoken[-1] == "Es spricht Delta Lima 4, Foxtrot Charlie Tango, Hans, Deutschland."
 
 
 def test_who_was_that_current_without_contact_uses_dmr_id(tmp_path):
@@ -62,7 +78,7 @@ def test_who_was_that_falls_back_to_last_heard(tmp_path):
         callsign="DK7EE", name="Axel", country="Deutschland", source_id=2632198,
         ended_at=ended, talkgroup=262, timeslot=2,
     )
-    actions, voice = _who_actions(tmp_path, current=None, last=entry)
+    actions, voice = _who_actions(tmp_path, current=None, last=entry, phonetic=False)
     actions.who_was_that()
     assert "Zuletzt gehört: DK7EE, Axel, Deutschland" in voice.spoken[-1]
     assert "vor 20 Sekunden" in voice.spoken[-1]

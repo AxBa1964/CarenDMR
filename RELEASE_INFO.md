@@ -1,11 +1,13 @@
-# CarenDMR 0.2.1.148
+# CarenDMR 0.2.1.149
 
-Box: Kontaktauflösung, „Wer war das?" und Web-Monitor.
+Box: zwei Verbesserungen.
 
-- Web-Seite „Kontakte": aktualisiert die RadioID-Kontaktdatenbank (Rufzeichen,
-  Name, Land), zeigt Anzahl und Stand. Braucht Internet (radioid.net).
-- Taste „Wer war das?" (X kurz): sagt an, wer gerade spricht bzw. zuletzt gehört
-  wurde, mit Name und „vor X Sekunden".
-- Web-Seite „Monitor": aktuelle Station (barrierefrei, aria-live) und „zuletzt
-  gehört"; aktualisiert sich selbst. Mit laufendem Funk live, sonst aus der
-  gespeicherten Historie.
+- Kontaktdaten aktualisieren sich automatisch: Die Box prüft im Hintergrund das
+  Alter und lädt bei Fälligkeit neu, ohne den Funk zu blockieren. Sie sagt vorher
+  „Ich lade die Kontaktdaten …" und danach „Kontaktdaten sind geladen" bzw. den
+  Fehler (dann bleibt der bisherige Stand). Rhythmus in der Web-App unter
+  „Bedienung" einstellbar (Standard wöchentlich; 14/30 Tage oder „nie").
+- Rufzeichen im Buchstabieralphabet: In den Ansagen wird z. B. „DL4FCT" als
+  „Delta Lima 4, Foxtrot Charlie Tango" gesprochen. Umschaltbar unter „Bedienung"
+  (Buchstabieralphabet als Standard, oder Kurzform). Der Web-Monitor zeigt das
+  Rufzeichen weiterhin normal.
