@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.139.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.140.
 
 ## Stand
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1.140 – Dienst-Logging live im journal
+
+- `carendmr-box.service` setzt `PYTHONUNBUFFERED=1`, damit alle Ausgaben sofort im journal erscheinen (`journalctl -u carendmr-box -f`). Bestehende Installation: `sudo bash packaging/install_box_service.sh` erneut ausführen.
+
 ## 0.2.1.139 – Logging und Verbindungs-Stabilität
 
 - Neu: Logdatei `logs/box_keypad.log` (rotierend) und zusätzlich Ausgabe ins journal (`journalctl -u carendmr-box`). Verbindungsversuche, Bereitschaft/Timeout, Fehler und Tasten-Probleme werden protokolliert.

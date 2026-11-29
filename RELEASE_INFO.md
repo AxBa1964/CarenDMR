@@ -1,12 +1,9 @@
-# CarenDMR 0.2.1.139
+# CarenDMR 0.2.1.140
 
-Logging und Verbindungs-Stabilität:
+Dienst-Logging live im journal: carendmr-box.service setzt PYTHONUNBUFFERED=1,
+damit alle Ausgaben sofort in journalctl -u carendmr-box erscheinen.
 
-- Logdatei logs/box_keypad.log (rotierend) + Ausgabe ins journal
-  (journalctl -u carendmr-box): Verbindungsversuche, Bereitschaft/Timeout, Fehler.
-- Behoben: Boot-Wettlauf zwischen Start-Verbindung und Tasten-Verbinden
-  (Verbindungen jetzt serialisiert). Eine fehlerhafte Aktion legt keine Taste
-  mehr lahm.
-
-Testen: git pull, Betrieb neu starten; Logs mit
-  journalctl -u carendmr-box -f   bzw.   tail -f ~/CarenDMR/logs/box_keypad.log
+Auf dem Pi aktualisieren:
+  cd ~/CarenDMR && git pull
+  sudo bash packaging/install_box_service.sh
+  sudo systemctl restart carendmr-box
