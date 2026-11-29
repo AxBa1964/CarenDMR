@@ -136,7 +136,7 @@ def _make_admin_starter(project_root: Path, say: Callable[[str], None]):
 
     from carendmr.box.web.server import DEFAULT_PORT, make_server
 
-    from .status_info import box_status
+    from .status_info import box_status, spoken_ip
 
     state: dict[str, object] = {"server": None}
 
@@ -149,7 +149,7 @@ def _make_admin_starter(project_root: Path, say: Callable[[str], None]):
         say(f"Web-Verwaltung läuft: http://carendmr-box.local:{DEFAULT_PORT}")
         ip = box_status().ip_address
         where = f"Adresse carendmr-box.local, Port {DEFAULT_PORT}."
-        return f"{where} IP {ip}." if ip else where
+        return f"{where} IP {spoken_ip(ip)}." if ip else where
 
     def close() -> None:
         server = state.get("server")

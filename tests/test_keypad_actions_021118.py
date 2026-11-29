@@ -46,7 +46,9 @@ def test_box_status_spoken_from_fake_commands():
     status = box_status(runner=runner)
     assert status.ip_address == "192.168.1.50" and status.wifi_name == "MeinWLAN"
     text = status.spoken()
-    assert "192.168.1.50" in text and "MeinWLAN" in text and "carendmr-box.local" in text
+    # IP hörbar mit „Punkt" statt als eine große Zahl
+    assert "192 Punkt 168 Punkt 1 Punkt 50" in text
+    assert "MeinWLAN" in text and "carendmr-box.local" in text
 
 
 # ------------------------------------------------------- Konfiguration

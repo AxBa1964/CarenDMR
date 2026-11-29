@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1.132 – IP-Adresse hörbar ansagen
+
+- Die IP-Adresse wird jetzt verständlich angesagt: „192 Punkt 168 Punkt 178 Punkt 2" statt als eine große Zahl. Gilt für den Affengriff (Web-Verwaltung starten) und den vollen Status (Info lang).
+
 ## 0.2.1.131 – Abschalt-Ansage wird vor dem Herunterfahren zu Ende gesprochen
 
 - Behoben: Beim Herunterfahren (großer Kreis lang) war die Ansage „Die Box wird heruntergefahren" nicht zu hören – `poweroff` beendete die Prozesse, bevor die (asynchrone) Ansage spielen konnte. Die Ansage wird jetzt **fertig gesprochen, bevor** der Pi herunterfährt (`Announcer.say_blocking`).

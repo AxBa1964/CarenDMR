@@ -16,6 +16,14 @@ WEB_ADDRESS = "carendmr-box.local, Port 8080"
 Runner = Callable[[list[str]], str]
 
 
+def spoken_ip(ip: str) -> str:
+    """IP-Adresse hörbar machen: Punkte als „Punkt" ansagen, Blöcke als Zahlen.
+
+    „192.168.178.2" → „192 Punkt 168 Punkt 178 Punkt 2".
+    """
+    return " Punkt ".join(ip.split(".")) if ip else ip
+
+
 def _default_runner(command: list[str]) -> str:
     import subprocess
 
@@ -34,7 +42,7 @@ class BoxStatus:
     web_address: str = WEB_ADDRESS
 
     def spoken(self) -> str:
-        ip = self.ip_address or "unbekannt"
+        ip = spoken_ip(self.ip_address) or "unbekannt"
         wifi = self.wifi_name or "unbekannt"
         return (f"Version {self.version}. WLAN {wifi}. "
                 f"IP-Adresse {ip}. Web-Verwaltung {self.web_address}.")

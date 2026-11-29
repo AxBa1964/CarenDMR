@@ -1,8 +1,8 @@
-# CarenDMR 0.2.1.131
+# CarenDMR 0.2.1.132
 
-Behoben: Beim Herunterfahren (großer Kreis lang) war die Ansage „Die Box wird
-heruntergefahren" nicht zu hören, weil der Pi sofort ausging. Die Ansage wird
-jetzt zu Ende gesprochen, bevor heruntergefahren wird.
+Die IP-Adresse wird jetzt verständlich angesagt: „192 Punkt 168 Punkt 178 Punkt 2"
+statt als eine große Zahl – beim Affengriff (Web-Verwaltung starten) und im vollen
+Status (Info lang).
 
-Testen: auf dem Pi `git pull` (bzw. Dienst neu starten), großen Kreis 3 s halten –
-die Ansage kommt, dann fährt der Pi herunter.
+Testen: Dienst neu starten (Web → System → „Betrieb neu starten"), dann großen
+Kreis dreimal kurz.
