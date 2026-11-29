@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.114 – Audio-Einstellungen konsistent und begrenzt
+
+- Behoben: Die Box-Web-App ließ beim Mikrofonpegel bis 400 % zu, der Funkkern erlaubt aber nur 0–100 % (Pegel kann nur abschwächen). Dadurch startete `--box` mit „Die Mikrofonverstärkung muss zwischen 0 und 100 Prozent liegen“ nicht mehr.
+- Mikrofonpegel jetzt 0–100, Empfangslautstärke 0–400, Mikrofon-Verstärkung 0–24 dB – jeweils auch im Eingabefeld per `min`/`max` begrenzt, sodass sich kein Wert über dem Maximum mehr abschicken lässt.
+- Der Funkkern begrenzt einen zu hohen gespeicherten Pegel jetzt tolerant (statt abzustürzen).
+
 ## 0.2.1.113 – Box-Web Audio: gespeicherte Geräteauswahl anzeigen, Probeton-Fehler abfangen
 
 - Behoben: Die Audio-Seite zeigte beim Nachladen wieder das erste Gerät (Pi-Kopfhörerausgang) statt der gespeicherten USB-Soundkarte. Jetzt wird die tatsächlich gespeicherte Auswahl vorausgewählt (`AudioSetupService.saved_keys`), ohne Rückfall auf das Standardgerät.

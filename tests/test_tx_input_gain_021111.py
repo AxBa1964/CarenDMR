@@ -91,3 +91,19 @@ def test_audio_save_boost(tmp_path):
     # landet in derselben Datei, die der Funkkern liest
     data = json.loads((tmp_path / "config" / "audio_send.local.json").read_text())
     assert data["tx_input_gain_db"] == 10
+
+
+def test_service_gain_clamps_instead_of_crashing():
+    # Ein zu hoher Mikrofonpegel in der Konfiguration bricht den Start NICHT ab.
+    assert AudioSendService._validate_gain(180) == 100
+    assert AudioSendService._validate_gain(-20) == 0
+    assert AudioSendService._validate_gain("x") == 100
+
+
+def test_box_mic_gain_limited_to_100(tmp_path):
+    from carendmr.box.audio_settings import BoxAudioSettings, BoxAudioSettingsError
+    with pytest.raises(BoxAudioSettingsError, match="Mikrofonpegel"):
+        BoxAudioSettings(tmp_path).save(output_volume_percent=100, microphone_gain_percent=150)
+    # Lautstärke darf bis 400
+    BoxAudioSettings(tmp_path).save(output_volume_percent=300, microphone_gain_percent=100)
+    assert BoxAudioSettings(tmp_path).output_volume_percent() == 300

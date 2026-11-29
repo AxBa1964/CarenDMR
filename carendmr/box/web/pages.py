@@ -116,12 +116,17 @@ def ok_box(message: str) -> str:
 def _field(
     name: str, label: str, value: str = "", *, kind: str = "text",
     hint: str = "", required: bool = False, inputmode: str = "",
+    minimum: int | None = None, maximum: int | None = None,
 ) -> str:
     attrs = f'type="{kind}" id="{name}" name="{escape(name)}" value="{escape(value)}"'
     if required:
         attrs += " required"
     if inputmode:
         attrs += f' inputmode="{inputmode}"'
+    if kind == "number" and minimum is not None:
+        attrs += f' min="{minimum}"'
+    if kind == "number" and maximum is not None:
+        attrs += f' max="{maximum}"'
     if kind == "password":
         attrs += ' autocomplete="new-password"'
     hint_html = f' <span class="hint">{escape(hint)}</span>' if hint else ""
@@ -317,11 +322,11 @@ def audio_page(
         f'<form method="post" action="/audio">'
         f'<input type="hidden" name="csrf" value="{escape(csrf)}">'
         + _field("volume", "Empfangslautstärke (Prozent)", str(volume), kind="number",
-                 inputmode="numeric", hint="0–400")
+                 inputmode="numeric", hint="0–400", minimum=0, maximum=400)
         + "\n" + _field("gain", "Mikrofonpegel (Prozent)", str(gain), kind="number",
-                        inputmode="numeric", hint="0–400, kann nur leiser machen")
+                        inputmode="numeric", hint="0–100, kann nur leiser machen", minimum=0, maximum=100)
         + "\n" + _field("boost", "Mikrofon-Verstärkung (dB)", str(boost_db), kind="number",
-                        inputmode="numeric", hint="0–24, hebt ein leises Mikrofon beim Senden an")
+                        inputmode="numeric", hint="0–24, hebt ein leises Mikrofon beim Senden an", minimum=0, maximum=24)
         + '\n<button type="submit" name="aktion" value="save_levels">Speichern</button></form>'
     )
 

@@ -495,10 +495,13 @@ class AudioSendService:
 
     @classmethod
     def _validate_gain(cls, value: object) -> int:
-        gain = int(round(float(value)))
-        if not cls.MIN_GAIN_PERCENT <= gain <= cls.MAX_GAIN_PERCENT:
-            raise ValueError(f"Die Mikrofonverstärkung muss zwischen {cls.MIN_GAIN_PERCENT} und {cls.MAX_GAIN_PERCENT} Prozent liegen.")
-        return gain
+        try:
+            gain = int(round(float(value)))
+        except (TypeError, ValueError):
+            gain = 100
+        # Tolerant begrenzen statt abzustürzen: Der Mikrofonpegel kann nur
+        # abschwächen (0–100 %); die Verstärkung übernimmt tx_input_gain_db.
+        return max(cls.MIN_GAIN_PERCENT, min(cls.MAX_GAIN_PERCENT, gain))
 
     @classmethod
     def _validate_output_volume(cls, value: object) -> int:

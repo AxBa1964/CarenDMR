@@ -38,6 +38,8 @@ def test_save_merges_other_keys(tmp_path):
 def test_out_of_range_refused(tmp_path):
     with pytest.raises(BoxAudioSettingsError, match="Lautstärke"):
         BoxAudioSettings(tmp_path).save(output_volume_percent=500, microphone_gain_percent=100)
+    with pytest.raises(BoxAudioSettingsError, match="Mikrofonpegel"):
+        BoxAudioSettings(tmp_path).save(output_volume_percent=100, microphone_gain_percent=180)
     with pytest.raises(BoxAudioSettingsError, match="Zahl"):
         BoxAudioSettings(tmp_path).save(output_volume_percent="laut", microphone_gain_percent=100)
 
@@ -167,3 +169,12 @@ def test_test_tone_busy_device_shows_friendly_error(tmp_path):
     page = app.handle(Request("POST", "/audio", {
         "csrf": csrf, "aktion": "test", "output": "spk1"}, {SESSION_COOKIE: token})).body
     assert "Probeton nicht möglich" in page and "--box" in page
+
+
+def test_number_fields_enforce_min_max(tmp_path):
+    """0.2.1.114: Zahlenfelder begrenzen die Eingabe im Browser (min/max)."""
+    app, token = _app(tmp_path, audio_factory=lambda r: FakeAudio(r))
+    page = app.handle(Request("GET", "/audio", {}, {SESSION_COOKIE: token})).body
+    assert 'name="boost"' in page and 'max="24"' in page
+    assert 'name="gain"' in page and 'max="100"' in page
+    assert 'name="volume"' in page and 'max="400"' in page
