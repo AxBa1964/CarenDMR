@@ -1,4 +1,9 @@
-# CarenDMR 0.2.1.158
+# CarenDMR 0.2.1.159
+
+Hardware übernommen: Box-Gehäuse für den Raspberry Pi 4B (`hardware/box/cad/`) und
+Tastenfeld-Blende (`hardware/keypad/cad/out/stl/blende.stl`). Keine Programmänderung.
+
+Aus 0.2.1.158:
 
 Box: Audio-Feinschliff.
 

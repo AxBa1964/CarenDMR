@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.1.159 – Box-Gehäuse (Pi 4B) und Tastenfeld-Blende nach main übernommen
+
+- Der Zweig `claude/zen-thompson-f7hq48` (CAD für Tastenfeld-Blende und Box-Gehäuse für den Raspberry Pi 4B) ist mit dem aktuellen Stand zusammengeführt. Keine Programmänderung.
+- Hinweis: Die Nummern 0.2.1.104 und 0.2.1.105 unten (Gehäuse-Zweig) sind auch im Software-Zweig vergeben; die Einträge stehen hier zur Nachverfolgung.
+
+## 0.2.1.105 (Gehäuse-Zweig) – CarenDMR-Box: Gehäuse für den Raspberry Pi 4B
+
+- Neues CAD-Modell `hardware/box/cad/box_gehaeuse.py` (STL/STEP in `out/`). Vorne unverändert wie das Tastenfeld-Gehäuse (145 breit, vorne 20 hoch, 7° Schräge, gleiche Tastenplatte und Blende), das Podest hinten 105 statt 45 tief (gesamt 221 × 145 × 52).
+- Pi 4B auf 4 Säulen mit M2,5-Einschmelzmuttern (Lochbild laut offizieller Maßzeichnung), USB-C nach hinten, GPIO nach vorne, Platz für die SD-Karte; Lochgitter über dem Lüfter und Lüftungsschlitze.
+- USB-C-Stromkabel: Öffnung, durch die der Stecker (12 × 6) passt, und aufgeschraubte Kabelklemme mit Schlitz als Zugentlastung.
+- Tastenplatte und Blende des Tastenfelds werden mit eingebauten Schaltern weiterverwendet (nicht neu drucken).
+- USB-Soundkarte in einer Klemmhalterung mit Rastnasen unter der Tastenplatte; Lautsprecher-Lochgitter wie beim Tastenfeld; Halterung für den Schwanenhals (M10×1, 40 cm) vorne Mitte im verstärkten Deckel, 6 Deckelschrauben.
+
+## 0.2.1.104 (Gehäuse-Zweig) – Tastenfeld: Blende über den Tasten
+
+- Neues Teil `blende` im CAD-Modell des Tastenfelds (`hardware/keypad/cad/tastenfeld.py`, STL/STEP in `out/`): liegt auf der Tastenplatte und verdeckt die Schalter unter den Kappen, wie der Rahmen einer normalen Tastatur.
+- Öffnungen je Tastengruppe (Kappe 18 + 2 × 0,8 Spiel), 6 mm hoch nach Messung (Kappen-Unterkante 5 mm über der Platte), Kanten angefast, Orientierungsnoppe vorne Mitte. Befestigung mit 4 × M3 × 10 Zylinderkopf, versenkt, in die vorhandenen Einschmelzmuttern.
+- Das CAD-Modell, die Firmware-Dateien und das Tastenfeld-Konzept sind vom Zweig `claude/lucid-dirac-3b4o0u` übernommen (nur `hardware/keypad/` und `docs/TASTENFELD_KONZEPT.md`; der `KeypadService` in CarenDMR noch nicht).
+
 ## 0.2.1.158 – Box: Audio-Einstellungen überleben Neustart + Ansagen bei AGC lauter + WLAN-Ansage mit Piper
 
 - **AGC und Empfangslautstärke werden beim Start angewendet** (vorher nur AGC geladen, Lautstärke fiel nach dem Neustart auf 100 % zurück). `run_box_keypad` liest beim Start `BoxAudioSettings` und setzt AGC **und** Lautstärke. (Die Bedienungs-Einstellungen – Signaltöne, Talkgroup-/Rufzeichen-Ansage, Lautstärke-Stufen, Update-Rhythmus, Ansagetempo – wurden schon immer bei jedem Start aus `keypad.local.json` gelesen.)

@@ -403,9 +403,9 @@ Messwerte Pi 4 / Zero 2 W: offen.
 - Tastenbelegung im Betrieb mit Caren testen (siehe „Bedienung an der Box“).
 - Pi-Modell für die fertige Box: Pi 4 (bestellt, 85 × 56 mm), Pi 3 A+
   (65 × 56 mm) oder Zero 2 W (65 × 30 mm) – nach der Codec-Messung.
-- Gehäuse (3D-Druck, Bambu Lab H2S): vorhandenes Tastenfeld-Gehäuse erweitern oder
-  neu konstruieren; Maße nach Lieferung von Pi, Lüfter, Lautsprecher und
-  Soundkarte. Lüfter weit weg vom Mikrofon.
+- Gehäuse (3D-Druck, Bambu Lab H2S): Tastenfeld-Gehäuse nach hinten erweitert,
+  CAD in `hardware/box/cad/` (Pi 4B, Soundkarte geklemmt,
+  Mikrofon am Schwanenhals auf dem Deckel).
 - GPIO-Belegung: Vorschlag steht oben; beim Löten mit dem Lüfter abgleichen und
   bestätigen. Pins für ein späteres I2S-Audio-Modul bei Bedarf freihalten.
 - Soll die Web-Verwaltung später auch Gegenstationen anzeigen (aktuell: nein,

@@ -1,6 +1,9 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.158.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.159.
+- 0.2.1.159: Gehäuse-Zweig (Tastenfeld-Blende, Box-Gehäuse Pi 4B, `hardware/`) mit
+  dem Software-Stand zusammengeführt und nach `main` übernommen. Sicherungspunkte:
+  Zweige `stand/0.2.1.103` und `stand/0.2.1.158`.
 - 0.2.1.158: Audio-Einstellungen (AGC + Lautstärke) werden beim Start angewendet
   (überleben Neustart); Ansagen bei AGC an lauter/gleichmäßig; WLAN-Ansagen mit Piper
   statt espeak. Nutzer-Test am Pi offen.
@@ -359,6 +362,56 @@ hat Zugriff auf den laufenden Funkkern. Was die Box hört, kann das Web anzeigen
       Ausgabe von `--codec-benchmark` zurückmelden.
 - [ ] Soundkarte und Mikrofonkapsel mit `arecord`/`aplay` prüfen.
 - [ ] Danach Messung auf dem Zero 2 W (entscheidet über das Zielgerät).
+
+## Tastenfeld: Blende über den Tasten (Vorschlag 29.11.2026)
+
+Skizze: `docs/entwurf/blende_vorschlag.png`. Entschieden:
+- Öffnungen je Tastengruppe (F1+F2, F3+F4, Beenden, ◀+▶, −+＋, Verbinden,
+  Trennen, PTT); Kappe 18 + 2 × 0,8 Spiel, Kanten oben angefast.
+- Größe wie die Tastenplatte (140 × 112), Neigung 7°.
+- Orientierungsnoppe vorne Mitte auf die Blende.
+- Befestigung 4 × M3 durch Blende und Tastenplatte in die vorhandenen
+  Einschmelzmuttern; Schraubenlänge nennen, sobald die Höhe feststeht.
+- CAD-Modell vom Zweig `claude/lucid-dirac-3b4o0u` auf den Arbeitszweig holen,
+  neues Teil `blende` (STEP/STL) in `tastenfeld.py`. Druck Oberseite nach unten.
+- Kappe 7 hoch, Plättchen 2 hoch.
+- [x] Gemessen 14 mm → Blende 6 hoch; umgesetzt in 0.2.1.104
+      (`hardware/keypad/cad/out/stl/blende.stl`), Schrauben 4 × M3 × 10 Zylinderkopf.
+- [ ] Blende drucken, aufsetzen, Spiel der Kappen prüfen (sonst `bezel_clear` ändern).
+- [ ] Zweige zusammenführen: `KeypadService` und Tests (0.2.1.93 auf
+      `claude/lucid-dirac-3b4o0u`) fehlen noch auf diesem Zweig; die Versionsnummern
+      0.2.1.93–0.2.1.96 sind auf beiden Zweigen doppelt vergeben.
+
+## Box-Gehäuse für Raspberry Pi 4B (umgesetzt, Druck offen)
+
+Grund: Der Pico reicht nicht, die Box läuft auf dem Pi 4B; das Tastenfeld-Gehäuse
+ist dafür zu klein. Wünsche des Nutzers:
+- Tastenplatte, Blende und Grundgehäuse vorne unverändert übernehmen
+  (Breite 145, vorne 20 hoch, Schräge 7°, Platte 140 × 112).
+- Hinten mehr Platz: Pi 4B im Gehäuse verschraubt (Aufnahmen/Abstandshalter).
+- USB-Soundkarte liegt innen; USB-, HDMI-Buchsen usw. werden nicht nach außen geführt.
+- Nach außen nur das USB-C-Stromkabel (mit Zugentlastung).
+- Antworten 29.11.2026: Pi mit Lüfter 23 hoch (Unterseite Platine bis Lüfter);
+  Soundkarte mit Klinkensteckern 80 × 26,6 × 12,5, USB-Kabel 140 flexibel,
+  gerader USB-A-Stecker; PAM8302 24 × 15,5 × 3; SD-Karte über abgeschraubten
+  Deckel; Ethernet bleibt innen (nur WLAN); Mikrofon an Schwanenhals mit
+  M10×1-Feingewinde (Bohrung Ø6,5 für das Kabel), Halter vorne Mitte im
+  Podestdeckel, verstärkt.
+- Vorschlag (Skizze `docs/entwurf/box_gehaeuse_vorschlag.png`): Podest 95 statt
+  45 tief (gesamt ca. 211), Höhe 52 bleibt; Pi links flach, USB-C/HDMI nach
+  hinten, GPIO nach vorne; USB-A-Stecker rechts, darüber Lautsprecher unter dem
+  Deckel; Soundkarte unter dem hinteren Teil der Tastenplatte; Lochgitter über
+  dem Lüfter und Lüftungsschlitze.
+- Geklärt 29.11.2026: Schwanenhals 40 cm, Muttern dabei (Deckel kräftig
+  verstärken). USB-C-Stromkabel mit geradem Stecker (ca. 30 Platz hinter dem Pi,
+  Podest dadurch ca. 105 tief). Lautsprecher, Vibrationsmodul und Soundkarte
+  werden geklebt (keine Halterungen). Lochgitter für den Lautsprecher wie beim
+  ersten Gehäuse.
+- Kabeldurchführung: Öffnung für den USB-C-Stecker (12 × 6) und Kabelklemme (Kabel Ø4).
+- Soundkarte wird geklemmt (nicht geklebt): Halterung mit Rastnasen.
+- [x] Umgesetzt in 0.2.1.105: `hardware/box/cad/` (README mit Druck, Schrauben, Montage).
+- [ ] Drucken und prüfen: Pi auf den Säulen, Stecker durch die Rückwand, Klemme,
+      Soundkarte in der Halterung (Kartenkörper auch 12,5 hoch?), Schwanenhals fest.
 
 ## Tests in der installierten Exe 0.2.1.92
 

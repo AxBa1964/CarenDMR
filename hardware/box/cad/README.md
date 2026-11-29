@@ -1,0 +1,77 @@
+# CarenDMR-Box – Gehäuse für den Raspberry Pi 4B
+
+Parametrisches Modell in Python mit CadQuery: `box_gehaeuse.py`.
+Der vordere Teil ist das Tastenfeld-Gehäuse (`hardware/keypad/cad/tastenfeld.py`):
+gleiche Breite 145, vorne 20 hoch, Schräge 7°, gleiche Tastenplatte und Blende.
+Das Podest hinten ist 105 statt 45 tief (gesamt 221 × 145 × 52) und nimmt
+Pi 4B, USB-Soundkarte, PAM8302 und Lautsprecher auf. Nach außen geht nur das
+USB-C-Stromkabel.
+
+## Fertige Dateien (`out/stl`, `out/step`)
+
+| Teil | Anzahl | Material | Druck |
+|---|---|---|---|
+| `box_unterteil` | 1 | PETG | Boden auf dem Druckbett, keine Stützen |
+| `box_deckel` | 1 | PETG | **Oberseite auf dem Druckbett** (Verstärkung und Rippen oben), keine Stützen |
+| `box_kabelklemme` | 1 | PETG | flach |
+
+**Tastenplatte und Blende werden nicht neu gedruckt:** Die vorhandenen Teile
+vom Tastenfeld (mit eingebauten, gelöteten Schaltern und Kappen) passen
+unverändert – gleiche Maße, gleiche Schraubenlöcher, gleiche Auflage. Nur die
+Leitungen zu den Tasten müssen bis zur GPIO-Leiste des Pi reichen (Vorderkante
+des Pi ca. 20 mm hinter der Podest-Vorderwand). TPU-Füße: aus
+`hardware/keypad/cad/out/`.
+`out/step/box_baugruppe.step` zeigt alles in Einbaulage, mit Platzhaltern
+(grün = Pi mit Lüfter, blau = Soundkarte; nicht drucken).
+
+## Innenaufbau
+
+- **Pi 4B** links im Podest auf 4 Säulen (Lochbild 58 × 49 laut offizieller
+  Maßzeichnung), Platine 6 mm über dem Boden. USB-C/HDMI nach hinten, GPIO-Leiste
+  nach vorne zu den Tasten, links 12 mm Platz zum Ziehen der SD-Karte (Deckel ab).
+  Über dem Lüfter (Pi mit Lüfter 23 hoch) bleiben 18 mm Luft, darüber ein
+  Lochgitter im Deckel; Abluft durch Schlitze in der linken Seitenwand und der Rückwand.
+- **USB-C-Strom:** gerader Stecker, Öffnung in der Rückwand 13,2 × 7,2 – der
+  Stecker (12 × 6) passt mit dem fertigen Kabel durch. Außen die **Kabelklemme**:
+  Kabel (Ø4) von unten durch den Schlitz in die Bohrung (Ø3,8, klemmt), Platte
+  mit 2 × M3 in Einschmelzmuttern an der Rückwand.
+- **Soundkarte** (mit Steckern 80 × 26,6 × 12,5) unter dem hinteren Teil der
+  Tastenplatte, quer, in einer **Klemmhalterung**: zwei Seitenwände mit Rastnasen,
+  Karte von oben eindrücken. Das 140-mm-USB-Kabel geht durch die offene Unterkante
+  der Podest-Vorderwand zum Pi.
+- **Lautsprecher** (geklebt) rechts unter dem Deckel, Lochgitter mit demselben
+  Lochmaß wie beim Tastenfeld (13 × 5 Löcher Ø2, Abstand 4), längs ausgerichtet;
+  darunter ist Platz für den USB-A-Stecker der Soundkarte. PAM8302 und
+  Vibrationsmodul werden geklebt.
+- **Schwanenhals** (40 cm, M10×1, Muttern dabei): vorne Mitte im Deckel,
+  Loch Ø10,5 in einer 30 mm breiten, 8,5 mm dicken Verstärkung mit Kreuzrippen;
+  zwei zusätzliche Deckelschrauben direkt daneben (6 statt 4). Eine Mutter oben,
+  eine unten. Das Mikrofonkabel läuft durch den Schwanenhals nach innen.
+
+## Schrauben und Einschmelzmuttern
+
+- 4 × M2,5-Einschmelzmutter (Loch Ø3,6, 5 tief) in die Pi-Säulen, 4 × M2,5 × 6.
+- M3-Einschmelzmuttern (Loch Ø4, 6 tief): 4 Tastenplatte, 6 Deckel, 2 Kabelklemme.
+- Tastenplatte + Blende: 4 × M3 × 10 Zylinderkopf; Deckel: 6 × M3 × 6;
+  Kabelklemme: 2 × M3 × 8.
+
+## Neu erzeugen
+
+```powershell
+cd C:\ABDevelop\CarenDMR\hardware\box\cad
+..\..\..\.venv\Scripts\python.exe -m pip install -r ..\..\keypad\cad\requirements.txt
+```
+
+```powershell
+cd C:\ABDevelop\CarenDMR\hardware\box\cad
+..\..\..\.venv\Scripts\python.exe box_gehaeuse.py
+```
+
+Alle Maße stehen oben in `box_gehaeuse.py` in `BoxParams` (Abstände um den Pi,
+Steckeröffnung, Klemme, Soundkarten-Halterung, Lüftung, Schwanenhals).
+
+## Vor dem Druck prüfen
+
+- Soundkarte: Ist der Kartenkörper selbst auch 12,5 hoch (nicht nur die
+  Klinkenstecker)? Die Rastnasen greifen an der Oberkante. Sonst `card_h` ändern.
+- Schraubenlängen sind gerechnet, nicht ausprobiert.
