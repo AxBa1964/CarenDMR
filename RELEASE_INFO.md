@@ -1,11 +1,10 @@
-# CarenDMR 0.2.1.123
+# CarenDMR 0.2.1.124
 
-Tastenbetrieb der Box: Verbinden wird jetzt zurückgemeldet.
+PTT im Tastenbetrieb: kurzer „jetzt sprechen"-Piep.
 
-- Beim Wählen eines Favoriten/Hotlist-Platzes sagt die Box „… verbinde." und nach
-  ein, zwei Sekunden „Bereit.". Erst bei „Bereit." kann gesendet werden.
-- Schon auf der gewählten Talkgroup verbunden → sofort „… bereit." (kein unnötiges
-  Neu-Verbinden mehr).
-- PTT-Vibration nur, wenn wirklich gesendet wird; sonst Ansage „Noch nicht verbunden.".
+Beim Drücken von PTT ertönt ein kurzer Piep als Signal, ab wann man sprechen
+kann – und zwar bevor das Mikrofon geöffnet wird, damit er nicht mitgesendet
+wird. Zusätzlich die Vibration als taktile Bestätigung. Nicht sendebereit →
+kein Piep, sondern „Noch nicht verbunden.".
 
 Testen: auf dem Pi `git pull`, dann `.venv/bin/python main.py --box-keypad`.

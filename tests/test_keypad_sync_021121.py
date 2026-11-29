@@ -16,6 +16,10 @@ class FakeOperation:
         self.transmitting = False
         self._ready = ready
 
+    @property
+    def ready(self) -> bool:
+        return self._ready
+
     def start_tx(self) -> None:
         self.tx.append("start")
         if self._ready:
@@ -35,22 +39,43 @@ def test_announcer_brackets_speaking_with_on_speaking():
     assert events == [True, False]      # Empfang vorher aus, nachher wieder an
 
 
-def test_ptt_silences_and_vibrates_without_speech(tmp_path):
+def test_ptt_plays_cue_tone_before_opening_mic(tmp_path):
     favorites = BoxFavoritesService(tmp_path)
-    operation = FakeOperation()
+    operation = FakeOperation(ready=True)
     voice = FakeVoice()
-    pulses: list[str] = []
+    order: list[str] = []
     actions = BoxKeypadActions(
         operation, favorites, Announcer(voice, synchronous=True),
-        vibrate=lambda: pulses.append("vib"), background=lambda f: f(),
+        vibrate=lambda: order.append("vib"),
+        ptt_tone=lambda: order.append("tone"),
+        background=lambda f: f(),
     )
     actions.ptt_start()
     actions.ptt_stop()
     # Keine Sprachansage beim Senden (würde sonst mitgesendet)
     assert voice.spoken == []
-    # Vibration als Rückmeldung bei Start und Ende
-    assert pulses == ["vib", "vib"]
+    # Reihenfolge: erst Piep (Mikro noch zu), dann Senden, dann Vibration
+    assert order == ["tone", "vib", "vib"]
     assert operation.tx == ["start", "stop"]
+
+
+def test_ptt_tone_order_tone_before_tx(tmp_path):
+    """Der Piep muss vor start_tx kommen (sonst wird er mitgesendet)."""
+    favorites = BoxFavoritesService(tmp_path)
+    events: list[str] = []
+
+    class Op(FakeOperation):
+        def start_tx(self):
+            events.append("start_tx")
+            super().start_tx()
+
+    operation = Op(ready=True)
+    actions = BoxKeypadActions(
+        operation, favorites, Announcer(FakeVoice(), synchronous=True),
+        ptt_tone=lambda: events.append("tone"), background=lambda f: f(),
+    )
+    actions.ptt_start()
+    assert events == ["tone", "start_tx"]
 
 
 def test_ptt_not_connected_announces_hint(tmp_path):

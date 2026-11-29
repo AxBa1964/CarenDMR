@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1.124 – PTT: „jetzt sprechen"-Piep vor dem Senden
+
+- Neu: Beim PTT ertönt ein kurzer Piep als „jetzt sprechen"-Signal – und zwar **bevor** das Mikrofon geöffnet wird, damit der Piep nicht mitgesendet wird. So weiß man (auch ohne Sehen und ergänzend zur Vibration) genau, ab wann man sprechen kann. Ist die Box nicht sendebereit, kommt kein Piep, sondern die Ansage „Noch nicht verbunden.".
+
 ## 0.2.1.123 – Tastenbetrieb: Verbinden rückmelden, PTT-Vibration nur beim Senden
 
 - Beim Wählen eines Favoriten/Hotlist-Platzes sagt die Box jetzt „… verbinde." und nach ein, zwei Sekunden „Bereit." (vorher kam nach „Platz 4, Papagei" scheinbar nichts, bis die Verbindung stand). Erst bei „Bereit." kann gesendet werden.

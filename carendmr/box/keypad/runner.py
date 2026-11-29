@@ -54,6 +54,23 @@ def _make_confirm_tone(device_index: int | None) -> Callable[[], None]:
     return tone
 
 
+def _make_ptt_tone(device_index: int | None) -> Callable[[], None]:
+    """Kurzer, klarer „jetzt sprechen"-Piep (spielt vor dem Öffnen des Mikrofons)."""
+    import threading
+
+    def tone() -> None:
+        try:
+            from carendmr.box.selftest import SAMPLE_RATE, make_tone
+
+            from .announce import play_audio
+
+            beep = make_tone(1000, 0.14, amplitude=0.4)
+            play_audio(beep, SAMPLE_RATE, device_index=device_index, stop=threading.Event())
+        except Exception:
+            pass
+    return tone
+
+
 def _make_vibration(gpio_pin: int) -> tuple[Callable[[], None], Callable[[], None]]:
     """Gibt (pulse, close) für das Vibrationsmodul zurück; leer, wenn kein GPIO."""
     try:
@@ -144,6 +161,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         volume_step_percent=config.volume_step_percent,
         shutdown_action=system_control.shutdown,
         vibrate=vib_pulse,
+        ptt_tone=_make_ptt_tone(device_index),
     )
     controller = KeypadController(actions)
 

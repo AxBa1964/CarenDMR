@@ -38,6 +38,7 @@ class BoxKeypadActions:
         shutdown_action: Callable[[], None] | None = None,
         background: Callable[[Callable[[], None]], None] | None = None,
         vibrate: Callable[[], None] | None = None,
+        ptt_tone: Callable[[], None] | None = None,
     ) -> None:
         self._op = operation
         self._fav = favorites
@@ -48,6 +49,9 @@ class BoxKeypadActions:
         self._shutdown = shutdown_action
         self._background = background or self._default_background
         self._vibrate = vibrate
+        # Kurzer „jetzt sprechen"-Piep, der VOR dem Öffnen des Mikrofons spielt
+        # (damit er nicht mitgesendet wird).
+        self._ptt_tone = ptt_tone
         self._browse_index = -1
 
     @staticmethod
@@ -65,16 +69,19 @@ class BoxKeypadActions:
 
     # --------------------------------------------------------------- PTT
     def ptt_start(self) -> None:
-        # Lautsprecher zuerst still machen, damit die Ansage nicht mitgesendet wird.
+        # Lautsprecher zuerst still machen, damit nichts mitgesendet wird.
         self._say.silence()
-        self._op.start_tx()
-        if getattr(self._op, "transmitting", False):
-            # Sendung läuft wirklich: Rückmeldung per Vibration (geht nicht ins Mikro).
-            if self._vibrate is not None:
-                self._vibrate()
-        else:
+        if not getattr(self._op, "ready", False):
             # Nicht sendebereit (keine aktive Verbindung) – kurze, passende Ansage.
             self._say.announce("Noch nicht verbunden.", interrupt=False)
+            return
+        # „Jetzt sprechen"-Piep, solange das Mikrofon noch zu ist (kein Leak),
+        # dann Mikrofon auf und Vibration als taktile Bestätigung.
+        if self._ptt_tone is not None:
+            self._ptt_tone()
+        self._op.start_tx()
+        if self._vibrate is not None:
+            self._vibrate()
 
     def ptt_stop(self) -> None:
         was_transmitting = getattr(self._op, "transmitting", False)

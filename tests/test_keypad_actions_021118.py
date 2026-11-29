@@ -149,6 +149,7 @@ def _actions(tmp_path):
 
 def test_action_ptt(tmp_path):
     actions, op, _f, _v = _actions(tmp_path)
+    op.ready = True                           # sendebereit
     actions.ptt_start()
     actions.ptt_stop()
     assert op.tx == ["start", "stop"]
