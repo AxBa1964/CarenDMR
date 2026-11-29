@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1.136 – Herunterfahren noch sicherer für die SD-Karte
+
+- Das Startscript ruft vor dem Abschalt-Ton jetzt zweimal `sync` auf (klassische Absicherung); zusammen mit dem ~0,6 s langen Ton bekommt die SD-Karte genug Zeit, auch ihren internen Puffer zu leeren. Nach dem Ton sind die Daten sicher geschrieben – der Strom darf gezogen werden, das Nachblinken der grünen Lampe ist kein SD-Schreibzugriff mehr.
+
 ## 0.2.1.135 – Abschalt-Ton bedeutet jetzt „Strom darf raus"
 
 - Das Startscript sichert die Daten (`sync`) jetzt **vor** dem Abschalt-Ton. Damit ist nach dem Ton alles auf der SD-Karte und der Strom darf gezogen werden – auch wenn die grüne Lampe noch kurz weiterblinkt (der Pi fährt dann nur noch aus).

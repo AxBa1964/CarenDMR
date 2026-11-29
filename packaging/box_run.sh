@@ -17,6 +17,9 @@ if [ "$code" -eq 42 ]; then
   # Box ist sauber beendet. Erst die Daten sichern, DANN der Abschalt-Ton: Nach dem
   # Ton ist alles auf der SD-Karte und der Strom darf gezogen werden (die grüne
   # Lampe blinkt evtl. noch, das Herunterfahren läuft dann nur noch aus).
+  # Doppeltes sync (klassisch) und der ~0,6 s lange Ton geben der Karte Zeit, auch
+  # ihren internen Puffer zu leeren.
+  sync
   sync
   "$PY" main.py --box-shutdown-signal || true
   sudo systemctl poweroff

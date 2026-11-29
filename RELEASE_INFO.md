@@ -1,10 +1,11 @@
-# CarenDMR 0.2.1.135
+# CarenDMR 0.2.1.136
 
-Der Abschalt-Ton bedeutet jetzt „Strom darf raus": Das Startscript sichert die
-Daten (sync) vor dem Ton. Nach dem Ton ist alles auf der SD-Karte und der Stecker
-darf gezogen werden – auch wenn die grüne Lampe noch kurz blinkt.
+Herunterfahren noch sicherer für die SD-Karte: Das Startscript sichert die Daten
+vor dem Abschalt-Ton jetzt mit doppeltem sync. Nach dem Ton sind die Daten
+geschrieben – der Strom darf gezogen werden; das Nachblinken der grünen Lampe ist
+kein SD-Schreibzugriff mehr.
 
 Aktualisieren:
   cd ~/CarenDMR && git pull
-  sudo bash packaging/install_box_service.sh   # falls Dienst schon eingerichtet
+  sudo bash packaging/install_box_service.sh
   sudo systemctl restart carendmr-box
