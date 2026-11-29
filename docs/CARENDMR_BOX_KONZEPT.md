@@ -162,8 +162,22 @@ die gebaute Box; die 13-Tasten-Variante weiter unten bleibt als Entwurf stehen.
 
 - **Einschalten:** großer Kreis über die Hardware (GPIO3 / Pin 5 weckt den Pi aus
   dem Halt). Deshalb sollte der große Kreis an GPIO3 liegen.
-- Die tatsächliche Taste→GPIO-Zuordnung wird per `--box-selftest` (Punkt 3)
-  aufgenommen und in der Software hinterlegt (`config/keypad.local.json`).
+- Tatsächliche Taste→GPIO-Zuordnung der gebauten Box (per `--box-selftest`
+  aufgenommen, 29.11.2026):
+
+  | Taste | GPIO | | Taste | GPIO |
+  |---|---|---|---|---|
+  | PTT | 4 | | ◀ links (zurück) | 6 |
+  | Taste 1 | 17 | | ▶ rechts (vor) | 13 |
+  | Taste 2 | 27 | | Info (•) | 23 |
+  | Taste 3 | 22 | | X | 25 |
+  | Taste 4 | 5 | | ◯ großer Kreis | 24 |
+  | Laut (+) | 26 | | Leise (−) | 19 |
+
+  Hinterlegt in `config/keypad.local.json` (Vorlage `keypad.example.json`).
+  Offen: Der große Kreis liegt auf GPIO24, nicht GPIO3 – damit kann er die Box
+  nicht aus dem Halt einschalten. Entweder auf GPIO3/Pin 5 umlegen oder zum
+  Einschalten den Strom stecken.
 
 
 - **Tastatur (entschieden 27.11.2026):** eigenständiger Client, jede Funktion mit
