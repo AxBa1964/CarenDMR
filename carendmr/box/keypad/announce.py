@@ -88,8 +88,25 @@ def play_audio(samples, src_rate: int, *, device_index: int | None,
         sd.wait()
 
 
-def _play_wav_bytes(wav_bytes: bytes, *, device_index: int | None, stop: threading.Event) -> None:
-    """Spielt WAV-Daten ab (mit Ratenanpassung) und bricht bei ``stop`` ab."""
+Player = Callable[[object, int, threading.Event], None]
+
+
+def default_player(device_index: int | None) -> Player:
+    """Standard-Wiedergabe über ``sd.play`` (öffnet je Ansage kurz die Karte).
+
+    Für Tests und Nutzung außerhalb der Box. In der Box wird stattdessen ein
+    Player hereingereicht, der die Ansage in den EINEN Mischer-Ausgang schreibt,
+    damit nicht zwei Ströme um die Soundkarte konkurrieren.
+    """
+
+    def play(samples: object, src_rate: int, stop: threading.Event) -> None:
+        play_audio(samples, src_rate, device_index=device_index, stop=stop)
+
+    return play
+
+
+def _play_wav_bytes(wav_bytes: bytes, *, player: Player, stop: threading.Event) -> None:
+    """Spielt WAV-Daten über ``player`` ab und bricht bei ``stop`` ab."""
     import io
     import wave
 
@@ -103,17 +120,18 @@ def _play_wav_bytes(wav_bytes: bytes, *, device_index: int | None, stop: threadi
     if channels > 1:
         # Nur den ersten Kanal verwenden (Ansagen sind mono).
         audio = audio.reshape(-1, channels)[:, 0]
-    play_audio(audio, rate, device_index=device_index, stop=stop)
+    player(audio, rate, stop)
 
 
 class EspeakVoice:
     """Rückfall-Stimme über ``espeak-ng`` (robust, etwas roboterhaft)."""
 
     def __init__(self, *, device_index: int | None = None, language: str = "de",
-                 words_per_minute: int = 160) -> None:
+                 words_per_minute: int = 160, player: Player | None = None) -> None:
         self._device_index = device_index
         self._language = language
         self._wpm = int(words_per_minute)
+        self._player = player or default_player(device_index)
 
     def speak(self, text: str, stop: threading.Event) -> None:
         import subprocess
@@ -123,7 +141,7 @@ class EspeakVoice:
             capture_output=True, check=True,
         )
         if not stop.is_set():
-            _play_wav_bytes(result.stdout, device_index=self._device_index, stop=stop)
+            _play_wav_bytes(result.stdout, player=self._player, stop=stop)
 
 
 class PiperVoice:
@@ -134,11 +152,13 @@ class PiperVoice:
     """
 
     def __init__(self, model_path: Path, *, config_path: Path | None = None,
-                 binary: str = "piper", device_index: int | None = None) -> None:
+                 binary: str = "piper", device_index: int | None = None,
+                 player: Player | None = None) -> None:
         self.model_path = Path(model_path)
         self.config_path = Path(config_path) if config_path else None
         self._binary = binary
         self._device_index = device_index
+        self._player = player or default_player(device_index)
 
     def speak(self, text: str, stop: threading.Event) -> None:
         import subprocess
@@ -152,7 +172,7 @@ class PiperVoice:
             if stop.is_set():
                 return
             wav_bytes = Path(tmp.name).read_bytes()
-        _play_wav_bytes(wav_bytes, device_index=self._device_index, stop=stop)
+        _play_wav_bytes(wav_bytes, player=self._player, stop=stop)
 
 
 class Announcer:

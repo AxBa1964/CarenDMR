@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.142.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.143.
 
 ## Stand
 
@@ -160,7 +160,13 @@ Gestenerkennung (kurz/lang/lang-3s/doppelt), `KeypadController`, Ansager
       `/etc/asound.conf` `period_size`/`buffer_size` erhöhen (1024/8192); sonst
       RX-Ausgabe-Blocksize im Code größer. Piper erhöht die Last zusätzlich (aktuell
       espeak aktiv).
-- [ ] **Verzerrter/„zeitlupiger" Empfang + stotternde Ansagen (29.11.2026, Befund, noch offen)**:
+- [x] **0.2.1.143 – Verzerrter/„zeitlupiger" Empfang + stotternde Ansagen (umgesetzt)**:
+      Ein Ausgabe-Besitzer gebaut (`carendmr/box/audio_output.py` `BoxMixerOutput`):
+      Empfang und Ansagen/Töne laufen jetzt durch EINEN selbst gemischten Strom
+      (zwei Lanes), statt über zwei konkurrierende ALSA-Ströme. `dmix` ist damit
+      nicht mehr nötig. PC-Pfad unverändert. Tests `test_box_mixer_output_021143.py`,
+      volle Suite grün. **Nutzer-Test am Pi offen** (hin-/herschalten, Papagei→TG91,
+      während der Ansage umschalten; auf Verzerren/Stottern achten). Befund davor:
       Tritt „mal bei der Ansage, mal beim Empfang" auf, verschwindet nach
       `systemctl restart carendmr-box`. Mit `top` bestätigt: **nicht CPU-/RAM-gebunden**
       (Python ~18–45 % eines Kerns, >80 % idle, >400 MB frei). Befund aus dem

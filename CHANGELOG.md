@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.143 – Box: EIN Audio-Ausgang (verzerrter Empfang / stotternde Ansagen behoben)
+
+- **Ursache (durch Vergleich mit der stabilen PC-Version gefunden):** Die PC-Version hat genau EINEN Ausgabestrom; mehrere Töne mischt der Betriebssystem-Mixer. Der Raspberry Pi hat keinen OS-Mixer. Die Box öffnete bisher ZWEI konkurrierende Ströme auf der einen USB-Karte – den Dauerstrom für den Empfang und für jede Ansage/jeden Ton einen zweiten `sd.play()`-Strom. Beide hingen über ALSA-`dmix` an derselben Karte; unter Last (trennen/verbinden/Codec-Anlauf) schaffte `dmix` es nicht, beide rechtzeitig zu füllen → mal verzerrter/„zeitlupiger" Empfang, mal stotternde Ansage. Ein Neustart räumte den Zustand kurz auf. (Mit `top` bestätigt: kein CPU-/RAM-Limit.)
+- **Fix im Stil der PC-Version (ein Ausgabe-Besitzer):** Neuer `carendmr/box/audio_output.py` `BoxMixerOutput` – EIN dauerhaft offener Ausgabestrom mit zwei Lanes (Empfang + Ansage/Ton), die wir selbst mischen. ALSA sieht nur noch einen Client; `dmix` wird überflüssig, kein Gezerre mehr. Beim Senden ist die RX-Lane stumm und die Ansage-Lane leer → der Strom gibt Stille aus (kein Öffnen/Schließen der Karte).
+- Gerät und Abtastrate übernimmt der Mischer vom selben Ausgang, den der Funkkern wählt (`create_pcm_output`). Ansagen/Töne laufen jetzt über einen injizierten Player in diesen Ausgang statt über `sd.play`. Ducking bleibt (Empfang während der Ansage stumm), ist aber nur noch ein Pegel-Thema auf einem Strom.
+- Der produktive `BufferedPcmOutput` des Hauptprogramms bleibt unverändert; die Änderung ist box-eigen. Neue Tests: `tests/test_box_mixer_output_021143.py` (Mischen, Ducking, Begrenzung, Resampling, Shim, einmaliger Strom).
+
 ## 0.2.1.142 – Verbindungs-Timeout verlängert (12 → 20 s) + Zustand loggen
 
 - Auf stark belegten/langsamen Talkgroups (z. B. TG91 weltweit) oder direkt nach schnellem Umschalten brauchte der Verbindungsaufbau manchmal länger als 12 s, worauf die Box „noch nicht verbunden" meldete, obwohl sie gleich darauf verbunden war. Das Zeitlimit ist jetzt 20 s.

@@ -52,73 +52,74 @@ SHUTDOWN_EXIT_CODE = 42
 
 def play_shutdown_signal(project_root: Path) -> int:
     """Spielt den Abschalt-Ton (vom Dienst-Wrapper aufgerufen, nachdem die Box
-    beendet ist). Gibt immer 0 zurück; ohne Audiogerät passiert nichts."""
-    _make_shutdown_tone(None)()
+    beendet ist). Gibt immer 0 zurück; ohne Audiogerät passiert nichts.
+
+    Hier ist die Box-Software bereits beendet, die Karte also frei – deshalb
+    direkt über ``sd.play`` (Standard-Player), nicht über den Mischer.
+    """
+    from .announce import default_player
+
+    _make_shutdown_tone(default_player(None))()
     return 0
 
 
 def build_voice(tts: TtsConfig, *, device_index: int | None = None,
-                say: Callable[[str], None] = print) -> Voice:
-    """Wählt Piper, wenn ein Stimmmodell vorliegt, sonst espeak-ng (Rückfall)."""
+                say: Callable[[str], None] = print, player=None) -> Voice:
+    """Wählt Piper, wenn ein Stimmmodell vorliegt, sonst espeak-ng (Rückfall).
+
+    ``player`` leitet die Ansage-Wiedergabe um (in der Box in den EINEN Mischer-
+    Ausgang statt in einen eigenen ``sd.play``-Strom).
+    """
     if tts.engine == "piper" and tts.piper_model:
         model = Path(tts.piper_model)
         if model.is_file():
             config = Path(tts.piper_config) if tts.piper_config else None
             say(f"Sprachausgabe: Piper ({model.name}).")
-            return PiperVoice(model, config_path=config, device_index=device_index)
+            return PiperVoice(model, config_path=config, device_index=device_index, player=player)
         say("Piper-Stimmmodell nicht gefunden – nutze espeak-ng.")
     say("Sprachausgabe: espeak-ng.")
     return EspeakVoice(device_index=device_index, language=tts.espeak_language,
-                       words_per_minute=tts.espeak_wpm)
+                       words_per_minute=tts.espeak_wpm, player=player)
 
 
-def _make_confirm_tone(device_index: int | None) -> Callable[[], None]:
-    """Kurzer Doppel-Piep als Quittung (über die USB-Soundkarte, mit Ratenanpassung)."""
-    import threading
+def _make_confirm_tone(play) -> Callable[[], None]:
+    """Kurzer Doppel-Piep als Quittung (über den gemeinsamen Ausgang)."""
 
     def tone() -> None:
         try:
             import numpy as np
 
             from carendmr.box.selftest import SAMPLE_RATE, make_tone
-
-            from .announce import play_audio
 
             beep = np.concatenate([make_tone(880, 0.08), make_tone(1175, 0.08)])
-            play_audio(beep, SAMPLE_RATE, device_index=device_index, stop=threading.Event())
+            play(beep, SAMPLE_RATE, threading.Event())
         except Exception:
             pass
     return tone
 
 
-def _make_ptt_tone(device_index: int | None) -> Callable[[], None]:
+def _make_ptt_tone(play) -> Callable[[], None]:
     """Kurzer, klarer „jetzt sprechen"-Piep (spielt vor dem Öffnen des Mikrofons)."""
-    import threading
 
     def tone() -> None:
         try:
             from carendmr.box.selftest import SAMPLE_RATE, make_tone
 
-            from .announce import play_audio
-
             beep = make_tone(1000, 0.14, amplitude=0.4)
-            play_audio(beep, SAMPLE_RATE, device_index=device_index, stop=threading.Event())
+            play(beep, SAMPLE_RATE, threading.Event())
         except Exception:
             pass
     return tone
 
 
-def _make_ptt_end_tone(device_index: int | None) -> Callable[[], None]:
+def _make_ptt_end_tone(play) -> Callable[[], None]:
     """Doppelton „zurück auf Empfang" (spielt nach dem Schließen des Mikrofons)."""
-    import threading
 
     def tone() -> None:
         try:
             import numpy as np
 
             from carendmr.box.selftest import SAMPLE_RATE, make_tone
-
-            from .announce import play_audio
 
             # Zwei klar getrennte Töne (tiefer als der Start-Piep), damit man den
             # Doppelton deutlich als „zurück auf Empfang" erkennt.
@@ -127,15 +128,14 @@ def _make_ptt_end_tone(device_index: int | None) -> Callable[[], None]:
                 make_tone(620, 0.1, amplitude=0.45), gap,
                 make_tone(620, 0.1, amplitude=0.45),
             ])
-            play_audio(beep, SAMPLE_RATE, device_index=device_index, stop=threading.Event())
+            play(beep, SAMPLE_RATE, threading.Event())
         except Exception:
             pass
     return tone
 
 
-def _make_shutdown_tone(device_index: int | None) -> Callable[[], None]:
+def _make_shutdown_tone(play) -> Callable[[], None]:
     """Deutlicher, absteigender Ton beim Herunterfahren (letztes hörbare Signal)."""
-    import threading
 
     def tone() -> None:
         try:
@@ -143,15 +143,13 @@ def _make_shutdown_tone(device_index: int | None) -> Callable[[], None]:
 
             from carendmr.box.selftest import SAMPLE_RATE, make_tone
 
-            from .announce import play_audio
-
             gap = np.zeros(int(SAMPLE_RATE * 0.05), dtype="float32")
             beep = np.concatenate([
                 make_tone(700, 0.12, amplitude=0.45), gap,
                 make_tone(500, 0.12, amplitude=0.45), gap,
                 make_tone(350, 0.18, amplitude=0.45),
             ])
-            play_audio(beep, SAMPLE_RATE, device_index=device_index, stop=threading.Event())
+            play(beep, SAMPLE_RATE, threading.Event())
         except Exception:
             pass
     return tone
@@ -247,15 +245,24 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         return 2
 
     config = load_keypad_config(project_root)
-    # Ansagen laufen über das ALSA-Standardgerät (device=None). So greift ein
-    # eingerichtetes dmix und Ansage + Empfang teilen sich die Soundkarte. Ohne
-    # dmix kann die Ansage nicht gleichzeitig mit dem Empfang spielen (ALSA lässt
-    # pro Karte nur ein Programm) – siehe docs/CARENDMR_BOX_PI_EINRICHTUNG.md 8.4.
-    device_index = None
 
-    voice = build_voice(config.tts, device_index=device_index, say=say)
+    # EIN Ausgabe-Besitzer der Soundkarte (wie der stabile PC-Pfad: ein Strom, selbst
+    # gemischt). Empfang UND Ansagen/Töne laufen durch denselben Strom – so
+    # konkurrieren nicht zwei ALSA-Clients um die Karte (kein dmix-Gezerre mehr,
+    # das den Empfang verzerrte oder die Ansage stottern ließ). Gerät/Rate werden
+    # unten aus demselben Ausgang übernommen, den der Funkkern ohnehin wählt.
+    from carendmr.box.audio_output import BoxMixerOutput
+
+    mixer = BoxMixerOutput()
+
+    def box_player(samples, src_rate, stop) -> None:
+        # Ansage/Ton in die Ansage-Lane schreiben und blockierend abspielen (wie
+        # früher sd.wait): so arbeitet der Ansager seine Texte nacheinander ab.
+        mixer.play_announcement(samples, src_rate, stop=stop, block=True)
+
+    voice = build_voice(config.tts, device_index=None, say=say, player=box_player)
     vib_pulse, vib_close = _make_vibration(config.vibration_gpio)
-    announcer = Announcer(voice, tone=_make_confirm_tone(device_index), vibration=vib_pulse)
+    announcer = Announcer(voice, tone=_make_confirm_tone(box_player), vibration=vib_pulse)
 
     try:
         # Keine Sende-Ansagen (Lautsprecher darf beim Senden nicht sprechen) und
@@ -265,6 +272,26 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
                                  announce_tx=False, announce_connect=False)
     except Exception as error:
         say(f"Funkkern konnte nicht gestartet werden: {error}")
+        announcer.close()
+        vib_close()
+        return 2
+
+    # Den EINEN Ausgang auf dasselbe Gerät/dieselbe Rate stellen, die der Funkkern
+    # für den Empfang wählt (``create_pcm_output``), dann RX in die RX-Lane dieses
+    # Ausgangs leiten und den Strom öffnen – vor der Begrüßung, damit sie hörbar ist.
+    try:
+        rx_service = operation._core.receive_service
+        probe = operation._core.audio_send_service.create_pcm_output()
+        mixer.configure_device(
+            getattr(probe, "_output_device_index", None),
+            getattr(probe, "_output_sample_rate", None),
+        )
+        mixer.attach_receive_service(rx_service)
+        rx_service.set_output_factory(mixer.rx_output_factory())
+        mixer.start()
+    except Exception as error:
+        say(f"Audio-Ausgang konnte nicht geöffnet werden: {error}")
+        operation.close()
         announcer.close()
         vib_close()
         return 2
@@ -298,7 +325,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
                             "den Strom ziehen.")
     else:
         shutdown_action = system_control.shutdown
-        shutdown_tone = _make_shutdown_tone(device_index)
+        shutdown_tone = _make_shutdown_tone(box_player)
         from .actions import DEFAULT_SHUTDOWN_MESSAGE
         shutdown_message = DEFAULT_SHUTDOWN_MESSAGE
 
@@ -309,8 +336,8 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         volume_step_percent=config.volume_step_percent,
         shutdown_action=shutdown_action,
         vibrate=vib_pulse,
-        ptt_tone=_make_ptt_tone(device_index),
-        ptt_end_tone=_make_ptt_end_tone(device_index),
+        ptt_tone=_make_ptt_tone(box_player),
+        ptt_end_tone=_make_ptt_end_tone(box_player),
         signal_before_tx=config.behavior.signal_before_tx,
         signal_after_tx=config.behavior.signal_after_tx,
         talkgroup_mode=config.behavior.talkgroup_announce,
@@ -331,6 +358,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
             "Auf dem Pi installieren: .venv/bin/pip install gpiozero lgpio")
         operation.close()
         announcer.close()
+        mixer.close()
         vib_close()
         return 2
     for name, pin, error in source.errors:
@@ -343,7 +371,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
     except Exception as error:
         say(f"Web-Verwaltung nicht gestartet: {error}")
 
-    # Begrüßung zuerst (Soundkarte noch frei), dann auf einer Start-Talkgroup
+    # Begrüßung (über den gemeinsamen Ausgang), dann auf einer Start-Talkgroup
     # verbinden, damit sofort Empfang läuft.
     announcer.announce("Box bereit. Tasten sind aktiv.")
     # Mikrofon einmal aufwärmen, damit der erste PTT die ersten Wörter nicht verliert.
@@ -369,6 +397,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         admin_close()
         operation.close()
         announcer.close()
+        mixer.close()
         vib_close()
         say("Box-Tastenbetrieb beendet.")
     # Im verwalteten Modus über die Aus-Taste beendet → Startscript übernimmt.
