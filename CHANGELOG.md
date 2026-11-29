@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1.157 – Box: sudoers-Regel für nmcli/systemctl (WLAN-Onboarding in Produktion)
+
+- `install_box_service.sh` legt jetzt `/etc/sudoers.d/carendmr-box` an: der Box-Benutzer darf `nmcli` und `systemctl` **ohne Passwort** ausführen (validiert mit `visudo`). Nötig, weil der Dienst als normaler Benutzer läuft und sonst `sudo nmcli` (Hotspot/Verbinden) und `sudo systemctl` (Neustart/Herunterfahren) ein Passwort verlangen würden → WLAN-Onboarding und Shutdown scheiterten im Hintergrund. Nach `git pull` einmal `sudo bash packaging/install_box_service.sh` erneut ausführen.
+
 ## 0.2.1.156 – Box: Onboarding-Test-Schalter `--force`
 
 - `python main.py --box-onboarding --force` startet den Einrichtungs-Hotspot + die Setup-Seite **auch bei bestehendem WLAN** – zum gefahrlosen Testen des ganzen Ablaufs (ohne frische Karte). Entscheidungslogik als testbare Funktion `should_start_hotspot` herausgezogen.

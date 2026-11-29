@@ -1,6 +1,14 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.155.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.157.
+- 0.2.1.156: Onboarding-Test-Schalter `--force` (Hotspot auch bei WLAN, zum Testen).
+- 0.2.1.157: sudoers-Regel (`/etc/sudoers.d/carendmr-box`) für nmcli+systemctl ohne
+  Passwort – Befund am Pi: `sudo -n nmcli` verlangte Passwort, also hätte das
+  WLAN-Onboarding (und ggf. Shutdown) als Dienst-Benutzer nicht funktioniert. Nach
+  `git pull` einmal `sudo bash packaging/install_box_service.sh` ausführen.
+  Hinweis fürs Testen: Onboarding NICHT parallel zum laufenden `carendmr-box`-Dienst
+  starten (zwei Audio-Nutzer → Gezappel); Dienst vorher `stop`en. In Produktion
+  unkritisch (Onboarding läuft im selben Prozess vor der Audio-Engine).
 - 0.2.1.155: WLAN-Onboarding **Stufe 2a** – automatischer Hotspot bei fehlendem WLAN +
   passwortfreie Setup-Seite (`http://10.42.0.1:8080`) + Verbinden + Ansage; eingehängt
   am Start von `run_box_keypad`, Kommando `--box-onboarding`. **Nutzer-Test am Pi offen**

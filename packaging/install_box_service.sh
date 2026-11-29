@@ -38,6 +38,26 @@ sed -e "s#@USER@#${USER_NAME}#g" \
 systemctl daemon-reload
 systemctl enable carendmr-box.service
 
+# sudoers-Regel: Der Dienst läuft als "$USER_NAME" (nicht root) und braucht nmcli
+# (WLAN-Onboarding: Hotspot, Verbinden) sowie systemctl (Neustart/Herunterfahren)
+# OHNE Passwort – sonst scheitern diese Schritte im Hintergrund. Nur diese beiden
+# Werkzeuge, validiert mit visudo.
+NMCLI="$(command -v nmcli || echo /usr/bin/nmcli)"
+SYSTEMCTL="$(command -v systemctl || echo /usr/bin/systemctl)"
+SUDOERS="/etc/sudoers.d/carendmr-box"
+SUDO_TMP="$(mktemp)"
+cat > "$SUDO_TMP" <<EOF
+# CarenDMR-Box (automatisch von install_box_service.sh erzeugt)
+${USER_NAME} ALL=(root) NOPASSWD: ${NMCLI}, ${SYSTEMCTL}
+EOF
+if visudo -cf "$SUDO_TMP" >/dev/null 2>&1; then
+  install -m 0440 -o root -g root "$SUDO_TMP" "$SUDOERS"
+  echo "sudoers-Regel installiert: $SUDOERS (nmcli, systemctl ohne Passwort)"
+else
+  echo "WARNUNG: sudoers-Regel war ungueltig und wurde NICHT installiert." >&2
+fi
+rm -f "$SUDO_TMP"
+
 echo
 echo "Fertig. Der Dienst startet beim nächsten Booten automatisch."
 echo "Jetzt sofort starten:   sudo systemctl start carendmr-box"
