@@ -72,6 +72,21 @@ Einzige Quelle für den Projektstand. Stand: 27.11.2026, Version 0.2.1.103.
 - [ ] Soundkarte und Mikrofonkapsel mit `arecord`/`aplay` prüfen.
 - [ ] Danach Messung auf dem Zero 2 W (entscheidet über das Zielgerät).
 
+## Tastenfeld: Blende über den Tasten (Vorschlag 29.11.2026)
+
+Skizze: `docs/entwurf/blende_vorschlag.png`. Entschieden:
+- Öffnungen je Tastengruppe (F1+F2, F3+F4, Beenden, ◀+▶, −+＋, Verbinden,
+  Trennen, PTT); Kappe 18 + 2 × 0,8 Spiel, Kanten oben angefast.
+- Größe wie die Tastenplatte (140 × 112), Neigung 7°.
+- Orientierungsnoppe vorne Mitte auf die Blende.
+- Befestigung 4 × M3 durch Blende und Tastenplatte in die vorhandenen
+  Einschmelzmuttern; Schraubenlänge nennen, sobald die Höhe feststeht.
+- CAD-Modell vom Zweig `claude/lucid-dirac-3b4o0u` auf den Arbeitszweig holen,
+  neues Teil `blende` (STEP/STL) in `tastenfeld.py`. Druck Oberseite nach unten.
+- Kappe 7 hoch, Plättchen 2 hoch.
+- [ ] Fehlt: Maß Oberseite Tastenplatte → Oberkante Plättchen (Taste nicht gedrückt).
+- [ ] Danach „jetzt umsetzen“.
+
 ## Tests in der installierten Exe 0.2.1.92
 
 - [ ] QRZ-Karte (QtWebEngine) funktioniert nach dem Verschlanken noch.
