@@ -130,6 +130,12 @@ class FakeOperation:
     def set_receive_muted(self, muted: bool) -> None:
         self._receive_muted = bool(muted)
 
+    def current_call(self):
+        return None
+
+    def last_heard(self):
+        return None
+
     @property
     def output_volume_percent(self) -> int:
         return self._volume
@@ -276,7 +282,8 @@ def test_clear_receive_mute_only_when_muted(tmp_path):
 def test_action_pending_features_announce(tmp_path):
     actions, _op, _f, voice = _actions(tmp_path)
     actions.who_was_that()
-    assert "nächsten Schritt" in voice.spoken[-1]
+    # Ohne aktuellen/letzten Ruf: klare Rückmeldung (0.2.1.148).
+    assert "Noch keine Station" in voice.spoken[-1]
     actions.switch_network()
     assert "noch nicht" in voice.spoken[-1]
 

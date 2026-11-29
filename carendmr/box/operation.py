@@ -113,6 +113,25 @@ class BoxOperation:
         except Exception:
             pass
 
+    def current_call(self):
+        """Aktuell empfangener Sprechdurchgang (CurrentCall) oder None."""
+        try:
+            return self._core.receive_service.state_store.get().current_call
+        except Exception:
+            return None
+
+    def last_heard(self):
+        """Zuletzt beendeter Empfang (QsoHistoryEntry) oder None."""
+        try:
+            recent = self._core.receive_service.history.list_recent(1)
+            return recent[0] if recent else None
+        except Exception:
+            return None
+
+    def update_contacts(self) -> tuple[int, str]:
+        """Lädt die RadioID-Kontaktdaten neu (Rufzeichen/Name/Land); (Anzahl, Datum)."""
+        return self._core.receive_service.contacts.update()
+
     def _on_event(self, event) -> None:
         """Zeigt Fehler- und Warnmeldungen des Funkkerns in der Konsole."""
         level = getattr(getattr(event, "level", None), "name", "")

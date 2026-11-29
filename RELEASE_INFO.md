@@ -1,8 +1,11 @@
-# CarenDMR 0.2.1.147
+# CarenDMR 0.2.1.148
 
-Box: Der große Kreis kurz gedrückt schaltet jetzt den Empfang stumm (nur die
-Wiedergabe; Ansagen bleiben hörbar), nochmal kurz drücken hebt wieder auf. Und:
-jede andere Taste hebt eine Stummschaltung automatisch wieder auf und macht dann
-ihre normale Sache - so wundert man sich nach einem Talkgroup-Wechsel nicht, warum
-nichts kommt. Langer Druck (Herunterfahren) und Dreifachklick (Web-Verwaltung)
-bleiben.
+Box: Kontaktauflösung, „Wer war das?" und Web-Monitor.
+
+- Web-Seite „Kontakte": aktualisiert die RadioID-Kontaktdatenbank (Rufzeichen,
+  Name, Land), zeigt Anzahl und Stand. Braucht Internet (radioid.net).
+- Taste „Wer war das?" (X kurz): sagt an, wer gerade spricht bzw. zuletzt gehört
+  wurde, mit Name und „vor X Sekunden".
+- Web-Seite „Monitor": aktuelle Station (barrierefrei, aria-live) und „zuletzt
+  gehört"; aktualisiert sich selbst. Mit laufendem Funk live, sonst aus der
+  gespeicherten Historie.

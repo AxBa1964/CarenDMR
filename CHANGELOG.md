@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1.148 – Box: Kontaktauflösung, „Wer war das?" und Web-Monitor (A→B→C)
+
+Einmal gebaut, mehrfach genutzt: Rufzeichen/Name/Land aus der RadioID-Kontaktdatenbank dienen jetzt sowohl der Tasten-Ansage als auch dem Web-Monitor.
+
+- **A) Web „Kontakte"**: Neue Seite aktualisiert die Kontaktdatenbank (Quelle RadioID.net, `ContactService.update()`), zeigt Anzahl und Stand. Fehler (z. B. kein Internet) werden im Klartext gemeldet. Braucht Host `radioid.net`.
+- **B) Taste „Wer war das?" (X kurz)**: Sagt an, wer gerade spricht („Es spricht EA1JAX, Jose, Spanien.") bzw. zuletzt gehört wurde („Zuletzt gehört: …, vor 20 Sekunden.") – aus `CurrentCall`/QSO-Historie. Vorher nur Platzhalter.
+- **C) Web „Monitor"**: Aktuelle Station (barrierefrei in einer `aria-live`-Region) und „zuletzt gehört" aus der Historie. Aktualisiert sich per JSON-Polling (`/monitor?data=1`) ohne störendes Neuladen. Der laufende Funkkern wird in die Web-App gereicht (`make_server(receive_service=…)`), damit der aktuelle Sprecher live erscheint; ohne laufenden Funk (reines `--box-web`) zeigt der Monitor die gespeicherte Historie.
+- Neue Navigationspunkte „Monitor" und „Kontakte". Tests: `tests/test_box_contacts_monitor_021148.py`.
+
 ## 0.2.1.147 – Box: Großer Kreis kurz = Empfang stummschalten (jede Taste hebt auf)
 
 - **Großer Kreis kurz drücken** schaltet jetzt den **Empfang stumm** (nur RX; Ansagen bleiben hörbar), nochmal kurz drücken hebt wieder auf. Ansage „Empfang stumm." / „Empfang wieder an.".

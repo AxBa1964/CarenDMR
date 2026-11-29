@@ -6,8 +6,8 @@ und Ansagen. Umsetzung der Schnittstelle ``KeypadActions`` (controller.py).
 - ◀/▶: durch die Favoriten blättern und ansagen / doppelt: wählen
 - +/−: Empfang lauter/leiser (sofort wirksam, gespeichert)
 - Info: „Wo bin ich" / voller Status / letzte Ansage wiederholen
-- X / Netz-Wechsel: kommen in Schritt 3 (0.2.1.119)
-- ◯: Herunterfahren
+- X: „Wer war das?" (aktueller/letzter Sprecher) / lang: Netz wechseln
+- ◯: kurz Empfang stumm/laut, lang Herunterfahren, dreimal Web-Verwaltung
 
 Verbindungen laufen im Hintergrund, damit ein Tastendruck nie blockiert; PTT und
 Lautstärke wirken sofort.
@@ -30,6 +30,36 @@ DEFAULT_VOLUME_STEP = 10
 DEFAULT_SHUTDOWN_MESSAGE = (
     "Die Box wird heruntergefahren. Bitte etwa zwanzig Sekunden warten, "
     "bis es still ist. Danach können Sie den Strom ziehen.")
+
+
+def spoken_station(callsign: str, name: str, country: str, source_id: int) -> str:
+    """Hörbare Kennung: „Rufzeichen, Name, Land" (fehlende Teile werden weggelassen)."""
+    parts = [callsign.strip() or f"DMR-ID {source_id}"]
+    if name.strip():
+        parts.append(name.strip())
+    if country.strip():
+        parts.append(country.strip())
+    return ", ".join(parts)
+
+
+def spoken_ago(ended_at_iso: str, *, now=None) -> str:
+    """Wandelt einen ISO-Zeitpunkt in „vor X Sekunden/Minuten/Stunden" um."""
+    from datetime import datetime, timezone
+
+    try:
+        ended = datetime.fromisoformat(ended_at_iso)
+        if ended.tzinfo is None:
+            ended = ended.replace(tzinfo=timezone.utc)
+    except (TypeError, ValueError):
+        return ""
+    current = now or datetime.now(timezone.utc)
+    seconds = max(0, int((current - ended).total_seconds()))
+    if seconds < 90:
+        return f"vor {seconds} Sekunden"
+    minutes = seconds // 60
+    if minutes < 90:
+        return f"vor {minutes} Minuten"
+    return f"vor {minutes // 60} Stunden"
 
 
 class BoxKeypadActions:
@@ -274,7 +304,23 @@ class BoxKeypadActions:
 
     # --------------------------------------------------------- Schritt 3
     def who_was_that(self) -> None:
-        self._say.announce("Wer war das? kommt im nächsten Schritt.")
+        """X kurz: Sagt an, wer gerade spricht bzw. zuletzt gehört wurde."""
+        call = self._op.current_call()
+        if call is not None:
+            contact = getattr(call, "contact", None)
+            if contact is not None:
+                who = contact.spoken_identity
+            else:
+                who = f"DMR-ID {call.source_id}"
+            self._say.announce(f"Es spricht {who}.")
+            return
+        entry = self._op.last_heard()
+        if entry is not None:
+            who = spoken_station(entry.callsign, entry.name, entry.country, entry.source_id)
+            ago = spoken_ago(entry.ended_at)
+            self._say.announce(f"Zuletzt gehört: {who}{(', ' + ago) if ago else ''}.")
+            return
+        self._say.announce("Noch keine Station gehört.")
 
     def switch_network(self) -> None:
         self._say.announce("Netzwechsel ist noch nicht eingerichtet.")

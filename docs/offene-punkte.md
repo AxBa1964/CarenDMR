@@ -1,6 +1,9 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.147.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.148.
+- 0.2.1.148: A→B→C umgesetzt – Web „Kontakte" (RadioID-Update), Taste „Wer war
+  das?" (aktueller/letzter Sprecher mit Name), Web „Monitor" (aktuell + zuletzt
+  gehört, barrierefrei, Auto-Refresh). Nutzer-Test am Pi offen.
 - 0.2.1.146: Info-Ansage nennt die Lautstärke als Stufe 1–10 (nicht mehr als
   krummen Prozentwert) – einheitlich mit den Lauter/Leiser-Tasten.
 - 0.2.1.147: Großer Kreis kurz = Empfang stumm/laut (nur RX, Ansagen bleiben);
@@ -200,7 +203,11 @@ Gestenerkennung (kurz/lang/lang-3s/doppelt), `KeypadController`, Ansager
 Architektur-Hebel: Der Webserver läuft im selben Prozess wie der Box-Betrieb und
 hat Zugriff auf den laufenden Funkkern. Was die Box hört, kann das Web anzeigen.
 
-- [ ] **Web-Monitor-Seite** (groß, lohnt sich; Referenz: KDMR-Screenshots 29.11.2026).
+- [x] **A→B→C umgesetzt (0.2.1.148)**: (a) Web „Kontakte" ruft `ContactService.update()`;
+      (b) Taste „Wer war das?" (X kurz) aus `CurrentCall`/Historie mit `spoken_identity`
+      und „vor X"; (c) Web „Monitor" (aktuell + zuletzt gehört, aria-live, Auto-Refresh
+      per `/monitor?data=1`), `receive_service` in die `BoxWebApp` injiziert. Nutzer-Test offen.
+- [ ] (Referenz, erledigt) Web-Monitor-Seite (KDMR-Screenshots 29.11.2026).
       **Bausteine sind schon da** (vom Desktop): `ContactService` lädt
       `radioid.net/static/user.csv` und löst DMR-ID → `RadioContact` (Rufzeichen, Name,
       Land; `spoken_identity` = „EA1JAX, Jose, Spanien"); `CurrentCallService` =

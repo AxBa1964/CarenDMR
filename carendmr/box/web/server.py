@@ -92,9 +92,13 @@ class _Handler(BaseHTTPRequestHandler):
         pass
 
 
-def make_server(project_root: Path, *, host: str = "0.0.0.0", port: int = DEFAULT_PORT) -> ThreadingHTTPServer:
+def make_server(project_root: Path, *, host: str = "0.0.0.0", port: int = DEFAULT_PORT,
+                receive_service=None) -> ThreadingHTTPServer:
     server = ThreadingHTTPServer((host, port), _Handler)
-    server.box_app = BoxWebApp(Path(project_root))  # type: ignore[attr-defined]
+    # Läuft der Funkkern (Box-Betrieb), wird er hereingereicht – dann zeigt der
+    # Monitor den aktuellen Sprecher live. Ohne ihn (reines --box-web) bleibt der
+    # Monitor auf „zuletzt gehört" aus der gespeicherten Historie.
+    server.box_app = BoxWebApp(Path(project_root), receive_service=receive_service)  # type: ignore[attr-defined]
     return server
 
 

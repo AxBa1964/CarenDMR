@@ -196,11 +196,12 @@ def _make_vibration(gpio_pin: int) -> tuple[Callable[[], None], Callable[[], Non
     return pulse, close
 
 
-def _make_admin_starter(project_root: Path, say: Callable[[str], None]):
+def _make_admin_starter(project_root: Path, say: Callable[[str], None], *, receive_service=None):
     """Liefert (start, close): startet die Web-Verwaltung in einem Thread.
 
-    Dank dmix läuft sie neben dem Funk. ``start`` ist idempotent und gibt eine
-    kurze Adresse für die Ansage zurück.
+    Sie läuft über denselben Prozess neben dem Funk. ``start`` ist idempotent und
+    gibt eine kurze Adresse für die Ansage zurück. ``receive_service`` wird an die
+    Web-App gereicht, damit der Monitor den aktuellen Sprecher live zeigt.
     """
     import threading
 
@@ -213,7 +214,8 @@ def _make_admin_starter(project_root: Path, say: Callable[[str], None]):
     def start() -> str:
         if state["server"] is not None:
             return f"Läuft schon. Adresse carendmr-box.local, Port {DEFAULT_PORT}."
-        server = make_server(project_root, port=DEFAULT_PORT)   # OSError → Aufrufer meldet
+        server = make_server(project_root, port=DEFAULT_PORT,
+                             receive_service=receive_service)   # OSError → Aufrufer meldet
         threading.Thread(target=server.serve_forever, name="CarenDMR-BoxWeb", daemon=True).start()
         state["server"] = server
         say(f"Web-Verwaltung läuft: http://carendmr-box.local:{DEFAULT_PORT}")
@@ -341,7 +343,8 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         shutdown_message = DEFAULT_SHUTDOWN_MESSAGE
 
     favorites = BoxFavoritesService(project_root)
-    admin_start, admin_close = _make_admin_starter(project_root, say)
+    admin_start, admin_close = _make_admin_starter(
+        project_root, say, receive_service=operation._core.receive_service)
     actions = BoxKeypadActions(
         operation, favorites, announcer,
         volume_step_percent=config.volume_step_percent,

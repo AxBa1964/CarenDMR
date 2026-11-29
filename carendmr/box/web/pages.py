@@ -114,11 +114,13 @@ def page(title: str, body: str, *, nav: bool = True) -> str:
     header = f'<header class="topbar"><span class="brand">{_BRAND_ICON}CarenDMR-Box</span></header>'
     navigation = (
         '<nav aria-label="Hauptmenü"><a href="/">Übersicht</a>'
+        '<a href="/monitor">Monitor</a>'
         '<a href="/station">DMR-Station</a>'
         '<a href="/talkgroups">Talkgroups</a>'
         '<a href="/audio">Audio</a>'
         '<a href="/bedienung">Bedienung</a>'
         '<a href="/fm">FM-Funknetz</a>'
+        '<a href="/kontakte">Kontakte</a>'
         '<a href="/einrichtung">Einrichtung</a>'
         '<a href="/system">System</a>'
         '<a href="/abmelden">Abmelden</a></nav>'
@@ -625,6 +627,109 @@ def system_page(csrf: str, *, error: str = "", message: str = "") -> str:
         + 'Raspberry Pi. Wirken nur auf der Box.</p>'
     )
     return page("System", body)
+
+
+def _current_text(current: dict | None) -> str:
+    if not current:
+        return "Zurzeit spricht niemand."
+    return (
+        f"Es spricht {current['identity']} – Talkgroup {current['talkgroup']}, "
+        f"Zeitschlitz {current['timeslot']}, seit {current['seconds']} Sekunden."
+    )
+
+
+def _recent_items(recent: list[dict]) -> str:
+    if not recent:
+        return "<li>Noch keine Station gehört.</li>"
+    rows = []
+    for item in recent:
+        rows.append(
+            f"<li>{escape(item['identity'])} – Talkgroup {escape(str(item['talkgroup']))}"
+            f" – {escape(item['when'])}</li>"
+        )
+    return "\n".join(rows)
+
+
+# Pollt die JSON-Daten und aktualisiert nur die Textbereiche (barrierefrei: der
+# aktuelle Sprecher liegt in einer aria-live-Region, damit Screenreader nur die
+# Änderung ansagen – kein störendes Neuladen der ganzen Seite).
+_MONITOR_SCRIPT = """
+<script>
+(function () {
+  function render(d) {
+    var cur = document.getElementById('monitor-current');
+    if (cur) {
+      cur.textContent = d.current
+        ? ('Es spricht ' + d.current.identity + ' – Talkgroup ' + d.current.talkgroup
+           + ', Zeitschlitz ' + d.current.timeslot + ', seit ' + d.current.seconds + ' Sekunden.')
+        : 'Zurzeit spricht niemand.';
+    }
+    var ol = document.getElementById('monitor-recent');
+    if (ol) {
+      ol.textContent = '';
+      if (!d.recent || d.recent.length === 0) {
+        var li0 = document.createElement('li');
+        li0.textContent = 'Noch keine Station gehört.';
+        ol.appendChild(li0);
+      } else {
+        d.recent.forEach(function (e) {
+          var li = document.createElement('li');
+          li.textContent = e.identity + ' – Talkgroup ' + e.talkgroup + ' – ' + e.when;
+          ol.appendChild(li);
+        });
+      }
+    }
+  }
+  function refresh() {
+    fetch('/monitor?data=1', { headers: { 'Accept': 'application/json' } })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d) render(d); })
+      .catch(function () {});
+  }
+  setInterval(refresh, 5000);
+  refresh();
+})();
+</script>
+"""
+
+
+def monitor_page(current: dict | None, recent: list[dict], *, live: bool = True) -> str:
+    body = (
+        '<section aria-labelledby="h-current">\n'
+        '<h2 id="h-current">Aktuelle Station</h2>\n'
+        f'<p id="monitor-current" aria-live="polite" role="status">{escape(_current_text(current))}</p>\n'
+        "</section>\n"
+        '<section aria-labelledby="h-recent">\n'
+        '<h2 id="h-recent">Zuletzt gehört</h2>\n'
+        f'<ol id="monitor-recent">\n{_recent_items(recent)}\n</ol>\n'
+        "</section>\n"
+        '<p class="hint">Aktualisiert sich automatisch. Rufzeichen und Namen stammen aus '
+        'der Kontaktdatenbank (siehe „Kontakte").</p>'
+    )
+    if live:
+        body += _MONITOR_SCRIPT
+    return page("Monitor", body)
+
+
+def contacts_page(record_count: int, updated_at: str, csrf: str, *,
+                  error: str = "", message: str = "", busy: bool = False) -> str:
+    if record_count > 0:
+        stand = (f"<p>Aktuell {record_count} Kontakte geladen"
+                 + (f", Stand {escape(updated_at)}." if updated_at else ".") + "</p>")
+    else:
+        stand = "<p>Noch keine Kontaktdaten geladen.</p>"
+    body = (
+        error_box(error) + ok_box(message)
+        + "<p>Die Kontaktdatenbank löst DMR-IDs in Rufzeichen, Name und Land auf "
+        + "(Quelle: RadioID.net). Sie wird für Ansagen „Wer war das?“ und den Monitor genutzt.</p>\n"
+        + stand
+        + '\n<form method="post" action="/kontakte">'
+        + f'<input type="hidden" name="csrf" value="{escape(csrf)}">'
+        + '<button type="submit" name="aktion" value="update">Kontaktdaten aktualisieren</button></form>'
+        + '\n<p class="hint">Der Download kann je nach Verbindung eine Weile dauern. '
+        + 'Die Box braucht dafür Internetzugang (radioid.net).</p>'
+    )
+    return page("Kontakte", body)
 
 
 def assistant_page(steps: list[tuple[str, str, bool]]) -> str:

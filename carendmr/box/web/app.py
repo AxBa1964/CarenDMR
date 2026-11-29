@@ -50,6 +50,9 @@ class BoxWebApp:
         test_login=None,
         fm_test=None,
         system_action=None,
+        receive_service=None,
+        contacts_factory=None,
+        history_factory=None,
     ) -> None:
         self.project_root = Path(project_root)
         self._auth = auth or AdminAuth(self.project_root)
@@ -60,6 +63,12 @@ class BoxWebApp:
         self._test_login = test_login  # für Tests; None → echter Verbindungstest
         self._fm_test = fm_test
         self._system_action = system_action
+        # Der laufende Funkkern (nur im Box-Betrieb vorhanden): liefert den aktuellen
+        # Sprecher für den Monitor. Kontakte/Historie liegen in SQLite und gehen auch
+        # ohne ihn (eigene Dienste je Projektordner); Factories sind für Tests.
+        self._receive_service = receive_service
+        self._contacts_factory = contacts_factory
+        self._history_factory = history_factory
 
     @staticmethod
     def _default_station(project_root: Path):
@@ -95,6 +104,10 @@ class BoxWebApp:
             return self._logout(token)
         if path == "/":
             return self._overview(request)
+        if path == "/monitor":
+            return self._monitor(request)
+        if path == "/kontakte":
+            return self._kontakte(request, token)
         if path == "/station":
             return self._station(request, token)
         if path == "/talkgroups":
@@ -154,6 +167,91 @@ class BoxWebApp:
         except Exception:
             items.append(("DMR-Station", "noch nicht eingerichtet"))
         return self._render(pages.overview_page(items))
+
+    # ------------------------------------------------------- Monitor/Kontakte
+    def _contacts(self):
+        if self._contacts_factory is not None:
+            return self._contacts_factory(self.project_root)
+        if self._receive_service is not None:
+            return self._receive_service.contacts
+        from carendmr.application.contact_service import ContactService
+
+        return ContactService(self.project_root)
+
+    def _history(self):
+        if self._history_factory is not None:
+            return self._history_factory(self.project_root)
+        if self._receive_service is not None:
+            return self._receive_service.history
+        from carendmr.application.qso_history_service import QsoHistoryService
+
+        return QsoHistoryService(self.project_root)
+
+    def _current_call(self):
+        if self._receive_service is None:
+            return None
+        try:
+            return self._receive_service.state_store.get().current_call
+        except Exception:
+            return None
+
+    def _monitor_data(self) -> dict:
+        from carendmr.box.keypad.actions import spoken_ago, spoken_station
+
+        current = self._current_call()
+        cur = None
+        if current is not None:
+            contact = getattr(current, "contact", None)
+            identity = contact.spoken_identity if contact else f"DMR-ID {current.source_id}"
+            cur = {
+                "identity": identity,
+                "talkgroup": current.talkgroup,
+                "timeslot": current.timeslot,
+                "seconds": int(getattr(current, "elapsed_seconds", 0.0)),
+            }
+        recent = []
+        try:
+            entries = self._history().list_recent(10)
+        except Exception:
+            entries = ()
+        for entry in entries:
+            recent.append({
+                "identity": spoken_station(entry.callsign, entry.name, entry.country, entry.source_id),
+                "talkgroup": entry.talkgroup,
+                "when": spoken_ago(entry.ended_at),
+            })
+        return {"current": cur, "recent": recent}
+
+    def _monitor(self, request: Request) -> Response:
+        data = self._monitor_data()
+        if request.form.get("data") == "1":
+            import json
+
+            response = Response(body=json.dumps(data))
+            response.content_type = "application/json; charset=utf-8"
+            return response
+        return self._render(pages.monitor_page(data["current"], data["recent"]))
+
+    def _kontakte(self, request: Request, token: str | None) -> Response:
+        csrf = self._sessions.csrf_token(token) or ""
+        contacts = self._contacts()
+
+        def show(error: str = "", message: str = "") -> Response:
+            info = contacts.info()
+            return self._render(pages.contacts_page(
+                info.record_count, info.updated_at, csrf, error=error, message=message))
+
+        if request.method != "POST":
+            return show()
+        if not self._sessions.check_csrf(token, request.form.get("csrf")):
+            return show(error="Sitzung abgelaufen. Bitte erneut absenden.")
+        if request.form.get("aktion") == "update":
+            try:
+                count, updated_at = contacts.update()
+            except Exception as error:  # Download/Netz meldet Klartext
+                return show(error=f"Aktualisierung fehlgeschlagen: {error}")
+            return show(message=f"{count} Kontakte geladen (Stand {updated_at}).")
+        return show(error="Unbekannte Aktion.")
 
     def _station(self, request: Request, token: str | None) -> Response:
         station = self._station_factory(self.project_root)
