@@ -6,6 +6,12 @@ Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.157.
   Passwort – Befund am Pi: `sudo -n nmcli` verlangte Passwort, also hätte das
   WLAN-Onboarding (und ggf. Shutdown) als Dienst-Benutzer nicht funktioniert. Nach
   `git pull` einmal `sudo bash packaging/install_box_service.sh` ausführen.
+  **Am Pi verifiziert (29.11.2026):** Regel liegt, `sudo -n nmcli --version` → 1.52.1
+  ohne Passwort. SD-Karten-Rückweg real getestet (Datei → Neustart → online). Erkennung
+  und Verbinden ebenfalls real ok. **Offen nur noch: Live-Hotspot + Setup-Seite** – am
+  besten beim nächsten frischen SD-Karten-Setup testen (echtes Szenario, kein Risiko
+  fürs laufende Gerät); `--force` am laufenden System vermeiden (Lockout-Gefahr, Recovery
+  per Datei aber bewiesen). Reboot-Persistenz des neu eingetragenen WLANs dann prüfen.
   Hinweis fürs Testen: Onboarding NICHT parallel zum laufenden `carendmr-box`-Dienst
   starten (zwei Audio-Nutzer → Gezappel); Dienst vorher `stop`en. In Produktion
   unkritisch (Onboarding läuft im selben Prozess vor der Audio-Engine).
