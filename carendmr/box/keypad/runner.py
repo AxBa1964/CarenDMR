@@ -39,9 +39,7 @@ def _setup_logging(project_root: Path) -> None:
     stream.setFormatter(fmt)
     _log.addHandler(stream)
 
-from .announce import (
-    Announcer, EspeakVoice, PiperVoice, Voice, piper_selftest, resolve_piper_binary,
-)
+from .announce import Announcer, EspeakVoice, ResidentPiperVoice, Voice
 from .config import TtsConfig, load_keypad_config
 from .controller import KeypadController
 
@@ -78,15 +76,17 @@ def build_voice(tts: TtsConfig, *, device_index: int | None = None,
             say(f"Piper-Stimmmodell nicht gefunden ({model}) – nutze espeak-ng.")
         else:
             config = Path(tts.piper_config) if tts.piper_config else None
-            binary = resolve_piper_binary()
-            if binary is None:
-                say("Piper-Kommando nicht gefunden (venv?) – nutze espeak-ng.")
+            try:
+                # Modell einmal laden (resident); das ist zugleich der Selbsttest.
+                resident = ResidentPiperVoice(model, config_path=config, player=player,
+                                              device_index=device_index)
+            except Exception as error:  # piper fehlt, Modell unlesbar, …
+                say(f"Piper nicht ladbar – nutze espeak-ng. Grund: {error}")
             else:
-                ok, error = piper_selftest(binary, model, config)
+                ok, error = resident.selftest()
                 if ok:
-                    say(f"Sprachausgabe: Piper ({model.name}).")
-                    return PiperVoice(model, config_path=config, device_index=device_index,
-                                      player=player, binary=binary)
+                    say(f"Sprachausgabe: Piper ({model.name}, resident – Modell einmal geladen).")
+                    return resident
                 say(f"Piper-Selbsttest fehlgeschlagen – nutze espeak-ng. Grund: {error}")
     say("Sprachausgabe: espeak-ng.")
     return EspeakVoice(device_index=device_index, language=tts.espeak_language,

@@ -14,10 +14,13 @@ damit das Modul überall (auch ohne Soundkarte) ladbar und testbar bleibt.
 """
 from __future__ import annotations
 
+import logging
 import queue
 import threading
 from pathlib import Path
 from typing import Callable, Protocol
+
+_log = logging.getLogger("carendmr.box.keypad")
 
 
 class Voice(Protocol):
@@ -175,59 +178,72 @@ class PiperVoice:
         _play_wav_bytes(wav_bytes, player=self._player, stop=stop)
 
 
-def resolve_piper_binary(explicit: str | None = None) -> str | None:
-    """Findet das ``piper``-Kommando – bevorzugt im venv der laufenden Python.
+class ResidentPiperVoice:
+    """Piper mit EINMALIGEM Modell-Laden – schnell bei jeder Ansage.
 
-    Der Box-Dienst startet mit ``.venv/bin/python`` ohne das venv zu aktivieren,
-    daher ist ``.venv/bin`` NICHT im PATH. Ein bloßes ``piper`` fände der Dienst
-    nicht. Deshalb zuerst das Kommando neben dem laufenden Interpreter suchen.
+    Nutzt die Python-API von ``piper`` (``PiperVoice.load`` → ``synthesize``) und
+    hält das ONNX-Modell dauerhaft im Speicher. Vorher startete die Box bei JEDER
+    Ansage einen neuen ``piper``-Prozess, der das 63-MB-Modell jedes Mal neu lud
+    (allein ~1,5 s auf dem Pi). Resident fällt dieses Laden weg; es bleibt nur die
+    eigentliche Synthese.
+
+    ``loader`` ist einspritzbar (Tests): eine Funktion ``pfad -> Stimme`` mit einer
+    Methode ``synthesize(text)``, die ``AudioChunk``-Objekte liefert (``sample_rate``
+    und ``audio_float_array``). Standard ist ``piper.PiperVoice.load``.
     """
-    import shutil
-    import sys
 
-    if explicit:
-        return explicit
-    candidate = Path(sys.executable).parent / "piper"
-    if candidate.is_file():
-        return str(candidate)
-    return shutil.which("piper")
+    def __init__(self, model_path: Path, *, config_path: Path | None = None,
+                 player: Player | None = None, device_index: int | None = None,
+                 loader: Callable[[str], object] | None = None) -> None:
+        self.model_path = Path(model_path)
+        # Die ``.onnx.json``-Konfiguration findet Piper selbst neben dem Modell;
+        # config_path wird nur zur Schnittstellen-Gleichheit angenommen.
+        self.config_path = Path(config_path) if config_path else None
+        self._player = player or default_player(device_index)
+        self._lock = threading.Lock()
+        if loader is None:
+            from piper import PiperVoice as _PiperVoice  # erst zur Laufzeit
 
+            loader = _PiperVoice.load
+        # Laden kann ~1,5 s dauern – bewusst einmalig beim Aufbau.
+        self._voice = loader(str(self.model_path))
 
-def piper_selftest(binary: str, model_path: Path, config_path: Path | None = None,
-                   *, timeout: float = 20.0) -> tuple[bool, str]:
-    """Prüft einmal, ob Piper mit diesem Modell wirklich WAV erzeugt.
+    def _synthesize(self, text: str) -> list:
+        # Eine ONNX-Session ist nicht für parallele Aufrufe gedacht – serialisieren.
+        with self._lock:
+            return list(self._voice.synthesize(text))
 
-    Nutzt exakt dieselben Argumente wie ``PiperVoice.speak``. Gibt (ok, fehler)
-    zurück; bei Fehlschlag steht in ``fehler`` die (gekürzte) Meldung von Piper,
-    damit eine evtl. abweichende CLI sichtbar wird, statt dass die Box stumm
-    scheitert.
-    """
-    import os
-    import subprocess
-    import tempfile
+    def selftest(self) -> tuple[bool, str]:
+        """Einmal kurz synthetisieren, um Modell/API zu bestätigen (sonst espeak)."""
+        try:
+            chunks = self._synthesize("Test")
+        except Exception as error:
+            return False, f"{type(error).__name__}: {error}"
+        if not chunks:
+            return False, "keine Audiodaten"
+        try:
+            size = int(chunks[0].audio_int16_array.size)
+        except Exception:
+            size = len(getattr(chunks[0], "audio_int16_bytes", b""))
+        return (size > 0, "" if size > 0 else "leeres Audio")
 
-    name = ""
-    try:
-        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
-            name = tmp.name
-        command = [str(binary), "--model", str(model_path), "--output_file", name]
-        if config_path is not None:
-            command += ["--config", str(config_path)]
-        result = subprocess.run(command, input="Test".encode("utf-8"),
-                                capture_output=True, timeout=timeout)
-        ok = result.returncode == 0 and os.path.getsize(name) > 44
-        if ok:
-            return True, ""
-        detail = result.stderr.decode("utf-8", "replace").strip()
-        return False, (detail[:200] if detail else f"Rückgabecode {result.returncode}")
-    except Exception as error:  # FileNotFoundError, Timeout, …
-        return False, f"{type(error).__name__}: {error}"
-    finally:
-        if name:
-            try:
-                os.unlink(name)
-            except OSError:
-                pass
+    def speak(self, text: str, stop: threading.Event) -> None:
+        if stop.is_set():
+            return
+        try:
+            chunks = self._synthesize(text)
+        except Exception as error:
+            # Nie stumm scheitern lassen, ohne Spur: ins Log, dann weiter.
+            _log.warning("Piper-Synthese fehlgeschlagen: %s", error)
+            return
+        if stop.is_set() or not chunks:
+            return
+        import numpy as np
+
+        rate = int(getattr(chunks[0], "sample_rate", 22050))
+        arrays = [chunk.audio_float_array for chunk in chunks]
+        audio = arrays[0] if len(arrays) == 1 else np.concatenate(arrays)
+        self._player(audio, rate, stop)
 
 
 class Announcer:

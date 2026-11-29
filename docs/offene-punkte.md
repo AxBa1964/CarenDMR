@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.144.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.145.
 
 ## Stand
 
@@ -217,12 +217,16 @@ hat Zugriff auf den laufenden Funkkern. Was die Box hört, kann das Web anzeigen
   Barrierefreiheit (Caren) und Komfort/History (Sehende); funkt überall mit WLAN
   oder Handy-Hotspot.
 - [ ] Feinschliff am Pi: Piep/Doppelton-Lautstärke, Ducking-Stärke, Abschalt-Wartezeit.
-- [ ] Natürliche Stimme Piper statt espeak (optional, Anleitung 8.3). 0.2.1.144: Auswahl
-      robust (piper aus dem venv + Selbsttest, sonst espeak; nie stumm). **Am Pi (29.11.)
-      lag's nur am Pfad**: `keypad.local.json` `tts.piper_model` stand noch als Platzhalter
-      `/home/<benutzer>/…` statt `/home/axel/…`; Modell + `.onnx.json` liegen in `voices/`,
-      `piper-tts` 1.8.0 installiert. Nutzer korrigiert den Pfad und startet neu;
-      Log zeigt dann „Sprachausgabe: Piper" oder den Selbsttest-Grund.
+- [x] Natürliche Stimme Piper statt espeak (am Pi 29.11. aktiv). Pfad war der Haken:
+      `keypad.local.json` `tts.piper_model` stand als Platzhalter `/home/<benutzer>/…`
+      statt `/home/axel/…`; Modell + `.onnx.json` liegen in `voices/`, `piper-tts` 1.8.0.
+      Nach Pfad-Korrektur: „Sprachausgabe: Piper".
+- [x] **0.2.1.145 – Piper schnell gemacht (resident)**: Ansage dauerte ~3 s, weil pro
+      Ansage ein neuer piper-Prozess das Modell neu lud (Pi-Messung: laden 1,53 s +
+      Synthese 1,33 s). Jetzt `ResidentPiperVoice` (Python-API `PiperVoice.load` →
+      `synthesize`), Modell einmal geladen → nur noch ~1,3 s Synthese pro Ansage.
+      **Nutzer-Test am Pi offen** (gefühlte Verzögerung). Falls noch zu langsam:
+      kleineres Modell `de_DE-thorsten-low` oder feste Ansagen vorrendern.
 - [x] **0.2.1.120**: Ursache gefunden – der Empfang hält die Soundkarte offen
       (`listen.py` `output.start()`), ALSA lässt pro Karte nur ein Programm. Ansage
       läuft jetzt über das Standardgerät; mit ALSA-`dmix` (Anleitung 8.4) teilen sich

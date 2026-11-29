@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1.145 – Box: Piper resident (Modell einmal laden → Ansagen ~halb so langsam)
+
+- **Ursache der ~3 s Verzögerung pro Ansage:** Die Box startete bei jeder Ansage einen neuen `piper`-Prozess, der das 63-MB-Modell **jedes Mal neu lud**. Messung am Pi 4: Modell laden **1,53 s**, Synthese „warm" **1,33 s** – das Laden war also fast die Hälfte und völlig unnötig wiederholt.
+- **Fix:** Neue `ResidentPiperVoice` nutzt die **Python-API** von `piper` (`PiperVoice.load` → `synthesize`) und hält das Modell **einmalig** im Speicher. Damit entfällt das wiederholte Laden; es bleibt nur die eigentliche Synthese (~1,3 s auf dem Pi). Löst zugleich das PATH-Problem (kein `piper`-Kommando mehr nötig, das der Dienst ohne aktiviertes venv nicht fand).
+- Modell wird beim Start **einmal** geladen (das ist zugleich der Selbsttest); klappt es nicht → espeak-ng als Rückfall, Grund im Log. Eine fehlgeschlagene Einzel-Synthese wird geloggt statt stumm verschluckt.
+- Audio geht über denselben einen Ausgang (0.2.1.143): `synthesize` liefert `AudioChunk` (float + `sample_rate`), die direkt in die Ansage-Lane des Mischers gehen.
+- Ersetzt den CLI-Aufruf samt venv-Suche/CLI-Selbsttest aus 0.2.1.144. Neue Tests `tests/test_box_piper_resident_021145.py` (Loader einspritzbar, ohne echtes piper).
+- Noch schneller möglich (bei Bedarf): kleineres Modell `de_DE-thorsten-low` oder feste Ansagen vorrendern.
+
 ## 0.2.1.144 – Box: Piper robust auswählen (venv-Kommando + Selbsttest, nie stumm)
 
 - `build_voice` sucht das `piper`-Kommando jetzt zuerst **im venv der laufenden Python** (`.venv/bin/piper`). Grund: Der Box-Dienst startet mit `.venv/bin/python` ohne aktiviertes venv, daher ist `piper` nicht im PATH – ein bloßer Aufruf wäre fehlgeschlagen und die Ansage wäre stumm geblieben.

@@ -1,11 +1,10 @@
-# CarenDMR 0.2.1.144
+# CarenDMR 0.2.1.145
 
-Box: Piper (natuerliche Stimme) wird jetzt robust ausgewaehlt. Das piper-Kommando
-wird aus dem venv genommen (der Dienst startet ohne aktiviertes venv, also ist
-piper nicht im PATH), und ein kurzer Selbsttest beim Start prueft, ob Piper mit
-dem Modell wirklich WAV erzeugt. Klappt das nicht, spricht die Box mit espeak-ng
-weiter (nie stumm) und schreibt den Grund ins Log. Die Meldung "Piper-Stimmmodell
-nicht gefunden" nennt jetzt den geprueften Pfad.
+Box: Piper-Ansagen deutlich schneller. Bisher lud die Box bei JEDER Ansage das
+63-MB-Modell neu (Messung Pi 4: 1,53 s laden + 1,33 s synthetisieren = ~3 s). Jetzt
+wird das Modell beim Start EINMAL geladen (residente Python-API) und bleibt im
+Speicher - pro Ansage bleibt nur die Synthese (~1,3 s). Klappt das Laden nicht,
+spricht die Box mit espeak-ng weiter und schreibt den Grund ins Log.
 
-Hinweis: Der Modellpfad steht in config/keypad.local.json am Pi und muss auf echte
-Dateien zeigen (docs/CARENDMR_BOX_PI_EINRICHTUNG.md Abschnitt 8.3).
+Bei Bedarf noch schneller: kleineres Modell de_DE-thorsten-low oder feste Ansagen
+vorrendern.

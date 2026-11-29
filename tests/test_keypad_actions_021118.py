@@ -10,7 +10,7 @@ from carendmr.box.keypad.config import DEFAULT_GPIO, load_keypad_config
 from carendmr.box.keypad.controller import KeypadController
 from carendmr.box.keypad.runner import build_voice
 from carendmr.box.keypad.status_info import box_status
-from carendmr.box.keypad.announce import EspeakVoice, PiperVoice
+from carendmr.box.keypad.announce import EspeakVoice, ResidentPiperVoice
 
 
 # ------------------------------------------------------------- Ansager
@@ -94,12 +94,19 @@ def test_build_voice_uses_piper_with_model(tmp_path, monkeypatch):
 
     model = tmp_path / "de.onnx"
     model.write_bytes(b"x")
-    # Seit 0.2.1.144 wird Piper zusätzlich per Selbsttest geprüft (sonst espeak).
-    # Hier beides erfolgreich simulieren, damit der Piper-Pfad gewählt wird.
-    monkeypatch.setattr(runner, "resolve_piper_binary", lambda explicit=None: "/venv/bin/piper")
-    monkeypatch.setattr(runner, "piper_selftest", lambda *a, **k: (True, ""))
+
+    # Seit 0.2.1.145 lädt Piper resident (Python-API) und prüft sich per Selbsttest.
+    # Hier eine erfolgreiche residente Stimme simulieren, damit der Piper-Pfad greift.
+    class _OkResident:
+        def __init__(self, *a, **k):
+            pass
+
+        def selftest(self):
+            return True, ""
+
+    monkeypatch.setattr(runner, "ResidentPiperVoice", _OkResident)
     voice = build_voice(TtsConfig(engine="piper", piper_model=str(model)), say=lambda *_: None)
-    assert isinstance(voice, PiperVoice)
+    assert isinstance(voice, _OkResident)
 
 
 # ------------------------------------------------- Aktionen (Fakes)
