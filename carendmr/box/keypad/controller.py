@@ -1,0 +1,105 @@
+"""Tastatur-Steuerung der Box: je ``(Taste, Geste)`` eine Aktion.
+
+Die Aktionen liegen hinter einer schlanken Schnittstelle (``KeypadActions``),
+damit Dispatch und Gestenerkennung ohne Funkkern, ohne Audio und ohne GPIO
+getestet werden können. Die konkrete Umsetzung (BoxOperation, Favoriten,
+Ansager, Herunterfahren) kommt in den folgenden Schritten.
+
+Belegung (12-Tasten-Layout, docs/CARENDMR_BOX_KONZEPT.md):
+- PTT: halten = senden
+- 1–4: kurz Hotlist-Platz wählen, lang Favorit speichern
+- ◀/▶ (prev/next): kurz blättern, doppelt angesagten Eintrag wählen
+- +/− (louder/quieter): kurz lauter/leiser
+- Info: kurz „Wo bin ich", lang voller Status, doppelt letzte Ansage wiederholen
+- X: kurz „Wer war das?", lang Netz wechseln
+- ◯ (power): lang (3 s) Herunterfahren
+"""
+from __future__ import annotations
+
+from typing import Callable, Protocol, runtime_checkable
+
+from .gestures import Gesture, GestureRecognizer, KeyConfig
+
+# Interne Tastennamen. Die GPIO-Quelle bildet die physischen Pins darauf ab.
+PTT = "ptt"
+FAV = ("fav1", "fav2", "fav3", "fav4")
+PREV, NEXT = "prev", "next"
+LOUDER, QUIETER = "louder", "quieter"
+INFO, X, POWER = "info", "x", "power"
+
+POWER_LONG_SECONDS = 3.0
+
+
+def default_key_configs() -> dict[str, KeyConfig]:
+    """Gesten-Schwellen je Taste nach dem entschiedenen Layout."""
+    configs: dict[str, KeyConfig] = {PTT: KeyConfig(is_hold=True)}
+    for name in FAV:
+        configs[name] = KeyConfig(has_long=True)            # kurz wählen, lang speichern
+    configs[PREV] = KeyConfig(has_double=True)              # kurz blättern, doppelt wählen
+    configs[NEXT] = KeyConfig(has_double=True)
+    configs[LOUDER] = KeyConfig()                            # nur kurz
+    configs[QUIETER] = KeyConfig()
+    configs[INFO] = KeyConfig(has_long=True, has_double=True)
+    configs[X] = KeyConfig(has_long=True)
+    configs[POWER] = KeyConfig(has_long=True, long_seconds=POWER_LONG_SECONDS)
+    return configs
+
+
+@runtime_checkable
+class KeypadActions(Protocol):
+    """Was die Tastatur auslösen kann. Konkrete Umsetzung folgt (0.2.1.118+)."""
+    def ptt_start(self) -> None: ...
+    def ptt_stop(self) -> None: ...
+    def select_hotlist(self, slot: int) -> None: ...
+    def save_hotlist(self, slot: int) -> None: ...
+    def browse(self, direction: int) -> None: ...
+    def select_browsed(self) -> None: ...
+    def volume_step(self, direction: int) -> None: ...
+    def where_am_i(self) -> None: ...
+    def full_status(self) -> None: ...
+    def repeat_last(self) -> None: ...
+    def who_was_that(self) -> None: ...
+    def switch_network(self) -> None: ...
+    def shutdown(self) -> None: ...
+
+
+class KeypadController:
+    def __init__(self, actions: KeypadActions, *, configs: dict[str, KeyConfig] | None = None) -> None:
+        self._actions = actions
+        self._recognizer = GestureRecognizer(configs or default_key_configs(), self._on_gesture)
+        self._dispatch = self._build_dispatch()
+
+    def _build_dispatch(self) -> dict[tuple[str, Gesture], Callable[[], None]]:
+        a = self._actions
+        table: dict[tuple[str, Gesture], Callable[[], None]] = {
+            (PTT, Gesture.HOLD_START): a.ptt_start,
+            (PTT, Gesture.HOLD_END): a.ptt_stop,
+            (PREV, Gesture.SHORT): lambda: a.browse(-1),
+            (NEXT, Gesture.SHORT): lambda: a.browse(+1),
+            (PREV, Gesture.DOUBLE): a.select_browsed,
+            (NEXT, Gesture.DOUBLE): a.select_browsed,
+            (LOUDER, Gesture.SHORT): lambda: a.volume_step(+1),
+            (QUIETER, Gesture.SHORT): lambda: a.volume_step(-1),
+            (INFO, Gesture.SHORT): a.where_am_i,
+            (INFO, Gesture.LONG): a.full_status,
+            (INFO, Gesture.DOUBLE): a.repeat_last,
+            (X, Gesture.SHORT): a.who_was_that,
+            (X, Gesture.LONG): a.switch_network,
+            (POWER, Gesture.LONG): a.shutdown,
+        }
+        for slot, name in enumerate(FAV, start=1):
+            table[(name, Gesture.SHORT)] = (lambda s=slot: a.select_hotlist(s))
+            table[(name, Gesture.LONG)] = (lambda s=slot: a.save_hotlist(s))
+        return table
+
+    def _on_gesture(self, key: str, gesture: Gesture) -> None:
+        handler = self._dispatch.get((key, gesture))
+        if handler is not None:
+            handler()
+
+    # Von der Tastenquelle aufgerufen:
+    def feed(self, key: str, pressed: bool, now: float) -> None:
+        self._recognizer.feed(key, pressed, now)
+
+    def tick(self, now: float) -> None:
+        self._recognizer.tick(now)

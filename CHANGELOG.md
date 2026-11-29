@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.117 – GPIO-Tastensteuerung Schritt 1: Gestenerkennung und Dispatch
+
+- Neues Paket `carendmr/box/keypad/` (Qt-frei, ohne Hardware und ohne Ton testbar).
+- Gestenerkennung: macht aus Drücken/Loslassen die Gesten kurz, lang, doppelt und Halten (PTT). Schwellen einstellbar (lang ab 0,7 s, Herunterfahren 3 s, Doppelklick 0,35 s); die Uhr ist injizierbar, damit Tests ohne echte Wartezeit laufen.
+- `KeypadController` mit Dispatch-Tabelle je `(Taste, Geste)` nach dem entschiedenen 12-Tasten-Layout. Die Aktionen liegen hinter einer Schnittstelle (`KeypadActions`) – die konkrete Umsetzung (BoxOperation, Favoriten, Ansager, Herunterfahren) folgt in 0.2.1.118+.
+- Fake-Tastenquelle und Abspieler für Tests. Noch keine GPIO-Anbindung und keine Sprachausgabe (kommt in den nächsten Schritten).
+
 ## 0.2.1.116 – Box-Web Talkgroups aufgeräumt
 
 - Breiteres Layout (von 44 auf 68 rem): Das Hauptmenü steht wieder in einer Zeile. Eingabefelder bleiben schmal und lesbar.

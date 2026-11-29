@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.116.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.117.
 
 ## Stand
 
@@ -107,6 +107,15 @@ Gestenerkennung (kurz/lang/lang-3s/doppelt), `KeypadController`, Ansager
 - [x] Entscheidungen (29.11.2026): (a) Sprachausgabe **Piper**, mit espeak-ng als
       Rückfall; (b) kopfloser **Autostart (systemd) wird mitgebaut**; (c) Netz-Wechsel:
       **FM-Empfang ja, FM-Senden erst nach CarenFM-Freigabe**.
+- [x] **0.2.1.117 (Schritt 1)**: Gestenerkennung (kurz/lang/doppelt/halten) und
+      `KeypadController` mit Dispatch je Taste; Paket `carendmr/box/keypad/`, voll
+      getestet ohne Hardware/Ton.
+- [ ] **0.2.1.118 (Schritt 2)**: Ansager (Piper, espeak-ng-Rückfall) + Quittungston/
+      Vibration; Wo-bin-ich/voller Status/Lautstärke; Blättern + Hotlist wählen/speichern
+      an die echte `BoxOperation`/Favoriten anbinden.
+- [ ] **0.2.1.119 (Schritt 3)**: „Wer war das?" aus RX-Ereignissen; Netz-Wechsel (Empfang).
+- [ ] **0.2.1.120 (Schritt 4)**: kopfloser `--box-keypad` (GPIO-Quelle) + systemd-
+      Autostart + Herunterfahren mit Ansage; Test auf dem Pi.
 - [ ] Hardware offen: großer Kreis liegt auf GPIO24, kann die Box nicht aus dem Halt
       einschalten (bräuchte GPIO3/Pin 5). Herunterfahren geht; Einschalten vorerst
       per Stromstecken.

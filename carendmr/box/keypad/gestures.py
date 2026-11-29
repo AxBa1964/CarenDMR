@@ -1,0 +1,117 @@
+"""Gestenerkennung für die Tasten der CarenDMR-Box (Qt-frei, hardwarefrei testbar).
+
+Macht aus rohen Drücken/Loslassen die Gesten **kurz**, **lang** und **doppelt** –
+plus **Halten** (für PTT). Die Uhr wird übergeben, damit Tests ohne echte
+Wartezeit auskommen; im Betrieb ruft eine kleine Schleife regelmäßig ``tick`` auf.
+
+Regeln:
+- Eine Taste mit Lang-Funktion löst „lang" aus, sobald sie lange genug gehalten
+  wird (beim ``tick``), das anschließende Loslassen wird dann verworfen.
+- Eine Taste mit Doppel-Funktion wartet nach dem ersten Loslassen kurz: kommt ein
+  zweiter Druck im Fenster, ist es „doppelt"; sonst wird „kurz" nachgeholt.
+- Eine Taste ohne Doppel-Funktion löst „kurz" sofort beim Loslassen aus.
+- PTT (``is_hold``) läuft nie darüber: Drücken = Halten-Start, Loslassen = Ende.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from enum import Enum
+from typing import Callable
+
+
+class Gesture(str, Enum):
+    SHORT = "short"
+    LONG = "long"
+    DOUBLE = "double"
+    HOLD_START = "hold_start"
+    HOLD_END = "hold_end"
+
+
+DEFAULT_LONG_SECONDS = 0.7
+DEFAULT_DOUBLE_WINDOW = 0.35
+
+
+@dataclass(frozen=True)
+class KeyConfig:
+    """Welche Gesten eine Taste kennt und mit welchen Schwellen (Sekunden)."""
+    has_long: bool = False
+    has_double: bool = False
+    is_hold: bool = False
+    long_seconds: float = DEFAULT_LONG_SECONDS
+    double_window: float = DEFAULT_DOUBLE_WINDOW
+
+
+@dataclass
+class _KeyState:
+    press_time: float | None = None
+    long_fired: bool = False
+    awaiting_double_until: float | None = None
+
+
+class GestureRecognizer:
+    def __init__(
+        self,
+        configs: dict[str, KeyConfig],
+        on_gesture: Callable[[str, Gesture], None],
+    ) -> None:
+        self._configs = dict(configs)
+        self._on_gesture = on_gesture
+        self._states: dict[str, _KeyState] = {}
+
+    def _config(self, key: str) -> KeyConfig:
+        return self._configs.get(key, KeyConfig())
+
+    def _state(self, key: str) -> _KeyState:
+        state = self._states.get(key)
+        if state is None:
+            state = _KeyState()
+            self._states[key] = state
+        return state
+
+    def feed(self, key: str, pressed: bool, now: float) -> None:
+        config = self._config(key)
+        if config.is_hold:
+            self._on_gesture(key, Gesture.HOLD_START if pressed else Gesture.HOLD_END)
+            return
+        state = self._state(key)
+        if pressed:
+            self._on_press(key, config, state, now)
+        else:
+            self._on_release(key, config, state, now)
+
+    def _on_press(self, key: str, config: KeyConfig, state: _KeyState, now: float) -> None:
+        if (config.has_double and state.awaiting_double_until is not None
+                and now <= state.awaiting_double_until):
+            # Zweiter Druck im Fenster → Doppelklick; dieser Druck wird „verbraucht".
+            state.awaiting_double_until = None
+            state.press_time = None
+            state.long_fired = False
+            self._on_gesture(key, Gesture.DOUBLE)
+            return
+        state.press_time = now
+        state.long_fired = False
+
+    def _on_release(self, key: str, config: KeyConfig, state: _KeyState, now: float) -> None:
+        if state.press_time is None:
+            return  # gehört zum zweiten Druck eines Doppelklicks – verwerfen
+        held = now - state.press_time
+        state.press_time = None
+        if config.has_long and held >= config.long_seconds:
+            self._on_gesture(key, Gesture.LONG)
+            return
+        if config.has_double:
+            state.awaiting_double_until = now + config.double_window
+        else:
+            self._on_gesture(key, Gesture.SHORT)
+
+    def tick(self, now: float) -> None:
+        for key, state in list(self._states.items()):
+            config = self._config(key)
+            if (state.press_time is not None and config.has_long and not state.long_fired
+                    and (now - state.press_time) >= config.long_seconds):
+                state.long_fired = True
+                state.press_time = None
+                self._on_gesture(key, Gesture.LONG)
+            if state.awaiting_double_until is not None and now > state.awaiting_double_until:
+                state.awaiting_double_until = None
+                self._on_gesture(key, Gesture.SHORT)

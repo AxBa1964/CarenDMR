@@ -1,12 +1,11 @@
-# CarenDMR 0.2.1.116
+# CarenDMR 0.2.1.117
 
-Box-Web-Oberfläche „Talkgroups" aufgeräumt (Funktion und Barrierefreiheit
-unverändert, nur Optik und Bedienung):
+GPIO-Tastensteuerung der Box, Schritt 1 (noch ohne Hardware/Ton):
 
-- Breiteres Layout – das Hauptmenü steht wieder in einer Zeile.
-- Favoritenliste als kompakte Tabelle mit kleinen Schaltflächen
-  ▲ nach oben, ▼ nach unten, ✕ entfernen (mit Sprachausgabe-Beschriftung).
-- Neu: Favoriten mit der Maus per Ziehen umsortieren (Drag-and-Drop).
-  Für Tastatur und Screenreader bleiben die ▲/▼-Tasten erhalten.
-- Hotliste 1–4 klarer: das Auswahlfeld je Taste zeigt die aktuelle Belegung.
-- „Favorit hinzufügen" und „Sichern und laden" sind ausklappbar.
+- Neues Paket `carendmr/box/keypad/` – Qt-frei und hardwarefrei testbar.
+- Gestenerkennung: kurz, lang, doppelt und Halten (PTT), mit einstellbaren
+  Schwellen und injizierbarer Uhr.
+- `KeypadController` mit Dispatch je `(Taste, Geste)` nach dem entschiedenen
+  12-Tasten-Layout; Aktionen hinter einer Schnittstelle.
+- Sprachausgabe (Piper, espeak-ng als Rückfall), GPIO-Quelle und kopfloser
+  Betrieb folgen in 0.2.1.118–0.2.1.120.
