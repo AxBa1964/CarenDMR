@@ -102,8 +102,20 @@ ist dafür zu klein. Wünsche des Nutzers:
 - Hinten mehr Platz: Pi 4B im Gehäuse verschraubt (Aufnahmen/Abstandshalter).
 - USB-Soundkarte liegt innen; USB-, HDMI-Buchsen usw. werden nicht nach außen geführt.
 - Nach außen nur das USB-C-Stromkabel (mit Zugentlastung).
-- [ ] Vorschlag mit Rückfragen (Maße Pi mit Lüfter, Soundkarte, Lautsprecher,
-      Belüftung, SD-Karte, Mikrofon) – dann „jetzt umsetzen“.
+- Antworten 29.11.2026: Pi mit Lüfter 23 hoch (Unterseite Platine bis Lüfter);
+  Soundkarte mit Klinkensteckern 80 × 26,6 × 12,5, USB-Kabel 140 flexibel,
+  gerader USB-A-Stecker; PAM8302 24 × 15,5 × 3; SD-Karte über abgeschraubten
+  Deckel; Ethernet bleibt innen (nur WLAN); Mikrofon an Schwanenhals mit
+  M10×1-Feingewinde (Bohrung Ø6,5 für das Kabel), Halter vorne Mitte im
+  Podestdeckel, verstärkt.
+- Vorschlag (Skizze `docs/entwurf/box_gehaeuse_vorschlag.png`): Podest 95 statt
+  45 tief (gesamt ca. 211), Höhe 52 bleibt; Pi links flach, USB-C/HDMI nach
+  hinten, GPIO nach vorne; USB-A-Stecker rechts, darüber Lautsprecher unter dem
+  Deckel; Soundkarte unter dem hinteren Teil der Tastenplatte; Lochgitter über
+  dem Lüfter und Lüftungsschlitze.
+- [ ] Offen: Schwanenhals 40 mm oder 40 cm (Händlerbild: 40 cm)? Muttern dabei?
+      USB-C-Stromkabel gerade/gewinkelt, Durchmesser? Lautsprecher und
+      Vibrationsmodul nachgemessen? Danach „jetzt umsetzen“.
 
 ## Tests in der installierten Exe 0.2.1.92
 
