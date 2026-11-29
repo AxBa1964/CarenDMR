@@ -259,6 +259,15 @@ hat Zugriff auf den laufenden Funkkern. Was die Box hört, kann das Web anzeigen
       (`nmcli dev wifi list`), SSID+Passwort → Verbindung anlegen, verbinden, bei
       Erfolg Hotspot aus + Ansage, bei Fehler zurück + Ansage; (4) läuft früh beim
       Boot, unabhängig vom DMR-Tastenbetrieb; braucht `sudo` für `nmcli`.
+      **Sicherheitsnetz / alternativer Onboarding-Weg (Wunsch 29.11.2026, vor Hotspot-Livetest bauen)**:
+      WLAN-Datei auf der **bootfs**-Partition (FAT, am Windows/Mac-PC editierbar), z. B.
+      `carendmr-wlan.txt` mit SSID+Passwort. Die Box liest sie **früh beim Boot**
+      (`/boot/firmware/…`), verbindet per `nmcli dev wifi connect` und **löscht die Datei
+      danach** (Passwort nicht im Klartext lassen), mit Ansage Erfolg/Fehler. Grund:
+      NM-Profile liegen auf rootfs (ext4) – unter Windows/Mac nicht editierbar; die
+      bootfs-Datei ist der einfache Rückweg ohne LAN/Monitor. Testbar mit injizierbarem
+      Runner + Dateipfad. Sollte VOR dem automatischen Hotspot und vor Hotspot-Livetests
+      stehen, damit man sich nicht aussperrt.
       Tastengriff noch festzulegen (Vorschlag „Info dreimal kurz"; Nebenwirkung: Info-kurz
       bekäme ~0,35 s Verzögerung – Alternative „◀/▶ dreimal", ohne Zusatz­verzögerung).
       Technik testbar: `nmcli`-Aufrufe hinter dünner Schicht mit injizierbarem Runner →
