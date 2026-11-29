@@ -5,7 +5,7 @@ import pytest
 
 from carendmr.box.onboarding import (
     handle_setup_submission, parse_setup_form, run_box_onboarding,
-    setup_page_html, wait_for_connection,
+    setup_page_html, should_start_hotspot, wait_for_connection,
 )
 from carendmr.box.wifi import WifiError
 
@@ -126,6 +126,13 @@ def test_submission_failure_reopens_hotspot():
 
 
 # --------------------------------------------- run_box_onboarding
+
+def test_should_start_hotspot_logic():
+    assert should_start_hotspot(FakeWifi(connected=True), wait=False) is False
+    assert should_start_hotspot(FakeWifi(connected=False), wait=False) is True
+    # force erzwingt den Hotspot auch bei bestehendem WLAN (nur zum Testen).
+    assert should_start_hotspot(FakeWifi(connected=True), wait=False, force=True) is True
+
 
 def test_run_onboarding_noop_when_connected(tmp_path):
     wifi = FakeWifi(connected=True)

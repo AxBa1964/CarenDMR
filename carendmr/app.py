@@ -106,6 +106,11 @@ def _build_parser() -> argparse.ArgumentParser:
         help="WLAN-Onboarding: bei fehlendem WLAN Hotspot + Setup-Seite starten",
     )
     parser.add_argument(
+        "--force",
+        action="store_true",
+        help="mit --box-onboarding: Hotspot auch bei bestehendem WLAN starten (nur zum Testen)",
+    )
+    parser.add_argument(
         "--port",
         type=int,
         metavar="PORT",
@@ -324,7 +329,7 @@ def run(argv: Sequence[str] | None = None) -> int:
         return run_apply_wifi_file(project_root)
     if args.box_onboarding:
         from carendmr.box.onboarding import run_onboarding_command
-        return run_onboarding_command(project_root)
+        return run_onboarding_command(project_root, force=args.force)
     if args.box_keypad:
         if any((args.gui, args.easy, args.listen, args.tg_monitor, args.fm_listen,
                 args.codec_benchmark, args.box, args.box_web)):

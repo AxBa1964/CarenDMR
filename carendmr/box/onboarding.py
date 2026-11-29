@@ -41,6 +41,13 @@ def wait_for_connection(wifi, *, timeout: float = WLAN_WAIT_SECONDS,
     return wifi.is_connected()
 
 
+def should_start_hotspot(wifi, *, force: bool = False, wait: bool = True) -> bool:
+    """Soll der Einrichtungs-Hotspot starten? ``force`` erzwingt es (nur zum Testen)."""
+    if force:
+        return True
+    return not (wait_for_connection(wifi) if wait else wifi.is_connected())
+
+
 def parse_setup_form(form: dict) -> tuple[str, str]:
     """Liest SSID + Passwort aus dem Setup-Formular (SSID Pflicht)."""
     ssid = str(form.get("ssid", "")).strip()
@@ -142,14 +149,16 @@ def _make_setup_server(wifi, announce, done: threading.Event,
 
 
 def run_box_onboarding(project_root, *, wifi: WifiManager | None = None,
-                       announce=_speak_best_effort, out=print, wait: bool = True) -> bool:
+                       announce=_speak_best_effort, out=print, wait: bool = True,
+                       force: bool = False) -> bool:
     """Startet bei fehlendem WLAN den Hotspot + die Setup-Seite und wartet, bis
     verbunden wurde. Gibt True zurück, wenn ein Onboarding lief; False, wenn gar
-    keins nötig war (schon/rechtzeitig verbunden)."""
+    keins nötig war (schon/rechtzeitig verbunden). ``force`` nur zum Testen."""
     wifi = wifi or WifiManager()
-    connected = wait_for_connection(wifi) if wait else wifi.is_connected()
-    if connected:
+    if not should_start_hotspot(wifi, force=force, wait=wait):
         return False
+    if force:
+        out("Test-Modus (--force): Hotspot wird auch bei bestehendem WLAN gestartet.")
     out("Kein WLAN gefunden – starte Einrichtungs-Hotspot.")
     try:
         wifi.start_hotspot()
@@ -171,8 +180,9 @@ def run_box_onboarding(project_root, *, wifi: WifiManager | None = None,
     return True
 
 
-def run_onboarding_command(project_root, *, wifi: WifiManager | None = None) -> int:
-    did = run_box_onboarding(project_root, wifi=wifi)
+def run_onboarding_command(project_root, *, wifi: WifiManager | None = None,
+                           force: bool = False) -> int:
+    did = run_box_onboarding(project_root, wifi=wifi, force=force)
     if not did:
         print("WLAN ist verbunden – kein Onboarding nötig.")
     return 0

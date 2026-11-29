@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1.156 – Box: Onboarding-Test-Schalter `--force`
+
+- `python main.py --box-onboarding --force` startet den Einrichtungs-Hotspot + die Setup-Seite **auch bei bestehendem WLAN** – zum gefahrlosen Testen des ganzen Ablaufs (ohne frische Karte). Entscheidungslogik als testbare Funktion `should_start_hotspot` herausgezogen.
+
 ## 0.2.1.155 – Box: WLAN-Onboarding Stufe 2a (automatischer Hotspot + Setup-Seite)
 
 Der gewünschte Hauptweg: anstecken, einschalten – ist kein WLAN da, richtet man von außen über den Hotspot ein (kein Aufschrauben/SD-Karte nötig).
