@@ -241,10 +241,22 @@ hat Zugriff auf den laufenden Funkkern. Was die Box hört, kann das Web anzeigen
       Buchstabieralphabet** (Nutzer: „besser"). Gilt nur für die hörbaren Ansagen;
       der Web-Monitor zeigt das Rufzeichen normal. Technik: Hilfsfunktion
       `phonetic_callsign()` in `box/keypad/actions.py`, Schalter in `BehaviorConfig`.
-- [ ] **WLAN-Onboarding ohne vorhandenes Netz**: AP-/Hotspot-Modus. Kein bekanntes
-      WLAN → Box macht eigenes WLAN „CarenDMR-Setup" auf + Einrichtungsseite (SSID +
-      Passwort eintragen). Auf Pi OS Bookworm über NetworkManager (`nmcli` Hotspot).
-      Interim: WLAN/Hostname/SSH beim Flashen im Raspberry Pi Imager vorab setzen.
+- [ ] **WLAN-Onboarding ohne vorhandenes Netz (Konzept 29.11.2026, Entscheidungen getroffen)**:
+      Frische SD-Karte ohne WLAN → Box öffnet eigenen Hotspot + Einrichtungsseite.
+      Entscheidungen: Hotspot **WPA mit festem Passwort** (Box nennt SSID+Passwort per
+      Ansage; Vorschlag Passwort „carendmr", später änderbar); Start **automatisch
+      bei fehlendem WLAN UND per Tastengriff** (anderes WLAN nachtragen).
+      Ablauf: (1) beim Boot ~45 s auf bekanntes WLAN warten (NetworkManager); (2) kein
+      Netz → `nmcli` Hotspot „CarenDMR-Setup", Web unter fester Adresse (z. B.
+      `http://10.42.0.1:8080`), Ansage leitet an; (3) Setup-Seite listet WLANs
+      (`nmcli dev wifi list`), SSID+Passwort → Verbindung anlegen, verbinden, bei
+      Erfolg Hotspot aus + Ansage, bei Fehler zurück + Ansage; (4) läuft früh beim
+      Boot, unabhängig vom DMR-Tastenbetrieb; braucht `sudo` für `nmcli`.
+      Tastengriff noch festzulegen (Vorschlag „Info dreimal kurz"; Nebenwirkung: Info-kurz
+      bekäme ~0,35 s Verzögerung – Alternative „◀/▶ dreimal", ohne Zusatz­verzögerung).
+      Technik testbar: `nmcli`-Aufrufe hinter dünner Schicht mit injizierbarem Runner →
+      Unit-Tests ohne echtes WLAN; echter Test am Pi. Interim weiterhin: WLAN/Hostname/
+      SSH beim Flashen im Raspberry Pi Imager vorab setzen.
 - Vision festgehalten: Box als eigenständiger DMR-Client für beide Welten –
   Barrierefreiheit (Caren) und Komfort/History (Sehende); funkt überall mit WLAN
   oder Handy-Hotspot.
