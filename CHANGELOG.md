@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1.151 – Box: WLAN-Onboarding Stufe 1 (Erkennung, Hotspot, Ansage)
+
+Erste, bewusst **gefahrlose** Stufe des WLAN-Onboardings – die Bausteine, noch nicht automatisch beim Boot. Neues Modul `carendmr/box/wifi.py` mit `nmcli` hinter einem injizierbaren Runner (ohne echtes WLAN testbar).
+
+- Drei von Hand startbare Kommandos:
+  - `python main.py --box-wifi-status` – zeigt verbunden/Konnektivität/sichtbare Netze, **ändert nichts** (zum Prüfen der Erkennung am Pi).
+  - `python main.py --box-wifi-hotspot` – öffnet den Einrichtungs-Hotspot „CarenDMR-Setup" (WPA, Passwort `carendmr`) **nur, wenn kein WLAN aktiv ist** (bestehende Verbindung wird nicht getrennt), sagt die Anleitung an (espeak, best effort) und nennt Adresse `http://10.42.0.1:8080`.
+  - `python main.py --box-wifi-hotspot-stop` – schließt den Hotspot wieder.
+- Ansagetext `hotspot_announcement()` (SSID, Passwort, Adresse hörbar), Erkennung `WifiManager.is_connected/scan_ssids/hotspot_active`.
+- Noch **nicht** in den Boot-Ablauf verdrahtet (kommt in Stufe 2/3), damit nichts automatisch die Verbindung umschaltet. Tests: `tests/test_box_wifi_021151.py`.
+
 ## 0.2.1.150 – Box: AGC (automatische Lautstärke-Angleichung) im Web schaltbar + kräftiger
 
 - **Web-Schalter**: Unter „Audio" lässt sich die automatische Lautstärke-Angleichung (AGC) des Empfangs **an-/abschalten** (Standard an). Wirkt **sofort** (bei laufendem Funk) und bleibt gespeichert (`config/audio_send.local.json`, `agc_enabled`). Der Funkkern übernimmt die Einstellung auch beim Start.

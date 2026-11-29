@@ -81,6 +81,21 @@ def _build_parser() -> argparse.ArgumentParser:
         help="startet die Web-Verwaltung der CarenDMR-Box (Übersicht, DMR-Station)",
     )
     parser.add_argument(
+        "--box-wifi-status",
+        action="store_true",
+        help="zeigt den WLAN-/Netz-Status der Box (nmcli), ändert nichts",
+    )
+    parser.add_argument(
+        "--box-wifi-hotspot",
+        action="store_true",
+        help="öffnet den Einrichtungs-Hotspot „CarenDMR-Setup“ (nur wenn kein WLAN aktiv)",
+    )
+    parser.add_argument(
+        "--box-wifi-hotspot-stop",
+        action="store_true",
+        help="schließt den Einrichtungs-Hotspot wieder",
+    )
+    parser.add_argument(
         "--port",
         type=int,
         metavar="PORT",
@@ -285,6 +300,15 @@ def run(argv: Sequence[str] | None = None) -> int:
     if args.box_shutdown_signal:
         from carendmr.box.keypad.runner import play_shutdown_signal
         return play_shutdown_signal(project_root)
+    if args.box_wifi_status:
+        from carendmr.box.wifi import run_wifi_status
+        return run_wifi_status(project_root)
+    if args.box_wifi_hotspot:
+        from carendmr.box.wifi import run_start_hotspot
+        return run_start_hotspot(project_root)
+    if args.box_wifi_hotspot_stop:
+        from carendmr.box.wifi import run_stop_hotspot
+        return run_stop_hotspot(project_root)
     if args.box_keypad:
         if any((args.gui, args.easy, args.listen, args.tg_monitor, args.fm_listen,
                 args.codec_benchmark, args.box, args.box_web)):

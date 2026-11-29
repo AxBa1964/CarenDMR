@@ -1,6 +1,10 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.150.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.151.
+- 0.2.1.151: WLAN-Onboarding **Stufe 1** – Modul `box/wifi.py` (nmcli, testbar) +
+  Kommandos `--box-wifi-status` (nur anzeigen), `--box-wifi-hotspot` (öffnet
+  „CarenDMR-Setup" nur bei fehlendem WLAN), `--box-wifi-hotspot-stop`. Noch nicht
+  automatisch beim Boot. **Nutzer-Test am Pi offen** (siehe unten). Danach Stufe 2.
 - 0.2.1.150: AGC (RX-Lautstärke-Angleichung) im Web „Audio" an/abschaltbar (Standard
   an), sofort wirksam + gespeichert; Pegel kräftiger (0,3–6,0, schnelleres Absenken).
   Nutzer-Test am Pi mit echten Stationen offen.
