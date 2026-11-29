@@ -249,6 +249,16 @@ hat Zugriff auf den laufenden Funkkern. Was die Box hört, kann das Web anzeigen
   Barrierefreiheit (Caren) und Komfort/History (Sehende); funkt überall mit WLAN
   oder Handy-Hotspot.
 - [ ] Feinschliff am Pi: Piep/Doppelton-Lautstärke, Ducking-Stärke, Abschalt-Wartezeit.
+- [ ] **AGC (automatische Lautstärke-Angleichung) im Web an/abschaltbar (Wunsch 29.11.2026)**:
+      Nutzer hört stark unterschiedlich laute Stationen; eine laute wird zu laut, eine
+      leise zu leise. Wie bei KDMR (PC) soll ein gleichmäßiger Pegel erreichbar sein.
+      **Wichtig:** Die AGC existiert bereits (`BufferedPcmOutput._apply_agc` bzw.
+      `BoxMixerOutput._process_rx`, gesteuert über `ReceiveService.agc_enabled`,
+      Standard an) und läuft auf der Box. Zu tun: (a) Schalter „Automatische
+      Lautstärke (AGC)" in der Web-Audio-Seite (schreibt eine Box-Einstellung, die der
+      Mixer liest); (b) Pegel prüfen/kräftiger einstellen (Zielpegel, Attack/Release),
+      damit laute und leise Stationen näher zusammenrücken, ohne zu „pumpen".
+      Nutzer-Test am Pi mit echten Stationen nötig.
 - [x] Natürliche Stimme Piper statt espeak (am Pi 29.11. aktiv). Pfad war der Haken:
       `keypad.local.json` `tts.piper_model` stand als Platzhalter `/home/<benutzer>/…`
       statt `/home/axel/…`; Modell + `.onnx.json` liegen in `voices/`, `piper-tts` 1.8.0.
