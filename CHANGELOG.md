@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.139 – Logging und Verbindungs-Stabilität
+
+- Neu: Logdatei `logs/box_keypad.log` (rotierend) und zusätzlich Ausgabe ins journal (`journalctl -u carendmr-box`). Verbindungsversuche, Bereitschaft/Timeout, Fehler und Tasten-Probleme werden protokolliert.
+- Behoben (wahrscheinlich): Boot-Wettlauf – Start-Verbindung und ein Tasten-Verbinden liefen gleichzeitig und brachten die Zustandsmaschine durcheinander („Platz 4, verbinde" ohne „Bereit", dann „noch nicht verbunden"). Verbindungen werden jetzt **serialisiert** (eine nach der anderen, per Lock).
+- Robustes Dispatch: Ein Fehler in einer Tasten-Aktion wird geloggt, beendet aber nie mehr die Tastenerkennung (keine „tote" Taste bis zum Neustart).
+
 ## 0.2.1.138 – Web immer erreichbar, Bedienung wirkt sofort
 
 - Die **Web-Verwaltung läuft jetzt ständig** (ab dem Start der Box), erreichbar unter `carendmr-box.local:8080` – kein Affengriff mehr nötig, um sie zu öffnen. Der Dreifachklick auf den großen Kreis **sagt nur noch die Adresse/IP an** (praktisch für die blinde Bedienung).

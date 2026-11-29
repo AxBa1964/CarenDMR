@@ -97,8 +97,15 @@ class KeypadController:
 
     def _on_gesture(self, key: str, gesture: Gesture) -> None:
         handler = self._dispatch.get((key, gesture))
-        if handler is not None:
+        if handler is None:
+            return
+        try:
             handler()
+        except Exception:
+            # Ein Fehler in einer Aktion darf nie die Tasten-Erkennung beenden.
+            import logging
+            logging.getLogger("carendmr.box.keypad").exception(
+                "Fehler bei Taste %s / Geste %s", key, getattr(gesture, "value", gesture))
 
     # Von der Tastenquelle aufgerufen:
     def feed(self, key: str, pressed: bool, now: float) -> None:

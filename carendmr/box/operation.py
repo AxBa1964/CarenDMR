@@ -6,6 +6,8 @@ Tastatur (später über GPIO). Für den Papagei-Test: ``--box --tg 9990``.
 """
 from __future__ import annotations
 
+import logging
+import threading
 import time
 from pathlib import Path
 from typing import Callable
@@ -13,6 +15,7 @@ from typing import Callable
 from carendmr.application.channel_rules import required_call_type
 
 READY_TIMEOUT_SECONDS = 12.0
+_log = logging.getLogger("carendmr.box.keypad")
 
 
 class BoxOperationError(RuntimeError):
@@ -41,6 +44,9 @@ class BoxOperation:
         # damit sich nichts überlagert.
         self._announce_connect = bool(announce_connect)
         self._transmitting = False
+        # Verbindungen serialisieren: Der Start-Connect und ein Tasten-Connect dürfen
+        # nicht gleichzeitig laufen (sonst gerät die Zustandsmaschine durcheinander).
+        self._connect_lock = threading.Lock()
         events = getattr(core, "events", None)
         if events is not None and hasattr(events, "subscribe"):
             try:
@@ -102,7 +108,15 @@ class BoxOperation:
 
     def connect(self, talkgroup: int, timeslot: int = 2, call_type: str = "group",
                 *, wait_seconds: float | None = None) -> bool:
+        # Nur eine Verbindung gleichzeitig (verhindert den Boot-Wettlauf zwischen
+        # Start-Connect und Tasten-Connect).
+        with self._connect_lock:
+            return self._connect_locked(talkgroup, timeslot, call_type, wait_seconds=wait_seconds)
+
+    def _connect_locked(self, talkgroup: int, timeslot: int, call_type: str,
+                        *, wait_seconds: float | None) -> bool:
         call_type, notice = required_call_type(int(talkgroup), call_type)
+        _log.info("connect: TG=%s TS=%s %s", talkgroup, timeslot, call_type)
         # Laufende Sendung und Verbindung erst beenden: Die Zustandsmaschine
         # erlaubt keinen direkten Wechsel connected -> connecting (wie das
         # Hauptfenster: erst trennen, dann neu verbinden).
@@ -111,8 +125,8 @@ class BoxOperation:
         if not getattr(self.controller.snapshot(), "can_edit_parameters", True):
             try:
                 self.controller.disconnect(wait_timeout=6.0)
-            except Exception:
-                pass
+            except Exception as error:
+                _log.warning("disconnect vor connect fehlgeschlagen: %s", error)
         self.controller.connect(int(talkgroup), int(timeslot), call_type)
         self.talkgroup, self.timeslot, self.call_type = int(talkgroup), int(timeslot), call_type
         if notice and self._announce_connect:
@@ -123,10 +137,12 @@ class BoxOperation:
         deadline = time.monotonic() + timeout
         while time.monotonic() < deadline:
             if self._ready():
+                _log.info("connect: bereit (TG=%s)", talkgroup)
                 if self._announce_connect:
                     self._say(f"Verbunden: {label}. Empfang läuft, bereit zum Senden.")
                 return True
             time.sleep(0.2)
+        _log.warning("connect: nach %.0fs nicht sendebereit (TG=%s)", timeout, talkgroup)
         if self._announce_connect:
             self._say(f"Mit {label} verbunden, aber die Funkverbindung ist noch nicht aktiv. "
                       "Prüfe Station, Server und Netz (Verbindungstest in der Web-Verwaltung). "

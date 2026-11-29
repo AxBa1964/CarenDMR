@@ -9,11 +9,35 @@ bewusst hardwarefrei und mitgetestet.
 """
 from __future__ import annotations
 
+import logging
+import logging.handlers
 import os
 import threading
 import time
 from pathlib import Path
 from typing import Callable
+
+_log = logging.getLogger("carendmr.box.keypad")
+
+
+def _setup_logging(project_root: Path) -> None:
+    """Logging in Datei (logs/box_keypad.log, rotierend) und auf die Konsole/journal."""
+    if _log.handlers:
+        return
+    _log.setLevel(logging.INFO)
+    fmt = logging.Formatter("%(asctime)s %(levelname)s %(message)s")
+    try:
+        logdir = Path(project_root) / "logs"
+        logdir.mkdir(parents=True, exist_ok=True)
+        handler = logging.handlers.RotatingFileHandler(
+            logdir / "box_keypad.log", maxBytes=1_000_000, backupCount=3, encoding="utf-8")
+        handler.setFormatter(fmt)
+        _log.addHandler(handler)
+    except Exception:
+        pass
+    stream = logging.StreamHandler()
+    stream.setFormatter(fmt)
+    _log.addHandler(stream)
 
 from .announce import Announcer, EspeakVoice, PiperVoice, Voice
 from .config import TtsConfig, load_keypad_config
@@ -210,10 +234,14 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
     from .actions import BoxKeypadActions
     from .gpio_source import GpioButtonSource
 
+    _setup_logging(project_root)
+    _log.info("Box-Tastenbetrieb startet")
+
     station = StationSettingsService(project_root)
     try:
         station.load()
     except Exception:
+        _log.warning("DMR-Station nicht eingerichtet")
         say("Die DMR-Station ist noch nicht eingerichtet. "
             "Bitte zuerst in der Web-Verwaltung (python main.py --box-web) ausfüllen.")
         return 2
@@ -326,6 +354,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
     try:
         operation.connect(default_talkgroup(project_root))
     except Exception as error:
+        _log.exception("Startverbindung fehlgeschlagen")
         say(f"Startverbindung fehlgeschlagen: {error}")
 
     say("CarenDMR-Box läuft (Tasten aktiv). Beenden mit Strg+C.")

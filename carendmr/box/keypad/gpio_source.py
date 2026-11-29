@@ -34,7 +34,11 @@ class GpioButtonSource:
             self._buttons[name] = button
 
     def _emit(self, name: str, pressed: bool) -> None:
-        self._on_event(name, pressed, time.monotonic())
+        try:
+            self._on_event(name, pressed, time.monotonic())
+        except Exception:  # pragma: no cover - darf den GPIO-Thread nie beenden
+            import logging
+            logging.getLogger("carendmr.box.keypad").exception("Tasten-Fehler: %s", name)
 
     def close(self) -> None:
         for button in self._buttons.values():

@@ -1,10 +1,12 @@
-# CarenDMR 0.2.1.138
+# CarenDMR 0.2.1.139
 
-Web-Verwaltung immer erreichbar, Bedienung wirkt sofort:
+Logging und Verbindungs-Stabilität:
 
-- Der Webserver läuft ab dem Start der Box dauerhaft (carendmr-box.local:8080) –
-  kein Affengriff mehr nötig, um ihn zu öffnen. Der Dreifachklick sagt nur noch
-  die Adresse/IP an.
-- Signaltöne, Talkgroup-Ansage-Modus und Lautstärke-Stufen wirken sofort nach dem
-  Speichern (ohne Neustart), genau wie die Favoriten. Nur das Ansagetempo braucht
-  weiter „Betrieb neu starten".
+- Logdatei logs/box_keypad.log (rotierend) + Ausgabe ins journal
+  (journalctl -u carendmr-box): Verbindungsversuche, Bereitschaft/Timeout, Fehler.
+- Behoben: Boot-Wettlauf zwischen Start-Verbindung und Tasten-Verbinden
+  (Verbindungen jetzt serialisiert). Eine fehlerhafte Aktion legt keine Taste
+  mehr lahm.
+
+Testen: git pull, Betrieb neu starten; Logs mit
+  journalctl -u carendmr-box -f   bzw.   tail -f ~/CarenDMR/logs/box_keypad.log

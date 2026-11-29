@@ -300,7 +300,10 @@ class BoxKeypadActions:
         def work() -> None:
             try:
                 ready = self._op.connect(talkgroup, timeslot, call_type)
-            except Exception:
+            except Exception as error:
+                import logging
+                logging.getLogger("carendmr.box.keypad").exception(
+                    "Verbindung fehlgeschlagen (TG=%s)", talkgroup)
                 self._say.announce("Keine Verbindung.", interrupt=False)
                 return
             # Kurze Bestätigung, hinten angestellt (unterbricht die Auswahl nicht).
