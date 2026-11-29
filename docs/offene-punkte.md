@@ -113,9 +113,12 @@ ist dafür zu klein. Wünsche des Nutzers:
   hinten, GPIO nach vorne; USB-A-Stecker rechts, darüber Lautsprecher unter dem
   Deckel; Soundkarte unter dem hinteren Teil der Tastenplatte; Lochgitter über
   dem Lüfter und Lüftungsschlitze.
-- [ ] Offen: Schwanenhals 40 mm oder 40 cm (Händlerbild: 40 cm)? Muttern dabei?
-      USB-C-Stromkabel gerade/gewinkelt, Durchmesser? Lautsprecher und
-      Vibrationsmodul nachgemessen? Danach „jetzt umsetzen“.
+- Geklärt 29.11.2026: Schwanenhals 40 cm, Muttern dabei (Deckel kräftig
+  verstärken). USB-C-Stromkabel mit geradem Stecker (ca. 30 Platz hinter dem Pi,
+  Podest dadurch ca. 105 tief). Lautsprecher, Vibrationsmodul und Soundkarte
+  werden geklebt (keine Halterungen). Lochgitter für den Lautsprecher wie beim
+  ersten Gehäuse.
+- [ ] „jetzt umsetzen“.
 
 ## Tests in der installierten Exe 0.2.1.92
 
