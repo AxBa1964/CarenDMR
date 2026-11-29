@@ -137,3 +137,33 @@ def test_audio_device_save_blocked_without_hardware(tmp_path):
         "csrf": csrf, "aktion": "save_devices", "input": "x", "output": "y"},
         {SESSION_COOKIE: token})).body
     assert "nicht verfügbar" in page
+
+
+def test_audio_preselects_saved_device(tmp_path):
+    """0.2.1.113: Audio-Seite zeigt die gespeicherte Auswahl, nicht das Standardgerät."""
+    from carendmr.application.audio_setup_service import AudioChoice
+
+    class SavedAudio(FakeAudio):
+        def saved_keys(self):
+            return ("mic1", "spk1")
+
+        def current_keys(self):
+            # Simuliert den alten Rückfall aufs Standardgerät.
+            return ("default_in", "default_out")
+
+    app, token = _app(tmp_path, audio_factory=lambda r: SavedAudio(r))
+    page = app.handle(Request("GET", "/audio", {}, {SESSION_COOKIE: token})).body
+    assert 'value="spk1" selected' in page  # gespeicherter Lautsprecher vorausgewählt
+    assert 'value="mic1" selected' in page
+
+
+def test_test_tone_busy_device_shows_friendly_error(tmp_path):
+    class BusyAudio(FakeAudio):
+        def play_test_tone(self, output_key):
+            raise RuntimeError("Das Wiedergabegerät unterstützt keine geeignete Abtastrate.")
+
+    app, token = _app(tmp_path, audio_factory=lambda r: BusyAudio(r))
+    csrf = _csrf(app, token)
+    page = app.handle(Request("POST", "/audio", {
+        "csrf": csrf, "aktion": "test", "output": "spk1"}, {SESSION_COOKIE: token})).body
+    assert "Probeton nicht möglich" in page and "--box" in page

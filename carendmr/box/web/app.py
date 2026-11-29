@@ -283,7 +283,12 @@ class BoxWebApp:
             try:
                 audio = self._audio_factory(self.project_root)
                 inputs, outputs = audio.scan()
+                # Gespeicherte Auswahl bevorzugt anzeigen (nicht das Standardgerät).
+                saved_in, saved_out = (
+                    audio.saved_keys() if hasattr(audio, "saved_keys") else (None, None))
                 current_in, current_out = audio.current_keys()
+                current_in = saved_in or current_in
+                current_out = saved_out or current_out
             except Exception:
                 devices_ok = False
         else:
@@ -319,7 +324,12 @@ class BoxWebApp:
                 current_out = request.form.get("output", "")
                 return show(message="Geräte gespeichert.")
             if action == "test":
-                audio.play_test_tone(request.form.get("output", ""))
+                try:
+                    audio.play_test_tone(request.form.get("output", ""))
+                except Exception as error:
+                    return show(error="Probeton nicht möglich: Das Gerät ist belegt oder "
+                                "unterstützt die Rate nicht. Läuft gleichzeitig „main.py --box“? "
+                                f"Dann zuerst beenden. ({error})")
                 return show(message="Probeton abgespielt.")
         except (BoxAudioSettingsError, ValueError) as error:
             return show(error=str(error))

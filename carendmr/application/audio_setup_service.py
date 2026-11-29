@@ -72,6 +72,20 @@ class AudioSetupService:
             keys.append(key)
         return keys[0], keys[1]
 
+    def saved_keys(self) -> tuple[str | None, str | None]:
+        """Die tatsächlich gespeicherte Auswahl, ohne Rückfall auf Standardgeräte.
+
+        Dadurch zeigt die Oberfläche beim Nachladen das gespeicherte Gerät an,
+        auch wenn ``resolve`` sonst auf das Systemstandardgerät zurückfiele.
+        """
+        try:
+            selections = self.manager.store.load()
+        except Exception:
+            return (None, None)
+        chosen = selections.get(AudioDirection.INPUT)
+        output = selections.get(AudioDirection.OUTPUT)
+        return (chosen.stable_key if chosen else None, output.stable_key if output else None)
+
     def current_keys(self) -> tuple[str | None, str | None]:
         """Gespeicherte Auswahl; beim ersten Einrichten der empfohlene Weg."""
         if self.needs_setup():

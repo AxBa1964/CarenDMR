@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1.113 – Box-Web Audio: gespeicherte Geräteauswahl anzeigen, Probeton-Fehler abfangen
+
+- Behoben: Die Audio-Seite zeigte beim Nachladen wieder das erste Gerät (Pi-Kopfhörerausgang) statt der gespeicherten USB-Soundkarte. Jetzt wird die tatsächlich gespeicherte Auswahl vorausgewählt (`AudioSetupService.saved_keys`), ohne Rückfall auf das Standardgerät.
+- Der Probeton stürzt nicht mehr ab, wenn die Soundkarte belegt ist (z. B. weil gleichzeitig `main.py --box` läuft), sondern zeigt einen klaren Hinweis. Wichtig: `--box` und `--box-web` nicht gleichzeitig mit derselben Soundkarte betreiben – die Karte kann nur ein Programm öffnen.
+
 ## 0.2.1.112 – Box-Betrieb: Talkgroup-Wechsel im laufenden Betrieb
 
 - Behoben: Ein Talkgroup-Wechsel bei bestehender Verbindung brach mit „Ungültiger Betriebszustandswechsel: connected -> connecting“ ab. Die Box trennt jetzt erst und verbindet dann neu (wie das Hauptfenster). Eine laufende Sendung wird dabei zuerst beendet.
