@@ -78,9 +78,13 @@ def test_connect_raises_on_error():
 # --------------------------------------------- apply_boot_wifi_file
 
 class _FakeManager:
-    def __init__(self, *, fail=False):
+    def __init__(self, *, fail=False, current=""):
         self.fail = fail
+        self.current = current
         self.connected = None
+
+    def current_ssid(self):
+        return self.current
 
     def connect(self, ssid, password=""):
         self.connected = (ssid, password)
@@ -134,6 +138,29 @@ def test_apply_garbage_file_keeps_file_and_warns(tmp_path):
     assert f.exists()
     assert mgr.connected is None
     assert any("nicht gelesen" in m for m in spoke)
+
+
+def test_current_ssid_parses_active_line():
+    r = _Runner((0, "no:Other\nyes:MinnieMaus_24\n", ""))
+    assert WifiManager(runner=r).current_ssid() == "MinnieMaus_24"
+
+
+def test_current_ssid_empty_when_none_active():
+    r = _Runner((0, "no:Other\n", ""))
+    assert WifiManager(runner=r).current_ssid() == ""
+
+
+def test_apply_skips_reconnect_when_already_on_that_network(tmp_path):
+    f = tmp_path / "carendmr-wlan.txt"
+    f.write_text("SSID=MinnieMaus_24\nPASSWORT=egal\n", encoding="utf-8")
+    spoke = []
+    mgr = _FakeManager(current="MinnieMaus_24")
+    result = apply_boot_wifi_file(candidates=[str(f)], manager=mgr,
+                                  speak=spoke.append, out=lambda _m: None)
+    assert result is True
+    assert mgr.connected is None     # kein Neu-Verbinden → kein SSH-Abbruch
+    assert not f.exists()            # Zweck erfüllt → Datei entfernt
+    assert any("Schon mit WLAN" in m for m in spoke)
 
 
 def test_apply_prefers_first_existing_candidate(tmp_path):

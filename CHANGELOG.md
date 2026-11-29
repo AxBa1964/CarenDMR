@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1.154 – Box: WLAN-Datei – schon verbundenes Netz nicht neu verbinden
+
+- `apply_boot_wifi_file` prüft jetzt `WifiManager.current_ssid()`: Ist die Box bereits mit genau dem Netz aus der Datei verbunden, wird **nicht** neu verbunden (kein kurzer Verbindungs-Reset, kein Doppelprofil), nur die Datei entfernt und „Schon mit WLAN … verbunden" gemeldet. Behebt den SSH-Abbruch beim Test, während man schon im selben WLAN hängt. Auf frischer Karte / ohne Netz unverändert (normales Verbinden). Tests ergänzt.
+
 ## 0.2.1.153 – Box: WLAN-Verbinden robust (behebt „key-mgmt: property is missing")
 
 - `WifiManager.connect` verbindet jetzt über ein eigenes NM-Profil `carendmr-<SSID>` mit **explizit** gesetzter Verschlüsselung (`wifi-sec.key-mgmt wpa-psk` + `wifi-sec.psk`), statt `nmcli device wifi connect …`. Das behob den Fehler „802-11-wireless-security.key-mgmt: property is missing" (trat am Pi auf, u. a. wenn für die SSID schon ein Profil existiert). Ein bestehendes Profil der SSID wird nie angefasst; nur ein eigenes Altprofil wird vorher entfernt. Offenes Netz (leeres Passwort) ohne Verschlüsselung; bei Fehler wird das halbe Profil wieder gelöscht. Tests angepasst.

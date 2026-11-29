@@ -88,6 +88,19 @@ class WifiManager:
                 seen.append(ssid)
         return seen
 
+    def current_ssid(self) -> str:
+        """SSID des aktuell verbundenen WLANs (leer, wenn keins)."""
+        try:
+            code, out, _ = self._run(["nmcli", "-t", "-f", "ACTIVE,SSID", "device", "wifi"])
+        except FileNotFoundError:
+            return ""
+        if code != 0:
+            return ""
+        for line in out.splitlines():
+            if line.startswith("yes:"):
+                return line.split(":", 1)[1].strip()
+        return ""
+
     def hotspot_active(self) -> bool:
         try:
             code, out, _ = self._run(["nmcli", "-t", "-f", "NAME", "connection", "show", "--active"])
@@ -283,6 +296,17 @@ def apply_boot_wifi_file(
         return False
     ssid, password = parsed
     wifi = manager or WifiManager()
+    # Schon mit genau diesem Netz verbunden? Dann NICHT neu verbinden (kein Blip,
+    # kein Doppelprofil) – der Zweck der Datei (online sein) ist bereits erfüllt.
+    if wifi.current_ssid() == ssid:
+        try:
+            path.unlink()
+        except OSError:
+            pass
+        msg = f"Schon mit WLAN {ssid} verbunden."
+        out(msg)
+        speak(msg)
+        return True
     out(f"WLAN-Datei gefunden: verbinde mit „{ssid}“ …")
     try:
         wifi.connect(ssid, password)

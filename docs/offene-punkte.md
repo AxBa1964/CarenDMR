@@ -1,6 +1,8 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.153.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.154.
+- 0.2.1.154: WLAN-Datei verbindet nicht neu, wenn schon im selben Netz (kein SSH-Abbruch
+  beim Test); nur Datei entfernen + „Schon verbunden". Nutzer-Test offen.
 - 0.2.1.153: WLAN-Verbinden robust (eigenes NM-Profil mit explizitem key-mgmt wpa-psk),
   behebt „key-mgmt: property is missing" vom Pi-Test. Nutzer-Test erneut offen.
 - 0.2.1.152: WLAN-Sicherheitsnetz – PC-editierbare Datei `carendmr-wlan.txt` auf der
