@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.161.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.162.
 
 Erledigtes steht im `CHANGELOG.md`. Die ausführliche Fassung dieser Datei bis
 0.2.1.159 liegt in Git (Sicherungszweig `stand/0.2.1.159`).
@@ -150,6 +150,15 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
   - WIRES-X direkt nicht möglich (Yaesu-Hardware), nur über YSF-Brücken.
   - Peanut: geschlossenes Netz von PA7LIM, kein Fremdclient vorgesehen.
 - Easy-Oberfläche für das Tastenfeld umbauen.
+- **Option Raspberry Pi 5** (nur falls der Pi 4B nicht reicht, Stand 29.11.2026):
+  4 × Cortex-A76 2,4 GHz (grob 2–3-mal schneller), eigener Ein/Aus-Taster mit
+  Anschluss J2 für einen externen Taster → großer Kreis könnte die Box auch
+  einschalten. Nachteile: Netzteil 5 V/5 A empfohlen, Aktivkühler nötig, teurer,
+  Anschlüsse anders angeordnet (USB/Ethernet getauscht) → Gehäuse-Rückwand und
+  Kabelöffnung anpassen. Lochbild vor dem Umbau nachmessen. Software sollte laufen
+  (gleiche ARM64-Architektur); Codec-Bridge einmal per `--codec-benchmark` prüfen.
+  Anlass zum Wechsel: Ansage-Verzögerung oder Knackser auf dem Pi 4B nicht lösbar,
+  oder Einschalten per Taste gewünscht.
 - Mini-Box auf dem Zero 2 W als Experiment (abgespeckt: espeak oder vorab erzeugte
   Ansagen); vorher `--codec-benchmark` auf dem Zero messen.
 - Vision Box: eigenständiger DMR-Client für beide Welten – Barrierefreiheit (Caren)

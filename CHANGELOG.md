@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1.162 – Box: Raspberry Pi 5 als Option vermerkt
+
+- `docs/offene-punkte.md` (Ideen / später) und `docs/CARENDMR_BOX_KONZEPT.md`: Pi 5 als Ausweichoption, falls der Pi 4B nicht reicht (Leistung, Ein/Aus-Taster J2; Netzteil, Kühlung, Gehäuse-Anpassung). Zielgerät bleibt der Pi 4B.
+- Test in `tests/test_box_zielgeraet_021161.py` ergänzt. Keine Programmänderung.
+
 ## 0.2.1.161 – Box: Raspberry Pi 4B als Zielgerät festgelegt
 
 - Entscheidung in `docs/CARENDMR_BOX_KONZEPT.md` und `docs/offene-punkte.md`: Zielgerät der CarenDMR-Box ist der Raspberry Pi 4B. Der Zero 2 W ist kein Ziel mehr (zu wenig Rechenleistung und RAM für Piper, Codec-Emulation und Web-Verwaltung); höchstens später als Experiment für eine abgespeckte Mini-Box.

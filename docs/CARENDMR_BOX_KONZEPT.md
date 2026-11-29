@@ -19,6 +19,10 @@ Umsetzung erst nach „jetzt umsetzen“. Bis dahin werden hier Wünsche gesamme
   Piper-Ansage am Pi 4 gemessen ca. 1,3 s, auf dem Zero geschätzt 4–5 s; das
   Box-Programm braucht am Pi 4 gemessen 18–45 % eines Kerns. Höchstens später als
   Experiment für eine abgespeckte Mini-Box (espeak oder vorab erzeugte Ansagen).
+- **Option Raspberry Pi 5** (29.11.2026), nur falls der Pi 4B nicht reicht: deutlich
+  schneller, eigener Ein/Aus-Taster (J2) – löst das Einschalten per Taste; dafür
+  5 V/5 A-Netzteil, Aktivkühler und angepasste Gehäuse-Rückwand. Details in
+  `docs/offene-punkte.md` (Ideen / später).
 - **Betriebssystem: Raspberry Pi OS Lite, 64 Bit**, ohne Desktop.
 - **Codec wie im Desktop-Client:** MD380-Emulation per dynarmic, Firmware wird
   **nicht** ausgeliefert, sondern bei der Einrichtung von der Box selbst

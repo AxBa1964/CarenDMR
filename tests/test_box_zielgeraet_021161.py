@@ -14,3 +14,10 @@ def test_konzept_nennt_pi4b_als_ziel() -> None:
 def test_offene_punkte_nennen_pi4b_als_ziel() -> None:
     text = (DOCS / "offene-punkte.md").read_text(encoding="utf-8")
     assert "Zielgerät der Box: Raspberry Pi 4B" in text
+
+
+def test_pi5_als_option_vermerkt() -> None:
+    """0.2.1.162: Pi 5 nur als Option, Ziel bleibt Pi 4B."""
+    for name in ("offene-punkte.md", "CARENDMR_BOX_KONZEPT.md"):
+        text = (DOCS / name).read_text(encoding="utf-8")
+        assert "Option Raspberry Pi 5" in text, name
