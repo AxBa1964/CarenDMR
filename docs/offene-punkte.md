@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.124.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.136.
 
 ## Stand
 
@@ -134,13 +134,23 @@ Gestenerkennung (kurz/lang/lang-3s/doppelt), `KeypadController`, Ansager
 - [x] **0.2.1.126**: Affengriff – großer Kreis dreimal kurz startet die Web-Verwaltung
       aus dem Tastenbetrieb (läuft dank dmix parallel zum Funk); Dreifachklick-Geste;
       Favoriten werden live nachgeladen.
-- [ ] Web-Seite „Bedienung" (Signaltöne an/aus, Talkgroup-Ansage-Modus, Lautstärke-
-      Stufen, Ansagegeschwindigkeit) – schreibt `keypad.local.json`. Dazu: „Betrieb neu
-      starten" in der Web-Verwaltung (sauber mit systemd, Schritt 4), damit geänderte
-      Bedien-Einstellungen ohne SSH wirken.
-- [ ] **Schritt 3 (danach)**: „Wer war das?" aus RX-Ereignissen; Netz-Wechsel (Empfang).
-- [ ] **Schritt 4 (danach)**: systemd-Autostart beim Booten + Herunterfahren mit Ansage.
-- [ ] Prüfen am Pi: Piep/Doppelton gut hörbar? Ducking-Stärke (Stumm vs. nur leiser)?
+- [x] **0.2.1.127**: Audio-Web als Schieberegler (Empfang Stufe 1–10, Mikrofon dB);
+      störender 440-Hz-Diagnoseton beim RX-Start entfernt; Doppelton klarer + Ducking.
+- [x] **0.2.1.128**: Favoriten im Web nachträglich bearbeiten (✎), Name/TG/TS/Rufart.
+- [x] **0.2.1.129**: Mikrofon beim Start aufwärmen – erster PTT verliert den Anfang nicht.
+- [x] **0.2.1.130**: Autostart beim Booten (systemd, `packaging/install_box_service.sh`);
+      „Betrieb neu starten" in der Web-Verwaltung (System).
+- [x] **0.2.1.131–133**: Abschalt-Ansage wird vor dem Herunterfahren fertig gesprochen;
+      IP-Adresse hörbar („192 Punkt 168 …"); Wartezeit-Ansage + Abschalt-Ton.
+- [x] **0.2.1.134–136**: Dienst-Startscript `box_run.sh` – Box beendet sich sauber,
+      dann `sync` (doppelt) und Abschalt-Ton „Strom darf raus", dann `poweroff`.
+- [ ] **Web-Seite „Bedienung"** (noch offen): Signaltöne an/aus, Talkgroup-Ansage-Modus,
+      Lautstärke-Stufen, Ansagegeschwindigkeit per Browser – schreibt `keypad.local.json`.
+      (Aktuell nur in der Datei einstellbar; „Betrieb neu starten" ist schon da.)
+- [ ] **Schritt 3 (offen)**: „Wer war das?" (letzte Station ansagen) aus RX-Ereignissen;
+      Netz-Wechsel DMR↔FM (Empfang). X-Taste sagt dafür noch „kommt im nächsten Schritt".
+- [ ] Feinschliff am Pi: Piep/Doppelton-Lautstärke, Ducking-Stärke, Abschalt-Wartezeit.
+- [ ] Natürliche Stimme Piper statt espeak (optional, Anleitung 8.3) – Nutzer-Entscheidung.
 - [x] **0.2.1.120**: Ursache gefunden – der Empfang hält die Soundkarte offen
       (`listen.py` `output.start()`), ALSA lässt pro Karte nur ein Programm. Ansage
       läuft jetzt über das Standardgerät; mit ALSA-`dmix` (Anleitung 8.4) teilen sich
