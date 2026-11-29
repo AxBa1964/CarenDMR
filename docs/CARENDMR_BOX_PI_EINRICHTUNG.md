@@ -246,7 +246,15 @@ sudo bash packaging/install_box_service.sh
 ```
 
 Der Installer legt `/etc/systemd/system/carendmr-box.service` an (mit deinem
-Benutzer und Pfad) und aktiviert den Autostart. Danach:
+Benutzer und Pfad) und aktiviert den Autostart. Als Startscript dient
+`packaging/box_run.sh`: Wird die Box über die Aus-Taste beendet, spielt das Script
+**nach dem Beenden** den Abschalt-Ton und fährt erst dann herunter – so kommt der
+Ton zuverlässig, wenn die Box-Software schon aus ist.
+
+Hast du den Dienst schon mit einer älteren Version eingerichtet, einfach erneut
+`sudo bash packaging/install_box_service.sh` ausführen (aktualisiert die Datei).
+
+Danach:
 
 ```bash
 sudo systemctl start carendmr-box      # jetzt sofort starten
@@ -258,8 +266,10 @@ Ab jetzt gilt:
 
 - **Einschalten / Strom stecken** → Pi fährt hoch → Box startet automatisch und
   meldet sich per Ansage.
-- **Großer Kreis 3 s** (oder Web-Verwaltung „Box herunterfahren") → Pi fährt
-  herunter. Beim nächsten Einschalten startet die Box wieder von selbst.
+- **Großer Kreis 3 s** → Ansage „wird heruntergefahren …", dann (nach dem Beenden
+  der Box) der **Abschalt-Ton**, dann fährt der Pi herunter. Nach etwa 20 Sekunden
+  ist er aus und der Strom kann gezogen werden. Beim nächsten Einschalten startet
+  die Box wieder von selbst.
 - **Web-Verwaltung → System → „Betrieb neu starten"** → nur die Box-Software
   startet neu (zurück in den normalen Tastenbetrieb), ohne den ganzen Pi neu zu
   booten. „Box neu starten" bootet den ganzen Pi.

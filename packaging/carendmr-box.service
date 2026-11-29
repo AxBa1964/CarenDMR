@@ -7,7 +7,7 @@ Wants=network-online.target
 Type=simple
 User=@USER@
 WorkingDirectory=@REPO@
-ExecStart=@PYTHON@ main.py --box-keypad
+ExecStart=/bin/bash @REPO@/packaging/box_run.sh
 Restart=on-failure
 RestartSec=5
 

@@ -1,9 +1,12 @@
-# CarenDMR 0.2.1.133
+# CarenDMR 0.2.1.134
 
-Herunterfahren verständlicher: Die Ansage nennt jetzt eine konkrete Wartezeit
-(„etwa zwanzig Sekunden warten, dann Strom ziehen"), und ein deutlicher,
-absteigender Abschalt-Ton quittiert den Start. Danach ist die Software beendet
-und kann nichts mehr spielen – darum die Wartezeit-Ansage.
+Abschalt-Ton kommt jetzt NACH dem Beenden der Box (wie gewünscht per Startscript):
 
-Testen: Dienst aktualisieren (git pull + Betrieb neu starten), großen Kreis 3 s
-halten.
+Im Dienst-Betrieb beendet sich die Box über die Aus-Taste nur sauber; das
+Startscript packaging/box_run.sh spielt dann den Abschalt-Ton und fährt erst
+danach den Pi herunter. So weiß man hörbar, dass die Box-Software aus ist.
+
+Bestehende Installation aktualisieren:
+  cd ~/CarenDMR && git pull
+  sudo bash packaging/install_box_service.sh
+  sudo systemctl restart carendmr-box

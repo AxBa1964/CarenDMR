@@ -9,6 +9,8 @@ bewusst hardwarefrei und mitgetestet.
 """
 from __future__ import annotations
 
+import os
+import threading
 import time
 from pathlib import Path
 from typing import Callable
@@ -18,6 +20,17 @@ from .config import TtsConfig, load_keypad_config
 from .controller import KeypadController
 
 TICK_INTERVAL = 0.02
+# Beendet sich die Box im verwalteten Modus (Dienst-Wrapper) über die Aus-Taste,
+# gibt sie diesen Code zurück; das Startscript spielt dann den Abschalt-Ton und
+# fährt erst danach herunter.
+SHUTDOWN_EXIT_CODE = 42
+
+
+def play_shutdown_signal(project_root: Path) -> int:
+    """Spielt den Abschalt-Ton (vom Dienst-Wrapper aufgerufen, nachdem die Box
+    beendet ist). Gibt immer 0 zurück; ohne Audiogerät passiert nichts."""
+    _make_shutdown_tone(None)()
+    return 0
 
 
 def build_voice(tts: TtsConfig, *, device_index: int | None = None,
@@ -242,12 +255,25 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
             pass
     announcer.on_speaking = duck
 
+    # Verwalteter Modus (vom Dienst-Wrapper gesetzt): Die Box fährt NICHT selbst
+    # herunter, sondern beendet sich sauber; das Startscript spielt dann den
+    # Abschalt-Ton und fährt erst danach den Pi herunter – so kommt der Ton
+    # zuverlässig, nachdem die Box-Software beendet ist.
+    managed = os.environ.get("CARENDMR_BOX_MANAGED") == "1"
+    shutdown_requested = threading.Event()
+    if managed:
+        shutdown_action: Callable[[], None] = shutdown_requested.set
+        shutdown_tone = None  # übernimmt das Startscript nach dem Beenden
+    else:
+        shutdown_action = system_control.shutdown
+        shutdown_tone = _make_shutdown_tone(device_index)
+
     favorites = BoxFavoritesService(project_root)
     admin_start, admin_close = _make_admin_starter(project_root, say)
     actions = BoxKeypadActions(
         operation, favorites, announcer,
         volume_step_percent=config.volume_step_percent,
-        shutdown_action=system_control.shutdown,
+        shutdown_action=shutdown_action,
         vibrate=vib_pulse,
         ptt_tone=_make_ptt_tone(device_index),
         ptt_end_tone=_make_ptt_end_tone(device_index),
@@ -257,7 +283,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         volume_levels=config.behavior.volume_levels,
         admin_action=admin_start,
         duck=duck,
-        shutdown_tone=_make_shutdown_tone(device_index),
+        shutdown_tone=shutdown_tone,
     )
     controller = KeypadController(actions)
 
@@ -288,7 +314,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
 
     say("CarenDMR-Box läuft (Tasten aktiv). Beenden mit Strg+C.")
     try:
-        while True:
+        while not shutdown_requested.is_set():
             controller.tick(time.monotonic())
             time.sleep(TICK_INTERVAL)
     except KeyboardInterrupt:
@@ -300,4 +326,5 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         announcer.close()
         vib_close()
         say("Box-Tastenbetrieb beendet.")
-    return 0
+    # Im verwalteten Modus über die Aus-Taste beendet → Startscript übernimmt.
+    return SHUTDOWN_EXIT_CODE if shutdown_requested.is_set() else 0

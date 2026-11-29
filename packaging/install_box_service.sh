@@ -28,6 +28,8 @@ echo "Benutzer: $USER_NAME"
 echo "Ordner:   $REPO"
 echo "Python:   $PYTHON"
 
+chmod +x "${REPO}/packaging/box_run.sh" 2>/dev/null || true
+
 sed -e "s#@USER@#${USER_NAME}#g" \
     -e "s#@REPO@#${REPO}#g" \
     -e "s#@PYTHON@#${PYTHON}#g" \

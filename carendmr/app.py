@@ -71,6 +71,11 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Box-Betriebsart mit GPIO-Tasten und Sprachansagen (Raspberry Pi)",
     )
     parser.add_argument(
+        "--box-shutdown-signal",
+        action="store_true",
+        help=argparse.SUPPRESS,  # intern: Abschalt-Ton für den Dienst-Wrapper
+    )
+    parser.add_argument(
         "--box-web",
         action="store_true",
         help="startet die Web-Verwaltung der CarenDMR-Box (Übersicht, DMR-Station)",
@@ -277,6 +282,9 @@ def run(argv: Sequence[str] | None = None) -> int:
     if args.box_selftest:
         from carendmr.box.selftest import run_selftest
         return run_selftest(project_root)
+    if args.box_shutdown_signal:
+        from carendmr.box.keypad.runner import play_shutdown_signal
+        return play_shutdown_signal(project_root)
     if args.box_keypad:
         if any((args.gui, args.easy, args.listen, args.tg_monitor, args.fm_listen,
                 args.codec_benchmark, args.box, args.box_web)):

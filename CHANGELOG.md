@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.134 – Abschalt-Ton kommt NACH dem Beenden der Box (Startscript)
+
+- Umgesetzt wie gewünscht: Im Dienst-Betrieb beendet sich die Box über die Aus-Taste nur sauber (statt selbst herunterzufahren); das Startscript `packaging/box_run.sh` spielt **dann** – also nachdem die Box-Software beendet ist – den Abschalt-Ton und fährt erst danach den Pi herunter. So ist der Ton ein zuverlässiger „jetzt ist die Box aus"-Marker.
+- Technik: `--box-keypad` erkennt den verwalteten Modus (`CARENDMR_BOX_MANAGED=1`) und gibt bei Aus-Taste den Exit-Code 42 zurück; der Wrapper ruft dann `--box-shutdown-signal` (Abschalt-Ton), `sync` und `poweroff`. Von Hand gestartet (ohne Dienst) fährt die Box wie bisher selbst herunter.
+- Der systemd-Dienst nutzt jetzt `box_run.sh` als Startscript. Bestehende Installation: `sudo bash packaging/install_box_service.sh` erneut ausführen.
+
 ## 0.2.1.133 – Herunterfahren: Wartezeit ansagen und Abschalt-Ton
 
 - Die Abschalt-Ansage nennt jetzt eine konkrete Wartezeit: „Die Box wird heruntergefahren. Bitte etwa zwanzig Sekunden warten, bis es still ist. Danach können Sie den Strom ziehen." – so weiß man (ohne Sehen) ungefähr, wann der Stecker raus darf.
