@@ -150,6 +150,12 @@ Gestenerkennung (kurz/lang/lang-3s/doppelt), `KeypadController`, Ansager
 - [ ] **Schritt 3 (offen)**: „Wer war das?" (letzte Station ansagen) aus RX-Ereignissen;
       Netz-Wechsel DMR↔FM (Empfang). X-Taste sagt dafür noch „kommt im nächsten Schritt".
 
+- [ ] **Audio-Aussetzer / „Haken" (29.11.2026)**: kurze Knackser beim Senden/Empfangen,
+      keine fehlenden Silben – Verdacht Puffer-Unterlauf (xrun) unter Pi-Last.
+      Diagnose: `journalctl -u carendmr-box -f` auf „underrun/xrun" prüfen.
+      Test-Fix: in `/etc/asound.conf` bei dmix/dsnoop `period_size`/`buffer_size` erhöhen
+      (z. B. 1024/8192); ggf. RX-Ausgabe-Blocksize größer. Last prüfen (Codec+dmix).
+
 ### Ausbau-Ideen (Brainstorm 29.11.2026) – Live-Monitor, Vision, WLAN-Onboarding
 
 Architektur-Hebel: Der Webserver läuft im selben Prozess wie der Box-Betrieb und
