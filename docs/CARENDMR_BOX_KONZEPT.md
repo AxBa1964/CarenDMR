@@ -144,6 +144,28 @@ funktionieren auch ohne JavaScript.
 
 ## Bedienung an der Box
 
+### 12-Tasten-Belegung (gebautes Layout, entschieden 29.11.2026)
+
+Caren hat das Tastenfeld aus dem ersten Entwurf mit **12 Tasten** gebaut (nicht 13).
+Alle Box-Funktionen passen über kurz/lang/doppelt darauf. Diese Belegung gilt für
+die gebaute Box; die 13-Tasten-Variante weiter unten bleibt als Entwurf stehen.
+
+| Taste | kurz | lang | doppelt |
+|---|---|---|---|
+| PTT | senden (halten) | – | – |
+| 1–4 | Hotlist-Platz wählen | Favorit auf diesen Platz speichern | – |
+| ▲ / ▼ Talk | blättern + ansagen | – | angesagten Favoriten wählen |
+| + / − | lauter / leiser | – | – |
+| • Info | „Wo bin ich“ (Netz, TG, Lautstärke) | voller Status (WLAN, Version, Web-Adresse) | letzte Ansage wiederholen |
+| X | „Wer war das?“ (letzte Station) | Netz wechseln (DMR/FM) | – |
+| ◯ großer Kreis | – | Herunterfahren (3 s) | – |
+
+- **Einschalten:** großer Kreis über die Hardware (GPIO3 / Pin 5 weckt den Pi aus
+  dem Halt). Deshalb sollte der große Kreis an GPIO3 liegen.
+- Die tatsächliche Taste→GPIO-Zuordnung wird per `--box-selftest` (Punkt 3)
+  aufgenommen und in der Software hinterlegt (`config/keypad.local.json`).
+
+
 - **Tastatur (entschieden 27.11.2026):** eigenständiger Client, jede Funktion mit
   eigener Taste, kein Drehknopf, keine externe PTT-Buchse.
 
