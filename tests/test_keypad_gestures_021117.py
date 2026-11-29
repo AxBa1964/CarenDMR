@@ -92,6 +92,13 @@ class SpyActions:
     def __init__(self) -> None:
         self.calls: list[tuple] = []
 
+    # Der Controller ruft dies vor jeder Nicht-Stumm-Geste auf; hier bewusst ein
+    # echtes No-Op (nicht aufgezeichnet), damit die Dispatch-Erwartungen sauber
+    # bleiben. Die eigentliche Umschalt-Geste (POWER kurz) wird weiter via
+    # __getattr__ als ("toggle_receive_mute",) protokolliert.
+    def clear_receive_mute(self) -> bool:
+        return False
+
     def __getattr__(self, name):
         # jede Aktion protokolliert ihren Aufruf mit Argumenten
         def record(*args):
@@ -172,12 +179,58 @@ def test_dispatch_x_and_power():
     c.feed(X, True, 1.0)
     c.tick(1.8)
     c.feed(X, False, 1.9)
-    # Power kurz → nichts (keine Kurzfunktion)
+    # Power kurz → Empfang stumm/laut umschalten (nach dem Mehrfachklick-Fenster)
     _press(c, POWER, press_at=3.0, release_at=3.05)
+    c.tick(4.0)                        # Fenster ablaufen lassen → SHORT fällt
     # Power lang (3 s) → shutdown
-    c.feed(POWER, True, 4.0)
-    c.tick(4.0 + POWER_LONG_SECONDS)
-    assert spy.calls == [("who_was_that",), ("switch_network",), ("shutdown",)]
+    c.feed(POWER, True, 5.0)
+    c.tick(5.0 + POWER_LONG_SECONDS)
+    assert spy.calls == [
+        ("who_was_that",), ("switch_network",), ("toggle_receive_mute",), ("shutdown",),
+    ]
+
+
+class MuteSpy:
+    """Actions-Fake mit echtem Mute-Zustand (für die Stumm-Logik des Controllers)."""
+
+    def __init__(self) -> None:
+        self.calls: list[tuple] = []
+        self.muted = False
+
+    def clear_receive_mute(self) -> bool:
+        self.calls.append(("clear",))
+        was = self.muted
+        self.muted = False
+        return was
+
+    def toggle_receive_mute(self) -> None:
+        self.muted = not self.muted
+        self.calls.append(("toggle", self.muted))
+
+    def __getattr__(self, name):
+        def record(*args):
+            self.calls.append((name, *args))
+        return record
+
+
+def test_power_short_toggles_mute_and_any_other_key_clears_it():
+    spy = MuteSpy()
+    c = KeypadController(spy)
+    # Kreis kurz → Empfang stumm
+    _press(c, POWER, press_at=0.0, release_at=0.05)
+    c.tick(1.0)
+    assert spy.muted is True
+    # Andere Taste (Info kurz) → zuerst Stumm aufheben, dann die Aktion
+    c.feed(INFO, True, 2.0)
+    c.feed(INFO, False, 2.05)
+    c.tick(2.6)
+    assert spy.muted is False
+    assert ("clear",) in spy.calls
+    assert spy.calls.index(("clear",)) < spy.calls.index(("where_am_i",))
+    # Kreis kurz erneut → wieder stumm (Toggle wird NICHT vorher ge-cleart)
+    _press(c, POWER, press_at=4.0, release_at=4.05)
+    c.tick(5.0)
+    assert spy.muted is True
 
 
 def test_power_short_hold_does_not_shutdown():

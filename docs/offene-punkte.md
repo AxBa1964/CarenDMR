@@ -1,8 +1,10 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.146.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.147.
 - 0.2.1.146: Info-Ansage nennt die Lautstärke als Stufe 1–10 (nicht mehr als
   krummen Prozentwert) – einheitlich mit den Lauter/Leiser-Tasten.
+- 0.2.1.147: Großer Kreis kurz = Empfang stumm/laut (nur RX, Ansagen bleiben);
+  jede andere Taste hebt die Stummschaltung auf und führt ihre Funktion aus.
 
 ## Stand
 

@@ -236,6 +236,24 @@ class BoxKeypadActions:
             return
         self._say.announce(f"Lautstärke {new_level}.")
 
+    # ----------------------------------------------------- Empfang stummschalten
+    def toggle_receive_mute(self) -> None:
+        """Große Kreis-Taste (kurz): Empfang stumm/laut umschalten (Ansagen bleiben)."""
+        new = not self._op.receive_muted
+        self._op.set_receive_muted(new)
+        self._say.announce("Empfang stumm." if new else "Empfang wieder an.")
+
+    def clear_receive_mute(self) -> bool:
+        """Hebt eine Empfang-Stummschaltung auf (ohne Ansage); sonst nichts.
+
+        Wird vor jeder anderen Taste aufgerufen, damit man nach z. B. einem
+        Talkgroup-Wechsel nicht rätselt, warum nichts zu hören ist.
+        """
+        if self._op.receive_muted:
+            self._op.set_receive_muted(False)
+            return True
+        return False
+
     # --------------------------------------------------------- Info/Status
     def where_am_i(self) -> None:
         talkgroup = self._op.talkgroup

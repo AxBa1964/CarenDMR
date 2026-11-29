@@ -1,6 +1,8 @@
-# CarenDMR 0.2.1.146
+# CarenDMR 0.2.1.147
 
-Box: Die Info-Ansage nennt die Lautstärke jetzt als Stufe 1-10 (wie die
-Lauter/Leiser-Tasten) statt als krummen Prozentwert. Vorher sagte sie z. B.
-"Lautstärke 280 Prozent", obwohl die Tasten "Lautstärke 7" ansagen - jetzt
-einheitlich.
+Box: Der große Kreis kurz gedrückt schaltet jetzt den Empfang stumm (nur die
+Wiedergabe; Ansagen bleiben hörbar), nochmal kurz drücken hebt wieder auf. Und:
+jede andere Taste hebt eine Stummschaltung automatisch wieder auf und macht dann
+ihre normale Sache - so wundert man sich nach einem Talkgroup-Wechsel nicht, warum
+nichts kommt. Langer Druck (Herunterfahren) und Dreifachklick (Web-Verwaltung)
+bleiben.

@@ -121,6 +121,14 @@ class FakeOperation:
         self.tx: list[str] = []
         self.ready = False
         self.transmitting = False
+        self._receive_muted = False
+
+    @property
+    def receive_muted(self) -> bool:
+        return self._receive_muted
+
+    def set_receive_muted(self, muted: bool) -> None:
+        self._receive_muted = bool(muted)
 
     @property
     def output_volume_percent(self) -> int:
@@ -238,6 +246,31 @@ def test_action_where_am_i_and_status(tmp_path):
     assert f"Lautstärke {actions._volume_level()}." in voice.spoken[-1]
     actions.full_status()
     assert "Version" in voice.spoken[-1]
+
+
+def test_toggle_receive_mute_announces_and_sets(tmp_path):
+    actions, op, _f, voice = _actions(tmp_path)
+    assert op.receive_muted is False
+    actions.toggle_receive_mute()
+    assert op.receive_muted is True
+    assert "stumm" in voice.spoken[-1].lower()
+    actions.toggle_receive_mute()
+    assert op.receive_muted is False
+    assert "wieder an" in voice.spoken[-1].lower()
+
+
+def test_clear_receive_mute_only_when_muted(tmp_path):
+    actions, op, _f, voice = _actions(tmp_path)
+    # Nicht stumm: clear macht nichts und sagt nichts.
+    before = list(voice.spoken)
+    assert actions.clear_receive_mute() is False
+    assert voice.spoken == before
+    # Stumm: clear hebt auf (ohne Ansage).
+    actions.toggle_receive_mute()
+    said = list(voice.spoken)
+    assert actions.clear_receive_mute() is True
+    assert op.receive_muted is False
+    assert voice.spoken == said  # keine zusätzliche Ansage
 
 
 def test_action_pending_features_announce(tmp_path):

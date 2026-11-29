@@ -44,6 +44,9 @@ class BoxOperation:
         # damit sich nichts überlagert.
         self._announce_connect = bool(announce_connect)
         self._transmitting = False
+        # Dauerhafte Stummschaltung des Empfangs durch den Nutzer (große Kreis-Taste);
+        # getrennt vom kurzen Ducking während einer Ansage.
+        self._receive_muted = False
         # Verbindungen serialisieren: Der Start-Connect und ein Tasten-Connect dürfen
         # nicht gleichzeitig laufen (sonst gerät die Zustandsmaschine durcheinander).
         self._connect_lock = threading.Lock()
@@ -92,6 +95,23 @@ class BoxOperation:
         except Exception:
             pass
         return value
+
+    @property
+    def receive_muted(self) -> bool:
+        return self._receive_muted
+
+    def set_receive_muted(self, muted: bool) -> None:
+        """Schaltet NUR die Empfangswiedergabe stumm (Ansagen bleiben hörbar).
+
+        Nutzt die Nutzer-Stummschaltung des Empfangsdienstes (getrennt vom kurzen
+        Ducking während einer Ansage), damit sie dauerhaft bleibt, bis sie wieder
+        aufgehoben wird.
+        """
+        self._receive_muted = bool(muted)
+        try:
+            self._core.receive_service.set_user_muted(self._receive_muted)
+        except Exception:
+            pass
 
     def _on_event(self, event) -> None:
         """Zeigt Fehler- und Warnmeldungen des Funkkerns in der Konsole."""

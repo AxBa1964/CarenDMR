@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1.147 – Box: Großer Kreis kurz = Empfang stummschalten (jede Taste hebt auf)
+
+- **Großer Kreis kurz drücken** schaltet jetzt den **Empfang stumm** (nur RX; Ansagen bleiben hörbar), nochmal kurz drücken hebt wieder auf. Ansage „Empfang stumm." / „Empfang wieder an.".
+- **Jede andere Taste hebt die Stummschaltung automatisch auf** (ohne Extra-Ansage) und führt dann ihre normale Funktion aus. So wundert man sich nach z. B. einem Talkgroup-Wechsel nicht, warum nichts zu hören ist.
+- Technisch: eigene Nutzer-Stummschaltung (`set_user_muted`) getrennt vom kurzen Ducking während einer Ansage; läuft über den einen Audio-Ausgang (0.2.1.143). Lang (3 s Herunterfahren) und Dreifachklick (Web-Verwaltung) der Kreis-Taste bleiben.
+- Gestenerkennung: Eine Dreifachklick-Taste holt einen Einzeltipp jetzt als „kurz" nach (vorher verworfen), damit der Kreis eine Kurzfunktion bekommt; Doppeltipp weiterhin nur bei Tasten mit Doppel-Funktion.
+- Tests erweitert (`test_keypad_gestures_021117.py`, `test_keypad_actions_021118.py`): Umschalten, stilles Aufheben durch andere Tasten, Reihenfolge (erst aufheben, dann Aktion).
+
 ## 0.2.1.146 – Box: Info-Ansage nennt die Lautstärke-Stufe (nicht krumme Prozente)
 
 - Die Info-Taste sagte die Lautstärke bisher als rohen Prozentwert („Lautstärke 280 Prozent"), die Lauter/Leiser-Tasten dagegen als Stufe („Lautstärke 7"). Jetzt sagt auch die Info-Ansage die **Stufe 1–10** – einheitlich und verständlich.

@@ -12,7 +12,11 @@ Belegung (12-Tasten-Layout, docs/CARENDMR_BOX_KONZEPT.md):
 - +/− (louder/quieter): kurz lauter/leiser
 - Info: kurz „Wo bin ich", lang voller Status, doppelt letzte Ansage wiederholen
 - X: kurz „Wer war das?", lang Netz wechseln
-- ◯ (power): lang (3 s) Herunterfahren
+- ◯ (power): kurz Empfang stumm/laut, lang (3 s) Herunterfahren, dreimal Web-Verwaltung
+
+Jede andere Taste hebt eine mit der Kreis-Taste gesetzte Empfang-Stummschaltung
+wieder auf (damit man nach einem Talkgroup-Wechsel nicht rätselt, warum nichts
+zu hören ist).
 """
 from __future__ import annotations
 
@@ -63,6 +67,8 @@ class KeypadActions(Protocol):
     def switch_network(self) -> None: ...
     def shutdown(self) -> None: ...
     def start_admin(self) -> None: ...
+    def toggle_receive_mute(self) -> None: ...
+    def clear_receive_mute(self) -> bool: ...
 
 
 class KeypadController:
@@ -87,6 +93,7 @@ class KeypadController:
             (INFO, Gesture.DOUBLE): a.repeat_last,
             (X, Gesture.SHORT): a.who_was_that,
             (X, Gesture.LONG): a.switch_network,
+            (POWER, Gesture.SHORT): a.toggle_receive_mute,
             (POWER, Gesture.LONG): a.shutdown,
             (POWER, Gesture.TRIPLE): a.start_admin,
         }
@@ -95,11 +102,19 @@ class KeypadController:
             table[(name, Gesture.LONG)] = (lambda s=slot: a.save_hotlist(s))
         return table
 
+    # Die Kreis-Taste kurz schaltet den Empfang stumm; alle anderen Tasten heben
+    # eine solche Stummschaltung zuerst wieder auf.
+    _MUTE_TOGGLE = (POWER, Gesture.SHORT)
+
     def _on_gesture(self, key: str, gesture: Gesture) -> None:
         handler = self._dispatch.get((key, gesture))
         if handler is None:
             return
         try:
+            if (key, gesture) != self._MUTE_TOGGLE:
+                clear = getattr(self._actions, "clear_receive_mute", None)
+                if callable(clear):
+                    clear()
             handler()
         except Exception:
             # Ein Fehler in einer Aktion darf nie die Tasten-Erkennung beenden.

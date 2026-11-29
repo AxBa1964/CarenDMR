@@ -136,6 +136,12 @@ class GestureRecognizer:
                 state.awaiting_double_until = None
                 self._on_gesture(key, Gesture.SHORT)
             if state.triple_deadline is not None and now > state.triple_deadline:
-                # Zu wenige Klicks für den Dreifachklick – verwerfen (diese Taste hat
-                # keine Einzel-/Doppelaktion).
+                # Fenster für den Dreifachklick abgelaufen: Einzeltipp wird als „kurz"
+                # nachgeholt (z. B. Kreis kurz = Empfang stumm), ein Doppeltipp nur,
+                # wenn die Taste eine Doppel-Funktion hat; mehr wird verworfen.
+                clicks = state.clicks
                 self._reset_clicks(state)
+                if clicks == 1:
+                    self._on_gesture(key, Gesture.SHORT)
+                elif clicks == 2 and config.has_double:
+                    self._on_gesture(key, Gesture.DOUBLE)
