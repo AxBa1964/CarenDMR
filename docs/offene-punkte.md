@@ -220,6 +220,24 @@ hat Zugriff auf den laufenden Funkkern. Was die Box hört, kann das Web anzeigen
       Admin-`BoxWebApp` injizieren (Runner hat `operation._core.receive_service`);
       (c) **Tasten-Ansage „Wer war das?"** aus demselben `current_calls`/`history`
       (`spoken_identity` + „vor X Sekunden") → Schritt 3, einmal bauen, zweimal nutzen.
+- [ ] **Kontakte automatisch aktualisieren (Wunsch 29.11.2026, Entscheidungen getroffen)**:
+      Rhythmus in der Web-App einstellbar, **Standard wöchentlich** (7/14/30 Tage, „nie").
+      **Automatisch** (gewählt): beim Start prüft die Box das Alter der Kontaktdaten;
+      ist es über dem Rhythmus, lädt sie **im Hintergrund** (Funk läuft weiter, nie
+      blockieren). Vorher Ansage „Ich lade die Kontaktdaten, das kann einen Moment
+      dauern", danach **immer** Rückmeldung „Kontakte sind geladen" oder klarer Fehler
+      (Server/Netz nicht erreichbar). Bei Fehler bleibt der alte Stand aktiv. Danach
+      zeigt der Monitor die neuen Namen. Technik: `ContactService.update()` in einem
+      Daemon-Thread; Alter aus `ContactService.info().updated_at`; Intervall in
+      `keypad.local.json`/Bedienung. (Variante „erst nachfragen" wurde NICHT gewählt.)
+- [ ] **Rufzeichen im Buchstabieralphabet ansagen (Wunsch 29.11.2026)**: In den
+      Sprach-Ansagen (z. B. „Wer war das?", „zuletzt gehört") das Rufzeichen per
+      NATO-/ICAO-Alphabet buchstabieren, z. B. „DL4FCT" → „Delta Lima 4, Foxtrot
+      Charlie Tango", „W3WGS" → „Whisky 3, Whisky Golf Sierra" (Ziffern als Zahl).
+      Web-Einstellung „Rufzeichen-Ansage: Kurzform / Buchstabieralphabet", **Standard
+      Buchstabieralphabet** (Nutzer: „besser"). Gilt nur für die hörbaren Ansagen;
+      der Web-Monitor zeigt das Rufzeichen normal. Technik: Hilfsfunktion
+      `phonetic_callsign()` in `box/keypad/actions.py`, Schalter in `BehaviorConfig`.
 - [ ] **WLAN-Onboarding ohne vorhandenes Netz**: AP-/Hotspot-Modus. Kein bekanntes
       WLAN → Box macht eigenes WLAN „CarenDMR-Setup" auf + Einrichtungsseite (SSID +
       Passwort eintragen). Auf Pi OS Bookworm über NetworkManager (`nmcli` Hotspot).
