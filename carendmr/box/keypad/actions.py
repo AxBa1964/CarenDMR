@@ -45,6 +45,7 @@ class BoxKeypadActions:
         talkgroup_mode: str = "name_nummer",
         volume_levels: int = 10,
         admin_action: Callable[[], str | None] | None = None,
+        duck: Callable[[bool], None] | None = None,
     ) -> None:
         self._op = operation
         self._fav = favorites
@@ -65,6 +66,8 @@ class BoxKeypadActions:
         self._volume_levels = max(2, int(volume_levels))
         # Startet die Web-Verwaltung (Affengriff: großer Kreis dreimal kurz).
         self._admin_action = admin_action
+        # Empfang kurz stummschalten (z. B. während des End-Doppeltons).
+        self._duck = duck
         self._browse_index = -1
 
     @staticmethod
@@ -106,9 +109,17 @@ class BoxKeypadActions:
         self._op.stop_tx()
         if not was_transmitting:
             return
-        # Mikrofon ist jetzt zu: Doppelton „zurück auf Empfang" (kein Leak) und Vibration.
+        # Mikrofon ist jetzt zu: Doppelton „zurück auf Empfang" (kein Leak). Empfang
+        # dabei kurz stumm, damit der gerade wieder anlaufende Empfang den Ton nicht
+        # übertönt; danach wieder auf.
         if self._signal_after_tx and self._ptt_end_tone is not None:
-            self._ptt_end_tone()
+            if self._duck is not None:
+                self._duck(True)
+            try:
+                self._ptt_end_tone()
+            finally:
+                if self._duck is not None:
+                    self._duck(False)
         if self._vibrate is not None:
             self._vibrate()
 

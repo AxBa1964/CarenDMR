@@ -1,12 +1,11 @@
-# CarenDMR 0.2.1.126
+# CarenDMR 0.2.1.127
 
-Web-Verwaltung ohne Konsolen-Wechsel starten.
+Audio-Feinschliff für die Box:
 
-- Großer Kreis dreimal kurz (klack-klack-klack) startet die Web-Verwaltung aus dem
-  laufenden Tastenbetrieb heraus; die Box sagt die Adresse an. Funk und Verwaltung
-  laufen gleichzeitig (dank dmix) – die Box muss nicht beendet werden.
-- Favoriten-Änderungen aus der Web-Verwaltung wirken sofort (Live-Nachladen).
-- Zum Zurücksetzen auf den normalen Betrieb in der Web-Verwaltung unter „System"
-  neu starten (sauberer Dienst-Neustart kommt mit dem Autostart).
+- Web-Verwaltung: Empfangslautstärke als Schieberegler Stufe 1–10 (wie an der
+  Box), Mikrofon-Lautstärke als dB-Schieber – mit Live-Anzeige.
+- Der 440-Hz-Diagnose-Ton beim Zurückschalten auf Empfang ist weg (stumm).
+- Doppelton „zurück auf Empfang" klarer, Empfang dabei kurz gedämpft.
 
-Testen: auf dem Pi `git pull`, dann `.venv/bin/python main.py --box-keypad`.
+Testen: auf dem Pi `git pull`, dann `.venv/bin/python main.py --box-keypad`;
+Web-Verwaltung über carendmr-box.local:8080.

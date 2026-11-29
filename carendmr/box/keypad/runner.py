@@ -83,10 +83,12 @@ def _make_ptt_end_tone(device_index: int | None) -> Callable[[], None]:
 
             from .announce import play_audio
 
-            gap = np.zeros(int(SAMPLE_RATE * 0.06), dtype="float32")
+            # Zwei klar getrennte Töne (tiefer als der Start-Piep), damit man den
+            # Doppelton deutlich als „zurück auf Empfang" erkennt.
+            gap = np.zeros(int(SAMPLE_RATE * 0.11), dtype="float32")
             beep = np.concatenate([
-                make_tone(800, 0.08, amplitude=0.4), gap,
-                make_tone(800, 0.08, amplitude=0.4),
+                make_tone(620, 0.1, amplitude=0.45), gap,
+                make_tone(620, 0.1, amplitude=0.45),
             ])
             play_audio(beep, SAMPLE_RATE, device_index=device_index, stop=threading.Event())
         except Exception:
@@ -230,6 +232,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         talkgroup_mode=config.behavior.talkgroup_announce,
         volume_levels=config.behavior.volume_levels,
         admin_action=admin_start,
+        duck=duck,
     )
     controller = KeypadController(actions)
 

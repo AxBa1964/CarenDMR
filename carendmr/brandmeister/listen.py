@@ -95,13 +95,14 @@ class LiveListenResult:
 
 
 def _synthetic_samples(sample_rate: int = 8000) -> tuple[int, ...]:
-    """A quiet 180 ms tone used only to prove the local output path."""
+    """A silent 180 ms block used only to prove the local output path.
 
-    count = int(sample_rate * 0.18)
-    return tuple(
-        int(1100 * math.sin(2.0 * math.pi * 440.0 * index / sample_rate))
-        for index in range(count)
-    )
+    Früher ein leiser 440-Hz-Ton; der war aber bei jedem Öffnen der Ausgabe hörbar
+    (z. B. beim Zurückschalten auf Empfang nach dem Senden). Für den Pfad-Beweis
+    genügt es, Samples durchzuschieben – jetzt stumm, damit kein Ton stört.
+    """
+
+    return (0,) * int(sample_rate * 0.18)
 
 
 def listen_receive_only(

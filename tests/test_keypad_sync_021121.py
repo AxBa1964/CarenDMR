@@ -59,6 +59,22 @@ def test_ptt_plays_cue_tone_before_opening_mic(tmp_path):
     assert operation.tx == ["start", "stop"]
 
 
+def test_ptt_end_tone_ducks_receive(tmp_path):
+    """Beim End-Doppelton wird der Empfang kurz stumm (duck True/False)."""
+    favorites = BoxFavoritesService(tmp_path)
+    operation = FakeOperation(ready=True)
+    order: list[str] = []
+    actions = BoxKeypadActions(
+        operation, favorites, Announcer(FakeVoice(), synchronous=True),
+        ptt_end_tone=lambda: order.append("tone"),
+        duck=lambda active: order.append("duck_on" if active else "duck_off"),
+        background=lambda f: f(),
+    )
+    actions.ptt_start()
+    actions.ptt_stop()
+    assert order == ["duck_on", "tone", "duck_off"]
+
+
 def test_ptt_tone_order_tone_before_tx(tmp_path):
     """Der Piep muss vor start_tx kommen (sonst wird er mitgesendet)."""
     favorites = BoxFavoritesService(tmp_path)

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.127 – Audio-Feinschliff: Schieberegler, stummes RX-Signal, klarer Doppelton
+
+- Web-Verwaltung: Empfangslautstärke jetzt als **Schieberegler in Stufen 1–10** (wie die Tasten + und − an der Box; Stufe = Prozent ÷ 40), Mikrofon-Lautstärke als **dB-Schieber**. Die Anzeige zeigt die aktuelle Stufe/den dB-Wert live. Box und Web zeigen damit dieselbe Stufe. (Range-Regler sind auch mit Screenreader/Pfeiltasten bedienbar.)
+- Behoben: Beim Zurückschalten auf Empfang (nach dem Senden) kam ein kurzer 440-Hz-Ton – ein reiner Diagnose-Ton („Pfad-Beweis"). Er ist jetzt stumm, sodass nur noch die gewollten Signaltöne zu hören sind.
+- Der Doppelton „zurück auf Empfang" ist klarer (zwei deutlich getrennte, tiefere Töne) und der Empfang wird währenddessen kurz stummgeschaltet, damit der Ton nicht untergeht.
+
 ## 0.2.1.126 – Web-Verwaltung per Affengriff starten (ohne Konsole)
 
 - Neu: **Großer Kreis dreimal kurz** (klack-klack-klack) startet die Web-Verwaltung direkt aus dem laufenden Tastenbetrieb. Die Box sagt die Adresse an (`carendmr-box.local:8080` und die IP). Funk und Verwaltung laufen gleichzeitig (dank dmix) – man muss die Box nicht mehr beenden, um zu administrieren.

@@ -89,6 +89,9 @@ details[open]{padding-bottom:.6rem}
 summary{cursor:pointer;font-weight:600;padding:.7rem 0;list-style-position:inside}
 .visually-hidden{position:absolute !important;width:1px;height:1px;padding:0;margin:-1px;
   overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.slider{display:flex;align-items:center;gap:14px;margin-top:.4rem}
+.slider input[type=range]{flex:1;max-width:26rem;accent-color:var(--accent);height:1.6rem}
+.slider output{font-weight:700;min-width:5rem;color:var(--accent)}
 @media (max-width:30rem){main{padding:18px 16px}}
 """.strip()
 
@@ -407,6 +410,46 @@ def favorites_page(
     return page(f"Talkgroups {net_label}", body)
 
 
+def _slider(name: str, label: str, value: int, *, minimum: int, maximum: int, step: int,
+            unit_template: str, divisor: int, hint: str = "") -> str:
+    """Schieberegler mit Wertanzeige. ``unit_template`` nutzt „{}" als Platzhalter
+    (z. B. „Stufe {}" oder „{} dB"); der angezeigte Wert ist ``Wert / divisor``.
+    """
+    shown = unit_template.replace("{}", str(int(round(value / divisor))))
+    hint_html = f' <span class="hint">{escape(hint)}</span>' if hint else ""
+    return (
+        f'<label for="{name}">{escape(label)}{hint_html}</label>\n'
+        f'<div class="slider">'
+        f'<input type="range" id="{name}" name="{escape(name)}" value="{int(value)}" '
+        f'min="{minimum}" max="{maximum}" step="{step}" '
+        f'data-unit="{escape(unit_template)}" data-divisor="{divisor}" '
+        f'aria-describedby="{name}-out">'
+        f'<output id="{name}-out" for="{name}">{escape(shown)}</output>'
+        f'</div>'
+    )
+
+
+_SLIDER_SCRIPT = """
+<script>
+(function(){
+  var sliders=document.querySelectorAll('input[type=range][data-unit]');
+  for(var i=0;i<sliders.length;i++){
+    (function(r){
+      var out=document.getElementById(r.id+'-out');
+      if(!out) return;
+      function upd(){
+        var d=parseFloat(r.getAttribute('data-divisor'))||1;
+        var v=Math.round(parseFloat(r.value)/d);
+        out.textContent=r.getAttribute('data-unit').replace('{}', v);
+      }
+      r.addEventListener('input', upd); upd();
+    })(sliders[i]);
+  }
+})();
+</script>
+""".strip()
+
+
 def audio_page(
     inputs, outputs, current_input, current_output, volume: int, gain: int, csrf: str,
     *, boost_db: int = 0, error: str = "", message: str = "", devices_available: bool = True,
@@ -435,21 +478,25 @@ def audio_page(
             "zur Verfügung, wenn eine USB-Soundkarte angeschlossen ist (auf dem Pi).</p>"
         )
 
+    # Empfangslautstärke als Stufe 1–10 wie an der Box (Stufe = Prozent / 40).
+    # Intern weiter in Prozent gespeichert; der Schieber rastet in 40%-Schritten.
+    volume_snapped = max(40, min(400, int(round(volume / 40)) * 40))
     volume_form = (
         "<h2>Lautstärke und Mikrofon</h2>\n"
         f'<form method="post" action="/audio">'
         f'<input type="hidden" name="csrf" value="{escape(csrf)}">'
-        + _field("volume", "Empfangslautstärke (Prozent)", str(volume), kind="number",
-                 inputmode="numeric", hint="0–400", minimum=0, maximum=400)
-        + "\n" + _field("boost", "Mikrofon-Lautstärke (dB)", str(boost_db), kind="number",
-                        inputmode="numeric", hint="−20 bis +24, 0 = unverändert, höher = lauter",
-                        minimum=-20, maximum=24)
+        + _slider("volume", "Empfangslautstärke (Stufe 1–10)", volume_snapped,
+                  minimum=40, maximum=400, step=40, unit_template="Stufe {}", divisor=40,
+                  hint="wie die Tasten + und − an der Box")
+        + "\n" + _slider("boost", "Mikrofon-Lautstärke (dB)", boost_db,
+                         minimum=-20, maximum=24, step=1, unit_template="{} dB", divisor=1,
+                         hint="−20 bis +24, 0 = unverändert, höher = lauter")
         + '\n<button type="submit" name="aktion" value="save_levels">Speichern</button></form>'
     )
 
     body = (
         error_box(error) + ok_box(message)
-        + "<h2>Geräte</h2>\n" + devices + "\n" + volume_form
+        + "<h2>Geräte</h2>\n" + devices + "\n" + volume_form + "\n" + _SLIDER_SCRIPT
     )
     return page("Audio", body)
 
