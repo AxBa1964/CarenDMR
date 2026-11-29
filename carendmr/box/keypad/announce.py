@@ -158,10 +158,14 @@ class Announcer:
 
     def __init__(self, voice: Voice, *, synchronous: bool = False,
                  tone: Callable[[], None] | None = None,
-                 vibration: Callable[[], None] | None = None) -> None:
+                 vibration: Callable[[], None] | None = None,
+                 on_speaking: Callable[[bool], None] | None = None) -> None:
         self._voice = voice
         self._tone = tone
         self._vibration = vibration
+        # Wird mit True unmittelbar vor und mit False nach jeder Ansage gerufen,
+        # z. B. um den Empfang während der Ansage kurz stummzuschalten (Ducking).
+        self.on_speaking = on_speaking
         self._last_text = ""
         self._synchronous = synchronous
         self._stop = threading.Event()
@@ -190,6 +194,16 @@ class Announcer:
         if self._last_text:
             self.announce(self._last_text)
 
+    def silence(self) -> None:
+        """Stoppt eine laufende Ansage und leert die Warteschlange (ohne zu sprechen).
+
+        Für PTT: vor dem Senden muss der Lautsprecher still sein, sonst nimmt das
+        Mikrofon die Ansage mit auf.
+        """
+        self._stop.set()
+        if not self._synchronous:
+            self._drain()
+
     def confirm(self) -> None:
         """Kurzer Quittungston und Vibration (z. B. Favorit gespeichert)."""
         for action in (self._tone, self._vibration):
@@ -215,11 +229,22 @@ class Announcer:
             self._speak(text)
 
     def _speak(self, text: str) -> None:
+        if self.on_speaking is not None:
+            try:
+                self.on_speaking(True)
+            except Exception:
+                pass
         try:
             self._voice.speak(text, self._stop)
         except Exception:
             # Eine fehlgeschlagene Ansage darf den Betrieb nie anhalten.
             pass
+        finally:
+            if self.on_speaking is not None:
+                try:
+                    self.on_speaking(False)
+                except Exception:
+                    pass
 
     def close(self) -> None:
         self._stop.set()

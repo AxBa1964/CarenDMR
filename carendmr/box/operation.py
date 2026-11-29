@@ -22,7 +22,8 @@ class BoxOperationError(RuntimeError):
 class BoxOperation:
     """Dünne, testbare Hülle um den Funkkern für die Box."""
 
-    def __init__(self, project_root: Path, *, core=None, say: Callable[[str], None] = print) -> None:
+    def __init__(self, project_root: Path, *, core=None, say: Callable[[str], None] = print,
+                 announce_tx: bool = True) -> None:
         self.project_root = Path(project_root)
         if core is None:
             from carendmr.bootstrap import build_radio_core
@@ -31,6 +32,10 @@ class BoxOperation:
         self._core = core
         self.controller = core.controller
         self._say = say
+        # Im Tastenbetrieb werden Sende-Ansagen abgeschaltet: Der Lautsprecher
+        # darf während des Sendens nicht sprechen, sonst nimmt das Mikrofon die
+        # Ansage mit auf. Die Rückmeldung übernimmt dort die Vibration.
+        self._announce_tx = bool(announce_tx)
         self._transmitting = False
         events = getattr(core, "events", None)
         if events is not None and hasattr(events, "subscribe"):
@@ -128,14 +133,16 @@ class BoxOperation:
             return
         self.controller.start_ptt()
         self._transmitting = True
-        self._say("Sendung läuft – jetzt sprechen.")
+        if self._announce_tx:
+            self._say("Sendung läuft – jetzt sprechen.")
 
     def stop_tx(self) -> None:
         if not self._transmitting:
             return
         self.controller.stop_ptt()
         self._transmitting = False
-        self._say("Sendung beendet.")
+        if self._announce_tx:
+            self._say("Sendung beendet.")
 
     def toggle_tx(self) -> None:
         self.stop_tx() if self._transmitting else self.start_tx()

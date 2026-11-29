@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.121 – Tastenbetrieb: Ansagen sauber synchronisiert
+
+- Behoben: Beim Senden (PTT) wurde die Ansage „Sendung läuft – jetzt sprechen" über den Lautsprecher gesprochen und vom Mikrofon mit aufgenommen (im Papagei-Echo hörbar). Im Tastenbetrieb gibt es jetzt **keine Sende-Ansage** mehr; die Rückmeldung bei PTT-Start und -Ende übernimmt die **Vibration** (geht nicht ins Mikrofon). Vor dem Senden wird eine laufende Ansage sofort gestoppt.
+- Behoben: Während eine Ansage (z. B. Talkgroup-Name) gesprochen wurde, übertönte der gleichzeitige Empfang sie. Der Empfang wird jetzt **während jeder Ansage kurz stummgeschaltet** (Ducking) und danach wieder aufgemacht – die Ansage ist klar. Beim Senden greift das Ducking nicht (das regelt der Halbduplex-Betrieb).
+- `BoxOperation` kennt dafür `announce_tx` (Sende-Ansagen abschaltbar); der `Announcer` ruft einen `on_speaking`-Rückruf um jede Ansage und hat `silence()` zum sofortigen Verstummen.
+
 ## 0.2.1.120 – Ansage und Empfang teilen sich die Soundkarte (ALSA dmix)
 
 - Der Empfang hält die USB-Soundkarte offen, solange die Box verbunden ist; ALSA lässt pro Karte nur ein Programm gleichzeitig. Deshalb kam beim Tastenbetrieb weiter „AlsaOpen failed", sobald die Box verbunden war.

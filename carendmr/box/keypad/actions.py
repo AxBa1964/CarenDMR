@@ -37,6 +37,7 @@ class BoxKeypadActions:
         volume_step_percent: int = DEFAULT_VOLUME_STEP,
         shutdown_action: Callable[[], None] | None = None,
         background: Callable[[Callable[[], None]], None] | None = None,
+        vibrate: Callable[[], None] | None = None,
     ) -> None:
         self._op = operation
         self._fav = favorites
@@ -46,6 +47,7 @@ class BoxKeypadActions:
         self._step = int(volume_step_percent)
         self._shutdown = shutdown_action
         self._background = background or self._default_background
+        self._vibrate = vibrate
         self._browse_index = -1
 
     @staticmethod
@@ -54,10 +56,17 @@ class BoxKeypadActions:
 
     # --------------------------------------------------------------- PTT
     def ptt_start(self) -> None:
+        # Lautsprecher zuerst still machen, damit die Ansage nicht mitgesendet
+        # wird; Rückmeldung per Vibration (geht nicht ins Mikrofon).
+        self._say.silence()
+        if self._vibrate is not None:
+            self._vibrate()
         self._op.start_tx()
 
     def ptt_stop(self) -> None:
         self._op.stop_tx()
+        if self._vibrate is not None:
+            self._vibrate()
 
     # ------------------------------------------------- Favoriten/Hotliste
     def _favorites(self):

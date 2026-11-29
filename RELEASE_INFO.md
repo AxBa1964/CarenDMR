@@ -1,12 +1,10 @@
-# CarenDMR 0.2.1.120
+# CarenDMR 0.2.1.121
 
-Tastenbetrieb der Box: Ansage und Empfang teilen sich die Soundkarte.
+Tastenbetrieb der Box: Ansagen sauber synchronisiert.
 
-Der Empfang hält die USB-Soundkarte offen; ALSA lässt pro Karte nur ein Programm
-gleichzeitig, darum konnte die Ansage nicht spielen, sobald die Box verbunden war.
-`--box-keypad` nutzt jetzt das ALSA-Standardgerät, sodass eine dmix-Konfiguration
-Ansage, Empfang und Senden mischt.
+- Beim Senden (PTT) keine Sprachansage mehr (wurde sonst vom Mikrofon mit
+  aufgenommen und mitgesendet). Rückmeldung bei PTT-Start und -Ende per Vibration.
+- Während einer Ansage wird der Empfang kurz stummgeschaltet (Ducking), damit die
+  Ansage klar zu hören ist; danach wieder aufgemacht.
 
-Einrichtung auf dem Pi: `docs/CARENDMR_BOX_PI_EINRICHTUNG.md` Abschnitt 8.4
-(`/etc/asound.conf` mit dmix, dann in der Web-Verwaltung „default" als Lautsprecher
-und Mikrofon wählen). Danach `git pull` und `.venv/bin/python main.py --box-keypad`.
+Testen: auf dem Pi `git pull`, dann `.venv/bin/python main.py --box-keypad`.

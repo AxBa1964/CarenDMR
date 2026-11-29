@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.120.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.121.
 
 ## Stand
 
@@ -121,9 +121,15 @@ Gestenerkennung (kurz/lang/lang-3s/doppelt), `KeypadController`, Ansager
       `docs/CARENDMR_BOX_PI_EINRICHTUNG.md` Abschnitt 8).
 - [x] **0.2.1.119 (Fix)**: Ansage-/Ton-Audio auf die Abtastrate der Soundkarte
       umrechnen (behebt „AlsaOpen failed" beim Start von `--box-keypad`).
-- [ ] **Schritt 3 (0.2.1.120)**: „Wer war das?" aus RX-Ereignissen; Netz-Wechsel (Empfang).
-- [ ] **Schritt 4 (0.2.1.121)**: systemd-Autostart beim Booten + Herunterfahren mit
+- [x] **0.2.1.121**: Ansagen synchronisiert – PTT ohne Sprach-Leak (Vibration statt
+      Ansage, Lautsprecher vorher still), Empfang während jeder Ansage kurz
+      stummgeschaltet (Ducking). Nutzer-Test am Pi: Schritt 2 läuft (Senden,
+      Umschalten, Blättern ok; Stimme espeak maschinell, Piper optional).
+- [ ] **Schritt 3 (0.2.1.122)**: „Wer war das?" aus RX-Ereignissen; Netz-Wechsel (Empfang).
+- [ ] **Schritt 4 (0.2.1.123)**: systemd-Autostart beim Booten + Herunterfahren mit
       Ansage; Feinschliff am Pi.
+- [ ] Prüfen am Pi: fühlt sich die PTT-Vibration als Rückmeldung gut an, oder lieber
+      ein kurzer Ton nach dem Loslassen? Ducking-Stärke (Stumm vs. nur leiser)?
 - [x] **0.2.1.120**: Ursache gefunden – der Empfang hält die Soundkarte offen
       (`listen.py` `output.start()`), ALSA lässt pro Karte nur ein Programm. Ansage
       läuft jetzt über das Standardgerät; mit ALSA-`dmix` (Anleitung 8.4) teilen sich

@@ -113,18 +113,34 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
     announcer = Announcer(voice, tone=_make_confirm_tone(device_index), vibration=vib_pulse)
 
     try:
-        operation = BoxOperation(project_root, say=announcer.announce)
+        # Keine Sende-Ansagen (Lautsprecher darf beim Senden nicht sprechen).
+        operation = BoxOperation(project_root, say=announcer.announce, announce_tx=False)
     except Exception as error:
         say(f"Funkkern konnte nicht gestartet werden: {error}")
         announcer.close()
         vib_close()
         return 2
 
+    # Empfang während einer Ansage kurz stummschalten (Ducking), damit die Ansage
+    # klar zu hören ist; danach wieder aufmachen.
+    def duck(active: bool) -> None:
+        try:
+            # Während des Sendens kümmert sich der Halbduplex-Betrieb selbst um die
+            # Stummschaltung – hier dann nicht eingreifen.
+            if operation.transmitting:
+                return
+            rx = operation._core.receive_service
+            rx.mute_audio_output() if active else rx.unmute_audio_output()
+        except Exception:
+            pass
+    announcer.on_speaking = duck
+
     favorites = BoxFavoritesService(project_root)
     actions = BoxKeypadActions(
         operation, favorites, announcer,
         volume_step_percent=config.volume_step_percent,
         shutdown_action=system_control.shutdown,
+        vibrate=vib_pulse,
     )
     controller = KeypadController(actions)
 
