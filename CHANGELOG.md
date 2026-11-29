@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.150 – Box: AGC (automatische Lautstärke-Angleichung) im Web schaltbar + kräftiger
+
+- **Web-Schalter**: Unter „Audio" lässt sich die automatische Lautstärke-Angleichung (AGC) des Empfangs **an-/abschalten** (Standard an). Wirkt **sofort** (bei laufendem Funk) und bleibt gespeichert (`config/audio_send.local.json`, `agc_enabled`). Der Funkkern übernimmt die Einstellung auch beim Start.
+- **Kräftiger eingestellt** (nur Box, der PC-`BufferedPcmOutput` bleibt unverändert): Der Verstärkungsbereich der RX-AGC ist weiter (0,3–6,0 statt 0,35–4,0), damit sehr leise Stationen hörbar angehoben und sehr laute abgesenkt werden – ein Lautstärke-Wert passt dann für beide. Laute werden schneller abgesenkt (kein kurzer „Knall" beim Stationswechsel). Parameter zentral in `box/audio_output.py` (`AGC_*`).
+- Neu: `BoxOperation.set_agc_enabled`/`agc_enabled`, `BoxAudioSettings.agc_enabled`. Tests: `tests/test_box_agc_021150.py`.
+
 ## 0.2.1.149 – Box: Kontakte automatisch aktualisieren + Rufzeichen im Buchstabieralphabet
 
 - **Automatisches Kontakt-Update**: Die Box prüft im Hintergrund das Alter der RadioID-Kontaktdaten und lädt sie bei Fälligkeit neu – **ohne den Funk zu blockieren**. Vorher Ansage „Ich lade die Kontaktdaten, das kann einen Moment dauern", danach „Kontaktdaten sind geladen" bzw. bei Fehler „… Kontakt-Server ist nicht erreichbar. Ich arbeite mit dem bisherigen Stand weiter." Rhythmus in der Web-App unter „Bedienung" einstellbar (Standard **wöchentlich**; 14/30 Tage oder „nie"). Prüft kurz nach dem Start (15 s Vorlauf) und danach täglich.

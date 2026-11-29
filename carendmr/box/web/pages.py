@@ -495,6 +495,7 @@ _SLIDER_SCRIPT = """
 def audio_page(
     inputs, outputs, current_input, current_output, volume: int, gain: int, csrf: str,
     *, boost_db: int = 0, error: str = "", message: str = "", devices_available: bool = True,
+    agc_enabled: bool = True,
 ) -> str:
     def options(choices, selected) -> str:
         return "".join(
@@ -533,6 +534,10 @@ def audio_page(
         + "\n" + _slider("boost", "Mikrofon-Lautstärke (dB)", boost_db,
                          minimum=-20, maximum=24, step=1, unit_template="{} dB", divisor=1,
                          hint="−20 bis +24, 0 = unverändert, höher = lauter")
+        + f'\n<label><input type="checkbox" name="agc" value="1"{" checked" if agc_enabled else ""}> '
+        + 'Automatische Lautstärke-Angleichung (AGC) für den Empfang</label>'
+        + '\n<p class="hint">Gleicht laute und leise Stationen an, damit alle ähnlich laut '
+        + 'klingen. Wirkt sofort.</p>'
         + '\n<button type="submit" name="aktion" value="save_levels">Speichern</button></form>'
     )
 

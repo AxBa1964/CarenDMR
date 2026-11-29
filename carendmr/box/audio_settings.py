@@ -42,12 +42,17 @@ class BoxAudioSettings:
     def tx_input_gain_db(self) -> int:
         return self._clamp_db(self._load().get("tx_input_gain_db", 0))
 
+    def agc_enabled(self) -> bool:
+        """Automatische Lautstärke-Angleichung des Empfangs (Standard an)."""
+        return bool(self._load().get("agc_enabled", True))
+
     def save(self, *, output_volume_percent: int, microphone_gain_percent: int,
-             tx_input_gain_db: int = 0) -> None:
+             tx_input_gain_db: int = 0, agc_enabled: bool = True) -> None:
         data = self._load()
         data["output_volume_percent"] = self._require(output_volume_percent, "Die Lautstärke", MAX_OUTPUT_PERCENT)
         data["microphone_gain_percent"] = self._require(microphone_gain_percent, "Der Mikrofonpegel", MAX_MIC_PERCENT)
         data["tx_input_gain_db"] = self._require_db(tx_input_gain_db, "Die Mikrofon-Lautstärke")
+        data["agc_enabled"] = bool(agc_enabled)
         self._path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self._path.with_suffix(".tmp")
         tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

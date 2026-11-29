@@ -427,6 +427,7 @@ class BoxWebApp:
                 levels.output_volume_percent(), levels.microphone_gain_percent(),
                 csrf, boost_db=levels.tx_input_gain_db(),
                 error=error, message=message, devices_available=devices_ok,
+                agc_enabled=levels.agc_enabled(),
             ))
 
         if request.method != "POST":
@@ -439,11 +440,19 @@ class BoxWebApp:
             if action == "save_levels":
                 # Ein einziger Mikrofon-Regler: „Mikrofon-Lautstärke (dB)".
                 # Der reine Abschwäch-Pegel in Prozent bleibt intern auf 100.
+                agc = request.form.get("agc") == "1"
                 levels.save(
                     output_volume_percent=request.form.get("volume", "100"),
                     microphone_gain_percent=100,
                     tx_input_gain_db=request.form.get("boost", "0"),
+                    agc_enabled=agc,
                 )
+                # Läuft der Funk, sofort umschalten (sonst beim nächsten Start wirksam).
+                if self._receive_service is not None:
+                    try:
+                        self._receive_service.set_agc_enabled(agc)
+                    except Exception:
+                        pass
                 return show(message="Lautstärke gespeichert.")
             if audio is None:
                 return show(error="Audiogeräte sind hier nicht verfügbar.")

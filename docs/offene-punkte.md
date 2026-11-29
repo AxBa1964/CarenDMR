@@ -1,6 +1,9 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.149.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.150.
+- 0.2.1.150: AGC (RX-Lautstärke-Angleichung) im Web „Audio" an/abschaltbar (Standard
+  an), sofort wirksam + gespeichert; Pegel kräftiger (0,3–6,0, schnelleres Absenken).
+  Nutzer-Test am Pi mit echten Stationen offen.
 - 0.2.1.149: Kontakte automatisch aktualisieren (Hintergrund, Standard wöchentlich,
   in der Web-Bedienung einstellbar) + Rufzeichen im Buchstabieralphabet in den
   Ansagen (umschaltbar, Standard Buchstabieralphabet). Nutzer-Test am Pi offen.
@@ -261,7 +264,8 @@ hat Zugriff auf den laufenden Funkkern. Was die Box hört, kann das Web anzeigen
   Barrierefreiheit (Caren) und Komfort/History (Sehende); funkt überall mit WLAN
   oder Handy-Hotspot.
 - [ ] Feinschliff am Pi: Piep/Doppelton-Lautstärke, Ducking-Stärke, Abschalt-Wartezeit.
-- [ ] **AGC (automatische Lautstärke-Angleichung) im Web an/abschaltbar (Wunsch 29.11.2026)**:
+- [x] **0.2.1.150 – AGC im Web an/abschaltbar + kräftiger (umgesetzt)**. Pegel-Feinschliff
+      am Pi mit echten Stationen noch zu prüfen. Ursprungs-Wunsch:
       Nutzer hört stark unterschiedlich laute Stationen; eine laute wird zu laut, eine
       leise zu leise. Wie bei KDMR (PC) soll ein gleichmäßiger Pegel erreichbar sein.
       **Wichtig:** Die AGC existiert bereits (`BufferedPcmOutput._apply_agc` bzw.

@@ -323,6 +323,15 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
             pass
     announcer.on_speaking = duck
 
+    # Gespeicherte Empfangs-Einstellungen anwenden: automatische Lautstärke-Angleichung
+    # (AGC) an/aus. Standard an; der Mixer liest den Zustand live aus dem Empfangsdienst.
+    try:
+        from carendmr.box.audio_settings import BoxAudioSettings
+
+        operation.set_agc_enabled(BoxAudioSettings(project_root).agc_enabled())
+    except Exception as error:
+        _log.warning("AGC-Einstellung nicht angewendet: %s", error)
+
     # Verwalteter Modus (vom Dienst-Wrapper gesetzt): Die Box fährt NICHT selbst
     # herunter, sondern beendet sich sauber; das Startscript spielt dann den
     # Abschalt-Ton und fährt erst danach den Pi herunter – so kommt der Ton

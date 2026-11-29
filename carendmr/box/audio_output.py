@@ -28,6 +28,13 @@ import threading
 import time
 from typing import Any, Callable
 
+# AGC-Parameter der RX-Lane (nur Box; der PC-BufferedPcmOutput bleibt unverändert).
+AGC_TARGET_RMS = 6500.0   # Zielpegel ~ -14 dBFS
+AGC_MIN_GAIN = 0.3        # laute Stationen so weit absenken
+AGC_MAX_GAIN = 6.0        # leise Stationen so weit anheben
+AGC_ATTACK = 0.04         # Anstieg (leiser -> lauter): ruhig
+AGC_DECAY = 0.12          # Absenkung (lauter -> leiser): schneller, gegen „Knall"
+
 
 class BoxMixerOutput:
     """Ein Ausgabestrom mit zwei Lanes (Empfang + Ansage), selbst gemischt."""
@@ -270,10 +277,14 @@ class BoxMixerOutput:
         if self._rx_agc_enabled() and values.size:
             rms = float(np.sqrt(np.mean(values * values)))
             if rms < 80.0:
+                # Stille/Rauschen nicht hochregeln.
                 target = self._agc_gain
             else:
-                target = max(0.35, min(4.0, 6500.0 / rms))
-            rate = 0.08 if target < self._agc_gain else 0.025
+                # Zielpegel ~6500 RMS. Weiter Bereich (0,3–6,0), damit leise Stationen
+                # deutlich angehoben und laute abgesenkt werden – ein Lautstärke-Wert
+                # passt dann für beide. Laute schneller absenken (kein kurzer Knall).
+                target = max(AGC_MIN_GAIN, min(AGC_MAX_GAIN, AGC_TARGET_RMS / rms))
+            rate = AGC_DECAY if target < self._agc_gain else AGC_ATTACK
             self._agc_gain += (target - self._agc_gain) * rate
         else:
             self._agc_gain += (1.0 - self._agc_gain) * 0.05

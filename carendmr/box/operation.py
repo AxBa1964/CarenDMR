@@ -113,6 +113,20 @@ class BoxOperation:
         except Exception:
             pass
 
+    @property
+    def agc_enabled(self) -> bool:
+        try:
+            return bool(self._core.receive_service.agc_enabled)
+        except Exception:
+            return True
+
+    def set_agc_enabled(self, enabled: bool) -> None:
+        """Automatische Lautstärke-Angleichung des Empfangs ein/aus (sofort wirksam)."""
+        try:
+            self._core.receive_service.set_agc_enabled(bool(enabled))
+        except Exception:
+            pass
+
     def current_call(self):
         """Aktuell empfangener Sprechdurchgang (CurrentCall) oder None."""
         try:
