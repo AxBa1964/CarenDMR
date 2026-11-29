@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1.137 – Web-Seite „Bedienung"
+
+- Neue Seite **Bedienung** in der Web-Verwaltung: Signalton vor dem Senden an/aus, Doppelton nach dem Senden an/aus, Talkgroup-Ansage (Name und Nummer / nur Nummer / nur Name), Lautstärke-Stufen (2–20) und Ansagetempo (Wörter pro Minute, für die espeak-Stimme). Schreibt `config/keypad.local.json` und lässt GPIO/Stimme unangetastet.
+- Nach dem Speichern über „System → Betrieb neu starten" aktiv (ohne SSH).
+
 ## 0.2.1.136 – Herunterfahren noch sicherer für die SD-Karte
 
 - Das Startscript ruft vor dem Abschalt-Ton jetzt zweimal `sync` auf (klassische Absicherung); zusammen mit dem ~0,6 s langen Ton bekommt die SD-Karte genug Zeit, auch ihren internen Puffer zu leeren. Nach dem Ton sind die Daten sicher geschrieben – der Strom darf gezogen werden, das Nachblinken der grünen Lampe ist kein SD-Schreibzugriff mehr.

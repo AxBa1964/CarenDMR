@@ -117,6 +117,7 @@ def page(title: str, body: str, *, nav: bool = True) -> str:
         '<a href="/station">DMR-Station</a>'
         '<a href="/talkgroups">Talkgroups</a>'
         '<a href="/audio">Audio</a>'
+        '<a href="/bedienung">Bedienung</a>'
         '<a href="/fm">FM-Funknetz</a>'
         '<a href="/einrichtung">Einrichtung</a>'
         '<a href="/system">System</a>'
@@ -538,6 +539,43 @@ def audio_page(
         + "<h2>Geräte</h2>\n" + devices + "\n" + volume_form + "\n" + _SLIDER_SCRIPT
     )
     return page("Audio", body)
+
+
+def bedienung_page(values: dict, csrf: str, *, error: str = "", message: str = "") -> str:
+    def checked(key: str) -> str:
+        return " checked" if values.get(key) else ""
+
+    mode = values.get("talkgroup_announce", "name_nummer")
+
+    def opt(value: str, label: str) -> str:
+        return f'<option value="{value}"{" selected" if mode == value else ""}>{escape(label)}</option>'
+
+    body = (
+        error_box(error) + ok_box(message)
+        + '<p>Einstellungen für die Tastenbedienung der Box. Nach dem Speichern über '
+        + '„System → Betrieb neu starten" aktivieren.</p>'
+        + '<form method="post" action="/bedienung">'
+        + f'<input type="hidden" name="csrf" value="{escape(csrf)}">'
+        + '<h2>Signaltöne beim Senden</h2>'
+        + f'<label><input type="checkbox" name="signal_before_tx" value="1"{checked("signal_before_tx")}> '
+        + 'Signalton vor dem Senden („jetzt sprechen")</label>'
+        + f'<label><input type="checkbox" name="signal_after_tx" value="1"{checked("signal_after_tx")}> '
+        + 'Doppelton nach dem Senden („zurück auf Empfang")</label>'
+        + '<h2>Ansagen</h2>'
+        + '<label for="tgmode">Talkgroup-Ansage</label>'
+        + f'<select id="tgmode" name="talkgroup_announce">'
+        + opt("name_nummer", "Name und Nummer") + opt("nummer", "nur Nummer")
+        + opt("name", "nur Name") + '</select>'
+        + "\n" + _field("volume_levels", "Lautstärke-Stufen", str(values.get("volume_levels", 10)),
+                        kind="number", inputmode="numeric", hint="2–20, Standard 10",
+                        minimum=2, maximum=20)
+        + "\n" + _field("espeak_wpm", "Ansagetempo (Wörter pro Minute)",
+                        str(values.get("espeak_wpm", 160)), kind="number", inputmode="numeric",
+                        hint="80–400, Standard 160 (gilt für die espeak-Stimme)",
+                        minimum=80, maximum=400)
+        + '\n<button type="submit">Speichern</button></form>'
+    )
+    return page("Bedienung", body)
 
 
 def fm_page(values: dict, csrf: str, *, error: str = "", message: str = "", key_set: bool = False) -> str:

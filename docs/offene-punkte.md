@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.136.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.137.
 
 ## Stand
 
@@ -144,7 +144,7 @@ Gestenerkennung (kurz/lang/lang-3s/doppelt), `KeypadController`, Ansager
       IP-Adresse hörbar („192 Punkt 168 …"); Wartezeit-Ansage + Abschalt-Ton.
 - [x] **0.2.1.134–136**: Dienst-Startscript `box_run.sh` – Box beendet sich sauber,
       dann `sync` (doppelt) und Abschalt-Ton „Strom darf raus", dann `poweroff`.
-- [ ] **Web-Seite „Bedienung"** (noch offen): Signaltöne an/aus, Talkgroup-Ansage-Modus,
+- [x] **Web-Seite „Bedienung"** (0.2.1.137): Signaltoene, Talkgroup-Ansage, Lautstaerke-Stufen, Ansagetempo per Browser; schreibt keypad.local.json.
       Lautstärke-Stufen, Ansagegeschwindigkeit per Browser – schreibt `keypad.local.json`.
       (Aktuell nur in der Datei einstellbar; „Betrieb neu starten" ist schon da.)
 - [ ] **Schritt 3 (offen)**: „Wer war das?" (letzte Station ansagen) aus RX-Ereignissen;

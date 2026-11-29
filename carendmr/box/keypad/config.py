@@ -120,3 +120,49 @@ def load_keypad_config(project_root: Path) -> KeypadConfig:
     )
     return KeypadConfig(gpio=gpio, vibration_gpio=vibration, volume_step_percent=step,
                         tts=tts, behavior=behavior)
+
+
+def save_behavior(
+    project_root: Path,
+    *,
+    signal_before_tx: bool,
+    signal_after_tx: bool,
+    talkgroup_announce: str,
+    volume_levels,
+    espeak_wpm,
+) -> None:
+    """Schreibt die Bedien-Einstellungen in ``config/keypad.local.json`` und lässt
+    die übrigen Teile (GPIO, Stimme, Vibration) unangetastet. Wirksam nach einem
+    Neustart des Box-Dienstes.
+    """
+    if talkgroup_announce not in TALKGROUP_MODES:
+        raise ValueError("Ungültiger Talkgroup-Ansage-Modus.")
+    try:
+        levels = int(volume_levels)
+    except (TypeError, ValueError) as error:
+        raise ValueError("Lautstärke-Stufen muss eine Zahl sein.") from error
+    if not 2 <= levels <= 20:
+        raise ValueError("Lautstärke-Stufen muss zwischen 2 und 20 liegen.")
+    try:
+        wpm = int(espeak_wpm)
+    except (TypeError, ValueError) as error:
+        raise ValueError("Das Ansagetempo muss eine Zahl sein.") from error
+    if not 80 <= wpm <= 400:
+        raise ValueError("Das Ansagetempo muss zwischen 80 und 400 liegen.")
+
+    raw = _load_raw(project_root)
+    raw["bedienung"] = {
+        "signalton_vor_senden": bool(signal_before_tx),
+        "doppelton_nach_senden": bool(signal_after_tx),
+        "talkgroup_ansage": talkgroup_announce,
+        "lautstaerke_stufen": levels,
+    }
+    tts = raw.get("tts") if isinstance(raw.get("tts"), dict) else {}
+    tts["espeak_wpm"] = wpm
+    raw["tts"] = tts
+
+    path = Path(project_root) / "config" / CONFIG_FILE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(raw, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    tmp.replace(path)

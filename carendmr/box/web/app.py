@@ -101,6 +101,8 @@ class BoxWebApp:
             return self._talkgroups(request, token)
         if path == "/audio":
             return self._audio(request, token)
+        if path == "/bedienung":
+            return self._bedienung(request, token)
         if path == "/fm":
             return self._fm(request, token)
         if path == "/system":
@@ -363,6 +365,44 @@ class BoxWebApp:
         except (BoxAudioSettingsError, ValueError) as error:
             return show(error=str(error))
         return show(error="Unbekannte Aktion.")
+
+    def _bedienung(self, request: Request, token: str | None) -> Response:
+        from carendmr.box.keypad.config import load_keypad_config, save_behavior
+
+        csrf = self._sessions.csrf_token(token) or ""
+
+        def current() -> dict:
+            config = load_keypad_config(self.project_root)
+            return {
+                "signal_before_tx": config.behavior.signal_before_tx,
+                "signal_after_tx": config.behavior.signal_after_tx,
+                "talkgroup_announce": config.behavior.talkgroup_announce,
+                "volume_levels": config.behavior.volume_levels,
+                "espeak_wpm": config.tts.espeak_wpm,
+            }
+
+        def show(values: dict | None = None, error: str = "", message: str = "") -> Response:
+            return self._render(pages.bedienung_page(
+                values if values is not None else current(), csrf, error=error, message=message))
+
+        if request.method != "POST":
+            return show()
+        if not self._sessions.check_csrf(token, request.form.get("csrf")):
+            return show(error="Sitzung abgelaufen. Bitte erneut absenden.")
+
+        form = request.form
+        values = {
+            "signal_before_tx": form.get("signal_before_tx") == "1",
+            "signal_after_tx": form.get("signal_after_tx") == "1",
+            "talkgroup_announce": form.get("talkgroup_announce", "name_nummer"),
+            "volume_levels": form.get("volume_levels", "10"),
+            "espeak_wpm": form.get("espeak_wpm", "160"),
+        }
+        try:
+            save_behavior(self.project_root, **values)
+        except ValueError as error:
+            return show(values=values, error=str(error))
+        return show(message='Bedienung gespeichert. Mit „System → Betrieb neu starten“ wird sie aktiv.')
 
     def _fm(self, request: Request, token: str | None) -> Response:
         from carendmr.svxreflector.config import FmConfigError, FmFunknetzConfig, fm_draft, save_fm_config
