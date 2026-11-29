@@ -155,13 +155,19 @@ Gestenerkennung (kurz/lang/lang-3s/doppelt), `KeypadController`, Ansager
 Architektur-Hebel: Der Webserver läuft im selben Prozess wie der Box-Betrieb und
 hat Zugriff auf den laufenden Funkkern. Was die Box hört, kann das Web anzeigen.
 
-- [ ] **Web-Monitor-Seite** (groß, lohnt sich): Ringpuffer „letzte Stationen"
-      (DMR-ID → Rufzeichen/Name/Land über Kontakt-Auflösung, Talkgroup, Zeit);
-      Web-Seite „Monitor" mit *aktuell/zuletzt gehört*, Liste der letzten ~20 und
-      aktueller Verbindung; Auto-Refresh, barrierefrei (ARIA-Live). **Dieselben
-      Daten speisen die Tasten-Ansage „Wer war das?" (Schritt 3) → einmal bauen,
-      zweimal nutzen.** Dafür den laufenden `receive_service` in die Admin-`BoxWebApp`
-      injizieren (der Runner hat `operation._core.receive_service`).
+- [ ] **Web-Monitor-Seite** (groß, lohnt sich; Referenz: KDMR-Screenshots 29.11.2026).
+      **Bausteine sind schon da** (vom Desktop): `ContactService` lädt
+      `radioid.net/static/user.csv` und löst DMR-ID → `RadioContact` (Rufzeichen, Name,
+      Land; `spoken_identity` = „EA1JAX, Jose, Spanien"); `CurrentCallService` =
+      aktuelle Station (Rufzeichen/Name/Dauer); `QsoHistoryService` = Liste beendeter
+      Rufe („zuletzt gehört"). Alles im `receive_service` verdrahtet.
+      Zu bauen: (a) **Web-Seite „Kontaktdaten aktualisieren"** (ruft
+      `ContactService.update()`, zeigt Anzahl/Datum, braucht Host `radioid.net`);
+      (b) **Web-Seite „Monitor"**: Aktuelle Station + „Zuletzt gehört" (aus der History),
+      Auto-Refresh, barrierefrei (ARIA-Live); den laufenden `receive_service` in die
+      Admin-`BoxWebApp` injizieren (Runner hat `operation._core.receive_service`);
+      (c) **Tasten-Ansage „Wer war das?"** aus demselben `current_calls`/`history`
+      (`spoken_identity` + „vor X Sekunden") → Schritt 3, einmal bauen, zweimal nutzen.
 - [ ] **WLAN-Onboarding ohne vorhandenes Netz**: AP-/Hotspot-Modus. Kein bekanntes
       WLAN → Box macht eigenes WLAN „CarenDMR-Setup" auf + Einrichtungsseite (SSID +
       Passwort eintragen). Auf Pi OS Bookworm über NetworkManager (`nmcli` Hotspot).
