@@ -106,6 +106,17 @@ Einzige Quelle für den Projektstand. Stand: 27.11.2026, Version 0.2.1.103.
 - Android-Prototyp (Branch `feature/android-arm64-prototype`, muss an die
   Laufzeit-Firmware ab 0.2.1.89 angepasst werden).
 - Optional DVSI-Stick (`UsbAmbeEncoder`) als Codec-Alternative.
+- Weitere Digitalnetze (Analyse 29.11.2026, noch keine Entscheidung):
+  - YSF/C4FM-Reflektoren (UDP 42000, nur Rufzeichen): DN-Modus nutzt AMBE+2
+    wie DMR → vorhandene MD380-Bridge reicht; Bridge-Räume oft mit WIRES-X/BM
+    verbunden. Kleinster Aufwand, Kandidat Nr. 1.
+  - M17 (UDP 17000, nur Rufzeichen): Codec 2, quelloffen, ohne Firmware.
+  - NXDN (AMBE+2) und P25 (IMBE) technisch möglich, in DE wenig Verkehr.
+  - D-STAR (DExtra 30001, DPlus 20001, DCS 30051): älterer AMBE-Codec, den die
+    MD380-Bridge nicht kann → nur mit DVSI-Stick sinnvoll; REF/DPlus braucht
+    Gateway-Registrierung.
+  - WIRES-X direkt: nicht möglich (Yaesu-Hardware nötig), nur über YSF-Brücken.
+  - Peanut: geschlossenes Netz von PA7LIM, kein Fremdclient vorgesehen.
 - Modulationsvergleich: eigener AMBE-Loopback gegen TG-Referenz.
 - `ROADMAP.md` ist auf Stand 0.2.1.87 und sollte aktualisiert oder auf diese Datei
   verweisen.
