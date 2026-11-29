@@ -275,6 +275,11 @@ hat Zugriff auf den laufenden Funkkern. Was die Box hört, kann das Web anzeigen
       bootfs-Datei ist der einfache Rückweg ohne LAN/Monitor. Testbar mit injizierbarem
       Runner + Dateipfad. Sollte VOR dem automatischen Hotspot und vor Hotspot-Livetests
       stehen, damit man sich nicht aussperrt.
+      **Befund 29.11.2026 (Pi):** Das WLAN des Nutzers ist über **netplan** eingerichtet
+      (NM-Profil heißt `netplan-wlan0-<SSID>`). Für Stufe 2/3 beachten: netplan kann sein
+      Profil neu erzeugen; eigene NM-Profile (`carendmr-<SSID>`) können koexistieren, aber
+      das Umschalten trennt kurz (Reset) – aktive Profile nicht über SSH löschen. Prüfen,
+      ob der Auto-Hotspot sauber neben netplan läuft oder ob wir netplan einbeziehen.
       Tastengriff noch festzulegen (Vorschlag „Info dreimal kurz"; Nebenwirkung: Info-kurz
       bekäme ~0,35 s Verzögerung – Alternative „◀/▶ dreimal", ohne Zusatz­verzögerung).
       Technik testbar: `nmcli`-Aufrufe hinter dünner Schicht mit injizierbarem Runner →
