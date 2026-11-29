@@ -1,15 +1,8 @@
-# CarenDMR 0.2.1.130
+# CarenDMR 0.2.1.131
 
-Autostart beim Booten (systemd).
+Behoben: Beim Herunterfahren (großer Kreis lang) war die Ansage „Die Box wird
+heruntergefahren" nicht zu hören, weil der Pi sofort ausging. Die Ansage wird
+jetzt zu Ende gesprochen, bevor heruntergefahren wird.
 
-Einmalig auf dem Pi einrichten:
-
-  cd ~/CarenDMR
-  git pull
-  sudo bash packaging/install_box_service.sh
-
-Danach startet die Box beim Einschalten automatisch und meldet sich per Ansage –
-ohne SSH/Anmelden. In der Web-Verwaltung (System) gibt es „Betrieb neu starten"
-(nur die Software) neben „Box neu starten"/„Herunterfahren" (ganzer Pi).
-
-Anleitung: docs/CARENDMR_BOX_PI_EINRICHTUNG.md Abschnitt 9.
+Testen: auf dem Pi `git pull` (bzw. Dienst neu starten), großen Kreis 3 s halten –
+die Ansage kommt, dann fährt der Pi herunter.

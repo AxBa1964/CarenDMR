@@ -194,6 +194,36 @@ class Announcer:
         if self._last_text:
             self.announce(self._last_text)
 
+    def say_blocking(self, text: str) -> None:
+        """Spricht einen Text zu Ende, bevor die Methode zurückkehrt.
+
+        Für das Herunterfahren: Die Ansage muss fertig sein, bevor der Pi
+        ausgeht – sonst wird sie vom Abschalten unterbrochen.
+        """
+        if not text:
+            return
+        self._last_text = text
+        self.silence()  # laufende Ansage stoppen, Warteschlange leeren
+        if not self._synchronous:
+            import time
+            time.sleep(0.12)  # kurz, bis die abgebrochene Wiedergabe das Gerät freigibt
+        stop = threading.Event()
+        if self.on_speaking is not None:
+            try:
+                self.on_speaking(True)
+            except Exception:
+                pass
+        try:
+            self._voice.speak(text, stop)
+        except Exception:
+            pass
+        finally:
+            if self.on_speaking is not None:
+                try:
+                    self.on_speaking(False)
+                except Exception:
+                    pass
+
     def silence(self) -> None:
         """Stoppt eine laufende Ansage und leert die Warteschlange (ohne zu sprechen).
 

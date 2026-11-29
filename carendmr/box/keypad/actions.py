@@ -245,7 +245,8 @@ class BoxKeypadActions:
 
     # ----------------------------------------------------------- Ausschalten
     def shutdown(self) -> None:
-        self._say.announce("Die Box wird heruntergefahren. Bitte warten.")
+        # Ansage zu Ende sprechen, BEVOR der Pi ausgeht (sonst wird sie abgeschnitten).
+        self._say.say_blocking("Die Box wird heruntergefahren. Bitte warten.")
         if self._shutdown is None:
             return
         try:

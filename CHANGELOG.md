@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1.131 – Abschalt-Ansage wird vor dem Herunterfahren zu Ende gesprochen
+
+- Behoben: Beim Herunterfahren (großer Kreis lang) war die Ansage „Die Box wird heruntergefahren" nicht zu hören – `poweroff` beendete die Prozesse, bevor die (asynchrone) Ansage spielen konnte. Die Ansage wird jetzt **fertig gesprochen, bevor** der Pi herunterfährt (`Announcer.say_blocking`).
+
 ## 0.2.1.130 – Autostart beim Booten (systemd)
 
 - Neu: Die Box kann als systemd-Dienst beim Einschalten automatisch starten. Einmalig `sudo bash packaging/install_box_service.sh` auf dem Pi ausführen – danach fährt der Pi beim Stromstecken hoch, startet die Box und meldet sich mit „Box bereit. Tasten sind aktiv.". Kein SSH/Anmelden mehr nötig.
