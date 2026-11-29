@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.160 – Offene Punkte aufgeräumt
+
+- `docs/offene-punkte.md` neu gegliedert: Stand in Kürze, Tests am Pi, Box-Software (mit Reihenfolge), Hardware, FM-Funknetz, Desktop/Release, Entscheidungen, Ideen. Erledigte Versionsgeschichte entfernt (steht im CHANGELOG), überholte Einträge bereinigt.
+- Notizen von zwei Parallel-Zweigen übernommen: Display/Drehgeber/Portexpander für die Box (`claude/relaxed-cray-mnol1i`) und Analyse weiterer Digitalnetze (`claude/blissful-faraday-qigm4s`).
+- Test `tests/test_offene_punkte_021160.py` prüft Version und Gliederung der Datei. Keine Programmänderung.
+
 ## 0.2.1.159 – Box-Gehäuse (Pi 4B) und Tastenfeld-Blende nach main übernommen
 
 - Der Zweig `claude/zen-thompson-f7hq48` (CAD für Tastenfeld-Blende und Box-Gehäuse für den Raspberry Pi 4B) ist mit dem aktuellen Stand zusammengeführt. Keine Programmänderung.

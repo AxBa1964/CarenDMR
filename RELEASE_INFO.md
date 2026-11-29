@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.159
+# CarenDMR 0.2.1.160
+
+Offene Punkte (`docs/offene-punkte.md`) aufgeräumt und neu gegliedert. Keine Programmänderung.
+
+Aus 0.2.1.159:
 
 Hardware übernommen: Box-Gehäuse für den Raspberry Pi 4B (`hardware/box/cad/`) und
 Tastenfeld-Blende (`hardware/keypad/cad/out/stl/blende.stl`). Keine Programmänderung.
