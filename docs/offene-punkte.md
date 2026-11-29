@@ -96,6 +96,23 @@ für Caren aufzugeben. Reihenfolge und Beschriftungen unverändert, nur Optik/Be
       wiederherstellen (gilt sinnvollerweise auch für ▲/▼ und Setzen/Leeren).
 - [ ] Später prüfen: dieselbe kompakte Optik auf den anderen Seiten (Station, FM, Audio)?
 
+### GPIO-Tastensteuerung (Konzept vorgelegt 29.11.2026)
+
+Software-Konzept steht in `docs/CARENDMR_BOX_KONZEPT.md` (Abschnitt „GPIO-
+Tastensteuerung – Software-Konzept"): Paket `carendmr/box/keypad/` mit
+Gestenerkennung (kurz/lang/lang-3s/doppelt), `KeypadController`, Ansager
+(espeak-ng), kopfloser Betrieb `--box-keypad` + systemd-Autostart. Schrittplan
+0.2.1.117–0.2.1.120.
+
+- [ ] Offene Entscheidungen vor der Umsetzung:
+      (a) Sprachausgabe mit espeak-ng (robust, etwas roboterhaft) oder Piper
+          (natürlicher, schwerer)?
+      (b) Kopflosen Autostart (systemd) gleich in dieser Runde mitbauen?
+      (c) Netz-Wechsel: FM-Empfang jetzt, FM-Senden erst nach CarenFM-Freigabe – ok?
+- [ ] Hardware offen: großer Kreis liegt auf GPIO24, kann die Box nicht aus dem Halt
+      einschalten (bräuchte GPIO3/Pin 5). Herunterfahren geht; Einschalten vorerst
+      per Stromstecken.
+
 ## CarenDMR.box (nach Lieferung des Pi 4)
 
 - [ ] Pi einrichten und Codec messen nach `docs/CARENDMR_BOX_PI_EINRICHTUNG.md`;

@@ -525,3 +525,103 @@ Vor der Umsetzung zu klären:
 - Wiki `wiki.fm-funknetz.de` war aus der Cloud-Umgebung nicht erreichbar –
   Regeln und Talkgroup-Liste dort nachlesen.
 
+
+## GPIO-Tastensteuerung – Software-Konzept (vorgelegt 29.11.2026)
+
+Ziel: Caren bedient die Box blind nur über die 12 Tasten; jede Aktion wird
+angesagt. Qt-frei und ohne echte Hardware testbar (GPIO und Sprachausgabe hinter
+austauschbaren Schnittstellen). Grundlage: das entschiedene 12-Tasten-Layout und
+die gemessene GPIO-Zuordnung (oben).
+
+### Bausteine (neues Paket `carendmr/box/keypad/`)
+
+1. **Tastenquelle** (`ButtonSource`): liefert nur „Taste X gedrückt/losgelassen"
+   mit Zeitstempel. Umsetzung `GpioButtonSource` über `gpiozero` (Pull-up, aktiv
+   bei LOW, `bounce_time=0.05`). Für Tests `FakeButtonSource` (eingespielte Events).
+2. **Gestenerkennung** (`GestureRecognizer`): macht aus Drücken/Loslassen + Uhr die
+   Gesten **kurz**, **lang**, **lang-3s** (nur großer Kreis) und **doppelt**. Uhr
+   ist injizierbar (Tests mit simulierter Zeit, keine echten Wartezeiten).
+3. **Steuerung** (`KeypadController`): Tabelle `(Taste, Geste) -> Aktion`. Ruft die
+   vorhandene `BoxOperation` (Verbinden/PTT/Status), `BoxFavoritesService`
+   (Hotliste/Blättern), die Lautstärke (`AudioSendService.output_volume_percent`),
+   den Ansager und `system_control` (Herunterfahren).
+4. **Ansager** (`Announcer`): Sprachausgabe in eigenem Thread, unterbrechbar
+   (jeder Tastendruck stoppt die laufende Ansage), plus kurze Quittungstöne und
+   optional Vibration (GPIO16). TTS hinter einer Schnittstelle; Tests nutzen ein
+   Fake-Backend, das nur die Texte sammelt.
+5. **Betriebsart** `python main.py --box-keypad`: kopflos (Empfang + Tasten +
+   Ansagen, keine Konsole), per systemd beim Booten gestartet. `--box` bleibt der
+   Konsolen-Testmodus für Sehende.
+
+### Gestenregeln (in `config/keypad.local.json` einstellbar)
+
+- **lang** ab 0,7 s; **lang-3s** = 3,0 s (nur großer Kreis, Herunterfahren).
+- **doppelt** = zweiter Druck binnen 0,35 s.
+- Tasten **mit** Doppel-Funktion warten diese 0,35 s, bevor „kurz" auslöst; Tasten
+  **ohne** lösen „kurz" sofort beim Loslassen aus (flüssige Bedienung).
+- **PTT** läuft nie über die Gestenerkennung: Drücken = Senden an, Loslassen =
+  Senden aus, sofort (halbduplex: TX schließt RX, wie gehabt).
+- Beim langen Drücken bestätigt ein kurzer Ton + Vibration, dass die Geste erkannt
+  wurde (z. B. Favorit gespeichert).
+
+### Funktionsbelegung (aus dem 12-Tasten-Layout)
+
+| Taste (GPIO) | kurz | lang | doppelt |
+|---|---|---|---|
+| PTT (4) | senden, solange gehalten | – | – |
+| 1 (17) 2 (27) 3 (22) 4 (5) | Hotlist-Platz wählen + verbinden, Ansage | Favorit auf diesen Platz speichern (Ton+Vibration) | – |
+| ◀ (6) | in der Favoritenliste zurück, Eintrag ansagen | – | angesagten Favoriten wählen + verbinden |
+| ▶ (13) | in der Favoritenliste vor, Eintrag ansagen | – | angesagten Favoriten wählen + verbinden |
+| + (26) | lauter, neuen Pegel ansagen | – | – |
+| − (19) | leiser, neuen Pegel ansagen | – | – |
+| • Info (23) | „Wo bin ich": Netz, Talkgroup, Lautstärke | voller Status: WLAN/IP, Web-Adresse, Version | letzte Ansage wiederholen |
+| X (25) | „Wer war das?": letzte Station (Rufzeichen, Name, TG, vor wie viel Sekunden) | Netz wechseln DMR ↔ FM, Ansage | – |
+| ◯ großer Kreis (24) | – | 3 s: Herunterfahren mit Ansage | – |
+
+### Sprachausgabe
+
+- **Vorschlag: `espeak-ng`** (offline, deutsche Stimme, beliebiger Text inkl.
+  Zahlen/Rufzeichen; leichtgewichtig, Pi-tauglich). Installation per `apt`.
+  Klingt etwas roboterhaft. Später optional **Piper** (neuronale TTS, natürlicher,
+  aber schwerer) als austauschbares Backend.
+- Ausgabe über dieselbe USB-Soundkarte wie der Empfang; Ansage mischt sich kurz
+  über den Empfang (halbduplex-Monitor). Jeder Tastendruck unterbricht eine Ansage.
+
+### Neu zu erfassende Daten
+
+- **„Wer war das?"**: kleiner Ringpuffer der letzten Stationen aus den vorhandenen
+  RX-Ruf-Ereignissen (wie `observe_audio_test_call_activity` sie bereits sieht):
+  Rufzeichen, Name, Talkgroup, Zeitpunkt.
+- **Voller Status**: WLAN-SSID und IP (`iwgetid`, `hostname -I`), Web-Adresse
+  `carendmr-box.local`, Version, Anmeldestatus.
+- **Lautstärke**: Schritte von z. B. 10 %, Grenzen 0–400 %, speichern.
+- **Netz wechseln**: DMR-Empfang und FM-Empfang umschalten. **FM-Senden bleibt
+  gesperrt, bis CarenFM freigegeben ist** (keine fremde Software-Kennung).
+
+### Autostart und Ausschalten
+
+- systemd-Dienst `carendmr-box.service`: startet `--box-keypad` beim Booten, startet
+  nach Absturz neu.
+- **Offenes Hardware-Thema**: der große Kreis liegt auf GPIO24, nicht GPIO3 – damit
+  kann er die Box nicht aus dem Halt **einschalten**. Herunterfahren funktioniert;
+  Einschalten vorerst durch Stromstecken, oder Taster auf GPIO3/Pin 5 umlegen
+  (Overlay `gpio-shutdown`). Vor dem Umlöten mit der Lüfter-Belegung abgleichen.
+
+### Tests (ohne Hardware, ohne Ton)
+
+- Gestenerkennung mit simulierter Uhr und eingespielten Events (kurz/lang/lang-3s/
+  doppelt, auch Abgrenzung kurz vs. doppelt, PTT halten).
+- Dispatch: je `(Taste, Geste)` wird die erwartete Controller-Methode aufgerufen
+  (Spion-Objekt).
+- Ansager mit Fake-TTS-Backend (sammelt Texte); kein Audio, kein GPIO.
+
+### Schrittplan
+
+- **0.2.1.117**: Gestenerkennung + `KeypadController` + Dispatch-Tabelle +
+  `FakeButtonSource`-Tests (keine Hardware, kein Ton).
+- **0.2.1.118**: Ansager (espeak-ng) + Quittungston/Vibration; „Wo bin ich",
+  voller Status, Lautstärke; Blättern + Hotlist wählen/speichern.
+- **0.2.1.119**: „Wer war das?" aus RX-Ereignissen; Netz-Wechsel (Empfang);
+  FM-Senden als offen markiert bis CarenFM.
+- **0.2.1.120**: kopfloser `--box-keypad` + systemd-Autostart + Herunterfahren mit
+  Ansage; Test auf dem Pi.
