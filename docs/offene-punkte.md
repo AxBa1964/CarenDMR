@@ -110,12 +110,18 @@ Gestenerkennung (kurz/lang/lang-3s/doppelt), `KeypadController`, Ansager
 - [x] **0.2.1.117 (Schritt 1)**: Gestenerkennung (kurz/lang/doppelt/halten) und
       `KeypadController` mit Dispatch je Taste; Paket `carendmr/box/keypad/`, voll
       getestet ohne Hardware/Ton.
-- [ ] **0.2.1.118 (Schritt 2)**: Ansager (Piper, espeak-ng-Rückfall) + Quittungston/
-      Vibration; Wo-bin-ich/voller Status/Lautstärke; Blättern + Hotlist wählen/speichern
-      an die echte `BoxOperation`/Favoriten anbinden.
+- Teststrategie (29.11.2026): **schrittweise am echten Gerät testen**. Dafür die
+  GPIO-Anbindung in Schritt 2 vorgezogen (Taster sind verlötet und im Selbsttest ok);
+  der Autostart bleibt Schritt 4.
+- [ ] **0.2.1.118 (Schritt 2, soll auf dem Pi laufen)**: Ansager (Piper, espeak-ng-
+      Rückfall) + Quittungston/Vibration; echte Aktionen (Hotlist wählen/speichern,
+      Blättern/wählen, Lautstärke, Wo-bin-ich, voller Status, Wiederholen, PTT) an
+      `BoxOperation`/Favoriten; **GPIO-Tastenquelle + Starter `python main.py
+      --box-keypad`** (von Hand gestartet). „Wer war das?"/Netz-Wechsel sagen noch
+      „nicht verfügbar".
 - [ ] **0.2.1.119 (Schritt 3)**: „Wer war das?" aus RX-Ereignissen; Netz-Wechsel (Empfang).
-- [ ] **0.2.1.120 (Schritt 4)**: kopfloser `--box-keypad` (GPIO-Quelle) + systemd-
-      Autostart + Herunterfahren mit Ansage; Test auf dem Pi.
+- [ ] **0.2.1.120 (Schritt 4)**: systemd-Autostart beim Booten + Herunterfahren mit
+      Ansage; Feinschliff am Pi.
 - [ ] Hardware offen: großer Kreis liegt auf GPIO24, kann die Box nicht aus dem Halt
       einschalten (bräuchte GPIO3/Pin 5). Herunterfahren geht; Einschalten vorerst
       per Stromstecken.
