@@ -118,6 +118,11 @@ ist dafür zu klein. Wünsche des Nutzers:
   Podest dadurch ca. 105 tief). Lautsprecher, Vibrationsmodul und Soundkarte
   werden geklebt (keine Halterungen). Lochgitter für den Lautsprecher wie beim
   ersten Gehäuse.
+- Kabeldurchführung: Der USB-C-Stecker muss durchpassen (fertiges Kabel wird
+  durchgeschoben, nicht neu angelötet). Vorschlag: rechteckige Öffnung für den
+  Stecker + aufgeschraubte, geschlitzte Klemmplatte, die das Kabel hält
+  (Zugentlastung), innen zusätzlich Kabelbinder an zwei Pfosten.
+- [ ] Maße des USB-C-Steckers (Breite × Dicke der Steckerhülle) und Kabeldurchmesser.
 - [ ] „jetzt umsetzen“.
 
 ## Tests in der installierten Exe 0.2.1.92
