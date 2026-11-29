@@ -14,10 +14,13 @@ USB-C-Stromkabel.
 | `box_unterteil` | 1 | PETG | Boden auf dem Druckbett, keine Stützen |
 | `box_deckel` | 1 | PETG | **Oberseite auf dem Druckbett** (Verstärkung und Rippen oben), keine Stützen |
 | `box_kabelklemme` | 1 | PETG | flach |
-| `tastenplatte` | 1 | PETG | wie beim Tastenfeld |
-| `blende` | 1 | PETG schwarz | wie beim Tastenfeld |
 
-Tastenkappen, Plättchen und TPU-Füße: aus `hardware/keypad/cad/out/`.
+**Tastenplatte und Blende werden nicht neu gedruckt:** Die vorhandenen Teile
+vom Tastenfeld (mit eingebauten, gelöteten Schaltern und Kappen) passen
+unverändert – gleiche Maße, gleiche Schraubenlöcher, gleiche Auflage. Nur die
+Leitungen zu den Tasten müssen bis zur GPIO-Leiste des Pi reichen (Vorderkante
+des Pi ca. 20 mm hinter der Podest-Vorderwand). TPU-Füße: aus
+`hardware/keypad/cad/out/`.
 `out/step/box_baugruppe.step` zeigt alles in Einbaulage, mit Platzhaltern
 (grün = Pi mit Lüfter, blau = Soundkarte; nicht drucken).
 

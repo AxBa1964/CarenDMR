@@ -294,18 +294,19 @@ def lid(b: BoxParams) -> cq.Workplane:
 # ---------------------------------------------------------------- Export
 
 def parts(b: BoxParams) -> dict[str, cq.Workplane]:
-    p = b.keypad()
+    """Neu zu druckende Teile. Tastenplatte und Blende werden vom Tastenfeld
+    übernommen (gleiche Maße, Schalter bleiben eingebaut) und nur in der
+    Baugruppe gezeigt."""
     return {
         "box_unterteil": housing(b),
         "box_deckel": lid(b),
         "box_kabelklemme": clamp_plate(b),
-        "tastenplatte": tf.key_plate(p),
-        "blende": tf.bezel(p),
     }
 
 
 def assembly(b: BoxParams, built: dict[str, cq.Workplane]) -> cq.Assembly:
     p = b.keypad()
+    built = {**built, "tastenplatte": tf.key_plate(p), "blende": tf.bezel(p)}
     asm = cq.Assembly(name="carendmr_box")
     asm.add(built["box_unterteil"], name="unterteil", color=cq.Color(0.85, 0.88, 0.92))
     seat_drop = p.plate_t / p.cos

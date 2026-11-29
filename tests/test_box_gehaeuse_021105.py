@@ -9,7 +9,7 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 CAD = ROOT / "hardware" / "box" / "cad"
-PARTS = ("box_unterteil", "box_deckel", "box_kabelklemme", "tastenplatte", "blende")
+PARTS = ("box_unterteil", "box_deckel", "box_kabelklemme")
 
 
 def test_files_exported():
@@ -114,3 +114,12 @@ def test_lid_has_gooseneck_and_six_screws(box, built):
     gx, gy = b.goose_xy(p)
     probe = box._box(gx - 3.5, gx + 3.5, gy - 3.5, gy + 3.5, -10, 10)
     assert _volume(built["box_deckel"].intersect(probe)) < 1e-6   # Loch für M10
+
+
+def test_key_plate_and_bezel_reused_from_keypad(box, built):
+    assert "tastenplatte" not in built and "blende" not in built
+    assert not (CAD / "out" / "stl" / "tastenplatte.stl").exists()
+    b = box.BoxParams()
+    p, ref = b.keypad(), box.tf.Params()
+    assert p.plate_screws() == ref.plate_screws()
+    assert p.plate_w == ref.plate_w and p.plate_len == ref.plate_len
