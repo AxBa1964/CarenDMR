@@ -71,6 +71,29 @@ Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.115.
 - [ ] Einrichtungsassistent (abbrechbar, Schritt für Schritt).
 - [ ] Erst auf dem Pi testen; mDNS-Name carendmr-box.local einrichten.
 
+### Optik und Bedienung überarbeiten (gewünscht 29.11.2026)
+
+Die Web-App ist funktional, aber noch „EDV zu Fuß". 90 % der Einrichtung macht ein
+Sehender – auch für den soll es bequem sein, ohne die Barrierefreiheit (ADR-0014)
+für Caren aufzugeben. Reihenfolge und Beschriftungen nicht ändern, nur Optik/Bedienung.
+
+- [ ] **Breiteres Layout**: Hauptbereich/Menü von `max-width:44rem` auf ca. 64–72rem.
+      Dann steht das Hauptmenü wieder in einer Zeile (bricht aktuell um). Eingabefelder
+      per `max-width` weiter schmal halten (Lesbarkeit).
+- [ ] **Favoritenliste kompakter**: eine Tabellen-/Zeilenoptik, pro Favorit nur eine
+      Zeile mit kleinen Schaltflächen ▲ nach oben, ▼ nach unten, ✕ entfernen (mit
+      `aria-label`), statt drei großer Buttons je Favorit. Skaliert auch bei 30+ TGs.
+- [ ] **Maus-Komfort (gewählt 29.11.2026)**: Favoriten mit der Maus per Ziehen
+      (Drag-and-Drop) umsortieren, wie bei KDMR. Kleines JavaScript, das die neue
+      Reihenfolge absendet (neue Aktion „reorder"). Die ▲/▼-Buttons bleiben als
+      barrierefreier Weg erhalten (Drag ist nur für Sehende; ohne JS funktioniert
+      weiter alles).
+- [ ] **Hotliste 1–4 klarer**: kompakte 4-Zeilen-Tabelle (Taste 1–4). Das Auswahlfeld
+      je Platz zeigt den aktuell belegten Favoriten vorausgewählt (oder „— frei —"),
+      nicht immer den ersten Eintrag („Deutschland 262"). Setzen/Leeren je Zeile inline.
+- [ ] **Seite ruhiger**: „Favorit hinzufügen" und „Sichern und laden" in ausklappbare
+      Abschnitte (`<details>`), damit Liste und Hotliste im Vordergrund stehen.
+
 ## CarenDMR.box (nach Lieferung des Pi 4)
 
 - [ ] Pi einrichten und Codec messen nach `docs/CARENDMR_BOX_PI_EINRICHTUNG.md`;
