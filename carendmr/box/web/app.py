@@ -310,9 +310,11 @@ class BoxWebApp:
         action = request.form.get("aktion", "")
         try:
             if action == "save_levels":
+                # Ein einziger Mikrofon-Regler: „Mikrofon-Lautstärke (dB)".
+                # Der reine Abschwäch-Pegel in Prozent bleibt intern auf 100.
                 levels.save(
                     output_volume_percent=request.form.get("volume", "100"),
-                    microphone_gain_percent=request.form.get("gain", "100"),
+                    microphone_gain_percent=100,
                     tx_input_gain_db=request.form.get("boost", "0"),
                 )
                 return show(message="Lautstärke gespeichert.")

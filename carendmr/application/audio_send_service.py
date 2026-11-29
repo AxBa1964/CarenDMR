@@ -256,8 +256,8 @@ class LivePcmCapture:
                 # 100 % = Faktor 1.0 und damit exakt die 9/10-Referenzstrecke.
                 # Es gibt bewusst keine Verstärkung oberhalb des Rohsignals.
                 tx_factor = max(0.0, min(1.0, service.gain_percent / 100.0))
-                # Mikrofon-Verstärkung (0 dB = unverändert); hebt ein leises Mikrofon
-                # an. Das anschließende Clippen schützt vor Übersteuerung.
+                # Mikrofon-Lautstärke in dB (0 = unverändert, minus = leiser,
+                # plus = lauter). Das anschließende Clippen schützt vor Übersteuerung.
                 tx_mono = mono * tx_factor * service.tx_input_gain_factor
                 tx_pcm = np.clip(
                     np.rint(np.clip(tx_mono, -1.0, 1.0) * 32767.0),
@@ -578,6 +578,7 @@ class AudioSendService:
     def audio_debug_wav_enabled(self) -> bool:
         return self._audio_debug_wav_enabled
 
+    MIN_TX_INPUT_GAIN_DB = -20.0
     MAX_TX_INPUT_GAIN_DB = 24.0
 
     @classmethod
@@ -586,7 +587,7 @@ class AudioSendService:
             db = float(value)
         except (TypeError, ValueError):
             db = 0.0
-        return max(0.0, min(cls.MAX_TX_INPUT_GAIN_DB, db))
+        return max(cls.MIN_TX_INPUT_GAIN_DB, min(cls.MAX_TX_INPUT_GAIN_DB, db))
 
     @property
     def tx_input_gain_db(self) -> float:

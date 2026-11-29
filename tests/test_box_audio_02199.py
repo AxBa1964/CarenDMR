@@ -172,9 +172,10 @@ def test_test_tone_busy_device_shows_friendly_error(tmp_path):
 
 
 def test_number_fields_enforce_min_max(tmp_path):
-    """0.2.1.114: Zahlenfelder begrenzen die Eingabe im Browser (min/max)."""
+    """0.2.1.114/115: Zahlenfelder begrenzen die Eingabe im Browser (min/max)."""
     app, token = _app(tmp_path, audio_factory=lambda r: FakeAudio(r))
     page = app.handle(Request("GET", "/audio", {}, {SESSION_COOKIE: token})).body
-    assert 'name="boost"' in page and 'max="24"' in page
-    assert 'name="gain"' in page and 'max="100"' in page
+    assert 'name="boost"' in page and 'max="24"' in page and 'min="-20"' in page
     assert 'name="volume"' in page and 'max="400"' in page
+    # 0.2.1.115: der reine Prozent-Regler ist mit der dB-Lautstärke zusammengefasst.
+    assert 'name="gain"' not in page

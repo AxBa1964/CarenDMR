@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.115 – Ein Mikrofon-Regler statt zwei
+
+- Vereinfacht: Die Box-Audio-Seite hatte zwei leicht verwechselbare Mikrofon-Regler – einen Prozent-Pegel, der „nur leiser machen“ konnte, und eine dB-Verstärkung. Jetzt gibt es nur noch einen Regler **„Mikrofon-Lautstärke (dB)"** von −20 bis +24 (0 = unverändert, minus = leiser, plus = lauter).
+- `tx_input_gain_db` deckt jetzt den vollen Bereich ab (−20 bis +24 dB). Der reine Prozent-Pegel bleibt in der Box intern auf 100 %.
+- Für den Desktop ändert sich die Bedienung nicht (Standard 0 dB); der Prozent-Regler des Hauptfensters bleibt bestehen.
+
 ## 0.2.1.114 – Audio-Einstellungen konsistent und begrenzt
 
 - Behoben: Die Box-Web-App ließ beim Mikrofonpegel bis 400 % zu, der Funkkern erlaubt aber nur 0–100 % (Pegel kann nur abschwächen). Dadurch startete `--box` mit „Die Mikrofonverstärkung muss zwischen 0 und 100 Prozent liegen“ nicht mehr.

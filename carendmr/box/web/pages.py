@@ -323,10 +323,9 @@ def audio_page(
         f'<input type="hidden" name="csrf" value="{escape(csrf)}">'
         + _field("volume", "Empfangslautstärke (Prozent)", str(volume), kind="number",
                  inputmode="numeric", hint="0–400", minimum=0, maximum=400)
-        + "\n" + _field("gain", "Mikrofonpegel (Prozent)", str(gain), kind="number",
-                        inputmode="numeric", hint="0–100, kann nur leiser machen", minimum=0, maximum=100)
-        + "\n" + _field("boost", "Mikrofon-Verstärkung (dB)", str(boost_db), kind="number",
-                        inputmode="numeric", hint="0–24, hebt ein leises Mikrofon beim Senden an", minimum=0, maximum=24)
+        + "\n" + _field("boost", "Mikrofon-Lautstärke (dB)", str(boost_db), kind="number",
+                        inputmode="numeric", hint="−20 bis +24, 0 = unverändert, höher = lauter",
+                        minimum=-20, maximum=24)
         + '\n<button type="submit" name="aktion" value="save_levels">Speichern</button></form>'
     )
 

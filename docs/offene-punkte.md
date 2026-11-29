@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 27.11.2026, Version 0.2.1.114.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.115.
 
 ## Stand
 
@@ -65,7 +65,9 @@ Einzige Quelle für den Projektstand. Stand: 27.11.2026, Version 0.2.1.114.
       Update-Funktion, Sicherung wieder einspielen (Restore).
 - [ ] Audio-Seite: beim Öffnen die gespeicherte Geräteauswahl anzeigen (nicht das
       erste Gerät); USB-Soundkarte fest über den Namen binden (hw-Nummer kann wechseln).
-- [ ] Senden/Papagei: Mikrofonpegel passend einstellen; PTT über GPIO statt Tastatur.
+- [ ] Senden/Papagei: Mikrofon-Lautstärke (dB) passend einstellen; PTT über GPIO statt Tastatur.
+      (0.2.1.115: ein Regler „Mikrofon-Lautstärke (dB)" −20 bis +24 statt zweier
+      Mikrofon-Regler. Caren am Papagei die beste dB-Zahl ausprobieren lassen.)
 - [ ] Einrichtungsassistent (abbrechbar, Schritt für Schritt).
 - [ ] Erst auf dem Pi testen; mDNS-Name carendmr-box.local einrichten.
 

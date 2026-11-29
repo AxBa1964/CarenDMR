@@ -11,6 +11,7 @@ from pathlib import Path
 
 MAX_OUTPUT_PERCENT = 400
 MAX_MIC_PERCENT = 100
+MIN_TX_GAIN_DB = -20
 MAX_TX_GAIN_DB = 24
 SETTINGS_FILE = "audio_send.local.json"
 
@@ -46,7 +47,7 @@ class BoxAudioSettings:
         data = self._load()
         data["output_volume_percent"] = self._require(output_volume_percent, "Die Lautstärke", MAX_OUTPUT_PERCENT)
         data["microphone_gain_percent"] = self._require(microphone_gain_percent, "Der Mikrofonpegel", MAX_MIC_PERCENT)
-        data["tx_input_gain_db"] = self._require_db(tx_input_gain_db, "Die Mikrofon-Verstärkung")
+        data["tx_input_gain_db"] = self._require_db(tx_input_gain_db, "Die Mikrofon-Lautstärke")
         self._path.parent.mkdir(parents=True, exist_ok=True)
         tmp = self._path.with_suffix(".tmp")
         tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -62,7 +63,7 @@ class BoxAudioSettings:
     @staticmethod
     def _clamp_db(value: object) -> int:
         try:
-            return max(0, min(MAX_TX_GAIN_DB, int(round(float(value)))))
+            return max(MIN_TX_GAIN_DB, min(MAX_TX_GAIN_DB, int(round(float(value)))))
         except (TypeError, ValueError):
             return 0
 
@@ -72,8 +73,8 @@ class BoxAudioSettings:
             number = int(round(float(value)))
         except (TypeError, ValueError) as error:
             raise BoxAudioSettingsError(f"{label} muss eine Zahl sein.") from error
-        if not 0 <= number <= MAX_TX_GAIN_DB:
-            raise BoxAudioSettingsError(f"{label} muss zwischen 0 und {MAX_TX_GAIN_DB} dB liegen.")
+        if not MIN_TX_GAIN_DB <= number <= MAX_TX_GAIN_DB:
+            raise BoxAudioSettingsError(f"{label} muss zwischen {MIN_TX_GAIN_DB} und {MAX_TX_GAIN_DB} dB liegen.")
         return number
 
     @staticmethod

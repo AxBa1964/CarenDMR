@@ -19,7 +19,9 @@ def test_gain_factor_and_bounds():
     assert AudioSendService._validate_tx_input_gain(0) == 0.0
     assert AudioSendService._validate_tx_input_gain(6) == 6.0
     assert AudioSendService._validate_tx_input_gain(99) == AudioSendService.MAX_TX_INPUT_GAIN_DB
-    assert AudioSendService._validate_tx_input_gain(-5) == 0.0
+    # 0.2.1.115: ein Regler kann auch leiser machen (negativer dB-Bereich).
+    assert AudioSendService._validate_tx_input_gain(-5) == -5.0
+    assert AudioSendService._validate_tx_input_gain(-99) == AudioSendService.MIN_TX_INPUT_GAIN_DB
     assert AudioSendService._validate_tx_input_gain("laut") == 0.0
 
 
@@ -50,8 +52,13 @@ def test_box_settings_roundtrip_with_boost(tmp_path):
 
 
 def test_box_settings_boost_bounds(tmp_path):
-    with pytest.raises(BoxAudioSettingsError, match="Verstärkung"):
+    with pytest.raises(BoxAudioSettingsError, match="Lautstärke"):
         BoxAudioSettings(tmp_path).save(output_volume_percent=100, microphone_gain_percent=100, tx_input_gain_db=40)
+    with pytest.raises(BoxAudioSettingsError, match="Lautstärke"):
+        BoxAudioSettings(tmp_path).save(output_volume_percent=100, microphone_gain_percent=100, tx_input_gain_db=-40)
+    # Negativer Bereich (leiser) ist jetzt erlaubt.
+    BoxAudioSettings(tmp_path).save(output_volume_percent=100, microphone_gain_percent=100, tx_input_gain_db=-12)
+    assert BoxAudioSettings(tmp_path).tx_input_gain_db() == -12
 
 
 def test_box_settings_default_boost_zero(tmp_path):
@@ -77,7 +84,7 @@ def _csrf(app, token):
 def test_audio_page_shows_boost_field(tmp_path):
     app, token = _app(tmp_path)
     page = app.handle(Request("GET", "/audio", {}, {SESSION_COOKIE: token})).body
-    assert "Mikrofon-Verstärkung (dB)" in page
+    assert "Mikrofon-Lautstärke (dB)" in page
 
 
 def test_audio_save_boost(tmp_path):
