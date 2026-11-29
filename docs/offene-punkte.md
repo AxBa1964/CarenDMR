@@ -93,6 +93,18 @@ Skizze: `docs/entwurf/blende_vorschlag.png`. Entschieden:
       `claude/lucid-dirac-3b4o0u`) fehlen noch auf diesem Zweig; die Versionsnummern
       0.2.1.93–0.2.1.96 sind auf beiden Zweigen doppelt vergeben.
 
+## Box-Gehäuse für Raspberry Pi 4B (Wunsch 29.11.2026, noch nicht umgesetzt)
+
+Grund: Der Pico reicht nicht, die Box läuft auf dem Pi 4B; das Tastenfeld-Gehäuse
+ist dafür zu klein. Wünsche des Nutzers:
+- Tastenplatte, Blende und Grundgehäuse vorne unverändert übernehmen
+  (Breite 145, vorne 20 hoch, Schräge 7°, Platte 140 × 112).
+- Hinten mehr Platz: Pi 4B im Gehäuse verschraubt (Aufnahmen/Abstandshalter).
+- USB-Soundkarte liegt innen; USB-, HDMI-Buchsen usw. werden nicht nach außen geführt.
+- Nach außen nur das USB-C-Stromkabel (mit Zugentlastung).
+- [ ] Vorschlag mit Rückfragen (Maße Pi mit Lüfter, Soundkarte, Lautsprecher,
+      Belüftung, SD-Karte, Mikrofon) – dann „jetzt umsetzen“.
+
 ## Tests in der installierten Exe 0.2.1.92
 
 - [ ] QRZ-Karte (QtWebEngine) funktioniert nach dem Verschlanken noch.
