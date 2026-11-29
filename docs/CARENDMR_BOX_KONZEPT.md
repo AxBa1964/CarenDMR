@@ -178,25 +178,34 @@ Tasten schalten gegen Masse (GND); der Pi nutzt interne Pull-ups
 (`gpiozero`/`RPi.GPIO`, Pull-up, aktiv bei LOW). Angaben in BCM-Nummer und
 physischem Pin der 40-poligen Leiste.
 
-| Funktion | GPIO (BCM) | Pin |
+**Gelötet wird nach dem physischen Pin (erste Spalte).** Die BCM-Nummer braucht
+nur die Software. Achtung: BCM-Nummer ≠ physischer Pin (z. B. BCM-GPIO20 liegt auf
+physischem Pin 38, nicht auf Pin 20).
+
+| Physischer Pin | Funktion | GPIO (BCM, für Software) |
 |---|---|---|
-| Ein/Aus | GPIO3 | 5 |
-| PTT | GPIO4 | 7 |
-| Taste 1 | GPIO17 | 11 |
-| Taste 2 | GPIO27 | 13 |
-| Taste 3 | GPIO22 | 15 |
-| Taste 4 | GPIO5 | 29 |
-| ◀ links (blättern) | GPIO6 | 31 |
-| ▶ rechts (blättern) | GPIO13 | 33 |
-| − leiser | GPIO19 | 35 |
-| + lauter | GPIO26 | 37 |
-| Info / Wo bin ich | GPIO23 | 16 |
-| Netz (DMR/FM) | GPIO24 | 18 |
-| Wer war das? | GPIO25 | 22 |
-| Wiederholen | GPIO12 | 32 |
-| Vibrationsmodul IN | GPIO16 | 36 |
-| Verstärker PAM8302 SD (stumm) | GPIO20 | 38 |
-| Masse (GND, mehrfach) | – | 6, 9, 14, 20, 25, 30, 34, 39 |
+| 5 | Ein/Aus | GPIO3 |
+| 7 | PTT | GPIO4 |
+| 11 | Taste 1 | GPIO17 |
+| 13 | Taste 2 | GPIO27 |
+| 15 | Taste 3 | GPIO22 |
+| 29 | Taste 4 | GPIO5 |
+| 31 | ◀ links (blättern) | GPIO6 |
+| 33 | ▶ rechts (blättern) | GPIO13 |
+| 35 | − leiser | GPIO19 |
+| 37 | + lauter | GPIO26 |
+| 16 | Info / Wo bin ich | GPIO23 |
+| 18 | Netz (DMR/FM) | GPIO24 |
+| 22 | Wer war das? | GPIO25 |
+| 32 | Wiederholen | GPIO12 |
+| 36 | Vibrationsmodul IN | GPIO16 |
+| 38 | Verstärker PAM8302 SD (stumm, später) | GPIO20 |
+| 9, 14, 25, 30, 34, 39 | Masse (GND) – frei nutzbar | – |
+
+Belegt durch Hardware (nicht für Tasten verwenden):
+- **Pin 4 (5 V) und Pin 6 (GND): Lüfter.**
+- **Pin 2 (5 V): Verstärker VIN.**
+- **Pin 20 (GND): Verstärker GND.**
 
 - **Ein/Aus an GPIO3 (Pin 5)** ist bewusst gewählt: Der Pi 4 startet aus dem
   heruntergefahrenen Zustand, wenn GPIO3 gegen Masse gezogen wird (Overlay
@@ -209,9 +218,10 @@ physischem Pin der 40-poligen Leiste.
 
 - Eingang von der **grünen** Buchse der Soundkarte: Plus (Spitze+Ring) an **A+**,
   Masse (Schaft) an **A−**.
-- **VIN** an 5 V (Pin 4), **GND** an Pin 6.
+- **VIN** an 5 V (Pin 2, weil Pin 4 der Lüfter belegt), **GND** an Pin 20.
 - **OUT+** und **OUT−** an den Lautsprecher – **OUT− nie an Masse** (Brückenausgang).
-- **SD** an **GPIO20 (Pin 38)**: Box schaltet den Verstärker zwischen Tönen stumm.
+- **SD** (Stummschaltung): fürs Erste an **VIN** (Verstärker immer an). Später an den
+  physischen **Pin 38** (BCM-GPIO20), damit die Box zwischen Tönen stummschaltet.
 - Lautstärke grob am Trimmpoti, fein in der Software.
 
 ### Mikrofon gegen Brummen
