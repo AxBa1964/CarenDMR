@@ -66,6 +66,11 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Hardware-Selbsttest der Box: Lautsprecher, Mikrofon, Tasten, Vibration (ohne Funk)",
     )
     parser.add_argument(
+        "--box-keypad",
+        action="store_true",
+        help="Box-Betriebsart mit GPIO-Tasten und Sprachansagen (Raspberry Pi)",
+    )
+    parser.add_argument(
         "--box-web",
         action="store_true",
         help="startet die Web-Verwaltung der CarenDMR-Box (Übersicht, DMR-Station)",
@@ -272,6 +277,13 @@ def run(argv: Sequence[str] | None = None) -> int:
     if args.box_selftest:
         from carendmr.box.selftest import run_selftest
         return run_selftest(project_root)
+    if args.box_keypad:
+        if any((args.gui, args.easy, args.listen, args.tg_monitor, args.fm_listen,
+                args.codec_benchmark, args.box, args.box_web)):
+            print("--box-keypad kann nicht mit einer anderen Betriebsart kombiniert werden.", file=sys.stderr)
+            return 2
+        from carendmr.box.keypad.runner import run_box_keypad
+        return run_box_keypad(project_root)
     if args.box:
         if any((args.gui, args.easy, args.listen, args.tg_monitor, args.fm_listen, args.codec_benchmark, args.box_web)):
             print("--box kann nicht mit einer anderen Betriebsart kombiniert werden.", file=sys.stderr)

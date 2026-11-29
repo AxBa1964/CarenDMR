@@ -1,0 +1,187 @@
+"""Sprachausgabe (Ansager) der Box-Tastatur.
+
+Der ``Announcer`` spricht Texte nacheinander, lässt sich unterbrechen (jeder neue
+Tastendruck stoppt die laufende Ansage) und kann einen Quittungston plus Vibration
+auslösen. Die eigentliche Stimme liegt hinter der Schnittstelle ``Voice``:
+
+- ``FakeVoice``   – sammelt nur die Texte (Tests, kein Audio)
+- ``PiperVoice``  – neuronale TTS (natürliche Stimme), gewählt für die Box
+- ``EspeakVoice`` – Rückfall über ``espeak-ng``, falls Piper/Modell fehlen
+
+So fällt die Box nie stumm aus: ohne Piper spricht sie espeak-ng, im Test die
+Fake-Stimme. Audio-, Piper- und espeak-Aufrufe werden erst zur Laufzeit importiert,
+damit das Modul überall (auch ohne Soundkarte) ladbar und testbar bleibt.
+"""
+from __future__ import annotations
+
+import queue
+import threading
+from pathlib import Path
+from typing import Callable, Protocol
+
+
+class Voice(Protocol):
+    def speak(self, text: str, stop: threading.Event) -> None: ...
+
+
+class FakeVoice:
+    """Stimme für Tests: merkt sich die gesprochenen Texte, spielt nichts ab."""
+
+    def __init__(self) -> None:
+        self.spoken: list[str] = []
+
+    def speak(self, text: str, stop: threading.Event) -> None:
+        self.spoken.append(text)
+
+
+def _play_wav_bytes(wav_bytes: bytes, *, device_index: int | None, stop: threading.Event) -> None:
+    """Spielt WAV-Daten ab und bricht ab, wenn ``stop`` gesetzt wird."""
+    import io
+    import wave
+
+    import numpy as np
+    import sounddevice as sd
+
+    with wave.open(io.BytesIO(wav_bytes), "rb") as wav:
+        rate = wav.getframerate()
+        channels = wav.getnchannels()
+        frames = wav.readframes(wav.getnframes())
+    audio = np.frombuffer(frames, dtype=np.int16).astype("float32") / 32768.0
+    if channels > 1:
+        audio = audio.reshape(-1, channels)
+    sd.play(audio, rate, device=device_index)
+    try:
+        while sd.get_stream().active:
+            if stop.is_set():
+                sd.stop()
+                return
+            stop.wait(0.05)
+    finally:
+        sd.wait()
+
+
+class EspeakVoice:
+    """Rückfall-Stimme über ``espeak-ng`` (robust, etwas roboterhaft)."""
+
+    def __init__(self, *, device_index: int | None = None, language: str = "de",
+                 words_per_minute: int = 160) -> None:
+        self._device_index = device_index
+        self._language = language
+        self._wpm = int(words_per_minute)
+
+    def speak(self, text: str, stop: threading.Event) -> None:
+        import subprocess
+
+        result = subprocess.run(
+            ["espeak-ng", "--stdout", "-v", self._language, "-s", str(self._wpm), text],
+            capture_output=True, check=True,
+        )
+        if not stop.is_set():
+            _play_wav_bytes(result.stdout, device_index=self._device_index, stop=stop)
+
+
+class PiperVoice:
+    """Neuronale TTS über das ``piper``-Kommando und ein deutsches Stimmmodell.
+
+    Erwartet Modell (``.onnx``) und daneben die Konfiguration (``.onnx.json``).
+    Piper liest den Text von der Standardeingabe und schreibt WAV in eine Datei.
+    """
+
+    def __init__(self, model_path: Path, *, config_path: Path | None = None,
+                 binary: str = "piper", device_index: int | None = None) -> None:
+        self.model_path = Path(model_path)
+        self.config_path = Path(config_path) if config_path else None
+        self._binary = binary
+        self._device_index = device_index
+
+    def speak(self, text: str, stop: threading.Event) -> None:
+        import subprocess
+        import tempfile
+
+        with tempfile.NamedTemporaryFile(suffix=".wav", delete=True) as tmp:
+            command = [self._binary, "--model", str(self.model_path), "--output_file", tmp.name]
+            if self.config_path is not None:
+                command += ["--config", str(self.config_path)]
+            subprocess.run(command, input=text.encode("utf-8"), capture_output=True, check=True)
+            if stop.is_set():
+                return
+            wav_bytes = Path(tmp.name).read_bytes()
+        _play_wav_bytes(wav_bytes, device_index=self._device_index, stop=stop)
+
+
+class Announcer:
+    """Spricht Texte nacheinander; jeder neue Text unterbricht den laufenden.
+
+    ``synchronous=True`` spricht sofort im aufrufenden Thread (für Tests). Sonst
+    arbeitet ein Hintergrund-Thread die Warteschlange ab.
+    """
+
+    def __init__(self, voice: Voice, *, synchronous: bool = False,
+                 tone: Callable[[], None] | None = None,
+                 vibration: Callable[[], None] | None = None) -> None:
+        self._voice = voice
+        self._tone = tone
+        self._vibration = vibration
+        self._last_text = ""
+        self._synchronous = synchronous
+        self._stop = threading.Event()
+        if synchronous:
+            self._queue = None
+            self._thread = None
+        else:
+            self._queue: queue.Queue[str] = queue.Queue()
+            self._thread = threading.Thread(target=self._run, name="CarenDMR-Ansager", daemon=True)
+            self._thread.start()
+
+    def announce(self, text: str, *, interrupt: bool = True) -> None:
+        if not text:
+            return
+        self._last_text = text
+        if self._synchronous:
+            self._stop.clear()
+            self._speak(text)
+            return
+        if interrupt:
+            self._stop.set()
+            self._drain()
+        self._queue.put(text)
+
+    def repeat(self) -> None:
+        if self._last_text:
+            self.announce(self._last_text)
+
+    def confirm(self) -> None:
+        """Kurzer Quittungston und Vibration (z. B. Favorit gespeichert)."""
+        for action in (self._tone, self._vibration):
+            if action is not None:
+                try:
+                    action()
+                except Exception:
+                    pass
+
+    def _drain(self) -> None:
+        try:
+            while True:
+                self._queue.get_nowait()
+        except queue.Empty:
+            pass
+
+    def _run(self) -> None:
+        while True:
+            text = self._queue.get()
+            if text is None:
+                return
+            self._stop.clear()
+            self._speak(text)
+
+    def _speak(self, text: str) -> None:
+        try:
+            self._voice.speak(text, self._stop)
+        except Exception:
+            # Eine fehlgeschlagene Ansage darf den Betrieb nie anhalten.
+            pass
+
+    def close(self) -> None:
+        self._stop.set()
+        if self._thread is not None:
+            self._queue.put(None)

@@ -1,0 +1,51 @@
+"""Status-Angaben der Box für die Ansagen „Wo bin ich" und „voller Status".
+
+Liest Version, IP-Adresse, WLAN-Name und Web-Adresse. Die Kommandos sind
+injizierbar, damit das ohne echten Pi testbar ist.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Callable
+
+from carendmr.version import __version__
+
+WEB_ADDRESS = "carendmr-box.local, Port 8080"
+
+# Ein Kommando-Runner liefert die (getrimmte) Ausgabe oder "" bei Fehler.
+Runner = Callable[[list[str]], str]
+
+
+def _default_runner(command: list[str]) -> str:
+    import subprocess
+
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, timeout=5.0)
+    except (OSError, subprocess.SubprocessError):
+        return ""
+    return (result.stdout or "").strip()
+
+
+@dataclass(frozen=True)
+class BoxStatus:
+    version: str
+    ip_address: str
+    wifi_name: str
+    web_address: str = WEB_ADDRESS
+
+    def spoken(self) -> str:
+        ip = self.ip_address or "unbekannt"
+        wifi = self.wifi_name or "unbekannt"
+        return (f"Version {self.version}. WLAN {wifi}. "
+                f"IP-Adresse {ip}. Web-Verwaltung {self.web_address}.")
+
+
+def box_status(*, runner: Runner | None = None) -> BoxStatus:
+    run = runner or _default_runner
+    ip = run(["hostname", "-I"]).split()
+    wifi = run(["iwgetid", "-r"])
+    return BoxStatus(
+        version=__version__,
+        ip_address=ip[0] if ip else "",
+        wifi_name=wifi,
+    )

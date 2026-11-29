@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1.118 – GPIO-Tastensteuerung Schritt 2: Ansagen, echte Aktionen, Pi-Betrieb
+
+- Sprachausgabe (`Announcer`): spricht Ansagen nacheinander, lässt sich unterbrechen (jeder Tastendruck stoppt die laufende Ansage), plus Quittungston und Vibration. Stimme austauschbar: **Piper** (neuronale TTS, gewählt) mit **espeak-ng als automatischem Rückfall** – die Box fällt nie stumm aus. Fake-Stimme für Tests.
+- Echte Tastatur-Aktionen (`BoxKeypadActions`): Hotlist-Platz wählen/speichern, durch Favoriten blättern und wählen, Lautstärke lauter/leiser (sofort wirksam, gespeichert), „Wo bin ich", voller Status (Version/IP/WLAN/Web-Adresse), letzte Ansage wiederholen, PTT, Herunterfahren. „Wer war das?" und Netz-Wechsel sagen noch „kommt im nächsten Schritt".
+- GPIO-Tastenquelle (`gpiozero`) und kopfloser Betrieb **`python main.py --box-keypad`**: echte Taster + Ansagen auf dem Pi. Von Hand gestartet; Autostart beim Booten folgt in 0.2.1.120.
+- Tasten-Konfiguration `config/keypad.local.json` (Vorlage `keypad.example.json`): GPIO-Zuordnung, Vibration, Lautstärke-Schritt, TTS-Einstellungen. Lautstärke am Empfang live über `receive_service`.
+- Anleitung zum Testen auf dem Pi (Sprachausgabe installieren, Piper optional) in `docs/CARENDMR_BOX_PI_EINRICHTUNG.md`.
+
 ## 0.2.1.117 – GPIO-Tastensteuerung Schritt 1: Gestenerkennung und Dispatch
 
 - Neues Paket `carendmr/box/keypad/` (Qt-frei, ohne Hardware und ohne Ton testbar).

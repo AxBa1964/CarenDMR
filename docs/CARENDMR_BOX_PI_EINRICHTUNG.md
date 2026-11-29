@@ -111,3 +111,67 @@ cd ~/CarenDMR
 
 Alle nötigen Pakete sind in Schritt 3 oben enthalten (System: `libportaudio2`,
 `swig`, `liblgpio-dev`; Python: `sounddevice`, `scipy`, `lgpio`, `gpiozero`).
+
+## 8. GPIO-Tasten mit Sprachansagen testen (ab 0.2.1.118)
+
+Die 12 Taster steuern die Box; jede Aktion wird angesagt. Belegung und GPIO-
+Zuordnung stehen in `docs/CARENDMR_BOX_KONZEPT.md`.
+
+### 8.1 Sprachausgabe installieren
+
+Für den ersten Test genügt **espeak-ng** (robuste Stimme, sofort da):
+
+```bash
+sudo apt install -y espeak-ng
+```
+
+GPIO-Pakete (falls noch nicht aus Schritt 3): `.venv/bin/pip install gpiozero lgpio`.
+
+### 8.2 Starten
+
+```bash
+cd ~/CarenDMR
+git pull
+.venv/bin/python main.py --box-keypad
+```
+
+- Die Box sagt „Box bereit. Tasten sind aktiv." und verbindet auf die Start-
+  Talkgroup. Jetzt die echten Taster drücken:
+  - **1–4** kurz: Hotlist-Platz wählen · lang: angesagten Favoriten dort speichern
+  - **◀ ▶**: durch die Favoriten blättern (werden angesagt) · doppelt: wählen
+  - **+ −**: lauter/leiser (wird angesagt)
+  - **• Info**: „Wo bin ich" · lang: voller Status · doppelt: letzte Ansage wiederholen
+  - **PTT** halten: senden
+  - **X** und **Netz-Wechsel**: sagen noch „kommt im nächsten Schritt"
+  - **◯ großer Kreis** 3 s: Herunterfahren
+- Beenden mit **Strg+C**.
+
+Audiogeräte vorher einmal in der Web-Verwaltung wählen (USB-Soundkarte). `--box`
+und `--box-keypad` nicht gleichzeitig laufen lassen (die Soundkarte kann nur ein
+Programm öffnen).
+
+### 8.3 Optional: natürliche Stimme mit Piper
+
+Für eine natürlichere Ansage statt espeak-ng:
+
+```bash
+.venv/bin/pip install piper-tts
+mkdir -p ~/CarenDMR/voices && cd ~/CarenDMR/voices
+# Deutsches Stimmmodell (thorsten, medium) herunterladen:
+wget https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx
+wget https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx.json
+```
+
+Dann in `config/keypad.local.json` (aus `keypad.example.json` kopieren) den Pfad
+eintragen:
+
+```json
+"tts": {
+  "engine": "piper",
+  "piper_model": "/home/<benutzer>/CarenDMR/voices/de_DE-thorsten-medium.onnx",
+  "piper_config": "/home/<benutzer>/CarenDMR/voices/de_DE-thorsten-medium.onnx.json"
+}
+```
+
+Fehlt Piper oder das Modell, spricht die Box automatisch mit espeak-ng weiter –
+sie fällt nie stumm aus.

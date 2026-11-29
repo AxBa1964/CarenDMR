@@ -1,0 +1,231 @@
+"""0.2.1.118: Ansager, echte Tastatur-Aktionen, Status und Konfiguration (ohne Hardware)."""
+from __future__ import annotations
+
+from pathlib import Path
+
+from carendmr.box.favorites import BoxChannel, BoxFavoritesService
+from carendmr.box.keypad.actions import BoxKeypadActions
+from carendmr.box.keypad.announce import Announcer, FakeVoice
+from carendmr.box.keypad.config import DEFAULT_GPIO, load_keypad_config
+from carendmr.box.keypad.controller import KeypadController
+from carendmr.box.keypad.runner import build_voice
+from carendmr.box.keypad.status_info import box_status
+from carendmr.box.keypad.announce import EspeakVoice, PiperVoice
+
+
+# ------------------------------------------------------------- Ansager
+
+def test_announcer_synchronous_speaks_and_repeats():
+    voice = FakeVoice()
+    announcer = Announcer(voice, synchronous=True)
+    announcer.announce("Hallo")
+    announcer.announce("")           # leer wird ignoriert
+    announcer.repeat()               # wiederholt die letzte Ansage
+    assert voice.spoken == ["Hallo", "Hallo"]
+
+
+def test_announcer_confirm_triggers_tone_and_vibration():
+    calls = []
+    announcer = Announcer(FakeVoice(), synchronous=True,
+                          tone=lambda: calls.append("tone"),
+                          vibration=lambda: calls.append("vib"))
+    announcer.confirm()
+    assert calls == ["tone", "vib"]
+
+
+# -------------------------------------------------------------- Status
+
+def test_box_status_spoken_from_fake_commands():
+    def runner(command):
+        if command[:2] == ["hostname", "-I"]:
+            return "192.168.1.50 \n"
+        if command[:1] == ["iwgetid"]:
+            return "MeinWLAN"
+        return ""
+
+    status = box_status(runner=runner)
+    assert status.ip_address == "192.168.1.50" and status.wifi_name == "MeinWLAN"
+    text = status.spoken()
+    assert "192.168.1.50" in text and "MeinWLAN" in text and "carendmr-box.local" in text
+
+
+# ------------------------------------------------------- Konfiguration
+
+def test_config_defaults(tmp_path):
+    config = load_keypad_config(tmp_path)
+    assert config.gpio == DEFAULT_GPIO
+    assert config.vibration_gpio == 16 and config.volume_step_percent == 10
+    assert config.tts.engine == "piper"
+
+
+def test_config_override(tmp_path):
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "keypad.local.json").write_text(
+        '{"gpio": {"ptt": 7}, "volume_step_percent": 5, "tts": {"engine": "espeak"}}',
+        encoding="utf-8",
+    )
+    config = load_keypad_config(tmp_path)
+    assert config.gpio["ptt"] == 7          # überschrieben
+    assert config.gpio["fav1"] == 17        # Rest aus den Vorgaben
+    assert config.volume_step_percent == 5 and config.tts.engine == "espeak"
+
+
+def test_config_bad_file_falls_back(tmp_path):
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "keypad.local.json").write_text("kein json", encoding="utf-8")
+    assert load_keypad_config(tmp_path).gpio == DEFAULT_GPIO
+
+
+# ---------------------------------------------------- Stimmenwahl
+
+def test_build_voice_uses_espeak_without_model(tmp_path):
+    from carendmr.box.keypad.config import TtsConfig
+
+    voice = build_voice(TtsConfig(engine="piper", piper_model=str(tmp_path / "fehlt.onnx")),
+                        say=lambda *_: None)
+    assert isinstance(voice, EspeakVoice)
+
+
+def test_build_voice_uses_piper_with_model(tmp_path):
+    from carendmr.box.keypad.config import TtsConfig
+
+    model = tmp_path / "de.onnx"
+    model.write_bytes(b"x")
+    voice = build_voice(TtsConfig(engine="piper", piper_model=str(model)), say=lambda *_: None)
+    assert isinstance(voice, PiperVoice)
+
+
+# ------------------------------------------------- Aktionen (Fakes)
+
+class FakeOperation:
+    def __init__(self) -> None:
+        self.talkgroup = None
+        self.timeslot = 2
+        self.call_type = "group"
+        self._volume = 100
+        self.connects: list[tuple] = []
+        self.tx: list[str] = []
+
+    @property
+    def output_volume_percent(self) -> int:
+        return self._volume
+
+    def set_output_volume_percent(self, percent: int) -> int:
+        self._volume = int(percent)
+        return self._volume
+
+    def start_tx(self) -> None:
+        self.tx.append("start")
+
+    def stop_tx(self) -> None:
+        self.tx.append("stop")
+
+    def connect(self, talkgroup, timeslot, call_type) -> None:
+        self.connects.append((talkgroup, timeslot, call_type))
+        self.talkgroup, self.timeslot, self.call_type = talkgroup, timeslot, call_type
+
+
+def _actions(tmp_path):
+    favorites = BoxFavoritesService(tmp_path)
+    favorites.add_favorite("dmr", BoxChannel(262, "Deutschland", 2, "group"))
+    favorites.add_favorite("dmr", BoxChannel(9990, "Papagei", 2, "private"))
+    operation = FakeOperation()
+    voice = FakeVoice()
+    announcer = Announcer(voice, synchronous=True)
+    actions = BoxKeypadActions(
+        operation, favorites, announcer,
+        background=lambda func: func(),      # synchron für den Test
+        status_runner=lambda _c: "",
+    )
+    return actions, operation, favorites, voice
+
+
+def test_action_ptt(tmp_path):
+    actions, op, _f, _v = _actions(tmp_path)
+    actions.ptt_start()
+    actions.ptt_stop()
+    assert op.tx == ["start", "stop"]
+
+
+def test_action_browse_and_select(tmp_path):
+    actions, op, _f, voice = _actions(tmp_path)
+    actions.browse(+1)                        # erster Favorit
+    assert voice.spoken[-1] == "Deutschland (262)"
+    actions.browse(+1)                        # zweiter
+    assert voice.spoken[-1] == "Papagei (9990)"
+    actions.select_browsed()                  # verbindet
+    assert op.connects[-1] == (9990, 2, "private")
+
+
+def test_action_save_hotlist_requires_browse(tmp_path):
+    actions, _op, favorites, voice = _actions(tmp_path)
+    actions.save_hotlist(1)                   # ohne Blättern → Hinweis
+    assert "Pfeiltasten" in voice.spoken[-1]
+    actions.browse(+1)                        # Deutschland gewählt
+    actions.save_hotlist(2)
+    assert favorites.hotlist("dmr")[1].talkgroup == 262
+    assert "Platz 2 gespeichert" in voice.spoken[-1]
+
+
+def test_action_select_hotlist(tmp_path):
+    actions, op, favorites, voice = _actions(tmp_path)
+    favorites.assign_hotlist("dmr", 1, 0)     # Platz 1 = Deutschland
+    actions.select_hotlist(1)
+    assert op.connects[-1] == (262, 2, "group")
+    actions.select_hotlist(3)                 # frei
+    assert "frei" in voice.spoken[-1]
+
+
+def test_action_volume(tmp_path):
+    actions, op, _f, voice = _actions(tmp_path)
+    actions.volume_step(+1)
+    assert op.output_volume_percent == 110 and "110" in voice.spoken[-1]
+    for _ in range(40):
+        actions.volume_step(-1)
+    assert op.output_volume_percent == 0      # nicht unter 0
+
+
+def test_action_where_am_i_and_status(tmp_path):
+    actions, op, _f, voice = _actions(tmp_path)
+    op.talkgroup = 262
+    actions.where_am_i()
+    assert "262" in voice.spoken[-1] and "Lautstärke" in voice.spoken[-1]
+    actions.full_status()
+    assert "Version" in voice.spoken[-1]
+
+
+def test_action_pending_features_announce(tmp_path):
+    actions, _op, _f, voice = _actions(tmp_path)
+    actions.who_was_that()
+    assert "nächsten Schritt" in voice.spoken[-1]
+    actions.switch_network()
+    assert "noch nicht" in voice.spoken[-1]
+
+
+def test_action_shutdown_calls_hook(tmp_path):
+    favorites = BoxFavoritesService(tmp_path)
+    operation = FakeOperation()
+    voice = FakeVoice()
+    called = []
+    actions = BoxKeypadActions(
+        operation, favorites, Announcer(voice, synchronous=True),
+        shutdown_action=lambda: called.append(True), background=lambda f: f(),
+    )
+    actions.shutdown()
+    assert called == [True] and "heruntergefahren" in voice.spoken[0]
+
+
+# ----------------------------------------- Controller + echte Aktionen
+
+def test_controller_with_real_actions(tmp_path):
+    actions, op, favorites, voice = _actions(tmp_path)
+    favorites.assign_hotlist("dmr", 1, 0)
+    controller = KeypadController(actions)
+    # Taste 1 kurz → Hotlist-Platz 1 wählen (verbinden)
+    controller.feed("fav1", True, 0.0)
+    controller.feed("fav1", False, 0.05)
+    assert op.connects[-1] == (262, 2, "group")
+    # PTT halten
+    controller.feed("ptt", True, 1.0)
+    controller.feed("ptt", False, 2.0)
+    assert op.tx == ["start", "stop"]

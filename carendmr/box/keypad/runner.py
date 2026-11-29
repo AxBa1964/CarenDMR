@@ -1,0 +1,161 @@
+"""Kopfloser Tastatur-Betrieb der Box: ``python main.py --box-keypad``.
+
+Startet Empfang (Funkkern), die GPIO-Tasten und die Sprachansagen. Von Hand
+gestartet; der Autostart beim Booten (systemd) kommt in 0.2.1.120.
+
+Hardwarenah – wird nicht durch Unit-Tests abgedeckt; die Logik (Gesten, Aktionen,
+Ansager, Konfiguration, Stimmenwahl) ist einzeln getestet. ``build_voice`` ist
+bewusst hardwarefrei und mitgetestet.
+"""
+from __future__ import annotations
+
+import time
+from pathlib import Path
+from typing import Callable
+
+from .announce import Announcer, EspeakVoice, PiperVoice, Voice
+from .config import TtsConfig, load_keypad_config
+from .controller import KeypadController
+
+TICK_INTERVAL = 0.02
+
+
+def build_voice(tts: TtsConfig, *, device_index: int | None = None,
+                say: Callable[[str], None] = print) -> Voice:
+    """Wählt Piper, wenn ein Stimmmodell vorliegt, sonst espeak-ng (Rückfall)."""
+    if tts.engine == "piper" and tts.piper_model:
+        model = Path(tts.piper_model)
+        if model.is_file():
+            config = Path(tts.piper_config) if tts.piper_config else None
+            say(f"Sprachausgabe: Piper ({model.name}).")
+            return PiperVoice(model, config_path=config, device_index=device_index)
+        say("Piper-Stimmmodell nicht gefunden – nutze espeak-ng.")
+    say("Sprachausgabe: espeak-ng.")
+    return EspeakVoice(device_index=device_index, language=tts.espeak_language,
+                       words_per_minute=tts.espeak_wpm)
+
+
+def _make_confirm_tone(device_index: int | None) -> Callable[[], None]:
+    """Kurzer Doppel-Piep als Quittung (über die USB-Soundkarte)."""
+    def tone() -> None:
+        try:
+            import numpy as np
+            import sounddevice as sd
+
+            from carendmr.box.selftest import SAMPLE_RATE, make_tone
+
+            beep = np.concatenate([make_tone(880, 0.08), make_tone(1175, 0.08)])
+            sd.play(beep, SAMPLE_RATE, device=device_index)
+            sd.wait()
+        except Exception:
+            pass
+    return tone
+
+
+def _make_vibration(gpio_pin: int) -> tuple[Callable[[], None], Callable[[], None]]:
+    """Gibt (pulse, close) für das Vibrationsmodul zurück; leer, wenn kein GPIO."""
+    try:
+        from gpiozero import OutputDevice
+
+        motor = OutputDevice(gpio_pin, active_high=True, initial_value=False)
+    except Exception:
+        return (lambda: None), (lambda: None)
+
+    import threading
+
+    def pulse() -> None:
+        def run() -> None:
+            try:
+                motor.on()
+                time.sleep(0.15)
+                motor.off()
+            except Exception:
+                pass
+        threading.Thread(target=run, daemon=True).start()
+
+    def close() -> None:
+        try:
+            motor.close()
+        except Exception:
+            pass
+
+    return pulse, close
+
+
+def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) -> int:
+    from carendmr.application.station_settings_service import StationSettingsService
+    from carendmr.box import system_control
+    from carendmr.box.favorites import BoxFavoritesService
+    from carendmr.box.operation import BoxOperation, default_talkgroup
+    from carendmr.box.selftest import find_device_index
+
+    from .actions import BoxKeypadActions
+    from .gpio_source import GpioButtonSource
+
+    station = StationSettingsService(project_root)
+    try:
+        station.load()
+    except Exception:
+        say("Die DMR-Station ist noch nicht eingerichtet. "
+            "Bitte zuerst in der Web-Verwaltung (python main.py --box-web) ausfüllen.")
+        return 2
+
+    config = load_keypad_config(project_root)
+    try:
+        device_index = find_device_index(output=True)
+    except Exception:
+        device_index = None
+
+    voice = build_voice(config.tts, device_index=device_index, say=say)
+    vib_pulse, vib_close = _make_vibration(config.vibration_gpio)
+    announcer = Announcer(voice, tone=_make_confirm_tone(device_index), vibration=vib_pulse)
+
+    try:
+        operation = BoxOperation(project_root, say=announcer.announce)
+    except Exception as error:
+        say(f"Funkkern konnte nicht gestartet werden: {error}")
+        announcer.close()
+        vib_close()
+        return 2
+
+    favorites = BoxFavoritesService(project_root)
+    actions = BoxKeypadActions(
+        operation, favorites, announcer,
+        volume_step_percent=config.volume_step_percent,
+        shutdown_action=system_control.shutdown,
+    )
+    controller = KeypadController(actions)
+
+    try:
+        source = GpioButtonSource(config.gpio, controller.feed)
+    except Exception as error:
+        say(f"GPIO-Tasten nicht verfügbar: {error}. "
+            "Auf dem Pi installieren: .venv/bin/pip install gpiozero lgpio")
+        operation.close()
+        announcer.close()
+        vib_close()
+        return 2
+    for name, pin, error in source.errors:
+        say(f"Taste {name} (GPIO{pin}) konnte nicht belegt werden: {error}")
+
+    # Auf einer Start-Talkgroup verbinden, damit sofort Empfang läuft.
+    try:
+        operation.connect(default_talkgroup(project_root))
+    except Exception as error:
+        say(f"Startverbindung fehlgeschlagen: {error}")
+
+    announcer.announce("Box bereit. Tasten sind aktiv.")
+    say("CarenDMR-Box läuft (Tasten aktiv). Beenden mit Strg+C.")
+    try:
+        while True:
+            controller.tick(time.monotonic())
+            time.sleep(TICK_INTERVAL)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        source.close()
+        operation.close()
+        announcer.close()
+        vib_close()
+        say("Box-Tastenbetrieb beendet.")
+    return 0

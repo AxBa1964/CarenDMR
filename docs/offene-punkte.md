@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.117.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.118.
 
 ## Stand
 
@@ -113,12 +113,12 @@ Gestenerkennung (kurz/lang/lang-3s/doppelt), `KeypadController`, Ansager
 - Teststrategie (29.11.2026): **schrittweise am echten Gerät testen**. Dafür die
   GPIO-Anbindung in Schritt 2 vorgezogen (Taster sind verlötet und im Selbsttest ok);
   der Autostart bleibt Schritt 4.
-- [ ] **0.2.1.118 (Schritt 2, soll auf dem Pi laufen)**: Ansager (Piper, espeak-ng-
-      Rückfall) + Quittungston/Vibration; echte Aktionen (Hotlist wählen/speichern,
-      Blättern/wählen, Lautstärke, Wo-bin-ich, voller Status, Wiederholen, PTT) an
-      `BoxOperation`/Favoriten; **GPIO-Tastenquelle + Starter `python main.py
-      --box-keypad`** (von Hand gestartet). „Wer war das?"/Netz-Wechsel sagen noch
-      „nicht verfügbar".
+- [x] **0.2.1.118 (Schritt 2)**: Ansager (Piper, espeak-ng-Rückfall) + Quittungston/
+      Vibration; echte Aktionen (Hotlist wählen/speichern, Blättern/wählen, Lautstärke,
+      Wo-bin-ich, voller Status, Wiederholen, PTT, Herunterfahren); GPIO-Tastenquelle +
+      Starter `python main.py --box-keypad`. „Wer war das?"/Netz-Wechsel sagen noch
+      „kommt im nächsten Schritt". **Nutzer-Test am Pi offen** (siehe
+      `docs/CARENDMR_BOX_PI_EINRICHTUNG.md` Abschnitt 8).
 - [ ] **0.2.1.119 (Schritt 3)**: „Wer war das?" aus RX-Ereignissen; Netz-Wechsel (Empfang).
 - [ ] **0.2.1.120 (Schritt 4)**: systemd-Autostart beim Booten + Herunterfahren mit
       Ansage; Feinschliff am Pi.

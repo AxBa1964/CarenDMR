@@ -46,6 +46,31 @@ class BoxOperation:
     def transmitting(self) -> bool:
         return self._transmitting
 
+    @property
+    def ready(self) -> bool:
+        return self._ready()
+
+    @property
+    def output_volume_percent(self) -> int:
+        try:
+            return int(self._core.audio_send_service.output_volume_percent)
+        except Exception:
+            return 100
+
+    def set_output_volume_percent(self, percent: int) -> int:
+        """Setzt die Empfangslautstärke sofort wirksam und speichert sie."""
+        audio = self._core.audio_send_service
+        value = audio.set_output_volume_percent(percent)  # prüft 0–400
+        try:
+            self._core.receive_service.set_output_volume_percent(value)
+        except Exception:
+            pass
+        try:
+            audio.save_settings()
+        except Exception:
+            pass
+        return value
+
     def _on_event(self, event) -> None:
         """Zeigt Fehler- und Warnmeldungen des Funkkerns in der Konsole."""
         level = getattr(getattr(event, "level", None), "name", "")

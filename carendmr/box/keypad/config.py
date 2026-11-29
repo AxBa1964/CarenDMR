@@ -1,0 +1,91 @@
+"""Tasten-Konfiguration der Box (GPIO-Zuordnung, Vibration, Lautstärke-Schritt, TTS).
+
+Liest ``config/keypad.local.json`` (falls vorhanden) und mischt sie über die
+eingebauten Vorgaben – die gemessene Zuordnung der gebauten Box. Robust: eine
+fehlende oder kaputte Datei fällt auf die Vorgaben zurück.
+"""
+from __future__ import annotations
+
+import json
+from dataclasses import dataclass, field
+from pathlib import Path
+
+from .controller import FAV, INFO, LOUDER, NEXT, POWER, PREV, PTT, QUIETER, X
+
+CONFIG_FILE = "keypad.local.json"
+
+# Gemessene Zuordnung der gebauten Box (BCM-GPIO), siehe docs/CARENDMR_BOX_KONZEPT.md.
+DEFAULT_GPIO: dict[str, int] = {
+    PTT: 4,
+    FAV[0]: 17, FAV[1]: 27, FAV[2]: 22, FAV[3]: 5,
+    PREV: 6, NEXT: 13,
+    LOUDER: 26, QUIETER: 19,
+    INFO: 23, X: 25, POWER: 24,
+}
+DEFAULT_VIBRATION_GPIO = 16
+DEFAULT_VOLUME_STEP = 10
+
+
+@dataclass(frozen=True)
+class TtsConfig:
+    engine: str = "piper"            # "piper" oder "espeak"
+    piper_model: str = ""
+    piper_config: str = ""
+    espeak_language: str = "de"
+    espeak_wpm: int = 160
+
+
+@dataclass(frozen=True)
+class KeypadConfig:
+    gpio: dict[str, int] = field(default_factory=lambda: dict(DEFAULT_GPIO))
+    vibration_gpio: int = DEFAULT_VIBRATION_GPIO
+    volume_step_percent: int = DEFAULT_VOLUME_STEP
+    tts: TtsConfig = field(default_factory=TtsConfig)
+
+
+def _load_raw(project_root: Path) -> dict:
+    path = Path(project_root) / "config" / CONFIG_FILE
+    if not path.is_file():
+        return {}
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return {}
+    return data if isinstance(data, dict) else {}
+
+
+def load_keypad_config(project_root: Path) -> KeypadConfig:
+    raw = _load_raw(project_root)
+
+    gpio = dict(DEFAULT_GPIO)
+    for key, value in (raw.get("gpio") or {}).items():
+        if key in DEFAULT_GPIO:
+            try:
+                gpio[key] = int(value)
+            except (TypeError, ValueError):
+                continue
+
+    try:
+        vibration = int(raw.get("vibration_gpio", DEFAULT_VIBRATION_GPIO))
+    except (TypeError, ValueError):
+        vibration = DEFAULT_VIBRATION_GPIO
+
+    try:
+        step = int(raw.get("volume_step_percent", DEFAULT_VOLUME_STEP))
+    except (TypeError, ValueError):
+        step = DEFAULT_VOLUME_STEP
+    step = max(1, min(100, step))
+
+    raw_tts = raw.get("tts") or {}
+    try:
+        wpm = int(raw_tts.get("espeak_wpm", 160))
+    except (TypeError, ValueError):
+        wpm = 160
+    tts = TtsConfig(
+        engine=str(raw_tts.get("engine", "piper")).lower(),
+        piper_model=str(raw_tts.get("piper_model", "")),
+        piper_config=str(raw_tts.get("piper_config", "")),
+        espeak_language=str(raw_tts.get("espeak_language", "de")),
+        espeak_wpm=max(80, min(400, wpm)),
+    )
+    return KeypadConfig(gpio=gpio, vibration_gpio=vibration, volume_step_percent=step, tts=tts)

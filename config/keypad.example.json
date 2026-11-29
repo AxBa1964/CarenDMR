@@ -1,0 +1,26 @@
+{
+  "_hinweis": "Tasten der CarenDMR-Box. Kopiere diese Datei nach keypad.local.json und passe sie an. GPIO-Nummern sind BCM (Software), nicht die physischen Pins.",
+  "gpio": {
+    "ptt": 4,
+    "fav1": 17,
+    "fav2": 27,
+    "fav3": 22,
+    "fav4": 5,
+    "prev": 6,
+    "next": 13,
+    "louder": 26,
+    "quieter": 19,
+    "info": 23,
+    "x": 25,
+    "power": 24
+  },
+  "vibration_gpio": 16,
+  "volume_step_percent": 10,
+  "tts": {
+    "engine": "piper",
+    "piper_model": "",
+    "piper_config": "",
+    "espeak_language": "de",
+    "espeak_wpm": 160
+  }
+}

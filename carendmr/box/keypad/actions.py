@@ -1,0 +1,164 @@
+"""Echte Tastatur-Aktionen der Box: bindet Gesten an Funk, Favoriten, Lautstärke
+und Ansagen. Umsetzung der Schnittstelle ``KeypadActions`` (controller.py).
+
+- PTT: senden ein/aus (sofort)
+- 1–4: Hotlist-Platz wählen (verbinden) / lang: angesagten Favoriten dort speichern
+- ◀/▶: durch die Favoriten blättern und ansagen / doppelt: wählen
+- +/−: Empfang lauter/leiser (sofort wirksam, gespeichert)
+- Info: „Wo bin ich" / voller Status / letzte Ansage wiederholen
+- X / Netz-Wechsel: kommen in Schritt 3 (0.2.1.119)
+- ◯: Herunterfahren
+
+Verbindungen laufen im Hintergrund, damit ein Tastendruck nie blockiert; PTT und
+Lautstärke wirken sofort.
+"""
+from __future__ import annotations
+
+import threading
+from typing import Callable
+
+from .announce import Announcer
+from .status_info import Runner, box_status
+
+MIN_VOLUME_PERCENT = 0
+MAX_VOLUME_PERCENT = 400
+DEFAULT_VOLUME_STEP = 10
+
+
+class BoxKeypadActions:
+    def __init__(
+        self,
+        operation,
+        favorites,
+        announcer: Announcer,
+        *,
+        network: str = "dmr",
+        status_runner: Runner | None = None,
+        volume_step_percent: int = DEFAULT_VOLUME_STEP,
+        shutdown_action: Callable[[], None] | None = None,
+        background: Callable[[Callable[[], None]], None] | None = None,
+    ) -> None:
+        self._op = operation
+        self._fav = favorites
+        self._say = announcer
+        self._network = network
+        self._status_runner = status_runner
+        self._step = int(volume_step_percent)
+        self._shutdown = shutdown_action
+        self._background = background or self._default_background
+        self._browse_index = -1
+
+    @staticmethod
+    def _default_background(func: Callable[[], None]) -> None:
+        threading.Thread(target=func, daemon=True).start()
+
+    # --------------------------------------------------------------- PTT
+    def ptt_start(self) -> None:
+        self._op.start_tx()
+
+    def ptt_stop(self) -> None:
+        self._op.stop_tx()
+
+    # ------------------------------------------------- Favoriten/Hotliste
+    def _favorites(self):
+        return self._fav.favorites(self._network)
+
+    def select_hotlist(self, slot: int) -> None:
+        hotlist = self._fav.hotlist(self._network)
+        channel = hotlist[slot - 1] if 1 <= slot <= len(hotlist) else None
+        if channel is None:
+            self._say.announce(f"Platz {slot} ist frei.")
+            return
+        self._say.announce(f"Platz {slot}, {channel.label()}.")
+        self._connect(channel)
+
+    def save_hotlist(self, slot: int) -> None:
+        favorites = self._favorites()
+        if not 0 <= self._browse_index < len(favorites):
+            self._say.announce("Erst mit den Pfeiltasten einen Favoriten wählen.")
+            return
+        try:
+            self._fav.assign_hotlist(self._network, slot, self._browse_index)
+        except Exception as error:
+            self._say.announce(f"Speichern nicht möglich: {error}")
+            return
+        self._say.confirm()
+        self._say.announce(f"Auf Platz {slot} gespeichert: {favorites[self._browse_index].label()}.")
+
+    def browse(self, direction: int) -> None:
+        favorites = self._favorites()
+        if not favorites:
+            self._say.announce("Keine Favoriten vorhanden.")
+            return
+        if self._browse_index < 0:
+            self._browse_index = 0 if direction > 0 else len(favorites) - 1
+        else:
+            self._browse_index = (self._browse_index + direction) % len(favorites)
+        self._say.announce(favorites[self._browse_index].label())
+
+    def select_browsed(self) -> None:
+        favorites = self._favorites()
+        if 0 <= self._browse_index < len(favorites):
+            channel = favorites[self._browse_index]
+            self._say.announce(f"Wähle {channel.label()}.")
+            self._connect(channel)
+        else:
+            self._say.announce("Kein Favorit gewählt. Erst mit den Pfeiltasten blättern.")
+
+    # ---------------------------------------------------------- Lautstärke
+    def volume_step(self, direction: int) -> None:
+        current = self._op.output_volume_percent
+        target = max(MIN_VOLUME_PERCENT, min(MAX_VOLUME_PERCENT, current + direction * self._step))
+        try:
+            value = self._op.set_output_volume_percent(target)
+        except Exception as error:
+            self._say.announce(f"Lautstärke nicht möglich: {error}")
+            return
+        self._say.announce(f"Lautstärke {value} Prozent.")
+
+    # --------------------------------------------------------- Info/Status
+    def where_am_i(self) -> None:
+        talkgroup = self._op.talkgroup
+        if talkgroup is None:
+            where = "Keine Talkgroup verbunden."
+        else:
+            art = "Privatruf" if self._op.call_type == "private" else "Gruppenruf"
+            where = f"Talkgroup {talkgroup}, {art}."
+        self._say.announce(f"Netz DMR. {where} Lautstärke {self._op.output_volume_percent} Prozent.")
+
+    def full_status(self) -> None:
+        self._say.announce(box_status(runner=self._status_runner).spoken())
+
+    def repeat_last(self) -> None:
+        self._say.repeat()
+
+    # --------------------------------------------------------- Schritt 3
+    def who_was_that(self) -> None:
+        self._say.announce("Wer war das? kommt im nächsten Schritt.")
+
+    def switch_network(self) -> None:
+        self._say.announce("Netzwechsel ist noch nicht eingerichtet.")
+
+    # ----------------------------------------------------------- Ausschalten
+    def shutdown(self) -> None:
+        self._say.announce("Die Box wird heruntergefahren. Bitte warten.")
+        if self._shutdown is None:
+            return
+        try:
+            self._shutdown()
+        except Exception as error:
+            self._say.announce(f"Herunterfahren nicht möglich: {error}")
+
+    # ----------------------------------------------------------- Verbinden
+    def _connect(self, channel) -> None:
+        timeslot = getattr(channel, "timeslot", 2) or 2
+        call_type = getattr(channel, "call_type", "group") or "group"
+        talkgroup = channel.talkgroup
+
+        def work() -> None:
+            try:
+                self._op.connect(talkgroup, timeslot, call_type)
+            except Exception as error:
+                self._say.announce(f"Verbindung fehlgeschlagen: {error}")
+
+        self._background(work)
