@@ -259,6 +259,16 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
     except Exception as error:
         _log.warning("WLAN-Datei konnte nicht angewendet werden: %s", error)
 
+    # Automatisches WLAN-Onboarding: ist nach kurzer Wartezeit kein WLAN da, öffnet
+    # die Box den Einrichtungs-Hotspot + Setup-Seite und wartet, bis verbunden ist.
+    # Blockiert nur bei fehlendem WLAN; mit WLAN kehrt es sofort zurück.
+    try:
+        from carendmr.box.onboarding import run_box_onboarding
+
+        run_box_onboarding(project_root, out=lambda m: _log.info("Onboarding: %s", m))
+    except Exception as error:
+        _log.warning("WLAN-Onboarding übersprungen: %s", error)
+
     station = StationSettingsService(project_root)
     try:
         station.load()

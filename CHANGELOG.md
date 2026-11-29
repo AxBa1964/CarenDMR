@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1.155 – Box: WLAN-Onboarding Stufe 2a (automatischer Hotspot + Setup-Seite)
+
+Der gewünschte Hauptweg: anstecken, einschalten – ist kein WLAN da, richtet man von außen über den Hotspot ein (kein Aufschrauben/SD-Karte nötig).
+
+- Neues Modul `carendmr/box/onboarding.py`. Beim Start wartet die Box bis zu ~45 s auf ein bekanntes WLAN; ist dann keins verbunden, öffnet sie automatisch den Hotspot „CarenDMR-Setup" (WPA, Passwort `carendmr`), sagt die Anleitung an (espeak) und serviert eine **passwortfreie** Setup-Seite unter `http://10.42.0.1:8080` (Schutz = WPA-Passwort des Hotspots).
+- Setup-Seite: Heim-WLAN auswählen (mit Liste der gefundenen Netze) + Passwort → die Box verbindet sich, meldet per Ansage „Mit WLAN … verbunden" und beendet den Hotspot. Bei Fehler Ansage + Hotspot bleibt offen zum erneuten Versuch.
+- Eingehängt am Start von `run_box_keypad` (nach dem Datei-Rückweg); bei vorhandenem WLAN kehrt es sofort zurück. Auch als Kommando `python main.py --box-onboarding`.
+- Testbare Kernfunktionen (`wait_for_connection`, `parse_setup_form`, `setup_page_html`, `handle_setup_submission`); der HTTP-Server ist nur die Hülle. Tests: `tests/test_box_onboarding_021155.py`.
+- Der SD-Karten-Datei-Weg (0.2.1.152) bleibt als Notnagel. Noch zu prüfen am Pi: echter Hotspot-/Reboot-Test (Persistenz; netplan-Befund).
+
 ## 0.2.1.154 – Box: WLAN-Datei – schon verbundenes Netz nicht neu verbinden
 
 - `apply_boot_wifi_file` prüft jetzt `WifiManager.current_ssid()`: Ist die Box bereits mit genau dem Netz aus der Datei verbunden, wird **nicht** neu verbunden (kein kurzer Verbindungs-Reset, kein Doppelprofil), nur die Datei entfernt und „Schon mit WLAN … verbunden" gemeldet. Behebt den SSH-Abbruch beim Test, während man schon im selben WLAN hängt. Auf frischer Karte / ohne Netz unverändert (normales Verbinden). Tests ergänzt.

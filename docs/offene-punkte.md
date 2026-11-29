@@ -1,6 +1,12 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.154.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.155.
+- 0.2.1.155: WLAN-Onboarding **Stufe 2a** – automatischer Hotspot bei fehlendem WLAN +
+  passwortfreie Setup-Seite (`http://10.42.0.1:8080`) + Verbinden + Ansage; eingehängt
+  am Start von `run_box_keypad`, Kommando `--box-onboarding`. **Nutzer-Test am Pi offen**
+  (echter Hotspot/Reboot-Persistenz; netplan). Datei-Weg bleibt Notnagel.
+  Offen danach: frische Karte ohne DMR-Station – Admin-Web auch ohne Station anbieten,
+  damit „alles einrichten" komplett von außen geht; Tastengriff für erneuten Hotspot.
 - 0.2.1.154: WLAN-Datei verbindet nicht neu, wenn schon im selben Netz (kein SSH-Abbruch
   beim Test); nur Datei entfernen + „Schon verbunden". Nutzer-Test offen.
 - 0.2.1.153: WLAN-Verbinden robust (eigenes NM-Profil mit explizitem key-mgmt wpa-psk),
