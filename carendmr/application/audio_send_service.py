@@ -462,7 +462,7 @@ class AudioSendService:
         self._mute_receive = mute_receive or (lambda: None)
         self._unmute_receive = unmute_receive or (lambda: None)
         settings = self._load_settings()
-        self._gain_percent = self._validate_gain(settings.get("microphone_gain_percent", 100))
+        self._gain_percent = self._load_gain(settings.get("microphone_gain_percent", 100))
         self._output_volume_percent = self._validate_output_volume(settings.get("output_volume_percent", 100))
         self._user_muted = bool(settings.get("output_muted", False))
         self._agc_enabled = bool(settings.get("agc_enabled", True))
@@ -495,12 +495,23 @@ class AudioSendService:
 
     @classmethod
     def _validate_gain(cls, value: object) -> int:
+        gain = int(round(float(value)))
+        if not cls.MIN_GAIN_PERCENT <= gain <= cls.MAX_GAIN_PERCENT:
+            raise ValueError(f"Die Mikrofonverstärkung muss zwischen {cls.MIN_GAIN_PERCENT} und {cls.MAX_GAIN_PERCENT} Prozent liegen.")
+        return gain
+
+    @classmethod
+    def _load_gain(cls, value: object) -> int:
+        """Gain aus der Konfiguration tolerant begrenzen (bricht den Start nicht ab).
+
+        Der Mikrofonpegel kann nur abschwächen (0–100 %); die eigentliche
+        Verstärkung übernimmt ``tx_input_gain_db``. Ein zu hoher Altwert wird
+        auf 100 begrenzt statt den Funkkern zu verweigern.
+        """
         try:
             gain = int(round(float(value)))
         except (TypeError, ValueError):
-            gain = 100
-        # Tolerant begrenzen statt abzustürzen: Der Mikrofonpegel kann nur
-        # abschwächen (0–100 %); die Verstärkung übernimmt tx_input_gain_db.
+            return cls.MAX_GAIN_PERCENT
         return max(cls.MIN_GAIN_PERCENT, min(cls.MAX_GAIN_PERCENT, gain))
 
     @classmethod

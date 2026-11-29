@@ -93,11 +93,15 @@ def test_audio_save_boost(tmp_path):
     assert data["tx_input_gain_db"] == 10
 
 
-def test_service_gain_clamps_instead_of_crashing():
+def test_service_load_gain_clamps_instead_of_crashing():
     # Ein zu hoher Mikrofonpegel in der Konfiguration bricht den Start NICHT ab.
-    assert AudioSendService._validate_gain(180) == 100
-    assert AudioSendService._validate_gain(-20) == 0
-    assert AudioSendService._validate_gain("x") == 100
+    assert AudioSendService._load_gain(180) == 100
+    assert AudioSendService._load_gain(-20) == 0
+    assert AudioSendService._load_gain("x") == 100
+    # Beim Speichern bleibt die Prüfung streng (UI-Rückmeldung).
+    import pytest as _pytest
+    with _pytest.raises(ValueError):
+        AudioSendService._validate_gain(180)
 
 
 def test_box_mic_gain_limited_to_100(tmp_path):
