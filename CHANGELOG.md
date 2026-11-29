@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1.161 – Box: Raspberry Pi 4B als Zielgerät festgelegt
+
+- Entscheidung in `docs/CARENDMR_BOX_KONZEPT.md` und `docs/offene-punkte.md`: Zielgerät der CarenDMR-Box ist der Raspberry Pi 4B. Der Zero 2 W ist kein Ziel mehr (zu wenig Rechenleistung und RAM für Piper, Codec-Emulation und Web-Verwaltung); höchstens später als Experiment für eine abgespeckte Mini-Box.
+- Test `tests/test_box_zielgeraet_021161.py`. Keine Programmänderung.
+
 ## 0.2.1.160 – Offene Punkte aufgeräumt
 
 - `docs/offene-punkte.md` neu gegliedert: Stand in Kürze, Tests am Pi, Box-Software (mit Reihenfolge), Hardware, FM-Funknetz, Desktop/Release, Entscheidungen, Ideen. Erledigte Versionsgeschichte entfernt (steht im CHANGELOG), überholte Einträge bereinigt.

@@ -1,12 +1,14 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.160.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.161.
 
 Erledigtes steht im `CHANGELOG.md`. Die ausführliche Fassung dieser Datei bis
 0.2.1.159 liegt in Git (Sicherungszweig `stand/0.2.1.159`).
 
 ## Stand in Kürze
 
+- **Zielgerät der Box: Raspberry Pi 4B** (entschieden 29.11.2026); Zero 2 W ist
+  kein Ziel mehr (zu wenig Leistung und RAM für Piper, Codec und Web).
 - **`main` = 0.2.1.160**: Desktop-Client (Windows/macOS) und CarenDMR-Box (Pi 4B) in
   einem Stand, dazu CAD für Tastenfeld, Blende und Box-Gehäuse (`hardware/`).
 - Sicherungspunkte (Zweige): `stand/0.2.1.103` (altes main), `stand/0.2.1.158`
@@ -42,7 +44,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …".
 - [ ] Feinschliff nach Gehör: Piep/Doppelton-Lautstärke, Ducking-Stärke,
       Abschalt-Wartezeit.
 - [ ] Codec-Messwerte Pi 4 (`--codec-benchmark`) in `docs/CARENDMR_BOX_KONZEPT.md`
-      nachtragen (dort noch „offen"); Zero 2 W als Zielgerät optional messen.
+      nachtragen (dort noch „offen").
 
 ## 2. Box-Software (zu bauen, nach „jetzt umsetzen")
 
@@ -148,6 +150,8 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
   - WIRES-X direkt nicht möglich (Yaesu-Hardware), nur über YSF-Brücken.
   - Peanut: geschlossenes Netz von PA7LIM, kein Fremdclient vorgesehen.
 - Easy-Oberfläche für das Tastenfeld umbauen.
+- Mini-Box auf dem Zero 2 W als Experiment (abgespeckt: espeak oder vorab erzeugte
+  Ansagen); vorher `--codec-benchmark` auf dem Zero messen.
 - Vision Box: eigenständiger DMR-Client für beide Welten – Barrierefreiheit (Caren)
   und Komfort/History (Sehende); funkt überall mit WLAN oder Handy-Hotspot.
 - Quelltext-Tests schrittweise durch Verhaltenstests ersetzen; Tests kennzeichnen,

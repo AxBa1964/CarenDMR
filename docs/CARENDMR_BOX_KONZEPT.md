@@ -12,8 +12,13 @@ Umsetzung erst nach „jetzt umsetzen“. Bis dahin werden hier Wünsche gesamme
 
 - **Entwicklungsgerät: Raspberry Pi 4 Model B, 1 GB, mit Lüfter** (bestellt).
   Netzteil 5,1 V / 3 A USB-C (offizielles Netzteil empfohlen).
-- **Zielgerät später ggf. Raspberry Pi Zero 2 W** (vorhanden) – nur wenn die
-  Codec-Messung (siehe unten) ausreichend Reserve zeigt.
+- **Zielgerät: Raspberry Pi 4 Model B** (entschieden 29.11.2026). Das Box-Gehäuse
+  (`hardware/box/cad/`) ist für den Pi 4B konstruiert.
+- **Raspberry Pi Zero 2 W: kein Ziel mehr** (entschieden 29.11.2026). Gründe:
+  CPU (4 × A53, 1 GHz) grob 2,5–3-mal langsamer pro Kern, nur 512 MB RAM;
+  Piper-Ansage am Pi 4 gemessen ca. 1,3 s, auf dem Zero geschätzt 4–5 s; das
+  Box-Programm braucht am Pi 4 gemessen 18–45 % eines Kerns. Höchstens später als
+  Experiment für eine abgespeckte Mini-Box (espeak oder vorab erzeugte Ansagen).
 - **Betriebssystem: Raspberry Pi OS Lite, 64 Bit**, ohne Desktop.
 - **Codec wie im Desktop-Client:** MD380-Emulation per dynarmic, Firmware wird
   **nicht** ausgeliefert, sondern bei der Einrichtung von der Box selbst
@@ -389,20 +394,18 @@ tests/test_box_*.py                 Tests der Box (laufen auch unter Windows)
 Umgesetzt in 0.2.1.93: `native/build_md380_dynarmic_linux.sh` und
 `python main.py --codec-benchmark`; Anleitung `docs/CARENDMR_BOX_PI_EINRICHTUNG.md`.
 Probelauf Linux x86_64: 2,2 ms (99 %) für Kodieren + Dekodieren = 11 % des Rahmens.
-Messwerte Pi 4 / Zero 2 W: offen.
+Messwerte Pi 4: noch nachzutragen. Zero 2 W: nicht mehr geplant.
 
 1. Bridge für Linux ARM64 bauen (Grundlage Android-ARM64-Build).
 2. Test-WAV kodieren und dekodieren, Zeit pro 20-ms-Sprachrahmen messen,
    getrennt für Kodieren und Dekodieren, mit CPU-Last und Temperatur.
-3. Erst Pi 4, dann Zero 2 W. Ziel: deutlich unter 20 ms pro Rahmen mit Reserve
+3. Auf dem Pi 4 (Zero 2 W entfällt). Ziel: deutlich unter 20 ms pro Rahmen mit Reserve
    für Netzwerk, Audio und Sprachausgabe.
 
 ## Offen
 
 - Web-Technik: nur Python-Standardbibliothek oder kleines Framework.
 - Tastenbelegung im Betrieb mit Caren testen (siehe „Bedienung an der Box“).
-- Pi-Modell für die fertige Box: Pi 4 (bestellt, 85 × 56 mm), Pi 3 A+
-  (65 × 56 mm) oder Zero 2 W (65 × 30 mm) – nach der Codec-Messung.
 - Gehäuse (3D-Druck, Bambu Lab H2S): Tastenfeld-Gehäuse nach hinten erweitert,
   CAD in `hardware/box/cad/` (Pi 4B, Soundkarte geklemmt,
   Mikrofon am Schwanenhals auf dem Deckel).

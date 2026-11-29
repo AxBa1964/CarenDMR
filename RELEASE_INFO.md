@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.160
+# CarenDMR 0.2.1.161
+
+Box: Raspberry Pi 4B als Zielgerät festgelegt (Zero 2 W entfällt). Keine Programmänderung.
+
+Aus 0.2.1.160:
 
 Offene Punkte (`docs/offene-punkte.md`) aufgeräumt und neu gegliedert. Keine Programmänderung.
 
