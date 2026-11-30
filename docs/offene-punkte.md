@@ -80,6 +80,44 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
 - [ ] **Tastenfeld-Blende** drucken, aufsetzen, Spiel der Kappen prüfen (sonst
       `bezel_clear` in `hardware/keypad/cad/tastenfeld.py` ändern). Schrauben
       4 × M3 × 10 Zylinderkopf.
+- [ ] **Audio über I2S statt USB-Soundkarte (entschieden 30.11.2026, Umsetzung nach
+      „jetzt umsetzen")**. Grund: Im Podest ist kein Platz für Soundkarte,
+      Klinkenstecker und PAM8302. Neu: I2S-Verstärker **MAX98357A** (DAC + Verstärker,
+      treibt den Lautsprecher) und I2S-MEMS-Mikrofon **INMP441**. Entfallen: UGREEN-
+      Soundkarte, PAM8302, Klinkenkabel, Rasthalterung der Karte.
+      Belegung (eine I2S-Schnittstelle des Pi, Takt gemeinsam):
+      | Signal | GPIO | Pin | MAX98357A | INMP441 |
+      |---|---|---|---|---|
+      | Bit-Takt | GPIO18 | 12 | BCLK | SCK |
+      | Wort-Takt | GPIO19 | 35 | LRC | WS |
+      | Daten zum Verstärker | GPIO21 | 40 | DIN | – |
+      | Daten vom Mikrofon | GPIO20 | 38 | – | SD |
+      | Versorgung | – | 2 (5 V) / 1 (3,3 V) | VIN an 5 V | VDD an 3,3 V |
+      | Kanal | – | – | – | L/R an GND (links) |
+      **Konflikt (Belegung wie gebaut, `hardware/box/VERDRAHTUNG_PI4B.md`):** Taste
+      „− leiser" liegt auf **GPIO19 / Pin 35** = I2S-Wort-Takt. Vorschlag: auf **GPIO12 /
+      Pin 32** (frei) umlöten; Software `DEFAULT_GPIO` und `keypad.local.json` anpassen.
+      Der geplante Stumm-Pin des Verstärkers (SD an GPIO20) entfällt, weil GPIO20 jetzt
+      das Mikrofon ist → SD an VIN lassen oder einen anderen freien GPIO nehmen
+      (z. B. GPIO7 / Pin 26).
+      Vor der Umsetzung prüfen (nicht raten):
+      - Device-Tree-Overlay für Wiedergabe **und** Aufnahme auf einer I2S-Schnittstelle:
+        Kandidat `googlevoicehat-soundcard` (für MAX98357A + I2S-Mikrofone gebaut),
+        sonst eigenes Overlay. Am Pi mit `aplay -l` / `arecord -l` bestätigen.
+      - INMP441 liefert 24 Bit in 32-Bit-Rahmen, nur ein Kanal; Pegel und Gleichanteil
+        messen, ggf. Hochpass in der Software; Mikrofon-dB-Regler neu einstellen.
+      - MAX98357A: Kanalwahl/Mono-Mischung über den SD-Pegel und Verstärkung über den
+        GAIN-Pin laut Datenblatt prüfen; keine Hardware-Lautstärke → Lautstärke bleibt
+        in der Software (wie bisher Stufen 1–10).
+      - **Mikrofon an der Spitze des 40-cm-Schwanenhalses:** I2S-Takt über 40 cm
+        dünne Leitung kann stören. Erst auf dem Steckbrett mit 40 cm Kabel testen
+        (Masse-Ader zwischen den Signalen, Leitungen verdrillt). Alternative:
+        kürzerer Hals oder Mikrofon im Gehäuse (dann Lüfter-Abstand beachten).
+      Reihenfolge: (1) Steckbrett-Test am Pi (Overlay, `aplay`/`arecord`, Papagei);
+      (2) Software und Verdrahtungsplan (Pin-Umzug, Audio-Gerät über Namen, Doku);
+      (3) Gehäuse neu: Soundkarten-Halterung weg, Halter für MAX98357A, Kabel zum
+      Schwanenhals. Gehäuse-Fehler (Pi gespiegelt) auf `claude/zen-thompson-f7hq48`
+      vorher übernehmen.
 - [ ] **Einschalten per Taste**: großer Kreis liegt auf GPIO24 und kann die Box nicht
       aus dem Halt wecken (bräuchte GPIO3/Pin 5). Vorerst Einschalten per Stromstecker.
 - [ ] **Wunsch: Display + Drehdrückschalter für Sehende** (umschaltbar, zusätzlich zu
