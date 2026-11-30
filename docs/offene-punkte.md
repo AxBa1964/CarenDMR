@@ -197,7 +197,11 @@ Das bisherige Box-Gehäuse (0.2.1.105–0.2.1.107) wird ersetzt. Tastenteil vorn
   (8,5 mm + zwei Muttern passen nicht auf 20 mm); Deckeldruck abgebrochen.
   Vorschlag des Nutzers: untere Mutter als Sechskant (SW 14) in die Verstärkung
   einlassen; über der Mutter nur eine dünne Deckelschicht.
-- [ ] Mutterhöhe messen; dann Deckel ändern („jetzt umsetzen“).
+- Mutter 5 hoch; Schwanenhals hat einen Anschlag über dem Gewinde (sitzt oben
+  auf dem Deckel, keine obere Mutter). Plan: Verstärkung bleibt 8,5 gesamt, von
+  unten Sechskant-Tasche SW 14 + 0,3, 5,5 tief; darüber 3 mm Deckel.
+  Gewinde belegt 3 + 5 = 8 mm.
+- [ ] „jetzt umsetzen“.
 
 ## Tests in der installierten Exe 0.2.1.92
 
