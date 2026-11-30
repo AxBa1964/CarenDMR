@@ -170,6 +170,15 @@ Das bisherige Box-Gehäuse (0.2.1.105–0.2.1.107) wird ersetzt. Tastenteil vorn
 - [x] Prüfschablone umgesetzt (0.2.1.108): `hardware/box/cad/out/stl/box2_pruefschablone.stl`.
 - [ ] Schablone drucken, Pi mit M2,5 einsetzen, prüfen: Buchsen bündig links,
       Stecker (USB, Ethernet, USB-C, HDMI, A/V) gehen ganz hinein, schräges Einsetzen.
+- Montage-Wunsch 30.11.2026: Kabel (Tasten usw.) außerhalb an den Pi stecken,
+  dann den Pi **von vorne** (Tastenbereich, Tastenplatte abgenommen) unter der
+  Podest-Vorderwand nach hinten schieben und dort festschrauben. Daher:
+  - Podest-Vorderwand unten weit offen (Höhe ≥ Pi mit Lüfter 23 + Luft,
+    Breite für Pi + 3 mm USB-Überstand + Kabel).
+  - Keine Säulen im Schiebeweg: Deckelschrauben in Halter an den Wänden oben
+    (hängend, unten angeschrägt), keine Dome vom Boden; nur die Pi-Säulen
+    (5 hoch) stehen am Boden.
+  - Pi am Ende 3 mm nach links in die Öffnungen der linken Wand schieben.
 - [ ] Danach Unterteil und Deckel nach dem Ergebnis („jetzt umsetzen“).
 
 ## Tests in der installierten Exe 0.2.1.92
