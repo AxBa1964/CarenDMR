@@ -137,6 +137,14 @@ ist dafür zu klein. Wünsche des Nutzers:
   Lüftergitter über den Pi; Schlitze rechts und hinten. Vorher Prüfschablone
   (dünne Bodenplatte mit Säulen und Umriss) zum Anprobieren drucken.
 - [ ] Rückfragen: Länge des USB-A-Steckers am Soundkarten-Kabel; Bestätigung der Lage.
+- Neu 30.11.2026: Podest mit Soundkarte, Klinkensteckern, PAM8302 und Lautsprecher
+  übervoll (Foto). Vorschlag statt USB-Soundkarte: Ton und Mikrofon über **I2S**
+  direkt am Pi – I2S-Verstärker MAX98357A (treibt den Lautsprecher, ersetzt
+  Soundkarten-Ausgang und PAM8302) und I2S-MEMS-Mikrofon INMP441 an der Spitze
+  des Schwanenhalses (dünne Leitungen durch die Bohrung). Belegt GPIO18/19/20/21
+  (Pins 12, 35, 38, 40). Vergleich Morsetrainer: dort Pico-PWM → MAX98306,
+  nur Ausgabe. Gehäuse erst nach dieser Entscheidung neu konstruieren.
+- [ ] Entscheidung Audio (I2S oder Soundkarte); welche GPIOs belegen die Tasten heute?
 - [ ] Danach „jetzt umsetzen“.
 
 ## Tests in der installierten Exe 0.2.1.92
