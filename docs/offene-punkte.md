@@ -123,8 +123,21 @@ ist dafür zu klein. Wünsche des Nutzers:
 - Kabeldurchführung: Öffnung für den USB-C-Stecker (12 × 6) und Kabelklemme (Kabel Ø4).
 - Soundkarte wird geklemmt (nicht geklebt): Halterung mit Rastnasen.
 - [x] Umgesetzt in 0.2.1.105: `hardware/box/cad/` (README mit Druck, Schrauben, Montage).
-- [ ] Drucken und prüfen: Pi auf den Säulen, Stecker durch die Rückwand, Klemme,
-      Soundkarte in der Halterung (Kartenkörper auch 12,5 hoch?), Schwanenhals fest.
+- [x] Gedruckt 29.11.2026 (ca. 4 h). **Fehler in 0.2.1.105/106:**
+  - Pi-Lochbild gespiegelt statt um 180° gedreht: Mit GPIO nach vorne passt der
+    Pi nicht (USB-Seite stößt links an die Wand); er passt nur verkehrt herum
+    (GPIO nach hinten).
+  - Abstände um den Pi ab der Außenwand (2,5) statt ab der Innenfläche
+    (Wand + Auflagekante = 5,5) gerechnet: 3 mm weniger Platz als geplant,
+    SD-Karte kaum erreichbar.
+  - Lüftungsschlitze innen verschlossen (in 0.2.1.106 behoben).
+- Korrektur-Vorschlag (noch nicht umgesetzt): Pi richtig gedreht – GPIO vorne,
+  USB-C hinten, USB/Ethernet links, SD-Karte rechts mit 15 mm Platz ab Innenwand;
+  USB-C-Öffnung und Klemme nach rechts; Lautsprecher links über dem USB-Stecker,
+  Lüftergitter über den Pi; Schlitze rechts und hinten. Vorher Prüfschablone
+  (dünne Bodenplatte mit Säulen und Umriss) zum Anprobieren drucken.
+- [ ] Rückfragen: Länge des USB-A-Steckers am Soundkarten-Kabel; Bestätigung der Lage.
+- [ ] Danach „jetzt umsetzen“.
 
 ## Tests in der installierten Exe 0.2.1.92
 
