@@ -192,6 +192,12 @@ Das bisherige Box-Gehäuse (0.2.1.105–0.2.1.107) wird ersetzt. Tastenteil vorn
 - [x] Unterteil und Deckel konstruiert (0.2.1.109), Ansichten in
       `hardware/box/cad/ansichten/`.
 - [ ] Nutzer prüft die Ansichten (ggf. STL in Bambu Studio drehen), dann Druckfreigabe.
+- Schwanenhals geliefert (01.12.2026): Gewinde M10×1 nur **20 mm** lang, Mutter
+  Schlüsselweite **14**. Der Deckel ist an der Stelle mit Verstärkung zu dick
+  (8,5 mm + zwei Muttern passen nicht auf 20 mm); Deckeldruck abgebrochen.
+  Vorschlag des Nutzers: untere Mutter als Sechskant (SW 14) in die Verstärkung
+  einlassen; über der Mutter nur eine dünne Deckelschicht.
+- [ ] Mutterhöhe messen; dann Deckel ändern („jetzt umsetzen“).
 
 ## Tests in der installierten Exe 0.2.1.92
 
