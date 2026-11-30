@@ -123,3 +123,19 @@ def test_key_plate_and_bezel_reused_from_keypad(box, built):
     p, ref = b.keypad(), box.tf.Params()
     assert p.plate_screws() == ref.plate_screws()
     assert p.plate_w == ref.plate_w and p.plate_len == ref.plate_len
+
+
+def test_vents_go_through_the_wall(box, built):
+    """0.2.1.106: Schlitze waren innen durch 2 mm Wand verschlossen."""
+    b = box.BoxParams()
+    p = b.keypad()
+    _, _, py0, _ = p.pod_inner()
+    z = p.base + 8 + b.vent_h / 2
+    y = py0 + 30
+    probe = box._box(-1, p.wall + p.rim + 2, y - 0.5, y + 0.5, z - 0.5, z + 0.5)
+    hit = built["box_unterteil"].intersect(probe)
+    assert not hit.vals() or hit.val().Volume() < 1e-6
+    x = 60
+    probe = box._box(x - 0.5, x + 0.5, p.depth - p.wall - p.rim - 2, p.depth + 1, z - 0.5, z + 0.5)
+    hit = built["box_unterteil"].intersect(probe)
+    assert not hit.vals() or hit.val().Volume() < 1e-6

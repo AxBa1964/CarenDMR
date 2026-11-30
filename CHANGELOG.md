@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1.106 – Box-Gehäuse: Lüftungsschlitze offen
+
+- Die Lüftungsschlitze in der linken Seitenwand und der Rückwand des Box-Unterteils gingen nur 3,5 mm tief; die Wand ist dort aber 5,5 mm dick (Auflagekante), innen blieb eine geschlossene Haut. Sie gehen jetzt ganz durch. Neues `box_unterteil.stl`.
+
 ## 0.2.1.105 – CarenDMR-Box: Gehäuse für den Raspberry Pi 4B
 
 - Neues CAD-Modell `hardware/box/cad/box_gehaeuse.py` (STL/STEP in `out/`). Vorne unverändert wie das Tastenfeld-Gehäuse (145 breit, vorne 20 hoch, 7° Schräge, gleiche Tastenplatte und Blende), das Podest hinten 105 statt 45 tief (gesamt 221 × 145 × 52).

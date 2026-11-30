@@ -239,15 +239,19 @@ def _card_cradle(b: BoxParams, p: tf.Params, body: cq.Workplane) -> cq.Workplane
 
 
 def _vents(b: BoxParams, p: tf.Params, body: cq.Workplane) -> cq.Workplane:
-    """Lüftungsschlitze in der linken Seitenwand und der Rückwand (Abluft)."""
+    """Lüftungsschlitze in der linken Seitenwand und der Rückwand (Abluft).
+
+    Die Wände sind unten wall + rim = 5,5 dick (Auflagekante); die Schlitze
+    müssen durch die ganze Stärke gehen (bis 0.2.1.105 nur 3,5 → nicht offen).
+    """
     _, _, py0, py1 = p.pod_inner()
     z0 = p.base + 8
     ys = [py0 + 30 + i * 8 for i in range(b.vent_n)]
     for y in ys:
-        body = body.cut(_box(-1, p.wall + 1, y - b.vent_w / 2, y + b.vent_w / 2, z0, z0 + b.vent_h))
+        body = body.cut(_box(-1, p.wall + p.rim + 1, y - b.vent_w / 2, y + b.vent_w / 2, z0, z0 + b.vent_h))
     xs = [60 + i * 8 for i in range(b.vent_n)]
     for x in xs:
-        body = body.cut(_box(x - b.vent_w / 2, x + b.vent_w / 2, p.depth - p.wall - 1, p.depth + 1,
+        body = body.cut(_box(x - b.vent_w / 2, x + b.vent_w / 2, p.depth - p.wall - p.rim - 1, p.depth + 1,
                              z0, z0 + b.vent_h))
     return body
 
