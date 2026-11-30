@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1.107 – Box-Deckel schließt
+
+- Die Verstärkung für den Schwanenhals unter dem Box-Deckel reichte 2 mm über die Auflagekante der Podest-Vorderwand; der Deckel ließ sich nicht schließen. Sie sitzt jetzt 4 mm weiter hinten (2 mm Abstand zur Kante). Neuer Test: Deckel und Unterteil dürfen sich nirgends überschneiden. Neues `box_deckel.stl`.
+
 ## 0.2.1.106 – Box-Gehäuse: Lüftungsschlitze offen
 
 - Die Lüftungsschlitze in der linken Seitenwand und der Rückwand des Box-Unterteils gingen nur 3,5 mm tief; die Wand ist dort aber 5,5 mm dick (Auflagekante), innen blieb eine geschlossene Haut. Sie gehen jetzt ganz durch. Neues `box_unterteil.stl`.

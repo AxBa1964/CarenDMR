@@ -78,7 +78,9 @@ class BoxParams:
     goose_hole: float = 10.5
     goose_boss_d: float = 30.0
     goose_boss_h: float = 6.0        # unter dem Deckel, zusätzlich zur Deckelstärke
-    goose_y: float = 16.0            # Abstand Mitte ↔ Vorderkante Podest-Innenraum
+    goose_y: float = 20.0            # Abstand Mitte ↔ Podest-Innenraum (pod_inner y0); die
+                                     # Auflagekante steht 3 mm vor, die Verstärkung (R 15) muss
+                                     # dahinter bleiben (0.2.1.107, vorher 16 → Deckel ging nicht zu)
     # Lautsprecher (geklebt): Lochgitter wie beim Tastenfeld, um 90° gedreht
     speaker_x: float = 123.0
     speaker_y_from_back: float = 50.0

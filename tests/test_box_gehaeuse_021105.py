@@ -139,3 +139,15 @@ def test_vents_go_through_the_wall(box, built):
     probe = box._box(x - 0.5, x + 0.5, p.depth - p.wall - p.rim - 2, p.depth + 1, z - 0.5, z + 0.5)
     hit = built["box_unterteil"].intersect(probe)
     assert not hit.vals() or hit.val().Volume() < 1e-6
+
+
+def test_lid_closes_on_housing(box, built):
+    """0.2.1.107: Die Schwanenhals-Verstärkung stieß an die Auflagekante."""
+    b = box.BoxParams()
+    p = b.keypad()
+    lid = built["box_deckel"].translate((0, 0, p.h_pod - p.lid_t))
+    hit = built["box_unterteil"].intersect(lid)
+    assert not hit.vals() or hit.val().Volume() < 1e-6
+    _, _, y0, _ = p.pod_inner()
+    _, gy = b.goose_xy(p)
+    assert gy - b.goose_boss_d / 2 >= y0 + p.rim + 1.0

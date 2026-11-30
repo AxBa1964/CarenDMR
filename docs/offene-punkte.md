@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.106.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.107.
 
 ## Stand
 
@@ -24,6 +24,7 @@ Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.106.
 - 0.2.1.104: Tastenfeld-Blende (CAD, STL); Tastenfeld-CAD auf diesen Zweig übernommen.
 - 0.2.1.105: Box-Gehäuse für den Raspberry Pi 4B (`hardware/box/cad/`).
 - 0.2.1.106: Box-Unterteil – Lüftungsschlitze gehen jetzt ganz durch die Wand.
+- 0.2.1.107: Box-Deckel – Schwanenhals-Verstärkung stieß an die Auflagekante, jetzt frei.
 - Setup 0.2.1.92 gebaut und als `CarenDMR-Setup-0.2.1.92.zip` unter
   dk7ee.de/download abgelegt; Projektseite dk7ee.de/carendmr.html bietet den
   Download direkt an, GitHub nur noch unten als Quellcode-Verweis.
@@ -144,7 +145,8 @@ ist dafür zu klein. Wünsche des Nutzers:
   des Schwanenhalses (dünne Leitungen durch die Bohrung). Belegt GPIO18/19/20/21
   (Pins 12, 35, 38, 40). Vergleich Morsetrainer: dort Pico-PWM → MAX98306,
   nur Ausgabe. Gehäuse erst nach dieser Entscheidung neu konstruieren.
-- [ ] Entscheidung Audio (I2S oder Soundkarte); welche GPIOs belegen die Tasten heute?
+- [ ] Entscheidung Audio (I2S oder Soundkarte). Tastenbelegung/Verdrahtung macht der
+      Nutzer in der Box-Implementierung, hier nur das Gehäuse.
 - [ ] Danach „jetzt umsetzen“.
 
 ## Tests in der installierten Exe 0.2.1.92
