@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1.108 – Box-Neuentwurf: Prüfschablone
+
+- Neuer Entwurf `hardware/box/cad/box2.py`: Pi 4B in der hinteren linken Ecke, alle Anschlüsse von außen erreichbar (Rückwand USB-C, 2 × Micro-HDMI, A/V; linke Wand 4 × USB, Ethernet). Der Pi ist diesmal echt um 180° gedreht (nicht gespiegelt), ein Test prüft die Lage jeder Kante.
+- Erster Schritt: **Prüfschablone** `box2_pruefschablone.stl` (94 × 64,5 × 30) – Bodenstück mit vier Säulen für M2,5-Einschmelzmuttern und je einem Stück linker Wand und Rückwand mit den Anschlussöffnungen. Zum Anprobieren vor dem großen Druck.
+
 ## 0.2.1.107 – Box-Deckel schließt
 
 - Die Verstärkung für den Schwanenhals unter dem Box-Deckel reichte 2 mm über die Auflagekante der Podest-Vorderwand; der Deckel ließ sich nicht schließen. Sie sitzt jetzt 4 mm weiter hinten (2 mm Abstand zur Kante). Neuer Test: Deckel und Unterteil dürfen sich nirgends überschneiden. Neues `box_deckel.stl`.

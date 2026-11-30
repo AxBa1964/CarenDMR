@@ -1,4 +1,16 @@
-# CarenDMR-Box – Gehäuse für den Raspberry Pi 4B
+# CarenDMR-Box – Gehäuse
+
+> **Neuentwurf ab 0.2.1.108 (`box2.py`):** Pi 4B hinten links, alle Anschlüsse
+> von außen. Bisher nur die **Prüfschablone** `out/stl/box2_pruefschablone.stl`:
+> flach drucken (Boden aufs Druckbett), ohne Stützen, PETG. 4 M2,5-Einschmelzmuttern
+> in die Säulen, Pi mit 4 × M2,5 × 6 festschrauben. Dabei prüfen: USB/Ethernet
+> schließen bündig mit der linken Außenwand ab, alle Stecker gehen ganz hinein
+> (USB, Ethernet, USB-C, beide Micro-HDMI, A/V), der Pi lässt sich schräg
+> einsetzen. Die Kerbe vorne rechts markiert „vorne“ (Seite zu den Tasten).
+>
+> Der Rest dieser Datei beschreibt den **alten Entwurf** `box_gehaeuse.py`
+> (0.2.1.105–0.2.1.107, Pi gespiegelt – nicht mehr verwenden).
+
 
 Parametrisches Modell in Python mit CadQuery: `box_gehaeuse.py`.
 Der vordere Teil ist das Tastenfeld-Gehäuse (`hardware/keypad/cad/tastenfeld.py`):

@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.107.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.108.
 
 ## Stand
 
@@ -25,6 +25,7 @@ Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.107.
 - 0.2.1.105: Box-Gehäuse für den Raspberry Pi 4B (`hardware/box/cad/`).
 - 0.2.1.106: Box-Unterteil – Lüftungsschlitze gehen jetzt ganz durch die Wand.
 - 0.2.1.107: Box-Deckel – Schwanenhals-Verstärkung stieß an die Auflagekante, jetzt frei.
+- 0.2.1.108: Box-Neuentwurf – Prüfschablone für den Pi hinten links (`hardware/box/cad/box2.py`).
 - Setup 0.2.1.92 gebaut und als `CarenDMR-Setup-0.2.1.92.zip` unter
   dk7ee.de/download abgelegt; Projektseite dk7ee.de/carendmr.html bietet den
   Download direkt an, GitHub nur noch unten als Quellcode-Verweis.
@@ -166,7 +167,10 @@ Das bisherige Box-Gehäuse (0.2.1.105–0.2.1.107) wird ersetzt. Tastenteil vorn
   Podesthöhe 45 statt 52. Podest ca. 75–80 tief, Wände an den Anschlüssen auf
   ca. 2 mm ausgedünnt, Pi wird schräg eingesetzt. Vor dem großen Druck eine
   Prüfschablone (Säulen + Anschlussöffnungen) zum Anprobieren.
-- [ ] „jetzt umsetzen“.
+- [x] Prüfschablone umgesetzt (0.2.1.108): `hardware/box/cad/out/stl/box2_pruefschablone.stl`.
+- [ ] Schablone drucken, Pi mit M2,5 einsetzen, prüfen: Buchsen bündig links,
+      Stecker (USB, Ethernet, USB-C, HDMI, A/V) gehen ganz hinein, schräges Einsetzen.
+- [ ] Danach Unterteil und Deckel nach dem Ergebnis („jetzt umsetzen“).
 
 ## Tests in der installierten Exe 0.2.1.92
 
