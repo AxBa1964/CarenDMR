@@ -149,6 +149,20 @@ ist dafür zu klein. Wünsche des Nutzers:
       Nutzer in der Box-Implementierung, hier nur das Gehäuse.
 - [ ] Danach „jetzt umsetzen“.
 
+## Box-Gehäuse Neuentwurf (Wunsch 30.11.2026, noch nicht umgesetzt)
+
+Das bisherige Box-Gehäuse (0.2.1.105–0.2.1.107) wird ersetzt. Tastenteil vorne
+(Tastenplatte, Blende, Layout, Schräge) bleibt unverändert. Wünsche:
+- Pi 4B in die **hintere linke Ecke**, Anschlüsse **von außen erreichbar**:
+  Rückwand USB-C (Strom), 2 × Micro-HDMI (und A/V-Buchse); linke Wand 4 × USB und
+  Ethernet. Lochbild und Anschlusslagen nach offizieller Maßzeichnung.
+- Pi sicher befestigt, Lüftungsschlitze diesmal richtig (ganz durch).
+- Gehäuse insgesamt kleiner (keine USB-Soundkarte mehr, kein USB-C-Kabel innen,
+  keine Kabelklemme).
+- Audio über I2S (Teile kommen 01.12.2026): Platz für den Verstärker; Mikrofon
+  sitzt am Schwanenhals (Halter im Deckel bleibt).
+- [ ] Konzept abstimmen (Rückfragen), dann „jetzt umsetzen“.
+
 ## Tests in der installierten Exe 0.2.1.92
 
 - [ ] QRZ-Karte (QtWebEngine) funktioniert nach dem Verschlanken noch.
