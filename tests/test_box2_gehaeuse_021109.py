@@ -94,3 +94,23 @@ def test_gooseneck_clear_of_ledge_and_pi(g, built):
     _, gy = L.goose_xy()
     assert gy - h.goose_boss_d / 2 >= L.pod_in_y0 + h.ledge + 1.0
     assert gy + 9.8 + 3.0 <= L.pi_front                           # M10-Mutter unten vor der GPIO-Leiste
+
+
+def _islands(cq, solid, step=0.4, z_from=2.0):
+    """Schichtweise: Querschnittsflächen ohne Material in der Schicht darunter."""
+    prev, z, found = None, 0.2, []
+    while z < 45:
+        faces = cq.Workplane("XY").add(solid).section(z).faces().vals()
+        if prev is not None and z > z_from:
+            for f in faces:
+                if not any(f.intersect(p.translate(cq.Vector(0, 0, step))).Area() > 1e-3 for p in prev):
+                    found.append(round(z, 1))
+        prev, z = faces, z + step
+    return found
+
+
+def test_no_floating_regions(built):
+    """0.2.1.110: Bambu Studio meldete schwebende Regionen (Spitzen der Deckelhalter)."""
+    cq = pytest.importorskip("cadquery")
+    _, housing, _, _ = built
+    assert _islands(cq, housing.val()) == []

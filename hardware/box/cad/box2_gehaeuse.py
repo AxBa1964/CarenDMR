@@ -50,7 +50,8 @@ class Box2HousingParams:
     opening_r: float = 5.0
     # Deckelschrauben M3 in hängenden Haltern
     boss: float = 8.0
-    boss_h: float = 7.0
+    boss_h: float = 6.0             # Eckhalter: Spitze über den Pi-Taschen (0.2.1.110)
+    boss_h_beam: float = 5.0         # Halter an der Vorderwand über der Öffnung
     # Lautsprecher 70 × 30 × 15 (geklebt), rechts im Podest
     spk_l: float = 70.0
     spk_w: float = 30.0
@@ -237,15 +238,31 @@ def housing(L: Layout | None = None) -> cq.Workplane:
     # Deckelhalter (hängend) mit Einschmelzmuttern
     anchors = [(-1, -1), (1, -1), (-1, 1), (1, 1), (0, -1), (0, -1)]
     for (x, y), anchor in zip(L.lid_screws(), anchors):
-        body = body.union(_hanging_boss(x, y, h.boss, zl, h.boss_h, anchor))
+        # Halter an der Podest-Vorderwand: Spitze der Schräge nicht unter die
+        # Oberkante der Einschiebeöffnung (sonst „schwebt“ sie, 0.2.1.110)
+        bh = h.boss_h if anchor[0] else h.boss_h_beam
+        body = body.union(_hanging_boss(x, y, h.boss, zl, bh, anchor))
         body = body.cut(cq.Workplane("XY").circle(kp.insert_d / 2).extrude(kp.insert_depth + 1)
                         .translate((x, y, zl - kp.insert_depth)))
     # Pi: Wände an den Anschlüssen auf 2 mm (Taschen innen), Säulen, Öffnungen
     pi = L.pi
     pocket_y0 = L.pi_front - 2
-    body = body.cut(_box(pi.wall_thin, h.wall + 0.01, pocket_y0, d - pi.wall_thin, h.base, h.opening_top + 2))
+    # Taschen nur so hoch wie nötig: darüber trägt die volle Wand die Eckhalter (0.2.1.110)
+    pocket_top = pi.top_z + pi.usb_h + pi.side_open_extra_top + 1.0
+    body = body.cut(_box(pi.wall_thin, h.wall + 0.01, pocket_y0, d - pi.wall_thin, h.base, pocket_top))
     body = body.cut(_box(pi.wall_thin, pi.x0 + pi.pi_w + 4, d - h.wall - 0.01, d - pi.wall_thin,
-                         h.base, h.opening_top + 2))
+                         h.base, pocket_top))
+    # Oberkante der Taschen 45° angeschrägt (kein waagerechter Überhang)
+    t = h.wall - pi.wall_thin
+    body = body.cut(_loft_tri([(pi.wall_thin, pocket_y0, pocket_top), (h.wall + 0.01, pocket_y0, pocket_top),
+                               (h.wall + 0.01, pocket_y0, pocket_top + t)],
+                              [(pi.wall_thin, d - pi.wall_thin, pocket_top), (h.wall + 0.01, d - pi.wall_thin, pocket_top),
+                               (h.wall + 0.01, d - pi.wall_thin, pocket_top + t)]))
+    xb1 = pi.x0 + pi.pi_w + 4
+    body = body.cut(_loft_tri([(pi.wall_thin, d - pi.wall_thin, pocket_top), (pi.wall_thin, d - h.wall - 0.01, pocket_top),
+                               (pi.wall_thin, d - h.wall - 0.01, pocket_top + t)],
+                              [(xb1, d - pi.wall_thin, pocket_top), (xb1, d - h.wall - 0.01, pocket_top),
+                               (xb1, d - h.wall - 0.01, pocket_top + t)]))
     body = box2.pi_mount(body, pi, L.pi_dy)
     # Lüftung: rechte Wand (unter dem Lautsprecher) und Rückwand rechts der Pi-Anschlüsse
     z0 = h.base + 6

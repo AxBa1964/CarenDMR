@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.110 – Box-Unterteil ohne schwebende Regionen
+
+- Bambu Studio meldete für `box2_unterteil.stl` schwebende Regionen: Die Spitzen der angeschrägten Deckelhalter an der Podest-Vorderwand reichten unter die Oberkante der Einschiebeöffnung, und der hintere linke Eckhalter verlor durch die Wandtasche am Pi den Kontakt zur Wand.
+- Halter an der Vorderwand kürzer (enden über der Öffnung), Eckhalter 6 statt 7 hoch, Wandtaschen am Pi nur so hoch wie nötig und oben 45° angeschrägt.
+- Neuer Test prüft das Unterteil schichtweise auf schwebende Inseln (findet die alten Fehlerstellen, am neuen Stand keine). Deckel unverändert.
+
 ## 0.2.1.109 – Box-Neuentwurf: Unterteil und Deckel (zur Ansicht)
 
 - `hardware/box/cad/box2_gehaeuse.py`: Unterteil und Deckel für den Pi 4B hinten links, Lage und Öffnungen wie die geprüfte Schablone (`box2.py`, Säulen und Öffnungen jetzt gemeinsam in `pi_mount`). Außen 145 × 210 × 45 (bisher 221 × 52).
