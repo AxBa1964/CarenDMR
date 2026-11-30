@@ -7,6 +7,8 @@ Das Podest hinten ist 105 statt 45 tief (gesamt 221 × 145 × 52) und nimmt
 Pi 4B, USB-Soundkarte, PAM8302 und Lautsprecher auf. Nach außen geht nur das
 USB-C-Stromkabel.
 
+Verdrahtung (Pins, Kabel, Soundkarte, Verstärker): `../VERDRAHTUNG_PI4B.md`.
+
 ## Fertige Dateien (`out/stl`, `out/step`)
 
 | Teil | Anzahl | Material | Druck |

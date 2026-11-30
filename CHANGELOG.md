@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.163 – Box: Verdrahtungsplan für den Raspberry Pi 4B
+
+- Neu `hardware/box/VERDRAHTUNG_PI4B.md`: alle Anschlüsse der gebauten Box an einem Ort – Strom (USB-C, Kabelklemme), Lüfter (Pin 4/6), USB-Soundkarte (grün/rot), Mikrofon, Verstärker PAM8302 und Lautsprecher, Vibrationsmodul, 12 Tasten mit physischem Pin, BCM-GPIO und Spalte für die Kabelfarbe, gesamte 40-polige Leiste, Konfiguration, Zusammenbau-Reihenfolge, offene Punkte.
+- Zeichnungen `verdrahtung_uebersicht.svg/.png` und `verdrahtung_pinleiste.svg/.png`, erzeugt mit `hardware/box/verdrahtung_zeichnen.py`.
+- Verweise aus `docs/CARENDMR_BOX_KONZEPT.md` und `hardware/box/cad/README.md`. Test `tests/test_box_verdrahtung_021163.py`. Keine Programmänderung.
+
 ## 0.2.1.162 – Box: Raspberry Pi 5 als Option vermerkt
 
 - `docs/offene-punkte.md` (Ideen / später) und `docs/CARENDMR_BOX_KONZEPT.md`: Pi 5 als Ausweichoption, falls der Pi 4B nicht reicht (Leistung, Ein/Aus-Taster J2; Netzteil, Kühlung, Gehäuse-Anpassung). Zielgerät bleibt der Pi 4B.

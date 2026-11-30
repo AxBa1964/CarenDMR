@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.162.
+Einzige Quelle für den Projektstand. Stand: 30.11.2026, Version 0.2.1.163.
 
 Erledigtes steht im `CHANGELOG.md`. Die ausführliche Fassung dieser Datei bis
 0.2.1.159 liegt in Git (Sicherungszweig `stand/0.2.1.159`).
@@ -80,12 +80,9 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
 - [ ] **Tastenfeld-Blende** drucken, aufsetzen, Spiel der Kappen prüfen (sonst
       `bezel_clear` in `hardware/keypad/cad/tastenfeld.py` ändern). Schrauben
       4 × M3 × 10 Zylinderkopf.
-- [ ] **Wunsch: Verdrahtungsplan Box (Pi 4B) als eigene MD-Datei** mit Bild (SVG/PNG
-      der 40-poligen Leiste), Tabelle und Beschreibung: physischer Pin, BCM-GPIO,
-      Taste/Bauteil, Kabelfarbe – Tasten, Vibration, PAM8302, Lüfter, Soundkarte,
-      Mikrofon. Grundlage: gebaute Belegung in `docs/CARENDMR_BOX_KONZEPT.md`
-      (Selbsttest 29.11.2026). Kabelfarben bisher nirgends notiert – vom Nutzer
-      angeben lassen. Vorbild: `hardware/keypad/README.md` + `steckbrett.svg` (Pico).
+- [ ] **Verdrahtungsplan ergänzen** (`hardware/box/VERDRAHTUNG_PI4B.md`, 0.2.1.163):
+      Kabelfarben, VCC des Vibrationsmoduls und benutzte GND-Pins wie gebaut
+      nachtragen (Nutzer).
 - [ ] **Einschalten per Taste**: großer Kreis liegt auf GPIO24 und kann die Box nicht
       aus dem Halt wecken (bräuchte GPIO3/Pin 5). Vorerst Einschalten per Stromstecker.
 - [ ] **Wunsch: Display + Drehdrückschalter für Sehende** (umschaltbar, zusätzlich zu

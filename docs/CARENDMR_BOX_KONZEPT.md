@@ -219,6 +219,8 @@ die gebaute Box; die 13-Tasten-Variante weiter unten bleibt als Entwurf stehen.
 
 ### GPIO-Belegung (Vorschlag, Stand 28.11.2026 – vor dem Löten mit dem Lüfter abgleichen)
 
+**Verdrahtung der gebauten Box mit Bildern: `hardware/box/VERDRAHTUNG_PI4B.md`.**
+
 Tasten schalten gegen Masse (GND); der Pi nutzt interne Pull-ups
 (`gpiozero`/`RPi.GPIO`, Pull-up, aktiv bei LOW). Angaben in BCM-Nummer und
 physischem Pin der 40-poligen Leiste.

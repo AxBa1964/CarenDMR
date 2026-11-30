@@ -1,4 +1,9 @@
-# CarenDMR 0.2.1.162
+# CarenDMR 0.2.1.163
+
+Box: Verdrahtungsplan für den Raspberry Pi 4B mit Bildern
+(`hardware/box/VERDRAHTUNG_PI4B.md`). Keine Programmänderung.
+
+Aus 0.2.1.162:
 
 Box: Raspberry Pi 5 als Option vermerkt (Zielgerät bleibt Pi 4B). Keine Programmänderung.
 
