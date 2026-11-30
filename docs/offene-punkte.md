@@ -80,6 +80,12 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
 - [ ] **Tastenfeld-Blende** drucken, aufsetzen, Spiel der Kappen prüfen (sonst
       `bezel_clear` in `hardware/keypad/cad/tastenfeld.py` ändern). Schrauben
       4 × M3 × 10 Zylinderkopf.
+- [ ] **Wunsch: Verdrahtungsplan Box (Pi 4B) als eigene MD-Datei** mit Bild (SVG/PNG
+      der 40-poligen Leiste), Tabelle und Beschreibung: physischer Pin, BCM-GPIO,
+      Taste/Bauteil, Kabelfarbe – Tasten, Vibration, PAM8302, Lüfter, Soundkarte,
+      Mikrofon. Grundlage: gebaute Belegung in `docs/CARENDMR_BOX_KONZEPT.md`
+      (Selbsttest 29.11.2026). Kabelfarben bisher nirgends notiert – vom Nutzer
+      angeben lassen. Vorbild: `hardware/keypad/README.md` + `steckbrett.svg` (Pico).
 - [ ] **Einschalten per Taste**: großer Kreis liegt auf GPIO24 und kann die Box nicht
       aus dem Halt wecken (bräuchte GPIO3/Pin 5). Vorerst Einschalten per Stromstecker.
 - [ ] **Wunsch: Display + Drehdrückschalter für Sehende** (umschaltbar, zusätzlich zu
