@@ -179,6 +179,10 @@ Das bisherige Box-Gehäuse (0.2.1.105–0.2.1.107) wird ersetzt. Tastenteil vorn
     (hängend, unten angeschrägt), keine Dome vom Boden; nur die Pi-Säulen
     (5 hoch) stehen am Boden.
   - Pi am Ende 3 mm nach links in die Öffnungen der linken Wand schieben.
+  - Stabilität trotz Öffnung: Steg über der Öffnung als L-Profil mit Rippe,
+    Ecken der Öffnung gerundet, Deckel mit Schrauben direkt am Steg neben dem
+    Schwanenhals (Deckel trägt als Platte mit). Schwanenhals bleibt 40 cm.
+    Druck: 4 Wandlinien, 25 % Füllung für Unterteil und Deckel.
 - [ ] Danach Unterteil und Deckel nach dem Ergebnis („jetzt umsetzen“).
 
 ## Tests in der installierten Exe 0.2.1.92
