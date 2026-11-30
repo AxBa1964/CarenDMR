@@ -126,42 +126,58 @@ def connectors(b: Box2Params) -> dict[str, cq.Workplane]:
     return out
 
 
-def template(b: Box2Params) -> cq.Workplane:
-    w, d = b.outer_w, b.outer_d
-    body = _box(0, w, 0, d, 0, b.floor_t)
-    body = body.union(_box(0, b.wall_thin, 0, d, 0, b.wall_h))                # linke Wand
-    body = body.union(_box(0, w, d - b.wall_thin, d, 0, b.wall_h))            # Rückwand
-    # Säulen mit Einschmelzmuttern M2,5
-    for lx, ly in b.pi_holes:
+def pi_mount(body: cq.Workplane, b: Box2Params, dy: float = 0.0) -> cq.Workplane:
+    """Säulen und Anschlussöffnungen für den Pi in ``body`` einarbeiten.
+
+    ``dy`` verschiebt alles in Y (Schablone: 0; Gehäuse: Außenfläche Rückwand −
+    ``outer_d``). Die Wände selbst muss ``body`` schon enthalten.
+    """
+    d = b.outer_d + dy
+
+    def tw(lx: float, ly: float) -> tuple[float, float]:
         x, y = b.to_world(lx, ly)
+        return x, y + dy
+
+    for lx, ly in b.pi_holes:
+        x, y = tw(lx, ly)
         body = body.union(cq.Workplane("XY").circle(b.standoff_d / 2).extrude(b.standoff_h)
                           .translate((x, y, b.floor_t)))
         body = body.cut(cq.Workplane("XY").circle(b.m25_insert_d / 2).extrude(b.m25_insert_depth + 1)
                         .translate((x, y, b.board_z - b.m25_insert_depth)))
     t = b.top_z
     # linke Wand: Ethernet einzeln, beide USB-Doppelbuchsen zusammen
-    _, ye = b.to_world(b.pi_w, b.eth_ly)
+    _, ye = tw(b.pi_w, b.eth_ly)
     body = body.cut(_box(-1, b.wall_thin + 1, ye - b.eth_open_w / 2, ye + b.eth_open_w / 2,
                          t - 0.5, t + b.eth_h + b.side_open_extra_top))
-    _, ya = b.to_world(b.pi_w, b.usb_ly[1])
-    _, yb_ = b.to_world(b.pi_w, b.usb_ly[0])
+    _, ya = tw(b.pi_w, b.usb_ly[1])
+    _, yb_ = tw(b.pi_w, b.usb_ly[0])
     body = body.cut(_box(-1, b.wall_thin + 1, ya - b.usb_open_w / 2, yb_ + b.usb_open_w / 2,
                          t - 0.5, t + b.usb_h + b.side_open_extra_top))
+
     # Rückwand: USB-C, beide HDMI zusammen, A/V rund
     def back_cut(x0, x1, z0, z1):
         return _box(x0, x1, d - b.wall_thin - 1, d + 1, z0, z1)
-    x, _ = b.to_world(b.usbc_lx, 0)
+    x, _ = tw(b.usbc_lx, 0)
     ow, oh = b.usbc_open
     zc = t + b.usbc_h / 2
     body = body.cut(back_cut(x - ow / 2, x + ow / 2, zc - oh / 2, zc + oh / 2))
-    xa, _ = b.to_world(b.hdmi_lx[1], 0)
-    xb, _ = b.to_world(b.hdmi_lx[0], 0)
+    xa, _ = tw(b.hdmi_lx[1], 0)
+    xb, _ = tw(b.hdmi_lx[0], 0)
     hw, hh = b.hdmi_open
     zc = t + b.hdmi_h / 2
     body = body.cut(back_cut(xa - hw / 2, xb + hw / 2, zc - hh / 2, zc + hh / 2))
-    x, _ = b.to_world(b.av_lx, 0)
+    x, _ = tw(b.av_lx, 0)
     body = body.cut(cq.Workplane("XZ", origin=(x, d + 1, t + b.av_h / 2)).circle(b.av_open_d / 2)
                     .extrude(b.wall_thin + 2))
+    return body
+
+
+def template(b: Box2Params) -> cq.Workplane:
+    w, d = b.outer_w, b.outer_d
+    body = _box(0, w, 0, d, 0, b.floor_t)
+    body = body.union(_box(0, b.wall_thin, 0, d, 0, b.wall_h))                # linke Wand
+    body = body.union(_box(0, w, d - b.wall_thin, d, 0, b.wall_h))            # Rückwand
+    body = pi_mount(body, b)
     # Beschriftungshilfe: Kerbe vorne rechts = „vorne“
     body = body.cut(_box(w - 6, w - 2, -1, 1.5, -1, b.floor_t + 1))
     return body

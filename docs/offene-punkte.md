@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.108.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.109.
 
 ## Stand
 
@@ -26,6 +26,7 @@ Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.108.
 - 0.2.1.106: Box-Unterteil – Lüftungsschlitze gehen jetzt ganz durch die Wand.
 - 0.2.1.107: Box-Deckel – Schwanenhals-Verstärkung stieß an die Auflagekante, jetzt frei.
 - 0.2.1.108: Box-Neuentwurf – Prüfschablone für den Pi hinten links (`hardware/box/cad/box2.py`).
+- 0.2.1.109: Box-Neuentwurf – Unterteil und Deckel (`box2_gehaeuse.py`), Ansichten zur Freigabe.
 - Setup 0.2.1.92 gebaut und als `CarenDMR-Setup-0.2.1.92.zip` unter
   dk7ee.de/download abgelegt; Projektseite dk7ee.de/carendmr.html bietet den
   Download direkt an, GitHub nur noch unten als Quellcode-Verweis.
@@ -187,7 +188,9 @@ Das bisherige Box-Gehäuse (0.2.1.105–0.2.1.107) wird ersetzt. Tastenteil vorn
     Ecken der Öffnung gerundet, Deckel mit Schrauben direkt am Steg neben dem
     Schwanenhals (Deckel trägt als Platte mit). Schwanenhals bleibt 40 cm.
     Druck: 4 Wandlinien, 25 % Füllung für Unterteil und Deckel.
-- [ ] Danach Unterteil und Deckel nach dem Ergebnis („jetzt umsetzen“).
+- [x] Unterteil und Deckel konstruiert (0.2.1.109), Ansichten in
+      `hardware/box/cad/ansichten/`.
+- [ ] Nutzer prüft die Ansichten (ggf. STL in Bambu Studio drehen), dann Druckfreigabe.
 
 ## Tests in der installierten Exe 0.2.1.92
 

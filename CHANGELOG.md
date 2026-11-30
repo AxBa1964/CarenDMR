@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1.109 – Box-Neuentwurf: Unterteil und Deckel (zur Ansicht)
+
+- `hardware/box/cad/box2_gehaeuse.py`: Unterteil und Deckel für den Pi 4B hinten links, Lage und Öffnungen wie die geprüfte Schablone (`box2.py`, Säulen und Öffnungen jetzt gemeinsam in `pi_mount`). Außen 145 × 210 × 45 (bisher 221 × 52).
+- Wände 3 mm (Tastenteil 2,5, an den Pi-Anschlüssen 2), Auflage für Tastenplatte und Deckel als schmale, unten 45° angeschrägte Leiste.
+- Podest-Vorderwand unten offen (bis 30 mm Höhe, 119 mm breit, Ecken gerundet): Pi mit gesteckten Kabeln von vorne einschieben. Keine Säulen im Schiebeweg, Deckelschrauben in 6 hängenden Haltern.
+- Rechts Platz für Lautsprecher (unter dem Lochgitter), MAX98357A und Vibrationsmodul; Lüftergitter über dem Pi, Schlitze in rechter Wand und Rückwand. Schwanenhals vorne Mitte im Deckel, Verstärkung frei von der Auflage, M10-Mutter vor der GPIO-Leiste.
+- Ansichten (PNG) in `hardware/box/cad/ansichten/`. Noch nicht gedruckt – erst nach Freigabe.
+
 ## 0.2.1.108 – Box-Neuentwurf: Prüfschablone
 
 - Neuer Entwurf `hardware/box/cad/box2.py`: Pi 4B in der hinteren linken Ecke, alle Anschlüsse von außen erreichbar (Rückwand USB-C, 2 × Micro-HDMI, A/V; linke Wand 4 × USB, Ethernet). Der Pi ist diesmal echt um 180° gedreht (nicht gespiegelt), ein Test prüft die Lage jeder Kante.
