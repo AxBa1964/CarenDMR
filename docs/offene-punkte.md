@@ -161,7 +161,12 @@ Das bisherige Box-Gehäuse (0.2.1.105–0.2.1.107) wird ersetzt. Tastenteil vorn
   keine Kabelklemme).
 - Audio über I2S (Teile kommen 01.12.2026): Platz für den Verstärker; Mikrofon
   sitzt am Schwanenhals (Halter im Deckel bleibt).
-- [ ] Konzept abstimmen (Rückfragen), dann „jetzt umsetzen“.
+- Geklärt 30.11.2026: USB/Ethernet stehen 3 mm über die Platinenkante; A/V-Buchse
+  bekommt eine Öffnung; innen nur MAX98357A (geklebt wie bisher die Module);
+  Podesthöhe 45 statt 52. Podest ca. 75–80 tief, Wände an den Anschlüssen auf
+  ca. 2 mm ausgedünnt, Pi wird schräg eingesetzt. Vor dem großen Druck eine
+  Prüfschablone (Säulen + Anschlussöffnungen) zum Anprobieren.
+- [ ] „jetzt umsetzen“.
 
 ## Tests in der installierten Exe 0.2.1.92
 
