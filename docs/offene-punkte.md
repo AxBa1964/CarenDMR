@@ -168,8 +168,12 @@ Das bisherige Box-Gehäuse (0.2.1.105–0.2.1.107) wird ersetzt. Tastenteil vorn
   ca. 2 mm ausgedünnt, Pi wird schräg eingesetzt. Vor dem großen Druck eine
   Prüfschablone (Säulen + Anschlussöffnungen) zum Anprobieren.
 - [x] Prüfschablone umgesetzt (0.2.1.108): `hardware/box/cad/out/stl/box2_pruefschablone.stl`.
-- [ ] Schablone drucken, Pi mit M2,5 einsetzen, prüfen: Buchsen bündig links,
-      Stecker (USB, Ethernet, USB-C, HDMI, A/V) gehen ganz hinein, schräges Einsetzen.
+- [x] Schablone gedruckt 30.11.2026: passt, Bohrungen passen, alle Öffnungen
+      sitzen (Fotos). Werte aus box2.py übernehmen.
+- Wandstärke: 3 mm statt 5,5 (die 5,5 waren Wand 2,5 + Auflagekante 3 über die
+  volle Höhe). Oben am Tastenplatten-Sitz 2,5 (Platte 140, außen 145 bleibt),
+  Auflage für Platte und Deckel als schmale, unten angeschrägte Leiste,
+  an den Anschlüssen 2 mm.
 - Montage-Wunsch 30.11.2026: Kabel (Tasten usw.) außerhalb an den Pi stecken,
   dann den Pi **von vorne** (Tastenbereich, Tastenplatte abgenommen) unter der
   Podest-Vorderwand nach hinten schieben und dort festschrauben. Daher:
