@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.111 – Box-Deckel: Schwanenhals-Mutter eingelassen
+
+- Der gelieferte Schwanenhals hat nur 20 mm Gewinde M10×1 mit Anschlag oben; mit der bisherigen 8,5 mm dicken Verstärkung und einer Mutter darunter reichte das nicht.
+- Die Mutter (SW 14, 5 hoch) sitzt jetzt in einer Sechskant-Tasche von unten in der Verstärkung (SW 14,3, 5,5 tief), darüber bleiben 3 mm Deckel. Das Gewinde belegt nur noch 8 mm. Die Tasche verhindert das Mitdrehen der Mutter.
+- Außenmaße, Lage und Rippen unverändert; Deckel weiterhin ohne Stützen (Oberseite aufs Druckbett), geprüft ohne schwebende Inseln. Unterteil unverändert (0.2.1.110).
+
 ## 0.2.1.110 – Box-Unterteil ohne schwebende Regionen
 
 - Bambu Studio meldete für `box2_unterteil.stl` schwebende Regionen: Die Spitzen der angeschrägten Deckelhalter an der Podest-Vorderwand reichten unter die Oberkante der Einschiebeöffnung, und der hintere linke Eckhalter verlor durch die Wandtasche am Pi den Kontakt zur Wand.

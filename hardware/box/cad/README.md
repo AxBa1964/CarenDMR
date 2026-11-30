@@ -11,6 +11,8 @@
 > **Unterteil und Deckel (0.2.1.109, `box2_gehaeuse.py`):** `out/stl/box2_unterteil.stl`
 > (Boden aufs Druckbett) und `out/stl/box2_deckel.stl` (Oberseite aufs Druckbett,
 > Verstärkung oben), beide ohne Stützen, PETG, 4 Wandlinien, 25 % Füllung.
+> Schwanenhals: Mutter M10×1 (SW 14) von unten in die Sechskant-Tasche legen,
+> Schwanenhals von oben bis zum Anschlag einschrauben.
 > Ansichten in `ansichten/`. Einschmelzmuttern: 4 × M2,5 (Pi), 4 × M3
 > (Tastenplatte), 6 × M3 (Deckelhalter). Schrauben: Pi 4 × M2,5 × 6, Tastenplatte
 > mit Blende 4 × M3 × 10, Deckel 6 × M3 × 6. Montage: Kabel an den Pi stecken,

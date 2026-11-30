@@ -114,3 +114,20 @@ def test_no_floating_regions(built):
     cq = pytest.importorskip("cadquery")
     _, housing, _, _ = built
     assert _islands(cq, housing.val()) == []
+
+
+def test_gooseneck_nut_recessed(g, built):
+    """0.2.1.111: Gewinde 20 mm, Anschlag oben – Mutter SW 14 × 5 in Tasche, 3 mm Deckel darüber."""
+    import math
+    cq = pytest.importorskip("cadquery")
+    L, _, lid, _ = built
+    h = L.h
+    gx, gy = L.goose_xy()
+    nut = (cq.Workplane("XY").polygon(6, h.nut_sw / math.cos(math.radians(30))).extrude(h.nut_h)
+           .translate((gx, gy, -h.goose_boss_h)))
+    assert _vol(lid.intersect(nut)) < 1e-6
+    above = h.lid_t + h.goose_boss_h - h.nut_h - h.nut_depth_extra
+    assert above == pytest.approx(3.0)
+    assert above + h.nut_h <= 10.0          # nutzbares Gewinde unter dem Anschlag
+    # Tasche verdreht sich nicht: 14 + Spiel < Eckmaß der Mutter
+    assert h.nut_sw + h.nut_clear < h.nut_sw / math.cos(math.radians(30))

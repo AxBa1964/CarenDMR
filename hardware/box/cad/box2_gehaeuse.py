@@ -71,6 +71,12 @@ class Box2HousingParams:
     goose_boss_d: float = 30.0
     goose_boss_h: float = 6.0
     goose_gap: float = 2.0           # Abstand Verstärkung ↔ Auflageleiste
+    # Mutter M10×1 (geliefert: SW 14, 5 hoch) von unten eingelassen; Schwanenhals
+    # hat oben einen Anschlag – Gewinde belegt nur Deckel über der Mutter + Mutter
+    nut_sw: float = 14.0
+    nut_h: float = 5.0
+    nut_clear: float = 0.3           # Spiel auf die Schlüsselweite
+    nut_depth_extra: float = 0.5
 
 
 class Layout:
@@ -316,6 +322,11 @@ def lid(L: Layout | None = None) -> cq.Workplane:
         ribs = ribs.cut(_box(x - h.boss / 2 - 1, x + h.boss / 2 + 1, y - h.boss / 2 - 1, y + h.boss / 2 + 1, -10, 1))
     part = part.union(boss).union(ribs)
     part = part.cut(cq.Workplane("XY").circle(h.goose_hole / 2).extrude(30).translate((gx, gy, -15)))
+    # Sechskant-Tasche für die Mutter, von unten (0.2.1.111)
+    corner_d = (h.nut_sw + h.nut_clear) / math.cos(math.radians(30))
+    depth = h.nut_h + h.nut_depth_extra
+    part = part.cut(cq.Workplane("XY").polygon(6, corner_d).extrude(depth + 1)
+                    .translate((gx, gy, -h.goose_boss_h - 1)))
     for x, y in L.lid_screws():
         part = part.cut(cq.Workplane("XY").circle(kp.screw_clear / 2).extrude(30).translate((x, y, -15)))
     return part

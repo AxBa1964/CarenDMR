@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.110.
+Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.111.
 
 ## Stand
 
@@ -28,6 +28,7 @@ Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.110.
 - 0.2.1.108: Box-Neuentwurf – Prüfschablone für den Pi hinten links (`hardware/box/cad/box2.py`).
 - 0.2.1.109: Box-Neuentwurf – Unterteil und Deckel (`box2_gehaeuse.py`), Ansichten zur Freigabe.
 - 0.2.1.110: Box-Unterteil – keine schwebenden Regionen mehr (Bambu-Warnung).
+- 0.2.1.111: Box-Deckel – Schwanenhals-Mutter (SW 14) von unten eingelassen.
 - Setup 0.2.1.92 gebaut und als `CarenDMR-Setup-0.2.1.92.zip` unter
   dk7ee.de/download abgelegt; Projektseite dk7ee.de/carendmr.html bietet den
   Download direkt an, GitHub nur noch unten als Quellcode-Verweis.
@@ -201,7 +202,7 @@ Das bisherige Box-Gehäuse (0.2.1.105–0.2.1.107) wird ersetzt. Tastenteil vorn
   auf dem Deckel, keine obere Mutter). Plan: Verstärkung bleibt 8,5 gesamt, von
   unten Sechskant-Tasche SW 14 + 0,3, 5,5 tief; darüber 3 mm Deckel.
   Gewinde belegt 3 + 5 = 8 mm.
-- [ ] „jetzt umsetzen“.
+- [x] Umgesetzt in 0.2.1.111 (`box2_deckel.stl`).
 
 ## Tests in der installierten Exe 0.2.1.92
 
