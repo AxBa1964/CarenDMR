@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.172.
+Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.173.
 
 Erledigtes steht im `CHANGELOG.md`, nicht hier. Ältere, ausführliche Fassungen
 dieser Datei liegen in Git (z. B. Zweig `stand/0.2.1.159`, Commit 91d0ba5).
@@ -86,7 +86,9 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
 
 - [ ] **I2S-Ton – Rest (Nutzer):** Wiedergabe und Aufnahme laufen (01.12.2026, Overlay
       `googlevoicehat-soundcard`, Vibration auf Pin 26/GPIO7, Papagei sauber). Noch
-      prüfen: Vibration bei Tastendruck, Rauschen in Pausen (sonst SD des Verstärkers
+      prüfen: **Vibration geht nicht** – an Pin 26 gemessen IN 3,3 V (`pinctrl set 7 op dh`)
+      und VCC 5,1 V, trotzdem keine Vibration; Verdacht Modul (beim Löten überhitzt?),
+      anderes Modul testen (Nutzer, 02.12.2026). Rauschen in Pausen (sonst SD des Verstärkers
       an Pin 36/GPIO16, den das Overlay ohnehin schaltet), gewählter dB-Wert notieren,
       Ton nach Neustart (Kartennummer wechselt, siehe Abschnitt 2 Punkt 4).
       **Kein `--box-selftest`**, bis er repariert ist (Abschnitt 2).
@@ -94,6 +96,8 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
       schon mit Messspitze; kein Schluss, 47 Ω und zweite Masse helfen nicht). Ein
       Modul mit kurzen Leitungen stört nicht und läuft. Nächster Schritt: Puffer
       74HC125/74LVC125 an 3,3 V für SCK auf dem Steckbrett testen (nicht 74AHCT125).
+      Vorher Gegenprobe: loses 40-cm-Litzenstück (Ende offen) an den BCLK-Verteiler –
+      bricht der Ton ab, ist es die Leitung (dann Puffer), sonst das Modul.
       Befund: `hardware/box/VERDRAHTUNG_PI4B.md` Abschnitt 4. Danach entfallen
       USB-Soundkarte und Elektret-Kapsel ganz.
 - [ ] **Mikrofongehäuse INMP441** (0.2.1.163–0.2.1.165, `hardware/mikrofon/cad/`,

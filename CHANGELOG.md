@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1.173 – Box: Befund Vibration, Gegenprobe Mikrofon-Leitung
+
+- Vibrationsmodul an Pin 26 (GPIO7) vibriert nicht, obwohl IN 3,3 V (`pinctrl set 7 op dh`) und VCC 5,1 V gemessen; keine Fehlermeldung, SPI aus. Verdacht Modul; Nutzer testet ein anderes.
+- Offene Punkte: Gegenprobe für das lange Mikrofon (loses 40-cm-Litzenstück am BCLK-Verteiler) vor dem Puffer. Keine Programmänderung.
+
 ## 0.2.1.172 – Box: Ton und Mikrofon über I2S laufen
 
 - Am Pi umgesetzt und geprüft (01.12.2026): Overlay **`dtoverlay=googlevoicehat-soundcard`** – eine Karte (`sndrpigooglevoi`) für Wiedergabe (MAX98357A) und Aufnahme (INMP441). `arecord` liefert die Stimme links (L/R auf Masse), Rohpegel aus der Nähe ca. 6 %; mit „Mikrofon-Lautstärke (dB)“ angehoben ist der Papagei-Test laut genug und sauber.
