@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1.170 – Box: Befund Mikrofon-Takt (SCK stört Verstärker)
+
+- Am Pi gemessen (01.12.2026): Hängt die SCK-Litze des INMP441 am Bit-Takt (Pin 12), ist der MAX98357A sofort stumm; ohne sie läuft der Ton. WS an Pin 35 stört nicht. Kein Schluss (1,655 V mit und ohne), schon die Messspitze genügt; 47 Ω in SCK und eine zweite Masse (Pin 20 + 34) helfen nicht.
+- `hardware/box/VERDRAHTUNG_PI4B.md` und `docs/offene-punkte.md`: Befund, Litzenfarben, Masse-Verteiler an Pin 20/34, Vorschlag Puffer 74HC125/74LVC125 an 3,3 V (Steckbrett-Test). Keine Programmänderung.
+
 ## 0.2.1.169 – Box: Ton über I2S läuft, Mikrofon vorerst abgeklemmt
 
 - Am Pi bestätigt (01.12.2026): Overlay `dtoverlay=max98357a`, `aplay -l` zeigt `MAX98357A`, GPIO18–21 auf PCM (a0), `"quieter": 12` in der eigenen `keypad.local.json` korrigiert (stand noch auf 19). Empfang und Ansagen kommen aus dem Lautsprecher.

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.169
+# CarenDMR 0.2.1.170
+
+Box: Befund Mikrofon-Takt – SCK am Bit-Takt macht den Verstärker stumm; SCK bleibt abgezogen, Puffer als nächster Versuch. Keine Programmänderung.
+
+Aus 0.2.1.169:
 
 Box: Ton über I2S (MAX98357A) läuft; 5-V-Verteiler an Pin 2; Mikrofon INMP441 vorerst abgeklemmt (Stufe 2). Keine Programmänderung.
 

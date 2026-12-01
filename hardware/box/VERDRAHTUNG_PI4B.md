@@ -2,7 +2,7 @@
 
 Alles, was in der Box an den Raspberry Pi 4B angeschlossen wird: Strom, Lüfter,
 I2S-Verstärker MAX98357A, Lautsprecher, Mikrofon, Vibrationsmodul und die
-12 Tasten. Stand 0.2.1.169 (01.12.2026).
+12 Tasten. Stand 0.2.1.170 (01.12.2026).
 
 **Neu in 0.2.1.169 – Ton über I2S läuft (01.12.2026):** Verstärker direkt an Pin 2,
 12, 20, 35, 40; Empfang und Ansagen kommen aus dem Lautsprecher. 5 V für Verstärker
@@ -139,17 +139,25 @@ WLAN stören), Kapsel-Stecker (3,5 mm, 3-polig TRS) in die **rote** Buchse. Die
 | Minus (Anschluss, der mit dem Kapselgehäuse verbunden ist) | Schaft (Masse) |
 | Plus / Signal | Spitze |
 
-### Stufe 2: I2S-Mikrofon INMP441 am Schwanenhals (vorerst abgeklemmt)
+### Stufe 2: I2S-Mikrofon INMP441 am Schwanenhals (SCK abgezogen)
 
-Das Mikrofon ist zusammengelötet (6 Litzen), aber **zurzeit nicht angeschlossen**:
-Mit dem Abzweig über Wago-Klemmen kam aus dem Verstärker nur ein „Pip“; nach
-dem Abklemmen lief der Ton sofort. Ob die Klemmen oder der Mikrofon-Anschluss
-schuld waren, ist offen. Deshalb vor dem Wiederanschluss:
+Befund 01.12.2026 (mit Stiftleisten-Verteilern, ohne Wago-Klemmen):
 
-1. Mikrofon **allein auf dem Steckbrett** am Pi testen (ohne Verstärker),
-   Litzen-Zuordnung SCK/WS/SD am Modul nachprüfen.
-2. Dann Verstärker und Mikrofon zusammen, Takt über **Verteiler aus Stiftleiste**
-   wie beim 5-V-Verteiler (je 3 Pins gebrückt an Pin 12 und Pin 35).
+- Litzenfarben am Modul: Rot VDD, Schwarz GND, Grün SD, Braun L/R, Blau WS,
+  Grau SCK – am Modul nachgeprüft.
+- **Sobald Grau (SCK) am Bit-Takt (Pin 12) hängt, ist der Verstärker stumm**,
+  sofort und reproduzierbar, auch beim Ein-/Ausstecken unter Strom. Blau (WS)
+  an Pin 35 stört nicht.
+- Kein Schluss: Pin 12 zeigt mit und ohne Grau 1,655 V (Gleichspannung beim
+  Abspielen). Schon die **Messspitze** an Pin 12 macht den Verstärker stumm.
+- **Kein Erfolg** mit 47 Ω in Grau und mit zweiter Masse Verstärker → Pi
+  (Verteiler an Pin 20, zusätzlich Pin 34).
+- Folgerung: Der Bit-Takt verträgt keine zusätzliche Leitung. Vorschlag (nicht
+  geprüft): **Puffer** für den Mikrofon-Takt, z. B. **74HC125 oder 74LVC125 an
+  3,3 V** (nicht 74AHCT125: braucht 5 V, Ausgang 5 V zerstört das INMP441).
+  Erst auf dem Steckbrett testen.
+
+Bis dahin bleibt **Grau abgezogen**; die übrigen Mikrofon-Litzen dürfen stecken.
 
 Das Mikrofon funktioniert erst mit dem Overlay für Wiedergabe **und** Aufnahme
 und der Software von Stufe 2; bis dahin bleibt die Elektret-Kapsel an der
@@ -182,7 +190,7 @@ stecken.
 |---|---|---|
 | ☐ | 2 | **5-V-Verteiler** |
 | ☐ | 12 | Verstärker **BCLK** |
-| ☐ | 20 | Verstärker **GND** |
+| ☐ | 20 | Masse-Verteiler: Verstärker **GND** + Leitung zu Pin 34 |
 | ☐ | 30 | Vibrationsmodul **GND** |
 | ☐ | 32 | Taste **− leiser** (umgesteckt von Pin 35, erledigt 01.12.2026) |
 | ☐ | 35 | Verstärker **LRC** |

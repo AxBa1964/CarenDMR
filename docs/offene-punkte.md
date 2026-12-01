@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.169.
+Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.170.
 
 Erledigtes steht im `CHANGELOG.md`, nicht hier. Ältere, ausführliche Fassungen
 dieser Datei liegen in Git (z. B. Zweig `stand/0.2.1.159`, Commit 91d0ba5).
@@ -59,7 +59,10 @@ Vorgeschlagene Reihenfolge:
        wird vom Dienst-Benutzer evtl. nicht gelöscht → „Schon verbunden" wiederholt
        sich und das Passwort bleibt im Klartext. Lösung: eng begrenztes `sudo rm`.
 4. [ ] **Audio-Gerät**: Web-Audio zeigt beim Öffnen die gespeicherte Auswahl (prüfen);
-       USB-Soundkarte über ihren Namen binden (hw-Nummer kann wechseln).
+       USB-Soundkarte über ihren Namen binden (hw-Nummer kann wechseln). Auch die
+       I2S-Karte wechselt die Nummer ohne USB-Karte (01.12.2026: einmal `hw:1`, einmal
+       nicht). Der gespeicherte Schlüssel (`stable_key` = Host-API + PortAudio-Name)
+       enthält bei ALSA vermutlich „(hw:N,0)“ – am Pi prüfen, sonst Ton nach Neustart weg.
 5. [ ] **Web**: Sprach-Codec-Seite, Update-Funktion, Sicherung wieder einspielen.
 6. [ ] **Web-Favoriten**: Scrollposition nach Umsortieren halten (`window.scrollY`
        in `sessionStorage`, auch für ▲/▼ und Setzen/Leeren); kompakte Optik ggf.
@@ -82,10 +85,11 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
       Rauschen in Pausen (sonst SD an einen freien GPIO, z. B. Pin 26), Lautstärke
       per Tasten/Web, Vibration, Papagei mit USB-Soundkarte als Mikrofon.
       **Kein `--box-selftest`**, bis er repariert ist (Abschnitt 2).
-- [ ] **INMP441 per I2S am Pi** (entschieden 01.12.2026, Stufe 2): vorerst
-      **abgeklemmt** (mit Abzweig über Wago-Klemmen nur „Pip“, Ursache offen). Erst
-      allein auf dem Steckbrett testen, dann Takt über Stiftleisten-Verteiler an Pin 12/35;
-      Pins nach `hardware/box/VERDRAHTUNG_PI4B.md` Abschnitt 4/5 (VDD 1, GND 14, SD 38, L/R 39). Overlay für Wiedergabe **und** Aufnahme
+- [ ] **INMP441 per I2S am Pi** (entschieden 01.12.2026, Stufe 2): **SCK
+      (Grau) abgezogen**: Sobald SCK am Bit-Takt Pin 12 hängt, ist der Verstärker stumm
+      (auch schon mit Messspitze; kein Schluss, 47 Ω und zweite Masse helfen nicht).
+      Nächster Schritt: Puffer 74HC125/74LVC125 an 3,3 V für den Mikrofon-Takt auf dem
+      Steckbrett testen. Befund und Pins: `hardware/box/VERDRAHTUNG_PI4B.md` Abschnitt 4/5. Overlay für Wiedergabe **und** Aufnahme
       prüfen (Kandidat `googlevoicehat-soundcard`). INMP441 liefert 24 Bit in
       32-Bit-Rahmen: Pegel und Gleichanteil messen, Mikrofon-dB neu einstellen.
       40 cm I2S durch den Schwanenhals vorher auf dem Steckbrett testen (GND-Ader

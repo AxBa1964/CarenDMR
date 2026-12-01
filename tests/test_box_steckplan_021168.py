@@ -13,7 +13,7 @@ BOX = ROOT / "hardware" / "box"
 DOC = (BOX / "VERDRAHTUNG_PI4B.md").read_text(encoding="utf-8")
 
 JETZT = {
-    2: "**5-V-Verteiler**", 12: "Verstärker **BCLK**", 20: "Verstärker **GND**",
+    2: "**5-V-Verteiler**", 12: "Verstärker **BCLK**", 20: "Masse-Verteiler: Verstärker **GND**",
     30: "Vibrationsmodul **GND**", 32: "Taste **− leiser**", 35: "Verstärker **LRC**",
     36: "Vibrationsmodul **IN**", 40: "Verstärker **DIN**",
 }
@@ -61,7 +61,8 @@ def test_selbsttest_warnung_und_offene_punkte() -> None:
     assert "`--box-selftest` vorerst nicht benutzen" in DOC
     offen = (ROOT / "docs" / "offene-punkte.md").read_text(encoding="utf-8")
     assert "**Selbsttest reparieren**" in offen
-    assert "**abgeklemmt**" in offen
+    assert "**SCK\n      (Grau) abgezogen**" in offen
+    assert "74HC125" in offen and "74HC125" in DOC
 
 
 def test_zeichnungen_passen(tmp_path) -> None:
