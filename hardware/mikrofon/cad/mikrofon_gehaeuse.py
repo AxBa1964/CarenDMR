@@ -1,18 +1,20 @@
 """CarenDMR-Box – Mikrofongehäuse für das INMP441 am Schwanenhals (CadQuery).
 
-Zwei Teile:
+Drei Teile, alle ohne Überhänge und ohne Stützen druckbar:
 
 - **Sockel**: Boden mit Loch für das Gewinde M10×1, darüber eine Tasche für die
-  Mutter (SW14, 5 dick), die von der Seite eingeschoben wird. Beim Festdrehen
-  klemmt der Boden zwischen Mutter und Endhülse des Schwanenhalses. Darüber
-  der Kabelraum und oben der runde Platinensitz (Ø14,4) mit umlaufender
-  schmaler Auflage.
+  Mutter (SW14, 5 dick), die **von oben** eingelegt wird (der Kabelraum ist
+  breiter als die Mutter über Eck). Beim Festdrehen klemmt der Boden zwischen
+  Mutter und Endhülse des Schwanenhalses. Oben eine Stufe für den Ring.
+- **Ring**: liegt oben im Sockel; runder Platinensitz Ø14,4 mit umlaufender
+  schmaler Auflage (eigenes Teil, damit die Mutter von oben hineinpasst).
 - **Kappe**: Hülse über den ganzen Sockel (deckt die Muttertasche ab), vorne
   Lochgitter, innen Platz für eine Schaumstoffscheibe, die Windschutz ist und
   die Platine auf die Auflage drückt. Eine Rippe in der Kappe greift in eine
   Nut im Sockel, damit man das Gehäuse an der Kappe festdrehen kann.
 
-Dazu zwei kleine Prüfschablonen (Mutter + Gewinde, Platinensitz).
+Dazu eine Prüfschablone für Mutter und Gewinde (der Ring dient selbst als
+Prüfschablone für die Platine).
 
     python mikrofon_gehaeuse.py            → Dateien in ./out
     python mikrofon_gehaeuse.py --out DIR
@@ -50,8 +52,12 @@ class MicParams:
     cable_bore: float = 6.5
     # Sockel
     floor_t: float = 2.0             # klemmt zwischen Mutter und Endhülse
-    chamber_d: float = 13.0          # Kabelraum (= Öffnung unter der Platine)
-    sock_d: float = 20.0
+    chamber_d: float = 16.9          # Kabelraum: Mutter (über Eck 16,2) passt von oben durch
+    sock_d: float = 21.6
+    # Ring mit Platinensitz (liegt auf einer Stufe oben im Sockel)
+    ring_h: float = 2.0
+    ring_bore: float = 18.2          # Bohrung im Sockel für den Ring (Stufe 0,65 breit)
+    ring_clear: float = 0.1          # Spiel je Seite Ring ↔ Sockel
     # Kappe
     fit: float = 0.15                # Spiel je Seite Kappe ↔ Sockel
     cap_wall: float = 1.4
@@ -84,8 +90,14 @@ class MicParams:
         return self.seat_z1() - self.pcb_t
 
     def seat_z1(self) -> float:
-        """Oberseite der Platine = Oberkante Sockel."""
+        """Oberseite der Platine = Oberkante Sockel und Ring."""
         return self.sock_h()
+
+    def ring_z0(self) -> float:
+        return self.sock_h() - self.ring_h
+
+    def ring_od(self) -> float:
+        return self.ring_bore - 2 * self.ring_clear
 
     def sock_h(self) -> float:
         # Kabelraum: Gewindeende + Bauteile + Lötstellen + Biegeraum für die Drähte
@@ -113,26 +125,10 @@ def _ring(profile: list[tuple[float, float]]) -> cq.Workplane:
     return cq.Workplane("XZ").polyline(profile).close().revolve(360, (0, 0, 0), (0, 1, 0))
 
 
-def _hex_pocket(sw: float, z0: float, z1: float, side_len: float) -> cq.Workplane:
-    """Sechskant (Flächen parallel zur X-Achse) mit Einschubkanal nach +X."""
+def _hex_pocket(sw: float, z0: float, z1: float) -> cq.Workplane:
+    """Sechskant (CadQuery: erste Ecke auf +X, Schlüsselflächen bei y = ±sw/2)."""
     r = sw / math.sqrt(3)            # Eckenradius
-    hexagon = (cq.Workplane("XY").polygon(6, 2 * r).extrude(z1 - z0)
-               .translate((0, 0, z0)))
-    # CadQuery setzt die erste Ecke auf +X → Flächen liegen bei y = ±sw/2, die Mutter
-    # gleitet mit einer Fläche voran, nicht mit einer Ecke, in den Kanal nach +X
-    channel = cq.Workplane("XY").box(side_len, sw, z1 - z0, centered=(False, True, False)).translate((0, 0, z0))
-    return hexagon.union(channel)
-
-
-def _hex_to_chamber(m: MicParams) -> cq.Workplane:
-    """Sechskant der Tasche, nach oben unter 45° auf den Kabelraum verjüngt."""
-    r_corner = m.nut_pocket_sw() / math.sqrt(3)
-    h = r_corner - m.chamber_d / 2
-    z0 = m.nut_z1() - 0.01
-    cone = cq.Workplane("XY").add(
-        cq.Solid.makeCone(r_corner + 0.01, m.chamber_d / 2, h + 0.01, cq.Vector(0, 0, z0)))
-    prism = _hex_pocket(m.nut_pocket_sw(), z0, z0 + h + 0.02, 0.01)
-    return prism.intersect(cone)
+    return cq.Workplane("XY").polygon(6, 2 * r).extrude(z1 - z0).translate((0, 0, z0))
 
 
 # ---------------------------------------------------------------- Teile
@@ -148,17 +144,12 @@ def socket(m: MicParams) -> cq.Workplane:
     part = part.union(bump)
     # Boden: Loch für das Gewinde
     part = part.cut(_cyl(m.thread_hole, -1, m.floor_t + 0.01))
-    # Muttertasche mit seitlichem Einschub nach +X
-    part = part.cut(_hex_pocket(m.nut_pocket_sw(), m.nut_z0(), m.nut_z1(), m.sock_d))
-    # Übergang Muttertasche → Kabelraum mit 45°-Schräge (kein waagerechter Überhang
-    # an den Ecken der Tasche; druckt ohne Stützen)
-    part = part.cut(_hex_to_chamber(m))
-    # Kabelraum bis unter die Platine (Rand bleibt als Auflage stehen)
-    part = part.cut(_cyl(m.chamber_d, m.nut_z1() - 0.01, m.seat_z0() + 0.01))
-    # Platinensitz
-    part = part.cut(_cyl(m.seat_d, m.seat_z0(), h + 1))
-    # Nut gegen Verdrehen außen bei −Y (neben einer Schlüsselfläche der Mutter, dort
-    # bleibt die dickste Wand; bei ±X sitzen Ecke bzw. Einschub), ganze Höhe
+    # Muttertasche, von oben eingelegt. Alle Querschnitte werden nach oben nur
+    # größer (Tasche < Kabelraum < Ringbohrung) → keine Überhänge, keine Brücken.
+    part = part.cut(_hex_pocket(m.nut_pocket_sw(), m.nut_z0(), m.nut_z1()))
+    part = part.cut(_cyl(m.chamber_d, m.nut_z1() - 0.01, m.ring_z0() + 0.01))
+    part = part.cut(_cyl(m.ring_bore, m.ring_z0(), h + 1))
+    # Nut gegen Verdrehen außen bei −Y, ganze Höhe
     key = (cq.Workplane("XY").box(m.key_depth * 2, m.key_w, h + 2)
            .translate((-m.sock_d / 2, 0, h / 2)).rotate((0, 0, 0), (0, 0, 1), KEY_ANGLE))
     part = part.cut(key)
@@ -208,18 +199,20 @@ def test_nut(m: MicParams) -> cq.Workplane:
     return socket(m).intersect(_cyl(m.sock_d + 4, -1, m.nut_z1()))
 
 
-def test_pcb(m: MicParams) -> cq.Workplane:
-    """Prüfschablone 2: oberste 3 mm des Sockels (Platinensitz und Auflage), auf z = 0 gesetzt."""
-    z0 = m.sock_h() - 3.0
-    return socket(m).intersect(_cyl(m.sock_d + 4, z0, m.sock_h() + 1)).translate((0, 0, -z0))
+def pcb_ring(m: MicParams) -> cq.Workplane:
+    """Ring mit Platinensitz (z = 0 … ring_h, Sitz oben). Unten die Öffnung support_d:
+    die Platine liegt auf einem 0,7 breiten Rand, die Lötaugen (bis 6 mm) bleiben frei."""
+    part = _cyl(m.ring_od(), 0, m.ring_h)
+    part = part.cut(_cyl(m.support_d, -1, m.ring_h + 1))
+    return part.cut(_cyl(m.seat_d, m.ring_h - m.pcb_t, m.ring_h + 1))
 
 
 def parts(m: MicParams) -> dict[str, cq.Workplane]:
     return {
         "mic_sockel": socket(m),
+        "mic_ring": pcb_ring(m),
         "mic_kappe": cap(m),
         "mic_pruef_mutter": test_nut(m),
-        "mic_pruef_platine": test_pcb(m),
     }
 
 
@@ -233,6 +226,8 @@ def print_orientation(name: str, part: cq.Workplane, m: MicParams) -> cq.Workpla
 def assembly(m: MicParams, built: dict[str, cq.Workplane]) -> cq.Assembly:
     asm = cq.Assembly(name="mikrofon")
     asm.add(built["mic_sockel"], name="sockel", color=cq.Color(0.85, 0.88, 0.92))
+    asm.add(built["mic_ring"], name="ring", loc=cq.Location((0, 0, m.ring_z0())),
+            color=cq.Color(0.55, 0.65, 0.78))
     asm.add(built["mic_kappe"], name="kappe", color=cq.Color(0.15, 0.15, 0.15, 0.6))
     # Platzhalter (nicht drucken)
     asm.add(_cyl(m.pcb_d, m.seat_z0(), m.seat_z1()), name="platzhalter_platine",

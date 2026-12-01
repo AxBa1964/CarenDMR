@@ -36,19 +36,10 @@ def _downward_faces(mic, name):
     return found
 
 
-@pytest.mark.parametrize("name", ["mic_pruef_mutter", "mic_pruef_platine", "mic_kappe"])
+@pytest.mark.parametrize("name", ["mic_sockel", "mic_ring", "mic_kappe", "mic_pruef_mutter"])
 def test_no_overhangs(mic, name):
+    """Ab 0.2.1.165 auch der Sockel: keine Brücke mehr (Mutter von oben)."""
     assert _downward_faces(mic, name) == []
-
-
-def test_socket_only_bridge_over_nut_channel(mic):
-    m = mic.MicParams()
-    faces = _downward_faces(mic, "mic_sockel")
-    # einzig erlaubt: die Brücke über dem seitlichen Mutter-Einschub (beidseitig aufgelegt)
-    assert len(faces) == 1
-    center, _area = faces[0]
-    assert center.z == pytest.approx(m.nut_z1(), abs=0.05)
-    assert center.x > 0
 
 
 def test_pruef_mutter_is_open_on_top(mic):

@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.164.
+Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.165.
 
 Erledigtes steht im `CHANGELOG.md`. Die ausführliche Fassung dieser Datei bis
 0.2.1.159 liegt in Git (Sicherungszweig `stand/0.2.1.159`).
@@ -81,10 +81,9 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
       `bezel_clear` in `hardware/keypad/cad/tastenfeld.py` ändern). Schrauben
       4 × M3 × 10 Zylinderkopf.
 - [ ] **Mikrofongehäuse INMP441** (0.2.1.163, `hardware/mikrofon/cad/`, README mit
-      Druck und Montage) drucken und prüfen: zuerst die Prüfschablonen
-      `mic_pruef_mutter` (Mutter seitlich rein, Gewinde greift) und
-      `mic_pruef_platine` (Platine Ø14 liegt im Sitz Ø14,4, Lötaugen frei), dann
-      Sockel und Kappe. Ist die Endhülse am Schwanenhals breiter als Ø10,5?
+      Druck und Montage; ab 0.2.1.165 Mutter von oben, Platinensitz als Ring
+      `mic_ring`, alles ohne Stützen) drucken und prüfen: `mic_pruef_mutter`
+      (Mutter rein, Gewinde greift), dann Ring, Sockel und Kappe. Ist die Endhülse am Schwanenhals breiter als Ø10,5?
       Schaumstoffscheibe ca. Ø20 × 3 besorgen.
       Befund 01.12.2026 (Foto): `mic_pruef_platine` gedruckt, Platine sitzt passend.
       Am Modul ist die **Stiftleiste eingelötet** (Stifte ragen ca. 6 mm nach hinten,

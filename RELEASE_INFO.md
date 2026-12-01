@@ -1,4 +1,9 @@
-# CarenDMR 0.2.1.164
+# CarenDMR 0.2.1.165
+
+Mikrofongehäuse: Mutter von oben, Platinensitz als eigener Ring – alle Teile
+drucken ohne Stützen und ohne Brücke. Keine Programmänderung.
+
+Aus 0.2.1.164:
 
 Mikrofongehäuse: Prüfschablone und Teile drucken ohne Stützen (keine flachen
 Überhänge mehr). Keine Programmänderung.

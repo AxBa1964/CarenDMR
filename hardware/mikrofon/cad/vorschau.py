@@ -28,18 +28,19 @@ STEP = 0.1  # mm Raster
 def _solids(m: g.MicParams) -> list[tuple[str, str, cq.Shape]]:
     built = g.parts(m)
     asm = g.assembly(m, built)
-    colors = {"sockel": "#8fa9c8", "kappe": "#3a3a3a", "platzhalter_platine": "#1a7a3a",
+    colors = {"sockel": "#8fa9c8", "ring": "#c88f8f", "kappe": "#3a3a3a", "platzhalter_platine": "#1a7a3a",
               "platzhalter_inmp441": "#d9b310", "platzhalter_mutter": "#a0a0a0",
               "platzhalter_schwanenhals": "#6b5b4b"}
     out = []
     for child in asm.children:
         shape = child.obj.val() if isinstance(child.obj, cq.Workplane) else child.obj
+        shape = shape.moved(child.loc)
         out.append((child.name, colors[child.name], shape))
     return out
 
 
 def section_png(m: g.MicParams, path: Path) -> Path:
-    xs = np.arange(-12.5, 12.5 + STEP / 2, STEP)
+    xs = np.arange(-13.0, 13.0 + STEP / 2, STEP)
     zs = np.arange(-6.0, m.cap_z1() + 1.0, STEP)
     grid = np.zeros((len(zs), len(xs)), dtype=int)
     solids = _solids(m)
@@ -58,7 +59,7 @@ def section_png(m: g.MicParams, path: Path) -> Path:
     ax.imshow(grid, origin="lower", cmap=cmap, vmin=0, vmax=len(solids), interpolation="nearest",
               extent=(xs[0] - STEP / 2, xs[-1] + STEP / 2, zs[0] - STEP / 2, zs[-1] + STEP / 2))
     ax.set_aspect("equal")
-    ax.set_xlabel("mm (Mutter-Einschub rechts)")
+    ax.set_xlabel("mm")
     ax.set_ylabel("mm (Schwanenhals unten, Mikrofon oben)")
     ax.set_title(f"Mikrofongehäuse INMP441 – Schnitt durch die Mitte\n"
                  f"außen Ø{m.cap_d():.1f} × {m.cap_z1():.1f} mm")
@@ -67,15 +68,15 @@ def section_png(m: g.MicParams, path: Path) -> Path:
     notes = [
         (m.cap_z1() - m.front_t / 2, "Lochgitter (Kappe, Tastrille darunter)"),
         (m.sock_h() + m.foam_h / 2, "Schaumstoff 3 mm (zusammengedrückt 2)"),
-        (m.sock_h() - m.pcb_t / 2, "Platine Ø14 auf 0,7 mm Auflage"),
+        (m.sock_h() - m.pcb_t / 2, "Platine Ø14 im Ring (rot), 0,7 mm Auflage"),
         (m.seat_z0() - 0.5, "INMP441 (Rückseite)"),
-        ((m.nut_z1() + m.seat_z0()) / 2 - 1, "Kabelraum Ø13"),
-        ((m.nut_z0() + m.nut_z1()) / 2, "Mutter M10×1, SW14 × 5"),
+        ((m.nut_z1() + m.ring_z0()) / 2, "Kabelraum Ø16,9"),
+        ((m.nut_z0() + m.nut_z1()) / 2, "Mutter M10×1, SW14 × 5 (von oben)"),
         (m.floor_t / 2, "Boden 2 mm, klemmt auf der Endhülse"),
         (-3, "Schwanenhals: Gewinde 8 lang, Kabel Ø6,5"),
     ]
     for z, text in notes:
-        ax.annotate(text, xy=(11.6, z), xytext=(13.5, z), fontsize=8, va="center",
+        ax.annotate(text, xy=(12.4, z), xytext=(14.0, z), fontsize=8, va="center",
                     arrowprops=dict(arrowstyle="-", color="#888888", linewidth=0.6),
                     annotation_clip=False)
     fig.subplots_adjust(right=0.62)

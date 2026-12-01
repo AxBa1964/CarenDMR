@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.165 – Mikrofongehäuse: Mutter von oben, Platinensitz im Ring
+
+- Bambu Studio meldete beim Sockel weiter „Fliegender Träger“: die Brücke über dem seitlichen Mutter-Einschub.
+- Neuer Aufbau ohne Brücke: Die Mutter wird von oben eingelegt (Kabelraum Ø16,9 > Mutter über Eck). Der Platinensitz Ø14,4 mit 0,7 mm Auflage ist jetzt ein eigener Ring (`mic_ring`, Ø18 × 2), der auf einer Stufe oben im Sockel liegt. Alle Querschnitte im Sockel werden nach oben nur größer.
+- Sockel Ø21,6, Kappe Ø24,7 × 17,3 (vorher 23,1). Die Prüfschablone Platine entfällt, der Ring übernimmt ihre Aufgabe.
+- Tests angepasst: kein Teil hat noch eine Fläche steiler als 45°, auch der Sockel nicht. Keine Programmänderung.
+
 ## 0.2.1.164 – Mikrofongehäuse: druckt ohne Stützen
 
 - Bambu Studio meldete bei `mic_pruef_mutter` „Fliegender Träger“ (1 mm Decke über der Muttertasche, an den Ecken 1,8 mm waagerechter Überhang).
