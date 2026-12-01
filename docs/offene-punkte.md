@@ -84,7 +84,11 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
       Druck und Montage; ab 0.2.1.165 Mutter von oben, Platinensitz als Ring
       `mic_ring`, alles ohne Stützen) drucken und prüfen: `mic_pruef_mutter`
       (Mutter rein, Gewinde greift), dann Ring, Sockel und Kappe. Ist die Endhülse am Schwanenhals breiter als Ø10,5?
-      Schaumstoffscheibe ca. Ø20 × 3 besorgen.
+      Stand 01.12.2026: Mikrofon zusammengebaut, Gehäuse vorerst fertig; jetzt
+      Klangtest. Offen: passender **Schaumstoff** – offenporig (z. B. Mikrofon-
+      Windschutz oder Lautsprecher-Akustikschaum), ca. 3 mm dick, Scheibe mit
+      Locheisen: Ø20 für die Kappe bis 0.2.1.164 (innen 20,3), Ø21,5 für die
+      Kappe ab 0.2.1.165 (innen 21,9). Kein geschlossenporiger Schaum (dämpft).
       Befund 01.12.2026 (Foto): `mic_pruef_platine` gedruckt, Platine sitzt passend.
       Am Modul ist die **Stiftleiste eingelötet** (Stifte ragen ca. 6 mm nach hinten,
       Lötkegel vorne ca. 1,5 mm). Im Sockel ragt das Gewinde bis 8 mm über den
