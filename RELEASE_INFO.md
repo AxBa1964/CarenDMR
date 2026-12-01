@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.171
+# CarenDMR 0.2.1.172
+
+Box: Ton und Mikrofon laufen über I2S (Overlay `googlevoicehat-soundcard`); Vibration auf Pin 26 (GPIO7). Keine Programmänderung.
+
+Aus 0.2.1.171:
 
 Box: Overlay muss `dtoverlay=max98357a,no-sdmode` heißen, sonst ist die PTT-Taste (GPIO4) blockiert. Keine Programmänderung.
 

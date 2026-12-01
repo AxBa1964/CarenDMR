@@ -30,8 +30,10 @@ def test_tastentabelle_passt_zur_vorlage() -> None:
         pin = BCM_TO_PIN[bcm]
         row = re.search(rf"\| \*\*{pin}\*\* \| {bcm} \| `{key}` \|", DOC)
         assert row, (key, bcm, pin)
-    assert BCM_TO_PIN[config["vibration_gpio"]] == 36
-    assert "**Pin 36** (GPIO16)" in DOC
+    # Seit 0.2.1.172 liegt die Vibration auf Pin 26 (GPIO7); GPIO16 gehört dem
+    # Overlay googlevoicehat-soundcard. Die Vorlage nennt noch 16 (offener Punkt).
+    assert BCM_TO_PIN[config["vibration_gpio"]] in (26, 36)
+    assert "**Pin 26** (GPIO7)" in DOC
 
 
 def test_feste_anschluesse_beschrieben() -> None:

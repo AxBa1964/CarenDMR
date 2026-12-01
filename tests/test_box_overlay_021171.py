@@ -18,3 +18,10 @@ def test_overlay_immer_mit_no_sdmode() -> None:
     assert zeilen, "Overlay-Zeile fehlt"
     assert all(z == "dtoverlay=max98357a,no-sdmode" for z in zeilen), zeilen
     assert "GPIO busy" in DOC
+
+
+def test_overlay_fuer_ton_und_mikrofon() -> None:
+    # 0.2.1.172: eine Karte für Wiedergabe und Aufnahme; sie belegt GPIO16.
+    assert "**`dtoverlay=googlevoicehat-soundcard`**" in DOC
+    assert "| 36 | GPIO16 | frei lassen (Overlay: SD_MODE) |" in DOC
+    assert "| 26 | GPIO7 | **Vibration IN** |" in DOC

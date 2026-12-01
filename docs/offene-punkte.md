@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.171.
+Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.172.
 
 Erledigtes steht im `CHANGELOG.md`, nicht hier. Ältere, ausführliche Fassungen
 dieser Datei liegen in Git (z. B. Zweig `stand/0.2.1.159`, Commit 91d0ba5).
@@ -16,7 +16,8 @@ Arbeitsweise mit `main` und Sitzungen: `CLAUDE.md`, Abschnitt „Git".
 - Box läuft am Pi: DMR Empfang/Senden, Tastenbetrieb mit Ansagen (Piper,
   espeak-ng als Rückfall), Autostart (systemd), Web-Verwaltung
   (`http://carendmr-box.local:8080`), Monitor, Kontakte, AGC, WLAN-Notweg per Datei.
-- Box-Ton wird auf I2S umgebaut (MAX98357A, später INMP441): Verdrahtung in
+- Box-Ton läuft über I2S (01.12.2026): MAX98357A + INMP441 (kurzes Modul), Overlay
+  `googlevoicehat-soundcard`, Papagei-Test sauber. Verdrahtung in
   `hardware/box/VERDRAHTUNG_PI4B.md`.
 - Desktop: letztes Setup 0.2.1.92 unter dk7ee.de/download.
 
@@ -70,7 +71,10 @@ Vorgeschlagene Reihenfolge:
 7. [ ] **Selbsttest reparieren** (`carendmr/box/selftest.py`, vor dem nächsten
        Selbsttest): Tasten aus `keypad.local.json` statt alter fester Liste (die
        belegt GPIO19 = I2S-Wort-Takt als „Leiser“); Lautsprecher-Test über das in
-       der Web-Verwaltung gewählte Gerät bzw. die I2S-Karte statt fest USB-Soundkarte.
+       der Web-Verwaltung gewählte Gerät bzw. die I2S-Karte statt fest USB-Soundkarte;
+       Vibration nicht fest GPIO16 (gehört jetzt dem Overlay), sondern aus der Konfiguration.
+       Dabei Vorgabe `vibration_gpio` in Programm und `keypad.example.json` von 16 auf 7
+       (Pin 26) – auf dem Pi bereits in `keypad.local.json` geändert.
 8. [ ] **Netzwechsel DMR ↔ FM** (X lang; sagt derzeit „Netzwechsel ist noch nicht
        eingerichtet"). FM-Empfang ja, FM-Senden erst nach CarenFM-Freigabe.
 
@@ -80,23 +84,18 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
 
 ## 3. Hardware
 
-- [ ] **Ton über I2S, Stufe 1 – Rest (Nutzer):** Ton läuft seit 01.12.2026
-      (Overlay `max98357a`, `"quieter": 12`, 5-V-Verteiler an Pin 2). Noch prüfen:
-      Overlay muss `dtoverlay=max98357a,no-sdmode` heißen (sonst belegt der Treiber
-      GPIO4 = PTT, „GPIO busy“) – am Pi geändert 01.12.2026, PTT-Test danach offen.
-      Rauschen in Pausen (sonst SD an einen freien GPIO, z. B. Pin 26), Lautstärke
-      per Tasten/Web, Vibration, Papagei mit USB-Soundkarte als Mikrofon.
+- [ ] **I2S-Ton – Rest (Nutzer):** Wiedergabe und Aufnahme laufen (01.12.2026, Overlay
+      `googlevoicehat-soundcard`, Vibration auf Pin 26/GPIO7, Papagei sauber). Noch
+      prüfen: Vibration bei Tastendruck, Rauschen in Pausen (sonst SD des Verstärkers
+      an Pin 36/GPIO16, den das Overlay ohnehin schaltet), gewählter dB-Wert notieren,
+      Ton nach Neustart (Kartennummer wechselt, siehe Abschnitt 2 Punkt 4).
       **Kein `--box-selftest`**, bis er repariert ist (Abschnitt 2).
-- [ ] **INMP441 per I2S am Pi** (entschieden 01.12.2026, Stufe 2): **SCK
-      (Grau) abgezogen**: Sobald SCK am Bit-Takt Pin 12 hängt, ist der Verstärker stumm
-      (auch schon mit Messspitze; kein Schluss, 47 Ω und zweite Masse helfen nicht).
-      Ein zweites Modul mit kurzen Leitungen stört nicht → 40-cm-Leitung oder Modul.
-      Nächster Schritt: Puffer 74HC125/74LVC125 an 3,3 V für den Mikrofon-Takt auf dem
-      Steckbrett testen. Befund und Pins: `hardware/box/VERDRAHTUNG_PI4B.md` Abschnitt 4/5. Overlay für Wiedergabe **und** Aufnahme
-      prüfen (Kandidat `googlevoicehat-soundcard`). INMP441 liefert 24 Bit in
-      32-Bit-Rahmen: Pegel und Gleichanteil messen, Mikrofon-dB neu einstellen.
-      40 cm I2S durch den Schwanenhals vorher auf dem Steckbrett testen (GND-Ader
-      neben SCK, verdrillt). Danach entfallen USB-Soundkarte und Elektret-Kapsel.
+- [ ] **INMP441 am 40-cm-Schwanenhals:** stört den Bit-Takt (Verstärker stumm, auch
+      schon mit Messspitze; kein Schluss, 47 Ω und zweite Masse helfen nicht). Ein
+      Modul mit kurzen Leitungen stört nicht und läuft. Nächster Schritt: Puffer
+      74HC125/74LVC125 an 3,3 V für SCK auf dem Steckbrett testen (nicht 74AHCT125).
+      Befund: `hardware/box/VERDRAHTUNG_PI4B.md` Abschnitt 4. Danach entfallen
+      USB-Soundkarte und Elektret-Kapsel ganz.
 - [ ] **Mikrofongehäuse INMP441** (0.2.1.163–0.2.1.165, `hardware/mikrofon/cad/`,
       README mit Druck und Montage; Mutter von oben, Platinensitz als Ring
       `mic_ring`, alles ohne Stützen). Stand 01.12.2026: zusammengebaut, Klangtest

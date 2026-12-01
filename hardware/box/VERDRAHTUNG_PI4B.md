@@ -2,15 +2,16 @@
 
 Alles, was in der Box an den Raspberry Pi 4B angeschlossen wird: Strom, Lüfter,
 I2S-Verstärker MAX98357A, Lautsprecher, Mikrofon, Vibrationsmodul und die
-12 Tasten. Stand 0.2.1.171 (01.12.2026).
+12 Tasten. Stand 0.2.1.172 (01.12.2026).
 
-**Neu in 0.2.1.169 – Ton über I2S läuft (01.12.2026):** Verstärker direkt an Pin 2,
-12, 20, 35, 40; Empfang und Ansagen kommen aus dem Lautsprecher. 5 V für Verstärker
-und Vibrationsmodul über einen **5-V-Verteiler** an Pin 2 (Stiftleiste, Pins
-unten gebrückt). Das **Mikrofon ist vorerst wieder abgeklemmt**: Mit Mikrofon-Abzweig
-über Wago-Klemmen an BCLK/LRC kam nur ein „Pip“, ohne Mikrofon läuft der Ton.
-Ursache offen (Klemmenkontakt oder Mikrofon-Anschluss). Masse der Tasten auf
-**Pin 9**, Vibration GND auf **Pin 30**. Abhakliste: Abschnitt 5.
+**Neu in 0.2.1.172 – Wiedergabe und Aufnahme über I2S laufen (01.12.2026):**
+Overlay **`dtoverlay=googlevoicehat-soundcard`** (eine Karte für Verstärker und
+Mikrofon). Dieses Overlay belegt **GPIO16** für den SD-Anschluss des Verstärkers,
+deshalb ist das Vibrationsmodul von Pin 36 auf **Pin 26 (GPIO7)** umgezogen
+(`"vibration_gpio": 7` in `keypad.local.json`). Mikrofon: ein INMP441-Modul mit
+**kurzen** Leitungen; Papagei-Test sauber, Pegel mit „Mikrofon-Lautstärke (dB)“
+in der Web-Verwaltung angehoben. Das Modul am 40-cm-Schwanenhals stört den
+Bit-Takt (Abschnitt 4) und wartet auf einen Puffer. Abhakliste: Abschnitt 5.
 
 **Neu in 0.2.1.164 – Ton über I2S statt USB-Soundkarte** (Entscheidung 30.11.2026,
 im Gehäuse ist kein Platz für Soundkarte, Klinkenstecker und PAM8302):
@@ -112,21 +113,25 @@ Anschluss am besten mit Dupont-Kabeln Buchse–Buchse (steckbar, ohne Löten).
 - Lautsprecher Zuahaly **3 W / 8 Ω** (Modul: 4–8 Ω, 3 W).
 - Lautstärke nur in der Software (Web-Verwaltung bzw. Tasten + / −); der
   MAX98357A hat kein Poti.
-- Treiber (Pi, einmalig): prüfen, ob das Overlay vorhanden ist –
-  `ls /boot/firmware/overlays | grep -i -e max98357 -e hifiberry-dac` –, dann in
-  `/boot/firmware/config.txt` die Zeile `dtoverlay=max98357a,no-sdmode` ergänzen und neu
-  starten. `aplay -l` zeigt danach eine zusätzliche Karte. In der Web-Verwaltung
-  (Audio) diese Karte als **Lautsprecher** wählen.
+- Treiber (Pi, einmalig): in `/boot/firmware/config.txt` die Zeile
+  **`dtoverlay=googlevoicehat-soundcard`** eintragen (Wiedergabe **und** Aufnahme)
+  und neu starten. `aplay -l` und `arecord -l` zeigen danach die Karte
+  `sndrpigooglevoi`. In der Web-Verwaltung (Audio) diese Karte als **Lautsprecher**
+  und **Mikrofon** wählen.
+  - Das Overlay hat keine Parameter und belegt **GPIO16** (SD_MODE des
+    Verstärkers, geprüft mit `dtc`: `sdmode-gpios = <… 0x10 …>`). Pin 36 daher
+    frei lassen – oder später den SD-Anschluss des Verstärkers dorthin legen.
+  - Nur Wiedergabe ginge mit `dtoverlay=max98357a,no-sdmode`. **Ohne
+    `no-sdmode`** belegt dieses Overlay GPIO4 (= PTT, Pin 7), die Box meldet dann
+    „Taste ptt (GPIO4) … GPIO busy“.
 - **5-V-Verteiler:** ein Stück Stiftleiste (4 Pins), unten miteinander verbunden.
   Ein Kabel von Pin 2 darauf, davon abgezogen Verstärker **Vin** und
   Vibrationsmodul **VCC** (ein Pin Reserve). Feste Dupont-Kontakte statt Klemmen.
 - **Keine Wago-Klemmen für die I2S-Leitungen** – damit lief am 01.12.2026 kein Ton.
-- Wenn in Stufe 2 das INMP441 in Betrieb geht, braucht es ein Overlay für Wiedergabe
-  **und** Aufnahme (Kandidat `googlevoicehat-soundcard`, am Pi prüfen).
 
 ## 4. Mikrofon
 
-### Stufe 1 (jetzt): Elektret-Kapsel an der USB-Soundkarte
+### Rückfall: Elektret-Kapsel an der USB-Soundkarte (bis 01.12.2026 Stufe 1)
 
 Die USB-Soundkarte (UGREEN, C-Media HS-100B) bleibt **nur für das Mikrofon**: USB
 an eine **schwarze** USB-A-Buchse des Pi (die blauen USB-3.0-Buchsen können das
@@ -139,7 +144,15 @@ WLAN stören), Kapsel-Stecker (3,5 mm, 3-polig TRS) in die **rote** Buchse. Die
 | Minus (Anschluss, der mit dem Kapselgehäuse verbunden ist) | Schaft (Masse) |
 | Plus / Signal | Spitze |
 
-### Stufe 2: I2S-Mikrofon INMP441 am Schwanenhals (SCK abgezogen)
+### Stufe 2: I2S-Mikrofon INMP441 (läuft mit kurzem Modul)
+
+Seit 01.12.2026 nimmt die Box über I2S auf: kurzes INMP441-Modul, Anschluss wie
+in der Tabelle unten, Overlay `googlevoicehat-soundcard`. Test ohne CarenDMR:
+`arecord -D plughw:CARD=sndrpigooglevoi,DEV=0 -c 2 -r 48000 -f S32_LE -d 5 -V stereo /tmp/mic.wav`
+(Stimme nur links, weil L/R auf Masse; Rohpegel beim Sprechen aus der Nähe nur
+ca. 6 % – die Software hebt ihn mit „Mikrofon-Lautstärke (dB)“ an, bis +24 dB).
+
+**Modul am 40-cm-Schwanenhals (noch offen):**
 
 Befund 01.12.2026 (mit Stiftleisten-Verteilern, ohne Wago-Klemmen):
 
@@ -161,11 +174,8 @@ Gegenprobe: Ein zweites INMP441-Modul mit **kurzen** Leitungen am selben Verteil
 (SCK an Pin 12) stört den Verstärker **nicht** – Ursache ist also die 40-cm-Leitung
 oder das erste Modul.
 
-Bis dahin bleibt beim langen Mikrofon **Grau abgezogen**.
-
-Das Mikrofon funktioniert erst mit dem Overlay für Wiedergabe **und** Aufnahme
-und der Software von Stufe 2; bis dahin bleibt die Elektret-Kapsel an der
-USB-Soundkarte der Weg zum Senden.
+Bis dahin bleibt das kurze Modul in Betrieb; das lange nur ohne Grau (SCK)
+anstecken – oder gar nicht.
 
 | INMP441 | Anschluss | GPIO | Hinweis |
 |---|---|---|---|
@@ -183,50 +193,49 @@ USB-Soundkarte der Weg zum Senden.
 - Mikrofongehäuse am Schwanenhals: Konzept in `docs/offene-punkte.md`.
 - Danach entfallen USB-Soundkarte und Elektret-Kapsel.
 
-## 5. Steckplan zum Abhaken (Stand 01.12.2026)
+## 5. Steckplan zum Abhaken (Stand 01.12.2026, läuft)
 
 Lüfter (Pin 4, 6) und Tastatur (Abschnitt 7, Masse auf Pin 9) bleiben, wie sie
-stecken.
+stecken. Jeder Pi-Pin hat genau ein Kabel; wo zwei Teile dasselbe Signal brauchen,
+sitzt ein **Verteiler** (Stück Stiftleiste, Pins unten gebrückt) auf dem Pin.
 
-**Am Pi (jetzt, Ton läuft)**
+**Am Pi**
 
 | ✓ | Pin | Kabel |
 |---|---|---|
+| ☐ | 1 | Mikrofon **VDD** (Plus, 3,3 V) |
 | ☐ | 2 | **5-V-Verteiler** |
-| ☐ | 12 | Verstärker **BCLK** |
-| ☐ | 20 | Masse-Verteiler: Verstärker **GND** + Leitung zu Pin 34 |
-| ☐ | 30 | Vibrationsmodul **GND** |
-| ☐ | 32 | Taste **− leiser** (umgesteckt von Pin 35, erledigt 01.12.2026) |
-| ☐ | 35 | Verstärker **LRC** |
-| ☐ | 36 | Vibrationsmodul **IN** |
-| ☐ | 40 | Verstärker **DIN** |
-
-**Am 5-V-Verteiler**
-
-| ✓ | Kabel |
-|---|---|
-| ☐ | Verstärker **Vin** |
-| ☐ | Vibrationsmodul **VCC** |
-
-Am Verstärker **SD** und **GAIN** frei; Lautsprecher an die Schraubklemme.
-
-**Stufe 2 – Mikrofon** (erst nach dem Steckbrett-Test, Abschnitt 4)
-
-| ✓ | Pin | Kabel |
-|---|---|---|
-| ☐ | 1 | Mikrofon **VDD** (Plus) |
-| ☐ | 12 | Takt-Verteiler: Verstärker **BCLK** + Mikrofon **SCK** |
+| ☐ | 12 | **Takt-Verteiler BCLK** |
 | ☐ | 14 | Mikrofon **GND** (Minus) |
-| ☐ | 35 | Takt-Verteiler: Verstärker **LRC** + Mikrofon **WS** |
+| ☐ | 20 | **Masse-Verteiler** |
+| ☐ | 26 | Vibrationsmodul **IN** (umgezogen von Pin 36) |
+| ☐ | 30 | Vibrationsmodul **GND** |
+| ☐ | 32 | Taste **− leiser** (umgesteckt von Pin 35) |
+| ☐ | 34 | Leitung vom **Masse-Verteiler** (zweite Masse) |
+| ☐ | 35 | **Takt-Verteiler LRC** |
 | ☐ | 38 | Mikrofon **SD** |
 | ☐ | 39 | Mikrofon **L/R** |
+| ☐ | 40 | Verstärker **DIN** |
+
+Pin 36 bleibt **frei** (GPIO16 gehört dem Overlay).
+
+**Auf den Verteilern**
+
+| ✓ | Verteiler | Kabel |
+|---|---|---|
+| ☐ | 5 V (Pin 2) | Verstärker **Vin**, Vibrationsmodul **VCC** |
+| ☐ | BCLK (Pin 12) | Verstärker **BCLK**, Mikrofon **SCK** |
+| ☐ | LRC (Pin 35) | Verstärker **LRC**, Mikrofon **WS** |
+| ☐ | Masse (Pin 20) | Verstärker **GND**, Leitung zu Pin 34 |
+
+Am Verstärker **SD** und **GAIN** frei; Lautsprecher an die Schraubklemme.
 Jedes Kabel vor dem Stecken mit der Pin-Nummer beschriften.
 
 ## 6. Vibrationsmodul (DAOKAI 5 V)
 
 | Modul | Anschluss |
 |---|---|
-| **IN** (Signal) | **Pin 36** (GPIO16) |
+| **IN** (Signal) | **Pin 26** (GPIO7) – vorher Pin 36 (GPIO16), dort jetzt Overlay |
 | **GND** | **Pin 30** |
 | **VCC** (5 V laut Aufdruck) | **5-V-Verteiler** an Pin 2 (Abschnitt 3) |
 
@@ -266,35 +275,36 @@ Abschnitt „12-Tasten-Belegung“.
 
 | Pin | Art | Belegt mit | | Pin | Art | Belegt mit |
 |---|---|---|---|---|---|---|
-| 1 | 3,3 V | Stufe 2: **Mikrofon VDD** | | 2 | 5 V | **5-V-Verteiler** (Verstärker Vin, Vibration VCC) |
+| 1 | 3,3 V | **Mikrofon VDD** | | 2 | 5 V | **5-V-Verteiler** (Verstärker Vin, Vibration VCC) |
 | 3 | GPIO2 | frei | | 4 | 5 V | **Lüfter +** |
 | 5 | GPIO3 | frei (Ein/Aus vorgesehen) | | 6 | GND | **Lüfter −** |
 | 7 | GPIO4 | **PTT** | | 8 | GPIO14 | frei |
 | 9 | GND | **Masse aller Tasten** | | 10 | GPIO15 | frei |
-| 11 | GPIO17 | **Taste 1** | | 12 | GPIO18 | **I2S BCLK** → Verstärker (Stufe 2 auch Mikrofon SCK) |
-| 13 | GPIO27 | **Taste 2** | | 14 | GND | Stufe 2: **Mikrofon GND** |
+| 11 | GPIO17 | **Taste 1** | | 12 | GPIO18 | **I2S BCLK** → Verstärker + Mikrofon SCK |
+| 13 | GPIO27 | **Taste 2** | | 14 | GND | **Mikrofon GND** |
 | 15 | GPIO22 | **Taste 3** | | 16 | GPIO23 | **Info** |
 | 17 | 3,3 V | frei | | 18 | GPIO24 | **großer Kreis** |
-| 19 | GPIO10 | frei | | 20 | GND | **Verstärker GND** |
+| 19 | GPIO10 | frei | | 20 | GND | **Masse-Verteiler** (Verstärker GND) |
 | 21 | GPIO9 | frei | | 22 | GPIO25 | **X** |
 | 23 | GPIO11 | frei | | 24 | GPIO8 | frei |
-| 25 | GND | Masse, frei | | 26 | GPIO7 | frei |
+| 25 | GND | Masse, frei | | 26 | GPIO7 | **Vibration IN** |
 | 27 | ID_SD | nicht benutzen | | 28 | ID_SC | nicht benutzen |
 | 29 | GPIO5 | **Taste 4** | | 30 | GND | **Vibration GND** |
 | 31 | GPIO6 | **◀ links** | | 32 | GPIO12 | **− leiser** (neu) |
 | 33 | GPIO13 | **▶ rechts** | | 34 | GND | Masse, frei |
-| 35 | GPIO19 | **I2S LRC** → Verstärker (Stufe 2 auch Mikrofon WS) | | 36 | GPIO16 | **Vibration IN** |
-| 37 | GPIO26 | **+ lauter** | | 38 | GPIO20 | Stufe 2: **Mikrofon SD** |
-| 39 | GND | Stufe 2: **Mikrofon L/R** | | 40 | GPIO21 | **I2S DIN** (Verstärker) |
+| 35 | GPIO19 | **I2S LRC** → Verstärker + Mikrofon WS | | 36 | GPIO16 | frei lassen (Overlay: SD_MODE) |
+| 37 | GPIO26 | **+ lauter** | | 38 | GPIO20 | **Mikrofon SD** |
+| 39 | GND | **Mikrofon L/R** | | 40 | GPIO21 | **I2S DIN** (Verstärker) |
 
-Freie GND-Pins für später: 25 und 34.
+Pin 34: zweite Masse des Verstärkers. Freier GND-Pin für später: 25.
 
 ## 9. Konfiguration (Software)
 
 - Tastenbelegung: `config/keypad.local.json` auf dem Pi (Vorlage
   `config/keypad.example.json`). Die GPIO-Nummern dort sind **BCM-Nummern**
   (dritte Spalte der Tastentabelle), nicht die physischen Pins.
-  Vibration: `"vibration_gpio": 16`.
+  Vibration: **`"vibration_gpio": 7`** (Pin 26; die Vorgabe im Programm und in
+  der Vorlage ist noch 16 – mit `googlevoicehat-soundcard` geht 16 nicht).
 - Prüfen ohne Funk: `.venv/bin/python main.py --box-selftest` – Menü
   1 Lautsprecher, 2 Mikrofon, 3 Tasten (jede Taste wird einzeln mit GPIO gemeldet),
   4 Vibration. Vorher den Dienst stoppen: `sudo systemctl stop carendmr-box`.
@@ -302,8 +312,8 @@ Freie GND-Pins für später: 25 und 34.
 - `"quieter": 12` (seit 0.2.1.164 auch die Vorgabe im Programm). Wer eine eigene
   `keypad.local.json` mit `"quieter": 19` hat, muss sie auf 12 ändern.
 - Audio: Empfang und Ansagen laufen seit 0.2.1.143 über einen gemeinsamen Strom
-  (kein dmix mehr nötig). In der Web-Verwaltung (Audio) Lautsprecher = I2S-Karte,
-  Mikrofon = USB-Soundkarte (Stufe 1).
+  (kein dmix mehr nötig). In der Web-Verwaltung (Audio) Lautsprecher **und**
+  Mikrofon = voiceHAT-Karte; „Mikrofon-Lautstärke (dB)“ anheben (INMP441 ist leise).
 
 ## 10. Reihenfolge beim Umbau auf I2S (Stufe 1)
 
@@ -313,11 +323,9 @@ Freie GND-Pins für später: 25 und 34.
 3. PAM8302 und das Kabel aus der grünen Buchse entfernen.
 4. Verstärker und Vibrationsmodul nach der Abhakliste (Abschnitt 5)
    anschließen (Mikrofon erst in Stufe 2), Lautsprecher an die Schraubklemme.
-5. Overlay `dtoverlay=max98357a,no-sdmode` eintragen, neu starten, `aplay -l` prüfen.
-   **Wichtig `no-sdmode`:** Ohne den Zusatz belegt der Treiber GPIO4 (= PTT, Pin 7)
-   für den SD-Anschluss; die Box meldet dann „Taste ptt (GPIO4) … GPIO busy“
-   (Befund 01.12.2026, laut `/boot/firmware/overlays/README`: `sdmode-pin`
-   Vorgabe GPIO4).
+5. Overlay `dtoverlay=googlevoicehat-soundcard` eintragen, Vibration auf Pin 26
+   und `"vibration_gpio": 7`, neu starten, `aplay -l` und `arecord -l` prüfen
+   (Abschnitt 3; nicht `max98357a` ohne `no-sdmode` – das blockiert PTT/GPIO4).
 6. **`--box-selftest` vorerst nicht benutzen:** Er kennt noch die alte
    Tastenbelegung (würde GPIO19 = I2S-Wort-Takt als Taste belegen) und spielt
    den Lautsprecher-Test über die USB-Soundkarte. Reparatur steht in

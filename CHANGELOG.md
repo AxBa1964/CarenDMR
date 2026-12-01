@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.172 – Box: Ton und Mikrofon über I2S laufen
+
+- Am Pi umgesetzt und geprüft (01.12.2026): Overlay **`dtoverlay=googlevoicehat-soundcard`** – eine Karte (`sndrpigooglevoi`) für Wiedergabe (MAX98357A) und Aufnahme (INMP441). `arecord` liefert die Stimme links (L/R auf Masse), Rohpegel aus der Nähe ca. 6 %; mit „Mikrofon-Lautstärke (dB)“ angehoben ist der Papagei-Test laut genug und sauber.
+- Das Overlay hat keine Parameter und belegt **GPIO16** für SD_MODE (per `dtc` geprüft: `sdmode-gpios = <… 0x10 …>`). Das Vibrationsmodul ist deshalb von Pin 36 auf **Pin 26 (GPIO7)** umgezogen, `"vibration_gpio": 7` in der eigenen `keypad.local.json`. Die Vorgabe im Programm und in `keypad.example.json` ist noch 16 (offener Punkt, Programmänderung).
+- Mikrofon: ein Modul mit kurzen Leitungen läuft am Takt-Verteiler; das Modul am 40-cm-Schwanenhals stört den Bit-Takt weiterhin (Puffer offen).
+- `hardware/box/VERDRAHTUNG_PI4B.md` (Abhakliste mit Verteilern, Overlay, Pin-Tabelle), Zeichnungen, `docs/offene-punkte.md`; Tests angepasst/ergänzt. Keine Programmänderung.
+
 ## 0.2.1.171 – Box: Overlay `max98357a,no-sdmode` (PTT war blockiert)
 
 - Befund am Pi (01.12.2026): Die Box meldete „Taste ptt (GPIO4) konnte nicht belegt werden: 'GPIO busy'“. Laut `/boot/firmware/overlays/README` steuert das Overlay `max98357a` ohne Parameter den SD_MODE-Anschluss über **GPIO4** – das ist die PTT-Taste (Pin 7). Abhilfe: `dtoverlay=max98357a,no-sdmode` (SD am Verstärker bleibt frei, Verstärker immer an).
