@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.168.
+Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.169.
 
 Erledigtes steht im `CHANGELOG.md`, nicht hier. Ältere, ausführliche Fassungen
 dieser Datei liegen in Git (z. B. Zweig `stand/0.2.1.159`, Commit 91d0ba5).
@@ -77,19 +77,15 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
 
 ## 3. Hardware
 
-- [ ] **Ton über I2S, Stufe 1 (Nutzer, nächster Schritt):** „− leiser" ist auf
-      Pin 32 umgesteckt (01.12.2026). Jetzt Verstärker, Mikrofon und Vibrationsmodul
-      nach der Abhakliste `hardware/box/VERDRAHTUNG_PI4B.md` Abschnitt 5 stecken
-      bzw. am Verstärker anlöten; `"quieter": 12` in `keypad.local.json` prüfen;
-      Overlay `dtoverlay=max98357a`, `aplay -l`, Probeton in der Web-Verwaltung,
-      Papagei. **Kein `--box-selftest`**, bis er repariert ist (Abschnitt 2).
-      Senden vorerst weiter über die Elektret-Kapsel an der USB-Soundkarte.
-      Grund für I2S: Im Podest kein Platz für Soundkarte, Klinkenstecker und PAM8302.
-      Am Pi prüfen, nicht raten: Pegel/Rauschen in Pausen (sonst SD an einen freien
-      GPIO, z. B. Pin 26), Lautstärke nur noch in der Software.
-- [ ] **INMP441 per I2S am Pi** (entschieden 01.12.2026, Stufe 2): verkabelt nach
-      `hardware/box/VERDRAHTUNG_PI4B.md` Abschnitt 4/5 (VDD Pin 1, GND Pin 14, SD Pin 38,
-      L/R Pin 39; SCK/WS am Verstärker an BCLK/LRC angelötet). Overlay für Wiedergabe **und** Aufnahme
+- [ ] **Ton über I2S, Stufe 1 – Rest (Nutzer):** Ton läuft seit 01.12.2026
+      (Overlay `max98357a`, `"quieter": 12`, 5-V-Verteiler an Pin 2). Noch prüfen:
+      Rauschen in Pausen (sonst SD an einen freien GPIO, z. B. Pin 26), Lautstärke
+      per Tasten/Web, Vibration, Papagei mit USB-Soundkarte als Mikrofon.
+      **Kein `--box-selftest`**, bis er repariert ist (Abschnitt 2).
+- [ ] **INMP441 per I2S am Pi** (entschieden 01.12.2026, Stufe 2): vorerst
+      **abgeklemmt** (mit Abzweig über Wago-Klemmen nur „Pip“, Ursache offen). Erst
+      allein auf dem Steckbrett testen, dann Takt über Stiftleisten-Verteiler an Pin 12/35;
+      Pins nach `hardware/box/VERDRAHTUNG_PI4B.md` Abschnitt 4/5 (VDD 1, GND 14, SD 38, L/R 39). Overlay für Wiedergabe **und** Aufnahme
       prüfen (Kandidat `googlevoicehat-soundcard`). INMP441 liefert 24 Bit in
       32-Bit-Rahmen: Pegel und Gleichanteil messen, Mikrofon-dB neu einstellen.
       40 cm I2S durch den Schwanenhals vorher auf dem Steckbrett testen (GND-Ader

@@ -44,7 +44,7 @@ def test_feste_anschluesse_beschrieben() -> None:
 def test_zeichnung_nennt_gebaute_pins() -> None:
     svg = (BOX / "verdrahtung_pinleiste.svg").read_text(encoding="utf-8")
     for label in ("PTT", "Taste 1", "Taste 4", "Info", "Großer Kreis", "Vibration IN",
-                  "Verstärker Vin", "Lüfter +"):
+                  "5-V-Verteiler", "Lüfter +"):
         assert label in svg, label
 
 

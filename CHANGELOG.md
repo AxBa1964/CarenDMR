@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.169 – Box: Ton über I2S läuft, Mikrofon vorerst abgeklemmt
+
+- Am Pi bestätigt (01.12.2026): Overlay `dtoverlay=max98357a`, `aplay -l` zeigt `MAX98357A`, GPIO18–21 auf PCM (a0), `"quieter": 12` in der eigenen `keypad.local.json` korrigiert (stand noch auf 19). Empfang und Ansagen kommen aus dem Lautsprecher.
+- Befund: Mit Mikrofon-Abzweig über Wago-Klemmen an BCLK/LRC (und angeschlossenem INMP441) kam nur ein kurzes „Pip“, ohne Mikrofon lief der Ton sofort. Ursache offen (Klemmenkontakt oder Mikrofon-Anschluss).
+- `hardware/box/VERDRAHTUNG_PI4B.md`: 5 V für Verstärker und Vibrationsmodul über einen 5-V-Verteiler an Pin 2 (Stiftleiste, Pins gebrückt) statt Lötpunkt am Verstärker; Mikrofon als Stufe 2 mit eigener Abhakliste, erst Steckbrett-Test, dann Takt über Stiftleisten-Verteiler an Pin 12/35, keine Wago-Klemmen. Zeichnungen neu.
+- Tests `test_box_steckplan_021168.py` und `test_box_i2s_verdrahtung_021164.py` angepasst. Keine Programmänderung.
+
 ## 0.2.1.168 – Box: Steckplan wie gebaut (Mikrofon, Verstärker, Vibration)
 
 - `hardware/box/VERDRAHTUNG_PI4B.md`: neuer Abschnitt 5 „Steckplan zum Abhaken“. Jeder Pi-Pin hat genau ein Kabel; die gemeinsamen I2S-Taktleitungen und die 5 V fürs Vibrationsmodul zweigen **am Verstärker** ab (Lötpunkte BCLK ← Mikrofon SCK, LRC ← Mikrofon WS, Vin ← Vibration VCC) statt über Y-Kabel.

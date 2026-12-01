@@ -45,20 +45,20 @@
 <text x="375" y="330" text-anchor="middle" class="sm" style="fill:#555;font-weight:600">USB-A</text>
 <rect x="40" y="100" width="290" height="120" rx="10" fill="#f5fbef" stroke="#7a5" stroke-width="2.5"/>
 <text x="185.0" y="124" text-anchor="middle" class="box">Mikrofon (Schwanenhals)</text>
-<text x="185.0" y="146" text-anchor="middle" class="sm">INMP441 (I2S): VDD 1 · GND 14</text>
-<text x="185.0" y="164" text-anchor="middle" class="sm">SD 38 · L/R 39</text>
-<text x="185.0" y="182" text-anchor="middle" class="sm">SCK, WS → am Verstärker angelötet</text>
-<text x="185.0" y="200" text-anchor="middle" class="sm">(Elektret an USB nur übergangsweise)</text>
+<text x="185.0" y="146" text-anchor="middle" class="sm">Stufe 2 INMP441: VDD 1 · GND 14</text>
+<text x="185.0" y="164" text-anchor="middle" class="sm">SD 38 · L/R 39 · SCK 12 · WS 35</text>
+<text x="185.0" y="182" text-anchor="middle" class="sm">vorerst abgeklemmt</text>
+<text x="185.0" y="200" text-anchor="middle" class="sm">jetzt: Elektret an USB-Soundkarte</text>
 <path d="M 185 220 L 185 300" fill="none" stroke="#7a5" stroke-width="3"/>
-<text x="195" y="265" text-anchor="start" class="sm" style="fill:#7a5;font-weight:600">übergangsweise</text>
-<path d="M 330 205 L 560 205 L 560 300" fill="none" stroke="#7a5" stroke-width="3"/>
-<text x="445" y="197" text-anchor="middle" class="sm" style="fill:#7a5;font-weight:600">I2S: 1, 14, 38, 39</text>
+<text x="195" y="265" text-anchor="start" class="sm" style="fill:#7a5;font-weight:600">jetzt</text>
+<path d="M 330 205 L 560 205 L 560 300" fill="none" stroke="#7a5" stroke-width="3" stroke-dasharray="8 6"/>
+<text x="445" y="197" text-anchor="middle" class="sm" style="fill:#7a5;font-weight:600">Stufe 2: I2S</text>
 <rect x="40" y="520" width="290" height="160" rx="10" fill="#fdeef4" stroke="#c2185b" stroke-width="2.5"/>
 <text x="185.0" y="544" text-anchor="middle" class="box">Verstärker MAX98357A (I2S)</text>
 <text x="185.0" y="566" text-anchor="middle" class="sm">Vin → Pin 2 (5 V) · GND → Pin 20</text>
 <text x="185.0" y="584" text-anchor="middle" class="sm">LRC → Pin 35 · BCLK → Pin 12</text>
 <text x="185.0" y="602" text-anchor="middle" class="sm">DIN → Pin 40 · SD, GAIN frei</text>
-<text x="185.0" y="620" text-anchor="middle" class="sm">Lötpunkte: BCLK+SCK, LRC+WS, Vin+Vib.</text>
+<text x="185.0" y="620" text-anchor="middle" class="sm">Vin über 5-V-Verteiler an Pin 2</text>
 <path d="M 330 600 L 520 600 L 520 530" fill="none" stroke="#c2185b" stroke-width="3"/>
 <text x="430" y="590" text-anchor="middle" class="sm" style="fill:#c2185b;font-weight:600">I2S + 5 V/GND</text>
 <rect x="40" y="730" width="290" height="80" rx="10" fill="#effaf3" stroke="#1a9a4a" stroke-width="2.5"/>
@@ -70,7 +70,7 @@
 <text x="1000.0" y="584" text-anchor="middle" class="box">Vibrationsmodul DAOKAI 5 V</text>
 <text x="1000.0" y="606" text-anchor="middle" class="sm">IN → Pin 36 (GPIO16)</text>
 <text x="1000.0" y="624" text-anchor="middle" class="sm">GND → Pin 30</text>
-<text x="1000.0" y="642" text-anchor="middle" class="sm">VCC → Lötpunkt Vin am Verstärker</text>
+<text x="1000.0" y="642" text-anchor="middle" class="sm">VCC → 5-V-Verteiler (Pin 2)</text>
 <path d="M 860 610 L 700 610 L 700 530" fill="none" stroke="#8a3fc7" stroke-width="3"/>
 <text x="780" y="600" text-anchor="middle" class="sm" style="fill:#8a3fc7;font-weight:600">Pin 36</text>
 <rect x="420" y="640" width="360" height="190" rx="10" fill="#eef4fd" stroke="#1f6fd1" stroke-width="2.5"/>

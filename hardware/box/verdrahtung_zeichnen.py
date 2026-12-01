@@ -24,8 +24,8 @@ C = {
 }
 
 PINS = {
-    1: ("3,3 V", "Mikrofon VDD", "3v3"),
-    2: ("5 V", "Verstärker Vin", "5v"),
+    1: ("3,3 V", "Stufe 2: Mikrofon VDD", "3v3"),
+    2: ("5 V", "5-V-Verteiler (Verst., Vibr.)", "5v"),
     3: ("GPIO2", "frei", "frei"),
     4: ("5 V", "Lüfter +", "5v"),
     5: ("GPIO3", "frei (Ein/Aus vorgesehen)", "reserve"),
@@ -37,7 +37,7 @@ PINS = {
     11: ("GPIO17", "Taste 1", "taste"),
     12: ("GPIO18", "I2S BCLK → Verstärker", "i2s"),
     13: ("GPIO27", "Taste 2", "taste"),
-    14: ("GND", "Mikrofon GND", "gnd"),
+    14: ("GND", "Stufe 2: Mikrofon GND", "gnd"),
     15: ("GPIO22", "Taste 3", "taste"),
     16: ("GPIO23", "Info •", "taste"),
     17: ("3,3 V", "frei", "3v3"),
@@ -61,8 +61,8 @@ PINS = {
     35: ("GPIO19", "I2S LRC → Verstärker", "i2s"),
     36: ("GPIO16", "Vibration IN", "vib"),
     37: ("GPIO26", "+ lauter", "taste"),
-    38: ("GPIO20", "Mikrofon SD", "i2s"),
-    39: ("GND", "Mikrofon L/R", "gnd"),
+    38: ("GPIO20", "Stufe 2: Mikrofon SD", "i2s"),
+    39: ("GND", "Stufe 2: Mikrofon L/R", "gnd"),
     40: ("GPIO21", "I2S DIN (Verstärker)", "i2s"),
 }
 
@@ -89,7 +89,7 @@ def pinleiste() -> str:
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
          STYLE, f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
          '<text x="450" y="44" text-anchor="middle" class="t">CarenDMR-Box · Raspberry Pi 4B · GPIO-Leiste</text>',
-         '<text x="450" y="72" text-anchor="middle" class="s">Stand 0.2.1.168: I2S (MAX98357A + INMP441), „− leiser“ auf Pin 32. Gesteckt/gelötet nach dem physischen Pin (Zahl im Kreis).</text>',
+         '<text x="450" y="72" text-anchor="middle" class="s">Stand 0.2.1.169: Ton über I2S (MAX98357A), Mikrofon Stufe 2, „− leiser“ auf Pin 32. Gesteckt/gelötet nach dem physischen Pin (Zahl im Kreis).</text>',
          '<text x="450" y="92" text-anchor="middle" class="s">Ungerade Pins: innere Reihe (zur Platinenmitte) · gerade Pins: äußere Reihe (Platinenkante)</text>']
     # Leiste
     o.append(f'<rect x="{cx1-30}" y="{top-28}" width="{cx2-cx1+60}" height="{20*row+16}" rx="8" fill="#2b2b2b"/>')
@@ -170,17 +170,17 @@ def uebersicht() -> str:
     o += box(40, 300, 290, 140, "USB-Soundkarte (Stufe 1)", ["nur noch Mikrofon", "rote Buchse = Mikrofon", "grüne Buchse bleibt leer", "USB an schwarze USB-A-Buchse"], col="#555", fill="#f3f3f3")
     o += wire([(330, 340), (420, 340)], "#555", "USB-A", 375, 330)
     # Mikrofon
-    o += box(40, 100, 290, 120, "Mikrofon (Schwanenhals)", ["INMP441 (I2S): VDD 1 · GND 14", "SD 38 · L/R 39", "SCK, WS → am Verstärker angelötet", "(Elektret an USB nur übergangsweise)"], col="#7a5", fill="#f5fbef")
-    o += wire([(185, 220), (185, 300)], "#7a5", "übergangsweise", 195, 265, "start")
-    o += wire([(330, 205), (560, 205), (560, 300)], "#7a5", "I2S: 1, 14, 38, 39", 445, 197)
+    o += box(40, 100, 290, 120, "Mikrofon (Schwanenhals)", ["Stufe 2 INMP441: VDD 1 · GND 14", "SD 38 · L/R 39 · SCK 12 · WS 35", "vorerst abgeklemmt", "jetzt: Elektret an USB-Soundkarte"], col="#7a5", fill="#f5fbef")
+    o += wire([(185, 220), (185, 300)], "#7a5", "jetzt", 195, 265, "start")
+    o += wire([(330, 205), (560, 205), (560, 300)], "#7a5", "Stufe 2: I2S", 445, 197, dash=True)
     # Verstärker
-    o += box(40, 520, 290, 160, "Verstärker MAX98357A (I2S)", ["Vin → Pin 2 (5 V) · GND → Pin 20", "LRC → Pin 35 · BCLK → Pin 12", "DIN → Pin 40 · SD, GAIN frei", "Lötpunkte: BCLK+SCK, LRC+WS, Vin+Vib."], col=C["i2s"], fill="#fdeef4")
+    o += box(40, 520, 290, 160, "Verstärker MAX98357A (I2S)", ["Vin → Pin 2 (5 V) · GND → Pin 20", "LRC → Pin 35 · BCLK → Pin 12", "DIN → Pin 40 · SD, GAIN frei", "Vin über 5-V-Verteiler an Pin 2"], col=C["i2s"], fill="#fdeef4")
     o += wire([(330, 600), (520, 600), (520, 530)], C["i2s"], "I2S + 5 V/GND", 430, 590)
     # Lautsprecher
     o += box(40, 730, 290, 80, "Lautsprecher 3 W / 8 Ω", ["an die Schraubklemme + / −", "− nie an Masse!"], col=C["amp"], fill="#effaf3")
     o += wire([(185, 680), (185, 730)], C["amp"])
     # Vibration
-    o += box(860, 560, 280, 110, "Vibrationsmodul DAOKAI 5 V", ["IN → Pin 36 (GPIO16)", "GND → Pin 30", "VCC → Lötpunkt Vin am Verstärker"], col=C["vib"], fill="#f7f0fc")
+    o += box(860, 560, 280, 110, "Vibrationsmodul DAOKAI 5 V", ["IN → Pin 36 (GPIO16)", "GND → Pin 30", "VCC → 5-V-Verteiler (Pin 2)"], col=C["vib"], fill="#f7f0fc")
     o += wire([(860, 610), (700, 610), (700, 530)], C["vib"], "Pin 36", 780, 600)
     # Tasten
     o += box(420, 640, 360, 190, "Tastenfeld (12 Tasten)", ["jede Taste: ein Draht an ihren Pin,", "zweiter Kontakt an die gemeinsame Masse",

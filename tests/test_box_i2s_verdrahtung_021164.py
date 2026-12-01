@@ -33,9 +33,10 @@ def test_plan_beschreibt_max98357a() -> None:
 
 
 def test_plan_beschreibt_inmp441_stufe2() -> None:
-    # Seit 0.2.1.168 hängen SCK/WS am Verstärker (Abzweig statt Y-Kabel).
+    # Seit 0.2.1.169: Takt über Stiftleisten-Verteiler an Pin 12/35.
     for text in ("| **SD** | **Pin 38** | GPIO20 |", "| **VDD** | **Pin 1** (3,3 V) |",
-                 "| **WS** | Lötpunkt **LRC** am Verstärker |", "| **SCK** | Lötpunkt **BCLK** am Verstärker |"):
+                 "| **WS** | Takt-Verteiler an **Pin 35** | GPIO19 |",
+                 "| **SCK** | Takt-Verteiler an **Pin 12** | GPIO18 |"):
         assert text in DOC, text
 
 

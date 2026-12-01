@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.168
+# CarenDMR 0.2.1.169
+
+Box: Ton über I2S (MAX98357A) läuft; 5-V-Verteiler an Pin 2; Mikrofon INMP441 vorerst abgeklemmt (Stufe 2). Keine Programmänderung.
+
+Aus 0.2.1.168:
 
 Box: Steckplan wie gebaut – Mikrofon INMP441, Verstärker und Vibrationsmodul mit Abhakliste; Abzweige am Verstärker statt Y-Kabel (`hardware/box/VERDRAHTUNG_PI4B.md`). Keine Programmänderung.
 
