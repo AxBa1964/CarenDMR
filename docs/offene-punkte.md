@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.162.
+Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.163.
 
 Erledigtes steht im `CHANGELOG.md`. Die ausführliche Fassung dieser Datei bis
 0.2.1.159 liegt in Git (Sicherungszweig `stand/0.2.1.159`).
@@ -80,37 +80,21 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
 - [ ] **Tastenfeld-Blende** drucken, aufsetzen, Spiel der Kappen prüfen (sonst
       `bezel_clear` in `hardware/keypad/cad/tastenfeld.py` ändern). Schrauben
       4 × M3 × 10 Zylinderkopf.
-- [ ] **Wunsch: Mikrofongehäuse am Schwanenhals für INMP441** (Konzept 01.12.2026,
-      noch nicht umgesetzt). Modul: rund Ø14 mit zwei Abflachungen auf 12 mm,
-      6 Lötaugen (SCK, WS, L/R, SD, VDD, GND), Schallloch mittig (Bottom-Port).
-      Schwanenhals-Ende M10×1, Gewinde 8 lang (gemessen), Mutter 5 dick, SW14,
-      Kabelbohrung Ø6,5 (gemessen). Mutter trägt 5 mm, 3 mm Gewinde ragen in den
-      Kabelraum; Mutter kontert gegen die Endhülse.
-      Konzept: Zylinder ca. Ø21 × 22 mm, zweiteilig.
-      Unterteil: Sechskanttasche SW14,3 × 5,3 unten (Mutter eingepresst), darüber
-      Kabelraum (Ø ca. 15, ca. 7 hoch). Darauf die Auflage für die Platine: zwei
-      Bogenstege an den runden Kanten, damit die Lötaugen frei bleiben, und eine
-      Form mit Abflachungen (14,5 / 12,5), damit sich das Modul nicht verdreht.
-      Kappe: Lochgitter vorne, Schaumstoffscheibe als Windschutz, Dichtring um das
-      Schallloch, der auch die Platine andrückt, Steckpassung mit Rastwulst.
-      Tastmarke (Rille) vorne für Caren. Das Gehäuse wird auf den Hals geschraubt und
-      kontert gegen dessen Hülse. Drähte direkt angelötet, keine Stiftleiste.
-      L/R am Modul an GND, also 5 Adern durch den Hals.
-      Gemessen (01.12.2026, Modul geliefert): Ø14, Platine 1,0 dick, mit Mikrofon
-      2,0 hoch. Fotos: Vorderseite = Beschriftung + Schallloch mittig, Rückseite =
-      INMP441 (U1) mittig, R und C daneben, Lötaugen in zwei Dreierreihen am Rand.
-      → Vorderseite zum Mund, Dichtring innen max. Ø6 (zwischen den Lötreihen),
-      Drähte von der Rückseite anlöten, Stege nur quer zu den Lötreihen.
-      Noch offen: Maß quer zu den Lötreihen (12?), Entscheidung I2S/Elektret.
-      Erst Prüfschablone drucken.
-      **Konflikt:** INMP441 ist digital (I2S) und passt nicht an die USB-Soundkarte.
-      Am Pi braucht es GPIO18 (Pin 12), GPIO19 (Pin 35, derzeit „− leiser“) und
-      GPIO20 (Pin 38, derzeit PAM8302 SD). Zwei Tasten bzw. Leitungen müssten
-      umziehen, dazu ein Overlay und Software, weil Aufnahme und Wiedergabe dann
-      auf zwei Geräten mit getrennten Takten laufen. 40 cm I2S durch den Hals ist
-      machbar, aber ungeprüft (SCK mit GND-Ader daneben).
-      Alternative: dasselbe Gehäuse mit einem Einsatz für die geplante 6-mm-Elektretkapsel
-      an der Soundkarte, ohne Pin- und Softwareänderung.
+- [ ] **Mikrofongehäuse INMP441** (0.2.1.163, `hardware/mikrofon/cad/`, README mit
+      Druck und Montage) drucken und prüfen: zuerst die Prüfschablonen
+      `mic_pruef_mutter` (Mutter seitlich rein, Gewinde greift) und
+      `mic_pruef_platine` (Platine Ø14 liegt im Sitz Ø14,4, Lötaugen frei), dann
+      Sockel und Kappe. Ist die Endhülse am Schwanenhals breiter als Ø10,5?
+      Schaumstoffscheibe ca. Ø20 × 3 besorgen.
+- [ ] **INMP441 per I2S am Pi** (entschieden 01.12.2026, noch nicht umgesetzt):
+      braucht GPIO18 (Pin 12, frei), GPIO19 (Pin 35, derzeit „− leiser“) und
+      GPIO20 (Pin 38, derzeit PAM8302 SD) → Taste „− leiser“ und PAM-SD auf freie
+      Pins umlegen (Pin-Tabelle in `docs/CARENDMR_BOX_KONZEPT.md`, Box-Software).
+      Dazu I2S-Overlay für ein MEMS-Mikrofon (vorher prüfen, welches für den
+      Pi 4B mit aktuellem Kernel passt – nicht raten) und Software: Aufnahme über
+      I2S, Wiedergabe weiter über die USB-Soundkarte (getrennte Takte).
+      Verdrahtung: SCK, WS, SD, VDD (3,3 V), GND; L/R am Modul an GND.
+      40 cm I2S durch den Hals ist ungeprüft (GND-Ader neben SCK).
 - [ ] **Einschalten per Taste**: großer Kreis liegt auf GPIO24 und kann die Box nicht
       aus dem Halt wecken (bräuchte GPIO3/Pin 5). Vorerst Einschalten per Stromstecker.
 - [ ] **Wunsch: Display + Drehdrückschalter für Sehende** (umschaltbar, zusätzlich zu
@@ -163,8 +147,6 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
 - Exe weiter verkleinern (nur auf Wunsch): QRZ-Karte im externen Browser statt
   QtWebEngine (~200 MB), scipy/matplotlib prüfen.
 - Display/Drehgeber für Sehende an der Box (siehe 3)?
-- Mikrofon am Schwanenhals: INMP441 über I2S (Pins umlegen, Software) oder
-  Elektretkapsel an der USB-Soundkarte (siehe 3)?
 - Alte Parallel-Zweige (`claude/zen-thompson-f7hq48`, `claude/relaxed-cray-mnol1i`,
   `claude/blissful-faraday-qigm4s`) sind vollständig übernommen und könnten gelöscht
   werden; `claude/lucid-dirac-3b4o0u` erst nach Übernahme des `KeypadService`.

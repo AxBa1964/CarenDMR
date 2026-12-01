@@ -1,4 +1,9 @@
-# CarenDMR 0.2.1.162
+# CarenDMR 0.2.1.163
+
+Box: Mikrofongehäuse für das I2S-Mikrofon INMP441 am Schwanenhals
+(`hardware/mikrofon/cad/`). Keine Programmänderung.
+
+Aus 0.2.1.162:
 
 Box: Raspberry Pi 5 als Option vermerkt (Zielgerät bleibt Pi 4B). Keine Programmänderung.
 

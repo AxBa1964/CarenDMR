@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1.163 – Box: Mikrofongehäuse für das INMP441 am Schwanenhals
+
+- Neues CAD-Modell `hardware/mikrofon/cad/mikrofon_gehaeuse.py` (STL/STEP in `out/`, README mit Druck und Montage, Vorschau `vorschau_schnitt.png` und SVG-Ansichten über `vorschau.py`). Außen Ø23,1 × 17,3 mm.
+- Sockel: 2 mm Boden mit Loch für M10×1, Muttertasche SW14 mit seitlichem Einschub (Boden klemmt zwischen Mutter und Endhülse), Kabelraum Ø13, runder Platinensitz Ø14,4 mit 0,7 mm Auflage (Lötaugen bleiben frei).
+- Kappe: Hülse über den Sockel, 19 Löcher Ø1,5, Platz für Schaumstoff (Windschutz, drückt die Platine an), Rippe gegen Verdrehen, Rastwulst, Tastrille an der Sprechseite.
+- Zwei Prüfschablonen (Mutter/Gewinde, Platinensitz). Maße gemessen: Platine Ø14 × 1,0 (mit Mikrofon 2,0), Gewinde 8 lang, Mutter SW14 × 5, Kabelbohrung Ø6,5.
+- Entscheidung: Das INMP441 wird per I2S am Pi angeschlossen; Umbelegung der Pins und Software folgen als eigener Schritt (`docs/offene-punkte.md`). Test `tests/test_mikrofon_gehaeuse_021163.py`. Keine Programmänderung.
+
 ## 0.2.1.162 – Box: Raspberry Pi 5 als Option vermerkt
 
 - `docs/offene-punkte.md` (Ideen / später) und `docs/CARENDMR_BOX_KONZEPT.md`: Pi 5 als Ausweichoption, falls der Pi 4B nicht reicht (Leistung, Ein/Aus-Taster J2; Netzteil, Kühlung, Gehäuse-Anpassung). Zielgerät bleibt der Pi 4B.
