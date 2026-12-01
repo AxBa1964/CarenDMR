@@ -121,6 +121,30 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
 - [ ] **Verdrahtungsplan ergänzen** (`hardware/box/VERDRAHTUNG_PI4B.md`, 0.2.1.163):
       Kabelfarben, VCC des Vibrationsmoduls und benutzte GND-Pins wie gebaut
       nachtragen (Nutzer).
+- [ ] **Wunsch: Mikrofongehäuse am Schwanenhals für INMP441** (Konzept 01.12.2026,
+      noch nicht umgesetzt). Modul: rund Ø14 mit zwei Abflachungen auf 12 mm,
+      6 Lötaugen (SCK, WS, L/R, SD, VDD, GND), Schallloch mittig (Bottom-Port).
+      Schwanenhals-Ende M10×1, Gewinde ca. 10 mm, Mutter 5 dick, SW14, Bohrung Ø6,5.
+      Konzept: Zylinder ca. Ø21 × 22 mm, zweiteilig.
+      Unterteil: Sechskanttasche SW14,3 × 5,3 unten (Mutter eingepresst), darüber
+      Kabelraum (Ø ca. 15, ca. 7 hoch). Darauf die Auflage für die Platine: zwei
+      Bogenstege an den runden Kanten, damit die Lötaugen frei bleiben, und eine
+      Form mit Abflachungen (14,5 / 12,5), damit sich das Modul nicht verdreht.
+      Kappe: Lochgitter vorne, Schaumstoffscheibe als Windschutz, Dichtring um das
+      Schallloch, der auch die Platine andrückt, Steckpassung mit Rastwulst.
+      Tastmarke (Rille) vorne für Caren. Das Gehäuse wird auf den Hals geschraubt und
+      kontert gegen dessen Hülse. Drähte direkt angelötet, keine Stiftleiste.
+      L/R am Modul an GND, also 5 Adern durch den Hals.
+      Vorher messen: Platinendicke, Bauteilhöhe Rückseite, Länge und Ø der
+      Endhülse, Gewindelänge über der Mutter. Erst Prüfschablone drucken.
+      **Konflikt:** INMP441 ist digital (I2S) und passt nicht an die USB-Soundkarte.
+      Am Pi braucht es GPIO18 (Pin 12), GPIO19 (Pin 35, derzeit „− leiser“) und
+      GPIO20 (Pin 38, derzeit PAM8302 SD). Zwei Tasten bzw. Leitungen müssten
+      umziehen, dazu ein Overlay und Software, weil Aufnahme und Wiedergabe dann
+      auf zwei Geräten mit getrennten Takten laufen. 40 cm I2S durch den Hals ist
+      machbar, aber ungeprüft (SCK mit GND-Ader daneben).
+      Alternative: dasselbe Gehäuse mit einem Einsatz für die geplante 6-mm-Elektretkapsel
+      an der Soundkarte, ohne Pin- und Softwareänderung.
 - [ ] **Einschalten per Taste**: großer Kreis liegt auf GPIO24 und kann die Box nicht
       aus dem Halt wecken (bräuchte GPIO3/Pin 5). Vorerst Einschalten per Stromstecker.
 - [ ] **Wunsch: Display + Drehdrückschalter für Sehende** (umschaltbar, zusätzlich zu
@@ -173,6 +197,8 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
 - Exe weiter verkleinern (nur auf Wunsch): QRZ-Karte im externen Browser statt
   QtWebEngine (~200 MB), scipy/matplotlib prüfen.
 - Display/Drehgeber für Sehende an der Box (siehe 3)?
+- Mikrofon am Schwanenhals: INMP441 über I2S (Pins umlegen, Software) oder
+  Elektretkapsel an der USB-Soundkarte (siehe 3)?
 - Alte Parallel-Zweige (`claude/zen-thompson-f7hq48`, `claude/relaxed-cray-mnol1i`,
   `claude/blissful-faraday-qigm4s`) sind vollständig übernommen und könnten gelöscht
   werden; `claude/lucid-dirac-3b4o0u` erst nach Übernahme des `KeypadService`.
