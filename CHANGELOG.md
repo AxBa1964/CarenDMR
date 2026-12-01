@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.171 – Box: Overlay `max98357a,no-sdmode` (PTT war blockiert)
+
+- Befund am Pi (01.12.2026): Die Box meldete „Taste ptt (GPIO4) konnte nicht belegt werden: 'GPIO busy'“. Laut `/boot/firmware/overlays/README` steuert das Overlay `max98357a` ohne Parameter den SD_MODE-Anschluss über **GPIO4** – das ist die PTT-Taste (Pin 7). Abhilfe: `dtoverlay=max98357a,no-sdmode` (SD am Verstärker bleibt frei, Verstärker immer an).
+- Gegenprobe Mikrofon: Ein zweites INMP441-Modul mit kurzen Leitungen am SCK-Verteiler stört den Verstärker nicht → Ursache 40-cm-Leitung oder erstes Modul.
+- `hardware/box/VERDRAHTUNG_PI4B.md`, `docs/offene-punkte.md` angepasst; Test `tests/test_box_overlay_021171.py`. Keine Programmänderung.
+
 ## 0.2.1.170 – Box: Befund Mikrofon-Takt (SCK stört Verstärker)
 
 - Am Pi gemessen (01.12.2026): Hängt die SCK-Litze des INMP441 am Bit-Takt (Pin 12), ist der MAX98357A sofort stumm; ohne sie läuft der Ton. WS an Pin 35 stört nicht. Kein Schluss (1,655 V mit und ohne), schon die Messspitze genügt; 47 Ω in SCK und eine zweite Masse (Pin 20 + 34) helfen nicht.

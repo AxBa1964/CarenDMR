@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.170.
+Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.171.
 
 Erledigtes steht im `CHANGELOG.md`, nicht hier. Ältere, ausführliche Fassungen
 dieser Datei liegen in Git (z. B. Zweig `stand/0.2.1.159`, Commit 91d0ba5).
@@ -82,12 +82,15 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
 
 - [ ] **Ton über I2S, Stufe 1 – Rest (Nutzer):** Ton läuft seit 01.12.2026
       (Overlay `max98357a`, `"quieter": 12`, 5-V-Verteiler an Pin 2). Noch prüfen:
+      Overlay muss `dtoverlay=max98357a,no-sdmode` heißen (sonst belegt der Treiber
+      GPIO4 = PTT, „GPIO busy“) – am Pi geändert 01.12.2026, PTT-Test danach offen.
       Rauschen in Pausen (sonst SD an einen freien GPIO, z. B. Pin 26), Lautstärke
       per Tasten/Web, Vibration, Papagei mit USB-Soundkarte als Mikrofon.
       **Kein `--box-selftest`**, bis er repariert ist (Abschnitt 2).
 - [ ] **INMP441 per I2S am Pi** (entschieden 01.12.2026, Stufe 2): **SCK
       (Grau) abgezogen**: Sobald SCK am Bit-Takt Pin 12 hängt, ist der Verstärker stumm
       (auch schon mit Messspitze; kein Schluss, 47 Ω und zweite Masse helfen nicht).
+      Ein zweites Modul mit kurzen Leitungen stört nicht → 40-cm-Leitung oder Modul.
       Nächster Schritt: Puffer 74HC125/74LVC125 an 3,3 V für den Mikrofon-Takt auf dem
       Steckbrett testen. Befund und Pins: `hardware/box/VERDRAHTUNG_PI4B.md` Abschnitt 4/5. Overlay für Wiedergabe **und** Aufnahme
       prüfen (Kandidat `googlevoicehat-soundcard`). INMP441 liefert 24 Bit in

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.170
+# CarenDMR 0.2.1.171
+
+Box: Overlay muss `dtoverlay=max98357a,no-sdmode` heißen, sonst ist die PTT-Taste (GPIO4) blockiert. Keine Programmänderung.
+
+Aus 0.2.1.170:
 
 Box: Befund Mikrofon-Takt – SCK am Bit-Takt macht den Verstärker stumm; SCK bleibt abgezogen, Puffer als nächster Versuch. Keine Programmänderung.
 

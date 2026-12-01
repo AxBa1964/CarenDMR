@@ -2,7 +2,7 @@
 
 Alles, was in der Box an den Raspberry Pi 4B angeschlossen wird: Strom, Lüfter,
 I2S-Verstärker MAX98357A, Lautsprecher, Mikrofon, Vibrationsmodul und die
-12 Tasten. Stand 0.2.1.170 (01.12.2026).
+12 Tasten. Stand 0.2.1.171 (01.12.2026).
 
 **Neu in 0.2.1.169 – Ton über I2S läuft (01.12.2026):** Verstärker direkt an Pin 2,
 12, 20, 35, 40; Empfang und Ansagen kommen aus dem Lautsprecher. 5 V für Verstärker
@@ -114,7 +114,7 @@ Anschluss am besten mit Dupont-Kabeln Buchse–Buchse (steckbar, ohne Löten).
   MAX98357A hat kein Poti.
 - Treiber (Pi, einmalig): prüfen, ob das Overlay vorhanden ist –
   `ls /boot/firmware/overlays | grep -i -e max98357 -e hifiberry-dac` –, dann in
-  `/boot/firmware/config.txt` die Zeile `dtoverlay=max98357a` ergänzen und neu
+  `/boot/firmware/config.txt` die Zeile `dtoverlay=max98357a,no-sdmode` ergänzen und neu
   starten. `aplay -l` zeigt danach eine zusätzliche Karte. In der Web-Verwaltung
   (Audio) diese Karte als **Lautsprecher** wählen.
 - **5-V-Verteiler:** ein Stück Stiftleiste (4 Pins), unten miteinander verbunden.
@@ -157,7 +157,11 @@ Befund 01.12.2026 (mit Stiftleisten-Verteilern, ohne Wago-Klemmen):
   3,3 V** (nicht 74AHCT125: braucht 5 V, Ausgang 5 V zerstört das INMP441).
   Erst auf dem Steckbrett testen.
 
-Bis dahin bleibt **Grau abgezogen**; die übrigen Mikrofon-Litzen dürfen stecken.
+Gegenprobe: Ein zweites INMP441-Modul mit **kurzen** Leitungen am selben Verteiler
+(SCK an Pin 12) stört den Verstärker **nicht** – Ursache ist also die 40-cm-Leitung
+oder das erste Modul.
+
+Bis dahin bleibt beim langen Mikrofon **Grau abgezogen**.
 
 Das Mikrofon funktioniert erst mit dem Overlay für Wiedergabe **und** Aufnahme
 und der Software von Stufe 2; bis dahin bleibt die Elektret-Kapsel an der
@@ -309,7 +313,11 @@ Freie GND-Pins für später: 25 und 34.
 3. PAM8302 und das Kabel aus der grünen Buchse entfernen.
 4. Verstärker und Vibrationsmodul nach der Abhakliste (Abschnitt 5)
    anschließen (Mikrofon erst in Stufe 2), Lautsprecher an die Schraubklemme.
-5. Overlay `dtoverlay=max98357a` eintragen, neu starten, `aplay -l` prüfen.
+5. Overlay `dtoverlay=max98357a,no-sdmode` eintragen, neu starten, `aplay -l` prüfen.
+   **Wichtig `no-sdmode`:** Ohne den Zusatz belegt der Treiber GPIO4 (= PTT, Pin 7)
+   für den SD-Anschluss; die Box meldet dann „Taste ptt (GPIO4) … GPIO busy“
+   (Befund 01.12.2026, laut `/boot/firmware/overlays/README`: `sdmode-pin`
+   Vorgabe GPIO4).
 6. **`--box-selftest` vorerst nicht benutzen:** Er kennt noch die alte
    Tastenbelegung (würde GPIO19 = I2S-Wort-Takt als Taste belegen) und spielt
    den Lautsprecher-Test über die USB-Soundkarte. Reparatur steht in
