@@ -86,6 +86,12 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
       `mic_pruef_platine` (Platine Ø14 liegt im Sitz Ø14,4, Lötaugen frei), dann
       Sockel und Kappe. Ist die Endhülse am Schwanenhals breiter als Ø10,5?
       Schaumstoffscheibe ca. Ø20 × 3 besorgen.
+      Befund 01.12.2026 (Foto): `mic_pruef_platine` gedruckt, Platine sitzt passend.
+      Am Modul ist die **Stiftleiste eingelötet** (Stifte ragen ca. 6 mm nach hinten,
+      Lötkegel vorne ca. 1,5 mm). Im Sockel ragt das Gewinde bis 8 mm über den
+      Boden, die Platine liegt bei 13 mm → Stifte auf max. 3 mm unter der Platine
+      kürzen und die Litzen an die Stummel löten. Vorschlag (noch nicht umgesetzt):
+      Schaumstoffraum in der Kappe 2 → 3 mm wegen der Lötkegel; Lötkegel nachmessen.
 - [ ] **INMP441 per I2S am Pi** (entschieden 01.12.2026, noch nicht umgesetzt):
       braucht GPIO18 (Pin 12, frei), GPIO19 (Pin 35, derzeit „− leiser“) und
       GPIO20 (Pin 38, derzeit PAM8302 SD) → Taste „− leiser“ und PAM-SD auf freie
