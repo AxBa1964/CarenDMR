@@ -1,23 +1,23 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.166.
+Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.167.
 
-Erledigtes steht im `CHANGELOG.md`. Die ausführliche Fassung dieser Datei bis
-0.2.1.159 liegt in Git (Sicherungszweig `stand/0.2.1.159`).
+Erledigtes steht im `CHANGELOG.md`, nicht hier. Ältere, ausführliche Fassungen
+dieser Datei liegen in Git (z. B. Zweig `stand/0.2.1.159`, Commit 91d0ba5).
+Arbeitsweise mit `main` und Sitzungen: `CLAUDE.md`, Abschnitt „Git".
 
 ## Stand in Kürze
 
 - **Zielgerät der Box: Raspberry Pi 4B** (entschieden 29.11.2026); Zero 2 W ist
   kein Ziel mehr (zu wenig Leistung und RAM für Piper, Codec und Web).
-- **`main` = 0.2.1.160**: Desktop-Client (Windows/macOS) und CarenDMR-Box (Pi 4B) in
-  einem Stand, dazu CAD für Tastenfeld, Blende und Box-Gehäuse (`hardware/`).
-- Sicherungspunkte (Zweige): `stand/0.2.1.103` (altes main), `stand/0.2.1.158`
-  (Box-Software), `stand/0.2.1.159` (Software + Gehäuse).
-- Arbeitsweise: Entwicklung auf dem Arbeitszweig; ein am Pi bestätigter Stand
-  wird nach `main` übernommen und bekommt einen neuen `stand/…`-Zweig.
+- **`main` ist der einzige gültige Stand** (Desktop-Client, Box-Software, CAD in
+  `hardware/`). Sicherungspunkte: Zweige `stand/0.2.1.103`, `stand/0.2.1.158`,
+  `stand/0.2.1.159`.
 - Box läuft am Pi: DMR Empfang/Senden, Tastenbetrieb mit Ansagen (Piper,
   espeak-ng als Rückfall), Autostart (systemd), Web-Verwaltung
   (`http://carendmr-box.local:8080`), Monitor, Kontakte, AGC, WLAN-Notweg per Datei.
+- Box-Ton wird auf I2S umgebaut (MAX98357A, später INMP441): Verdrahtung in
+  `hardware/box/VERDRAHTUNG_PI4B.md`.
 - Desktop: letztes Setup 0.2.1.92 unter dk7ee.de/download.
 
 ## 1. Tests am Pi (Nutzer)
@@ -73,199 +73,51 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
 
 ## 3. Hardware
 
-- [ ] **Box-Gehäuse Neuentwurf `box2`** (Pi hinten links, Anschlüsse außen, I2S-Verstärker
-      innen; `hardware/box/cad/box2_gehaeuse.py`): Ansichten prüfen, dann Druckfreigabe.
-      Das erste Gehäuse (`box_gehaeuse.py`) hatte den Pi gespiegelt und wird ersetzt.
-      Einzelheiten unten in „Box-Gehäuse (Verlauf)".
+- [ ] **Ton über I2S, Stufe 1 (Nutzer, nächster Schritt):** Taste „− leiser" von
+      Pin 35 auf Pin 32 (GPIO12; im Programm seit 0.2.1.164 Vorgabe), MAX98357A
+      anschließen, Overlay `dtoverlay=max98357a`, `aplay -l`, Selbsttest, Papagei.
+      Anleitung: `hardware/box/VERDRAHTUNG_PI4B.md` Abschnitt 3 und 10. Mikrofon
+      bleibt vorerst an der USB-Soundkarte (nur rote Buchse).
+      Grund für I2S: Im Podest kein Platz für Soundkarte, Klinkenstecker und PAM8302.
+      Am Pi prüfen, nicht raten: Pegel/Rauschen in Pausen (sonst SD an einen freien
+      GPIO, z. B. Pin 26), Lautstärke nur noch in der Software.
+- [ ] **INMP441 per I2S am Pi** (entschieden 01.12.2026, Stufe 2): Anschluss nach
+      `hardware/box/VERDRAHTUNG_PI4B.md` Abschnitt 4 (VDD Pin 1, GND Pin 9, SCK Pin 12,
+      WS Pin 35, SD Pin 38, L/R an GND). Overlay für Wiedergabe **und** Aufnahme
+      prüfen (Kandidat `googlevoicehat-soundcard`). INMP441 liefert 24 Bit in
+      32-Bit-Rahmen: Pegel und Gleichanteil messen, Mikrofon-dB neu einstellen.
+      40 cm I2S durch den Schwanenhals vorher auf dem Steckbrett testen (GND-Ader
+      neben SCK, verdrillt). Danach entfallen USB-Soundkarte und Elektret-Kapsel.
+- [ ] **Mikrofongehäuse INMP441** (0.2.1.163–0.2.1.165, `hardware/mikrofon/cad/`,
+      README mit Druck und Montage; Mutter von oben, Platinensitz als Ring
+      `mic_ring`, alles ohne Stützen). Stand 01.12.2026: zusammengebaut, Klangtest
+      offen. Offen: **Schaumstoff** offenporig, ca. 3 mm, Scheibe Ø21,5 (Kappe innen
+      21,9). Für die Box ein neues Modul **ohne Stiftleiste**, Litzen direkt in die
+      Lötaugen; am Pi-Ende Dupont-Crimpstecker 2,54.
+- [ ] **Box-Gehäuse `box2`** (`hardware/box/cad/box2_gehaeuse.py`, README): Pi 4B
+      hinten links, Anschlüsse von außen (Rückwand USB-C, 2 × Micro-HDMI, A/V; links
+      4 × USB, Ethernet), Pi von vorne einschieben, Platz für MAX98357A,
+      Schwanenhals-Mutter (SW 14) von unten eingelassen (0.2.1.111). Prüfschablone
+      passt (30.11.2026). **Offen:** Ansichten in `hardware/box/cad/ansichten/`
+      prüfen, dann Druckfreigabe. Das alte `box_gehaeuse.py` (Pi gespiegelt) ist
+      überholt.
 - [ ] **Tastenfeld-Blende** drucken, aufsetzen, Spiel der Kappen prüfen (sonst
       `bezel_clear` in `hardware/keypad/cad/tastenfeld.py` ändern). Schrauben
       4 × M3 × 10 Zylinderkopf.
-- [ ] **Audio über I2S statt USB-Soundkarte (entschieden 30.11.2026)**. Stand 0.2.1.164:
-      Verdrahtungsplan aktualisiert (`hardware/box/VERDRAHTUNG_PI4B.md`), Vorgabe
-      „leiser" = GPIO12 im Programm. **Nächster Schritt (Nutzer): Stufe 1** – Taste
-      „leiser" auf Pin 32, MAX98357A anschließen, Overlay, Test (Plan Abschnitt 10);
-      Mikrofon bleibt vorerst an der USB-Soundkarte. Danach Stufe 2 (INMP441).
-      Ursprüngliche Notiz: Grund: Im Podest ist kein Platz für Soundkarte,
-      Klinkenstecker und PAM8302. Neu: I2S-Verstärker **MAX98357A** (DAC + Verstärker,
-      treibt den Lautsprecher) und I2S-MEMS-Mikrofon **INMP441**. Entfallen: UGREEN-
-      Soundkarte, PAM8302, Klinkenkabel, Rasthalterung der Karte.
-      Belegung (eine I2S-Schnittstelle des Pi, Takt gemeinsam):
-      | Signal | GPIO | Pin | MAX98357A | INMP441 |
-      |---|---|---|---|---|
-      | Bit-Takt | GPIO18 | 12 | BCLK | SCK |
-      | Wort-Takt | GPIO19 | 35 | LRC | WS |
-      | Daten zum Verstärker | GPIO21 | 40 | DIN | – |
-      | Daten vom Mikrofon | GPIO20 | 38 | – | SD |
-      | Versorgung | – | 2 (5 V) / 1 (3,3 V) | VIN an 5 V | VDD an 3,3 V |
-      | Kanal | – | – | – | L/R an GND (links) |
-      **Konflikt (Belegung wie gebaut, `hardware/box/VERDRAHTUNG_PI4B.md`):** Taste
-      „− leiser" liegt auf **GPIO19 / Pin 35** = I2S-Wort-Takt. Vorschlag: auf **GPIO12 /
-      Pin 32** (frei) umlöten; Software `DEFAULT_GPIO` und `keypad.local.json` anpassen.
-      Der geplante Stumm-Pin des Verstärkers (SD an GPIO20) entfällt, weil GPIO20 jetzt
-      das Mikrofon ist → SD an VIN lassen oder einen anderen freien GPIO nehmen
-      (z. B. GPIO7 / Pin 26).
-      Vor der Umsetzung prüfen (nicht raten):
-      - Device-Tree-Overlay für Wiedergabe **und** Aufnahme auf einer I2S-Schnittstelle:
-        Kandidat `googlevoicehat-soundcard` (für MAX98357A + I2S-Mikrofone gebaut),
-        sonst eigenes Overlay. Am Pi mit `aplay -l` / `arecord -l` bestätigen.
-      - INMP441 liefert 24 Bit in 32-Bit-Rahmen, nur ein Kanal; Pegel und Gleichanteil
-        messen, ggf. Hochpass in der Software; Mikrofon-dB-Regler neu einstellen.
-      - MAX98357A: Kanalwahl/Mono-Mischung über den SD-Pegel und Verstärkung über den
-        GAIN-Pin laut Datenblatt prüfen; keine Hardware-Lautstärke → Lautstärke bleibt
-        in der Software (wie bisher Stufen 1–10).
-      - **Mikrofon an der Spitze des 40-cm-Schwanenhalses:** I2S-Takt über 40 cm
-        dünne Leitung kann stören. Erst auf dem Steckbrett mit 40 cm Kabel testen
-        (Masse-Ader zwischen den Signalen, Leitungen verdrillt). Alternative:
-        kürzerer Hals oder Mikrofon im Gehäuse (dann Lüfter-Abstand beachten).
-      Reihenfolge: (1) Steckbrett-Test am Pi (Overlay, `aplay`/`arecord`, Papagei);
-      (2) Software und Verdrahtungsplan (Pin-Umzug, Audio-Gerät über Namen, Doku);
-      (3) Gehäuse neu: Soundkarten-Halterung weg, Halter für MAX98357A, Kabel zum
-      Schwanenhals. Gehäuse-Fehler (Pi gespiegelt) auf `claude/zen-thompson-f7hq48`
-      vorher übernehmen.
-- [ ] **Verdrahtungsplan ergänzen** (`hardware/box/VERDRAHTUNG_PI4B.md`, 0.2.1.163):
-      Kabelfarben, VCC des Vibrationsmoduls und benutzte GND-Pins wie gebaut
-      nachtragen (Nutzer).
-- [ ] **Mikrofongehäuse INMP441** (0.2.1.163, `hardware/mikrofon/cad/`, README mit
-      Druck und Montage; ab 0.2.1.165 Mutter von oben, Platinensitz als Ring
-      `mic_ring`, alles ohne Stützen) drucken und prüfen: `mic_pruef_mutter`
-      (Mutter rein, Gewinde greift), dann Ring, Sockel und Kappe. Ist die Endhülse am Schwanenhals breiter als Ø10,5?
-      Stand 01.12.2026: Mikrofon zusammengebaut, Gehäuse vorerst fertig; jetzt
-      Klangtest. Offen: passender **Schaumstoff** – offenporig (z. B. Mikrofon-
-      Windschutz oder Lautsprecher-Akustikschaum), ca. 3 mm dick, Scheibe mit
-      Locheisen: Ø20 für die Kappe bis 0.2.1.164 (innen 20,3), Ø21,5 für die
-      Kappe ab 0.2.1.165 (innen 21,9). Kein geschlossenporiger Schaum (dämpft).
-      Befund 01.12.2026 (Foto): `mic_pruef_platine` gedruckt, Platine sitzt passend.
-      Am Modul ist die **Stiftleiste eingelötet** (Stifte ragen ca. 6 mm nach hinten,
-      Lötkegel vorne ca. 1,5 mm). Im Sockel ragt das Gewinde bis 8 mm über den
-      Boden, die Platine liegt bei 13 mm → Stifte auf max. 3 mm unter der Platine
-      kürzen und die Litzen an die Stummel löten. Lötkegel gemessen 2 mm.
-      Entschieden: dieses Modul anderweitig nutzen; für die Box ein neues Modul ohne
-      Stiftleiste, Litzen direkt in die Lötaugen (von hinten, vorne bündig). Kappe
-      bleibt (Schaumstoffraum 2 mm). Am Pi-Ende Crimpstecker (Dupont 2,54).
-- [ ] **INMP441 per I2S am Pi** (entschieden 01.12.2026, Stufe 2): Anschluss nach `hardware/box/VERDRAHTUNG_PI4B.md`
-      Abschnitt 4 (VDD Pin 1, GND Pin 9, SCK Pin 12, WS Pin 35, SD Pin 38, L/R an GND).
-      Wiedergabe läuft dann über den MAX98357A auf derselben I2S-Schnittstelle;
-      Overlay für Wiedergabe **und** Aufnahme am Pi prüfen (nicht raten).
+- [ ] **Verdrahtungsplan ergänzen (Nutzer):** Kabelfarben, VCC des Vibrationsmoduls
+      und benutzte GND-Pins wie gebaut in `hardware/box/VERDRAHTUNG_PI4B.md`.
 - [ ] **Einschalten per Taste**: großer Kreis liegt auf GPIO24 und kann die Box nicht
       aus dem Halt wecken (bräuchte GPIO3/Pin 5). Vorerst Einschalten per Stromstecker.
 - [ ] **Wunsch: Display + Drehdrückschalter für Sehende** (umschaltbar, zusätzlich zu
       Tasten/Ansagen; widerspricht bisher „kein Bildschirm, kein Drehknopf" im
       Box-Konzept – erst entscheiden).
       Teile vorhanden: Seengreat „2inch LCD Display CTP" Rev1.1 (SPI-LCD + kapazitiver
-      Touch über I2C: TP_INT, TP_SDA, TP_SCL, TP_RST, LCD_BL, LCD_CS, LCD_DC, LCD_RST,
-      MOSI, SCK, GND, VCC) und Drehgeber-Modul (GND, +, SW, DT, CLK; + an 3,3 V).
-      GPIO-Bilanz: ca. 17 geplant + Display 10 + Drehgeber 3 = 30 > 26 nutzbar.
-      Lösung: 12 Tasten über I2C-Portexpander **CJMCU-2317 (MCP23017)** (VCC 3,3 V,
-      A0–A2 an GND, RESET an 3,3 V, GPA7/GPB7 nicht als Eingang, + 1 Interrupt-Pin);
-      Ein/Aus (GPIO3) und PTT direkt → ca. 20 belegt. Touch nicht an I2C1 (GPIO3 =
-      Ein/Aus), sondern Zusatzbus per Overlay (z. B. i2c3); Pull-ups prüfen (ggf.
-      4,7 kΩ an 3,3 V). Display-Controller und Touch-Chip vorher im Datenblatt prüfen.
-
-## Box-Gehäuse (Verlauf, vom Gehäuse-Zweig übernommen)
-
-### Erstes Box-Gehäuse (0.2.1.105–0.2.1.107, ersetzt durch den Neuentwurf)
-
-Grund: Der Pico reicht nicht, die Box läuft auf dem Pi 4B; das Tastenfeld-Gehäuse
-ist dafür zu klein. Wünsche des Nutzers:
-- Tastenplatte, Blende und Grundgehäuse vorne unverändert übernehmen
-  (Breite 145, vorne 20 hoch, Schräge 7°, Platte 140 × 112).
-- Hinten mehr Platz: Pi 4B im Gehäuse verschraubt (Aufnahmen/Abstandshalter).
-- USB-Soundkarte liegt innen; USB-, HDMI-Buchsen usw. werden nicht nach außen geführt.
-- Nach außen nur das USB-C-Stromkabel (mit Zugentlastung).
-- Antworten 29.11.2026: Pi mit Lüfter 23 hoch (Unterseite Platine bis Lüfter);
-  Soundkarte mit Klinkensteckern 80 × 26,6 × 12,5, USB-Kabel 140 flexibel,
-  gerader USB-A-Stecker; PAM8302 24 × 15,5 × 3; SD-Karte über abgeschraubten
-  Deckel; Ethernet bleibt innen (nur WLAN); Mikrofon an Schwanenhals mit
-  M10×1-Feingewinde (Bohrung Ø6,5 für das Kabel), Halter vorne Mitte im
-  Podestdeckel, verstärkt.
-- Vorschlag (Skizze `docs/entwurf/box_gehaeuse_vorschlag.png`): Podest 95 statt
-  45 tief (gesamt ca. 211), Höhe 52 bleibt; Pi links flach, USB-C/HDMI nach
-  hinten, GPIO nach vorne; USB-A-Stecker rechts, darüber Lautsprecher unter dem
-  Deckel; Soundkarte unter dem hinteren Teil der Tastenplatte; Lochgitter über
-  dem Lüfter und Lüftungsschlitze.
-- Geklärt 29.11.2026: Schwanenhals 40 cm, Muttern dabei (Deckel kräftig
-  verstärken). USB-C-Stromkabel mit geradem Stecker (ca. 30 Platz hinter dem Pi,
-  Podest dadurch ca. 105 tief). Lautsprecher, Vibrationsmodul und Soundkarte
-  werden geklebt (keine Halterungen). Lochgitter für den Lautsprecher wie beim
-  ersten Gehäuse.
-- Kabeldurchführung: Öffnung für den USB-C-Stecker (12 × 6) und Kabelklemme (Kabel Ø4).
-- Soundkarte wird geklemmt (nicht geklebt): Halterung mit Rastnasen.
-- [x] Umgesetzt in 0.2.1.105: `hardware/box/cad/` (README mit Druck, Schrauben, Montage).
-- [x] Gedruckt 29.11.2026 (ca. 4 h). **Fehler in 0.2.1.105/106:**
-  - Pi-Lochbild gespiegelt statt um 180° gedreht: Mit GPIO nach vorne passt der
-    Pi nicht (USB-Seite stößt links an die Wand); er passt nur verkehrt herum
-    (GPIO nach hinten).
-  - Abstände um den Pi ab der Außenwand (2,5) statt ab der Innenfläche
-    (Wand + Auflagekante = 5,5) gerechnet: 3 mm weniger Platz als geplant,
-    SD-Karte kaum erreichbar.
-  - Lüftungsschlitze innen verschlossen (in 0.2.1.106 behoben).
-- Korrektur-Vorschlag (noch nicht umgesetzt): Pi richtig gedreht – GPIO vorne,
-  USB-C hinten, USB/Ethernet links, SD-Karte rechts mit 15 mm Platz ab Innenwand;
-  USB-C-Öffnung und Klemme nach rechts; Lautsprecher links über dem USB-Stecker,
-  Lüftergitter über den Pi; Schlitze rechts und hinten. Vorher Prüfschablone
-  (dünne Bodenplatte mit Säulen und Umriss) zum Anprobieren drucken.
-- [ ] Rückfragen: Länge des USB-A-Steckers am Soundkarten-Kabel; Bestätigung der Lage.
-- Neu 30.11.2026: Podest mit Soundkarte, Klinkensteckern, PAM8302 und Lautsprecher
-  übervoll (Foto). Vorschlag statt USB-Soundkarte: Ton und Mikrofon über **I2S**
-  direkt am Pi – I2S-Verstärker MAX98357A (treibt den Lautsprecher, ersetzt
-  Soundkarten-Ausgang und PAM8302) und I2S-MEMS-Mikrofon INMP441 an der Spitze
-  des Schwanenhalses (dünne Leitungen durch die Bohrung). Belegt GPIO18/19/20/21
-  (Pins 12, 35, 38, 40). Vergleich Morsetrainer: dort Pico-PWM → MAX98306,
-  nur Ausgabe. Gehäuse erst nach dieser Entscheidung neu konstruieren.
-- [ ] Entscheidung Audio (I2S oder Soundkarte). Tastenbelegung/Verdrahtung macht der
-      Nutzer in der Box-Implementierung, hier nur das Gehäuse.
-- [ ] Danach „jetzt umsetzen“.
-
-### Box-Gehäuse Neuentwurf `box2` (0.2.1.108–0.2.1.111 auf dem Gehäuse-Zweig)
-
-Das bisherige Box-Gehäuse (0.2.1.105–0.2.1.107) wird ersetzt. Tastenteil vorne
-(Tastenplatte, Blende, Layout, Schräge) bleibt unverändert. Wünsche:
-- Pi 4B in die **hintere linke Ecke**, Anschlüsse **von außen erreichbar**:
-  Rückwand USB-C (Strom), 2 × Micro-HDMI (und A/V-Buchse); linke Wand 4 × USB und
-  Ethernet. Lochbild und Anschlusslagen nach offizieller Maßzeichnung.
-- Pi sicher befestigt, Lüftungsschlitze diesmal richtig (ganz durch).
-- Gehäuse insgesamt kleiner (keine USB-Soundkarte mehr, kein USB-C-Kabel innen,
-  keine Kabelklemme).
-- Audio über I2S (Teile kommen 01.12.2026): Platz für den Verstärker; Mikrofon
-  sitzt am Schwanenhals (Halter im Deckel bleibt).
-- Geklärt 30.11.2026: USB/Ethernet stehen 3 mm über die Platinenkante; A/V-Buchse
-  bekommt eine Öffnung; innen nur MAX98357A (geklebt wie bisher die Module);
-  Podesthöhe 45 statt 52. Podest ca. 75–80 tief, Wände an den Anschlüssen auf
-  ca. 2 mm ausgedünnt, Pi wird schräg eingesetzt. Vor dem großen Druck eine
-  Prüfschablone (Säulen + Anschlussöffnungen) zum Anprobieren.
-- [x] Prüfschablone umgesetzt (0.2.1.108): `hardware/box/cad/out/stl/box2_pruefschablone.stl`.
-- [x] Schablone gedruckt 30.11.2026: passt, Bohrungen passen, alle Öffnungen
-      sitzen (Fotos). Werte aus box2.py übernehmen.
-- Wandstärke: 3 mm statt 5,5 (die 5,5 waren Wand 2,5 + Auflagekante 3 über die
-  volle Höhe). Oben am Tastenplatten-Sitz 2,5 (Platte 140, außen 145 bleibt),
-  Auflage für Platte und Deckel als schmale, unten angeschrägte Leiste,
-  an den Anschlüssen 2 mm.
-- Montage-Wunsch 30.11.2026: Kabel (Tasten usw.) außerhalb an den Pi stecken,
-  dann den Pi **von vorne** (Tastenbereich, Tastenplatte abgenommen) unter der
-  Podest-Vorderwand nach hinten schieben und dort festschrauben. Daher:
-  - Podest-Vorderwand unten weit offen (Höhe ≥ Pi mit Lüfter 23 + Luft,
-    Breite für Pi + 3 mm USB-Überstand + Kabel).
-  - Keine Säulen im Schiebeweg: Deckelschrauben in Halter an den Wänden oben
-    (hängend, unten angeschrägt), keine Dome vom Boden; nur die Pi-Säulen
-    (5 hoch) stehen am Boden.
-  - Pi am Ende 3 mm nach links in die Öffnungen der linken Wand schieben.
-  - Stabilität trotz Öffnung: Steg über der Öffnung als L-Profil mit Rippe,
-    Ecken der Öffnung gerundet, Deckel mit Schrauben direkt am Steg neben dem
-    Schwanenhals (Deckel trägt als Platte mit). Schwanenhals bleibt 40 cm.
-    Druck: 4 Wandlinien, 25 % Füllung für Unterteil und Deckel.
-- [x] Unterteil und Deckel konstruiert (0.2.1.109), Ansichten in
-      `hardware/box/cad/ansichten/`.
-- [ ] Nutzer prüft die Ansichten (ggf. STL in Bambu Studio drehen), dann Druckfreigabe.
-- Schwanenhals geliefert (01.12.2026): Gewinde M10×1 nur **20 mm** lang, Mutter
-  Schlüsselweite **14**. Der Deckel ist an der Stelle mit Verstärkung zu dick
-  (8,5 mm + zwei Muttern passen nicht auf 20 mm); Deckeldruck abgebrochen.
-  Vorschlag des Nutzers: untere Mutter als Sechskant (SW 14) in die Verstärkung
-  einlassen; über der Mutter nur eine dünne Deckelschicht.
-- Mutter 5 hoch; Schwanenhals hat einen Anschlag über dem Gewinde (sitzt oben
-  auf dem Deckel, keine obere Mutter). Plan: Verstärkung bleibt 8,5 gesamt, von
-  unten Sechskant-Tasche SW 14 + 0,3, 5,5 tief; darüber 3 mm Deckel.
-  Gewinde belegt 3 + 5 = 8 mm.
-- [x] Umgesetzt in 0.2.1.111 (`box2_deckel.stl`).
+      Touch über I2C) und Drehgeber-Modul (GND, +, SW, DT, CLK; + an 3,3 V).
+      GPIO-Bilanz reicht nicht (ca. 30 > 26 nutzbar, I2S belegt zusätzlich
+      GPIO18–21). Lösung: 12 Tasten über I2C-Portexpander **CJMCU-2317 (MCP23017)**
+      (VCC 3,3 V, A0–A2 an GND, RESET an 3,3 V, GPA7/GPB7 nicht als Eingang,
+      + 1 Interrupt-Pin); Touch an einem Zusatz-I2C-Bus per Overlay (z. B. i2c3).
+      Display-Controller und Touch-Chip vorher im Datenblatt prüfen.
 
 ## 4. FM-Funknetz
 
@@ -304,9 +156,12 @@ Das bisherige Box-Gehäuse (0.2.1.105–0.2.1.107) wird ersetzt. Tastenteil vorn
 - Exe weiter verkleinern (nur auf Wunsch): QRZ-Karte im externen Browser statt
   QtWebEngine (~200 MB), scipy/matplotlib prüfen.
 - Display/Drehgeber für Sehende an der Box (siehe 3)?
-- Alte Parallel-Zweige (`claude/zen-thompson-f7hq48`, `claude/relaxed-cray-mnol1i`,
-  `claude/blissful-faraday-qigm4s`) sind vollständig übernommen und könnten gelöscht
-  werden; `claude/lucid-dirac-3b4o0u` erst nach Übernahme des `KeypadService`.
+- Alte Parallel-Zweige sind vollständig in `main` übernommen und könnten gelöscht
+  werden: `claude/zen-thompson-f7hq48`, `claude/focused-wright-cyhxwh`,
+  `ccr-4ba6abf0-m14s9e`, `ccr-d52f5009-z7n7e5`; bei `claude/relaxed-cray-mnol1i`
+  und `claude/blissful-faraday-qigm4s` stehen die Notizen hier (Display/Portexpander,
+  Digitalnetze); `claude/lucid-dirac-3b4o0u` erst nach
+  Übernahme des `KeypadService`.
 
 ## Ideen / später
 

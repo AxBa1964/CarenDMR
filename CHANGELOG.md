@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.167 – Arbeitsweise: `main` als einziger Stand, offene Punkte gekürzt
+
+- `CLAUDE.md`, Abschnitt „Git": Jede Sitzung holt beim Start `origin/main`, vergibt die Versionsnummer erst direkt vor dem Commit aus `origin/main` und bringt jeden fertigen Schritt selbst nach `main` (vorher `main` zusammenführen, nie force-push). Thema fertig → Sitzung beenden; `docs/offene-punkte.md` kurz halten. Die alte Regel „nicht auf `main`" entfällt.
+- `docs/offene-punkte.md` von 345 auf ca. 200 Zeilen: Verlauf des Box-Gehäuses und die lange I2S-Notiz auf die gültigen Fakten verdichtet (Verweise auf Verdrahtungsplan und CAD-README); vollständige Fassung in Git.
+- Test `tests/test_arbeitsweise_021167.py`. Keine Programmänderung.
+
 ## 0.2.1.166 – Mikrofongehäuse INMP441 übernommen
 
 - Zweig `ccr-4ba6abf0-m14s9e` zusammengeführt: CAD für das Mikrofongehäuse am Schwanenhals (`hardware/mikrofon/cad/`, Sockel, Ring, Kappe, Prüfschablone, Vorschau), Tests `test_mikrofon_gehaeuse_021163.py` und `test_mikrofon_ueberhang_021164.py`. Die Einträge 0.2.1.163–0.2.1.165 dieses Zweigs stehen unten als „Mikrofon-Zweig“ (Nummern doppelt vergeben).

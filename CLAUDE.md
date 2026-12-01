@@ -139,6 +139,28 @@ per dynarmic emulieren; Firmware **nicht** ausliefern, sondern zur Laufzeit lade
 
 ## Git
 
-- Commits und Pushes macht Claude selbstständig, wenn notwendig und sinnvoll
-  (in Cloud-Sitzungen auf den vorgegebenen Arbeitszweig, nicht auf `main`).
+**`main` ist der einzige gültige Stand.** Pro Thema eine eigene Sitzung; jede
+Sitzung arbeitet auf ihrem Arbeitszweig nur als kurzes Zwischenlager und bringt
+jeden fertigen Schritt selbst nach `main` (Nutzer-Entscheidung 01.12.2026).
+
+1. **Beim Start** (vor jeder Änderung): `git fetch origin` und `origin/main` in den
+   Arbeitszweig übernehmen (`git merge --ff-only origin/main`, sonst
+   `git merge origin/main`). Nie auf einem alten Stand weiterbauen.
+2. **Versionsnummer erst direkt vor dem Commit vergeben:** `git fetch origin`, die
+   Nummer aus `carendmr/version.py` in `origin/main` lesen und um eins erhöhen.
+3. **Nach jedem fertigen Schritt** (Tests grün, CHANGELOG, `RELEASE_INFO.md`):
+   committen, Arbeitszweig pushen und **nach `main` pushen**
+   (`git push origin HEAD:main`). Hat sich `main` inzwischen geändert: erst
+   `origin/main` zusammenführen, Konflikte lösen (CHANGELOG/RELEASE_INFO/version.py/
+   offene-punkte – nichts weglassen), Nummer neu vergeben, Tests, dann pushen.
+   Niemals force-push auf `main`.
+4. Wird der Push nach `main` blockiert: dem Nutzer sagen und um Freigabe bitten.
+5. **Thema fertig → Sitzung beenden.** Der Stand steht in `main` und in
+   `docs/offene-punkte.md`; die nächste Sitzung startet frisch (spart Token).
+   Wird eine Sitzung sehr lang: Stand in `docs/offene-punkte.md` festhalten und
+   eine neue Sitzung empfehlen.
+6. `docs/offene-punkte.md` kurz halten: Erledigtes gehört in den CHANGELOG, nicht dorthin.
+
+- Commits und Pushes macht Claude selbstständig, wenn notwendig und sinnvoll.
 - Commit-Nachrichten im Stil `0.2.1.xx: Kurzbeschreibung`.
+- Sicherungspunkte vor größeren Übernahmen: Zweig `stand/0.2.1.xx`.
