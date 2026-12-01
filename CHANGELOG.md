@@ -1,11 +1,38 @@
 # Changelog
 
+## 0.2.1.166 – Mikrofongehäuse INMP441 übernommen
+
+- Zweig `ccr-4ba6abf0-m14s9e` zusammengeführt: CAD für das Mikrofongehäuse am Schwanenhals (`hardware/mikrofon/cad/`, Sockel, Ring, Kappe, Prüfschablone, Vorschau), Tests `test_mikrofon_gehaeuse_021163.py` und `test_mikrofon_ueberhang_021164.py`. Die Einträge 0.2.1.163–0.2.1.165 dieses Zweigs stehen unten als „Mikrofon-Zweig“ (Nummern doppelt vergeben).
+- Offene Punkte: Mikrofon-Anschluss am Pi folgt dem Verdrahtungsplan 0.2.1.164 (Wiedergabe über MAX98357A, nicht mehr USB-Soundkarte). Keine Programmänderung.
+
 ## 0.2.1.164 – Box: Ton über I2S (MAX98357A), Taste „leiser" auf GPIO12; Zweige zusammengeführt
 
 - Parallel-Zweige übernommen: Verdrahtungsplan (`claude/focused-wright-cyhxwh`, 0.2.1.163), Gehäuse-Neuentwurf `box2` (`claude/zen-thompson-f7hq48`, 0.2.1.106–0.2.1.111, im CHANGELOG als „Gehäuse-Zweig“ markiert) und das Konzept Mikrofongehäuse INMP441 (`ccr-4ba6abf0-m14s9e`).
 - Verdrahtungsplan `hardware/box/VERDRAHTUNG_PI4B.md` und Bilder auf den neuen Stand: I2S-Verstärker MAX98357A (Vin Pin 2, GND Pin 20, LRC Pin 35, BCLK Pin 12, DIN Pin 40; SD/GAIN frei) statt PAM8302; Mikrofon Stufe 1 weiter an der USB-Soundkarte (nur rote Buchse), Stufe 2 INMP441 (VDD Pin 1, GND Pin 9, SCK Pin 12, WS Pin 35, SD Pin 38). Umbau-Reihenfolge und Overlay `dtoverlay=max98357a`.
 - Taste „− leiser" von GPIO19 (Pin 35, jetzt I2S-Wort-Takt) auf **GPIO12 (Pin 32)**: Vorgabe im Programm (`DEFAULT_GPIO`) und `config/keypad.example.json`. Eigene `keypad.local.json` mit `"quieter": 19` auf 12 ändern.
 - 13-Tasten-Entwurf im Box-Konzept als überholt markiert. Test `tests/test_box_i2s_verdrahtung_021164.py` (u. a. keine Taste auf GPIO18–21).
+
+## 0.2.1.165 (Mikrofon-Zweig) – Mikrofongehäuse: Mutter von oben, Platinensitz im Ring
+
+- Bambu Studio meldete beim Sockel weiter „Fliegender Träger“: die Brücke über dem seitlichen Mutter-Einschub.
+- Neuer Aufbau ohne Brücke: Die Mutter wird von oben eingelegt (Kabelraum Ø16,9 > Mutter über Eck). Der Platinensitz Ø14,4 mit 0,7 mm Auflage ist jetzt ein eigener Ring (`mic_ring`, Ø18 × 2), der auf einer Stufe oben im Sockel liegt. Alle Querschnitte im Sockel werden nach oben nur größer.
+- Sockel Ø21,6, Kappe Ø24,7 × 17,3 (vorher 23,1). Die Prüfschablone Platine entfällt, der Ring übernimmt ihre Aufgabe.
+- Tests angepasst: kein Teil hat noch eine Fläche steiler als 45°, auch der Sockel nicht. Keine Programmänderung.
+
+## 0.2.1.164 (Mikrofon-Zweig) – Mikrofongehäuse: druckt ohne Stützen
+
+- Bambu Studio meldete bei `mic_pruef_mutter` „Fliegender Träger“ (1 mm Decke über der Muttertasche, an den Ecken 1,8 mm waagerechter Überhang).
+- Prüfschablone Mutter jetzt oben offen (7,3 hoch). Im Sockel geht die Muttertasche unter 45° in den Kabelraum über.
+- Rastwulst, Rastrille und Tastrille mit 45°-Flanken statt rechteckig. Übrig bleibt nur die Brücke über dem seitlichen Mutter-Einschub im Sockel (14,3 mm, beidseitig aufgelegt).
+- Test `tests/test_mikrofon_ueberhang_021164.py` prüft alle Teile in Druckorientierung auf Flächen steiler als 45°. Keine Programmänderung.
+
+## 0.2.1.163 (Mikrofon-Zweig) – Box: Mikrofongehäuse für das INMP441 am Schwanenhals
+
+- Neues CAD-Modell `hardware/mikrofon/cad/mikrofon_gehaeuse.py` (STL/STEP in `out/`, README mit Druck und Montage, Vorschau `vorschau_schnitt.png` und SVG-Ansichten über `vorschau.py`). Außen Ø23,1 × 17,3 mm.
+- Sockel: 2 mm Boden mit Loch für M10×1, Muttertasche SW14 mit seitlichem Einschub (Boden klemmt zwischen Mutter und Endhülse), Kabelraum Ø13, runder Platinensitz Ø14,4 mit 0,7 mm Auflage (Lötaugen bleiben frei).
+- Kappe: Hülse über den Sockel, 19 Löcher Ø1,5, Platz für Schaumstoff (Windschutz, drückt die Platine an), Rippe gegen Verdrehen, Rastwulst, Tastrille an der Sprechseite.
+- Zwei Prüfschablonen (Mutter/Gewinde, Platinensitz). Maße gemessen: Platine Ø14 × 1,0 (mit Mikrofon 2,0), Gewinde 8 lang, Mutter SW14 × 5, Kabelbohrung Ø6,5.
+- Entscheidung: Das INMP441 wird per I2S am Pi angeschlossen; Umbelegung der Pins und Software folgen als eigener Schritt (`docs/offene-punkte.md`). Test `tests/test_mikrofon_gehaeuse_021163.py`. Keine Programmänderung.
 
 ## 0.2.1.163 – Box: Verdrahtungsplan für den Raspberry Pi 4B
 
