@@ -33,14 +33,15 @@ def test_plan_beschreibt_max98357a() -> None:
 
 
 def test_plan_beschreibt_inmp441_stufe2() -> None:
+    # Seit 0.2.1.168 hängen SCK/WS am Verstärker (Abzweig statt Y-Kabel).
     for text in ("| **SD** | **Pin 38** | GPIO20 |", "| **VDD** | **Pin 1** (3,3 V) |",
-                 "| **WS** | **Pin 35** | GPIO19 |", "| **SCK** | **Pin 12** | GPIO18 |"):
+                 "| **WS** | Lötpunkt **LRC** am Verstärker |", "| **SCK** | Lötpunkt **BCLK** am Verstärker |"):
         assert text in DOC, text
 
 
 def test_zeichnungen_zeigen_i2s() -> None:
     pins = (BOX / "verdrahtung_pinleiste.svg").read_text(encoding="utf-8")
-    for label in ("I2S BCLK", "I2S LRC", "I2S DIN", "− leiser (neu)", "später Mikrofon SD"):
+    for label in ("I2S BCLK", "I2S LRC", "I2S DIN", "− leiser (neu)", "Mikrofon SD"):
         assert label in pins, label
     over = (BOX / "verdrahtung_uebersicht.svg").read_text(encoding="utf-8")
     assert "MAX98357A" in over and "PAM8302" not in over

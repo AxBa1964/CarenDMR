@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.167.
+Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.168.
 
 Erledigtes steht im `CHANGELOG.md`, nicht hier. Ältere, ausführliche Fassungen
 dieser Datei liegen in Git (z. B. Zweig `stand/0.2.1.159`, Commit 91d0ba5).
@@ -64,7 +64,11 @@ Vorgeschlagene Reihenfolge:
 6. [ ] **Web-Favoriten**: Scrollposition nach Umsortieren halten (`window.scrollY`
        in `sessionStorage`, auch für ▲/▼ und Setzen/Leeren); kompakte Optik ggf.
        auch auf Station, FM, Audio.
-7. [ ] **Netzwechsel DMR ↔ FM** (X lang; sagt derzeit „Netzwechsel ist noch nicht
+7. [ ] **Selbsttest reparieren** (`carendmr/box/selftest.py`, vor dem nächsten
+       Selbsttest): Tasten aus `keypad.local.json` statt alter fester Liste (die
+       belegt GPIO19 = I2S-Wort-Takt als „Leiser“); Lautsprecher-Test über das in
+       der Web-Verwaltung gewählte Gerät bzw. die I2S-Karte statt fest USB-Soundkarte.
+8. [ ] **Netzwechsel DMR ↔ FM** (X lang; sagt derzeit „Netzwechsel ist noch nicht
        eingerichtet"). FM-Empfang ja, FM-Senden erst nach CarenFM-Freigabe.
 
 Hinweis WLAN (Befund am Pi): Das Heim-WLAN ist über **netplan** eingerichtet
@@ -73,17 +77,19 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
 
 ## 3. Hardware
 
-- [ ] **Ton über I2S, Stufe 1 (Nutzer, nächster Schritt):** Taste „− leiser" von
-      Pin 35 auf Pin 32 (GPIO12; im Programm seit 0.2.1.164 Vorgabe), MAX98357A
-      anschließen, Overlay `dtoverlay=max98357a`, `aplay -l`, Selbsttest, Papagei.
-      Anleitung: `hardware/box/VERDRAHTUNG_PI4B.md` Abschnitt 3 und 10. Mikrofon
-      bleibt vorerst an der USB-Soundkarte (nur rote Buchse).
+- [ ] **Ton über I2S, Stufe 1 (Nutzer, nächster Schritt):** „− leiser" ist auf
+      Pin 32 umgesteckt (01.12.2026). Jetzt Verstärker, Mikrofon und Vibrationsmodul
+      nach der Abhakliste `hardware/box/VERDRAHTUNG_PI4B.md` Abschnitt 5 stecken
+      bzw. am Verstärker anlöten; `"quieter": 12` in `keypad.local.json` prüfen;
+      Overlay `dtoverlay=max98357a`, `aplay -l`, Probeton in der Web-Verwaltung,
+      Papagei. **Kein `--box-selftest`**, bis er repariert ist (Abschnitt 2).
+      Senden vorerst weiter über die Elektret-Kapsel an der USB-Soundkarte.
       Grund für I2S: Im Podest kein Platz für Soundkarte, Klinkenstecker und PAM8302.
       Am Pi prüfen, nicht raten: Pegel/Rauschen in Pausen (sonst SD an einen freien
       GPIO, z. B. Pin 26), Lautstärke nur noch in der Software.
-- [ ] **INMP441 per I2S am Pi** (entschieden 01.12.2026, Stufe 2): Anschluss nach
-      `hardware/box/VERDRAHTUNG_PI4B.md` Abschnitt 4 (VDD Pin 1, GND Pin 9, SCK Pin 12,
-      WS Pin 35, SD Pin 38, L/R an GND). Overlay für Wiedergabe **und** Aufnahme
+- [ ] **INMP441 per I2S am Pi** (entschieden 01.12.2026, Stufe 2): verkabelt nach
+      `hardware/box/VERDRAHTUNG_PI4B.md` Abschnitt 4/5 (VDD Pin 1, GND Pin 14, SD Pin 38,
+      L/R Pin 39; SCK/WS am Verstärker an BCLK/LRC angelötet). Overlay für Wiedergabe **und** Aufnahme
       prüfen (Kandidat `googlevoicehat-soundcard`). INMP441 liefert 24 Bit in
       32-Bit-Rahmen: Pegel und Gleichanteil messen, Mikrofon-dB neu einstellen.
       40 cm I2S durch den Schwanenhals vorher auf dem Steckbrett testen (GND-Ader

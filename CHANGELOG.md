@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.168 – Box: Steckplan wie gebaut (Mikrofon, Verstärker, Vibration)
+
+- `hardware/box/VERDRAHTUNG_PI4B.md`: neuer Abschnitt 5 „Steckplan zum Abhaken“. Jeder Pi-Pin hat genau ein Kabel; die gemeinsamen I2S-Taktleitungen und die 5 V fürs Vibrationsmodul zweigen **am Verstärker** ab (Lötpunkte BCLK ← Mikrofon SCK, LRC ← Mikrofon WS, Vin ← Vibration VCC) statt über Y-Kabel.
+- Neue Belegung: Mikrofon INMP441 VDD Pin 1, GND **Pin 14**, SD Pin 38, L/R **Pin 39**; Masse der Tasten **Pin 9** (wie gebaut); Vibration GND **Pin 30**, VCC (5 V) am Verstärker-Vin. Tastatur und Lüfter unverändert, „− leiser“ auf Pin 32 bestätigt.
+- Warnung im Plan: `--box-selftest` vorerst nicht benutzen (alte Tastenliste belegt GPIO19 = I2S-Wort-Takt, Lautsprecher-Test fest über USB-Soundkarte); Reparatur als Punkt in `docs/offene-punkte.md`.
+- Zeichnungen neu erzeugt. Test `tests/test_box_steckplan_021168.py`, Test 0.2.1.164 an den Abzweig angepasst. Keine Programmänderung.
+
 ## 0.2.1.167 – Arbeitsweise: `main` als einziger Stand, offene Punkte gekürzt
 
 - `CLAUDE.md`, Abschnitt „Git": Jede Sitzung holt beim Start `origin/main`, vergibt die Versionsnummer erst direkt vor dem Commit aus `origin/main` und bringt jeden fertigen Schritt selbst nach `main` (vorher `main` zusammenführen, nie force-push). Thema fertig → Sitzung beenden; `docs/offene-punkte.md` kurz halten. Die alte Regel „nicht auf `main`" entfällt.

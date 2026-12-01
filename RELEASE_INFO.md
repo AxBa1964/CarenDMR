@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.167
+# CarenDMR 0.2.1.168
+
+Box: Steckplan wie gebaut – Mikrofon INMP441, Verstärker und Vibrationsmodul mit Abhakliste; Abzweige am Verstärker statt Y-Kabel (`hardware/box/VERDRAHTUNG_PI4B.md`). Keine Programmänderung.
+
+Aus 0.2.1.167:
 
 Arbeitsweise: `main` ist der einzige gültige Stand (Regeln in `CLAUDE.md`); offene Punkte gekürzt. Keine Programmänderung.
 

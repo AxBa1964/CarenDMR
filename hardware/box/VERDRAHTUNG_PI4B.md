@@ -2,7 +2,13 @@
 
 Alles, was in der Box an den Raspberry Pi 4B angeschlossen wird: Strom, Lüfter,
 I2S-Verstärker MAX98357A, Lautsprecher, Mikrofon, Vibrationsmodul und die
-12 Tasten. Stand 0.2.1.164 (01.12.2026).
+12 Tasten. Stand 0.2.1.168 (01.12.2026).
+
+**Neu in 0.2.1.168 – Steckplan wie gebaut (01.12.2026):** INMP441 schon verkabelt
+(VDD Pin 1, GND **Pin 14**, SD Pin 38, L/R **Pin 39**); SCK und WS des Mikrofons sowie
+VCC des Vibrationsmoduls sind **am Verstärker angelötet** (BCLK, LRC, Vin) – so hat
+jeder Pi-Pin genau ein Kabel, keine Y-Kabel. Masse der Tasten auf **Pin 9**,
+Vibration GND auf **Pin 30**. Abhakliste: Abschnitt 5.
 
 **Neu in 0.2.1.164 – Ton über I2S statt USB-Soundkarte** (Entscheidung 30.11.2026,
 im Gehäuse ist kein Platz für Soundkarte, Klinkenstecker und PAM8302):
@@ -109,7 +115,11 @@ Anschluss am besten mit Dupont-Kabeln Buchse–Buchse (steckbar, ohne Löten).
   `/boot/firmware/config.txt` die Zeile `dtoverlay=max98357a` ergänzen und neu
   starten. `aplay -l` zeigt danach eine zusätzliche Karte. In der Web-Verwaltung
   (Audio) diese Karte als **Lautsprecher** wählen.
-- Wenn in Stufe 2 das INMP441 dazukommt, braucht es ein Overlay für Wiedergabe
+- **Lötpunkte am Verstärker als Abzweig** (Rückseite, an den Stiften der Leiste):
+  an **BCLK** zusätzlich Mikrofon **SCK**, an **LRC** zusätzlich Mikrofon **WS**,
+  an **Vin** zusätzlich **VCC des Vibrationsmoduls** (5 V). Der Dupont-Stecker vom
+  Pi bleibt auf dem Stift, die zweite Litze wird hinten angelötet.
+- Wenn in Stufe 2 das INMP441 in Betrieb geht, braucht es ein Overlay für Wiedergabe
   **und** Aufnahme (Kandidat `googlevoicehat-soundcard`, am Pi prüfen).
 
 ## 4. Mikrofon
@@ -127,36 +137,72 @@ WLAN stören), Kapsel-Stecker (3,5 mm, 3-polig TRS) in die **rote** Buchse. Die
 | Minus (Anschluss, der mit dem Kapselgehäuse verbunden ist) | Schaft (Masse) |
 | Plus / Signal | Spitze |
 
-### Stufe 2 (später): I2S-Mikrofon INMP441 am Schwanenhals
+### Stufe 2: I2S-Mikrofon INMP441 am Schwanenhals (verkabelt, Software offen)
 
-| INMP441 | Pi-Pin | GPIO | Hinweis |
+Das Mikrofon ist seit 01.12.2026 zusammengelötet und angeschlossen (6 Litzen).
+Es funktioniert erst mit dem Overlay für Wiedergabe **und** Aufnahme und der
+Software von Stufe 2; bis dahin bleibt die Elektret-Kapsel an der USB-Soundkarte
+der Weg zum Senden.
+
+| INMP441 | Anschluss | GPIO | Hinweis |
 |---|---|---|---|
 | **VDD** | **Pin 1** (3,3 V) | – | nicht an 5 V |
-| **GND** | **Pin 9** (GND) | – | |
-| **SCK** | **Pin 12** | GPIO18 | gemeinsam mit Verstärker BCLK |
-| **WS** | **Pin 35** | GPIO19 | gemeinsam mit Verstärker LRC |
+| **GND** | **Pin 14** (GND) | – | Pin 9 ist die Masse der Tasten |
+| **SCK** | Lötpunkt **BCLK** am Verstärker | GPIO18 (Pin 12) | nicht direkt an den Pi |
+| **WS** | Lötpunkt **LRC** am Verstärker | GPIO19 (Pin 35) | nicht direkt an den Pi |
 | **SD** | **Pin 38** | GPIO20 | Daten vom Mikrofon |
-| **L/R** | am Modul an GND | – | linker Kanal; 5 Adern durch den Schwanenhals |
+| **L/R** | **Pin 39** (GND) | – | linker Kanal |
 
-- **Pin 12 und Pin 35 haben je zwei Abnehmer.** Ein Kabel vom Pi und kurz vor
-  den Modulen per Lötstelle mit Schrumpfschlauch auf zwei Kabel aufteilen
-  (Y-Abzweig); zwei Adern in einem Dupont-Kontakt halten schlecht.
+- Die Taktleitungen (Pin 12, Pin 35) brauchen Verstärker **und** Mikrofon. Statt
+  Y-Kabel zweigen sie am Verstärker ab (Abschnitt 3).
 - 40 cm I2S durch den Schwanenhals ist ungeprüft: erst auf dem Steckbrett mit
   40 cm Kabel testen (Masse-Ader neben SCK, Adern verdrillt).
 - Mikrofongehäuse am Schwanenhals: Konzept in `docs/offene-punkte.md`.
 - Danach entfallen USB-Soundkarte und Elektret-Kapsel.
+
+## 5. Steckplan zum Abhaken (Stand 01.12.2026)
+
+Lüfter (Pin 4, 6) und Tastatur (Abschnitt 7, Masse auf Pin 9) bleiben, wie sie
+stecken. Neu bzw. neu gesteckt werden nur Verstärker, Mikrofon und Vibrationsmodul.
+
+**Am Pi**
+
+| ✓ | Pin | Kabel |
+|---|---|---|
+| ☐ | 1 | Mikrofon **VDD** (Plus) |
+| ☐ | 2 | Verstärker **Vin** |
+| ☐ | 12 | Verstärker **BCLK** |
+| ☐ | 14 | Mikrofon **GND** (Minus) |
+| ☐ | 20 | Verstärker **GND** |
+| ☐ | 30 | Vibrationsmodul **GND** |
+| ☐ | 32 | Taste **− leiser** (umgesteckt von Pin 35, erledigt 01.12.2026) |
+| ☐ | 35 | Verstärker **LRC** |
+| ☐ | 36 | Vibrationsmodul **IN** |
+| ☐ | 38 | Mikrofon **SD** |
+| ☐ | 39 | Mikrofon **L/R** |
+| ☐ | 40 | Verstärker **DIN** |
+
+**Am Verstärker angelötet** (Rückseite, Lötpunkt des Stifts)
+
+| ✓ | Lötpunkt | zusätzliche Litze |
+|---|---|---|
+| ☐ | **BCLK** | Mikrofon **SCK** |
+| ☐ | **LRC** | Mikrofon **WS** |
+| ☐ | **Vin** | Vibrationsmodul **VCC** |
+
+Am Verstärker **SD** und **GAIN** frei; Lautsprecher an die Schraubklemme.
+Jedes Kabel vor dem Stecken mit der Pin-Nummer beschriften.
 
 ## 6. Vibrationsmodul (DAOKAI 5 V)
 
 | Modul | Anschluss |
 |---|---|
 | **IN** (Signal) | **Pin 36** (GPIO16) |
-| **GND** | freier GND-Pin (9, 14, 25, 30, 34 oder 39) |
-| **VCC** | **noch nicht dokumentiert** – bitte nachtragen, wie gebaut |
+| **GND** | **Pin 30** |
+| **VCC** (5 V laut Aufdruck) | Lötpunkt **Vin** am Verstärker (also Pin 2) |
 
-Hinweis zu VCC: Die beiden 5-V-Pins des Pi (2 und 4) sind schon durch Verstärker
-und Lüfter belegt (das galt schon mit dem PAM8302). Wo VCC in der gebauten Box angeschlossen ist, steht bisher in
-keiner Unterlage.
+Vorher hing VCC direkt auf Pin 2. Beide 5-V-Pins (2, 4) sind durch Verstärker
+und Lüfter belegt, daher der Abzweig am Verstärker statt eines Y-Kabels.
 
 ## 7. Tasten (12 Stück)
 
@@ -192,13 +238,13 @@ Abschnitt „12-Tasten-Belegung“.
 
 | Pin | Art | Belegt mit | | Pin | Art | Belegt mit |
 |---|---|---|---|---|---|---|
-| 1 | 3,3 V | später **Mikrofon VDD** | | 2 | 5 V | **Verstärker Vin** |
+| 1 | 3,3 V | **Mikrofon VDD** | | 2 | 5 V | **Verstärker Vin** |
 | 3 | GPIO2 | frei | | 4 | 5 V | **Lüfter +** |
 | 5 | GPIO3 | frei (Ein/Aus vorgesehen) | | 6 | GND | **Lüfter −** |
 | 7 | GPIO4 | **PTT** | | 8 | GPIO14 | frei |
-| 9 | GND | später **Mikrofon GND** | | 10 | GPIO15 | frei |
-| 11 | GPIO17 | **Taste 1** | | 12 | GPIO18 | **I2S BCLK** (Verstärker BCLK, später Mikrofon SCK) |
-| 13 | GPIO27 | **Taste 2** | | 14 | GND | Masse, frei |
+| 9 | GND | **Masse aller Tasten** | | 10 | GPIO15 | frei |
+| 11 | GPIO17 | **Taste 1** | | 12 | GPIO18 | **I2S BCLK** → Verstärker (Mikrofon SCK dort angelötet) |
+| 13 | GPIO27 | **Taste 2** | | 14 | GND | **Mikrofon GND** |
 | 15 | GPIO22 | **Taste 3** | | 16 | GPIO23 | **Info** |
 | 17 | 3,3 V | frei | | 18 | GPIO24 | **großer Kreis** |
 | 19 | GPIO10 | frei | | 20 | GND | **Verstärker GND** |
@@ -206,16 +252,14 @@ Abschnitt „12-Tasten-Belegung“.
 | 23 | GPIO11 | frei | | 24 | GPIO8 | frei |
 | 25 | GND | Masse, frei | | 26 | GPIO7 | frei |
 | 27 | ID_SD | nicht benutzen | | 28 | ID_SC | nicht benutzen |
-| 29 | GPIO5 | **Taste 4** | | 30 | GND | Masse, frei |
+| 29 | GPIO5 | **Taste 4** | | 30 | GND | **Vibration GND** |
 | 31 | GPIO6 | **◀ links** | | 32 | GPIO12 | **− leiser** (neu) |
 | 33 | GPIO13 | **▶ rechts** | | 34 | GND | Masse, frei |
-| 35 | GPIO19 | **I2S LRC** (Verstärker LRC, später Mikrofon WS) | | 36 | GPIO16 | **Vibration IN** |
-| 37 | GPIO26 | **+ lauter** | | 38 | GPIO20 | später **Mikrofon SD** |
-| 39 | GND | Masse, frei | | 40 | GPIO21 | **I2S DIN** (Verstärker) |
+| 35 | GPIO19 | **I2S LRC** → Verstärker (Mikrofon WS dort angelötet) | | 36 | GPIO16 | **Vibration IN** |
+| 37 | GPIO26 | **+ lauter** | | 38 | GPIO20 | **Mikrofon SD** |
+| 39 | GND | **Mikrofon L/R** | | 40 | GPIO21 | **I2S DIN** (Verstärker) |
 
-Für die Tasten-Masse und das Vibrationsmodul Pin 9 nicht mehr nehmen (Stufe 2:
-Mikrofon). Welche der freien GND-Pins tatsächlich benutzt sind, ist nicht dokumentiert – bei Bedarf in der Tabelle
-oben nachtragen.
+Freie GND-Pins für später: 25 und 34.
 
 ## 9. Konfiguration (Software)
 
@@ -239,10 +283,13 @@ oben nachtragen.
 2. Taste „− leiser" von **Pin 35 auf Pin 32** umstecken bzw. umlöten;
    `config/keypad.local.json`: `"quieter": 12`.
 3. PAM8302 und das Kabel aus der grünen Buchse entfernen.
-4. MAX98357A anschließen (Tabelle Abschnitt 3), Lautsprecher an die Schraubklemme.
+4. Verstärker, Mikrofon und Vibrationsmodul nach der Abhakliste (Abschnitt 5)
+   anschließen, Lautsprecher an die Schraubklemme.
 5. Overlay `dtoverlay=max98357a` eintragen, neu starten, `aplay -l` prüfen.
-6. `--box-selftest`: 1 Lautsprecher (I2S-Karte), 2 Mikrofon (USB-Soundkarte),
-   3 Tasten (leiser meldet GPIO12).
+6. **`--box-selftest` vorerst nicht benutzen:** Er kennt noch die alte
+   Tastenbelegung (würde GPIO19 = I2S-Wort-Takt als Taste belegen) und spielt
+   den Lautsprecher-Test über die USB-Soundkarte. Reparatur steht in
+   `docs/offene-punkte.md`.
 7. Web-Verwaltung Audio: Geräte wählen, Probeton, „Betrieb neu starten",
    Papagei-Test.
 
@@ -258,5 +305,4 @@ Pi stecken, dann den Pi von vorne einschieben).
 - **Verstärker stumm zwischen Tönen:** Pin 38 (GPIO20) ist jetzt fürs Mikrofon
   reserviert. Falls der MAX98357A in Pausen rauscht, SD an einen anderen freien
   GPIO (z. B. Pin 26, GPIO7) legen; braucht dann Software.
-- **Vibrationsmodul VCC** und die benutzten GND-Pins: wie gebaut nachtragen.
 - **Kabelfarben**: in der Tastentabelle nachtragen.

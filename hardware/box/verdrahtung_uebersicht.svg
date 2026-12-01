@@ -45,20 +45,20 @@
 <text x="375" y="330" text-anchor="middle" class="sm" style="fill:#555;font-weight:600">USB-A</text>
 <rect x="40" y="100" width="290" height="120" rx="10" fill="#f5fbef" stroke="#7a5" stroke-width="2.5"/>
 <text x="185.0" y="124" text-anchor="middle" class="box">Mikrofon (Schwanenhals)</text>
-<text x="185.0" y="146" text-anchor="middle" class="sm">Stufe 1: Elektret 6 mm → rote Buchse</text>
-<text x="185.0" y="164" text-anchor="middle" class="sm">Stufe 2: INMP441 (I2S):</text>
-<text x="185.0" y="182" text-anchor="middle" class="sm">VDD 1 · GND 9 · SCK 12</text>
-<text x="185.0" y="200" text-anchor="middle" class="sm">WS 35 · SD 38 · L/R an GND</text>
+<text x="185.0" y="146" text-anchor="middle" class="sm">INMP441 (I2S): VDD 1 · GND 14</text>
+<text x="185.0" y="164" text-anchor="middle" class="sm">SD 38 · L/R 39</text>
+<text x="185.0" y="182" text-anchor="middle" class="sm">SCK, WS → am Verstärker angelötet</text>
+<text x="185.0" y="200" text-anchor="middle" class="sm">(Elektret an USB nur übergangsweise)</text>
 <path d="M 185 220 L 185 300" fill="none" stroke="#7a5" stroke-width="3"/>
-<text x="195" y="265" text-anchor="start" class="sm" style="fill:#7a5;font-weight:600">Stufe 1</text>
-<path d="M 330 205 L 560 205 L 560 300" fill="none" stroke="#7a5" stroke-width="3" stroke-dasharray="8 6"/>
-<text x="445" y="197" text-anchor="middle" class="sm" style="fill:#7a5;font-weight:600">Stufe 2: I2S</text>
+<text x="195" y="265" text-anchor="start" class="sm" style="fill:#7a5;font-weight:600">übergangsweise</text>
+<path d="M 330 205 L 560 205 L 560 300" fill="none" stroke="#7a5" stroke-width="3"/>
+<text x="445" y="197" text-anchor="middle" class="sm" style="fill:#7a5;font-weight:600">I2S: 1, 14, 38, 39</text>
 <rect x="40" y="520" width="290" height="160" rx="10" fill="#fdeef4" stroke="#c2185b" stroke-width="2.5"/>
 <text x="185.0" y="544" text-anchor="middle" class="box">Verstärker MAX98357A (I2S)</text>
 <text x="185.0" y="566" text-anchor="middle" class="sm">Vin → Pin 2 (5 V) · GND → Pin 20</text>
 <text x="185.0" y="584" text-anchor="middle" class="sm">LRC → Pin 35 · BCLK → Pin 12</text>
-<text x="185.0" y="602" text-anchor="middle" class="sm">DIN → Pin 40</text>
-<text x="185.0" y="620" text-anchor="middle" class="sm">SD, GAIN frei (9 dB, (L+R)/2)</text>
+<text x="185.0" y="602" text-anchor="middle" class="sm">DIN → Pin 40 · SD, GAIN frei</text>
+<text x="185.0" y="620" text-anchor="middle" class="sm">Lötpunkte: BCLK+SCK, LRC+WS, Vin+Vib.</text>
 <path d="M 330 600 L 520 600 L 520 530" fill="none" stroke="#c2185b" stroke-width="3"/>
 <text x="430" y="590" text-anchor="middle" class="sm" style="fill:#c2185b;font-weight:600">I2S + 5 V/GND</text>
 <rect x="40" y="730" width="290" height="80" rx="10" fill="#effaf3" stroke="#1a9a4a" stroke-width="2.5"/>
@@ -69,8 +69,8 @@
 <rect x="860" y="560" width="280" height="110" rx="10" fill="#f7f0fc" stroke="#8a3fc7" stroke-width="2.5"/>
 <text x="1000.0" y="584" text-anchor="middle" class="box">Vibrationsmodul DAOKAI 5 V</text>
 <text x="1000.0" y="606" text-anchor="middle" class="sm">IN → Pin 36 (GPIO16)</text>
-<text x="1000.0" y="624" text-anchor="middle" class="sm">GND → Masse</text>
-<text x="1000.0" y="642" text-anchor="middle" class="sm">VCC → ? (nachtragen)</text>
+<text x="1000.0" y="624" text-anchor="middle" class="sm">GND → Pin 30</text>
+<text x="1000.0" y="642" text-anchor="middle" class="sm">VCC → Lötpunkt Vin am Verstärker</text>
 <path d="M 860 610 L 700 610 L 700 530" fill="none" stroke="#8a3fc7" stroke-width="3"/>
 <text x="780" y="600" text-anchor="middle" class="sm" style="fill:#8a3fc7;font-weight:600">Pin 36</text>
 <rect x="420" y="640" width="360" height="190" rx="10" fill="#eef4fd" stroke="#1f6fd1" stroke-width="2.5"/>
@@ -80,7 +80,7 @@
 <text x="600.0" y="722" text-anchor="middle" class="sm">PTT 7 · 1→11 · 2→13 · 3→15 · 4→29</text>
 <text x="600.0" y="740" text-anchor="middle" class="sm">◀ 31 · ▶ 33 · − 32 · + 37</text>
 <text x="600.0" y="758" text-anchor="middle" class="sm">Info 16 · X 22 · ◯ 18</text>
-<text x="600.0" y="776" text-anchor="middle" class="sm">Masse: freier GND-Pin (9, 14, 25, 30, 34, 39)</text>
+<text x="600.0" y="776" text-anchor="middle" class="sm">Masse aller Tasten: Pin 9</text>
 <path d="M 600 640 L 600 530" fill="none" stroke="#1f6fd1" stroke-width="3"/>
 <text x="612" y="590" text-anchor="start" class="sm" style="fill:#1f6fd1;font-weight:600">GPIO-Leiste (vorne)</text>
 <text x="600" y="852" text-anchor="middle" class="sm">Farben zeigen die Art des Anschlusses, nicht die Kabelfarbe.</text>

@@ -14,7 +14,7 @@
 
 <rect width="900" height="1060" fill="#ffffff"/>
 <text x="450" y="44" text-anchor="middle" class="t">CarenDMR-Box · Raspberry Pi 4B · GPIO-Leiste</text>
-<text x="450" y="72" text-anchor="middle" class="s">Stand 0.2.1.164: Ton über I2S (MAX98357A), „− leiser“ auf Pin 32. Gesteckt/gelötet nach dem physischen Pin (Zahl im Kreis).</text>
+<text x="450" y="72" text-anchor="middle" class="s">Stand 0.2.1.168: I2S (MAX98357A + INMP441), „− leiser“ auf Pin 32. Gesteckt/gelötet nach dem physischen Pin (Zahl im Kreis).</text>
 <text x="450" y="92" text-anchor="middle" class="s">Ungerade Pins: innere Reihe (zur Platinenmitte) · gerade Pins: äußere Reihe (Platinenkante)</text>
 <rect x="390" y="132" width="120" height="816" rx="8" fill="#2b2b2b"/>
 <text x="420" y="124" text-anchor="middle" class="g">innen</text>
@@ -22,7 +22,7 @@
 <rect x="405" y="145" width="30" height="30" fill="#e08a00" stroke="#fff" stroke-width="2"/>
 <text x="420" y="165" text-anchor="middle" class="n">1</text>
 <line x1="403" y1="160" x2="384" y2="160" stroke="#e08a00" stroke-width="2"/>
-<text x="378" y="165" text-anchor="end" class="f">später Mikrofon VDD</text>
+<text x="378" y="165" text-anchor="end" class="f">Mikrofon VDD</text>
 <text x="378" y="165" text-anchor="end" class="g" dx="0" dy="0" opacity="0"></text>
 <text x="60" y="165" class="g">3,3 V</text>
 <circle cx="480" cy="160" r="15" fill="#d12a2a" stroke="#fff" stroke-width="2"/>
@@ -66,7 +66,7 @@
 <circle cx="420" cy="320" r="15" fill="#222222" stroke="#fff" stroke-width="2"/>
 <text x="420" y="325" text-anchor="middle" class="n">9</text>
 <line x1="403" y1="320" x2="384" y2="320" stroke="#222222" stroke-width="2"/>
-<text x="378" y="325" text-anchor="end" class="f">später Mikrofon GND</text>
+<text x="378" y="325" text-anchor="end" class="f">Masse Tasten</text>
 <text x="378" y="325" text-anchor="end" class="g" dx="0" dy="0" opacity="0"></text>
 <text x="60" y="325" class="g">GND</text>
 <circle cx="480" cy="320" r="15" fill="#b5b5b5" stroke="#fff" stroke-width="2"/>
@@ -83,7 +83,7 @@
 <circle cx="480" cy="360" r="15" fill="#c2185b" stroke="#fff" stroke-width="2"/>
 <text x="480" y="365" text-anchor="middle" class="n">12</text>
 <line x1="497" y1="360" x2="516" y2="360" stroke="#c2185b" stroke-width="2"/>
-<text x="522" y="365" class="f">I2S BCLK (Verst. + Mikro)</text>
+<text x="522" y="365" class="f">I2S BCLK → Verstärker</text>
 <text x="840" y="365" text-anchor="end" class="g">GPIO18</text>
 <circle cx="420" cy="400" r="15" fill="#1f6fd1" stroke="#fff" stroke-width="2"/>
 <text x="420" y="405" text-anchor="middle" class="n">13</text>
@@ -94,7 +94,7 @@
 <circle cx="480" cy="400" r="15" fill="#222222" stroke="#fff" stroke-width="2"/>
 <text x="480" y="405" text-anchor="middle" class="n">14</text>
 <line x1="497" y1="400" x2="516" y2="400" stroke="#222222" stroke-width="2"/>
-<text x="522" y="405" class="f">Masse (frei)</text>
+<text x="522" y="405" class="f">Mikrofon GND</text>
 <text x="840" y="405" text-anchor="end" class="g">GND</text>
 <circle cx="420" cy="440" r="15" fill="#1f6fd1" stroke="#fff" stroke-width="2"/>
 <text x="420" y="445" text-anchor="middle" class="n">15</text>
@@ -182,7 +182,7 @@
 <circle cx="480" cy="720" r="15" fill="#222222" stroke="#fff" stroke-width="2"/>
 <text x="480" y="725" text-anchor="middle" class="n">30</text>
 <line x1="497" y1="720" x2="516" y2="720" stroke="#222222" stroke-width="2"/>
-<text x="522" y="725" class="f">Masse (frei)</text>
+<text x="522" y="725" class="f">Vibration GND</text>
 <text x="840" y="725" text-anchor="end" class="g">GND</text>
 <circle cx="420" cy="760" r="15" fill="#1f6fd1" stroke="#fff" stroke-width="2"/>
 <text x="420" y="765" text-anchor="middle" class="n">31</text>
@@ -209,7 +209,7 @@
 <circle cx="420" cy="840" r="15" fill="#c2185b" stroke="#fff" stroke-width="2"/>
 <text x="420" y="845" text-anchor="middle" class="n">35</text>
 <line x1="403" y1="840" x2="384" y2="840" stroke="#c2185b" stroke-width="2"/>
-<text x="378" y="845" text-anchor="end" class="f">I2S LRC (Verst. + Mikro)</text>
+<text x="378" y="845" text-anchor="end" class="f">I2S LRC → Verstärker</text>
 <text x="378" y="845" text-anchor="end" class="g" dx="0" dy="0" opacity="0"></text>
 <text x="60" y="845" class="g">GPIO19</text>
 <circle cx="480" cy="840" r="15" fill="#8a3fc7" stroke="#fff" stroke-width="2"/>
@@ -226,12 +226,12 @@
 <circle cx="480" cy="880" r="15" fill="#c2185b" stroke="#fff" stroke-width="2"/>
 <text x="480" y="885" text-anchor="middle" class="n">38</text>
 <line x1="497" y1="880" x2="516" y2="880" stroke="#c2185b" stroke-width="2"/>
-<text x="522" y="885" class="f">später Mikrofon SD</text>
+<text x="522" y="885" class="f">Mikrofon SD</text>
 <text x="840" y="885" text-anchor="end" class="g">GPIO20</text>
 <circle cx="420" cy="920" r="15" fill="#222222" stroke="#fff" stroke-width="2"/>
 <text x="420" y="925" text-anchor="middle" class="n">39</text>
 <line x1="403" y1="920" x2="384" y2="920" stroke="#222222" stroke-width="2"/>
-<text x="378" y="925" text-anchor="end" class="f">Masse (frei)</text>
+<text x="378" y="925" text-anchor="end" class="f">Mikrofon L/R</text>
 <text x="378" y="925" text-anchor="end" class="g" dx="0" dy="0" opacity="0"></text>
 <text x="60" y="925" class="g">GND</text>
 <circle cx="480" cy="920" r="15" fill="#c2185b" stroke="#fff" stroke-width="2"/>
