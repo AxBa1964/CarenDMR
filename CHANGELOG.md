@@ -6,6 +6,39 @@
 - Zeichnungen `verdrahtung_uebersicht.svg/.png` und `verdrahtung_pinleiste.svg/.png`, erzeugt mit `hardware/box/verdrahtung_zeichnen.py`.
 - Verweise aus `docs/CARENDMR_BOX_KONZEPT.md` und `hardware/box/cad/README.md`. Test `tests/test_box_verdrahtung_021163.py`. Keine Programmänderung.
 
+## 0.2.1.111 (Gehäuse-Zweig) – Box-Deckel: Schwanenhals-Mutter eingelassen
+
+- Der gelieferte Schwanenhals hat nur 20 mm Gewinde M10×1 mit Anschlag oben; mit der bisherigen 8,5 mm dicken Verstärkung und einer Mutter darunter reichte das nicht.
+- Die Mutter (SW 14, 5 hoch) sitzt jetzt in einer Sechskant-Tasche von unten in der Verstärkung (SW 14,3, 5,5 tief), darüber bleiben 3 mm Deckel. Das Gewinde belegt nur noch 8 mm. Die Tasche verhindert das Mitdrehen der Mutter.
+- Außenmaße, Lage und Rippen unverändert; Deckel weiterhin ohne Stützen (Oberseite aufs Druckbett), geprüft ohne schwebende Inseln. Unterteil unverändert (0.2.1.110).
+
+## 0.2.1.110 (Gehäuse-Zweig) – Box-Unterteil ohne schwebende Regionen
+
+- Bambu Studio meldete für `box2_unterteil.stl` schwebende Regionen: Die Spitzen der angeschrägten Deckelhalter an der Podest-Vorderwand reichten unter die Oberkante der Einschiebeöffnung, und der hintere linke Eckhalter verlor durch die Wandtasche am Pi den Kontakt zur Wand.
+- Halter an der Vorderwand kürzer (enden über der Öffnung), Eckhalter 6 statt 7 hoch, Wandtaschen am Pi nur so hoch wie nötig und oben 45° angeschrägt.
+- Neuer Test prüft das Unterteil schichtweise auf schwebende Inseln (findet die alten Fehlerstellen, am neuen Stand keine). Deckel unverändert.
+
+## 0.2.1.109 (Gehäuse-Zweig) – Box-Neuentwurf: Unterteil und Deckel (zur Ansicht)
+
+- `hardware/box/cad/box2_gehaeuse.py`: Unterteil und Deckel für den Pi 4B hinten links, Lage und Öffnungen wie die geprüfte Schablone (`box2.py`, Säulen und Öffnungen jetzt gemeinsam in `pi_mount`). Außen 145 × 210 × 45 (bisher 221 × 52).
+- Wände 3 mm (Tastenteil 2,5, an den Pi-Anschlüssen 2), Auflage für Tastenplatte und Deckel als schmale, unten 45° angeschrägte Leiste.
+- Podest-Vorderwand unten offen (bis 30 mm Höhe, 119 mm breit, Ecken gerundet): Pi mit gesteckten Kabeln von vorne einschieben. Keine Säulen im Schiebeweg, Deckelschrauben in 6 hängenden Haltern.
+- Rechts Platz für Lautsprecher (unter dem Lochgitter), MAX98357A und Vibrationsmodul; Lüftergitter über dem Pi, Schlitze in rechter Wand und Rückwand. Schwanenhals vorne Mitte im Deckel, Verstärkung frei von der Auflage, M10-Mutter vor der GPIO-Leiste.
+- Ansichten (PNG) in `hardware/box/cad/ansichten/`. Noch nicht gedruckt – erst nach Freigabe.
+
+## 0.2.1.108 (Gehäuse-Zweig) – Box-Neuentwurf: Prüfschablone
+
+- Neuer Entwurf `hardware/box/cad/box2.py`: Pi 4B in der hinteren linken Ecke, alle Anschlüsse von außen erreichbar (Rückwand USB-C, 2 × Micro-HDMI, A/V; linke Wand 4 × USB, Ethernet). Der Pi ist diesmal echt um 180° gedreht (nicht gespiegelt), ein Test prüft die Lage jeder Kante.
+- Erster Schritt: **Prüfschablone** `box2_pruefschablone.stl` (94 × 64,5 × 30) – Bodenstück mit vier Säulen für M2,5-Einschmelzmuttern und je einem Stück linker Wand und Rückwand mit den Anschlussöffnungen. Zum Anprobieren vor dem großen Druck.
+
+## 0.2.1.107 (Gehäuse-Zweig) – Box-Deckel schließt
+
+- Die Verstärkung für den Schwanenhals unter dem Box-Deckel reichte 2 mm über die Auflagekante der Podest-Vorderwand; der Deckel ließ sich nicht schließen. Sie sitzt jetzt 4 mm weiter hinten (2 mm Abstand zur Kante). Neuer Test: Deckel und Unterteil dürfen sich nirgends überschneiden. Neues `box_deckel.stl`.
+
+## 0.2.1.106 (Gehäuse-Zweig) – Box-Gehäuse: Lüftungsschlitze offen
+
+- Die Lüftungsschlitze in der linken Seitenwand und der Rückwand des Box-Unterteils gingen nur 3,5 mm tief; die Wand ist dort aber 5,5 mm dick (Auflagekante), innen blieb eine geschlossene Haut. Sie gehen jetzt ganz durch. Neues `box_unterteil.stl`.
+
 ## 0.2.1.162 – Box: Raspberry Pi 5 als Option vermerkt
 
 - `docs/offene-punkte.md` (Ideen / später) und `docs/CARENDMR_BOX_KONZEPT.md`: Pi 5 als Ausweichoption, falls der Pi 4B nicht reicht (Leistung, Ein/Aus-Taster J2; Netzteil, Kühlung, Gehäuse-Anpassung). Zielgerät bleibt der Pi 4B.
