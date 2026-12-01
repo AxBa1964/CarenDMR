@@ -1,4 +1,9 @@
-# CarenDMR 0.2.1.163
+# CarenDMR 0.2.1.164
+
+Mikrofongehäuse: Prüfschablone und Teile drucken ohne Stützen (keine flachen
+Überhänge mehr). Keine Programmänderung.
+
+Aus 0.2.1.163:
 
 Box: Mikrofongehäuse für das I2S-Mikrofon INMP441 am Schwanenhals
 (`hardware/mikrofon/cad/`). Keine Programmänderung.

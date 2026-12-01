@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.163.
+Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.164.
 
 Erledigtes steht im `CHANGELOG.md`. Die ausführliche Fassung dieser Datei bis
 0.2.1.159 liegt in Git (Sicherungszweig `stand/0.2.1.159`).

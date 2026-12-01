@@ -19,9 +19,9 @@ Ansichten: `vorschau_sockel.svg`, `vorschau_kappe.svg`, `vorschau_halbschnitt.sv
 
 | Teil | Anzahl | Material | Druck |
 |---|---|---|---|
-| `mic_pruef_mutter` | 1 | PLA/PETG | **zuerst**: Boden + Muttertasche (ca. 8 hoch) |
+| `mic_pruef_mutter` | 1 | PLA/PETG | **zuerst**: Boden + Muttertasche, oben offen (7,3 hoch) |
 | `mic_pruef_platine` | 1 | PLA/PETG | **zuerst**: Platinensitz (3 hoch) |
-| `mic_sockel` | 1 | PETG | Boden auf dem Druckbett, keine Stützen (Muttertasche wird überbrückt) |
+| `mic_sockel` | 1 | PETG | Boden auf dem Druckbett, keine Stützen. Über dem Mutter-Einschub liegt eine Brücke (14,3 mm, beidseitig aufgelegt); meldet der Slicer dort einen Überhang, kann man das ignorieren |
 | `mic_kappe` | 1 | PETG | **Lochgitter auf dem Druckbett** (STL liegt schon so), keine Stützen |
 
 Feine Auflösung (0,12–0,16 mm Schichthöhe), Düse 0,4. `out/step/mic_baugruppe.step`

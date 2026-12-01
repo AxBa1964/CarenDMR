@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.164 – Mikrofongehäuse: druckt ohne Stützen
+
+- Bambu Studio meldete bei `mic_pruef_mutter` „Fliegender Träger“ (1 mm Decke über der Muttertasche, an den Ecken 1,8 mm waagerechter Überhang).
+- Prüfschablone Mutter jetzt oben offen (7,3 hoch). Im Sockel geht die Muttertasche unter 45° in den Kabelraum über.
+- Rastwulst, Rastrille und Tastrille mit 45°-Flanken statt rechteckig. Übrig bleibt nur die Brücke über dem seitlichen Mutter-Einschub im Sockel (14,3 mm, beidseitig aufgelegt).
+- Test `tests/test_mikrofon_ueberhang_021164.py` prüft alle Teile in Druckorientierung auf Flächen steiler als 45°. Keine Programmänderung.
+
 ## 0.2.1.163 – Box: Mikrofongehäuse für das INMP441 am Schwanenhals
 
 - Neues CAD-Modell `hardware/mikrofon/cad/mikrofon_gehaeuse.py` (STL/STEP in `out/`, README mit Druck und Montage, Vorschau `vorschau_schnitt.png` und SVG-Ansichten über `vorschau.py`). Außen Ø23,1 × 17,3 mm.

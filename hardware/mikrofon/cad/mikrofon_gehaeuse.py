@@ -66,7 +66,6 @@ class MicParams:
     snap_h: float = 0.3              # Rastwulst am Sockel
     snap_z: float = 3.0
     snap_len: float = 1.0
-    groove_w: float = 1.0            # Tastrille an der Kappe (Sprechseite)
     groove_depth: float = 0.5
     groove_from_front: float = 2.5
 
@@ -109,6 +108,11 @@ def _cyl(d: float, z0: float, z1: float) -> cq.Workplane:
     return cq.Workplane("XY").circle(d / 2).extrude(z1 - z0).translate((0, 0, z0))
 
 
+def _ring(profile: list[tuple[float, float]]) -> cq.Workplane:
+    """Rotationskörper um die Z-Achse aus einem Profil (r, z)."""
+    return cq.Workplane("XZ").polyline(profile).close().revolve(360, (0, 0, 0), (0, 1, 0))
+
+
 def _hex_pocket(sw: float, z0: float, z1: float, side_len: float) -> cq.Workplane:
     """Sechskant (Flächen parallel zur X-Achse) mit Einschubkanal nach +X."""
     r = sw / math.sqrt(3)            # Eckenradius
@@ -120,18 +124,35 @@ def _hex_pocket(sw: float, z0: float, z1: float, side_len: float) -> cq.Workplan
     return hexagon.union(channel)
 
 
+def _hex_to_chamber(m: MicParams) -> cq.Workplane:
+    """Sechskant der Tasche, nach oben unter 45° auf den Kabelraum verjüngt."""
+    r_corner = m.nut_pocket_sw() / math.sqrt(3)
+    h = r_corner - m.chamber_d / 2
+    z0 = m.nut_z1() - 0.01
+    cone = cq.Workplane("XY").add(
+        cq.Solid.makeCone(r_corner + 0.01, m.chamber_d / 2, h + 0.01, cq.Vector(0, 0, z0)))
+    prism = _hex_pocket(m.nut_pocket_sw(), z0, z0 + h + 0.02, 0.01)
+    return prism.intersect(cone)
+
+
 # ---------------------------------------------------------------- Teile
 
 def socket(m: MicParams) -> cq.Workplane:
     h = m.sock_h()
     part = _cyl(m.sock_d, 0, h)
     # Rastwulst außen (Kappe hat die passende Rille)
-    bump = _cyl(m.sock_d + 2 * m.snap_h, m.snap_z, m.snap_z + m.snap_len)
+    # Flanken 45°, damit der Wulst ohne Überhang druckt
+    r0, zc, a = m.sock_d / 2, m.snap_z + m.snap_len / 2, m.snap_len / 2
+    bump = _ring([(r0 - 0.5, zc - a - m.snap_h), (r0, zc - a - m.snap_h), (r0 + m.snap_h, zc - a + m.snap_h),
+                  (r0 + m.snap_h, zc + a - m.snap_h), (r0, zc + a + m.snap_h), (r0 - 0.5, zc + a + m.snap_h)])
     part = part.union(bump)
     # Boden: Loch für das Gewinde
     part = part.cut(_cyl(m.thread_hole, -1, m.floor_t + 0.01))
     # Muttertasche mit seitlichem Einschub nach +X
     part = part.cut(_hex_pocket(m.nut_pocket_sw(), m.nut_z0(), m.nut_z1(), m.sock_d))
+    # Übergang Muttertasche → Kabelraum mit 45°-Schräge (kein waagerechter Überhang
+    # an den Ecken der Tasche; druckt ohne Stützen)
+    part = part.cut(_hex_to_chamber(m))
     # Kabelraum bis unter die Platine (Rand bleibt als Auflage stehen)
     part = part.cut(_cyl(m.chamber_d, m.nut_z1() - 0.01, m.seat_z0() + 0.01))
     # Platinensitz
@@ -149,7 +170,12 @@ def cap(m: MicParams) -> cq.Workplane:
     part = _cyl(m.cap_d(), z0, z1)
     part = part.cut(_cyl(m.cap_inner_d(), z0 - 1, m.sock_h() + m.foam_h))
     # Rille für den Rastwulst (etwas großzügiger)
-    part = part.cut(_cyl(m.sock_d + 2 * m.snap_h + 2 * m.fit, m.snap_z - 0.1, m.snap_z + m.snap_len + 0.1))
+    # (Trapez mit 45°-Flanken: die Kappe wird kopfüber gedruckt, so hängt nichts über)
+    ri, zc = m.cap_inner_d() / 2, m.snap_z + m.snap_len / 2
+    ro = m.sock_d / 2 + m.snap_h + m.fit
+    a = m.snap_len / 2 - m.snap_h + 0.1          # halbe Höhe der Rillensohle
+    part = part.cut(_ring([(ri - 0.5, zc - a - (ro - ri) - 0.5), (ro, zc - a), (ro, zc + a),
+                           (ri - 0.5, zc + a + (ro - ri) + 0.5)]))
     # Rippe gegen Verdrehen (greift in die Nut des Sockels)
     rib_w = m.key_w - 2 * m.fit
     rib_d = m.key_depth - m.fit + m.fit + 0.2   # bis an die Innenwand angebunden
@@ -170,15 +196,16 @@ def cap(m: MicParams) -> cq.Workplane:
     part = part.cut(holes)
     # Tastrille rundum: zeigt die Sprechseite an
     gz = z1 - m.groove_from_front
-    ring = _cyl(m.cap_d() + 2, gz - m.groove_w / 2, gz + m.groove_w / 2).cut(
-        _cyl(m.cap_d() - 2 * m.groove_depth, gz - 1, gz + 1))
-    part = part.cut(ring)
+    # V-Rille (90°): fühlbar, druckt ohne Überhang
+    rc, d = m.cap_d() / 2, m.groove_depth
+    part = part.cut(_ring([(rc + 1, gz - d - 1), (rc - d, gz), (rc + 1, gz + d + 1)]))
     return part
 
 
 def test_nut(m: MicParams) -> cq.Workplane:
-    """Prüfschablone 1: Boden, Muttertasche, 1 mm darüber (passt die Mutter, greift das Gewinde?)."""
-    return socket(m).intersect(_cyl(m.sock_d + 4, -1, m.nut_z1() + 1.0))
+    """Prüfschablone 1: Boden und Muttertasche, oben offen (passt die Mutter, greift das
+    Gewinde?). Ohne Decke über der Tasche → keine Überhänge, keine Stützen."""
+    return socket(m).intersect(_cyl(m.sock_d + 4, -1, m.nut_z1()))
 
 
 def test_pcb(m: MicParams) -> cq.Workplane:
