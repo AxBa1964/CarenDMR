@@ -90,8 +90,10 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
       Am Modul ist die **Stiftleiste eingelötet** (Stifte ragen ca. 6 mm nach hinten,
       Lötkegel vorne ca. 1,5 mm). Im Sockel ragt das Gewinde bis 8 mm über den
       Boden, die Platine liegt bei 13 mm → Stifte auf max. 3 mm unter der Platine
-      kürzen und die Litzen an die Stummel löten. Vorschlag (noch nicht umgesetzt):
-      Schaumstoffraum in der Kappe 2 → 3 mm wegen der Lötkegel; Lötkegel nachmessen.
+      kürzen und die Litzen an die Stummel löten. Lötkegel gemessen 2 mm.
+      Entschieden: dieses Modul anderweitig nutzen; für die Box ein neues Modul ohne
+      Stiftleiste, Litzen direkt in die Lötaugen (von hinten, vorne bündig). Kappe
+      bleibt (Schaumstoffraum 2 mm). Am Pi-Ende Crimpstecker (Dupont 2,54).
 - [ ] **INMP441 per I2S am Pi** (entschieden 01.12.2026, noch nicht umgesetzt):
       braucht GPIO18 (Pin 12, frei), GPIO19 (Pin 35, derzeit „− leiser“) und
       GPIO20 (Pin 38, derzeit PAM8302 SD) → Taste „− leiser“ und PAM-SD auf freie
