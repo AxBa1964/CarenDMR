@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="860" viewBox="0 0 1200 860">
+
+  <style>
+    text { font-family: 'Segoe UI', Arial, sans-serif; fill: #111; }
+    .t { font-size: 26px; font-weight: 700; }
+    .s { font-size: 15px; fill: #444; }
+    .f { font-size: 16px; font-weight: 600; }
+    .g { font-size: 13px; fill: #555; }
+    .n { font-size: 13px; font-weight: 700; fill: #fff; }
+    .free { fill: #888; font-weight: 400; }
+    .box { font-size: 16px; font-weight: 700; }
+    .sm { font-size: 13px; fill: #333; }
+  </style>
+
+<rect width="1200" height="860" fill="#ffffff"/>
+<text x="600" y="42" text-anchor="middle" class="t">CarenDMR-Box · Raspberry Pi 4B · Anschlussübersicht</text>
+<text x="600" y="68" text-anchor="middle" class="s">Was wohin gesteckt wird. Pin-Nummern = physische Pins der 40-poligen Leiste.</text>
+<rect x="420" y="300" width="360" height="230" rx="10" fill="#eefaf2" stroke="#0a6" stroke-width="2.5"/>
+<text x="600.0" y="324" text-anchor="middle" class="box">Raspberry Pi 4B (mit Lüfter)</text>
+<text x="600.0" y="346" text-anchor="middle" class="sm">hinten: USB-C (Strom)</text>
+<text x="600.0" y="364" text-anchor="middle" class="sm">links: USB-A-Buchsen, LAN</text>
+<text x="600.0" y="382" text-anchor="middle" class="sm">rechts: microSD-Karte</text>
+<text x="600.0" y="400" text-anchor="middle" class="sm">vorne: GPIO-Leiste (zu den Tasten)</text>
+<text x="600.0" y="418" text-anchor="middle" class="sm"></text>
+<text x="600.0" y="436" text-anchor="middle" class="sm">WLAN eingebaut, kein LAN-Kabel</text>
+<rect x="450" y="100" width="300" height="80" rx="10" fill="#fff3f3" stroke="#d12a2a" stroke-width="2.5"/>
+<text x="600.0" y="124" text-anchor="middle" class="box">Netzteil 5,1 V / 3 A</text>
+<text x="600.0" y="146" text-anchor="middle" class="sm">USB-C, offizielles Netzteil</text>
+<text x="600.0" y="164" text-anchor="middle" class="sm">einziges Kabel nach außen</text>
+<path d="M 600 180 L 600 300" fill="none" stroke="#d12a2a" stroke-width="3"/>
+<text x="612" y="245" text-anchor="start" class="sm" style="fill:#d12a2a;font-weight:600">USB-C-Buchse (hinten)</text>
+<rect x="860" y="100" width="280" height="80" rx="10" fill="#eefbfc" stroke="#0f8f9a" stroke-width="2.5"/>
+<text x="1000.0" y="124" text-anchor="middle" class="box">Lüfter (auf dem Pi)</text>
+<text x="1000.0" y="146" text-anchor="middle" class="sm">+ an Pin 4 (5 V)</text>
+<text x="1000.0" y="164" text-anchor="middle" class="sm">− an Pin 6 (GND)</text>
+<path d="M 1000 180 L 1000 330 L 780 330" fill="none" stroke="#0f8f9a" stroke-width="3"/>
+<text x="1012" y="260" text-anchor="start" class="sm" style="fill:#0f8f9a;font-weight:600">Pin 4 + / Pin 6 −</text>
+<rect x="40" y="300" width="290" height="160" rx="10" fill="#f3f3f3" stroke="#555" stroke-width="2.5"/>
+<text x="185.0" y="324" text-anchor="middle" class="box">USB-Soundkarte UGREEN</text>
+<text x="185.0" y="346" text-anchor="middle" class="sm">(C-Media HS-100B)</text>
+<text x="185.0" y="364" text-anchor="middle" class="sm">grün = Kopfhörer-Ausgang</text>
+<text x="185.0" y="382" text-anchor="middle" class="sm">rot = Mikrofon-Eingang</text>
+<text x="185.0" y="400" text-anchor="middle" class="sm">in der Rasthalterung</text>
+<text x="185.0" y="418" text-anchor="middle" class="sm">USB-Kabel 140 mm zum Pi</text>
+<path d="M 330 340 L 420 340" fill="none" stroke="#555" stroke-width="3"/>
+<text x="375" y="330" text-anchor="middle" class="sm" style="fill:#555;font-weight:600">USB-A</text>
+<path d="M 330 360 L 420 360" fill="none" stroke="#555" stroke-width="3"/>
+<rect x="40" y="100" width="290" height="100" rx="10" fill="#f5fbef" stroke="#7a5" stroke-width="2.5"/>
+<text x="185.0" y="124" text-anchor="middle" class="box">Mikrofon (Schwanenhals)</text>
+<text x="185.0" y="146" text-anchor="middle" class="sm">Elektret-Kapsel 6 mm</text>
+<text x="185.0" y="164" text-anchor="middle" class="sm">3,5-mm-Stecker, 3-polig (TRS)</text>
+<text x="185.0" y="182" text-anchor="middle" class="sm">Kabel durch den Schwanenhals</text>
+<path d="M 185 200 L 185 300" fill="none" stroke="#7a5" stroke-width="3"/>
+<text x="195" y="255" text-anchor="start" class="sm" style="fill:#7a5;font-weight:600">rote Buchse</text>
+<rect x="40" y="560" width="290" height="140" rx="10" fill="#effaf3" stroke="#1a9a4a" stroke-width="2.5"/>
+<text x="185.0" y="584" text-anchor="middle" class="box">Verstärker PAM8302</text>
+<text x="185.0" y="606" text-anchor="middle" class="sm">A+ ← Spitze+Ring (grün)</text>
+<text x="185.0" y="624" text-anchor="middle" class="sm">A− ← Schaft (grün)</text>
+<text x="185.0" y="642" text-anchor="middle" class="sm">VIN → Pin 2 (5 V)</text>
+<text x="185.0" y="660" text-anchor="middle" class="sm">GND → Pin 20 · SD → VIN</text>
+<path d="M 150 450 L 150 560" fill="none" stroke="#1a9a4a" stroke-width="3"/>
+<text x="160" y="510" text-anchor="start" class="sm" style="fill:#1a9a4a;font-weight:600">grüne Buchse</text>
+<path d="M 330 620 L 520 620 L 520 530" fill="none" stroke="#d12a2a" stroke-width="3"/>
+<text x="430" y="610" text-anchor="middle" class="sm" style="fill:#d12a2a;font-weight:600">Pin 2 (5 V) / Pin 20 (GND)</text>
+<rect x="40" y="750" width="290" height="80" rx="10" fill="#effaf3" stroke="#1a9a4a" stroke-width="2.5"/>
+<text x="185.0" y="774" text-anchor="middle" class="box">Lautsprecher 3 W / 8 Ω</text>
+<text x="185.0" y="796" text-anchor="middle" class="sm">an OUT+ und OUT−</text>
+<text x="185.0" y="814" text-anchor="middle" class="sm">OUT− nie an Masse!</text>
+<path d="M 185 700 L 185 750" fill="none" stroke="#1a9a4a" stroke-width="3"/>
+<rect x="860" y="560" width="280" height="110" rx="10" fill="#f7f0fc" stroke="#8a3fc7" stroke-width="2.5"/>
+<text x="1000.0" y="584" text-anchor="middle" class="box">Vibrationsmodul DAOKAI 5 V</text>
+<text x="1000.0" y="606" text-anchor="middle" class="sm">IN → Pin 36 (GPIO16)</text>
+<text x="1000.0" y="624" text-anchor="middle" class="sm">GND → Masse</text>
+<text x="1000.0" y="642" text-anchor="middle" class="sm">VCC → ? (nachtragen)</text>
+<path d="M 860 610 L 700 610 L 700 530" fill="none" stroke="#8a3fc7" stroke-width="3"/>
+<text x="780" y="600" text-anchor="middle" class="sm" style="fill:#8a3fc7;font-weight:600">Pin 36</text>
+<rect x="420" y="640" width="360" height="190" rx="10" fill="#eef4fd" stroke="#1f6fd1" stroke-width="2.5"/>
+<text x="600.0" y="664" text-anchor="middle" class="box">Tastenfeld (12 Tasten)</text>
+<text x="600.0" y="686" text-anchor="middle" class="sm">jede Taste: ein Draht an ihren Pin,</text>
+<text x="600.0" y="704" text-anchor="middle" class="sm">zweiter Kontakt an die gemeinsame Masse</text>
+<text x="600.0" y="722" text-anchor="middle" class="sm">PTT 7 · 1→11 · 2→13 · 3→15 · 4→29</text>
+<text x="600.0" y="740" text-anchor="middle" class="sm">◀ 31 · ▶ 33 · − 35 · + 37</text>
+<text x="600.0" y="758" text-anchor="middle" class="sm">Info 16 · X 22 · ◯ 18</text>
+<text x="600.0" y="776" text-anchor="middle" class="sm">Masse: freier GND-Pin (9, 14, 25, 30, 34, 39)</text>
+<path d="M 600 640 L 600 530" fill="none" stroke="#1f6fd1" stroke-width="3"/>
+<text x="612" y="590" text-anchor="start" class="sm" style="fill:#1f6fd1;font-weight:600">GPIO-Leiste (vorne)</text>
+<text x="600" y="852" text-anchor="middle" class="sm">Farben zeigen die Art des Anschlusses, nicht die Kabelfarbe.</text>
+</svg>

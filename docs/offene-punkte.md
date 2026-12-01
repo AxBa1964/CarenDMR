@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 29.11.2026, Version 0.2.1.162.
+Einzige Quelle für den Projektstand. Stand: 30.11.2026, Version 0.2.1.163.
 
 Erledigtes steht im `CHANGELOG.md`. Die ausführliche Fassung dieser Datei bis
 0.2.1.159 liegt in Git (Sicherungszweig `stand/0.2.1.159`).
@@ -118,6 +118,9 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
       (3) Gehäuse neu: Soundkarten-Halterung weg, Halter für MAX98357A, Kabel zum
       Schwanenhals. Gehäuse-Fehler (Pi gespiegelt) auf `claude/zen-thompson-f7hq48`
       vorher übernehmen.
+- [ ] **Verdrahtungsplan ergänzen** (`hardware/box/VERDRAHTUNG_PI4B.md`, 0.2.1.163):
+      Kabelfarben, VCC des Vibrationsmoduls und benutzte GND-Pins wie gebaut
+      nachtragen (Nutzer).
 - [ ] **Einschalten per Taste**: großer Kreis liegt auf GPIO24 und kann die Box nicht
       aus dem Halt wecken (bräuchte GPIO3/Pin 5). Vorerst Einschalten per Stromstecker.
 - [ ] **Wunsch: Display + Drehdrückschalter für Sehende** (umschaltbar, zusätzlich zu
