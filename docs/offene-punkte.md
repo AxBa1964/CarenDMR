@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 30.11.2026, Version 0.2.1.163.
+Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.164.
 
 Erledigtes steht im `CHANGELOG.md`. Die ausführliche Fassung dieser Datei bis
 0.2.1.159 liegt in Git (Sicherungszweig `stand/0.2.1.159`).
@@ -80,8 +80,12 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
 - [ ] **Tastenfeld-Blende** drucken, aufsetzen, Spiel der Kappen prüfen (sonst
       `bezel_clear` in `hardware/keypad/cad/tastenfeld.py` ändern). Schrauben
       4 × M3 × 10 Zylinderkopf.
-- [ ] **Audio über I2S statt USB-Soundkarte (entschieden 30.11.2026, Umsetzung nach
-      „jetzt umsetzen")**. Grund: Im Podest ist kein Platz für Soundkarte,
+- [ ] **Audio über I2S statt USB-Soundkarte (entschieden 30.11.2026)**. Stand 0.2.1.164:
+      Verdrahtungsplan aktualisiert (`hardware/box/VERDRAHTUNG_PI4B.md`), Vorgabe
+      „leiser" = GPIO12 im Programm. **Nächster Schritt (Nutzer): Stufe 1** – Taste
+      „leiser" auf Pin 32, MAX98357A anschließen, Overlay, Test (Plan Abschnitt 10);
+      Mikrofon bleibt vorerst an der USB-Soundkarte. Danach Stufe 2 (INMP441).
+      Ursprüngliche Notiz: Grund: Im Podest ist kein Platz für Soundkarte,
       Klinkenstecker und PAM8302. Neu: I2S-Verstärker **MAX98357A** (DAC + Verstärker,
       treibt den Lautsprecher) und I2S-MEMS-Mikrofon **INMP441**. Entfallen: UGREEN-
       Soundkarte, PAM8302, Klinkenkabel, Rasthalterung der Karte.

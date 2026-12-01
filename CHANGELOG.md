@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.164 – Box: Ton über I2S (MAX98357A), Taste „leiser" auf GPIO12; Zweige zusammengeführt
+
+- Parallel-Zweige übernommen: Verdrahtungsplan (`claude/focused-wright-cyhxwh`, 0.2.1.163), Gehäuse-Neuentwurf `box2` (`claude/zen-thompson-f7hq48`, 0.2.1.106–0.2.1.111, im CHANGELOG als „Gehäuse-Zweig“ markiert) und das Konzept Mikrofongehäuse INMP441 (`ccr-4ba6abf0-m14s9e`).
+- Verdrahtungsplan `hardware/box/VERDRAHTUNG_PI4B.md` und Bilder auf den neuen Stand: I2S-Verstärker MAX98357A (Vin Pin 2, GND Pin 20, LRC Pin 35, BCLK Pin 12, DIN Pin 40; SD/GAIN frei) statt PAM8302; Mikrofon Stufe 1 weiter an der USB-Soundkarte (nur rote Buchse), Stufe 2 INMP441 (VDD Pin 1, GND Pin 9, SCK Pin 12, WS Pin 35, SD Pin 38). Umbau-Reihenfolge und Overlay `dtoverlay=max98357a`.
+- Taste „− leiser" von GPIO19 (Pin 35, jetzt I2S-Wort-Takt) auf **GPIO12 (Pin 32)**: Vorgabe im Programm (`DEFAULT_GPIO`) und `config/keypad.example.json`. Eigene `keypad.local.json` mit `"quieter": 19` auf 12 ändern.
+- 13-Tasten-Entwurf im Box-Konzept als überholt markiert. Test `tests/test_box_i2s_verdrahtung_021164.py` (u. a. keine Taste auf GPIO18–21).
+
 ## 0.2.1.163 – Box: Verdrahtungsplan für den Raspberry Pi 4B
 
 - Neu `hardware/box/VERDRAHTUNG_PI4B.md`: alle Anschlüsse der gebauten Box an einem Ort – Strom (USB-C, Kabelklemme), Lüfter (Pin 4/6), USB-Soundkarte (grün/rot), Mikrofon, Verstärker PAM8302 und Lautsprecher, Vibrationsmodul, 12 Tasten mit physischem Pin, BCM-GPIO und Spalte für die Kabelfarbe, gesamte 40-polige Leiste, Konfiguration, Zusammenbau-Reihenfolge, offene Punkte.

@@ -14,7 +14,7 @@
 
 <rect width="900" height="1060" fill="#ffffff"/>
 <text x="450" y="44" text-anchor="middle" class="t">CarenDMR-Box · Raspberry Pi 4B · GPIO-Leiste</text>
-<text x="450" y="72" text-anchor="middle" class="s">Gebaute Belegung (Selbsttest 29.11.2026). Gelötet wird nach dem physischen Pin (Zahl im Kreis).</text>
+<text x="450" y="72" text-anchor="middle" class="s">Stand 0.2.1.164: Ton über I2S (MAX98357A), „− leiser“ auf Pin 32. Gesteckt/gelötet nach dem physischen Pin (Zahl im Kreis).</text>
 <text x="450" y="92" text-anchor="middle" class="s">Ungerade Pins: innere Reihe (zur Platinenmitte) · gerade Pins: äußere Reihe (Platinenkante)</text>
 <rect x="390" y="132" width="120" height="816" rx="8" fill="#2b2b2b"/>
 <text x="420" y="124" text-anchor="middle" class="g">innen</text>
@@ -22,13 +22,13 @@
 <rect x="405" y="145" width="30" height="30" fill="#e08a00" stroke="#fff" stroke-width="2"/>
 <text x="420" y="165" text-anchor="middle" class="n">1</text>
 <line x1="403" y1="160" x2="384" y2="160" stroke="#e08a00" stroke-width="2"/>
-<text x="378" y="165" text-anchor="end" class="f">frei</text>
+<text x="378" y="165" text-anchor="end" class="f">später Mikrofon VDD</text>
 <text x="378" y="165" text-anchor="end" class="g" dx="0" dy="0" opacity="0"></text>
 <text x="60" y="165" class="g">3,3 V</text>
 <circle cx="480" cy="160" r="15" fill="#d12a2a" stroke="#fff" stroke-width="2"/>
 <text x="480" y="165" text-anchor="middle" class="n">2</text>
 <line x1="497" y1="160" x2="516" y2="160" stroke="#d12a2a" stroke-width="2"/>
-<text x="522" y="165" class="f">Verstärker VIN</text>
+<text x="522" y="165" class="f">Verstärker Vin</text>
 <text x="840" y="165" text-anchor="end" class="g">5 V</text>
 <circle cx="420" cy="200" r="15" fill="#b5b5b5" stroke="#fff" stroke-width="2"/>
 <text x="420" y="205" text-anchor="middle" class="n">3</text>
@@ -66,7 +66,7 @@
 <circle cx="420" cy="320" r="15" fill="#222222" stroke="#fff" stroke-width="2"/>
 <text x="420" y="325" text-anchor="middle" class="n">9</text>
 <line x1="403" y1="320" x2="384" y2="320" stroke="#222222" stroke-width="2"/>
-<text x="378" y="325" text-anchor="end" class="f">Masse (frei)</text>
+<text x="378" y="325" text-anchor="end" class="f">später Mikrofon GND</text>
 <text x="378" y="325" text-anchor="end" class="g" dx="0" dy="0" opacity="0"></text>
 <text x="60" y="325" class="g">GND</text>
 <circle cx="480" cy="320" r="15" fill="#b5b5b5" stroke="#fff" stroke-width="2"/>
@@ -80,10 +80,10 @@
 <text x="378" y="365" text-anchor="end" class="f">Taste 1</text>
 <text x="378" y="365" text-anchor="end" class="g" dx="0" dy="0" opacity="0"></text>
 <text x="60" y="365" class="g">GPIO17</text>
-<circle cx="480" cy="360" r="15" fill="#b5b5b5" stroke="#fff" stroke-width="2"/>
+<circle cx="480" cy="360" r="15" fill="#c2185b" stroke="#fff" stroke-width="2"/>
 <text x="480" y="365" text-anchor="middle" class="n">12</text>
-<line x1="497" y1="360" x2="516" y2="360" stroke="#b5b5b5" stroke-width="2"/>
-<text x="522" y="365" class="f free">frei</text>
+<line x1="497" y1="360" x2="516" y2="360" stroke="#c2185b" stroke-width="2"/>
+<text x="522" y="365" class="f">I2S BCLK (Verst. + Mikro)</text>
 <text x="840" y="365" text-anchor="end" class="g">GPIO18</text>
 <circle cx="420" cy="400" r="15" fill="#1f6fd1" stroke="#fff" stroke-width="2"/>
 <text x="420" y="405" text-anchor="middle" class="n">13</text>
@@ -190,10 +190,10 @@
 <text x="378" y="765" text-anchor="end" class="f">◀ links</text>
 <text x="378" y="765" text-anchor="end" class="g" dx="0" dy="0" opacity="0"></text>
 <text x="60" y="765" class="g">GPIO6</text>
-<circle cx="480" cy="760" r="15" fill="#b5b5b5" stroke="#fff" stroke-width="2"/>
+<circle cx="480" cy="760" r="15" fill="#1f6fd1" stroke="#fff" stroke-width="2"/>
 <text x="480" y="765" text-anchor="middle" class="n">32</text>
-<line x1="497" y1="760" x2="516" y2="760" stroke="#b5b5b5" stroke-width="2"/>
-<text x="522" y="765" class="f free">frei</text>
+<line x1="497" y1="760" x2="516" y2="760" stroke="#1f6fd1" stroke-width="2"/>
+<text x="522" y="765" class="f">− leiser (neu)</text>
 <text x="840" y="765" text-anchor="end" class="g">GPIO12</text>
 <circle cx="420" cy="800" r="15" fill="#1f6fd1" stroke="#fff" stroke-width="2"/>
 <text x="420" y="805" text-anchor="middle" class="n">33</text>
@@ -206,10 +206,10 @@
 <line x1="497" y1="800" x2="516" y2="800" stroke="#222222" stroke-width="2"/>
 <text x="522" y="805" class="f">Masse (frei)</text>
 <text x="840" y="805" text-anchor="end" class="g">GND</text>
-<circle cx="420" cy="840" r="15" fill="#1f6fd1" stroke="#fff" stroke-width="2"/>
+<circle cx="420" cy="840" r="15" fill="#c2185b" stroke="#fff" stroke-width="2"/>
 <text x="420" y="845" text-anchor="middle" class="n">35</text>
-<line x1="403" y1="840" x2="384" y2="840" stroke="#1f6fd1" stroke-width="2"/>
-<text x="378" y="845" text-anchor="end" class="f">− leiser</text>
+<line x1="403" y1="840" x2="384" y2="840" stroke="#c2185b" stroke-width="2"/>
+<text x="378" y="845" text-anchor="end" class="f">I2S LRC (Verst. + Mikro)</text>
 <text x="378" y="845" text-anchor="end" class="g" dx="0" dy="0" opacity="0"></text>
 <text x="60" y="845" class="g">GPIO19</text>
 <circle cx="480" cy="840" r="15" fill="#8a3fc7" stroke="#fff" stroke-width="2"/>
@@ -223,10 +223,10 @@
 <text x="378" y="885" text-anchor="end" class="f">+ lauter</text>
 <text x="378" y="885" text-anchor="end" class="g" dx="0" dy="0" opacity="0"></text>
 <text x="60" y="885" class="g">GPIO26</text>
-<circle cx="480" cy="880" r="15" fill="#999999" stroke="#fff" stroke-width="2"/>
+<circle cx="480" cy="880" r="15" fill="#c2185b" stroke="#fff" stroke-width="2"/>
 <text x="480" y="885" text-anchor="middle" class="n">38</text>
-<line x1="497" y1="880" x2="516" y2="880" stroke="#999999" stroke-width="2"/>
-<text x="522" y="885" class="f">frei (später Verst. SD)</text>
+<line x1="497" y1="880" x2="516" y2="880" stroke="#c2185b" stroke-width="2"/>
+<text x="522" y="885" class="f">später Mikrofon SD</text>
 <text x="840" y="885" text-anchor="end" class="g">GPIO20</text>
 <circle cx="420" cy="920" r="15" fill="#222222" stroke="#fff" stroke-width="2"/>
 <text x="420" y="925" text-anchor="middle" class="n">39</text>
@@ -234,10 +234,10 @@
 <text x="378" y="925" text-anchor="end" class="f">Masse (frei)</text>
 <text x="378" y="925" text-anchor="end" class="g" dx="0" dy="0" opacity="0"></text>
 <text x="60" y="925" class="g">GND</text>
-<circle cx="480" cy="920" r="15" fill="#b5b5b5" stroke="#fff" stroke-width="2"/>
+<circle cx="480" cy="920" r="15" fill="#c2185b" stroke="#fff" stroke-width="2"/>
 <text x="480" y="925" text-anchor="middle" class="n">40</text>
-<line x1="497" y1="920" x2="516" y2="920" stroke="#b5b5b5" stroke-width="2"/>
-<text x="522" y="925" class="f free">frei</text>
+<line x1="497" y1="920" x2="516" y2="920" stroke="#c2185b" stroke-width="2"/>
+<text x="522" y="925" class="f">I2S DIN (Verstärker)</text>
 <text x="840" y="925" text-anchor="end" class="g">GPIO21</text>
 <circle cx="68" cy="1000" r="8" fill="#1f6fd1"/>
 <text x="82" y="1005" class="sm">Taste (gegen Masse)</text>
@@ -249,10 +249,12 @@
 <text x="431.20000000000005" y="1005" class="sm">3,3 V</text>
 <circle cx="495.20000000000005" cy="1000" r="8" fill="#8a3fc7"/>
 <text x="509.20000000000005" y="1005" class="sm">Vibration</text>
-<circle cx="602.0" cy="1000" r="8" fill="#999999"/>
-<text x="616.0" y="1005" class="sm">frei, vorgesehen</text>
-<circle cx="759.2" cy="1000" r="8" fill="#b5b5b5"/>
-<text x="773.2" y="1005" class="sm">frei</text>
+<circle cx="602.0" cy="1000" r="8" fill="#c2185b"/>
+<text x="616.0" y="1005" class="sm">I2S-Ton</text>
+<circle cx="694.4" cy="1000" r="8" fill="#999999"/>
+<text x="708.4" y="1005" class="sm">frei, vorgesehen</text>
+<circle cx="851.5999999999999" cy="1000" r="8" fill="#b5b5b5"/>
+<text x="865.5999999999999" y="1005" class="sm">frei</text>
 <text x="450" y="1034" text-anchor="middle" class="sm">Pin 1 hat das eckige Lötauge. In der Box liegt die Leiste vorne (zu den Tasten); von oben gesehen ist Pin 1 rechts, Pin 39/40 links.</text>
 <text x="450" y="1054" text-anchor="middle" class="sm">Farben zeigen die Art des Anschlusses, nicht die Kabelfarbe. Kabelfarben: Tabelle in VERDRAHTUNG_PI4B.md.</text>
 </svg>

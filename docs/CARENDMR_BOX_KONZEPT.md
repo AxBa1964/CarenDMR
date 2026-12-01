@@ -249,6 +249,11 @@ physischem Pin 38, nicht auf Pin 20).
 | 38 | Verstärker PAM8302 SD (stumm, später) | GPIO20 |
 | 9, 14, 25, 30, 34, 39 | Masse (GND) – frei nutzbar | – |
 
+> **Überholt seit 0.2.1.164:** Diese Tabelle ist der 13-Tasten-Entwurf. Für die
+> gebaute Box mit 12 Tasten gilt `hardware/box/VERDRAHTUNG_PI4B.md`. Dort ist der
+> Ton auf I2S umgestellt (GPIO18/19/20/21 = Pin 12/35/38/40); „− leiser" liegt auf
+> Pin 32 (GPIO12), der PAM8302 entfällt.
+
 Belegt durch Hardware (nicht für Tasten verwenden):
 - **Pin 4 (5 V) und Pin 6 (GND): Lüfter.**
 - **Pin 2 (5 V): Verstärker VIN.**

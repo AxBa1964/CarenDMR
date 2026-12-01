@@ -19,7 +19,7 @@ DEFAULT_GPIO: dict[str, int] = {
     PTT: 4,
     FAV[0]: 17, FAV[1]: 27, FAV[2]: 22, FAV[3]: 5,
     PREV: 6, NEXT: 13,
-    LOUDER: 26, QUIETER: 19,
+    LOUDER: 26, QUIETER: 12,
     INFO: 23, X: 25, POWER: 24,
 }
 DEFAULT_VIBRATION_GPIO = 16

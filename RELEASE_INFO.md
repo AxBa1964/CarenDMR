@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.163
+# CarenDMR 0.2.1.164
+
+Box: Ton über I2S-Verstärker MAX98357A, Taste „leiser" auf Pin 32 (GPIO12), Verdrahtungsplan aktualisiert (`hardware/box/VERDRAHTUNG_PI4B.md`). Parallel-Zweige (Gehäuse `box2`, Verdrahtungsplan, Mikrofongehäuse) zusammengeführt.
+
+Aus 0.2.1.163:
 
 Box: Verdrahtungsplan für den Raspberry Pi 4B mit Bildern
 (`hardware/box/VERDRAHTUNG_PI4B.md`). Keine Programmänderung.

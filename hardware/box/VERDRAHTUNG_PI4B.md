@@ -1,9 +1,21 @@
 # CarenDMR-Box – Verdrahtung und Anschlüsse (Raspberry Pi 4B)
 
 Alles, was in der Box an den Raspberry Pi 4B angeschlossen wird: Strom, Lüfter,
-USB-Soundkarte, Mikrofon, Verstärker, Lautsprecher, Vibrationsmodul und die
-12 Tasten. Stand 0.2.1.163 (30.11.2026), Belegung wie gebaut und per
-`--box-selftest` am 29.11.2026 aufgenommen.
+I2S-Verstärker MAX98357A, Lautsprecher, Mikrofon, Vibrationsmodul und die
+12 Tasten. Stand 0.2.1.164 (01.12.2026).
+
+**Neu in 0.2.1.164 – Ton über I2S statt USB-Soundkarte** (Entscheidung 30.11.2026,
+im Gehäuse ist kein Platz für Soundkarte, Klinkenstecker und PAM8302):
+
+- Ausgabe: **I2S-Verstärker MAX98357A** an der GPIO-Leiste (ersetzt PAM8302 und
+  den Soundkarten-Ausgang).
+- Taste **„− leiser" zieht von Pin 35 auf Pin 32** um (Pin 35 ist jetzt der I2S-Wort-Takt).
+- Mikrofon in zwei Stufen: **Stufe 1** (jetzt) Elektret-Kapsel weiter an der
+  USB-Soundkarte (nur noch rote Buchse); **Stufe 2** I2S-Mikrofon **INMP441** am
+  Schwanenhals, dann entfällt die Soundkarte ganz.
+
+Die Tasten-, Lüfter- und Vibrations-Belegung ist wie gebaut und per
+`--box-selftest` am 29.11.2026 aufgenommen (bis auf den Umzug von „leiser").
 
 Quellen dieser Zusammenfassung: `docs/CARENDMR_BOX_KONZEPT.md` (Belegung,
 Verstärker, Mikrofon), `hardware/box/cad/README.md` (Einbau im Gehäuse),
@@ -54,9 +66,10 @@ Beispiel: GPIO24 liegt auf **Pin 18**, nicht auf Pin 24.
 |---|---|---|
 | Netzteil 5,1 V / 3 A (USB-C, offizielles empfohlen) | **USB-C-Buchse des Pi** (hinten) | einziges Kabel nach außen |
 
-- Gerader USB-C-Stecker durch die Öffnung in der Rückwand (13,2 × 7,2 mm).
-- Außen die **Kabelklemme** als Zugentlastung: Kabel von unten durch den Schlitz
-  in die Bohrung drücken, Platte mit 2 × M3 × 8 an der Rückwand festschrauben.
+- Neues Gehäuse `box2`: Die USB-C-Buchse des Pi liegt direkt in der Rückwand,
+  das Netzteil wird von außen eingesteckt (keine Kabelklemme mehr).
+- Altes Gehäuse `box_gehaeuse.py`: Stecker durch die Öffnung in der Rückwand
+  (13,2 × 7,2 mm), außen Kabelklemme mit 2 × M3 × 8.
 - Einschalten: Strom stecken (der große Kreis kann die Box derzeit nicht
   einschalten, siehe „Offen“). Ausschalten: großer Kreis 3 s halten, nach dem
   Abschalt-Ton den Stecker ziehen.
@@ -71,64 +84,67 @@ Beispiel: GPIO24 liegt auf **Pin 18**, nicht auf Pin 24.
 Der Lüfter hängt nur an 5 V und GND, belegt also keinen GPIO. Pin 4 und 6 sind
 damit belegt – dort nichts anderes anschließen.
 
-## 3. USB-Soundkarte (UGREEN, C-Media HS-100B)
+## 3. Verstärker MAX98357A und Lautsprecher
 
-| Was | Wohin |
-|---|---|
-| USB-Stecker der Soundkarte (Kabel 140 mm) | eine **USB-A-Buchse des Pi** (links) |
-| **grüne** Buchse (Kopfhörer-Ausgang) | Eingang des Verstärkers PAM8302 (Abschnitt 5) |
-| **rote** Buchse (Mikrofon-Eingang) | Mikrofon (Abschnitt 4) |
+Modul HW-792 mit Stiftleiste (Vin, GND, SD, GAIN, DIN, BCLK, LRC) und
+Schraubklemme für den Lautsprecher. Laut Aufdruck ohne Beschaltung: **9 dB
+Verstärkung, Ausgabe (L+R)/2** (Mono-Mischung). **SD und GAIN bleiben frei.**
+Anschluss am besten mit Dupont-Kabeln Buchse–Buchse (steckbar, ohne Löten).
 
-- Die Karte sitzt quer in der **Rasthalterung** unter dem hinteren Teil der
-  Tastenplatte; von oben eindrücken. Das USB-Kabel läuft durch die offene
-  Unterkante der Podest-Vorderwand zum Pi.
-- Welche USB-A-Buchse: nicht festgelegt, beide Arten funktionieren.
-  Empfehlung: eine **schwarze (USB 2.0)** Buchse; die blauen USB-3.0-Buchsen
-  können das 2,4-GHz-WLAN stören.
-- **Nicht** den eingebauten 3,5-mm-Ausgang des Pi verwenden (rauscht).
-- Prüfen nach dem Anstecken: `lsusb`, `arecord -l`, `aplay -l` zeigen die Karte
-  (Name `Device`). Danach in der Web-Verwaltung (Audio) Lautsprecher und Mikrofon
-  wählen – mit dmix-Einrichtung jeweils „default“
-  (`docs/CARENDMR_BOX_PI_EINRICHTUNG.md`, Abschnitt 8.4).
+| MAX98357A | Pi-Pin | GPIO | Hinweis |
+|---|---|---|---|
+| **Vin** | **Pin 2** (5 V) | – | Pin 4 ist durch den Lüfter belegt |
+| **GND** | **Pin 20** (GND) | – | |
+| **LRC** | **Pin 35** | GPIO19 | I2S-Wort-Takt – erst nach dem Umzug der Taste „leiser" |
+| **BCLK** | **Pin 12** | GPIO18 | I2S-Bit-Takt |
+| **DIN** | **Pin 40** | GPIO21 | Tondaten zum Verstärker |
+| **SD**, **GAIN** | frei lassen | – | |
+| Schraubklemme **+ / −** | Lautsprecher | – | **nie an Masse** (Brückenausgang) |
+
+- Lautsprecher Zuahaly **3 W / 8 Ω** (Modul: 4–8 Ω, 3 W).
+- Lautstärke nur in der Software (Web-Verwaltung bzw. Tasten + / −); der
+  MAX98357A hat kein Poti.
+- Treiber (Pi, einmalig): prüfen, ob das Overlay vorhanden ist –
+  `ls /boot/firmware/overlays | grep -i -e max98357 -e hifiberry-dac` –, dann in
+  `/boot/firmware/config.txt` die Zeile `dtoverlay=max98357a` ergänzen und neu
+  starten. `aplay -l` zeigt danach eine zusätzliche Karte. In der Web-Verwaltung
+  (Audio) diese Karte als **Lautsprecher** wählen.
+- Wenn in Stufe 2 das INMP441 dazukommt, braucht es ein Overlay für Wiedergabe
+  **und** Aufnahme (Kandidat `googlevoicehat-soundcard`, am Pi prüfen).
 
 ## 4. Mikrofon
 
-**Endausbau:** Elektret-Kapsel 6 mm im **Schwanenhals** (40 cm, M10×1, vorne Mitte
-im Deckel, eine Mutter oben, eine unten). Das Kabel läuft durch den Schwanenhals
-nach innen und endet in einem **3-poligen 3,5-mm-Stecker (TRS)** in der
-**roten Buchse** der Soundkarte. Die Soundkarte liefert die Speisespannung für
-die Kapsel.
+### Stufe 1 (jetzt): Elektret-Kapsel an der USB-Soundkarte
+
+Die USB-Soundkarte (UGREEN, C-Media HS-100B) bleibt **nur für das Mikrofon**: USB
+an eine **schwarze** USB-A-Buchse des Pi (die blauen USB-3.0-Buchsen können das
+WLAN stören), Kapsel-Stecker (3,5 mm, 3-polig TRS) in die **rote** Buchse. Die
+**grüne** Buchse bleibt leer. In der Web-Verwaltung (Audio) die Soundkarte als
+**Mikrofon** wählen.
 
 | Kapsel | Stecker |
 |---|---|
 | Minus (Anschluss, der mit dem Kapselgehäuse verbunden ist) | Schaft (Masse) |
 | Plus / Signal | Spitze |
 
-- Keine Handy-Mikrofone/Headsets mit **4-poligem** Stecker (TRRS) in die rote
-  Buchse – die Belegung passt nicht.
-- Keine Mikrofon-Verstärkermodule (MAX9814/MAX4466) – die liefern Linepegel.
-- Gegen Brummen: Kabel **kurz, verdrillt, geschirmt**, weg von Pi, Netzteil und
-  Lüfter; Ferritkern hilft.
-- Erste Tests ohne Löten: „USB Mini Mikrofon“ (BerryBase 125147) direkt in eine
-  USB-A-Buchse des Pi.
+### Stufe 2 (später): I2S-Mikrofon INMP441 am Schwanenhals
 
-## 5. Verstärker PAM8302 und Lautsprecher
+| INMP441 | Pi-Pin | GPIO | Hinweis |
+|---|---|---|---|
+| **VDD** | **Pin 1** (3,3 V) | – | nicht an 5 V |
+| **GND** | **Pin 9** (GND) | – | |
+| **SCK** | **Pin 12** | GPIO18 | gemeinsam mit Verstärker BCLK |
+| **WS** | **Pin 35** | GPIO19 | gemeinsam mit Verstärker LRC |
+| **SD** | **Pin 38** | GPIO20 | Daten vom Mikrofon |
+| **L/R** | am Modul an GND | – | linker Kanal; 5 Adern durch den Schwanenhals |
 
-| PAM8302 | Anschluss | Hinweis |
-|---|---|---|
-| **A+** | Stecker in der **grünen** Buchse: Spitze + Ring (zusammen) | Audio-Signal |
-| **A−** | Stecker in der grünen Buchse: Schaft | Audio-Masse |
-| **VIN** | **Pin 2** (5 V) | Pin 4 ist durch den Lüfter belegt |
-| **GND** | **Pin 20** (GND) | |
-| **SD** | an **VIN** (Verstärker immer an) | später an Pin 38 (GPIO20), siehe „Offen“ |
-| **OUT+** | Lautsprecher + | |
-| **OUT−** | Lautsprecher − | **nie an Masse** (Brückenausgang) |
-
-- Lautsprecher Zuahaly **3 W / 8 Ω**, rechts unter dem Deckel unter dem
-  Lochgitter, geklebt. PAM8302 ebenfalls geklebt.
-- Lautstärke **grob am Trimmpoti** des PAM8302, fein in der Software
-  (Web-Verwaltung bzw. Tasten + / −). Für den ersten Test das Poti weit
-  zurückdrehen.
+- **Pin 12 und Pin 35 haben je zwei Abnehmer.** Ein Kabel vom Pi und kurz vor
+  den Modulen per Lötstelle mit Schrumpfschlauch auf zwei Kabel aufteilen
+  (Y-Abzweig); zwei Adern in einem Dupont-Kontakt halten schlecht.
+- 40 cm I2S durch den Schwanenhals ist ungeprüft: erst auf dem Steckbrett mit
+  40 cm Kabel testen (Masse-Ader neben SCK, Adern verdrillt).
+- Mikrofongehäuse am Schwanenhals: Konzept in `docs/offene-punkte.md`.
+- Danach entfallen USB-Soundkarte und Elektret-Kapsel.
 
 ## 6. Vibrationsmodul (DAOKAI 5 V)
 
@@ -139,7 +155,7 @@ die Kapsel.
 | **VCC** | **noch nicht dokumentiert** – bitte nachtragen, wie gebaut |
 
 Hinweis zu VCC: Die beiden 5-V-Pins des Pi (2 und 4) sind schon durch Verstärker
-und Lüfter belegt. Wo VCC in der gebauten Box angeschlossen ist, steht bisher in
+und Lüfter belegt (das galt schon mit dem PAM8302). Wo VCC in der gebauten Box angeschlossen ist, steht bisher in
 keiner Unterlage.
 
 ## 7. Tasten (12 Stück)
@@ -162,7 +178,7 @@ parallel** – beide an Pin 7 und an Masse.
 | Taste 4 | **29** | 5 | `fav4` | |
 | ◀ links (zurück) | **31** | 6 | `prev` | |
 | ▶ rechts (vor) | **33** | 13 | `next` | |
-| − leiser | **35** | 19 | `quieter` | |
+| − leiser (umgezogen, vorher Pin 35) | **32** | 12 | `quieter` | |
 | + lauter | **37** | 26 | `louder` | |
 | • Info | **16** | 23 | `info` | |
 | X | **22** | 25 | `x` | |
@@ -176,12 +192,12 @@ Abschnitt „12-Tasten-Belegung“.
 
 | Pin | Art | Belegt mit | | Pin | Art | Belegt mit |
 |---|---|---|---|---|---|---|
-| 1 | 3,3 V | frei | | 2 | 5 V | **Verstärker VIN** |
+| 1 | 3,3 V | später **Mikrofon VDD** | | 2 | 5 V | **Verstärker Vin** |
 | 3 | GPIO2 | frei | | 4 | 5 V | **Lüfter +** |
 | 5 | GPIO3 | frei (Ein/Aus vorgesehen) | | 6 | GND | **Lüfter −** |
 | 7 | GPIO4 | **PTT** | | 8 | GPIO14 | frei |
-| 9 | GND | Masse, frei | | 10 | GPIO15 | frei |
-| 11 | GPIO17 | **Taste 1** | | 12 | GPIO18 | frei |
+| 9 | GND | später **Mikrofon GND** | | 10 | GPIO15 | frei |
+| 11 | GPIO17 | **Taste 1** | | 12 | GPIO18 | **I2S BCLK** (Verstärker BCLK, später Mikrofon SCK) |
 | 13 | GPIO27 | **Taste 2** | | 14 | GND | Masse, frei |
 | 15 | GPIO22 | **Taste 3** | | 16 | GPIO23 | **Info** |
 | 17 | 3,3 V | frei | | 18 | GPIO24 | **großer Kreis** |
@@ -191,14 +207,14 @@ Abschnitt „12-Tasten-Belegung“.
 | 25 | GND | Masse, frei | | 26 | GPIO7 | frei |
 | 27 | ID_SD | nicht benutzen | | 28 | ID_SC | nicht benutzen |
 | 29 | GPIO5 | **Taste 4** | | 30 | GND | Masse, frei |
-| 31 | GPIO6 | **◀ links** | | 32 | GPIO12 | frei |
+| 31 | GPIO6 | **◀ links** | | 32 | GPIO12 | **− leiser** (neu) |
 | 33 | GPIO13 | **▶ rechts** | | 34 | GND | Masse, frei |
-| 35 | GPIO19 | **− leiser** | | 36 | GPIO16 | **Vibration IN** |
-| 37 | GPIO26 | **+ lauter** | | 38 | GPIO20 | frei (später Verstärker SD) |
-| 39 | GND | Masse, frei | | 40 | GPIO21 | frei |
+| 35 | GPIO19 | **I2S LRC** (Verstärker LRC, später Mikrofon WS) | | 36 | GPIO16 | **Vibration IN** |
+| 37 | GPIO26 | **+ lauter** | | 38 | GPIO20 | später **Mikrofon SD** |
+| 39 | GND | Masse, frei | | 40 | GPIO21 | **I2S DIN** (Verstärker) |
 
-Welche der freien GND-Pins für die Tasten-Masse und das Vibrationsmodul
-tatsächlich benutzt sind, ist nicht dokumentiert – bei Bedarf in der Tabelle
+Für die Tasten-Masse und das Vibrationsmodul Pin 9 nicht mehr nehmen (Stufe 2:
+Mikrofon). Welche der freien GND-Pins tatsächlich benutzt sind, ist nicht dokumentiert – bei Bedarf in der Tabelle
 oben nachtragen.
 
 ## 9. Konfiguration (Software)
@@ -211,21 +227,27 @@ oben nachtragen.
   1 Lautsprecher, 2 Mikrofon, 3 Tasten (jede Taste wird einzeln mit GPIO gemeldet),
   4 Vibration. Vorher den Dienst stoppen: `sudo systemctl stop carendmr-box`.
 - GPIO-Pakete: `swig`, `liblgpio-dev` (System), `gpiozero`, `lgpio` (Python).
-- Audio: dmix-Einrichtung in `/etc/asound.conf`, damit Empfang und Ansagen
-  gleichzeitig spielen (`docs/CARENDMR_BOX_PI_EINRICHTUNG.md`, 8.4).
+- `"quieter": 12` (seit 0.2.1.164 auch die Vorgabe im Programm). Wer eine eigene
+  `keypad.local.json` mit `"quieter": 19` hat, muss sie auf 12 ändern.
+- Audio: Empfang und Ansagen laufen seit 0.2.1.143 über einen gemeinsamen Strom
+  (kein dmix mehr nötig). In der Web-Verwaltung (Audio) Lautsprecher = I2S-Karte,
+  Mikrofon = USB-Soundkarte (Stufe 1).
 
-## 10. Reihenfolge beim Zusammenbau
+## 10. Reihenfolge beim Umbau auf I2S (Stufe 1)
 
-1. Pi auf die 4 Säulen (M2,5 × 6 in Einschmelzmuttern), GPIO vorne, USB-C hinten.
-2. Lüfter an Pin 4 (+) und Pin 6 (−).
-3. Tasten verdrahten: gemeinsame Masse, dann jede Taste an ihren Pin.
-4. Vibrationsmodul an Pin 36, GND und VCC.
-5. PAM8302: VIN Pin 2, GND Pin 20, SD an VIN, Lautsprecher an OUT+/OUT−.
-6. Soundkarte in die Halterung, USB an den Pi, Klinke vom Verstärker in **grün**,
-   Mikrofon in **rot**.
-7. Netzteil durch die Rückwand an USB-C, Kabelklemme anschrauben.
-8. Vor dem Schließen: `--box-selftest` (alle 4 Punkte), dann Deckel mit
-   6 × M3 × 6.
+1. Dienst stoppen: `sudo systemctl stop carendmr-box`.
+2. Taste „− leiser" von **Pin 35 auf Pin 32** umstecken bzw. umlöten;
+   `config/keypad.local.json`: `"quieter": 12`.
+3. PAM8302 und das Kabel aus der grünen Buchse entfernen.
+4. MAX98357A anschließen (Tabelle Abschnitt 3), Lautsprecher an die Schraubklemme.
+5. Overlay `dtoverlay=max98357a` eintragen, neu starten, `aplay -l` prüfen.
+6. `--box-selftest`: 1 Lautsprecher (I2S-Karte), 2 Mikrofon (USB-Soundkarte),
+   3 Tasten (leiser meldet GPIO12).
+7. Web-Verwaltung Audio: Geräte wählen, Probeton, „Betrieb neu starten",
+   Papagei-Test.
+
+Einbau ins neue Gehäuse `box2`: `hardware/box/cad/README.md` (Kabel zuerst an den
+Pi stecken, dann den Pi von vorne einschieben).
 
 ## Offen
 
@@ -233,7 +255,8 @@ oben nachtragen.
   **Pin 5 (GPIO3)** kann den Pi aus dem heruntergefahrenen Zustand wecken.
   Entweder den großen Kreis auf Pin 5 umlöten (dann in `keypad.local.json`
   `"power": 3`), oder weiter per Stromstecker einschalten.
-- **Verstärker stumm zwischen Tönen:** SD später von VIN auf **Pin 38** (GPIO20)
-  umlegen; braucht noch Software.
+- **Verstärker stumm zwischen Tönen:** Pin 38 (GPIO20) ist jetzt fürs Mikrofon
+  reserviert. Falls der MAX98357A in Pausen rauscht, SD an einen anderen freien
+  GPIO (z. B. Pin 26, GPIO7) legen; braucht dann Software.
 - **Vibrationsmodul VCC** und die benutzten GND-Pins: wie gebaut nachtragen.
 - **Kabelfarben**: in der Tastentabelle nachtragen.
