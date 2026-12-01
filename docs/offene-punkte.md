@@ -94,8 +94,13 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
       Tastmarke (Rille) vorne für Caren. Das Gehäuse wird auf den Hals geschraubt und
       kontert gegen dessen Hülse. Drähte direkt angelötet, keine Stiftleiste.
       L/R am Modul an GND, also 5 Adern durch den Hals.
-      Vorher messen: Platinendicke, Bauteilhöhe Rückseite, Länge und Ø der
-      Endhülse, Gewindelänge über der Mutter. Erst Prüfschablone drucken.
+      Gemessen (01.12.2026, Modul geliefert): Ø14, Platine 1,0 dick, mit Mikrofon
+      2,0 hoch. Fotos: Vorderseite = Beschriftung + Schallloch mittig, Rückseite =
+      INMP441 (U1) mittig, R und C daneben, Lötaugen in zwei Dreierreihen am Rand.
+      → Vorderseite zum Mund, Dichtring innen max. Ø6 (zwischen den Lötreihen),
+      Drähte von der Rückseite anlöten, Stege nur quer zu den Lötreihen.
+      Noch offen: Maß quer zu den Lötreihen (12?), Ø und Länge der Endhülse am
+      Schwanenhals. Erst Prüfschablone drucken.
       **Konflikt:** INMP441 ist digital (I2S) und passt nicht an die USB-Soundkarte.
       Am Pi braucht es GPIO18 (Pin 12), GPIO19 (Pin 35, derzeit „− leiser“) und
       GPIO20 (Pin 38, derzeit PAM8302 SD). Zwei Tasten bzw. Leitungen müssten
