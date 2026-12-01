@@ -83,7 +83,9 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
 - [ ] **Wunsch: Mikrofongehäuse am Schwanenhals für INMP441** (Konzept 01.12.2026,
       noch nicht umgesetzt). Modul: rund Ø14 mit zwei Abflachungen auf 12 mm,
       6 Lötaugen (SCK, WS, L/R, SD, VDD, GND), Schallloch mittig (Bottom-Port).
-      Schwanenhals-Ende M10×1, Gewinde ca. 10 mm, Mutter 5 dick, SW14, Bohrung Ø6,5.
+      Schwanenhals-Ende M10×1, Gewinde 8 lang (gemessen), Mutter 5 dick, SW14,
+      Kabelbohrung Ø6,5 (gemessen). Mutter trägt 5 mm, 3 mm Gewinde ragen in den
+      Kabelraum; Mutter kontert gegen die Endhülse.
       Konzept: Zylinder ca. Ø21 × 22 mm, zweiteilig.
       Unterteil: Sechskanttasche SW14,3 × 5,3 unten (Mutter eingepresst), darüber
       Kabelraum (Ø ca. 15, ca. 7 hoch). Darauf die Auflage für die Platine: zwei
@@ -99,8 +101,8 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
       INMP441 (U1) mittig, R und C daneben, Lötaugen in zwei Dreierreihen am Rand.
       → Vorderseite zum Mund, Dichtring innen max. Ø6 (zwischen den Lötreihen),
       Drähte von der Rückseite anlöten, Stege nur quer zu den Lötreihen.
-      Noch offen: Maß quer zu den Lötreihen (12?), Ø und Länge der Endhülse am
-      Schwanenhals. Erst Prüfschablone drucken.
+      Noch offen: Maß quer zu den Lötreihen (12?), Entscheidung I2S/Elektret.
+      Erst Prüfschablone drucken.
       **Konflikt:** INMP441 ist digital (I2S) und passt nicht an die USB-Soundkarte.
       Am Pi braucht es GPIO18 (Pin 12), GPIO19 (Pin 35, derzeit „− leiser“) und
       GPIO20 (Pin 38, derzeit PAM8302 SD). Zwei Tasten bzw. Leitungen müssten
