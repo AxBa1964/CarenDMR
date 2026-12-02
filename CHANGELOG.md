@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1.178 – Box: Maße Mikrofonmodul für den Halter
+
+- Offene Punkte: Platine Ø14 mm, Stiftreihen 8 mm Mitte–Mitte (gemessen). Keine Programmänderung.
+
 ## 0.2.1.177 – Box: Entwurf Mikrofonhalter nach Skizze des Nutzers
 
 - Offene Punkte: Halter mit der Deckelplatte neu gedruckt, unterer Arm ca. 5 cm, Knickgelenk, oberer Arm ca. 6 cm mit Kopf; Kopf nimmt das Modul mit 6 Einzel-Dupont-Steckern ohne Löten auf. Vorschlag Halbschalen und Rastgelenk; offene Maße. Keine Programmänderung.

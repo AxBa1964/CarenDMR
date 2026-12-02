@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.177
+# CarenDMR 0.2.1.178
+
+Box: Maße des Mikrofonmoduls (Ø14, Stiftreihen 8 mm) für den Halter eingetragen. Keine Programmänderung.
+
+Aus 0.2.1.177:
 
 Box: Entwurf für den Mikrofonhalter (Deckelplatte mit Knickarm, Kopf für das gesteckte Modul) in den offenen Punkten. Keine Programmänderung.
 

@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.177.
+Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.178.
 
 Erledigtes steht im `CHANGELOG.md`, nicht hier. Ältere, ausführliche Fassungen
 dieser Datei liegen in Git (z. B. Zweig `stand/0.2.1.159`, Commit 91d0ba5).
@@ -116,8 +116,8 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
       Kabel eingelegt statt gefädelt; Gelenk mit **Rasten** (Zahnscheiben, M4-Achse,
       Rändelmutter, ca. 15°-Stufen, −15…+45°), Kabel durch die Achsmitte; Kopf vorn
       offen mit Schaumstoff. Prüfschablone für den Kopf zuerst.
-      Offen (Nutzer): Platinen-Ø und Reihenabstand (Stiftmitte–Stiftmitte) messen;
-      Arm zeigt zur Vorderseite (Tasten)? Rasten oder Reibung?
+      Gemessen (Nutzer): Platine **Ø14 mm**, Stiftreihen **8 mm** (Stiftmitte–Stiftmitte).
+      Offen (Nutzer): Arm zeigt zur Vorderseite (Tasten)? Rasten oder Reibung?
 - [ ] **Mikrofongehäuse INMP441** (0.2.1.163–0.2.1.165, `hardware/mikrofon/cad/`,
       README mit Druck und Montage; Mutter von oben, Platinensitz als Ring
       `mic_ring`, alles ohne Stützen). Stand 01.12.2026: zusammengebaut, Klangtest
