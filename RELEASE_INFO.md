@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.195
+# CarenDMR 0.2.1.196
+
+Box: X lang wechselt zwischen DMR und FM-Funknetz (FM vorerst nur Empfang, Senden gesperrt bis zur CarenFM-Freigabe).
+
+Aus 0.2.1.195:
 
 Box-Web: Unter System sucht und installiert die Box Updates von GitHub selbst (nur Vorspulen, Pakete bei Bedarf, Betrieb startet neu).
 

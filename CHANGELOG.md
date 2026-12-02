@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1.196 – Box: Netzwechsel DMR ↔ FM (X lang), FM nur Empfang
+
+- **Netzwechsel DMR ↔ FM-Funknetz mit X lang** (bisher „noch nicht eingerichtet“): Ansage „Wechsle zu …“, DMR wird getrennt (Talkgroup bleibt gemerkt), die Box meldet sich im FM-Funknetz auf der gespeicherten Talkgroup an; X lang erneut → zurück zu DMR. Der FM-Ton läuft durch dieselbe Empfangs-Lane des Box-Mischers (16 kHz, auf die Geräterate umgerechnet) – Lautstärke, Stummschaltung und AGC gelten für beide Netze.
+- Im FM-Netz: Favoriten und Hotliste des FM-Netzes, „Wo bin ich“ nennt „Netz FM-Funknetz … nur Empfang“, „Wer war das?“ das Rufzeichen vom Reflektor. **Senden ist gesperrt** (Ansage), bis CarenFM vom Betreiber freigegeben ist.
+- Klappt die FM-Anmeldung nicht (z. B. „Software/Version nicht zugelassen“), FM nicht eingerichtet oder libopus fehlt: Klartext-Ansage, die Box bleibt bzw. geht zurück zu DMR. Reißt die FM-Verbindung ab, ebenfalls zurück zu DMR. Nach dem WLAN-Hotspot wird das aktive Netz neu verbunden.
+- Neu `carendmr/box/fm_operation.py` (`BoxFmOperation`, `BoxNetworkSwitcher`, `make_fm_operation`), `BoxOperation.disconnect`, `BoxMixerOutput.write_rx(…, src_rate=…)`, `BoxKeypadActions.set_network`.
+- Test `tests/test_box_netzwechsel_021196.py`.
+
 ## 0.2.1.195 – Box-Web: Update-Funktion
 
 - **Web → System → Update:** „Nach Updates suchen“ holt den Stand von GitHub (`git fetch origin main`) und zeigt installierte und verfügbare Version samt Anzahl der Änderungen; „Update installieren“ spult nur vor (`git merge --ff-only origin/main`, nie Überschreiben), installiert bei geänderter `requirements-box.txt` die Box-Pakete nach (`.venv/bin/python -m pip install -r requirements-box.txt`) und startet den Betrieb nach 3 s neu (die Seite wird vorher noch ausgeliefert). Einstellungen (`*.local.json`) bleiben unberührt.

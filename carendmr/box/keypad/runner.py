@@ -505,15 +505,36 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         except Exception as error:
             _log.warning("Web-Verwaltung nach Hotspot nicht gestartet: %s", error)
         try:
-            if operation.talkgroup is None:
-                operation.connect(default_talkgroup(project_root))
+            active = switcher.operation   # DMR oder FM, je nach aktivem Netz
+            if active.talkgroup is None:
+                active.connect(default_talkgroup(project_root))
             else:
-                operation.connect(operation.talkgroup, operation.timeslot, operation.call_type)
+                active.connect(active.talkgroup, active.timeslot or 2, active.call_type)
         except Exception as error:
             _log.warning("Neu verbinden nach Hotspot fehlgeschlagen: %s", error)
 
     hotspot = KeypadHotspot(project_root, announce=announcer.announce,
                             before=admin_close, after=_after_hotspot)
+
+    # X lang: Netz DMR ↔ FM-Funknetz (0.2.1.196, FM nur Empfang). Der FM-Ton läuft
+    # durch dieselbe Empfangs-Lane des Mischers wie DMR.
+    from carendmr.box.fm_operation import BoxNetworkSwitcher, make_fm_operation
+
+    actions_ref: dict = {}
+
+    def _fm_lost(reason: str) -> None:
+        _log.warning("FM-Verbindung beendet: %s", reason)
+        result = switcher.fm_lost()
+        actions = actions_ref.get("actions")
+        if result is not None and actions is not None:
+            actions.set_network(result[0], result[1])
+            announcer.announce(result[2])
+
+    switcher = BoxNetworkSwitcher(
+        operation,
+        lambda: make_fm_operation(project_root, dmr=operation, mixer=mixer, on_disconnect=_fm_lost),
+        dmr_default_talkgroup=lambda: default_talkgroup(project_root),
+    )
     actions = BoxKeypadActions(
         operation, favorites, announcer,
         volume_step_percent=config.volume_step_percent,
@@ -532,7 +553,9 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         # Bedienung live aus der Datei lesen: Web-Änderungen wirken sofort.
         behavior_provider=lambda: load_keypad_config(project_root).behavior,
         wifi_setup_action=hotspot.toggle,
+        network_switch=switcher.toggle,
     )
+    actions_ref["actions"] = actions
     controller = KeypadController(actions)
 
     try:
@@ -611,6 +634,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
     finally:
         source.close()
         admin_close()
+        switcher.close()
         operation.close()
         announcer.close()
         mixer.close()

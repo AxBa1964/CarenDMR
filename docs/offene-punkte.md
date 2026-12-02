@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 02.12.2026, Version 0.2.1.195.
+Einzige Quelle für den Projektstand. Stand: 02.12.2026, Version 0.2.1.196.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -64,11 +64,15 @@ Rückmeldung je Punkt: „ok" oder „Problem: …".
       (ersetzt `git pull` per SSH); Betrieb startet neu, Version in der Übersicht neu?
       Meldet es „lokale Änderungen“: `git status` am Pi zeigen.
 
+- [ ] **0.2.1.196**: X lang → „Wechsle zu FM-Funknetz“; solange CarenFM nicht
+      freigegeben ist: Ansage „FM-Anmeldung fehlgeschlagen … Zurück zu DMR“, DMR läuft
+      wieder. Braucht `sudo apt install libopus0`.
+
 ## 2. Box-Software (zu bauen, nach „jetzt umsetzen")
 
-Nutzer 02.12.2026: alle Punkte 1–7 bauen (7 ohne FM-Senden).
+Punkte 1–7 vom 02.12.2026 sind gebaut (0.2.1.188–196). Offen: FM-Senden erst nach
+CarenFM-Freigabe (Abschnitt 4).
 
-7. [ ] **Netzwechsel DMR ↔ FM** (X lang); FM-Senden erst nach CarenFM-Freigabe.
 
 ## 3. Hardware
 

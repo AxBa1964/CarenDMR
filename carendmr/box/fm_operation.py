@@ -1,0 +1,277 @@
+"""FM-Funknetz in der Box – nur Empfang (0.2.1.196).
+
+``BoxFmOperation`` bietet dieselben Methoden, die die Tastatur-Aktionen an der
+DMR-``BoxOperation`` benutzen (``connect``, ``talkgroup``, ``ready``, Lautstärke …),
+damit Favoriten/Hotliste und „Wo bin ich“ im FM-Netz genauso funktionieren.
+Lautstärke, Stummschaltung und AGC gelten für beide Netze gemeinsam: Der FM-Ton
+läuft durch dieselbe Empfangs-Lane des Box-Mischers, deshalb werden diese Werte
+an die DMR-Seite weitergereicht.
+
+Senden ist gesperrt, bis CarenFM vom Betreiber freigegeben ist.
+
+``BoxNetworkSwitcher`` wechselt DMR ↔ FM (Taste X lang): erst das eine Netz
+trennen, dann das andere verbinden; klappt FM nicht, zurück zu DMR.
+"""
+from __future__ import annotations
+
+import logging
+import threading
+from dataclasses import replace
+from pathlib import Path
+from typing import Any, Callable
+
+_log = logging.getLogger("carendmr.box.fm")
+
+TX_BLOCKED = ("Senden im FM-Funknetz ist noch nicht freigegeben. "
+              "Zum Senden mit X lang zurück zu DMR wechseln.")
+FM_SAMPLE_RATE = 16000
+
+
+class FmUnavailable(RuntimeError):
+    """FM-Empfang nicht möglich (Klartext für die Ansage)."""
+
+
+class _MixerFmOutput:
+    """FM-PCM (16 kHz, int16) in die Empfangs-Lane des Box-Mischers."""
+
+    def __init__(self, mixer: Any) -> None:
+        self._mixer = mixer
+
+    def start(self) -> None:
+        self._mixer.start()
+
+    def write(self, samples) -> None:
+        self._mixer.write_rx(samples, src_rate=FM_SAMPLE_RATE)
+
+    def close(self) -> None:
+        self._mixer.clear_rx()
+
+
+class BoxFmOperation:
+    network = "fm"
+    call_type = "group"
+    timeslot = None
+    transmitting = False
+    tx_blocked_reason = TX_BLOCKED
+
+    def __init__(self, config, *, dmr, output, decoder_factory: Callable[[], Any],
+                 receiver_factory=None, on_disconnect: Callable[[str], None] | None = None) -> None:
+        self._config = config
+        self._dmr = dmr
+        self._output = output
+        self._decoder_factory = decoder_factory
+        if receiver_factory is None:
+            from carendmr.svxreflector.listen import FmReceiver as receiver_factory
+        self._receiver_factory = receiver_factory
+        self._on_disconnect = on_disconnect
+        self._receiver = None
+        self._thread: threading.Thread | None = None
+        self._stop = threading.Event()
+        self._lock = threading.Lock()
+        self.talkgroup: int | None = None
+        self._last_talker = ""
+
+    # ------------------------------------------------------- Verbindung
+    @property
+    def ready(self) -> bool:
+        receiver = self._receiver
+        return receiver is not None and not receiver.disconnected.is_set()
+
+    def connect(self, talkgroup: int, timeslot: int = 2, call_type: str = "group",
+                *, wait_seconds: float | None = None) -> bool:
+        """(Neu) anmelden auf ``talkgroup``. Wirft ``FmUnavailable`` bei Fehlschlag."""
+        from carendmr.svxreflector.client import FmConnectionError
+
+        with self._lock:
+            self._close_receiver()
+            config = replace(self._config, talkgroup=int(talkgroup))
+            receiver = self._receiver_factory(
+                config, decoder=self._decoder_factory(), output=self._output,
+                say=lambda text: _log.info("FM: %s", text))
+            try:
+                receiver.start()
+            except FmConnectionError as error:
+                try:
+                    receiver.close()
+                except Exception:
+                    pass
+                raise FmUnavailable(f"FM-Anmeldung fehlgeschlagen: {error}") from error
+            self._receiver = receiver
+            self.talkgroup = int(talkgroup)
+            self._stop = threading.Event()
+            self._thread = threading.Thread(target=self._loop, args=(receiver, self._stop),
+                                            name="CarenDMR-FM", daemon=True)
+            self._thread.start()
+        return True
+
+    def _loop(self, receiver, stop: threading.Event) -> None:
+        while not stop.is_set():
+            try:
+                receiver.process(0.2)
+            except Exception:
+                _log.exception("FM-Empfang")
+            talker = getattr(receiver, "_talker", None)
+            if talker:
+                self._last_talker = talker
+            if receiver.disconnected.is_set():
+                if not stop.is_set() and self._on_disconnect is not None:
+                    self._on_disconnect(receiver.stats.disconnect_reason or "unbekannt")
+                return
+
+    def _close_receiver(self) -> None:
+        self._stop.set()
+        receiver, self._receiver = self._receiver, None
+        if receiver is not None:
+            try:
+                receiver.close()
+            except Exception:
+                pass
+        thread, self._thread = self._thread, None
+        if thread is not None and thread is not threading.current_thread():
+            thread.join(timeout=2.0)
+
+    def close(self) -> None:
+        with self._lock:
+            self._close_receiver()
+
+    # ------------------------------------------------------------ Senden
+    def start_tx(self) -> None:
+        raise FmUnavailable(TX_BLOCKED)
+
+    def stop_tx(self) -> None:
+        pass
+
+    # ------------------------------------------------------ Wer spricht
+    def spoken_talker(self) -> str:
+        receiver = self._receiver
+        current = getattr(receiver, "_talker", None) if receiver is not None else None
+        if current:
+            return f"Es spricht {current}."
+        if self._last_talker:
+            return f"Zuletzt gehört: {self._last_talker}."
+        return "Noch keine Station gehört."
+
+    def current_call(self):
+        return None
+
+    def last_heard(self):
+        return None
+
+    # ----------------------------------- gemeinsam mit DMR (eine Empfangs-Lane)
+    @property
+    def output_volume_percent(self) -> int:
+        return self._dmr.output_volume_percent
+
+    def set_output_volume_percent(self, percent: int) -> int:
+        return self._dmr.set_output_volume_percent(percent)
+
+    @property
+    def receive_muted(self) -> bool:
+        return self._dmr.receive_muted
+
+    def set_receive_muted(self, muted: bool) -> None:
+        self._dmr.set_receive_muted(muted)
+
+    @property
+    def agc_enabled(self) -> bool:
+        return self._dmr.agc_enabled
+
+    def set_agc_enabled(self, enabled: bool, *, persist: bool = False) -> None:
+        self._dmr.set_agc_enabled(enabled, persist=persist)
+
+
+def make_fm_operation(project_root: Path, *, dmr, mixer,
+                      on_disconnect: Callable[[str], None] | None = None) -> BoxFmOperation:
+    """Baut den FM-Empfang aus der gespeicherten Konfiguration (wirft ``FmUnavailable``)."""
+    from carendmr.app_paths import native_dir
+    from carendmr.svxreflector.config import FmConfigError, load_fm_config
+    from carendmr.svxreflector.opus import OpusDecoder, OpusError, OpusUnavailableError
+
+    try:
+        config = load_fm_config(project_root)
+    except FmConfigError as error:
+        raise FmUnavailable("Das FM-Funknetz ist noch nicht eingerichtet. Bitte in der "
+                            "Web-Verwaltung unter FM-Funknetz eintragen.") from error
+    native = native_dir(project_root)
+
+    def decoder():
+        return OpusDecoder(FM_SAMPLE_RATE, native_dir=native)
+
+    try:
+        decoder().close()  # Opus vorhanden? (libopus)
+    except (OpusUnavailableError, OpusError) as error:
+        raise FmUnavailable("Für das FM-Funknetz fehlt die Opus-Bibliothek. Auf dem Pi: "
+                            "sudo apt install libopus0.") from error
+    return BoxFmOperation(config, dmr=dmr, output=_MixerFmOutput(mixer),
+                          decoder_factory=decoder, on_disconnect=on_disconnect)
+
+
+class BoxNetworkSwitcher:
+    """X lang: DMR ↔ FM. Liefert nach dem Wechsel (Netz, Operation, Ansage)."""
+
+    def __init__(self, dmr, fm_factory: Callable[[], Any], *,
+                 dmr_default_talkgroup: Callable[[], int]) -> None:
+        self._dmr = dmr
+        self._fm_factory = fm_factory
+        self._dmr_default = dmr_default_talkgroup
+        self._fm = None
+        self.network = "dmr"
+        self._lock = threading.Lock()
+
+    @property
+    def operation(self):
+        return self._fm if self.network == "fm" and self._fm is not None else self._dmr
+
+    def toggle(self) -> tuple[str, Any, str]:
+        with self._lock:
+            if self.network == "dmr":
+                return self._to_fm()
+            return self._to_dmr("Netz DMR")
+
+    def _to_fm(self) -> tuple[str, Any, str]:
+        try:
+            if self._fm is None:
+                self._fm = self._fm_factory()
+        except FmUnavailable as error:
+            return "dmr", self._dmr, str(error)
+        talkgroup = self._fm.talkgroup or self._fm._config.talkgroup
+        try:
+            self._dmr.disconnect()
+        except Exception as error:
+            _log.warning("DMR trennen vor FM: %s", error)
+        try:
+            self._fm.connect(talkgroup)
+        except FmUnavailable as error:
+            self._reconnect_dmr()
+            return "dmr", self._dmr, f"{error} Zurück zu DMR."
+        self.network = "fm"
+        return "fm", self._fm, (f"Netz FM-Funknetz, Talkgroup {talkgroup}. Nur Empfang.")
+
+    def _to_dmr(self, text: str) -> tuple[str, Any, str]:
+        if self._fm is not None:
+            self._fm.close()
+        self.network = "dmr"
+        self._reconnect_dmr()
+        tg = self._dmr.talkgroup
+        return "dmr", self._dmr, f"{text}, Talkgroup {tg}." if tg is not None else f"{text}."
+
+    def fm_lost(self) -> tuple[str, Any, str] | None:
+        """FM-Verbindung abgerissen → zurück zu DMR (vom Empfangs-Thread gemeldet)."""
+        with self._lock:
+            if self.network != "fm":
+                return None
+            return self._to_dmr("FM-Verbindung beendet. Netz DMR")
+
+    def _reconnect_dmr(self) -> None:
+        tg = self._dmr.talkgroup
+        try:
+            if tg is None:
+                self._dmr.connect(self._dmr_default())
+            else:
+                self._dmr.connect(tg, self._dmr.timeslot, self._dmr.call_type)
+        except Exception as error:
+            _log.warning("DMR neu verbinden: %s", error)
+
+    def close(self) -> None:
+        if self._fm is not None:
+            self._fm.close()

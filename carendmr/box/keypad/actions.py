@@ -133,6 +133,7 @@ class BoxKeypadActions:
         shutdown_message: str = DEFAULT_SHUTDOWN_MESSAGE,
         behavior_provider: Callable[[], BehaviorConfig] | None = None,
         wifi_setup_action: Callable[[], None] | None = None,
+        network_switch: Callable[[], tuple[str, object, str]] | None = None,
     ) -> None:
         self._op = operation
         self._fav = favorites
@@ -166,6 +167,8 @@ class BoxKeypadActions:
         self._browse_index = -1
         # Info + Kreis zusammen: WLAN-Einrichtungs-Hotspot an/abbrechen (0.2.1.189).
         self._wifi_setup = wifi_setup_action
+        # X lang: Netz DMR ↔ FM (0.2.1.196). Liefert (Netz, Operation, Ansage).
+        self._network_switch = network_switch
 
     @staticmethod
     def _default_background(func: Callable[[], None]) -> None:
@@ -199,6 +202,11 @@ class BoxKeypadActions:
     def ptt_start(self) -> None:
         # Lautsprecher zuerst still machen, damit nichts mitgesendet wird.
         self._say.silence()
+        blocked = getattr(self._op, "tx_blocked_reason", "")
+        if blocked:
+            # FM-Funknetz: Senden noch nicht freigegeben (CarenFM).
+            self._say.announce(blocked, interrupt=False)
+            return
         if not getattr(self._op, "ready", False):
             # Nicht sendebereit (keine aktive Verbindung) – kurze, passende Ansage.
             self._say.announce("Noch nicht verbunden.", interrupt=False)
@@ -371,6 +379,11 @@ class BoxKeypadActions:
             where = f"Talkgroup {talkgroup}, {art}."
         # Lautstärke als Stufe ansagen (wie die Lauter/Leiser-Tasten), nicht als
         # krummen Prozentwert – sonst hieße es z. B. „280 Prozent" statt „Stufe 7".
+        if self._network == "fm":
+            where = (f"Talkgroup {talkgroup}, nur Empfang." if talkgroup is not None
+                     else "Keine Talkgroup verbunden.")
+            self._say.announce(f"Netz FM-Funknetz. {where} Lautstärke {self._volume_level()}.")
+            return
         self._say.announce(f"Netz DMR. {where} Lautstärke {self._volume_level()}.")
 
     def full_status(self) -> None:
@@ -382,6 +395,10 @@ class BoxKeypadActions:
     # --------------------------------------------------------- Schritt 3
     def who_was_that(self) -> None:
         """X kurz: Sagt an, wer gerade spricht bzw. zuletzt gehört wurde."""
+        spoken_talker = getattr(self._op, "spoken_talker", None)
+        if callable(spoken_talker):  # FM-Funknetz: Rufzeichen kommt vom Reflektor
+            self._say.announce(spoken_talker())
+            return
         phonetic = bool(getattr(self._behavior(), "callsign_phonetic", True))
         call = self._op.current_call()
         if call is not None:
@@ -403,7 +420,30 @@ class BoxKeypadActions:
         self._say.announce("Noch keine Station gehört.")
 
     def switch_network(self) -> None:
-        self._say.announce("Netzwechsel ist noch nicht eingerichtet.")
+        """X lang: Netz DMR ↔ FM-Funknetz (FM nur Empfang)."""
+        if self._network_switch is None:
+            self._say.announce("Netzwechsel ist hier nicht verfügbar.")
+            return
+        target = "DMR" if self._network == "fm" else "FM-Funknetz"
+        self._say.announce(f"Wechsle zu {target}.")
+        switch = self._network_switch
+
+        def work() -> None:
+            try:
+                network, operation, text = switch()
+            except Exception as error:
+                self._say.announce(f"Netzwechsel nicht möglich: {error}", interrupt=False)
+                return
+            self.set_network(network, operation)
+            self._say.announce(text, interrupt=False)
+        self._background(work)
+
+    def set_network(self, network: str, operation) -> None:
+        """Aktives Netz und zugehörige Operation setzen (Favoriten/Hotliste je Netz)."""
+        if network != self._network:
+            self._browse_index = -1
+        self._network = network
+        self._op = operation
 
     # ------------------------------------------------------- Web-Verwaltung
     def start_admin(self) -> None:

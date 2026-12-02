@@ -187,9 +187,13 @@ class BoxMixerOutput:
                     self.ann_dropped_samples += drop // 2
             buffer.extend(data)
 
-    def write_rx(self, samples: Any) -> None:
-        """Empfangs-PCM (int16, ``rx_sample_rate``) in die RX-Lane schreiben."""
-        data = self._encode(samples, self._rx_rate, normalized=False)
+    def write_rx(self, samples: Any, src_rate: int | None = None) -> None:
+        """Empfangs-PCM (int16) in die RX-Lane schreiben.
+
+        ``src_rate``: Abtastrate der Samples; Vorgabe ``rx_sample_rate`` (DMR 8 kHz).
+        Das FM-Funknetz liefert 16 kHz (0.2.1.196).
+        """
+        data = self._encode(samples, int(src_rate or self._rx_rate), normalized=False)
         bound = int(self._out_rate * self._rx_buffer_seconds * 2) or (len(data) + 2)
         self._append(self._rx_buf, data, bound, is_rx=True)
 

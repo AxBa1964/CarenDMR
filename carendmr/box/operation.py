@@ -270,6 +270,13 @@ class BoxOperation:
                      f"{stats.decoded_codewords} dekodiert.")
         self._say(line)
 
+    def disconnect(self) -> None:
+        """DMR trennen, Talkgroup merken (Netzwechsel zu FM, 0.2.1.196)."""
+        with self._connect_lock:
+            if self._transmitting:
+                self.stop_tx()
+            self.controller.disconnect(wait_timeout=6.0)
+
     def close(self) -> None:
         try:
             if self._transmitting:

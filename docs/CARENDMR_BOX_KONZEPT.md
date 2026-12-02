@@ -591,7 +591,7 @@ die gemessene GPIO-Zuordnung (oben).
 | + (26) | lauter, neuen Pegel ansagen | – | – |
 | − (19) | leiser, neuen Pegel ansagen | – | – |
 | • Info (23) | „Wo bin ich": Netz, Talkgroup, Lautstärke | voller Status: WLAN/IP, Web-Adresse, Version | letzte Ansage wiederholen |
-| X (25) | „Wer war das?": letzte Station (Rufzeichen, Name, TG, vor wie viel Sekunden) | Netz wechseln DMR ↔ FM, Ansage | – |
+| X (25) | „Wer war das?": letzte Station (Rufzeichen, Name, TG, vor wie viel Sekunden) | Netz wechseln DMR ↔ FM, Ansage (FM vorerst nur Empfang, 0.2.1.196) | – |
 | ◯ großer Kreis (24) | Empfang stumm/laut (nur RX; jede andere Taste hebt auf) | 3 s: Herunterfahren mit Ansage | dreimal: Web-Verwaltung ansagen |
 | Info + ◯ zusammen | WLAN-Einrichtungs-Hotspot öffnen / abbrechen (0.2.1.189) | – | – |
 
