@@ -70,6 +70,10 @@ class BoxWebApp:
         self._contacts_factory = contacts_factory
         self._history_factory = history_factory
 
+    def attach_receive_service(self, receive_service) -> None:
+        """Reicht den Funkkern nach (Web-Verwaltung lief schon vor dem Funk, 0.2.1.188)."""
+        self._receive_service = receive_service
+
     @staticmethod
     def _default_station(project_root: Path):
         from carendmr.application.station_settings_service import StationSettingsService

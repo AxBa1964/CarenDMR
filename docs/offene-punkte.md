@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 02.12.2026, Version 0.2.1.187.
+Einzige Quelle für den Projektstand. Stand: 02.12.2026, Version 0.2.1.188.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -39,11 +39,14 @@ Rückmeldung je Punkt: „ok" oder „Problem: …".
       ausgeschaltet“ mit 1×/2× Vibration; AGC bleibt nach Neustart (auch nach
       Lautstärke-Tasten); `--box-selftest` alle vier Punkte.
 
+- [ ] **0.2.1.188**: Station vorübergehend umbenennen (`config/brandmeister.local.json`
+      → `…bak.local.json`), Box neu starten → Ansage mit Adresse, Web erreichbar;
+      Station eintragen → „Box startet“, Funk läuft, Anmeldung im Browser bleibt.
+
 ## 2. Box-Software (zu bauen, nach „jetzt umsetzen")
 
 Nutzer 02.12.2026: alle Punkte 1–7 bauen (7 ohne FM-Senden).
 
-1. [ ] **Web-Verwaltung ohne DMR-Station**: frische Karte → Admin-Web trotzdem anbieten.
 2. [ ] **Tastengriff für erneuten Hotspot**: Info + großer Kreis gleichzeitig
       (Nutzer 02.12.2026); nutzt die Kombi-Geste wie + und − (0.2.1.187).
 3. [ ] **WLAN-Datei sicher löschen** (`carendmr-wlan.txt` auf bootfs; eng begrenztes `sudo rm`).

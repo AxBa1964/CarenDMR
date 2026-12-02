@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.187
+# CarenDMR 0.2.1.188
+
+Box: Ohne eingetragene DMR-Station läuft jetzt die Web-Verwaltung, die Box sagt die Adresse an und startet von selbst, sobald die Station gespeichert ist.
+
+Aus 0.2.1.187:
 
 Box: + und − zusammen schaltet die AGC ein/aus (Ansage, Vibration, gespeichert). AGC blieb nach Lautstärke-Änderung und Neustart nicht erhalten – behoben. Selbsttest nutzt die Belegung des Betriebs; Vibration standardmäßig auf GPIO7 (Pin 26).
 

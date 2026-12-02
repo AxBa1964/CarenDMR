@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.188 – Box: Web-Verwaltung ohne DMR-Station
+
+- **Frische Karte ohne DMR-Station:** Der Tastenbetrieb (`--box-keypad`) brach bisher mit Code 2 ab (systemd startete ihn alle 5 s neu), die Web-Verwaltung war nicht erreichbar. Jetzt startet die Web-Verwaltung sofort, die Box sagt „Die DMR-Station ist noch nicht eingerichtet …“ mit Adresse und IP an (alle 10 Minuten wiederholt) und prüft alle 5 s, ob die Station gespeichert ist. Danach „Die DMR-Station ist eingerichtet. Die Box startet.“ und normaler Betrieb.
+- Die Web-Verwaltung läuft dabei durch: der Empfangsdienst wird nachgereicht (`BoxWebApp.attach_receive_service`), die Anmeldung im Browser bleibt bestehen. Bei Startfehlern danach wird auch die Web-Verwaltung sauber beendet.
+- Test `tests/test_box_ohne_station_021188.py`.
+
 ## 0.2.1.187 – Box: + und − zusammen = AGC an/aus; Selbsttest repariert; AGC-Speicherfehler behoben
 
 - **Tastenkombination:** + und − zusammen drücken schaltet die AGC um – Ansage „AGC eingeschaltet.“ / „AGC ausgeschaltet.“, Vibration 1× (an) bzw. 2× (aus), sofort gespeichert. Gestenerkennung kennt jetzt Kombinationen (`Gesture.COMBO`): wird eine Taste gedrückt, während die Partnertaste gehalten wird; beide Drücke sind dann verbraucht (kein lauter/leiser nebenbei). Belegung im Box-Konzept ergänzt.

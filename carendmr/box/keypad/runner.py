@@ -199,11 +199,14 @@ def _make_vibration(gpio_pin: int) -> tuple[Callable[[], None], Callable[[], Non
 
 
 def _make_admin_starter(project_root: Path, say: Callable[[str], None], *, receive_service=None):
-    """Liefert (start, close): startet die Web-Verwaltung in einem Thread.
+    """Liefert (start, close, attach): startet die Web-Verwaltung in einem Thread.
 
     Sie läuft über denselben Prozess neben dem Funk. ``start`` ist idempotent und
     gibt eine kurze Adresse für die Ansage zurück. ``receive_service`` wird an die
     Web-App gereicht, damit der Monitor den aktuellen Sprecher live zeigt.
+    ``attach(rx)`` reicht den Empfangsdienst nach, wenn die Web-Verwaltung schon
+    vor dem Funk lief (Box ohne DMR-Station, 0.2.1.188) – die Anmeldung im Browser
+    bleibt dabei bestehen.
     """
     import threading
 
@@ -211,19 +214,31 @@ def _make_admin_starter(project_root: Path, say: Callable[[str], None], *, recei
 
     from .status_info import box_status, spoken_ip
 
-    state: dict[str, object] = {"server": None}
+    state: dict[str, object] = {"server": None, "rx": receive_service}
 
     def start() -> str:
         if state["server"] is not None:
             return f"Läuft schon. Adresse carendmr-box.local, Port {DEFAULT_PORT}."
         server = make_server(project_root, port=DEFAULT_PORT,
-                             receive_service=receive_service)   # OSError → Aufrufer meldet
+                             receive_service=state["rx"])   # OSError → Aufrufer meldet
         threading.Thread(target=server.serve_forever, name="CarenDMR-BoxWeb", daemon=True).start()
         state["server"] = server
         say(f"Web-Verwaltung läuft: http://carendmr-box.local:{DEFAULT_PORT}")
+        return admin_address()
+
+    def admin_address() -> str:
         ip = box_status().ip_address
         where = f"Adresse carendmr-box.local, Port {DEFAULT_PORT}."
         return f"{where} IP {spoken_ip(ip)}." if ip else where
+
+    def attach(rx) -> None:
+        state["rx"] = rx
+        server = state.get("server")
+        if server is not None:
+            try:
+                server.box_app.attach_receive_service(rx)  # type: ignore[attr-defined]
+            except Exception:
+                pass
 
     def close() -> None:
         server = state.get("server")
@@ -235,7 +250,56 @@ def _make_admin_starter(project_root: Path, say: Callable[[str], None], *, recei
                 pass
             state["server"] = None
 
-    return start, close
+    return start, close, attach
+
+
+# Box ohne DMR-Station (0.2.1.188): Web-Verwaltung anbieten und warten.
+STATION_POLL_SECONDS = 5.0
+STATION_REMINDER_SECONDS = 600.0
+
+
+def wait_for_station(
+    load: Callable[[], object],
+    *,
+    start_admin: Callable[[], str],
+    announce: Callable[[str], None],
+    wait: Callable[[float], bool],
+    poll_seconds: float = STATION_POLL_SECONDS,
+    reminder_seconds: float = STATION_REMINDER_SECONDS,
+) -> bool:
+    """Wartet, bis die DMR-Station eingerichtet ist; die Web-Verwaltung läuft dabei.
+
+    ``load`` wirft, solange keine Station gespeichert ist. ``wait(sekunden)`` gibt
+    True zurück, wenn abgebrochen werden soll (Strg+C/Dienst-Ende). Ergebnis: True,
+    sobald die Station geladen werden kann; False bei Abbruch. Die Ansage nennt die
+    Adresse und wird alle ``reminder_seconds`` wiederholt.
+    """
+    try:
+        load()
+        return True
+    except Exception:
+        pass
+    try:
+        where = start_admin()
+    except Exception as error:
+        _log.warning("Web-Verwaltung ohne Station nicht gestartet: %s", error)
+        where = ""
+    text = ("Die DMR-Station ist noch nicht eingerichtet. Bitte in der Web-Verwaltung "
+            "unter Station eintragen. " + where).strip()
+    since_reminder = reminder_seconds  # sofort einmal ansagen
+    while True:
+        if since_reminder >= reminder_seconds:
+            announce(text)
+            since_reminder = 0.0
+        if wait(poll_seconds):
+            return False
+        since_reminder += poll_seconds
+        try:
+            load()
+        except Exception:
+            continue
+        announce("Die DMR-Station ist eingerichtet. Die Box startet.")
+        return True
 
 
 def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) -> int:
@@ -295,14 +359,28 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
     except Exception as error:
         _log.warning("WLAN-Onboarding übersprungen: %s", error)
 
+    # Web-Verwaltung früh anlegen: Fehlt die DMR-Station (frische Karte), läuft sie
+    # schon jetzt, damit man die Station im Browser eintragen kann (0.2.1.188).
+    admin_start, admin_close, admin_attach = _make_admin_starter(project_root, say)
     station = StationSettingsService(project_root)
+    stop_waiting = threading.Event()
+
+    def _wait(seconds: float) -> bool:
+        try:
+            return stop_waiting.wait(seconds)
+        except KeyboardInterrupt:
+            return True
+
     try:
         station.load()
     except Exception:
-        _log.warning("DMR-Station nicht eingerichtet")
-        say("Die DMR-Station ist noch nicht eingerichtet. "
-            "Bitte zuerst in der Web-Verwaltung (python main.py --box-web) ausfüllen.")
-        return 2
+        _log.warning("DMR-Station nicht eingerichtet – Web-Verwaltung läuft, warte")
+        say("Die DMR-Station ist noch nicht eingerichtet. Web-Verwaltung: "
+            "http://carendmr-box.local:8080 → Station.")
+        if not wait_for_station(station.load, start_admin=admin_start,
+                                announce=wlan_announce, wait=_wait):
+            admin_close()
+            return 0
 
     config = load_keypad_config(project_root)
 
@@ -334,6 +412,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         say(f"Funkkern konnte nicht gestartet werden: {error}")
         announcer.close()
         vib_close()
+        admin_close()
         return 2
 
     # Den EINEN Ausgang auf dasselbe Gerät/dieselbe Rate stellen, die der Funkkern
@@ -354,6 +433,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         operation.close()
         announcer.close()
         vib_close()
+        admin_close()
         return 2
 
     # Empfang während einer Ansage kurz stummschalten (Ducking), damit die Ansage
@@ -405,8 +485,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         shutdown_message = DEFAULT_SHUTDOWN_MESSAGE
 
     favorites = BoxFavoritesService(project_root)
-    admin_start, admin_close = _make_admin_starter(
-        project_root, say, receive_service=operation._core.receive_service)
+    admin_attach(operation._core.receive_service)
     actions = BoxKeypadActions(
         operation, favorites, announcer,
         volume_step_percent=config.volume_step_percent,
@@ -436,6 +515,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         announcer.close()
         mixer.close()
         vib_close()
+        admin_close()
         return 2
     for name, pin, error in source.errors:
         say(f"Taste {name} (GPIO{pin}) konnte nicht belegt werden: {error}")
