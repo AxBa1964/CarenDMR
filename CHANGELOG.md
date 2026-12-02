@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1.177 – Box: Entwurf Mikrofonhalter nach Skizze des Nutzers
+
+- Offene Punkte: Halter mit der Deckelplatte neu gedruckt, unterer Arm ca. 5 cm, Knickgelenk, oberer Arm ca. 6 cm mit Kopf; Kopf nimmt das Modul mit 6 Einzel-Dupont-Steckern ohne Löten auf. Vorschlag Halbschalen und Rastgelenk; offene Maße. Keine Programmänderung.
+
 ## 0.2.1.176 – Box: Anforderungen an den Mikrofonhalter gesammelt
 
 - Offene Punkte: Kopf nimmt das kurze INMP441-Modul mit aufgesteckten Dupont-Steckern auf (17–18 mm unter der Platine), Kabel 95 mm ab Deckel bis Unterkante Stecker, Hals mit Neigegelenk; offene Fragen an den Nutzer. Gehäuse `box2` montiert. Keine Programmänderung.

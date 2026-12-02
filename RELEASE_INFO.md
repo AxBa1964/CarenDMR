@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.176
+# CarenDMR 0.2.1.177
+
+Box: Entwurf für den Mikrofonhalter (Deckelplatte mit Knickarm, Kopf für das gesteckte Modul) in den offenen Punkten. Keine Programmänderung.
+
+Aus 0.2.1.176:
 
 Box: Anforderungen an den neuen Mikrofonhalter (kurzer Hals, neigbarer Kopf, Stecker ohne Löten) gesammelt. Keine Programmänderung.
 
