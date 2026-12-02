@@ -129,9 +129,9 @@ class ArmParams:
     loop_slot_x1: float = 22.0
     exit_s0: float = 18.0            # Austritt vorne am unteren Arm (entlang Achse)
     exit_s1: float = 25.0
-    # Schrauben der Halbschalen: M3, Einschmelzmutter Ø4,0 × 5
+    # Schrauben der Halbschalen: M3, Einschmelzmutter Loch Ø4,0 × 6 (wie in der Box)
     insert_d: float = 4.0
-    insert_len: float = 5.0
+    insert_len: float = 6.0
     screw_d: float = 3.4
     screw_head_d: float = 6.0
     screw_head_depth: float = 2.5

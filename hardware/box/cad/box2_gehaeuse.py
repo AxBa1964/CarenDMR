@@ -77,6 +77,19 @@ class Box2HousingParams:
     nut_h: float = 5.0
     nut_clear: float = 0.3           # Spiel auf die Schlüsselweite
     nut_depth_extra: float = 0.5
+    # Mikrofonhalter statt Schwanenhals (0.2.1.183), Maße passend zu
+    # hardware/mikrofon/cad/mikrofonhalter.py (ArmParams: foot_screw_x/y, Fuß 32 × 24)
+    mic_screw_fwd: float = 12.0      # Fußschrauben: so weit vor der Fußmitte (zur Vorderseite)
+    mic_screw_side: float = 7.0      # und ± so weit seitlich
+    mic_foot_fwd: float = 16.0       # Fuß reicht 16 nach vorne/hinten, 12 zur Seite
+    mic_foot_side: float = 12.0
+    mic_open_x: float = 13.0         # Durchführung für 6 Dupont-Stecker samt Kabel
+    mic_open_y: float = 11.0
+    mic_insert_d: float = 4.0        # Einschmelzmutter M3, Loch Ø4,0, von unten
+    mic_insert_len: float = 6.0       # wie die übrigen M3-Einschmelzmuttern der Box (Ø4, 6 tief)
+    mic_pad_h: float = 5.0           # Verstärkung unter dem Deckel (+ 2,5 Deckel = 7,5)
+    mic_pad_margin: float = 3.0
+    mic_foot_back: float = 3.0       # Fuß hinter der Schwanenhals-Mitte (Wand um die Einschmelzmuttern)
 
 
 class Layout:
@@ -288,8 +301,25 @@ def housing(L: Layout | None = None) -> cq.Workplane:
 
 # ---------------------------------------------------------------- Deckel
 
-def lid(L: Layout | None = None) -> cq.Workplane:
-    """Deckel, Unterseite z = 0, Oberseite z = lid_t; Druck mit der Oberseite auf dem Bett."""
+def mic_foot_xy(L: Layout) -> tuple[float, float]:
+    """Fußmitte des Mikrofonhalters: bisherige Schwanenhals-Mitte, etwas nach hinten."""
+    gx, gy = L.goose_xy()
+    return gx, gy + L.h.mic_foot_back
+
+
+def mic_screws(L: Layout) -> list[tuple[float, float]]:
+    """Fußschrauben; „vorne" (zu den Tasten) ist −y im Gehäuse."""
+    h = L.h
+    mx, my = mic_foot_xy(L)
+    return [(mx - h.mic_screw_side, my - h.mic_screw_fwd), (mx + h.mic_screw_side, my - h.mic_screw_fwd)]
+
+
+def lid(L: Layout | None = None, mount: str = "schwanenhals") -> cq.Workplane:
+    """Deckel, Unterseite z = 0, Oberseite z = lid_t; Druck mit der Oberseite auf dem Bett.
+
+    mount = "schwanenhals" (bisher) oder "mikrofonhalter" (0.2.1.183): statt Ring,
+    Bohrung und Mutter-Tasche eine Verstärkung mit Durchführung für die Stecker
+    und zwei Einschmelzmuttern M3 für den Fuß des Mikrofonhalters."""
     L = L or Layout()
     h, kp = L.h, L.kp
     x0, x1 = L.pod_x0 + h.fit, L.pod_x1 - h.fit
@@ -310,7 +340,15 @@ def lid(L: Layout | None = None) -> cq.Workplane:
                     .translate((0, 0, -1)))
     # Schwanenhals: Verstärkung unten mit Kreuzrippen (innerhalb der Auflageleisten)
     gx, gy = L.goose_xy()
-    boss = cq.Workplane("XY").circle(h.goose_boss_d / 2).extrude(h.goose_boss_h).translate((gx, gy, -h.goose_boss_h))
+    if mount == "mikrofonhalter":
+        mx, my = mic_foot_xy(L)     # Rippen bleiben an der alten Mitte (gx, gy)
+        m = h.mic_pad_margin
+        # vorne nicht über die Auflageleiste (Abstand wie beim Schwanenhals-Ring)
+        pad_y0 = max(my - h.mic_foot_fwd - m, L.pod_in_y0 + h.ledge + h.goose_gap)
+        boss = _box(mx - h.mic_foot_side - m, mx + h.mic_foot_side + m,
+                    pad_y0, my + h.mic_foot_fwd + m, -h.mic_pad_h, 0)
+    else:
+        boss = cq.Workplane("XY").circle(h.goose_boss_d / 2).extrude(h.goose_boss_h).translate((gx, gy, -h.goose_boss_h))
     inner = (L.pod_x0 + h.ledge + 1, L.pod_x1 - h.ledge - 1, L.pod_in_y0 + h.ledge + 1, L.pod_y1 - h.ledge - 1)
     ribs = (_box(inner[0], inner[1], gy - 1.5, gy + 1.5, -4, 0)
             .union(_box(gx - 1.5, gx + 1.5, inner[2], inner[3], -4, 0)))
@@ -321,12 +359,20 @@ def lid(L: Layout | None = None) -> cq.Workplane:
     for x, y in L.lid_screws():
         ribs = ribs.cut(_box(x - h.boss / 2 - 1, x + h.boss / 2 + 1, y - h.boss / 2 - 1, y + h.boss / 2 + 1, -10, 1))
     part = part.union(boss).union(ribs)
-    part = part.cut(cq.Workplane("XY").circle(h.goose_hole / 2).extrude(30).translate((gx, gy, -15)))
-    # Sechskant-Tasche für die Mutter, von unten (0.2.1.111)
-    corner_d = (h.nut_sw + h.nut_clear) / math.cos(math.radians(30))
-    depth = h.nut_h + h.nut_depth_extra
-    part = part.cut(cq.Workplane("XY").polygon(6, corner_d).extrude(depth + 1)
-                    .translate((gx, gy, -h.goose_boss_h - 1)))
+    if mount == "mikrofonhalter":
+        part = part.cut(_box(mx - h.mic_open_x / 2, mx + h.mic_open_x / 2,
+                             my - h.mic_open_y / 2, my + h.mic_open_y / 2, -20, 20))
+        for x, y in mic_screws(L):
+            part = part.cut(cq.Workplane("XY").circle(kp.screw_clear / 2).extrude(30).translate((x, y, -15)))
+            part = part.cut(cq.Workplane("XY").circle(h.mic_insert_d / 2).extrude(h.mic_insert_len + 1)
+                            .translate((x, y, -h.mic_pad_h - 1)))
+    else:
+        part = part.cut(cq.Workplane("XY").circle(h.goose_hole / 2).extrude(30).translate((gx, gy, -15)))
+        # Sechskant-Tasche für die Mutter, von unten (0.2.1.111)
+        corner_d = (h.nut_sw + h.nut_clear) / math.cos(math.radians(30))
+        depth = h.nut_h + h.nut_depth_extra
+        part = part.cut(cq.Workplane("XY").polygon(6, corner_d).extrude(depth + 1)
+                        .translate((gx, gy, -h.goose_boss_h - 1)))
     for x, y in L.lid_screws():
         part = part.cut(cq.Workplane("XY").circle(kp.screw_clear / 2).extrude(30).translate((x, y, -15)))
     return part
@@ -361,7 +407,8 @@ def placeholders(L: Layout) -> dict[str, cq.Workplane]:
 
 def parts(L: Layout | None = None) -> dict[str, cq.Workplane]:
     L = L or Layout()
-    return {"box2_unterteil": housing(L), "box2_deckel": lid(L)}
+    return {"box2_unterteil": housing(L), "box2_deckel": lid(L),
+            "box2_deckel_mikrofonhalter": lid(L, "mikrofonhalter")}
 
 
 def export_all(out: Path, L: Layout | None = None) -> list[Path]:

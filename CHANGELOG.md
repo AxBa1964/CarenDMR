@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.183 – Box: Deckel mit Mikrofonhalter
+
+- `hardware/box/cad/box2_gehaeuse.py`: `lid(L, "mikrofonhalter")` → `out/stl/box2_deckel_mikrofonhalter.stl` (+ STEP). Wie der bisherige Deckel; statt Schwanenhals-Ring, Bohrung und Mutter-Tasche eine Verstärkung (5 hoch, vorne 2 mm hinter der Auflageleiste) mit Durchführung 13 × 11 für die Dupont-Stecker und 2 Einschmelzmuttern M3 (Loch Ø4 × 6) für den Fuß. Fuß-Mitte 3 mm hinter der alten Schwanenhals-Mitte (Wand um die Muttern 4 mm). Rippen unverändert.
+- Mikrofonhalter: Einschmelzmuttern auf 6 mm Tiefe wie im übrigen Gehäuse; STL neu.
+- Test `tests/test_box2_deckel_mikrofon_021183.py`: außerhalb der Halter-Stelle geometrisch identisch zum Deckel, keine Kollision mit Unterteil/Pi/Lautsprecher/Tastenplatte, Maße passend zum Halterfuß, Lochgitter frei, Wand um die Muttern. Ansicht `ansichten/7_deckel_mikrofonhalter.png`, READMEs. Keine Programmänderung.
+
 ## 0.2.1.182 – Mikrofonhalter: Kopf, Arme und Kappe
 
 - `hardware/mikrofon/cad/mikrofonhalter.py` Schritt 2: unterer Arm (50 mm, 30° nach hinten, Fuß mit 2 × M3), Reibgelenk (Gabel mit Achse M4, Gummischeiben), oberer Arm mit Kopf (Steckerschacht und Platinensitz wie die Prüfschablone) und Kappe mit Lochgitter. Arme als Halbschalen (Trennung y = 0), Kabel wird samt Steckern eingelegt; Kabelschlaufe unter dem Gelenk.

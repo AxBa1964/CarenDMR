@@ -19,6 +19,14 @@
 > Pi von vorne unter der Podest-Vorderwand einschieben, hinten auf die Säulen
 > setzen und 3 mm nach links in die Öffnungen schieben, festschrauben.
 >
+> **Deckel mit Mikrofonhalter (0.2.1.183):** `out/stl/box2_deckel_mikrofonhalter.stl`
+> – wie `box2_deckel` (gleiche 6 Schraublöcher, Lautsprecher-Gitter, Lüftung,
+> Rippen; per Test geprüft), nur statt Schwanenhals-Ring eine Verstärkung (5 hoch)
+> mit **Durchführung 13 × 11** für die Dupont-Stecker und **2 Einschmelzmuttern M3**
+> (von unten) für den Fuß des Mikrofonhalters (`hardware/mikrofon/cad/`). Fuß-Mitte
+> 3 mm hinter der alten Schwanenhals-Mitte. Druck wie der Deckel: Oberseite aufs
+> Bett, ohne Stützen. Ansicht: `ansichten/7_deckel_mikrofonhalter.png`.
+>
 > Der Rest dieser Datei beschreibt den **alten Entwurf** `box_gehaeuse.py`
 > (0.2.1.105–0.2.1.107, Pi gespiegelt – nicht mehr verwenden).
 

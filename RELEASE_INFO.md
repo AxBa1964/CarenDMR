@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.182
+# CarenDMR 0.2.1.183
+
+Box: neuer Deckel mit Aufnahme für den Mikrofonhalter (sonst identisch zum bisherigen Deckel). Keine Programmänderung.
+
+Aus 0.2.1.182:
 
 Mikrofonhalter Schritt 2: Kopf, Arme mit Reibgelenk und Kappe als Druckdateien. Keine Programmänderung.
 

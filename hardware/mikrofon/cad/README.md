@@ -137,8 +137,9 @@ Ohne Stützen, PETG, 0,16–0,2 mm. Baugruppe: `out/step/mic_halter_baugruppe.st
   Gelenkscheibe und jeder Wange eine **Gummischeibe Ø12 × 1 (Loch 4,3)**. Mit der
   Rändelmutter die Reibung einstellen. Lockert sie sich, eine dünne Kontermutter
   dahinter (bei einer dickeren Rändelmutter M4 × 35).
-- **Halbschalen:** je Arm 2 × **M3 × 10/12** mit Einschmelzmuttern M3 (Ø4,0 × 5) in
-  der rechten Hälfte; links Durchgang mit Senkung.
-- **Fuß:** 2 × M3 senkrecht in Einschmelzmuttern im Deckel (x = 12 vor der
-  Fußmitte, y = ±7). Der neue Deckel folgt als nächster Schritt.
+- **Halbschalen:** je Arm 2 × M3 mit Einschmelzmuttern M3 (Loch Ø4,0 × 6, wie in
+  der Box) in der rechten Hälfte; links Durchgang mit Senkung. Oberer Arm
+  **M3 × 10**, unterer Arm **M3 × 12**.
+- **Fuß:** 2 × **M3 × 10** senkrecht in Einschmelzmuttern im neuen Deckel
+  `hardware/box/cad/out/stl/box2_deckel_mikrofonhalter.stl` (0.2.1.183).
 - Ungeprüft am Druck: Reibung des Gelenks, Brücken im oberen Arm, Halt der Kappe.
