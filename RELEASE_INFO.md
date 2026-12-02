@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.173
+# CarenDMR 0.2.1.174
+
+Box: Vibration an Pin 26 (GPIO7) funktioniert, sie kommt nur bei PTT. Keine Programmänderung.
+
+Aus 0.2.1.173:
 
 Box: Befund Vibrationsmodul (Signal und 5 V da, keine Vibration) und Gegenprobe für die 40-cm-Mikrofonleitung in den offenen Punkten. Keine Programmänderung.
 

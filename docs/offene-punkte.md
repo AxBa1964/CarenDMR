@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.173.
+Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.174.
 
 Erledigtes steht im `CHANGELOG.md`, nicht hier. Ältere, ausführliche Fassungen
 dieser Datei liegen in Git (z. B. Zweig `stand/0.2.1.159`, Commit 91d0ba5).
@@ -74,7 +74,9 @@ Vorgeschlagene Reihenfolge:
        der Web-Verwaltung gewählte Gerät bzw. die I2S-Karte statt fest USB-Soundkarte;
        Vibration nicht fest GPIO16 (gehört jetzt dem Overlay), sondern aus der Konfiguration.
        Dabei Vorgabe `vibration_gpio` in Programm und `keypad.example.json` von 16 auf 7
-       (Pin 26) – auf dem Pi bereits in `keypad.local.json` geändert.
+       (Pin 26) – auf dem Pi bereits in `keypad.local.json` geändert. Außerdem: Kann die
+       Box den Vibrations-GPIO nicht belegen, fehlt die Vibration still – Meldung ins
+       Journal schreiben (`_make_vibration` in `carendmr/box/keypad/runner.py`).
 8. [ ] **Netzwechsel DMR ↔ FM** (X lang; sagt derzeit „Netzwechsel ist noch nicht
        eingerichtet"). FM-Empfang ja, FM-Senden erst nach CarenFM-Freigabe.
 
@@ -85,10 +87,9 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
 ## 3. Hardware
 
 - [ ] **I2S-Ton – Rest (Nutzer):** Wiedergabe und Aufnahme laufen (01.12.2026, Overlay
-      `googlevoicehat-soundcard`, Vibration auf Pin 26/GPIO7, Papagei sauber). Noch
-      prüfen: **Vibration geht nicht** – an Pin 26 gemessen IN 3,3 V (`pinctrl set 7 op dh`)
-      und VCC 5,1 V, trotzdem keine Vibration; Verdacht Modul (beim Löten überhitzt?),
-      anderes Modul testen (Nutzer, 02.12.2026). Rauschen in Pausen (sonst SD des Verstärkers
+      `googlevoicehat-soundcard`, Vibration auf Pin 26/GPIO7 vibriert bei PTT – 02.12.2026,
+      Papagei sauber). Noch
+      prüfen: Rauschen in Pausen (sonst SD des Verstärkers
       an Pin 36/GPIO16, den das Overlay ohnehin schaltet), gewählter dB-Wert notieren,
       Ton nach Neustart (Kartennummer wechselt, siehe Abschnitt 2 Punkt 4).
       **Kein `--box-selftest`**, bis er repariert ist (Abschnitt 2).

@@ -236,6 +236,9 @@ Jedes Kabel vor dem Stecken mit der Pin-Nummer beschriften.
 | Modul | Anschluss |
 |---|---|
 | **IN** (Signal) | **Pin 26** (GPIO7) – vorher Pin 36 (GPIO16), dort jetzt Overlay |
+
+Vibriert nur bei **PTT** (Drücken und Loslassen, je 0,15 s), nicht bei anderen
+Tasten. Test ohne Box-Software (Dienst gestoppt): `pinctrl set 7 op dh` / `op dl`.
 | **GND** | **Pin 30** |
 | **VCC** (5 V laut Aufdruck) | **5-V-Verteiler** an Pin 2 (Abschnitt 3) |
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1.174 – Box: Vibration an Pin 26 funktioniert
+
+- Am Pi bestätigt (02.12.2026): Das Vibrationsmodul an Pin 26 (GPIO7) vibriert bei PTT. Der Befund aus 0.2.1.173 war ein Bedienfehler – die Box vibriert nur bei PTT (Drücken/Loslassen), nicht bei anderen Tasten. Hinweis im Verdrahtungsplan.
+- Offene Punkte: Meldung ins Journal, wenn der Vibrations-GPIO nicht belegt werden kann (bisher still). Keine Programmänderung.
+
 ## 0.2.1.173 – Box: Befund Vibration, Gegenprobe Mikrofon-Leitung
 
 - Vibrationsmodul an Pin 26 (GPIO7) vibriert nicht, obwohl IN 3,3 V (`pinctrl set 7 op dh`) und VCC 5,1 V gemessen; keine Fehlermeldung, SPI aus. Verdacht Modul; Nutzer testet ein anderes.
