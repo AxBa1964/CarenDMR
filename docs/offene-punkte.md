@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 02.12.2026, Version 0.2.1.190.
+Einzige Quelle für den Projektstand. Stand: 02.12.2026, Version 0.2.1.191.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -34,7 +34,8 @@ Rückmeldung je Punkt: „ok" oder „Problem: …".
 - [ ] Mit Caren am Papagei die beste Mikrofon-Lautstärke (dB) finden; Wert notieren.
 - [ ] Feinschliff nach Gehör: Piep/Doppelton, Ducking, Abschalt-Wartezeit.
 - [ ] Codec-Messwerte Pi 4 (`--codec-benchmark`) in `docs/CARENDMR_BOX_KONZEPT.md`.
-- [ ] I2S: Rauschen in Pausen? Ton nach Neustart noch da (Kartennummer wechselt)?
+- [ ] I2S: Rauschen in Pausen? **0.2.1.191**: Ton nach mehreren Neustarts noch da
+      (Kartennummer wechselt; Gerät wird jetzt ohne „(hw:N,0)“ wiedergefunden)?
 - [ ] **0.2.1.187**: `git pull`, dann + und − zusammen → „AGC eingeschaltet/
       ausgeschaltet“ mit 1×/2× Vibration; AGC bleibt nach Neustart (auch nach
       Lautstärke-Tasten); `--box-selftest` alle vier Punkte.
@@ -54,7 +55,6 @@ Rückmeldung je Punkt: „ok" oder „Problem: …".
 
 Nutzer 02.12.2026: alle Punkte 1–7 bauen (7 ohne FM-Senden).
 
-4. [ ] **Audio-Gerät stabil binden**: Kartennummer wechselt (`docs/NOTIZEN.md`).
 5. [ ] **Web**: Sprach-Codec-Seite, Update-Funktion, Sicherung einspielen.
 6. [ ] **Web-Favoriten**: Scrollposition nach Umsortieren halten.
 7. [ ] **Netzwechsel DMR ↔ FM** (X lang); FM-Senden erst nach CarenFM-Freigabe.

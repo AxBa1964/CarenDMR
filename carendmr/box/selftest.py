@@ -86,9 +86,11 @@ def _saved_device_index(*, output: bool):
         if not key:
             return None
         direction = AudioDirection.OUTPUT if output else AudioDirection.INPUT
-        for device in service.manager.list_devices(direction):
-            if device.stable_key == key:
-                return device.index
+        from carendmr.audio.devices import match_device
+
+        device = match_device(service.manager.list_devices(direction), key)
+        if device is not None:
+            return device.index
     except Exception:
         return None
     return None

@@ -28,6 +28,8 @@ USB-Soundkarte (01.12.2026: einmal `hw:1`, einmal nicht). Der gespeicherte
 Schlüssel (`stable_key` = Host-API + PortAudio-Name, `carendmr/audio/devices.py`)
 enthält bei ALSA vermutlich „(hw:N,0)“ – am Pi prüfen; sonst ist der Ton nach
 einem Neustart weg, bis das Gerät in der Web-Verwaltung neu gewählt wird.
+Seit 0.2.1.191 vergleicht `match_device` (`carendmr/audio/devices.py`) zuerst
+exakt und sonst ohne „(hw:N,M)“ – nur wenn genau ein Gerät passt.
 
 ## Mikrofon am Schwanenhals (Befund 01.–02.12.2026)
 

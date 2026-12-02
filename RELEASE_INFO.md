@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.190
+# CarenDMR 0.2.1.191
+
+Box: Lautsprecher und Mikrofon werden nach einem Neustart auch dann wiedergefunden, wenn die ALSA-Kartennummer gewechselt hat.
+
+Aus 0.2.1.190:
 
 Box: Die WLAN-Datei auf der Speicherkarte wird jetzt zuverlässig gelöscht (eng begrenzte sudo-Regel; Installationsskript einmal neu ausführen). Klappt es nicht, sagt die Box es an.
 

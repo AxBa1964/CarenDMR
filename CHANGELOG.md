@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.191 – Box: Audio-Gerät trotz wechselnder Kartennummer
+
+- **Audio-Gerät stabil binden:** Die I2S-Karte wechselt am Pi zwischen Neustarts ihre ALSA-Nummer; PortAudio hängt sie an den Gerätenamen („… (hw:1,0)“). Der gespeicherte Schlüssel passte dann nicht mehr → Rückfall auf ein anderes Gerät, Ton weg. Neu `match_device` / `portable_key` (`carendmr/audio/devices.py`): erst exakter Vergleich, sonst ohne „(hw:N,M)“ – aber nur, wenn genau ein Gerät passt (zwei gleiche USB-Karten werden nicht verwechselt).
+- Genutzt in `AudioManager.find_selection` (damit in `resolve`, also Empfang, Senden und Mixer), in der Web-Verwaltung (gespeichertes Gerät bleibt in der Liste ausgewählt, Speichern) und im Selbsttest. Unter Windows/macOS ohne Wirkung (dort kein „(hw:…)“).
+- Test `tests/test_audio_kartennummer_021191.py`.
+
 ## 0.2.1.190 – Box: WLAN-Datei sicher löschen
 
 - **WLAN-Datei wird sicher gelöscht:** `carendmr-wlan.txt` auf der Boot-Partition (FAT, gehört root) ließ sich vom Dienst (normaler Benutzer) oft nicht löschen – der Fehler wurde verschluckt, das WLAN-Passwort blieb im Klartext auf der Karte. Neu `remove_boot_wifi_file`: erst direkt löschen, sonst `sudo -n /usr/bin/rm -f -- <Pfad>`, aber nur für die zwei festen Pfade (`/boot/firmware/carendmr-wlan.txt`, `/boot/carendmr-wlan.txt`).

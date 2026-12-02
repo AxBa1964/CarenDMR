@@ -82,9 +82,20 @@ class AudioSetupService:
             selections = self.manager.store.load()
         except Exception:
             return (None, None)
-        chosen = selections.get(AudioDirection.INPUT)
-        output = selections.get(AudioDirection.OUTPUT)
-        return (chosen.stable_key if chosen else None, output.stable_key if output else None)
+        keys: list[str | None] = []
+        for direction in (AudioDirection.INPUT, AudioDirection.OUTPUT):
+            selection = selections.get(direction)
+            if selection is None:
+                keys.append(None)
+                continue
+            # Hat die ALSA-Kartennummer gewechselt, den heutigen Schlüssel desselben
+            # Geräts zeigen (sonst wäre in der Liste nichts ausgewählt, 0.2.1.191).
+            try:
+                device = self.manager.find_selection(selection)
+            except Exception:
+                device = None
+            keys.append(device.stable_key if device is not None else selection.stable_key)
+        return keys[0], keys[1]
 
     def current_keys(self) -> tuple[str | None, str | None]:
         """Gespeicherte Auswahl; beim ersten Einrichten der empfohlene Weg."""
@@ -101,9 +112,11 @@ class AudioSetupService:
         return keys[0], keys[1]
 
     def _device(self, key: str, direction: AudioDirection):
-        for device in self.manager.list_devices(direction):
-            if device.stable_key == key:
-                return device
+        from carendmr.audio.devices import match_device
+
+        device = match_device(self.manager.list_devices(direction), key)
+        if device is not None:
+            return device
         raise ValueError("Das ausgewählte Audiogerät ist nicht mehr vorhanden.")
 
     def save(self, input_key: str, output_key: str) -> None:

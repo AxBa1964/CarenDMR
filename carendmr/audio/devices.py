@@ -2,9 +2,37 @@
 
 from __future__ import annotations
 
+import re
 from dataclasses import asdict, dataclass
 from enum import Enum
-from typing import Any
+from typing import Any, Iterable
+
+# ALSA-Geräte heißen bei PortAudio z. B. „Google voiceHAT … (hw:1,0)“. Die
+# Kartennummer N wechselt am Pi zwischen Neustarts (0.2.1.191) – für den
+# Wiederfinden-Vergleich wird sie deshalb weggelassen.
+_ALSA_HW_SUFFIX = re.compile(r"\s*\(hw:\d+,\d+\)\s*$", re.IGNORECASE)
+
+
+def portable_key(key: str) -> str:
+    """Geräteschlüssel ohne die wechselnde ALSA-Kartennummer „(hw:N,M)“."""
+    return _ALSA_HW_SUFFIX.sub("", str(key or "").strip())
+
+
+def match_device(devices: Iterable["AudioDevice"], key: str | None) -> "AudioDevice | None":
+    """Findet das Gerät zum gespeicherten Schlüssel.
+
+    Erst exakt; sonst ohne „(hw:N,M)“ – aber nur, wenn genau EIN Gerät passt
+    (zwei gleiche Karten bleiben so unverwechselt).
+    """
+    if not key:
+        return None
+    devices = list(devices)
+    for device in devices:
+        if device.stable_key == key:
+            return device
+    wanted = portable_key(key)
+    candidates = [d for d in devices if portable_key(d.stable_key) == wanted]
+    return candidates[0] if len(candidates) == 1 else None
 
 
 class AudioDirection(str, Enum):

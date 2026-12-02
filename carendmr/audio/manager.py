@@ -74,10 +74,10 @@ class AudioManager:
         self,
         selection: AudioSelection,
     ) -> AudioDevice | None:
-        for device in self.list_devices(selection.direction):
-            if device.stable_key == selection.stable_key:
-                return device
-        return None
+        # Auch wenn die ALSA-Kartennummer gewechselt hat (0.2.1.191).
+        from .devices import match_device
+
+        return match_device(self.list_devices(selection.direction), selection.stable_key)
 
     def save_selection(
         self,
