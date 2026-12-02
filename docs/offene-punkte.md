@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.180.
+Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.181.
 
 Erledigtes steht im `CHANGELOG.md`, nicht hier. Ältere, ausführliche Fassungen
 dieser Datei liegen in Git (z. B. Zweig `stand/0.2.1.159`, Commit 91d0ba5).
@@ -124,8 +124,10 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
       eingesetzten Einschmelzmuttern), Lautsprecher-Gitter, Lüftungslöcher –, nur die
       Schwanenhals-Aufnahme entfällt; dort der Halter fest angesetzt. Durchführung so
       groß, dass die **6 Einzel-Dupont-Stecker (je ca. 2,5 × 2,5 × 14 mm) samt Kabel**
-      durchpassen – Stecker werden nicht abgeschnitten. Alle Angaben da → neue Sitzung
-      mit „jetzt umsetzen“, zuerst Prüfschablone Kopf.
+      durchpassen – Stecker werden nicht abgeschnitten.
+      **Stand 0.2.1.181:** Prüfschablone Kopf fertig (`hardware/mikrofon/cad/mikrofonhalter.py`,
+      `out/stl/mic_kopf_pruefschablone.stl`). **Nutzer:** drucken, Modul mit Steckern
+      einsetzen, Passung melden. Danach Kopf, Arme, Gelenk, Deckel.
 - [ ] **Mikrofongehäuse INMP441** (0.2.1.163–0.2.1.165, `hardware/mikrofon/cad/`,
       README mit Druck und Montage; Mutter von oben, Platinensitz als Ring
       `mic_ring`, alles ohne Stützen). Stand 01.12.2026: zusammengebaut, Klangtest

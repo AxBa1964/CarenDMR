@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1.181 – Mikrofonhalter: Prüfschablone für den Kopf
+
+- Neues Modell `hardware/mikrofon/cad/mikrofonhalter.py` (Schritt 1): Prüfschablone `mic_kopf_pruefschablone` (STL/STEP in `out/`) – Platinensitz Ø14,4 für das INMP441-Modul, darunter Schacht 11,34 × 8,42 × 19 für die 6 gesteckten Dupont-Stecker (Reihen 8 mm), unten offen; Druck aufrecht ohne Stützen.
+- Test `tests/test_mikrofonhalter_kopf_021181.py`: Modul mit Steckern als Körper eingesetzt – keine Überschneidung, Platine liegt auf. README-Abschnitt, offene Punkte. Keine Programmänderung.
+
 ## 0.2.1.180 – Box: Vorgaben für den neuen Deckel mit Mikrofonhalter
 
 - Offene Punkte: Deckel identisch zum jetzigen (6 Schraublöcher, Lautsprecher-Gitter, Lüftung), nur Schwanenhals-Aufnahme durch festen Mikrofonhalter ersetzt; Durchführung für die 6 Dupont-Stecker samt Kabel. Keine Programmänderung.

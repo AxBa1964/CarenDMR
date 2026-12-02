@@ -85,3 +85,28 @@ Alle Maße stehen oben in `mikrofon_gehaeuse.py` in `MicParams`.
 - Ist die Endhülse des Schwanenhalses breiter als Ø10,5? Nur dann klemmt der
   Boden darauf (sonst `thread_hole`/`floor_t` anpassen).
 - Passt die Mutter mit 0,3 mm Spiel? Bei anderem Drucker `nut_clear` ändern.
+
+## Neu: Mikrofonhalter mit Knickarm (ersetzt den Schwanenhals)
+
+Am ca. 50-cm-Kabelbündel des Schwanenhalses stört das INMP441 den I2S-Bit-Takt
+(Befund 02.12.2026, `hardware/box/VERDRAHTUNG_PI4B.md` Abschnitt 4). Neuer Entwurf
+nach Skizze: Deckelplatte mit festem unterem Arm (ca. 5 cm), Reibgelenk, oberer
+Arm (ca. 6 cm) zur Vorderseite, Kopf am Ende. Der Kopf nimmt das Modul **mit
+aufgesteckten Einzel-Dupont-Steckern** auf – kein Löten.
+
+Modell: `mikrofonhalter.py`. **Schritt 1 (0.2.1.181): Prüfschablone für den Kopf**
+
+| Teil | Druck |
+|---|---|
+| `mic_kopf_pruefschablone` | aufrecht, Platinensitz oben, ohne Stützen (Ø18,4 × 21,5) |
+
+- Platinensitz Ø14,4 (Platine Ø14, 0,2 Spiel je Seite), darunter Steckerschacht
+  11,34 × 8,42 × 19 tief (Reihen 8 mm Mitte–Mitte, 3 Stecker je Reihe, 0,4 Spiel),
+  unten offen für die Kabel. Kerbe außen oben = Richtung quer zu den Stiftreihen.
+- **Prüfen:** Modul mit Steckern von oben einsetzen. Gleiten die Stecker ohne
+  Klemmen hinein? Liegt die Platine plan auf der Auflage (Platinenrand bündig
+  unter der Oberkante, ca. 1,5 mm)? Ragen die Stiftspitzen über die Oberkante?
+  Rückmeldung mit Maß, falls etwas klemmt oder wackelt.
+- Danach: Kopf mit Lochgitter und Schaumstoff, Arme als Halbschalen, Reibgelenk
+  (M4, Rändelmutter mit Klemmteil, Gummischeibe) und neuer Deckel (wie der jetzige,
+  nur mit Halter statt Schwanenhals-Aufnahme).

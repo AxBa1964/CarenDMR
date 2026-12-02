@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.180
+# CarenDMR 0.2.1.181
+
+Mikrofonhalter Schritt 1: Prüfschablone für den Kopf (Modul mit gesteckten Dupont-Steckern, ohne Löten). Keine Programmänderung.
+
+Aus 0.2.1.180:
 
 Box: Vorgaben für den neuen Deckel mit Mikrofonhalter in den offenen Punkten. Keine Programmänderung.
 
