@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.182 – Mikrofonhalter: Kopf, Arme und Kappe
+
+- `hardware/mikrofon/cad/mikrofonhalter.py` Schritt 2: unterer Arm (50 mm, 30° nach hinten, Fuß mit 2 × M3), Reibgelenk (Gabel mit Achse M4, Gummischeiben), oberer Arm mit Kopf (Steckerschacht und Platinensitz wie die Prüfschablone) und Kappe mit Lochgitter. Arme als Halbschalen (Trennung y = 0), Kabel wird samt Steckern eingelegt; Kabelschlaufe unter dem Gelenk.
+- Druckdateien in Drucklage (`out/stl`), Baugruppe (`out/step/mic_halter_baugruppe.step`), Vorschau `vorschau_halter.png`, README.
+- Test `tests/test_mikrofonhalter_arme_021182.py`: Freigang −15…+60°, Kabelweg frei, Modul passt ohne Überschneidung, Platine liegt auf, Fußschrauben frei, Drucklage flach. Keine Programmänderung.
+
 ## 0.2.1.181 – Mikrofonhalter: Prüfschablone für den Kopf
 
 - Neues Modell `hardware/mikrofon/cad/mikrofonhalter.py` (Schritt 1): Prüfschablone `mic_kopf_pruefschablone` (STL/STEP in `out/`) – Platinensitz Ø14,4 für das INMP441-Modul, darunter Schacht 11,34 × 8,42 × 19 für die 6 gesteckten Dupont-Stecker (Reihen 8 mm), unten offen; Druck aufrecht ohne Stützen.

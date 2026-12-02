@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.181
+# CarenDMR 0.2.1.182
+
+Mikrofonhalter Schritt 2: Kopf, Arme mit Reibgelenk und Kappe als Druckdateien. Keine Programmänderung.
+
+Aus 0.2.1.181:
 
 Mikrofonhalter Schritt 1: Prüfschablone für den Kopf (Modul mit gesteckten Dupont-Steckern, ohne Löten). Keine Programmänderung.
 

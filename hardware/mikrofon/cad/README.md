@@ -107,6 +107,38 @@ Modell: `mikrofonhalter.py`. **Schritt 1 (0.2.1.181): Prüfschablone für den Ko
   Klemmen hinein? Liegt die Platine plan auf der Auflage (Platinenrand bündig
   unter der Oberkante, ca. 1,5 mm)? Ragen die Stiftspitzen über die Oberkante?
   Rückmeldung mit Maß, falls etwas klemmt oder wackelt.
-- Danach: Kopf mit Lochgitter und Schaumstoff, Arme als Halbschalen, Reibgelenk
-  (M4, Rändelmutter mit Klemmteil, Gummischeibe) und neuer Deckel (wie der jetzige,
-  nur mit Halter statt Schwanenhals-Aufnahme).
+- Ergebnis Nutzer (02.12.2026): **Schablone passt.**
+
+**Schritt 2 (0.2.1.182): Kopf, Arme, Kappe**
+
+![Mikrofonhalter](vorschau_halter.png)
+
+| Teil | Anzahl | Druck |
+|---|---|---|
+| `mic_arm_unten_links` / `_rechts` | je 1 | Außenseite aufs Bett (STL liegt so) |
+| `mic_arm_oben_links` / `_rechts` | je 1 | Trennfläche aufs Bett; Kanal/Schacht als Brücke (max. ca. 8,5 mm) |
+| `mic_kopf_kappe` | 1 | Lochgitter aufs Bett |
+
+Ohne Stützen, PETG, 0,16–0,2 mm. Baugruppe: `out/step/mic_halter_baugruppe.step`
+(Kopf 10° nach oben).
+
+- **Maße:** Gelenkachse 43 mm über dem Deckel, 25 mm hinter der Fußmitte (unterer
+  Arm 50 mm, 30° nach hinten geneigt). Oberer Arm 30 mm + Kopf; Kappen-Front ca.
+  58 mm vor der Achse. Neigung frei von **−15° bis +60°** (geprüft).
+- **Kabelweg:** durch den Fuß, im unteren Arm hoch, vorne unter dem Gelenk heraus,
+  kurze Schlaufe, unten in den oberen Arm, Kanal 6 × 6 bis in den Steckerschacht.
+  Kabel einlegen, nicht fädeln; Stecker bleiben dran.
+- **Kopf:** Steckerschacht und Platinensitz wie die Prüfschablone (Reihen quer,
+  eine Reihe je Halbschale). Kappe: Schaumstoffscheibe Ø20 × 3 einlegen, Kappe
+  aufschieben (0,15 Spiel); sie hält Platine und Halbschalen vorne zusammen.
+  Raum vor der Platine 2,5 mm für die Stiftspitzen + 2 mm Schaumstoff.
+- **Gelenk (Reibung):** Schraube **M4 × 30** (Zylinder- oder Sechskantkopf, versenkt
+  auf der linken Wange), auf der rechten Seite **Rändelmutter M4**; zwischen
+  Gelenkscheibe und jeder Wange eine **Gummischeibe Ø12 × 1 (Loch 4,3)**. Mit der
+  Rändelmutter die Reibung einstellen. Lockert sie sich, eine dünne Kontermutter
+  dahinter (bei einer dickeren Rändelmutter M4 × 35).
+- **Halbschalen:** je Arm 2 × **M3 × 10/12** mit Einschmelzmuttern M3 (Ø4,0 × 5) in
+  der rechten Hälfte; links Durchgang mit Senkung.
+- **Fuß:** 2 × M3 senkrecht in Einschmelzmuttern im Deckel (x = 12 vor der
+  Fußmitte, y = ±7). Der neue Deckel folgt als nächster Schritt.
+- Ungeprüft am Druck: Reibung des Gelenks, Brücken im oberen Arm, Halt der Kappe.
