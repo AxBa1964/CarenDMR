@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1.185 – Box: Ansagetext für die AGC-Tastenkombination
+
+- Offene Punkte: Ansage „AGC eingeschaltet“ / „AGC ausgeschaltet“ (Nutzer). Keine Programmänderung.
+
 ## 0.2.1.184 – Box: Wunsch Tastenkombination AGC
 
 - Offene Punkte: + und − zusammen schalten die AGC um, mit Ansage (Vorschlag und offene Fragen). Mikrofon-Einträge verdichtet (Verlauf im CHANGELOG), damit die Datei unter 250 Zeilen bleibt. Keine Programmänderung.

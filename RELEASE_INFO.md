@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.184
+# CarenDMR 0.2.1.185
+
+Box: Ansagetext für die geplante AGC-Tastenkombination festgelegt. Keine Programmänderung.
+
+Aus 0.2.1.184:
 
 Box: Wunsch „+ und − zusammen = AGC an/aus mit Ansage“ in den offenen Punkten. Keine Programmänderung.
 
