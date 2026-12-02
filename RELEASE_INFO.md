@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.185
+# CarenDMR 0.2.1.186
+
+Offene Punkte gekürzt (rund 100 Zeilen), Hintergrund in `docs/NOTIZEN.md`. Keine Programmänderung.
+
+Aus 0.2.1.185:
 
 Box: Ansagetext für die geplante AGC-Tastenkombination festgelegt. Keine Programmänderung.
 

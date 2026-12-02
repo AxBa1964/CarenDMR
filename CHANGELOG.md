@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1.186 – Offene Punkte gekürzt, Hintergrund nach `docs/NOTIZEN.md`
+
+- `docs/offene-punkte.md` von 219 auf rund 100 Zeilen: je Punkt höchstens drei Zeilen und ein Verweis; Tests am Pi alle stehen gelassen. Erledigt/überholt: Gehäuse `box2` (montiert), Steckplan-Details (stehen im Verdrahtungsplan).
+- Neu `docs/NOTIZEN.md`: Hintergrund zu WLAN, Kartennummer, Selbsttest, AGC-Tastenkombination, Mikrofon am Schwanenhals, Display/Portexpander, Digitalnetze, Pi 5, alte Zweige, Test-Hinweise. Keine Programmänderung.
+
 ## 0.2.1.185 – Box: Ansagetext für die AGC-Tastenkombination
 
 - Offene Punkte: Ansage „AGC eingeschaltet“ / „AGC ausgeschaltet“ (Nutzer). Keine Programmänderung.
