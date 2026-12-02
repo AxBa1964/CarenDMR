@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.188
+# CarenDMR 0.2.1.189
+
+Box: Info und großer Kreis zusammen öffnen den WLAN-Einrichtungs-Hotspot (nochmal zusammen = abbrechen); danach verbindet die Box wieder.
+
+Aus 0.2.1.188:
 
 Box: Ohne eingetragene DMR-Station läuft jetzt die Web-Verwaltung, die Box sagt die Adresse an und startet von selbst, sobald die Station gespeichert ist.
 

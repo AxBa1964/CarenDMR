@@ -11,6 +11,7 @@ Belegung (12-Tasten-Layout, docs/CARENDMR_BOX_KONZEPT.md):
 - ◀/▶ (prev/next): kurz blättern, doppelt angesagten Eintrag wählen
 - +/− (louder/quieter): kurz lauter/leiser; **beide zusammen** = AGC an/aus
 - Info: kurz „Wo bin ich", lang voller Status, doppelt letzte Ansage wiederholen
+- Info + ◯ zusammen: WLAN-Einrichtungs-Hotspot starten (nochmal: abbrechen)
 - X: kurz „Wer war das?", lang Netz wechseln
 - ◯ (power): kurz Empfang stumm/laut, lang (3 s) Herunterfahren, dreimal Web-Verwaltung
 
@@ -32,7 +33,12 @@ LOUDER, QUIETER = "louder", "quieter"
 INFO, X, POWER = "info", "x", "power"
 # Kombination: + und − zusammen schaltet die AGC um (0.2.1.187)
 VOLUME_BOTH = "louder+quieter"
-DEFAULT_COMBOS: dict[str, tuple[str, str]] = {VOLUME_BOTH: (LOUDER, QUIETER)}
+# Info + großer Kreis zusammen: WLAN-Einrichtungs-Hotspot (0.2.1.189)
+INFO_POWER = "info+power"
+DEFAULT_COMBOS: dict[str, tuple[str, str]] = {
+    VOLUME_BOTH: (LOUDER, QUIETER),
+    INFO_POWER: (INFO, POWER),
+}
 
 POWER_LONG_SECONDS = 3.0
 
@@ -73,6 +79,7 @@ class KeypadActions(Protocol):
     def toggle_receive_mute(self) -> None: ...
     def clear_receive_mute(self) -> bool: ...
     def toggle_agc(self) -> None: ...
+    def wifi_setup(self) -> None: ...
 
 
 class KeypadController:
@@ -102,6 +109,7 @@ class KeypadController:
             (POWER, Gesture.LONG): a.shutdown,
             (POWER, Gesture.TRIPLE): a.start_admin,
             (VOLUME_BOTH, Gesture.COMBO): lambda: getattr(a, "toggle_agc", lambda: None)(),
+            (INFO_POWER, Gesture.COMBO): lambda: getattr(a, "wifi_setup", lambda: None)(),
         }
         for slot, name in enumerate(FAV, start=1):
             table[(name, Gesture.SHORT)] = (lambda s=slot: a.select_hotlist(s))

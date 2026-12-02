@@ -486,6 +486,34 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
 
     favorites = BoxFavoritesService(project_root)
     admin_attach(operation._core.receive_service)
+
+    # Info + Kreis zusammen: WLAN-Einrichtungs-Hotspot (0.2.1.189). Die Setup-Seite
+    # braucht Port 8080 → Web-Verwaltung so lange aus; danach wieder an und die
+    # Talkgroup neu verbinden (die Funkverbindung ist durch den Hotspot weg).
+    from .hotspot import KeypadHotspot
+
+    def _after_hotspot() -> None:
+        try:
+            from carendmr.box.onboarding import wait_for_connection
+            from carendmr.box.wifi import WifiManager
+
+            wait_for_connection(WifiManager(), timeout=30.0)
+        except Exception:
+            pass
+        try:
+            admin_start()
+        except Exception as error:
+            _log.warning("Web-Verwaltung nach Hotspot nicht gestartet: %s", error)
+        try:
+            if operation.talkgroup is None:
+                operation.connect(default_talkgroup(project_root))
+            else:
+                operation.connect(operation.talkgroup, operation.timeslot, operation.call_type)
+        except Exception as error:
+            _log.warning("Neu verbinden nach Hotspot fehlgeschlagen: %s", error)
+
+    hotspot = KeypadHotspot(project_root, announce=announcer.announce,
+                            before=admin_close, after=_after_hotspot)
     actions = BoxKeypadActions(
         operation, favorites, announcer,
         volume_step_percent=config.volume_step_percent,
@@ -503,6 +531,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         shutdown_message=shutdown_message,
         # Bedienung live aus der Datei lesen: Web-Änderungen wirken sofort.
         behavior_provider=lambda: load_keypad_config(project_root).behavior,
+        wifi_setup_action=hotspot.toggle,
     )
     controller = KeypadController(actions)
 

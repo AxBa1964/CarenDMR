@@ -150,10 +150,12 @@ def _make_setup_server(wifi, announce, done: threading.Event,
 
 def run_box_onboarding(project_root, *, wifi: WifiManager | None = None,
                        announce=_speak_best_effort, out=print, wait: bool = True,
-                       force: bool = False) -> bool:
+                       force: bool = False, done: threading.Event | None = None) -> bool:
     """Startet bei fehlendem WLAN den Hotspot + die Setup-Seite und wartet, bis
     verbunden wurde. Gibt True zurück, wenn ein Onboarding lief; False, wenn gar
-    keins nötig war (schon/rechtzeitig verbunden). ``force`` nur zum Testen."""
+    keins nötig war (schon/rechtzeitig verbunden). ``force`` erzwingt den Hotspot
+    (Test, Tastengriff Info + Kreis). Wer ``done`` von außen setzt, beendet das
+    Warten (Abbruch, 0.2.1.189); den Hotspot schließt dann der Aufrufer."""
     wifi = wifi or WifiManager()
     if not should_start_hotspot(wifi, force=force, wait=wait):
         return False
@@ -168,7 +170,7 @@ def run_box_onboarding(project_root, *, wifi: WifiManager | None = None,
     announce(hotspot_announcement())
     out(f"Hotspot läuft: {HOTSPOT_SSID} / {HOTSPOT_PASSWORD} – "
         f"Einrichtungsseite http://{HOTSPOT_ADDRESS}:{HOTSPOT_PORT}")
-    done = threading.Event()
+    done = done if done is not None else threading.Event()
     server = _make_setup_server(wifi, announce, done)
     thread = threading.Thread(target=server.serve_forever, name="CarenDMR-WlanSetup", daemon=True)
     thread.start()

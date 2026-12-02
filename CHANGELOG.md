@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.189 – Box: Info + Kreis zusammen öffnet den WLAN-Hotspot
+
+- **Tastengriff Info + großer Kreis zusammen:** öffnet den WLAN-Einrichtungs-Hotspot „CarenDMR-Setup“ mit der Setup-Seite (`http://10.42.0.1:8080`), auch wenn schon ein WLAN verbunden ist – z. B. um die Box an einem neuen Ort einzurichten. Ansage vorab (Funk unterbrochen, Abbruch mit demselben Griff). Nochmal zusammen drücken bricht ab: Hotspot wird geschlossen, die Box geht zurück ins bekannte WLAN.
+- Die Setup-Seite braucht Port 8080 → die Web-Verwaltung wird so lange beendet und danach (wenn das WLAN wieder da ist, höchstens 30 s Warten) neu gestartet; die Talkgroup wird neu verbunden.
+- Umsetzung: zweite Kombination `INFO_POWER` im `KeypadController` (wie + und −, beide Drücke verbraucht – kein „Wo bin ich“, keine Stummschaltung, kein Herunterfahren nebenbei), neues Modul `carendmr/box/keypad/hotspot.py` (`KeypadHotspot`), `run_box_onboarding(done=…)` lässt sich von außen beenden. Belegung im Box-Konzept ergänzt.
+- Test `tests/test_box_hotspot_griff_021189.py`.
+
 ## 0.2.1.188 – Box: Web-Verwaltung ohne DMR-Station
 
 - **Frische Karte ohne DMR-Station:** Der Tastenbetrieb (`--box-keypad`) brach bisher mit Code 2 ab (systemd startete ihn alle 5 s neu), die Web-Verwaltung war nicht erreichbar. Jetzt startet die Web-Verwaltung sofort, die Box sagt „Die DMR-Station ist noch nicht eingerichtet …“ mit Adresse und IP an (alle 10 Minuten wiederholt) und prüft alle 5 s, ob die Station gespeichert ist. Danach „Die DMR-Station ist eingerichtet. Die Box startet.“ und normaler Betrieb.

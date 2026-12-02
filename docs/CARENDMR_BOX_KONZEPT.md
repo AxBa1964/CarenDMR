@@ -169,6 +169,7 @@ die gebaute Box; die 13-Tasten-Variante weiter unten bleibt als Entwurf stehen.
 | • Info | „Wo bin ich“ (Netz, TG, Lautstärke) | voller Status (WLAN, Version, Web-Adresse) | letzte Ansage wiederholen |
 | X | „Wer war das?“ (letzte Station) | Netz wechseln (DMR/FM) | – |
 | ◯ großer Kreis | Empfang stumm/laut (nur RX; jede andere Taste hebt auf) | Herunterfahren (3 s) | dreimal: Web-Verwaltung ansagen |
+| **Info und ◯ zusammen** | WLAN-Einrichtungs-Hotspot „CarenDMR-Setup“ öffnen (Funk so lange unterbrochen); nochmal zusammen = abbrechen | – | – |
 
 - **Einschalten:** großer Kreis über die Hardware (GPIO3 / Pin 5 weckt den Pi aus
   dem Halt). Deshalb sollte der große Kreis an GPIO3 liegen.
@@ -592,6 +593,7 @@ die gemessene GPIO-Zuordnung (oben).
 | • Info (23) | „Wo bin ich": Netz, Talkgroup, Lautstärke | voller Status: WLAN/IP, Web-Adresse, Version | letzte Ansage wiederholen |
 | X (25) | „Wer war das?": letzte Station (Rufzeichen, Name, TG, vor wie viel Sekunden) | Netz wechseln DMR ↔ FM, Ansage | – |
 | ◯ großer Kreis (24) | Empfang stumm/laut (nur RX; jede andere Taste hebt auf) | 3 s: Herunterfahren mit Ansage | dreimal: Web-Verwaltung ansagen |
+| Info + ◯ zusammen | WLAN-Einrichtungs-Hotspot öffnen / abbrechen (0.2.1.189) | – | – |
 
 ### Sprachausgabe (entschieden 29.11.2026: Piper, mit espeak-ng als Rückfall)
 

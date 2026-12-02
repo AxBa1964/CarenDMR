@@ -132,6 +132,7 @@ class BoxKeypadActions:
         shutdown_tone: Callable[[], None] | None = None,
         shutdown_message: str = DEFAULT_SHUTDOWN_MESSAGE,
         behavior_provider: Callable[[], BehaviorConfig] | None = None,
+        wifi_setup_action: Callable[[], None] | None = None,
     ) -> None:
         self._op = operation
         self._fav = favorites
@@ -163,6 +164,8 @@ class BoxKeypadActions:
         self._shutdown_tone = shutdown_tone
         self._shutdown_message = shutdown_message
         self._browse_index = -1
+        # Info + Kreis zusammen: WLAN-Einrichtungs-Hotspot an/abbrechen (0.2.1.189).
+        self._wifi_setup = wifi_setup_action
 
     @staticmethod
     def _default_background(func: Callable[[], None]) -> None:
@@ -418,6 +421,17 @@ class BoxKeypadActions:
             self._say.announce(f"Verwaltung konnte nicht starten: {error}")
             return
         self._say.announce(f"Verwaltung läuft. {info}" if info else "Verwaltung läuft.")
+
+    # ------------------------------------------------- WLAN-Hotspot (Info + Kreis)
+    def wifi_setup(self) -> None:
+        """Info + großer Kreis zusammen: Einrichtungs-Hotspot starten bzw. abbrechen."""
+        if self._wifi_setup is None:
+            self._say.announce("WLAN-Einrichtung ist hier nicht verfügbar.")
+            return
+        try:
+            self._wifi_setup()
+        except Exception as error:
+            self._say.announce(f"WLAN-Einrichtung nicht möglich: {error}")
 
     # ----------------------------------------------------------- Ausschalten
     def shutdown(self) -> None:

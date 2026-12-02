@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 02.12.2026, Version 0.2.1.188.
+Einzige Quelle für den Projektstand. Stand: 02.12.2026, Version 0.2.1.189.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -43,12 +43,14 @@ Rückmeldung je Punkt: „ok" oder „Problem: …".
       → `…bak.local.json`), Box neu starten → Ansage mit Adresse, Web erreichbar;
       Station eintragen → „Box startet“, Funk läuft, Anmeldung im Browser bleibt.
 
+- [ ] **0.2.1.189**: Info + Kreis zusammen → Ansage, Hotspot „CarenDMR-Setup“, Seite
+      `http://10.42.0.1:8080`; nochmal zusammen → Abbruch, zurück ins WLAN, TG neu
+      verbunden? Danach Web-Verwaltung wieder erreichbar?
+
 ## 2. Box-Software (zu bauen, nach „jetzt umsetzen")
 
 Nutzer 02.12.2026: alle Punkte 1–7 bauen (7 ohne FM-Senden).
 
-2. [ ] **Tastengriff für erneuten Hotspot**: Info + großer Kreis gleichzeitig
-      (Nutzer 02.12.2026); nutzt die Kombi-Geste wie + und − (0.2.1.187).
 3. [ ] **WLAN-Datei sicher löschen** (`carendmr-wlan.txt` auf bootfs; eng begrenztes `sudo rm`).
 4. [ ] **Audio-Gerät stabil binden**: Kartennummer wechselt (`docs/NOTIZEN.md`).
 5. [ ] **Web**: Sprach-Codec-Seite, Update-Funktion, Sicherung einspielen.
