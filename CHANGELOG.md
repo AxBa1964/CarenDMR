@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.195 – Box-Web: Update-Funktion
+
+- **Web → System → Update:** „Nach Updates suchen“ holt den Stand von GitHub (`git fetch origin main`) und zeigt installierte und verfügbare Version samt Anzahl der Änderungen; „Update installieren“ spult nur vor (`git merge --ff-only origin/main`, nie Überschreiben), installiert bei geänderter `requirements-box.txt` die Box-Pakete nach (`.venv/bin/python -m pip install -r requirements-box.txt`) und startet den Betrieb nach 3 s neu (die Seite wird vorher noch ausgeliefert). Einstellungen (`*.local.json`) bleiben unberührt.
+- Sicherheitsnetz: kein Update bei lokalen Änderungen an eingecheckten Dateien, auf einem anderen Zweig als `main`, bei eigenen Commits oder ohne Git-Ordner – jeweils mit Klartext-Hinweis.
+- Neues Modul `carendmr/box/updater.py` (`BoxUpdater`).
+- Test `tests/test_box_update_021195.py` (mit echten Git-Repositories im Testordner).
+
 ## 0.2.1.194 – Box-Web: Seite Sprach-Codec
 
 - **Neue Web-Seite „Sprach-Codec“** (`/codec`, im Menü und als Schritt im Einrichtungs-Assistenten): zeigt, ob der Codec bereit ist und wann/woher er eingerichtet wurde. „Herunterladen und einrichten“ lädt Firmware 2.32 (md380.org) und RAM-Abbild (md380tools), prüft per SHA-256 und legt sie nur auf der Box ab (`CodecSetupService`, wie am PC); „Codec-Dateien entfernen“. Fehlt die MD380-Bridge, gibt es nur einen Hinweis. Der PC-Hinweis aufs Hauptfenster wird auf der Box nicht gezeigt.

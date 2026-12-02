@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.194
+# CarenDMR 0.2.1.195
+
+Box-Web: Unter System sucht und installiert die Box Updates von GitHub selbst (nur Vorspulen, Pakete bei Bedarf, Betrieb startet neu).
+
+Aus 0.2.1.194:
 
 Box-Web: Neue Seite „Sprach-Codec“ – Zustand anzeigen, Codec herunterladen und einrichten oder entfernen.
 

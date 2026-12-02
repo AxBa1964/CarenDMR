@@ -54,6 +54,8 @@ class BoxWebApp:
         contacts_factory=None,
         history_factory=None,
         codec_factory=None,
+        updater_factory=None,
+        restart_later=None,
     ) -> None:
         self.project_root = Path(project_root)
         self._auth = auth or AdminAuth(self.project_root)
@@ -71,6 +73,10 @@ class BoxWebApp:
         self._contacts_factory = contacts_factory
         self._history_factory = history_factory
         self._codec_factory = codec_factory
+        self._updater_factory = updater_factory
+        # Dienst-Neustart nach dem Update etwas verzögert, damit die Seite noch
+        # ausgeliefert wird (die Web-Verwaltung läuft im selben Prozess).
+        self._restart_later = restart_later
 
     def attach_receive_service(self, receive_service) -> None:
         """Reicht den Funkkern nach (Web-Verwaltung lief schon vor dem Funk, 0.2.1.188)."""
@@ -662,6 +668,26 @@ class BoxWebApp:
             return show(error="Sitzung abgelaufen. Bitte erneut absenden.")
 
         action = request.form.get("aktion", "")
+        if action in ("update_check", "update_install"):
+            from carendmr.box.updater import BoxUpdater, UpdateError
+
+            updater = (self._updater_factory or BoxUpdater)(self.project_root)
+            try:
+                if action == "update_check":
+                    info = updater.check()
+                    if not info.update_available:
+                        return show(message=f"Die Box ist aktuell (Version {info.installed}).")
+                    return self._render(pages.system_page(
+                        csrf, message=(f"Update verfügbar: {info.available} (installiert "
+                                       f"{info.installed}, {info.behind} Änderungen)."),
+                        update_available=True))
+                text = updater.install()
+            except UpdateError as error:
+                return show(error=str(error))
+            if text.startswith("Update von"):
+                (self._restart_later or _restart_service_later)()
+                text += " Der Betrieb startet in wenigen Sekunden neu; danach die Seite neu laden."
+            return show(message=text)
         if action == "restore":
             from carendmr.box.backup import BackupError, has_secret, parse_backup, restore_backup
 
@@ -786,6 +812,22 @@ class BoxWebApp:
     @staticmethod
     def _render(body: str, *, status: int = 200) -> Response:
         return Response(body=body, status=status)
+
+
+def _restart_service_later(delay: float = 3.0) -> None:
+    import threading
+
+    from carendmr.box import system_control
+
+    def run() -> None:
+        try:
+            system_control.restart_service()
+        except Exception:
+            pass
+
+    timer = threading.Timer(delay, run)
+    timer.daemon = True
+    timer.start()
 
 
 def _moved_focus(action: str, form: dict, count: int) -> tuple[int, str] | None:

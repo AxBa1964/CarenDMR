@@ -673,9 +673,20 @@ _BACKUP_FILE_SCRIPT = """
 """.strip()
 
 
-def system_page(csrf: str, *, error: str = "", message: str = "") -> str:
+def system_page(csrf: str, *, error: str = "", message: str = "",
+                update_available: bool = False) -> str:
+    hidden = f'<input type="hidden" name="csrf" value="{escape(csrf)}">'
+    install = (f'<form method="post" action="/system" style="display:inline">{hidden}'
+               '<button type="submit" name="aktion" value="update_install">Update installieren</button>'
+               '</form>\n') if update_available else ""
     body = (
         error_box(error) + ok_box(message)
+        + "<h2>Update</h2>\n"
+        + f'<form method="post" action="/system" style="display:inline">{hidden}'
+        + '<button type="submit" name="aktion" value="update_check">Nach Updates suchen</button></form>\n'
+        + install
+        + '<p class="hint">Holt den neuesten Stand von GitHub (wie „git pull“), installiert bei '
+        + 'Bedarf die Box-Pakete nach und startet den Betrieb neu. Die Einstellungen bleiben.</p>\n'
         + "<h2>Verwaltungskennwort ändern</h2>\n"
         + f'<form method="post" action="/system"><input type="hidden" name="csrf" value="{escape(csrf)}">'
         + _field("old", "Aktuelles Kennwort", kind="password", required=True)
