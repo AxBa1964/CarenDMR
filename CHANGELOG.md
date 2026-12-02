@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1.176 – Box: Anforderungen an den Mikrofonhalter gesammelt
+
+- Offene Punkte: Kopf nimmt das kurze INMP441-Modul mit aufgesteckten Dupont-Steckern auf (17–18 mm unter der Platine), Kabel 95 mm ab Deckel bis Unterkante Stecker, Hals mit Neigegelenk; offene Fragen an den Nutzer. Gehäuse `box2` montiert. Keine Programmänderung.
+
 ## 0.2.1.175 – Box: Mikrofon am Schwanenhals – Befund und neuer Wunsch
 
 - Gegenprobe am Pi (02.12.2026): Das funktionierende INMP441-Modul am langen Schwanenhals-Kabel macht den Verstärker stumm, ein loses 60-cm-Einzelkabel am BCLK-Verteiler nicht → Ursache ist das Kabelbündel, nicht die Platine. Ohne Mikrofon „schrappt“ der Ton am Verteiler; Vorschlag Widerstand 33–47 Ω direkt an Pin 12.

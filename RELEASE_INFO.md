@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.175
+# CarenDMR 0.2.1.176
+
+Box: Anforderungen an den neuen Mikrofonhalter (kurzer Hals, neigbarer Kopf, Stecker ohne Löten) gesammelt. Keine Programmänderung.
+
+Aus 0.2.1.175:
 
 Box: Schwanenhals-Kabel als Ursache der Takt-Störung bestätigt; Wunsch „kurzer Stiel mit neigbarem Mikrofonkopf“ in den offenen Punkten. Keine Programmänderung.
 

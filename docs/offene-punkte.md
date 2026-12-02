@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.175.
+Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.176.
 
 Erledigtes steht im `CHANGELOG.md`, nicht hier. Ältere, ausführliche Fassungen
 dieser Datei liegen in Git (z. B. Zweig `stand/0.2.1.159`, Commit 91d0ba5).
@@ -106,6 +106,15 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
       (Rasten für Caren ertastbar). Kabel innen durch Stiel, Schlaufe an der Achse.
       Puffer 74HC125 nur noch, falls auch kurz Probleme bleiben.
       Achtung beim Anschließen: SCK und SD am 02.12. vertauscht → 0 % Pegel.
+      **Anforderungen Nutzer (02.12.2026, vor „jetzt umsetzen“):** Kopf nimmt das kurze
+      Modul **wie es ist** auf (Stifte 3 je Seite mit schwarzen Dupont-Steckern, kein
+      Löten); unter der Platine 17–18 mm Tiefe. Kabel tritt an der Schwanenhals-Stelle
+      im Deckel aus (Ø10,5, Tasche SW14); von dort bis Unterkante Stecker **95 mm** –
+      Hals + Gelenk + Kopf müssen darin Platz haben (Kopf ca. 25–28, Hals ca. 60–65).
+      Offene Fragen: Deckel schon gedruckt? Befestigung (M10×1-Mutter vorhanden oder
+      M3-Fuß)? Stecker 1-polig oder 3er-Block? Reihenabstand, Breite über Stecker,
+      Platinen-Ø? Neigebereich, Reibung/Rasten? Fotos des Moduls mit Steckern (Seite,
+      unten, mit Lineal). Box2-Gehäuse ist montiert, Pi verschraubt, M3-Einschmelzmuttern passen.
 - [ ] **Mikrofongehäuse INMP441** (0.2.1.163–0.2.1.165, `hardware/mikrofon/cad/`,
       README mit Druck und Montage; Mutter von oben, Platinensitz als Ring
       `mic_ring`, alles ohne Stützen). Stand 01.12.2026: zusammengebaut, Klangtest
