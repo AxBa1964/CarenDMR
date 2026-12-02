@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.174.
+Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.175.
 
 Erledigtes steht im `CHANGELOG.md`, nicht hier. Ältere, ausführliche Fassungen
 dieser Datei liegen in Git (z. B. Zweig `stand/0.2.1.159`, Commit 91d0ba5).
@@ -93,14 +93,19 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
       an Pin 36/GPIO16, den das Overlay ohnehin schaltet), gewählter dB-Wert notieren,
       Ton nach Neustart (Kartennummer wechselt, siehe Abschnitt 2 Punkt 4).
       **Kein `--box-selftest`**, bis er repariert ist (Abschnitt 2).
-- [ ] **INMP441 am 40-cm-Schwanenhals:** stört den Bit-Takt (Verstärker stumm, auch
-      schon mit Messspitze; kein Schluss, 47 Ω und zweite Masse helfen nicht). Ein
-      Modul mit kurzen Leitungen stört nicht und läuft. Nächster Schritt: Puffer
-      74HC125/74LVC125 an 3,3 V für SCK auf dem Steckbrett testen (nicht 74AHCT125).
-      Vorher Gegenprobe: loses 40-cm-Litzenstück (Ende offen) an den BCLK-Verteiler –
-      bricht der Ton ab, ist es die Leitung (dann Puffer), sonst das Modul.
-      Befund: `hardware/box/VERDRAHTUNG_PI4B.md` Abschnitt 4. Danach entfallen
-      USB-Soundkarte und Elektret-Kapsel ganz.
+- [ ] **Mikrofon: Schwanenhals entfällt (Wunsch 02.12.2026)** – Grund: Am ca. 50-cm-Kabel
+      im Schwanenhals stört das INMP441 den Bit-Takt (Verstärker stumm). Gegenprobe
+      02.12.: dasselbe gute Modul am langen Kabel → stumm; loses 60-cm-Einzelkabel am
+      BCLK-Verteiler stört nicht → Ursache ist das Kabelbündel, nicht die Platine.
+      Mit 10–20 cm Kabel läuft es. Ohne Mikrofon „schrappt“ der Ton am BCLK-Verteiler →
+      **Widerstand 33–47 Ω direkt an Pin 12** (Quelle, vor dem Verteiler) einbauen.
+      **Neuer Vorschlag:** kurzer Stiel (5–8 cm) auf dem Gehäuse, Gabel mit Querachse,
+      Mikrofonkopf (vorhandenes Gehäuse `hardware/mikrofon/cad/`) nur in der Neigung
+      verstellbar (z. B. 0–60°), Vorbild laut Nutzer Turner +3B (zweites Modell noch
+      erfragen). Offen (Nutzer): Ort auf der Box, Höhe des Kopfes, Reibung oder Rasten
+      (Rasten für Caren ertastbar). Kabel innen durch Stiel, Schlaufe an der Achse.
+      Puffer 74HC125 nur noch, falls auch kurz Probleme bleiben.
+      Achtung beim Anschließen: SCK und SD am 02.12. vertauscht → 0 % Pegel.
 - [ ] **Mikrofongehäuse INMP441** (0.2.1.163–0.2.1.165, `hardware/mikrofon/cad/`,
       README mit Druck und Montage; Mutter von oben, Platinensitz als Ring
       `mic_ring`, alles ohne Stützen). Stand 01.12.2026: zusammengebaut, Klangtest
@@ -110,7 +115,8 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
 - [ ] **Box-Gehäuse `box2`** (`hardware/box/cad/box2_gehaeuse.py`, README): Pi 4B
       hinten links, Anschlüsse von außen (Rückwand USB-C, 2 × Micro-HDMI, A/V; links
       4 × USB, Ethernet), Pi von vorne einschieben, Platz für MAX98357A,
-      Schwanenhals-Mutter (SW 14) von unten eingelassen (0.2.1.111). Prüfschablone
+      Schwanenhals-Mutter (SW 14) von unten eingelassen (0.2.1.111; wird durch den
+      Sockel des Mikrofon-Stiels ersetzt, siehe oben). Prüfschablone
       passt (30.11.2026). **Offen:** Ansichten in `hardware/box/cad/ansichten/`
       prüfen, dann Druckfreigabe. Das alte `box_gehaeuse.py` (Pi gespiegelt) ist
       überholt.

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.174
+# CarenDMR 0.2.1.175
+
+Box: Schwanenhals-Kabel als Ursache der Takt-Störung bestätigt; Wunsch „kurzer Stiel mit neigbarem Mikrofonkopf“ in den offenen Punkten. Keine Programmänderung.
+
+Aus 0.2.1.174:
 
 Box: Vibration an Pin 26 (GPIO7) funktioniert, sie kommt nur bei PTT. Keine Programmänderung.
 

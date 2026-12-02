@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1.175 – Box: Mikrofon am Schwanenhals – Befund und neuer Wunsch
+
+- Gegenprobe am Pi (02.12.2026): Das funktionierende INMP441-Modul am langen Schwanenhals-Kabel macht den Verstärker stumm, ein loses 60-cm-Einzelkabel am BCLK-Verteiler nicht → Ursache ist das Kabelbündel, nicht die Platine. Ohne Mikrofon „schrappt“ der Ton am Verteiler; Vorschlag Widerstand 33–47 Ω direkt an Pin 12.
+- Wunsch in den offenen Punkten: Schwanenhals entfällt, stattdessen kurzer Stiel mit in der Neigung verstellbarem Mikrofonkopf auf dem Gehäuse `box2` (Fragen an den Nutzer offen). Keine Programmänderung.
+
 ## 0.2.1.174 – Box: Vibration an Pin 26 funktioniert
 
 - Am Pi bestätigt (02.12.2026): Das Vibrationsmodul an Pin 26 (GPIO7) vibriert bei PTT. Der Befund aus 0.2.1.173 war ein Bedienfehler – die Box vibriert nur bei PTT (Drücken/Loslassen), nicht bei anderen Tasten. Hinweis im Verdrahtungsplan.

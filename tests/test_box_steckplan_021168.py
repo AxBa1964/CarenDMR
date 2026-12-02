@@ -56,7 +56,7 @@ def test_offene_punkte() -> None:
     assert "`--box-selftest` vorerst nicht benutzen" in DOC
     offen = (ROOT / "docs" / "offene-punkte.md").read_text(encoding="utf-8")
     assert "**Selbsttest reparieren**" in offen
-    assert "**INMP441 am 40-cm-Schwanenhals:**" in offen
+    assert "**Mikrofon: Schwanenhals entfällt (Wunsch 02.12.2026)**" in offen
     assert "74HC125" in offen and "74HC125" in DOC
 
 
