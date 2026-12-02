@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.179
+# CarenDMR 0.2.1.180
+
+Box: Vorgaben für den neuen Deckel mit Mikrofonhalter in den offenen Punkten. Keine Programmänderung.
+
+Aus 0.2.1.179:
 
 Box: Mikrofonhalter – Richtung (zur Vorderseite) und Reibgelenk entschieden. Keine Programmänderung.
 

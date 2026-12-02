@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.179.
+Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.180.
 
 Erledigtes steht im `CHANGELOG.md`, nicht hier. Ältere, ausführliche Fassungen
 dieser Datei liegen in Git (z. B. Zweig `stand/0.2.1.159`, Commit 91d0ba5).
@@ -118,7 +118,13 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
       Gemessen (Nutzer): Platine **Ø14 mm**, Stiftreihen **8 mm** (Stiftmitte–Stiftmitte).
       Entschieden (Nutzer): Arm zeigt **zur Vorderseite** (Tasten). Gelenk mit **Reibung**
       (stufenlos): M4-Achse, Rändelmutter mit Klemmteil, Gummischeibe/O-Ring zwischen
-      den Flächen; Rückfall feine Verzahnung (ca. 5°). Alle Angaben da → neue Sitzung
+      den Flächen; Rückfall feine Verzahnung (ca. 5°).
+      **Deckel (Nutzer 02.12.2026):** neuer Deckel **identisch zum jetzigen** aus
+      `box2_gehaeuse.py` – 6 Schraublöcher (4 Ecken + 2 vorne, passend zu den
+      eingesetzten Einschmelzmuttern), Lautsprecher-Gitter, Lüftungslöcher –, nur die
+      Schwanenhals-Aufnahme entfällt; dort der Halter fest angesetzt. Durchführung so
+      groß, dass die **6 Einzel-Dupont-Stecker (je ca. 2,5 × 2,5 × 14 mm) samt Kabel**
+      durchpassen – Stecker werden nicht abgeschnitten. Alle Angaben da → neue Sitzung
       mit „jetzt umsetzen“, zuerst Prüfschablone Kopf.
 - [ ] **Mikrofongehäuse INMP441** (0.2.1.163–0.2.1.165, `hardware/mikrofon/cad/`,
       README mit Druck und Montage; Mutter von oben, Platinensitz als Ring

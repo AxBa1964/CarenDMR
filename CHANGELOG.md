@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1.180 – Box: Vorgaben für den neuen Deckel mit Mikrofonhalter
+
+- Offene Punkte: Deckel identisch zum jetzigen (6 Schraublöcher, Lautsprecher-Gitter, Lüftung), nur Schwanenhals-Aufnahme durch festen Mikrofonhalter ersetzt; Durchführung für die 6 Dupont-Stecker samt Kabel. Keine Programmänderung.
+
 ## 0.2.1.179 – Box: Mikrofonhalter – Richtung und Gelenk entschieden
 
 - Offene Punkte: Arm zeigt zur Vorderseite (Tasten); Gelenk mit Reibung (M4, Rändelmutter mit Klemmteil, Gummischeibe), Rückfall feine Verzahnung. Alle Angaben für den Entwurf vorhanden. Keine Programmänderung.
