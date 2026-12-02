@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.183
+# CarenDMR 0.2.1.184
+
+Box: Wunsch „+ und − zusammen = AGC an/aus mit Ansage“ in den offenen Punkten. Keine Programmänderung.
+
+Aus 0.2.1.183:
 
 Box: neuer Deckel mit Aufnahme für den Mikrofonhalter (sonst identisch zum bisherigen Deckel). Keine Programmänderung.
 

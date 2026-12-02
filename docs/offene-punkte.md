@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.183.
+Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.184.
 
 Erledigtes steht im `CHANGELOG.md`, nicht hier. Ältere, ausführliche Fassungen
 dieser Datei liegen in Git (z. B. Zweig `stand/0.2.1.159`, Commit 91d0ba5).
@@ -79,6 +79,14 @@ Vorgeschlagene Reihenfolge:
        Journal schreiben (`_make_vibration` in `carendmr/box/keypad/runner.py`).
 8. [ ] **Netzwechsel DMR ↔ FM** (X lang; sagt derzeit „Netzwechsel ist noch nicht
        eingerichtet"). FM-Empfang ja, FM-Senden erst nach CarenFM-Freigabe.
+9. [ ] **Tastenkombination + und − zusammen = AGC an/aus** (Wunsch 02.12.2026, beim
+       Testen aufgefallen): umschalten mit Ansage. Bisher keine Zwei-Tasten-Kombination
+       in `carendmr/box/keypad/` (Gesten nur je Taste). Vorschlag: beide innerhalb ca.
+       0,3 s gedrückt → Kombination, Einzelaktionen lauter/leiser entfallen; AGC
+       umschalten und speichern wie die Web-Verwaltung (`BoxAudioSettings`,
+       `set_agc_enabled`); Tests; Belegung in `docs/CARENDMR_BOX_KONZEPT.md`.
+       Offen (Nutzer): Ansage „AGC an/aus“ oder „Automatische Lautstärke an/aus“?
+       Vibration dazu (1× an, 2× aus)?
 
 Hinweis WLAN (Befund am Pi): Das Heim-WLAN ist über **netplan** eingerichtet
 (NM-Profil `netplan-wlan0-<SSID>`). Eigene Profile `carendmr-<SSID>` können daneben

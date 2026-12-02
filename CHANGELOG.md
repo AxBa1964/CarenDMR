@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1.184 – Box: Wunsch Tastenkombination AGC
+
+- Offene Punkte: + und − zusammen schalten die AGC um, mit Ansage (Vorschlag und offene Fragen). Keine Programmänderung.
+
 ## 0.2.1.183 – Box: Deckel mit Mikrofonhalter
 
 - `hardware/box/cad/box2_gehaeuse.py`: `lid(L, "mikrofonhalter")` → `out/stl/box2_deckel_mikrofonhalter.stl` (+ STEP). Wie der bisherige Deckel; statt Schwanenhals-Ring, Bohrung und Mutter-Tasche eine Verstärkung (5 hoch, vorne 2 mm hinter der Auflageleiste) mit Durchführung 13 × 11 für die Dupont-Stecker und 2 Einschmelzmuttern M3 (Loch Ø4 × 6) für den Fuß. Fuß-Mitte 3 mm hinter der alten Schwanenhals-Mitte (Wand um die Muttern 4 mm). Rippen unverändert.
