@@ -285,7 +285,8 @@ def test_action_pending_features_announce(tmp_path):
     # Ohne aktuellen/letzten Ruf: klare Rückmeldung (0.2.1.148).
     assert "Noch keine Station" in voice.spoken[-1]
     actions.switch_network()
-    assert "noch nicht" in voice.spoken[-1]
+    # Ohne Netz-Umschalter (0.2.1.196: X lang wechselt sonst DMR ↔ FM).
+    assert "nicht verfügbar" in voice.spoken[-1]
 
 
 def test_action_shutdown_calls_hook(tmp_path):
