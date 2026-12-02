@@ -25,6 +25,13 @@ BOOT_WIFI_CANDIDATES = (
     "/boot/carendmr-wlan.txt",           # ältere Images
 )
 
+# Löschen der WLAN-Datei: Die Boot-Partition (FAT) gehört root, der Dienst läuft
+# als normaler Benutzer → Rückfall über eine eng begrenzte sudo-Regel, die NUR
+# „rm -f -- <genau diese Pfade>“ erlaubt (install_box_service.sh, 0.2.1.190).
+RM_PATH = "/usr/bin/rm"
+WIFI_FILE_NOT_DELETED = ("Die WLAN-Datei konnte nicht gelöscht werden. Bitte die Datei "
+                         "carendmr-wlan.txt am PC von der Speicherkarte löschen.")
+
 HOTSPOT_SSID = "CarenDMR-Setup"
 HOTSPOT_PASSWORD = "carendmr"
 HOTSPOT_IFACE = "wlan0"
@@ -265,12 +272,38 @@ def parse_wifi_file(text: str) -> tuple[str, str] | None:
     return ssid, password
 
 
+def remove_boot_wifi_file(path: Path, *, runner: Runner | None = None) -> bool:
+    """Löscht die WLAN-Datei; True, wenn sie danach weg ist.
+
+    Erst direkt; fehlt das Recht (FAT-Partition gehört root), dann ``sudo -n rm -f --``
+    – aber nur für die festen Pfade aus ``BOOT_WIFI_CANDIDATES``, die die sudo-Regel
+    genau so erlaubt. Nie ein anderer Pfad, nie interaktiv.
+    """
+    path = Path(path)
+    try:
+        path.unlink()
+        return True
+    except FileNotFoundError:
+        return True
+    except OSError:
+        pass
+    if str(path) not in BOOT_WIFI_CANDIDATES:
+        return False
+    run = runner or _default_runner
+    try:
+        code, _, _ = run(["sudo", "-n", RM_PATH, "-f", "--", str(path)])
+    except (FileNotFoundError, OSError):
+        return False
+    return code == 0 and not path.exists()
+
+
 def apply_boot_wifi_file(
     *,
     candidates: Sequence[str] | None = None,
     manager: WifiManager | None = None,
     speak: Callable[[str], None] = _speak_best_effort,
     out: Callable[[str], None] = print,
+    runner: Runner | None = None,
 ) -> bool:
     """Liest – falls vorhanden – die Boot-WLAN-Datei und verbindet darüber.
 
@@ -299,11 +332,10 @@ def apply_boot_wifi_file(
     # Schon mit genau diesem Netz verbunden? Dann NICHT neu verbinden (kein Blip,
     # kein Doppelprofil) – der Zweck der Datei (online sein) ist bereits erfüllt.
     if wifi.current_ssid() == ssid:
-        try:
-            path.unlink()
-        except OSError:
-            pass
         msg = f"Schon mit WLAN {ssid} verbunden."
+        if not remove_boot_wifi_file(path, runner=runner):
+            out(f"{WIFI_FILE_NOT_DELETED} ({path})")
+            msg = f"{msg} {WIFI_FILE_NOT_DELETED}"
         out(msg)
         speak(msg)
         return True
@@ -317,11 +349,10 @@ def apply_boot_wifi_file(
         speak(msg)
         return False
     # Erfolg: Passwort nicht im Klartext auf der Karte lassen.
-    try:
-        path.unlink()
-    except OSError:
-        pass
     msg = f"Mit WLAN {ssid} verbunden."
+    if not remove_boot_wifi_file(path, runner=runner):
+        out(f"{WIFI_FILE_NOT_DELETED} ({path})")
+        msg = f"{msg} {WIFI_FILE_NOT_DELETED}"
     out(msg)
     speak(msg)
     return True

@@ -41,18 +41,22 @@ systemctl enable carendmr-box.service
 # sudoers-Regel: Der Dienst läuft als "$USER_NAME" (nicht root) und braucht nmcli
 # (WLAN-Onboarding: Hotspot, Verbinden) sowie systemctl (Neustart/Herunterfahren)
 # OHNE Passwort – sonst scheitern diese Schritte im Hintergrund. Nur diese beiden
-# Werkzeuge, validiert mit visudo.
+# Werkzeuge, validiert mit visudo. Dazu (0.2.1.190) das Löschen der WLAN-Datei
+# auf der Boot-Partition – nur exakt diese zwei Befehle mit festen Pfaden, kein
+# allgemeines rm (Pfade wie BOOT_WIFI_CANDIDATES in carendmr/box/wifi.py).
 NMCLI="$(command -v nmcli || echo /usr/bin/nmcli)"
 SYSTEMCTL="$(command -v systemctl || echo /usr/bin/systemctl)"
+RM="/usr/bin/rm"
 SUDOERS="/etc/sudoers.d/carendmr-box"
 SUDO_TMP="$(mktemp)"
 cat > "$SUDO_TMP" <<EOF
 # CarenDMR-Box (automatisch von install_box_service.sh erzeugt)
 ${USER_NAME} ALL=(root) NOPASSWD: ${NMCLI}, ${SYSTEMCTL}
+${USER_NAME} ALL=(root) NOPASSWD: ${RM} -f -- /boot/firmware/carendmr-wlan.txt, ${RM} -f -- /boot/carendmr-wlan.txt
 EOF
 if visudo -cf "$SUDO_TMP" >/dev/null 2>&1; then
   install -m 0440 -o root -g root "$SUDO_TMP" "$SUDOERS"
-  echo "sudoers-Regel installiert: $SUDOERS (nmcli, systemctl ohne Passwort)"
+  echo "sudoers-Regel installiert: $SUDOERS (nmcli, systemctl, Löschen der WLAN-Datei ohne Passwort)"
 else
   echo "WARNUNG: sudoers-Regel war ungueltig und wurde NICHT installiert." >&2
 fi

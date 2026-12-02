@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 02.12.2026, Version 0.2.1.189.
+Einzige Quelle für den Projektstand. Stand: 02.12.2026, Version 0.2.1.190.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -47,11 +47,13 @@ Rückmeldung je Punkt: „ok" oder „Problem: …".
       `http://10.42.0.1:8080`; nochmal zusammen → Abbruch, zurück ins WLAN, TG neu
       verbunden? Danach Web-Verwaltung wieder erreichbar?
 
+- [ ] **0.2.1.190**: einmal `sudo bash packaging/install_box_service.sh` (neue sudo-Regel),
+      dann `carendmr-wlan.txt` auf die Karte → nach dem Start weg? Ansage ohne Warnung?
+
 ## 2. Box-Software (zu bauen, nach „jetzt umsetzen")
 
 Nutzer 02.12.2026: alle Punkte 1–7 bauen (7 ohne FM-Senden).
 
-3. [ ] **WLAN-Datei sicher löschen** (`carendmr-wlan.txt` auf bootfs; eng begrenztes `sudo rm`).
 4. [ ] **Audio-Gerät stabil binden**: Kartennummer wechselt (`docs/NOTIZEN.md`).
 5. [ ] **Web**: Sprach-Codec-Seite, Update-Funktion, Sicherung einspielen.
 6. [ ] **Web-Favoriten**: Scrollposition nach Umsortieren halten.

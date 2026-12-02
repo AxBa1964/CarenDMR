@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.189
+# CarenDMR 0.2.1.190
+
+Box: Die WLAN-Datei auf der Speicherkarte wird jetzt zuverlässig gelöscht (eng begrenzte sudo-Regel; Installationsskript einmal neu ausführen). Klappt es nicht, sagt die Box es an.
+
+Aus 0.2.1.189:
 
 Box: Info und großer Kreis zusammen öffnen den WLAN-Einrichtungs-Hotspot (nochmal zusammen = abbrechen); danach verbindet die Box wieder.
 

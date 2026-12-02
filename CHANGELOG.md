@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.190 – Box: WLAN-Datei sicher löschen
+
+- **WLAN-Datei wird sicher gelöscht:** `carendmr-wlan.txt` auf der Boot-Partition (FAT, gehört root) ließ sich vom Dienst (normaler Benutzer) oft nicht löschen – der Fehler wurde verschluckt, das WLAN-Passwort blieb im Klartext auf der Karte. Neu `remove_boot_wifi_file`: erst direkt löschen, sonst `sudo -n /usr/bin/rm -f -- <Pfad>`, aber nur für die zwei festen Pfade (`/boot/firmware/carendmr-wlan.txt`, `/boot/carendmr-wlan.txt`).
+- `packaging/install_box_service.sh`: sudo-Regel um genau diese zwei Befehle erweitert (kein allgemeines `rm`), weiterhin mit `visudo` geprüft. **Einmal neu ausführen.**
+- Klappt das Löschen trotzdem nicht, sagt die Box es an („… bitte die Datei carendmr-wlan.txt am PC von der Speicherkarte löschen“) und schreibt es ins Journal.
+- Test `tests/test_box_wlan_datei_loeschen_021190.py`.
+
 ## 0.2.1.189 – Box: Info + Kreis zusammen öffnet den WLAN-Hotspot
 
 - **Tastengriff Info + großer Kreis zusammen:** öffnet den WLAN-Einrichtungs-Hotspot „CarenDMR-Setup“ mit der Setup-Seite (`http://10.42.0.1:8080`), auch wenn schon ein WLAN verbunden ist – z. B. um die Box an einem neuen Ort einzurichten. Ansage vorab (Funk unterbrochen, Abbruch mit demselben Griff). Nochmal zusammen drücken bricht ab: Hotspot wird geschlossen, die Box geht zurück ins bekannte WLAN.
