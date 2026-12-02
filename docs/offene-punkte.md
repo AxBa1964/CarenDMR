@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 02.12.2026, Version 0.2.1.186.
+Einzige Quelle für den Projektstand. Stand: 02.12.2026, Version 0.2.1.187.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -35,6 +35,9 @@ Rückmeldung je Punkt: „ok" oder „Problem: …".
 - [ ] Feinschliff nach Gehör: Piep/Doppelton, Ducking, Abschalt-Wartezeit.
 - [ ] Codec-Messwerte Pi 4 (`--codec-benchmark`) in `docs/CARENDMR_BOX_KONZEPT.md`.
 - [ ] I2S: Rauschen in Pausen? Ton nach Neustart noch da (Kartennummer wechselt)?
+- [ ] **0.2.1.187**: `git pull`, dann + und − zusammen → „AGC eingeschaltet/
+      ausgeschaltet“ mit 1×/2× Vibration; AGC bleibt nach Neustart (auch nach
+      Lautstärke-Tasten); `--box-selftest` alle vier Punkte.
 
 ## 2. Box-Software (zu bauen, nach „jetzt umsetzen")
 
@@ -44,11 +47,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …".
 4. [ ] **Audio-Gerät stabil binden**: Kartennummer wechselt (`docs/NOTIZEN.md`).
 5. [ ] **Web**: Sprach-Codec-Seite, Update-Funktion, Sicherung einspielen.
 6. [ ] **Web-Favoriten**: Scrollposition nach Umsortieren halten.
-7. [ ] **Selbsttest reparieren** und Vorgabe Vibration auf GPIO7; bis dahin kein
-       `--box-selftest` (`docs/NOTIZEN.md`, „Selbsttest“).
-8. [ ] **Netzwechsel DMR ↔ FM** (X lang); FM-Senden erst nach CarenFM-Freigabe.
-9. [ ] **+ und − zusammen = AGC an/aus**, Ansage „AGC eingeschaltet“ / „AGC
-       ausgeschaltet“ (`docs/NOTIZEN.md`). Offen: Vibration dazu (1× an, 2× aus)?
+7. [ ] **Netzwechsel DMR ↔ FM** (X lang); FM-Senden erst nach CarenFM-Freigabe.
 
 ## 3. Hardware
 

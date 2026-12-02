@@ -14,12 +14,18 @@ def test_make_tone_shape_and_fade():
     assert max(abs(v) for v in tone) <= 0.31
 
 
-def test_button_map_matches_concept():
-    # 13 Funktionstasten + PTT = 14, alle mit eindeutigem GPIO.
-    assert len(selftest.BUTTONS) == 14
-    assert "PTT" in selftest.BUTTONS and "Ein/Aus" in selftest.BUTTONS
-    assert len(set(selftest.BUTTONS.values())) == 14
-    assert selftest.VIBRATION_GPIO not in selftest.BUTTONS.values()
+def test_button_map_from_keypad_config(tmp_path):
+    # 0.2.1.187: Belegung wie im Betrieb (keypad.local.json bzw. Vorgaben), 12 Tasten.
+    selftest._ROOT = tmp_path
+    try:
+        keys = selftest.buttons()
+        assert len(keys) == 12 and len(set(keys.values())) == 12
+        assert keys["PTT"] == 4 and keys["− leiser"] == 12
+        assert not set(keys.values()) & {18, 19, 20, 21}      # I2S bleibt frei
+        assert selftest.vibration_gpio() == 7
+        assert selftest.vibration_gpio() not in keys.values()
+    finally:
+        selftest._ROOT = None
 
 
 def test_find_device_prefers_usb(monkeypatch):

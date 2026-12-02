@@ -56,7 +56,7 @@ def test_box_status_spoken_from_fake_commands():
 def test_config_defaults(tmp_path):
     config = load_keypad_config(tmp_path)
     assert config.gpio == DEFAULT_GPIO
-    assert config.vibration_gpio == 16 and config.volume_step_percent == 10
+    assert config.vibration_gpio == 7 and config.volume_step_percent == 10   # 0.2.1.187: Pin 26
     assert config.tts.engine == "piper"
 
 

@@ -165,6 +165,7 @@ die gebaute Box; die 13-Tasten-Variante weiter unten bleibt als Entwurf stehen.
 | 1–4 | Hotlist-Platz wählen | Favorit auf diesen Platz speichern | – |
 | ▲ / ▼ Talk | blättern + ansagen | – | angesagten Favoriten wählen |
 | + / − | lauter / leiser | – | – |
+| **+ und − zusammen** | AGC ein/aus: „AGC eingeschaltet“ (1× Vibration) / „AGC ausgeschaltet“ (2×), gespeichert | – | – |
 | • Info | „Wo bin ich“ (Netz, TG, Lautstärke) | voller Status (WLAN, Version, Web-Adresse) | letzte Ansage wiederholen |
 | X | „Wer war das?“ (letzte Station) | Netz wechseln (DMR/FM) | – |
 | ◯ großer Kreis | Empfang stumm/laut (nur RX; jede andere Taste hebt auf) | Herunterfahren (3 s) | dreimal: Web-Verwaltung ansagen |

@@ -3,37 +3,49 @@
 Prüft Lautsprecher, Mikrofon, Tasten (GPIO) und Vibrationsmodul einzeln, damit
 man Verkabelung und Verstärker sicher hat, bevor man den Funk testet.
 
-Start: ``python main.py --box-selftest``
+Start: ``python main.py --box-selftest`` (vorher ``sudo systemctl stop carendmr-box``).
 
-Tasten-GPIOs (BCM) nach docs/CARENDMR_BOX_KONZEPT.md. Für GPIO braucht die Box
-``gpiozero`` (+ ``lgpio``), für Audio ``sounddevice``.
+Seit 0.2.1.187 nimmt der Test dieselbe Belegung wie der Betrieb: Tasten und
+Vibration aus ``config/keypad.local.json`` (sonst die Vorgaben im Programm),
+Lautsprecher und Mikrofon wie in der Web-Verwaltung gewählt (sonst die
+I2S-Karte bzw. die USB-Soundkarte). Für GPIO braucht die Box ``gpiozero``
+(+ ``lgpio``), für Audio ``sounddevice``.
 """
 from __future__ import annotations
 
 import math
+from pathlib import Path
 from typing import Callable
 
 SAMPLE_RATE = 48000
 
-# Name -> BCM-GPIO (physischer Pin siehe Konzept). Reihenfolge wie auf der Box.
-BUTTONS: dict[str, int] = {
-    "Ein/Aus": 3,
-    "PTT": 4,
-    "Taste 1": 17,
-    "Taste 2": 27,
-    "Taste 3": 22,
-    "Taste 4": 5,
-    "Pfeil links": 6,
-    "Pfeil rechts": 13,
-    "Leiser": 19,
-    "Lauter": 26,
-    "Info": 23,
-    "Netz": 24,
-    "Wer war das?": 25,
-    "Wiederholen": 12,
+# Anzeige-Namen der Tasten (interne Namen wie in keypad.local.json)
+KEY_LABELS: dict[str, str] = {
+    "ptt": "PTT",
+    "fav1": "Taste 1", "fav2": "Taste 2", "fav3": "Taste 3", "fav4": "Taste 4",
+    "prev": "◀ links", "next": "▶ rechts",
+    "louder": "+ lauter", "quieter": "− leiser",
+    "info": "Info", "x": "X", "power": "großer Kreis",
 }
-VIBRATION_GPIO = 16
-USB_DEVICE_HINT = "USB Audio Device"
+# Rückfall, wenn in der Web-Verwaltung nichts gewählt ist: zuerst die I2S-Karte
+DEVICE_HINTS = ("googlevoicehat", "max98357", "USB Audio Device")
+
+_ROOT: Path | None = None  # von run_selftest gesetzt
+
+
+def _keypad_config():
+    from carendmr.box.keypad.config import load_keypad_config
+    return load_keypad_config(_ROOT or Path("."))
+
+
+def buttons() -> dict[str, int]:
+    """Anzeige-Name → BCM-GPIO, wie im Betrieb (keypad.local.json)."""
+    gpio = _keypad_config().gpio
+    return {KEY_LABELS.get(name, name): pin for name, pin in gpio.items()}
+
+
+def vibration_gpio() -> int:
+    return int(_keypad_config().vibration_gpio)
 
 
 def make_tone(frequency: float, seconds: float, *, sample_rate: int = SAMPLE_RATE, amplitude: float = 0.3):
@@ -50,15 +62,63 @@ def make_tone(frequency: float, seconds: float, *, sample_rate: int = SAMPLE_RAT
     return tone
 
 
-def find_device_index(*, output: bool, hint: str = USB_DEVICE_HINT):
-    """Index der USB-Soundkarte (nach Name); sonst None (Standardgerät)."""
+def find_device_index(*, output: bool, hints=DEVICE_HINTS):
+    """Index des ersten Geräts, dessen Name einen der Hinweise enthält; sonst None."""
     import sounddevice as sd
 
     channels_key = "max_output_channels" if output else "max_input_channels"
-    for index, device in enumerate(sd.query_devices()):
-        if hint in device["name"] and int(device[channels_key]) > 0:
-            return index
+    devices = list(sd.query_devices())
+    for hint in hints:
+        for index, device in enumerate(devices):
+            if hint.lower() in str(device["name"]).lower() and int(device[channels_key]) > 0:
+                return index
     return None
+
+
+def _saved_device_index(*, output: bool):
+    """Gerät wie in der Web-Verwaltung gewählt (Index für sounddevice) oder None."""
+    try:
+        from carendmr.application.audio_setup_service import AudioSetupService
+        from carendmr.audio import AudioDirection
+
+        service = AudioSetupService(_ROOT or Path("."))
+        key = service.saved_keys()[1 if output else 0]
+        if not key:
+            return None
+        direction = AudioDirection.OUTPUT if output else AudioDirection.INPUT
+        for device in service.manager.list_devices(direction):
+            if device.stable_key == key:
+                return device.index
+    except Exception:
+        return None
+    return None
+
+
+def choose_device(*, output: bool):
+    index = _saved_device_index(output=output)
+    if index is not None:
+        return index, "wie in der Web-Verwaltung gewählt"
+    index = find_device_index(output=output)
+    if index is not None:
+        return index, "automatisch gefunden"
+    return None, "Standardgerät"
+
+
+def _rate(index) -> int:
+    import sounddevice as sd
+    try:
+        rate = int(round(float(sd.query_devices(index)["default_samplerate"])))
+        return rate or SAMPLE_RATE
+    except Exception:
+        return SAMPLE_RATE
+
+
+def _name(index) -> str:
+    import sounddevice as sd
+    try:
+        return str(sd.query_devices(index)["name"])
+    except Exception:
+        return "?"
 
 
 # --------------------------------------------------------------- Einzeltests
@@ -67,24 +127,41 @@ def test_speaker(say: Callable[[str], None] = print) -> None:
     import sounddevice as sd
     import numpy as np
 
-    index = find_device_index(output=True)
-    say(f"Lautsprecher-Test über {'USB-Soundkarte' if index is not None else 'Standardgerät'} …")
-    melody = np.concatenate([make_tone(f, 0.3) for f in (440, 660, 880, 660, 440)])
-    sd.play(melody, SAMPLE_RATE, device=index)
+    index, how = choose_device(output=True)
+    rate = _rate(index)
+    say(f"Lautsprecher-Test über „{_name(index)}“ ({how}) …")
+    melody = np.concatenate([make_tone(f, 0.3, sample_rate=rate) for f in (440, 660, 880, 660, 440)])
+    sd.play(melody, rate, device=index)
     sd.wait()
     say("Fertig. Hast du die Tonfolge aus dem Lautsprecher gehört?")
 
 
 def test_microphone(say: Callable[[str], None] = print, *, seconds: float = 4.0) -> None:
     import sounddevice as sd
+    import numpy as np
 
-    in_index = find_device_index(output=False)
-    out_index = find_device_index(output=True)
-    say(f"Mikrofon-Test: {seconds:.0f} Sekunden Aufnahme – jetzt sprechen …")
-    recording = sd.rec(int(seconds * SAMPLE_RATE), samplerate=SAMPLE_RATE, channels=1, device=in_index)
+    in_index, how = choose_device(output=False)
+    out_index, _ = choose_device(output=True)
+    rate = _rate(in_index)
+    try:
+        channels = max(1, min(2, int(sd.query_devices(in_index)["max_input_channels"])))
+    except Exception:
+        channels = 1
+    say(f"Mikrofon-Test über „{_name(in_index)}“ ({how}): "
+        f"{seconds:.0f} Sekunden Aufnahme – jetzt sprechen …")
+    recording = sd.rec(int(seconds * rate), samplerate=rate, channels=channels, device=in_index)
     sd.wait()
-    say("Aufnahme fertig, wird abgespielt …")
-    sd.play(recording, SAMPLE_RATE, device=out_index)
+    data = np.asarray(recording, dtype="float32").reshape(len(recording), -1)
+    # I2S-Mikrofon mit L/R an Masse liefert nur links: lauteren Kanal nehmen
+    energy = np.sqrt(np.mean(np.square(data, dtype="float64"), axis=0))
+    mono = data[:, int(np.argmax(energy))]
+    peak = float(np.max(np.abs(mono))) if len(mono) else 0.0
+    say(f"Aufnahme fertig (Spitzenpegel {peak * 100:.0f} %), wird abgespielt …")
+    out_rate = _rate(out_index)
+    if out_rate != rate and len(mono):
+        positions = np.linspace(0, len(mono) - 1, int(len(mono) * out_rate / rate))
+        mono = np.interp(positions, np.arange(len(mono)), mono).astype("float32")
+    sd.play(mono, out_rate, device=out_index)
     sd.wait()
     say("Fertig. Hast du deine Stimme gehört? Wie laut und sauber?")
 
@@ -101,7 +178,7 @@ def test_buttons(say: Callable[[str], None] = print) -> None:
 
     buttons = {}
     try:
-        for name, pin in BUTTONS.items():
+        for name, pin in buttons().items():
             try:
                 button = Button(pin, pull_up=True, bounce_time=0.05)
             except Exception as error:  # pragma: no cover
@@ -129,8 +206,9 @@ def test_vibration(say: Callable[[str], None] = print) -> None:
 
     import time
 
-    say(f"Vibration-Test: GPIO{VIBRATION_GPIO} – drei kurze Impulse …")
-    motor = OutputDevice(VIBRATION_GPIO, active_high=True, initial_value=False)
+    pin = vibration_gpio()
+    say(f"Vibration-Test: GPIO{pin} – drei kurze Impulse …")
+    motor = OutputDevice(pin, active_high=True, initial_value=False)
     try:
         for _ in range(3):
             motor.on()
@@ -154,6 +232,8 @@ MENU = (
 
 def run_selftest(project_root, *, reader: Callable[[], str] | None = None,
                  say: Callable[[str], None] = print) -> int:
+    global _ROOT
+    _ROOT = Path(project_root)
     say("CarenDMR-Box – Hardware-Selbsttest (ohne Funk).")
     actions = {
         "1": test_speaker,

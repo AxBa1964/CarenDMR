@@ -22,7 +22,7 @@ DEFAULT_GPIO: dict[str, int] = {
     LOUDER: 26, QUIETER: 12,
     INFO: 23, X: 25, POWER: 24,
 }
-DEFAULT_VIBRATION_GPIO = 16
+DEFAULT_VIBRATION_GPIO = 7          # Pin 26; GPIO16 gehört dem Overlay googlevoicehat-soundcard
 DEFAULT_VOLUME_STEP = 10
 
 

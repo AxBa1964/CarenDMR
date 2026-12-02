@@ -14,7 +14,7 @@
     "x": 25,
     "power": 24
   },
-  "vibration_gpio": 16,
+  "vibration_gpio": 7,
   "volume_step_percent": 10,
   "tts": {
     "engine": "piper",

@@ -90,6 +90,12 @@ class BoxOperation:
             self._core.receive_service.set_output_volume_percent(value)
         except Exception:
             pass
+        # Der Audio-Dienst speichert auch „agc_enabled“: vorher mit dem Empfang
+        # abgleichen, sonst überschreibt ein veralteter Wert die AGC (0.2.1.187).
+        try:
+            audio.set_agc_enabled(self.agc_enabled)
+        except Exception:
+            pass
         try:
             audio.save_settings()
         except Exception:
@@ -120,12 +126,26 @@ class BoxOperation:
         except Exception:
             return True
 
-    def set_agc_enabled(self, enabled: bool) -> None:
-        """Automatische Lautstärke-Angleichung des Empfangs ein/aus (sofort wirksam)."""
+    def set_agc_enabled(self, enabled: bool, *, persist: bool = False) -> None:
+        """Automatische Lautstärke-Angleichung des Empfangs ein/aus (sofort wirksam).
+
+        Setzt den Wert im Empfangs- UND im Audio-Dienst (der Audio-Dienst schreibt
+        ihn in ``audio_send.local.json``); mit ``persist`` wird sofort gespeichert,
+        damit er einen Neustart übersteht.
+        """
         try:
             self._core.receive_service.set_agc_enabled(bool(enabled))
         except Exception:
             pass
+        audio = getattr(self._core, "audio_send_service", None)
+        if audio is None:
+            return
+        try:
+            audio.set_agc_enabled(bool(enabled))
+        except Exception:
+            pass
+        if persist:
+            audio.save_settings()
 
     def current_call(self):
         """Aktuell empfangener Sprechdurchgang (CurrentCall) oder None."""

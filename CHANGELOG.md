@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1.187 – Box: + und − zusammen = AGC an/aus; Selbsttest repariert; AGC-Speicherfehler behoben
+
+- **Tastenkombination:** + und − zusammen drücken schaltet die AGC um – Ansage „AGC eingeschaltet.“ / „AGC ausgeschaltet.“, Vibration 1× (an) bzw. 2× (aus), sofort gespeichert. Gestenerkennung kennt jetzt Kombinationen (`Gesture.COMBO`): wird eine Taste gedrückt, während die Partnertaste gehalten wird; beide Drücke sind dann verbraucht (kein lauter/leiser nebenbei). Belegung im Box-Konzept ergänzt.
+- **AGC-Speicherfehler behoben:** `BoxOperation.set_agc_enabled` setzte die AGC nur im Empfangsdienst; der Audio-Dienst (beim Start von `bootstrap` auf „aus“ gesetzt) schrieb beim nächsten Speichern der Lautstärke seinen veralteten Wert in `audio_send.local.json` → AGC nach Neustart aus. Jetzt werden beide Dienste gesetzt, und vor dem Speichern der Lautstärke wird abgeglichen.
+- **Selbsttest** (`--box-selftest`): Tasten und Vibration aus `keypad.local.json` (statt alter fester Liste, die GPIO19 = I2S-Wort-Takt belegte), Lautsprecher und Mikrofon wie in der Web-Verwaltung gewählt (sonst I2S-Karte, dann USB-Soundkarte), Abtastrate des Geräts, lauterer Kanal beim Mikrofon, Spitzenpegel wird angesagt.
+- Vorgabe `vibration_gpio` 16 → **7** (Pin 26) in Programm und `config/keypad.example.json`; fehlt der Vibrations-GPIO, steht jetzt eine Warnung im Journal.
+- Tests `tests/test_box_agc_kombi_021187.py`, Selbsttest-Test angepasst; Verdrahtungsplan, Notizen, offene Punkte.
+
 ## 0.2.1.186 – Offene Punkte gekürzt, Hintergrund nach `docs/NOTIZEN.md`
 
 - `docs/offene-punkte.md` von 219 auf rund 100 Zeilen: je Punkt höchstens drei Zeilen und ein Verweis; Tests am Pi alle stehen gelassen. Erledigt/überholt: Gehäuse `box2` (montiert), Steckplan-Details (stehen im Verdrahtungsplan).

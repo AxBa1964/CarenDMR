@@ -306,11 +306,13 @@ Pin 34: zweite Masse des Verstärkers. Freier GND-Pin für später: 25.
 - Tastenbelegung: `config/keypad.local.json` auf dem Pi (Vorlage
   `config/keypad.example.json`). Die GPIO-Nummern dort sind **BCM-Nummern**
   (dritte Spalte der Tastentabelle), nicht die physischen Pins.
-  Vibration: **`"vibration_gpio": 7`** (Pin 26; die Vorgabe im Programm und in
-  der Vorlage ist noch 16 – mit `googlevoicehat-soundcard` geht 16 nicht).
+  Vibration: **`"vibration_gpio": 7`** (Pin 26; seit 0.2.1.187 auch die Vorgabe
+  im Programm und in der Vorlage – mit `googlevoicehat-soundcard` geht 16 nicht).
 - Prüfen ohne Funk: `.venv/bin/python main.py --box-selftest` – Menü
   1 Lautsprecher, 2 Mikrofon, 3 Tasten (jede Taste wird einzeln mit GPIO gemeldet),
   4 Vibration. Vorher den Dienst stoppen: `sudo systemctl stop carendmr-box`.
+  Seit 0.2.1.187 nimmt der Test die Belegung aus `keypad.local.json` und die in der
+  Web-Verwaltung gewählten Audiogeräte (sonst I2S-Karte, dann USB-Soundkarte).
 - GPIO-Pakete: `swig`, `liblgpio-dev` (System), `gpiozero`, `lgpio` (Python).
 - `"quieter": 12` (seit 0.2.1.164 auch die Vorgabe im Programm). Wer eine eigene
   `keypad.local.json` mit `"quieter": 19` hat, muss sie auf 12 ändern.
@@ -329,10 +331,9 @@ Pin 34: zweite Masse des Verstärkers. Freier GND-Pin für später: 25.
 5. Overlay `dtoverlay=googlevoicehat-soundcard` eintragen, Vibration auf Pin 26
    und `"vibration_gpio": 7`, neu starten, `aplay -l` und `arecord -l` prüfen
    (Abschnitt 3; nicht `max98357a` ohne `no-sdmode` – das blockiert PTT/GPIO4).
-6. **`--box-selftest` vorerst nicht benutzen:** Er kennt noch die alte
-   Tastenbelegung (würde GPIO19 = I2S-Wort-Takt als Taste belegen) und spielt
-   den Lautsprecher-Test über die USB-Soundkarte. Reparatur steht in
-   `docs/offene-punkte.md`.
+6. `--box-selftest` (ab 0.2.1.187; ältere Fassungen nicht benutzen – sie belegten
+   GPIO19 = I2S-Wort-Takt als Taste): 1 Lautsprecher, 2 Mikrofon, 3 Tasten
+   („− leiser“ meldet GPIO12), 4 Vibration (GPIO7).
 7. Web-Verwaltung Audio: Geräte wählen, Probeton, „Betrieb neu starten",
    Papagei-Test.
 

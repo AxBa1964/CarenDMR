@@ -11,6 +11,11 @@ Regeln:
   zweiter Druck im Fenster, ist es „doppelt"; sonst wird „kurz" nachgeholt.
 - Eine Taste ohne Doppel-Funktion löst „kurz" sofort beim Loslassen aus.
 - PTT (``is_hold``) läuft nie darüber: Drücken = Halten-Start, Loslassen = Ende.
+- **Kombination** (0.2.1.187): Wird eine Taste gedrückt, während ihre Partnertaste
+  noch gehalten wird, löst sofort die Kombination aus (Geste ``COMBO`` unter dem
+  Namen der Kombination). Beide Tasten sind damit verbraucht – ihr Loslassen löst
+  nichts mehr aus, es gibt also kein „lauter“ oder „leiser“ nebenbei. Wer nur eine
+  Taste kurz tippt, bekommt wie bisher „kurz“.
 """
 from __future__ import annotations
 
@@ -24,6 +29,7 @@ class Gesture(str, Enum):
     LONG = "long"
     DOUBLE = "double"
     TRIPLE = "triple"
+    COMBO = "combo"
     HOLD_START = "hold_start"
     HOLD_END = "hold_end"
 
@@ -57,10 +63,13 @@ class GestureRecognizer:
         self,
         configs: dict[str, KeyConfig],
         on_gesture: Callable[[str, Gesture], None],
+        combos: dict[str, tuple[str, str]] | None = None,
     ) -> None:
         self._configs = dict(configs)
         self._on_gesture = on_gesture
         self._states: dict[str, _KeyState] = {}
+        # Name der Kombination → (Taste A, Taste B)
+        self._combos = dict(combos or {})
 
     def _config(self, key: str) -> KeyConfig:
         return self._configs.get(key, KeyConfig())
@@ -78,10 +87,30 @@ class GestureRecognizer:
             self._on_gesture(key, Gesture.HOLD_START if pressed else Gesture.HOLD_END)
             return
         state = self._state(key)
+        if pressed and self._try_combo(key, state):
+            return
         if pressed:
             self._on_press(key, config, state, now)
         else:
             self._on_release(key, config, state, now)
+
+    def _try_combo(self, key: str, state: _KeyState) -> bool:
+        for name, (a, b) in self._combos.items():
+            if key not in (a, b):
+                continue
+            partner = b if key == a else a
+            other = self._states.get(partner)
+            if other is None or other.press_time is None:
+                continue
+            # Partner wird noch gehalten → Kombination; beide Drücke verbrauchen.
+            for st in (state, other):
+                st.press_time = None
+                st.long_fired = False
+                st.awaiting_double_until = None
+                self._reset_clicks(st)
+            self._on_gesture(name, Gesture.COMBO)
+            return True
+        return False
 
     @staticmethod
     def _reset_clicks(state: _KeyState) -> None:

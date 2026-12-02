@@ -53,9 +53,8 @@ def test_keine_tasten_auf_belegten_pins() -> None:
 
 
 def test_offene_punkte() -> None:
-    assert "`--box-selftest` vorerst nicht benutzen" in DOC
+    assert "ältere Fassungen nicht benutzen" in DOC          # Selbsttest ab 0.2.1.187
     offen = (ROOT / "docs" / "offene-punkte.md").read_text(encoding="utf-8")
-    assert "**Selbsttest reparieren**" in offen
     assert "**Mikrofon: Schwanenhals entfällt (Wunsch 02.12.2026)**" in offen
     assert "74HC125" in offen and "74HC125" in DOC
 

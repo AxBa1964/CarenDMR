@@ -172,7 +172,9 @@ def _make_vibration(gpio_pin: int) -> tuple[Callable[[], None], Callable[[], Non
         from gpiozero import OutputDevice
 
         motor = OutputDevice(gpio_pin, active_high=True, initial_value=False)
-    except Exception:
+    except Exception as error:
+        # Sonst fehlt die Vibration still (0.2.1.187: Meldung ins Journal).
+        _log.warning("Vibration (GPIO%s) nicht verfügbar: %s", gpio_pin, error)
         return (lambda: None), (lambda: None)
 
     import threading

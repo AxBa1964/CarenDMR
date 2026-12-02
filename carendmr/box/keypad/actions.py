@@ -312,6 +312,34 @@ class BoxKeypadActions:
             return
         self._say.announce(f"Lautstärke {new_level}.")
 
+    # ----------------------------------------------------- AGC (+ und − zusammen)
+    AGC_PULSE_GAP = 0.35   # Sekunden zwischen zwei Vibrationsstößen
+
+    def toggle_agc(self) -> None:
+        """+ und − zusammen: AGC umschalten, speichern, ansagen, Vibration 1× an / 2× aus."""
+        new = not bool(self._op.agc_enabled)
+        try:
+            self._op.set_agc_enabled(new, persist=True)
+        except Exception as error:
+            self._say.announce(f"AGC nicht möglich: {error}")
+            return
+        self._say.announce("AGC eingeschaltet." if new else "AGC ausgeschaltet.")
+        self._vibrate_times(1 if new else 2)
+
+    def _vibrate_times(self, count: int) -> None:
+        if self._vibrate is None or count <= 0:
+            return
+        vibrate = self._vibrate
+        gap = self.AGC_PULSE_GAP
+
+        def run() -> None:
+            import time
+            for i in range(count):
+                if i:
+                    time.sleep(gap)
+                vibrate()
+        self._background(run)
+
     # ----------------------------------------------------- Empfang stummschalten
     def toggle_receive_mute(self) -> None:
         """Große Kreis-Taste (kurz): Empfang stumm/laut umschalten (Ansagen bleiben)."""

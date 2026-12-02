@@ -29,24 +29,6 @@ Schlüssel (`stable_key` = Host-API + PortAudio-Name, `carendmr/audio/devices.py
 enthält bei ALSA vermutlich „(hw:N,0)“ – am Pi prüfen; sonst ist der Ton nach
 einem Neustart weg, bis das Gerät in der Web-Verwaltung neu gewählt wird.
 
-## Selbsttest (`carendmr/box/selftest.py`) – was falsch ist
-
-- Feste, alte Tastenliste (u. a. „Leiser“ auf GPIO19 = I2S-Wort-Takt) statt
-  `keypad.local.json`.
-- Lautsprecher-Test fest über die USB-Soundkarte statt über das gewählte Gerät.
-- Vibration fest GPIO16 – gehört jetzt dem Overlay `googlevoicehat-soundcard`;
-  die Box nutzt GPIO7 (Pin 26). Vorgabe `vibration_gpio` in Programm und
-  `config/keypad.example.json` ist noch 16.
-- `_make_vibration` (`carendmr/box/keypad/runner.py`) schweigt, wenn der GPIO
-  nicht belegt werden kann – Meldung ins Journal fehlt.
-
-## AGC-Tastenkombination (Vorschlag)
-
-+ und − innerhalb ca. 0,3 s gedrückt → Kombination; Einzelaktionen lauter/leiser
-entfallen. AGC umschalten und speichern wie die Web-Verwaltung
-(`BoxAudioSettings`, `set_agc_enabled`). Bisher kennt `carendmr/box/keypad/`
-nur Gesten je Taste. Belegung in `docs/CARENDMR_BOX_KONZEPT.md` ergänzen.
-
 ## Mikrofon am Schwanenhals (Befund 01.–02.12.2026)
 
 Am ca. 50-cm-Kabelbündel des Schwanenhalses macht das INMP441 den Verstärker
