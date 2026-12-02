@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1.179 – Box: Mikrofonhalter – Richtung und Gelenk entschieden
+
+- Offene Punkte: Arm zeigt zur Vorderseite (Tasten); Gelenk mit Reibung (M4, Rändelmutter mit Klemmteil, Gummischeibe), Rückfall feine Verzahnung. Alle Angaben für den Entwurf vorhanden. Keine Programmänderung.
+
 ## 0.2.1.178 – Box: Maße Mikrofonmodul für den Halter
 
 - Offene Punkte: Platine Ø14 mm, Stiftreihen 8 mm Mitte–Mitte (gemessen). Keine Programmänderung.

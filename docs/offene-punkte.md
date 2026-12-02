@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.178.
+Einzige Quelle für den Projektstand. Stand: 01.12.2026, Version 0.2.1.179.
 
 Erledigtes steht im `CHANGELOG.md`, nicht hier. Ältere, ausführliche Fassungen
 dieser Datei liegen in Git (z. B. Zweig `stand/0.2.1.159`, Commit 91d0ba5).
@@ -113,11 +113,13 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
       **wie es ist** auf: Platine + gelbe Abstandshalter + **6 schwarze Einzel-Dupont-
       Stecker** (3 je Seite), ca. 17–18 mm unter der Platine; **kein Löten**.
       Vorschlag Claude: Arme und Kopf als **Halbschalen** (M3 in Einschmelzmuttern),
-      Kabel eingelegt statt gefädelt; Gelenk mit **Rasten** (Zahnscheiben, M4-Achse,
-      Rändelmutter, ca. 15°-Stufen, −15…+45°), Kabel durch die Achsmitte; Kopf vorn
-      offen mit Schaumstoff. Prüfschablone für den Kopf zuerst.
+      Kabel eingelegt statt gefädelt; Kabel durch die Achsmitte; Neigebereich ca.
+      −15…+45°; Kopf vorn offen mit Schaumstoff. Prüfschablone für den Kopf zuerst.
       Gemessen (Nutzer): Platine **Ø14 mm**, Stiftreihen **8 mm** (Stiftmitte–Stiftmitte).
-      Offen (Nutzer): Arm zeigt zur Vorderseite (Tasten)? Rasten oder Reibung?
+      Entschieden (Nutzer): Arm zeigt **zur Vorderseite** (Tasten). Gelenk mit **Reibung**
+      (stufenlos): M4-Achse, Rändelmutter mit Klemmteil, Gummischeibe/O-Ring zwischen
+      den Flächen; Rückfall feine Verzahnung (ca. 5°). Alle Angaben da → neue Sitzung
+      mit „jetzt umsetzen“, zuerst Prüfschablone Kopf.
 - [ ] **Mikrofongehäuse INMP441** (0.2.1.163–0.2.1.165, `hardware/mikrofon/cad/`,
       README mit Druck und Montage; Mutter von oben, Platinensitz als Ring
       `mic_ring`, alles ohne Stützen). Stand 01.12.2026: zusammengebaut, Klangtest

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.178
+# CarenDMR 0.2.1.179
+
+Box: Mikrofonhalter – Richtung (zur Vorderseite) und Reibgelenk entschieden. Keine Programmänderung.
+
+Aus 0.2.1.178:
 
 Box: Maße des Mikrofonmoduls (Ø14, Stiftreihen 8 mm) für den Halter eingetragen. Keine Programmänderung.
 
