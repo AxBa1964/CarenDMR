@@ -101,51 +101,17 @@ bestehen; Umschalten trennt kurz – aktive Profile nicht über SSH löschen.
       an Pin 36/GPIO16, den das Overlay ohnehin schaltet), gewählter dB-Wert notieren,
       Ton nach Neustart (Kartennummer wechselt, siehe Abschnitt 2 Punkt 4).
       **Kein `--box-selftest`**, bis er repariert ist (Abschnitt 2).
-- [ ] **Mikrofon: Schwanenhals entfällt (Wunsch 02.12.2026)** – Grund: Am ca. 50-cm-Kabel
-      im Schwanenhals stört das INMP441 den Bit-Takt (Verstärker stumm). Gegenprobe
-      02.12.: dasselbe gute Modul am langen Kabel → stumm; loses 60-cm-Einzelkabel am
-      BCLK-Verteiler stört nicht → Ursache ist das Kabelbündel, nicht die Platine.
-      Mit 10–20 cm Kabel läuft es. Ohne Mikrofon „schrappt“ der Ton am BCLK-Verteiler →
-      **Widerstand 33–47 Ω direkt an Pin 12** (Quelle, vor dem Verteiler) einbauen.
-      **Neuer Vorschlag:** kurzer Stiel (5–8 cm) auf dem Gehäuse, Gabel mit Querachse,
-      Mikrofonkopf (vorhandenes Gehäuse `hardware/mikrofon/cad/`) nur in der Neigung
-      verstellbar (z. B. 0–60°), Vorbild laut Nutzer Turner +3B (zweites Modell noch
-      erfragen). Offen (Nutzer): Ort auf der Box, Höhe des Kopfes, Reibung oder Rasten
-      (Rasten für Caren ertastbar). Kabel innen durch Stiel, Schlaufe an der Achse.
-      Puffer 74HC125 nur noch, falls auch kurz Probleme bleiben.
-      Achtung beim Anschließen: SCK und SD am 02.12. vertauscht → 0 % Pegel.
-      **Entwurf laut Skizze Nutzer (02.12.2026, vor „jetzt umsetzen“):** Halter **mit
-      der Deckelplatte neu gedruckt**. Unterer Arm ca. **5 cm** starr schräg nach oben,
-      dort **Knickgelenk** (begrenzt nach oben/unten), oberer Arm ca. **6 cm** mit
-      Mikrofonkopf am Ende (gesamt ca. 11 cm; Kabel reicht). Kopf nimmt das Modul
-      **wie es ist** auf: Platine + gelbe Abstandshalter + **6 schwarze Einzel-Dupont-
-      Stecker** (3 je Seite), ca. 17–18 mm unter der Platine; **kein Löten**.
-      Vorschlag Claude: Arme und Kopf als **Halbschalen** (M3 in Einschmelzmuttern),
-      Kabel eingelegt statt gefädelt; Kabel durch die Achsmitte; Neigebereich ca.
-      −15…+45°; Kopf vorn offen mit Schaumstoff. Prüfschablone für den Kopf zuerst.
-      Gemessen (Nutzer): Platine **Ø14 mm**, Stiftreihen **8 mm** (Stiftmitte–Stiftmitte).
-      Entschieden (Nutzer): Arm zeigt **zur Vorderseite** (Tasten). Gelenk mit **Reibung**
-      (stufenlos): M4-Achse, Rändelmutter mit Klemmteil, Gummischeibe/O-Ring zwischen
-      den Flächen; Rückfall feine Verzahnung (ca. 5°).
-      **Deckel (Nutzer 02.12.2026):** neuer Deckel **identisch zum jetzigen** aus
-      `box2_gehaeuse.py` – 6 Schraublöcher (4 Ecken + 2 vorne, passend zu den
-      eingesetzten Einschmelzmuttern), Lautsprecher-Gitter, Lüftungslöcher –, nur die
-      Schwanenhals-Aufnahme entfällt; dort der Halter fest angesetzt. Durchführung so
-      groß, dass die **6 Einzel-Dupont-Stecker (je ca. 2,5 × 2,5 × 14 mm) samt Kabel**
-      durchpassen – Stecker werden nicht abgeschnitten.
-      **Stand 0.2.1.182:** Prüfschablone passt (Nutzer). Kopf, Arme (Halbschalen),
-      Kappe fertig (`hardware/mikrofon/cad/mikrofonhalter.py`, README, STL in `out/stl`).
-      **Nutzer:** drucken, Gelenk (M4 × 30, Rändelmutter, 2 Gummischeiben Ø12 × 1)
-      und Kappe prüfen. **Stand 0.2.1.183:** neuer Deckel
-      `hardware/box/cad/out/stl/box2_deckel_mikrofonhalter.stl` (sonst identisch zum
-      Deckel, Durchführung 13 × 11, 2 Einschmelzmuttern M3 für den Fuß). Nutzer:
-      drucken, Halter montieren, Kabel einlegen, Papagei-Test.
-- [ ] **Mikrofongehäuse INMP441** (0.2.1.163–0.2.1.165, `hardware/mikrofon/cad/`,
-      README mit Druck und Montage; Mutter von oben, Platinensitz als Ring
-      `mic_ring`, alles ohne Stützen). Stand 01.12.2026: zusammengebaut, Klangtest
-      offen. Offen: **Schaumstoff** offenporig, ca. 3 mm, Scheibe Ø21,5 (Kappe innen
-      21,9). Für die Box ein neues Modul **ohne Stiftleiste**, Litzen direkt in die
-      Lötaugen; am Pi-Ende Dupont-Crimpstecker 2,54.
+- [ ] **Mikrofon: Schwanenhals entfällt (Wunsch 02.12.2026)** – am ca. 50-cm-Kabelbündel
+      stört das INMP441 den Bit-Takt (Befund im CHANGELOG 0.2.1.175). Ersatz:
+      **Mikrofonhalter mit Knickarm** (`hardware/mikrofon/cad/mikrofonhalter.py`, README)
+      und **Deckel** `hardware/box/cad/out/stl/box2_deckel_mikrofonhalter.stl`
+      (0.2.1.181–0.2.1.183; Prüfschablone passt). **Nutzer:** drucken, montieren
+      (Schrauben/Gelenk laut README), Kabel einlegen, Papagei-Test; melden: Halt des
+      Reibgelenks, Sitz der Kappe, Brücken im oberen Arm. Noch offen: Widerstand
+      33–47 Ω direkt an Pin 12 gegen „Schrappen“ ohne Mikrofon; Puffer 74HC125 nur,
+      falls auch kurz Probleme bleiben. Beim Anschließen auf SCK/SD achten.
+- [ ] **Mikrofongehäuse INMP441** (0.2.1.163–0.2.1.165) für den Schwanenhals:
+      **überholt** durch den Mikrofonhalter; Dateien bleiben in `hardware/mikrofon/cad/`.
 - [ ] **Box-Gehäuse `box2`** (`hardware/box/cad/box2_gehaeuse.py`, README): Pi 4B
       hinten links, Anschlüsse von außen (Rückwand USB-C, 2 × Micro-HDMI, A/V; links
       4 × USB, Ethernet), Pi von vorne einschieben, Platz für MAX98357A,
