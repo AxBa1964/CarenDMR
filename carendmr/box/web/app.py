@@ -306,10 +306,10 @@ class BoxWebApp:
             network = "dmr"
         csrf = self._sessions.csrf_token(token) or ""
 
-        def show(error: str = "", message: str = "", edit=None) -> Response:
+        def show(error: str = "", message: str = "", edit=None, focus=None) -> Response:
             return self._render(pages.favorites_page(
                 network, service.favorites(network), service.hotlist(network),
-                csrf, error=error, message=message, edit=edit,
+                csrf, error=error, message=message, edit=edit, focus=focus,
             ))
 
         if request.method != "POST":
@@ -338,7 +338,8 @@ class BoxWebApp:
             message = self._favorites_action(service, network, action, request.form)
         except BoxFavoritesError as error:
             return show(error=str(error))
-        return show(message=message)
+        return show(message=message, focus=_moved_focus(action, request.form,
+                                                        len(service.favorites(network))))
 
     @staticmethod
     def _favorites_action(service, network: str, action: str, form: dict) -> str:
@@ -703,6 +704,19 @@ class BoxWebApp:
     @staticmethod
     def _render(body: str, *, status: int = 200) -> Response:
         return Response(body=body, status=status)
+
+
+def _moved_focus(action: str, form: dict, count: int) -> tuple[int, str] | None:
+    """Nach ▲/▼ den Knopf des verschobenen Favoriten an seiner neuen Stelle fokussieren."""
+    if action not in ("up", "down") or count <= 0:
+        return None
+    try:
+        index = int(str(form.get("index", "")).strip())
+    except ValueError:
+        return None
+    new = index - 1 if action == "up" else index + 1
+    new = max(0, min(count - 1, new))
+    return new, action
 
 
 def _read_form(form: dict, draft: dict) -> dict:

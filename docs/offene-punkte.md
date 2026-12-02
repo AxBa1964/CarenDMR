@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 02.12.2026, Version 0.2.1.191.
+Einzige Quelle für den Projektstand. Stand: 02.12.2026, Version 0.2.1.192.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -51,12 +51,14 @@ Rückmeldung je Punkt: „ok" oder „Problem: …".
 - [ ] **0.2.1.190**: einmal `sudo bash packaging/install_box_service.sh` (neue sudo-Regel),
       dann `carendmr-wlan.txt` auf die Karte → nach dem Start weg? Ansage ohne Warnung?
 
+- [ ] **0.2.1.192**: Web-Favoriten mit langer Liste: ▲/▼ und Ziehen → Seite bleibt an
+      derselben Stelle, Fokus auf dem verschobenen Favoriten (auch mit NVDA)?
+
 ## 2. Box-Software (zu bauen, nach „jetzt umsetzen")
 
 Nutzer 02.12.2026: alle Punkte 1–7 bauen (7 ohne FM-Senden).
 
 5. [ ] **Web**: Sprach-Codec-Seite, Update-Funktion, Sicherung einspielen.
-6. [ ] **Web-Favoriten**: Scrollposition nach Umsortieren halten.
 7. [ ] **Netzwechsel DMR ↔ FM** (X lang); FM-Senden erst nach CarenFM-Freigabe.
 
 ## 3. Hardware

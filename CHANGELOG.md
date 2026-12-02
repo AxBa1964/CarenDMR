@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.192 – Box-Web: Favoriten – Scrollposition und Fokus bleiben
+
+- **Web-Favoriten: Scrollposition bleibt nach dem Umsortieren.** Bisher sprang die Seite nach ▲/▼, Entfernen, Hotlist-Setzen oder Ziehen nach oben. Jetzt merkt sich die Seite vor dem Absenden die Position (`sessionStorage`, auch beim Ziehen mit der Maus) und stellt sie nach dem Laden wieder her.
+- Nach ▲/▼ liegt der Tastaturfokus auf demselben Knopf des verschobenen Favoriten an seiner neuen Stelle – mit Screenreader kann man einfach weiter drücken.
+- Test `tests/test_box_favoriten_scroll_021192.py`.
+
 ## 0.2.1.191 – Box: Audio-Gerät trotz wechselnder Kartennummer
 
 - **Audio-Gerät stabil binden:** Die I2S-Karte wechselt am Pi zwischen Neustarts ihre ALSA-Nummer; PortAudio hängt sie an den Gerätenamen („… (hw:1,0)“). Der gespeicherte Schlüssel passte dann nicht mehr → Rückfall auf ein anderes Gerät, Ton weg. Neu `match_device` / `portable_key` (`carendmr/audio/devices.py`): erst exakter Vergleich, sonst ohne „(hw:N,M)“ – aber nur, wenn genau ein Gerät passt (zwei gleiche USB-Karten werden nicht verwechselt).

@@ -269,6 +269,7 @@ _FAV_DRAG_SCRIPT = """
     var order=[];
     for(var i=0;i<rows.length;i++){order.push(rows[i].getAttribute('data-index'));}
     document.getElementById('reorder-order').value=order.join(',');
+    try{sessionStorage.setItem('favScroll',String(window.scrollY||window.pageYOffset||0));}catch(err){}
     document.getElementById('reorder-form').submit();
   });
 })();
@@ -276,9 +277,27 @@ _FAV_DRAG_SCRIPT = """
 """.strip()
 
 
+# Scrollposition nach dem Umsortieren halten (0.2.1.192): vor jedem Absenden die
+# Position merken, nach dem Laden wiederherstellen; den verschobenen Eintrag
+# fokussieren (Tastatur/Screenreader bleiben am selben Favoriten).
+_FAV_SCROLL_SCRIPT = """
+<script>
+(function(){
+  try{var y=sessionStorage.getItem('favScroll');
+    if(y!==null){sessionStorage.removeItem('favScroll');window.scrollTo(0,parseInt(y,10)||0);}}catch(e){}
+  var f=document.querySelector('[data-focus]');
+  if(f){try{f.focus({preventScroll:true});}catch(e){f.focus();}}
+  document.addEventListener('submit',function(){
+    try{sessionStorage.setItem('favScroll',String(window.scrollY||window.pageYOffset||0));}catch(e){}
+  },true);
+})();
+</script>
+""".strip()
+
+
 def favorites_page(
     network: str, favorites, hotlist, csrf: str, *, error: str = "", message: str = "",
-    edit=None,
+    edit=None, focus: tuple[int, str] | None = None,
 ) -> str:
     net_label = "DMR" if network == "dmr" else "FM-Funknetz"
     other = "fm" if network == "dmr" else "dmr"
@@ -378,6 +397,10 @@ def favorites_page(
     # Favoritenliste als Tabelle: Drag-and-Drop (Maus) + ▲ ▼ ✕ (Tastatur/Screenreader).
     if favorites:
         fav_rows = []
+
+        def mark(index: int, action: str) -> str:
+            return " data-focus" if focus == (index, action) else ""
+
         for index, fav in enumerate(favorites):
             label = escape(fav.label())
             detail = escape(
@@ -395,9 +418,9 @@ def favorites_page(
                 f'<form method="post" action="/talkgroups" style="display:inline">{_hidden(csrf, network)}'
                 f'<input type="hidden" name="index" value="{index}">'
                 f'<button class="iconbtn" type="submit" name="aktion" value="up" '
-                f'aria-label="{label}: nach oben" title="nach oben">▲</button>'
+                f'aria-label="{label}: nach oben" title="nach oben"{mark(index, "up")}>▲</button>'
                 f'<button class="iconbtn" type="submit" name="aktion" value="down" '
-                f'aria-label="{label}: nach unten" title="nach unten">▼</button>'
+                f'aria-label="{label}: nach unten" title="nach unten"{mark(index, "down")}>▼</button>'
                 f'<button class="iconbtn" type="submit" name="aktion" value="remove" '
                 f'aria-label="{label}: entfernen" title="entfernen">✕</button>'
                 "</form></td></tr>"
@@ -448,7 +471,7 @@ def favorites_page(
     )
 
     body = (error_box(error) + ok_box(message) + switch + edit_html
-            + hotlist_html + list_html + add_html + io_html)
+            + hotlist_html + list_html + add_html + io_html + "\n" + _FAV_SCROLL_SCRIPT)
     return page(f"Talkgroups {net_label}", body)
 
 

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.191
+# CarenDMR 0.2.1.192
+
+Box-Web: Nach dem Umsortieren der Favoriten bleibt die Seite an derselben Stelle, der Fokus bleibt auf dem verschobenen Favoriten.
+
+Aus 0.2.1.191:
 
 Box: Lautsprecher und Mikrofon werden nach einem Neustart auch dann wiedergefunden, wenn die ALSA-Kartennummer gewechselt hat.
 
