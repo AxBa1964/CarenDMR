@@ -44,8 +44,8 @@ Rückmeldung je Punkt: „ok" oder „Problem: …".
 Nutzer 02.12.2026: alle Punkte 1–7 bauen (7 ohne FM-Senden).
 
 1. [ ] **Web-Verwaltung ohne DMR-Station**: frische Karte → Admin-Web trotzdem anbieten.
-2. [ ] **Tastengriff für erneuten Hotspot**: Info-Taste dreimal (Nutzer 02.12.2026);
-      neue Geste „dreifach“ – Doppeldruck wartet dafür etwas länger.
+2. [ ] **Tastengriff für erneuten Hotspot**: Info + großer Kreis gleichzeitig
+      (Nutzer 02.12.2026); nutzt die Kombi-Geste wie + und − (0.2.1.187).
 3. [ ] **WLAN-Datei sicher löschen** (`carendmr-wlan.txt` auf bootfs; eng begrenztes `sudo rm`).
 4. [ ] **Audio-Gerät stabil binden**: Kartennummer wechselt (`docs/NOTIZEN.md`).
 5. [ ] **Web**: Sprach-Codec-Seite, Update-Funktion, Sicherung einspielen.
