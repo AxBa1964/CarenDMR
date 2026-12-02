@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.193
+# CarenDMR 0.2.1.194
+
+Box-Web: Neue Seite „Sprach-Codec“ – Zustand anzeigen, Codec herunterladen und einrichten oder entfernen.
+
+Aus 0.2.1.193:
 
 Box-Web: Unter System lässt sich eine Sicherung wieder einspielen (Favoriten, Audio, Station, FM); Passwort und Key bleiben erhalten.
 

@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 02.12.2026, Version 0.2.1.193.
+Einzige Quelle für den Projektstand. Stand: 02.12.2026, Version 0.2.1.194.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -57,11 +57,14 @@ Rückmeldung je Punkt: „ok" oder „Problem: …".
 - [ ] **0.2.1.193**: System → Sicherung speichern, auf frischer Karte einspielen →
       Favoriten/Hotliste/Audio da? Hinweis auf Passwort, danach Station eintragen.
 
+- [ ] **0.2.1.194**: Web → Sprach-Codec: Zustand „bereit“? Auf einer Testkarte
+      „Herunterladen und einrichten“ → bereit, nach „Betrieb neu starten“ Empfang ok.
+
 ## 2. Box-Software (zu bauen, nach „jetzt umsetzen")
 
 Nutzer 02.12.2026: alle Punkte 1–7 bauen (7 ohne FM-Senden).
 
-5. [ ] **Web**: Sprach-Codec-Seite, Update-Funktion (Sicherung einspielen: 0.2.1.193).
+5. [ ] **Web**: Update-Funktion (Sicherung einspielen: 0.2.1.193, Sprach-Codec: 0.2.1.194).
 7. [ ] **Netzwechsel DMR ↔ FM** (X lang); FM-Senden erst nach CarenFM-Freigabe.
 
 ## 3. Hardware

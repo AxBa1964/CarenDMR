@@ -121,6 +121,7 @@ def page(title: str, body: str, *, nav: bool = True) -> str:
         '<a href="/bedienung">Bedienung</a>'
         '<a href="/fm">FM-Funknetz</a>'
         '<a href="/kontakte">Kontakte</a>'
+        '<a href="/codec">Sprach-Codec</a>'
         '<a href="/einrichtung">Einrichtung</a>'
         '<a href="/system">System</a>'
         '<a href="/abmelden">Abmelden</a></nav>'
@@ -809,6 +810,45 @@ def contacts_page(record_count: int, updated_at: str, csrf: str, *,
         + 'Die Box braucht dafür Internetzugang (radioid.net).</p>'
     )
     return page("Kontakte", body)
+
+
+def codec_page(ready: bool, status: str, installed: dict | None, csrf: str, *,
+               error: str = "", message: str = "", bridge_missing: bool = False) -> str:
+    """Sprach-Codec der Box (0.2.1.194): Status, Download einrichten, entfernen."""
+    state = "bereit" if ready else "nicht eingerichtet"
+    info = ""
+    if installed:
+        info = (f"<p>Eingerichtet am {escape(str(installed.get('installed_at', '—')))} "
+                f"(Quelle: {escape(str(installed.get('source', '—')))}).</p>\n")
+    hidden = f'<input type="hidden" name="csrf" value="{escape(csrf)}">'
+    if bridge_missing:
+        actions = ('<p class="hint">Die MD380-Bridge fehlt im Programmordner. Sie gehört zur '
+                   'Box-Installation (siehe Einrichtungsanleitung); hier lässt sie sich nicht laden.</p>')
+    else:
+        actions = (
+            f'<form method="post" action="/codec">{hidden}'
+            '<button type="submit" name="aktion" value="download">'
+            + ("Neu herunterladen und einrichten" if ready else "Herunterladen und einrichten")
+            + "</button></form>\n"
+            '<p class="hint">Lädt die Original-Firmware 2.32 von md380.org und das RAM-Abbild '
+            "von md380tools (GitHub), prüft beide per SHA-256 und legt sie nur auf dieser Box "
+            "ab. Dauert je nach Verbindung bis zu einer Minute. Wirksam nach „System → Betrieb "
+            "neu starten“.</p>"
+        )
+        if ready:
+            actions += (
+                f'\n<form method="post" action="/codec">{hidden}'
+                '<button type="submit" name="aktion" value="remove">Codec-Dateien entfernen</button></form>'
+            )
+    body = (
+        error_box(error) + ok_box(message)
+        + f"<p>Zustand: <strong>{state}</strong>. {escape(status)}</p>\n" + info
+        + "<p>Für Senden und Empfangen emuliert CarenDMR den Sprach-Codec des MD380 "
+        + "(wie DVSwitch, DroidStar, VoxDMR). Die Firmware wird nicht mitgeliefert, sondern "
+        + "hier einmal geladen.</p>\n"
+        + actions
+    )
+    return page("Sprach-Codec", body)
 
 
 def assistant_page(steps: list[tuple[str, str, bool]]) -> str:

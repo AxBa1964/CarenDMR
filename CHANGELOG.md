@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.194 – Box-Web: Seite Sprach-Codec
+
+- **Neue Web-Seite „Sprach-Codec“** (`/codec`, im Menü und als Schritt im Einrichtungs-Assistenten): zeigt, ob der Codec bereit ist und wann/woher er eingerichtet wurde. „Herunterladen und einrichten“ lädt Firmware 2.32 (md380.org) und RAM-Abbild (md380tools), prüft per SHA-256 und legt sie nur auf der Box ab (`CodecSetupService`, wie am PC); „Codec-Dateien entfernen“. Fehlt die MD380-Bridge, gibt es nur einen Hinweis. Der PC-Hinweis aufs Hauptfenster wird auf der Box nicht gezeigt.
+- Einrichtungs-Assistent jetzt mit 6 Schritten (Test angepasst).
+- Test `tests/test_box_codec_seite_021194.py`.
+
 ## 0.2.1.193 – Box-Web: Sicherung einspielen
 
 - **Web → System → „Sicherung einspielen“:** Sicherungsdatei wählen (wird per JavaScript ins Textfeld gelesen) oder den Inhalt einfügen. Ersetzt Favoriten und Hotliste beider Netze, Audio, DMR-Station und FM-Zugang. BrandMeister-Passwort und FM-Key stehen nie in der Sicherung – vorhandene bleiben erhalten; fehlen sie, weist die Seite darauf hin. Wirksam nach „Betrieb neu starten“.

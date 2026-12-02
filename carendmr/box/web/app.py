@@ -53,6 +53,7 @@ class BoxWebApp:
         receive_service=None,
         contacts_factory=None,
         history_factory=None,
+        codec_factory=None,
     ) -> None:
         self.project_root = Path(project_root)
         self._auth = auth or AdminAuth(self.project_root)
@@ -69,6 +70,7 @@ class BoxWebApp:
         self._receive_service = receive_service
         self._contacts_factory = contacts_factory
         self._history_factory = history_factory
+        self._codec_factory = codec_factory
 
     def attach_receive_service(self, receive_service) -> None:
         """Reicht den Funkkern nach (Web-Verwaltung lief schon vor dem Funk, 0.2.1.188)."""
@@ -124,6 +126,8 @@ class BoxWebApp:
             return self._fm(request, token)
         if path == "/system":
             return self._system(request, token)
+        if path == "/codec":
+            return self._codec(request, token)
         if path == "/einrichtung":
             return self._render(pages.assistant_page(self._assistant_steps()))
         return self._render(pages.page("Nicht gefunden", "<p>Diese Seite gibt es nicht.</p>"), status=404)
@@ -587,6 +591,58 @@ class BoxWebApp:
             message="FM-Zugang gespeichert.", key_set=new_draft.get("key_set", False),
         ))
 
+    def _codec_service(self):
+        if self._codec_factory is not None:
+            return self._codec_factory(self.project_root)
+        from carendmr.application.codec_setup_service import CodecSetupService
+
+        return CodecSetupService(self.project_root)
+
+    def _codec(self, request: Request, token: str | None) -> Response:
+        from carendmr.application.codec_setup_service import (
+            MANIFEST_FILE, SETUP_HINT, CodecSetupError, CodecState,
+        )
+
+        csrf = self._sessions.csrf_token(token) or ""
+        service = self._codec_service()
+
+        def show(error: str = "", message: str = "") -> Response:
+            report = service.status()
+            installed = None
+            manifest = Path(service.firmware_path).parent / MANIFEST_FILE
+            if report.ready and manifest.is_file():
+                import json
+
+                try:
+                    installed = json.loads(manifest.read_text(encoding="utf-8"))
+                except (OSError, ValueError):
+                    installed = None
+            # Der Hinweis aufs Hauptfenster gilt nur am PC.
+            status = report.message.replace(SETUP_HINT, "").strip()
+            return self._render(pages.codec_page(
+                report.ready, status, installed, csrf, error=error, message=message,
+                bridge_missing=report.state == CodecState.BRIDGE_MISSING))
+
+        if request.method != "POST":
+            return show()
+        if not self._sessions.check_csrf(token, request.form.get("csrf")):
+            return show(error="Sitzung abgelaufen. Bitte erneut absenden.")
+        action = request.form.get("aktion", "")
+        try:
+            if action == "download":
+                report = service.download_and_install()
+                if not report.ready:
+                    return show(error=report.message)
+                return show(message="Sprach-Codec eingerichtet. Wirksam nach „System → Betrieb neu starten“.")
+            if action == "remove":
+                service.remove_files()
+                return show(message="Codec-Dateien entfernt.")
+        except CodecSetupError as error:
+            return show(error=str(error))
+        except Exception as error:  # Download/Netz meldet Klartext
+            return show(error=f"Einrichtung fehlgeschlagen: {error}")
+        return show(error="Unbekannte Aktion.")
+
     def _system(self, request: Request, token: str | None) -> Response:
         csrf = self._sessions.csrf_token(token) or ""
 
@@ -660,6 +716,7 @@ class BoxWebApp:
         return [
             ("Verwaltungskennwort", "/system", self._auth.is_configured()),
             ("DMR-Station", "/station", self._step_station_done()),
+            ("Sprach-Codec", "/codec", self._step_codec_done()),
             ("Audio", "/audio", (self.project_root / "config" / "audio.local.json").is_file()),
             ("FM-Funknetz", "/fm", self._step_fm_done()),
             ("Talkgroups und Favoriten", "/talkgroups", self._step_favorites_done()),
@@ -668,6 +725,12 @@ class BoxWebApp:
     def _step_station_done(self) -> bool:
         try:
             return bool(self._station_factory(self.project_root).load().callsign)
+        except Exception:
+            return False
+
+    def _step_codec_done(self) -> bool:
+        try:
+            return bool(self._codec_service().status().ready)
         except Exception:
             return False
 

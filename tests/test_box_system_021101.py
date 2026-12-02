@@ -131,13 +131,13 @@ def test_reboot_error_shown(tmp_path):
 def test_assistant_tracks_progress(tmp_path):
     app, token = _app(tmp_path)
     page = app.handle(Request("GET", "/einrichtung", {}, {SESSION_COOKIE: token})).body
-    # Kennwort ist schon gesetzt (durch Anmeldung), Rest offen.
-    assert "1 von 5 Schritten erledigt" in page
-    assert "Schritt 1 von 5" in page and "abbrechen" in page
+    # Kennwort ist schon gesetzt (durch Anmeldung), Rest offen (0.2.1.194: + Sprach-Codec).
+    assert "1 von 6 Schritten erledigt" in page
+    assert "Schritt 1 von 6" in page and "abbrechen" in page
     # Favorit anlegen → ein Schritt mehr erledigt.
     BoxFavoritesService(tmp_path).add_favorite("dmr", BoxChannel(262, "D", 2, "group"))
     page = app.handle(Request("GET", "/einrichtung", {}, {SESSION_COOKIE: token})).body
-    assert "2 von 5 Schritten erledigt" in page
+    assert "2 von 6 Schritten erledigt" in page
 
 
 def test_system_requires_login(tmp_path):
