@@ -606,6 +606,25 @@ class BoxWebApp:
             return show(error="Sitzung abgelaufen. Bitte erneut absenden.")
 
         action = request.form.get("aktion", "")
+        if action == "restore":
+            from carendmr.box.backup import BackupError, has_secret, parse_backup, restore_backup
+
+            try:
+                restored = restore_backup(self.project_root,
+                                          parse_backup(request.form.get("backup_text", "")))
+            except BackupError as error:
+                return show(error=str(error))
+            except Exception as error:  # Favoriten/Audio melden Klartext
+                return show(error=f"Sicherung nicht eingespielt: {error}")
+            notes = []
+            if "DMR-Station" in restored and not has_secret(self.project_root, "station"):
+                notes.append("Bitte unter „Station“ das BrandMeister-Passwort eintragen.")
+            if "FM-Zugang" in restored and not has_secret(self.project_root, "fm"):
+                notes.append("Bitte unter „FM-Funknetz“ den Key eintragen.")
+            text = f"Sicherung eingespielt: {', '.join(restored)}. "
+            text += " ".join(notes)
+            text += " Wirksam nach „Betrieb neu starten“."
+            return show(message=text.strip())
         if action == "change_password":
             if not self._auth.verify(request.form.get("old", "")):
                 return show(error="Das aktuelle Kennwort ist falsch.")

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.193 – Box-Web: Sicherung einspielen
+
+- **Web → System → „Sicherung einspielen“:** Sicherungsdatei wählen (wird per JavaScript ins Textfeld gelesen) oder den Inhalt einfügen. Ersetzt Favoriten und Hotliste beider Netze, Audio, DMR-Station und FM-Zugang. BrandMeister-Passwort und FM-Key stehen nie in der Sicherung – vorhandene bleiben erhalten; fehlen sie, weist die Seite darauf hin. Wirksam nach „Betrieb neu starten“.
+- `carendmr/box/backup.py`: `parse_backup` (prüft Kennung `carendmr_box_backup`), `restore_backup`; die Sicherung enthält jetzt auch Mikrofon-Lautstärke (dB) und AGC.
+- Web-Server nimmt bis 512 KB pro Formular an (vorher 64 KB), damit größere Sicherungen passen.
+- Test `tests/test_box_sicherung_einspielen_021193.py`.
+
 ## 0.2.1.192 – Box-Web: Favoriten – Scrollposition und Fokus bleiben
 
 - **Web-Favoriten: Scrollposition bleibt nach dem Umsortieren.** Bisher sprang die Seite nach ▲/▼, Entfernen, Hotlist-Setzen oder Ziehen nach oben. Jetzt merkt sich die Seite vor dem Absenden die Position (`sessionStorage`, auch beim Ziehen mit der Maus) und stellt sie nach dem Laden wieder her.

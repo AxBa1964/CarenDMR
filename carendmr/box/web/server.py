@@ -14,7 +14,7 @@ from pathlib import Path
 from .app import SESSION_COOKIE, BoxWebApp, Request, Response
 
 DEFAULT_PORT = 8080
-MAX_BODY_BYTES = 64 * 1024
+MAX_BODY_BYTES = 512 * 1024  # Sicherung einspielen (urlencoded JSON), 0.2.1.193
 
 
 class _Handler(BaseHTTPRequestHandler):

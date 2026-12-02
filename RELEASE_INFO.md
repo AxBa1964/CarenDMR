@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.192
+# CarenDMR 0.2.1.193
+
+Box-Web: Unter System lässt sich eine Sicherung wieder einspielen (Favoriten, Audio, Station, FM); Passwort und Key bleiben erhalten.
+
+Aus 0.2.1.192:
 
 Box-Web: Nach dem Umsortieren der Favoriten bleibt die Seite an derselben Stelle, der Fokus bleibt auf dem verschobenen Favoriten.
 

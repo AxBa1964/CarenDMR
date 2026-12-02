@@ -654,6 +654,24 @@ def fm_page(values: dict, csrf: str, *, error: str = "", message: str = "", key_
     return page("FM-Funknetz", body)
 
 
+# Datei-Auswahl liest die Sicherung in das Textfeld (Formular bleibt einfach
+# urlencoded; ohne JavaScript kann man den Inhalt einfügen).
+_BACKUP_FILE_SCRIPT = """
+<script>
+(function(){
+  var f=document.getElementById('backup_file'), t=document.getElementById('backup_text');
+  if(!f||!t||!window.FileReader) return;
+  f.addEventListener('change',function(){
+    if(!f.files||!f.files[0]) return;
+    var r=new FileReader();
+    r.onload=function(){t.value=String(r.result||'');};
+    r.readAsText(f.files[0],'utf-8');
+  });
+})();
+</script>
+""".strip()
+
+
 def system_page(csrf: str, *, error: str = "", message: str = "") -> str:
     body = (
         error_box(error) + ok_box(message)
@@ -666,6 +684,16 @@ def system_page(csrf: str, *, error: str = "", message: str = "") -> str:
         + "\n<h2>Sicherung</h2>\n"
         + '<p><a href="/system?backup=1">Einstellungen als Datei speichern</a> '
         + '(Favoriten, Station, FM und Audio – ohne Kennwörter und Key).</p>'
+        + "\n<h3>Sicherung einspielen</h3>\n"
+        + f'<form method="post" action="/system"><input type="hidden" name="csrf" value="{escape(csrf)}">'
+        + '<label for="backup_file">Sicherungsdatei wählen</label>'
+        + '<input type="file" id="backup_file" accept=".json,application/json">'
+        + '<label for="backup_text">oder Inhalt der Sicherung einfügen</label>'
+        + '<textarea id="backup_text" name="backup_text" rows="5" required></textarea>'
+        + '<p class="hint">Ersetzt Favoriten und Hotliste beider Netze, Audio, Station und '
+        + 'FM-Zugang. BrandMeister-Passwort und FM-Key bleiben erhalten.</p>'
+        + '<button type="submit" name="aktion" value="restore">Sicherung einspielen</button></form>\n'
+        + _BACKUP_FILE_SCRIPT
         + "\n<h2>Box</h2>\n"
         + f'<form method="post" action="/system" style="display:inline"><input type="hidden" name="csrf" value="{escape(csrf)}">'
         + '<button type="submit" name="aktion" value="restart_service">Betrieb neu starten</button></form>\n'
