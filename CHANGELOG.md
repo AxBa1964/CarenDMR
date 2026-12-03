@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1.200 – Box: Lautstärke wirkt auch bei eingeschaltetem AGC
+
+- **Fehler (Pi 03.12.2026):** Bei AGC an zählte +/− zwar „Lautstärke 5, 6, 7“, hörbar blieb es gleich. Die AGC hob jede Station auf ~6500 RMS (−14 dBFS), danach kam noch der Lautstärkefaktor (Stufe 5 = ×2) obendrauf → ab etwa Stufe 3 wurde hart abgeschnitten (gleich laut, nur verzerrter).
+- **Behebung** in `box/audio_output.py`: Bei AGC an bestimmt die Lautstärkestufe den **Zielpegel** der AGC (Stufe 1 ≈ 900 RMS leise … Stufe 10 ≈ 9000 RMS knapp unter Übersteuerung). Alle Stationen kommen weiterhin gleich laut, jede Stufe ist hörbar anders.
+- **Weicher Begrenzer** (AGC an und aus) statt hartem Abschneiden: unter 60 % Aussteuerung unverändert, darüber gerundet bis 98 %.
+- Ansagen und AGC aus bleiben unverändert. Hinweis: Wer bisher mit AGC auf niedriger Stufe (z. B. 3) gehört hat, hört jetzt leiser – Stufe einfach anheben.
+- Test `tests/test_box_agc_lautstaerke_021200.py`; `test_box_agc_021150.py` an den neuen Zielpegel angepasst.
+
 ## 0.2.1.199 – Box: Neustart mit Platz 1 + Kreis
 
 - **Platz 1 und großer Kreis zusammen drücken und halten:** Beim Drücken sagt die Box „Neustart. Zum Bestätigen beide Tasten weiter halten.“; nach 3 s „Die Box startet neu …“ und Neustart des Pi (wie `sudo reboot`, über `system_control.reboot`, sudo-Regel vorhanden). Vorher loslassen = nichts passiert. Platz 1 allein (wählen/speichern) und Kreis allein (stumm, lang Herunterfahren) bleiben unverändert.

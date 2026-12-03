@@ -28,15 +28,16 @@ def test_agc_default_on_and_round_trip(tmp_path):
 
 # ---------------------------------------------------- Mixer-AGC
 
-def _agc_mixer(enabled: bool):
+def _agc_mixer(enabled: bool, volume: float = 1.0):
     return BoxMixerOutput(
         output_sample_rate=8000, rx_sample_rate=8000,
-        rx_agc_enabled=lambda: enabled, rx_volume=lambda: 1.0,
+        rx_agc_enabled=lambda: enabled, rx_volume=lambda: volume,
     )
 
 
 def test_agc_raises_quiet_station():
-    mix = _agc_mixer(True)
+    # Seit 0.2.1.200 bestimmt die Lautstärke den AGC-Zielpegel → hohe Stufe.
+    mix = _agc_mixer(True, volume=4.0)
     result = None
     for _ in range(60):
         mix.write_rx([500] * 160)

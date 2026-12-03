@@ -35,6 +35,20 @@ AGC_MAX_GAIN = 6.0        # leise Stationen so weit anheben
 AGC_ATTACK = 0.04         # Anstieg (leiser -> lauter): ruhig
 AGC_DECAY = 0.12          # Absenkung (lauter -> leiser): schneller, gegen „Knall"
 
+# 0.2.1.200: Bei AGC an bestimmt die Lautstärke den Zielpegel. Lautstärke-Faktor
+# 0,4–4,0 (Stufe 1–10) × AGC_VOLUME_SCALE × AGC_TARGET_RMS ergibt ~900 RMS
+# (Stufe 1) bis ~9000 RMS (Stufe 10, knapp unter Übersteuerung). Vorher lag der
+# AGC-Pegel schon bei 6500 RMS und wurde danach ×2 (Stufe 5) verstärkt → ab
+# Stufe 3 abgeschnitten, jede Stufe klang gleich.
+AGC_TOP_RMS = 9000.0
+MAX_VOLUME_FACTOR = 4.0
+AGC_VOLUME_SCALE = AGC_TOP_RMS / (AGC_TARGET_RMS * MAX_VOLUME_FACTOR)
+
+# Weicher Begrenzer statt hartem Abschneiden (AGC an und aus): bis zur Knie-
+# schwelle unverändert, darüber sanft gegen Vollaussteuerung.
+LIMITER_KNEE = 0.6 * 32767.0
+LIMITER_CEILING = 0.98 * 32767.0
+
 # Ansagen/Töne bei eingeschaltetem AGC auf ein gleichmäßiges, kräftiges Niveau
 # heben (Spitzenwert-Normalisierung je Ansage), damit sie nicht leiser sind als
 # der angeglichene Empfang. Bei AGC aus bleiben Ansagen in natürlicher Lautstärke.
@@ -313,12 +327,31 @@ class BoxMixerOutput:
             self._agc_gain += (target - self._agc_gain) * rate
         else:
             self._agc_gain += (1.0 - self._agc_gain) * 0.05
-        factor = max(0.0, min(4.0, float(self._rx_volume())))
-        gained = values * (self._agc_gain * factor)
+        factor = max(0.0, min(MAX_VOLUME_FACTOR, float(self._rx_volume())))
+        if self._rx_agc_enabled():
+            # Lautstärke = Zielpegel der AGC (relativ, nicht zusätzlich obendrauf).
+            factor *= AGC_VOLUME_SCALE
+        gained = soft_limit(values * (self._agc_gain * factor))
         if self._rx_level_callback is not None:
             peak = float(np.max(np.abs(gained))) / 32767.0 * 100.0 if gained.size else 0.0
             self._rx_level_callback(max(0.0, min(100.0, peak)))
         return gained
+
+
+def soft_limit(values: Any) -> Any:
+    """Weicher Begrenzer: unter ``LIMITER_KNEE`` linear, darüber tanh-Kurve bis
+    ``LIMITER_CEILING`` – laute Spitzen werden gerundet statt abgeschnitten."""
+    import numpy as np
+
+    mag = np.abs(values)
+    over = mag > LIMITER_KNEE
+    if not np.any(over):
+        return values
+    span = LIMITER_CEILING - LIMITER_KNEE
+    out = values.copy()
+    out[over] = np.sign(values[over]) * (
+        LIMITER_KNEE + span * np.tanh((mag[over] - LIMITER_KNEE) / span))
+    return out
 
 
 class _RxSessionShim:

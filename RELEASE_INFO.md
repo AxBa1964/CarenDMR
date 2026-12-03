@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.199
+# CarenDMR 0.2.1.200
+
+Box: Lautstärke +/− wirkt jetzt auch bei eingeschaltetem AGC (vorher klang jede Stufe gleich, weil übersteuert); weicher Begrenzer statt Verzerrung.
+
+Aus 0.2.1.199:
 
 Box: Platz 1 und großer Kreis zusammen 3 Sekunden halten startet die Box neu (mit Ansage; früher loslassen bricht ab).
 
