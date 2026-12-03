@@ -282,3 +282,32 @@ Wichtig: Solange der Dienst läuft, **nicht** zusätzlich von Hand
 Zum Entwickeln/Testen den Dienst vorher stoppen: `sudo systemctl stop carendmr-box`.
 
 Autostart wieder abschalten: `sudo systemctl disable carendmr-box`.
+
+## 10. Statusanzeige auf einem HDMI-Display (ab 0.2.1.204, für Sehende)
+
+Optional. Ist ein Bildschirm am HDMI-Ausgang angeschlossen (z. B. Elecrow 7"
+Display-C, 1024×600, Touch über USB), zeigt die Box dort ohne Desktop und ohne
+Browser: Netz (DMR/FM) und Verbindung, Talkgroup mit Name, **wer gerade spricht**
+(grünes Band, rot beim eigenen Senden), die letzten Rufer, Lautstärkestufe, AGC,
+Stumm, IP-Adresse und Uhrzeit. Ohne Bildschirm passiert nichts.
+
+Einmalig (Pillow zeichnet das Bild; das Box-Update der Web-Verwaltung erledigt das
+auch selbst):
+
+```bash
+cd ~/CarenDMR
+git pull
+.venv/bin/pip install -r requirements-box.txt
+sudo systemctl restart carendmr-box
+```
+
+Die Anzeige schreibt direkt in `/dev/fb0`; der Box-Benutzer braucht dafür die
+Gruppe `video` (bei Raspberry Pi OS Standard, prüfen mit `groups`).
+
+Damit der blinkende Konsolen-Cursor nicht ins Bild malt: in
+`/boot/firmware/cmdline.txt` **an das Ende derselben Zeile** (mit Leerzeichen)
+`vt.global_cursor_default=0` anhängen und neu starten.
+
+Abschalten ohne Display-Abbau: in der Dienstdatei
+`Environment=CARENDMR_BOX_DISPLAY=0` ergänzen. Meldungen der Anzeige stehen in
+`logs/box_keypad.log` („Statusanzeige: …“).

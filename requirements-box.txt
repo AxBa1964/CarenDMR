@@ -7,6 +7,8 @@
 numpy>=2.0,<3
 sounddevice>=0.5,<0.6
 scipy>=1.11,<2
+# Statusanzeige auf dem HDMI-Display (0.2.1.204): Bild zeichnen.
+pillow>=10.1,<14
 # Nur auf dem Pi für Tasten/Vibration (GPIO), getrennt installieren (braucht
 # die apt-Pakete swig und liblgpio-dev):
 #   .venv/bin/pip install lgpio gpiozero

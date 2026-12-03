@@ -162,6 +162,13 @@ class BoxOperation:
         except Exception:
             return None
 
+    def recent_heard(self, count: int = 5) -> tuple:
+        """Zuletzt beendete Empfänge (QsoHistoryEntry), neueste zuerst."""
+        try:
+            return tuple(self._core.receive_service.history.list_recent(int(count)))
+        except Exception:
+            return ()
+
     def update_contacts(self) -> tuple[int, str]:
         """Lädt die RadioID-Kontaktdaten neu (Rufzeichen/Name/Land); (Anzahl, Datum)."""
         return self._core.receive_service.contacts.update()

@@ -65,6 +65,10 @@ class TalkgroupNames:
         tmp.replace(self._path)
         return names
 
+    def cached(self, talkgroup: int) -> str:
+        """Name aus der gespeicherten Liste, ohne Download (Statusanzeige) – oder ""."""
+        return str(self._read().get(str(int(talkgroup)), "")).strip()
+
     def lookup(self, talkgroup: int) -> str:
         """Name der Talkgroup oder "" (nie eine Ausnahme)."""
         names = self._read()

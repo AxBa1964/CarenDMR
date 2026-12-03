@@ -567,6 +567,31 @@ class BoxKeypadActions:
         self._say.announce(f"{spoken}neu in den Favoriten, verbinde.", interrupt=False)
         self._connect(channel)
 
+    # ------------------------------------------- Lesezugriff (Statusanzeige 0.2.1.204)
+    @property
+    def network(self) -> str:
+        return self._network
+
+    @property
+    def operation(self):
+        return self._op
+
+    def volume_level(self) -> tuple[int, int]:
+        """(Stufe, Anzahl Stufen) wie bei den Lauter/Leiser-Tasten."""
+        return self._volume_level(), self._behavior().volume_levels
+
+    def favorite_name(self, talkgroup: int | None) -> str:
+        """Name des Favoriten mit dieser Talkgroup im aktiven Netz oder ""."""
+        if talkgroup is None:
+            return ""
+        try:
+            for channel in self._favorites():
+                if int(channel.talkgroup) == int(talkgroup):
+                    return (channel.name or "").strip()
+        except Exception:
+            pass
+        return ""
+
     def set_network(self, network: str, operation) -> None:
         """Aktives Netz und zugehörige Operation setzen (Favoriten/Hotliste je Netz)."""
         if network != self._network:

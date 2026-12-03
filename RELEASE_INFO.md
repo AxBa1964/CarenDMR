@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.203
+# CarenDMR 0.2.1.204
+
+Box: Statusanzeige auf einem HDMI-Display – Talkgroup, wer spricht, Senden, letzte Rufer, Lautstärke, AGC und Stumm, ohne Desktop.
+
+Aus 0.2.1.203:
 
 Box: Bei Neustart und Favorit löschen zählen die 3 Sekunden Halten erst nach dem Ende der Rückfrage – man kann nach dem Zuhören noch abbrechen.
 

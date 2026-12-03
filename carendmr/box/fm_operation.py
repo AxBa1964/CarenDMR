@@ -151,6 +151,15 @@ class BoxFmOperation:
             return f"Zuletzt gehört: {self._last_talker}."
         return "Noch keine Station gehört."
 
+    def current_talker(self) -> str:
+        """Rufzeichen der gerade sprechenden FM-Station oder "" (Statusanzeige)."""
+        receiver = self._receiver
+        return str(getattr(receiver, "_talker", "") or "") if receiver is not None else ""
+
+    @property
+    def last_talker(self) -> str:
+        return self._last_talker
+
     def current_call(self):
         return None
 

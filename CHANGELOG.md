@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1.204 – Box: Statusanzeige auf dem HDMI-Display (für Sehende)
+
+- **Neu:** Ist am Pi ein HDMI-Bildschirm angeschlossen (getestet wird das Elecrow 7" Display-C, 1024×600), zeigt die Box dort ihren Zustand – ohne Desktop und ohne Browser, direkt im Framebuffer `/dev/fb0`: Netz DMR/FM und Verbindung, Talkgroup groß mit Name (Favorit, sonst BrandMeister-Liste), Rufart/Zeitschlitz, **wer spricht** (Rufzeichen, Name, Land, Dauer; grünes Band), **SENDEN** (rotes Band), die letzten 4 Rufer, Lautstärkestufe als Balken, AGC, STUMM, IP-Adresse und Uhrzeit.
+- Neu gezeichnet wird nur bei Änderungen (spätestens alle 10 s). Ohne Bildschirm, ohne Pillow oder mit `CARENDMR_BOX_DISPLAY=0` bleibt die Anzeige aus; Funk und Tasten sind davon nie betroffen. Beim Beenden: „CarenDMR-Box beendet“.
+- Neues Paket `carendmr/box/display/` (`status.py` Daten sammeln, `render.py` Bildaufbau, `framebuffer.py` RGB565/XRGB8888, `service.py` Hintergrund-Thread). Lesezugriffe `BoxKeypadActions.network/operation/volume_level()/favorite_name()`, `BoxOperation.recent_heard()`, `BoxFmOperation.current_talker()/last_talker`, `TalkgroupNames.cached()`.
+- `requirements-box.txt`: `pillow`. Anleitung `docs/CARENDMR_BOX_PI_EINRICHTUNG.md` Abschnitt 10.
+- Touch-Bedienung folgt in einem zweiten Schritt.
+- Test `tests/test_box_statusanzeige_021204.py`.
+
 ## 0.2.1.203 – Box: Neustart/Löschen – 3 s zählen erst nach der Rückfrage
 
 - **Fehler (Pi 03.12.2026):** Bei Platz 1 + Kreis (Neustart) und X + Info (Löschen) lief die Haltezeit schon während der Rückfrage. War die Ansage zu Ende, waren die 3 s schon vorbei – Abbrechen nach dem Zuhören war nicht möglich.

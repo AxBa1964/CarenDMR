@@ -561,11 +561,22 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
     actions_ref["actions"] = actions
     controller = KeypadController(actions)
 
+    # Statusanzeige auf einem HDMI-Display (0.2.1.204, für Sehende). Ohne Display
+    # oder ohne Pillow bleibt sie still aus; der Funk ist davon nie betroffen.
+    try:
+        from carendmr.box.display.service import start_status_display
+
+        stop_display = start_status_display(project_root, actions)
+    except Exception as error:
+        _log.warning("Statusanzeige nicht gestartet: %s", error)
+        stop_display = lambda message="": None  # noqa: E731
+
     try:
         source = GpioButtonSource(config.gpio, controller.feed)
     except Exception as error:
         say(f"GPIO-Tasten nicht verfügbar: {error}. "
             "Auf dem Pi installieren: .venv/bin/pip install gpiozero lgpio")
+        stop_display("")
         operation.close()
         announcer.close()
         mixer.close()
@@ -635,6 +646,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
     except KeyboardInterrupt:
         pass
     finally:
+        stop_display("CarenDMR-Box beendet")
         source.close()
         admin_close()
         switcher.close()
