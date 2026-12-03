@@ -94,7 +94,9 @@ CarenFM-Freigabe (Abschnitt 4).
       mit Portexpander CJMCU-2317 (`docs/NOTIZEN.md`).
 - [ ] **Wunsch 03.12.: Variante „Funkgerät für Sehende"** mit Elecrow 7" HDMI-Touch
       (1024×600, kein GPIO): Touch-Oberfläche, gleicher Kern, im selben Repo.
-      **Nutzer:** am Pi anschließen, Bild/Touch/Strom testen (`docs/NOTIZEN.md`).
+      Pi-Test 03.12.: Bild sofort da (Konsole, Lite). Offen: Touch, Strom.
+      Vorschlag Statusanzeige (Rufer/TG/Lautstärke): eigener Anzeige-Dienst mit
+      pygame direkt auf KMS, kein Browser (1 GB RAM) – wartet auf „jetzt umsetzen".
 
 ## 4. FM-Funknetz
 
