@@ -54,10 +54,14 @@ nicht wiederholbar. Pi hat **1 GB RAM**.
 
 - [ ] **0.2.1.198 PTT antippen** (behoben, Pi-Test): Sendetaste mehrmals nur kurz
       antippen, danach TG wechseln → „Bereit.“, kein „Noch nicht verbunden“.
-- [ ] **0.2.1.197 Speicherleck** (behoben, Pi-Test): Nach dem Update VmSize messen
-      (`grep -E "VmSize|VmRSS" /proc/$(pgrep -f "main.py --box-keypad")/status`) –
-      bleibt nach mehreren fremden Durchgängen und eigenen Sendungen gleich? Klingt der
-      Empfang am Anfang eines Durchgangs normal (Decoder wird nicht mehr frisch gestartet)?
+- [x] **0.2.1.197 Speicherleck**: Pi 03.12. ok – VmSize bleibt nach einmaligem Anstieg
+      bei der ersten Sendung konstant (3,43 GB, über 3 weitere Sendungen gleich).
+- [ ] **Fehler: Lautstärke wirkt bei AGC an nicht** (Pi 03.12.): +/− zählt 5, 6, 7 …,
+      hörbar bleibt es gleich. Ursache: AGC zielt auf ~6500 RMS (−14 dBFS), danach
+      Lautstärkefaktor 0,4–4,0 (Stufe 5 = 2,0) → ab etwa Stufe 3 übersteuert/geclippt.
+      Vorschlag: Bei AGC an bestimmt die Stufe den Zielpegel (z. B. Stufe 1 leise …
+      Stufe 10 knapp unter Übersteuerung) + weicher Begrenzer; bei AGC aus ebenfalls
+      Begrenzer statt hartem Abschneiden.
 - [ ] **0.2.1.199 Neustart-Griff**: Platz 1 + Kreis zusammen → Hinweis-Ansage; 3 s
       halten → „Die Box startet neu …“, Box kommt wieder; früher loslassen → nichts.
 - [ ] **Wunsch**: „Noch nicht verbunden“ soll Grund und Ort sagen (kein Internet, Server
