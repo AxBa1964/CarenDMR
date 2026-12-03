@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 03.12.2026, Version 0.2.1.198.
+Einzige Quelle für den Projektstand. Stand: 03.12.2026, Version 0.2.1.199.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -58,6 +58,8 @@ nicht wiederholbar. Pi hat **1 GB RAM**.
       (`grep -E "VmSize|VmRSS" /proc/$(pgrep -f "main.py --box-keypad")/status`) –
       bleibt nach mehreren fremden Durchgängen und eigenen Sendungen gleich? Klingt der
       Empfang am Anfang eines Durchgangs normal (Decoder wird nicht mehr frisch gestartet)?
+- [ ] **0.2.1.199 Neustart-Griff**: Platz 1 + Kreis zusammen → Hinweis-Ansage; 3 s
+      halten → „Die Box startet neu …“, Box kommt wieder; früher loslassen → nichts.
 - [ ] **Wunsch**: „Noch nicht verbunden“ soll Grund und Ort sagen (kein Internet, Server
       antwortet nicht, Anmeldung abgelehnt, Aufbau läuft …).
 - [ ] **Wunsch**: Verlorene Verbindung selbst neu aufbauen und ansagen.

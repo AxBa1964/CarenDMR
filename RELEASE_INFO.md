@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.198
+# CarenDMR 0.2.1.199
+
+Box: Platz 1 und großer Kreis zusammen 3 Sekunden halten startet die Box neu (mit Ansage; früher loslassen bricht ab).
+
+Aus 0.2.1.198:
 
 Sendetaste: Kurzes Antippen hängt die Box nicht mehr auf (danach war kein Talkgroup-Wechsel mehr möglich, nur „Noch nicht verbunden“).
 

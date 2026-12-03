@@ -12,6 +12,7 @@ Belegung (12-Tasten-Layout, docs/CARENDMR_BOX_KONZEPT.md):
 - +/− (louder/quieter): kurz lauter/leiser; **beide zusammen** = AGC an/aus
 - Info: kurz „Wo bin ich", lang voller Status, doppelt letzte Ansage wiederholen
 - Info + ◯ zusammen: WLAN-Einrichtungs-Hotspot starten (nochmal: abbrechen)
+- Platz 1 + ◯ zusammen **halten** (3 s): Box neu starten (Hinweis beim Drücken)
 - X: kurz „Wer war das?", lang Netz wechseln
 - ◯ (power): kurz Empfang stumm/laut, lang (3 s) Herunterfahren, dreimal Web-Verwaltung
 
@@ -35,12 +36,17 @@ INFO, X, POWER = "info", "x", "power"
 VOLUME_BOTH = "louder+quieter"
 # Info + großer Kreis zusammen: WLAN-Einrichtungs-Hotspot (0.2.1.189)
 INFO_POWER = "info+power"
+# Platz 1 + großer Kreis zusammen halten: Box neu starten (0.2.1.199)
+FAV1_POWER = "fav1+power"
 DEFAULT_COMBOS: dict[str, tuple[str, str]] = {
     VOLUME_BOTH: (LOUDER, QUIETER),
     INFO_POWER: (INFO, POWER),
+    FAV1_POWER: (FAV[0], POWER),
 }
 
 POWER_LONG_SECONDS = 3.0
+REBOOT_HOLD_SECONDS = 3.0
+DEFAULT_COMBO_HOLDS: dict[str, float] = {FAV1_POWER: REBOOT_HOLD_SECONDS}
 
 
 def default_key_configs() -> dict[str, KeyConfig]:
@@ -80,13 +86,16 @@ class KeypadActions(Protocol):
     def clear_receive_mute(self) -> bool: ...
     def toggle_agc(self) -> None: ...
     def wifi_setup(self) -> None: ...
+    def reboot_hint(self) -> None: ...
+    def reboot(self) -> None: ...
 
 
 class KeypadController:
     def __init__(self, actions: KeypadActions, *, configs: dict[str, KeyConfig] | None = None) -> None:
         self._actions = actions
         self._recognizer = GestureRecognizer(configs or default_key_configs(), self._on_gesture,
-                                             combos=DEFAULT_COMBOS)
+                                             combos=DEFAULT_COMBOS,
+                                             combo_holds=DEFAULT_COMBO_HOLDS)
         self._dispatch = self._build_dispatch()
 
     def _build_dispatch(self) -> dict[tuple[str, Gesture], Callable[[], None]]:
@@ -110,6 +119,8 @@ class KeypadController:
             (POWER, Gesture.TRIPLE): a.start_admin,
             (VOLUME_BOTH, Gesture.COMBO): lambda: getattr(a, "toggle_agc", lambda: None)(),
             (INFO_POWER, Gesture.COMBO): lambda: getattr(a, "wifi_setup", lambda: None)(),
+            (FAV1_POWER, Gesture.COMBO): lambda: getattr(a, "reboot_hint", lambda: None)(),
+            (FAV1_POWER, Gesture.LONG): lambda: getattr(a, "reboot", lambda: None)(),
         }
         for slot, name in enumerate(FAV, start=1):
             table[(name, Gesture.SHORT)] = (lambda s=slot: a.select_hotlist(s))

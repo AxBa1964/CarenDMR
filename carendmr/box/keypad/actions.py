@@ -32,6 +32,11 @@ DEFAULT_SHUTDOWN_MESSAGE = (
     "bis es still ist. Danach können Sie den Strom ziehen.")
 
 
+REBOOT_HINT = "Neustart. Zum Bestätigen beide Tasten weiter halten."
+REBOOT_MESSAGE = ("Die Box startet neu. Das dauert etwa eine Minute, "
+                  "danach meldet sie sich wieder.")
+
+
 # Internationales Buchstabieralphabet (ICAO/NATO). „Whisky" wie vom Nutzer gewünscht.
 _NATO_ALPHABET = {
     "A": "Alfa", "B": "Bravo", "C": "Charlie", "D": "Delta", "E": "Echo",
@@ -134,6 +139,7 @@ class BoxKeypadActions:
         behavior_provider: Callable[[], BehaviorConfig] | None = None,
         wifi_setup_action: Callable[[], None] | None = None,
         network_switch: Callable[[], tuple[str, object, str]] | None = None,
+        reboot_action: Callable[[], object] | None = None,
     ) -> None:
         self._op = operation
         self._fav = favorites
@@ -142,6 +148,8 @@ class BoxKeypadActions:
         self._status_runner = status_runner
         self._step = int(volume_step_percent)
         self._shutdown = shutdown_action
+        # Platz 1 + Kreis zusammen halten: Box neu starten (0.2.1.199).
+        self._reboot = reboot_action
         self._background = background or self._default_background
         self._vibrate = vibrate
         # Kurzer „jetzt sprechen"-Piep (vor dem Öffnen des Mikrofons) und
@@ -472,6 +480,23 @@ class BoxKeypadActions:
             self._wifi_setup()
         except Exception as error:
             self._say.announce(f"WLAN-Einrichtung nicht möglich: {error}")
+
+    # ------------------------------------------- Neustart (Platz 1 + Kreis halten)
+    def reboot_hint(self) -> None:
+        """Beide Tasten gedrückt: sagen, dass Weiterhalten neu startet."""
+        self._say.announce(REBOOT_HINT)
+
+    def reboot(self) -> None:
+        """Beide Tasten 3 s gehalten: Box neu starten (wie ``sudo reboot``)."""
+        if self._reboot is None:
+            self._say.announce("Neustart ist hier nicht verfügbar.")
+            return
+        # Ansage zu Ende sprechen, bevor der Dienst beendet wird.
+        self._say.say_blocking(REBOOT_MESSAGE)
+        try:
+            self._reboot()
+        except Exception as error:
+            self._say.announce(f"Neustart nicht möglich: {error}")
 
     # ----------------------------------------------------------- Ausschalten
     def shutdown(self) -> None:

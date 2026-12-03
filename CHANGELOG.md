@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.199 – Box: Neustart mit Platz 1 + Kreis
+
+- **Platz 1 und großer Kreis zusammen drücken und halten:** Beim Drücken sagt die Box „Neustart. Zum Bestätigen beide Tasten weiter halten.“; nach 3 s „Die Box startet neu …“ und Neustart des Pi (wie `sudo reboot`, über `system_control.reboot`, sudo-Regel vorhanden). Vorher loslassen = nichts passiert. Platz 1 allein (wählen/speichern) und Kreis allein (stumm, lang Herunterfahren) bleiben unverändert.
+- Gestenerkennung kennt jetzt **gehaltene Kombinationen** (`combo_holds`: erst `COMBO` als Hinweis, nach der Haltezeit `LONG`).
+- Belegung in `docs/CARENDMR_BOX_KONZEPT.md` ergänzt.
+- Test `tests/test_box_neustart_griff_021199.py`.
+
 ## 0.2.1.198 – Sendetaste antippen hängt die Box nicht mehr auf
 
 - **Fehler (am Pi per `py-spy` belegt):** Wurde die Sendetaste nur kurz angetippt, lieferte das Mikrofon keinen Block. Der Feeder zerlegte die 240 ms Vorlaufstille aber erst beim ersten Mikrofonblock – es entstand nur 1 Frame + Ende-Signal. Das Vorsammeln der 12 AMBE-Wörter verschluckte dieses Ende-Signal, die Hauptschleife wartete ewig (`encoded_queue.get()`) und hielt die Funksperre des ConnectionManagers. Danach hing jeder Talkgroup-Wechsel in `disconnect`, die Box meldete nur noch „Noch nicht verbunden“, jeder weitere Tastendruck startete einen weiteren wartenden Thread.

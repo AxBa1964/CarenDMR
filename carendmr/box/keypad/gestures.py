@@ -16,6 +16,10 @@ Regeln:
   Namen der Kombination). Beide Tasten sind damit verbraucht – ihr Loslassen löst
   nichts mehr aus, es gibt also kein „lauter“ oder „leiser“ nebenbei. Wer nur eine
   Taste kurz tippt, bekommt wie bisher „kurz“.
+- **Gehaltene Kombination** (0.2.1.199): Für Kombinationen mit Haltezeit
+  (``combo_holds``) meldet das gemeinsame Drücken ``COMBO`` (Hinweis-Ansage) und
+  erst das Weiterhalten beider Tasten bis zur Haltezeit ``LONG``. Wird eine der
+  beiden vorher losgelassen, passiert nichts weiter.
 """
 from __future__ import annotations
 
@@ -64,12 +68,16 @@ class GestureRecognizer:
         configs: dict[str, KeyConfig],
         on_gesture: Callable[[str, Gesture], None],
         combos: dict[str, tuple[str, str]] | None = None,
+        combo_holds: dict[str, float] | None = None,
     ) -> None:
         self._configs = dict(configs)
         self._on_gesture = on_gesture
         self._states: dict[str, _KeyState] = {}
         # Name der Kombination → (Taste A, Taste B)
         self._combos = dict(combos or {})
+        # Name der Kombination → Haltezeit (s); laufende: Name → Startzeit
+        self._combo_holds = dict(combo_holds or {})
+        self._held_combos: dict[str, float] = {}
 
     def _config(self, key: str) -> KeyConfig:
         return self._configs.get(key, KeyConfig())
@@ -87,14 +95,21 @@ class GestureRecognizer:
             self._on_gesture(key, Gesture.HOLD_START if pressed else Gesture.HOLD_END)
             return
         state = self._state(key)
-        if pressed and self._try_combo(key, state):
+        if pressed and self._try_combo(key, state, now):
             return
+        if not pressed:
+            self._cancel_held_combos(key)
         if pressed:
             self._on_press(key, config, state, now)
         else:
             self._on_release(key, config, state, now)
 
-    def _try_combo(self, key: str, state: _KeyState) -> bool:
+    def _cancel_held_combos(self, key: str) -> None:
+        for name in list(self._held_combos):
+            if key in self._combos.get(name, ()):
+                del self._held_combos[name]
+
+    def _try_combo(self, key: str, state: _KeyState, now: float = 0.0) -> bool:
         for name, (a, b) in self._combos.items():
             if key not in (a, b):
                 continue
@@ -108,6 +123,8 @@ class GestureRecognizer:
                 st.long_fired = False
                 st.awaiting_double_until = None
                 self._reset_clicks(st)
+            if name in self._combo_holds:
+                self._held_combos[name] = now
             self._on_gesture(name, Gesture.COMBO)
             return True
         return False
@@ -153,6 +170,10 @@ class GestureRecognizer:
             self._on_gesture(key, Gesture.SHORT)
 
     def tick(self, now: float) -> None:
+        for name, started in list(self._held_combos.items()):
+            if now - started >= self._combo_holds[name]:
+                del self._held_combos[name]
+                self._on_gesture(name, Gesture.LONG)
         for key, state in list(self._states.items()):
             config = self._config(key)
             if (state.press_time is not None and config.has_long and not state.long_fired

@@ -553,6 +553,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         # Bedienung live aus der Datei lesen: Web-Änderungen wirken sofort.
         behavior_provider=lambda: load_keypad_config(project_root).behavior,
         wifi_setup_action=hotspot.toggle,
+        reboot_action=system_control.reboot,
         network_switch=switcher.toggle,
     )
     actions_ref["actions"] = actions
