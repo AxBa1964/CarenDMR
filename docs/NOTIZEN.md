@@ -52,6 +52,24 @@ I2C-Portexpander **CJMCU-2317 (MCP23017)** (VCC 3,3 V, A0–A2 an GND, RESET an
 Zusatz-I2C-Bus per Overlay (z. B. i2c3). Display-Controller und Touch-Chip vorher
 im Datenblatt prüfen.
 
+### Variante HDMI-Display (Elecrow 7" Display-C, Wunsch 03.12.2026)
+
+Gekauft: Elecrow „7inch LCD Display-C" Rev3.3, 1024×600, HDMI + kapazitiver
+Touch über USB. Handbuch: elecrow.com/download/Elecrow_7_Inch_HDMI_Display-C_User_Manual.pdf.
+- Anschluss: HDMI (Pi 4: Micro-HDMI-Adapter/-Kabel nötig) + USB-Kabel zur
+  Touch-Buchse (versorgt auch). Zweite Buchse „Power" = nur Strom. **Belegt kein
+  GPIO** → kein Konflikt mit I2S/Tasten, Portexpander für das Display unnötig.
+- Touch = USB-HID, laut Handbuch „free drive" → CD/Treiber nicht nötig.
+- Handbuch-Zeilen für `config.txt` (hdmi_cvt 1024 600 60 6 0 0 0 usw.) gelten nur
+  für den alten Firmware-Grafikweg; heutiges Pi OS (KMS) ignoriert sie. Erst ohne
+  Zusatz testen (EDID); falls falsch: `video=HDMI-A-1:1024x600@60` in `cmdline.txt`
+  – am Pi prüfen, nicht geraten.
+- Strom: Handbuch verlangt volle 2 A (für Pi 3); am Pi 4 Netzteil 5,1 V/3 A, Display
+  ggf. über eigene Power-Buchse versorgen. Stromaufnahme am Gerät messen.
+- Software: gleicher Kern (`build_radio_core`, `OperatingController`), neue
+  Touch-Oberfläche als dritte Oberfläche neben Hauptfenster und Easy; Qt-Vollbild
+  ohne Desktop (Pi 4 hat 1 GB RAM). Ein Repo, eigene Variante – kein neues Projekt.
+
 ## Weitere Digitalnetze (Analyse 29.11.2026, keine Entscheidung)
 
 - YSF/C4FM-Reflektoren (UDP 42000, nur Rufzeichen): DN-Modus nutzt AMBE+2 wie DMR

@@ -92,6 +92,9 @@ CarenFM-Freigabe (Abschnitt 4).
 - [ ] **Einschalten per Taste**: geht nur über GPIO3/Pin 5; vorerst Stromstecker.
 - [ ] **Wunsch: Display + Drehgeber für Sehende** – erst entscheiden; GPIO reicht nur
       mit Portexpander CJMCU-2317 (`docs/NOTIZEN.md`).
+- [ ] **Wunsch 03.12.: Variante „Funkgerät für Sehende"** mit Elecrow 7" HDMI-Touch
+      (1024×600, kein GPIO): Touch-Oberfläche, gleicher Kern, im selben Repo.
+      **Nutzer:** am Pi anschließen, Bild/Touch/Strom testen (`docs/NOTIZEN.md`).
 
 ## 4. FM-Funknetz
 
