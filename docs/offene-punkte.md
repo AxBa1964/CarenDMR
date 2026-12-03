@@ -97,6 +97,9 @@ CarenFM-Freigabe (Abschnitt 4).
       **0.2.1.204 Statusanzeige** (Framebuffer, kein Browser). **Nutzer:** Update,
       `pip install -r requirements-box.txt`, Bild prüfen (Pi-Anleitung Abschnitt 10);
       melden: Lesbarkeit, Touch erkannt?, Strom. Danach Touch-Bedienung.
+- [ ] **Wünsche 03.12. zur Anzeige** (warten auf „jetzt umsetzen"): Ort (QTH) bei
+      Sprecher und „Zuletzt gehört"; Hotlist-Plätze 1–4 mit TG/Name oben einblenden;
+      Antippen eines Platzes = wie Taste Platz 1–4 (erster Touch-Test, USB-HID/evdev).
 
 ## 4. FM-Funknetz
 
