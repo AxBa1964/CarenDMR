@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1.197 – Speicherleck im Sprach-Codec behoben (Box-Absturz nach längerem Betrieb)
+
+- **Ursache:** Upstream `md380_init()` (md380_vocoder_dynarmic) legt bei jedem Aufruf mit `new` einen neuen Emulator (dynarmic-JIT) an und gibt den alten nie frei. CarenDMR hat bisher für **jeden empfangenen Durchgang** (frischer Decoder je Stream) und **jede Sendung** (frischer Encoder) neu initialisiert. Am Pi gemessen: +384 MB Adressraum je fremdem Durchgang, +2,5 GB je Sendung; nach ca. 200 Durchgängen (1–2 Stunden auf TG 91) beendete der OOM-Killer den Box-Prozess (Pi 4B mit 1 GB RAM, `total-vm` 79 GB, `pgtables` 151 MB).
+- **Behebung:** `initialize_md380` initialisiert die Bridge nur noch **einmal je Prozess** (gemerkt am Bibliotheks-Handle; nur ein erfolgreicher Start wird gemerkt). Encoder und Decoder teilen sich diesen einen Emulator wie bei DroidStar/DVSwitch; Kodieren und Dekodieren laufen unter einer gemeinsamen Sperre (`MD380_CODEC_LOCK`). Wirkt sofort mit der vorhandenen Bridge – kein Neubau nötig.
+- Zusätzlich startet die Bridge selbst (`native/md380_dynarmic_bridge.cpp`) den Emulator nur noch einmal (`start_emulator_once`); wirksam beim nächsten Bridge-Neubau.
+- Gilt auch für den Desktop-Client (gleicher Codec-Pfad).
+- Test `tests/test_md380_einmal_init_021197.py`.
+
 ## 0.2.1.196 – Box: Netzwechsel DMR ↔ FM (X lang), FM nur Empfang
 
 - **Netzwechsel DMR ↔ FM-Funknetz mit X lang** (bisher „noch nicht eingerichtet“): Ansage „Wechsle zu …“, DMR wird getrennt (Talkgroup bleibt gemerkt), die Box meldet sich im FM-Funknetz auf der gespeicherten Talkgroup an; X lang erneut → zurück zu DMR. Der FM-Ton läuft durch dieselbe Empfangs-Lane des Box-Mischers (16 kHz, auf die Geräterate umgerechnet) – Lautstärke, Stummschaltung und AGC gelten für beide Netze.

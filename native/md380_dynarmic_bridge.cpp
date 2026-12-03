@@ -37,7 +37,18 @@ namespace {
 
 std::mutex g_lock;
 bool g_files_loaded = false;
+// 0.2.1.197: Upstream md380_init() legt bei jedem Aufruf einen neuen Emulator
+// (dynarmic-JIT) an und gibt den alten nie frei (Speicherleck). Darum hier nur
+// einmal je Prozess starten; weitere Aufrufe sind ohne Wirkung.
+bool g_emulator_ready = false;
 std::string g_last_error;
+
+int start_emulator_once() {
+    if (g_emulator_ready) return 0;
+    const int rc = md380_init();
+    if (rc == 0) g_emulator_ready = true;
+    return rc;
+}
 
 enum InitResult : int {
     kOk = 0,
@@ -111,10 +122,9 @@ CARENDMR_EXPORT int carendmr_md380_init_files(const char* firmware_path, const c
         sram_len = static_cast<unsigned int>(core);
         g_files_loaded = true;
     }
-    // Wie bisher: jede Initialisierung startet den Emulator neu mit dem
-    // RAM-Abbild (gemeinsamer Emulator für Senden und Empfangen).
+    // Gemeinsamer Emulator für Senden und Empfangen, nur einmal angelegt.
     g_last_error.clear();
-    return md380_init();
+    return start_emulator_once();
 }
 
 // Alte Einstiegsstelle: ohne vorher geladene Dateien nicht zulässig.
@@ -124,7 +134,7 @@ CARENDMR_EXPORT int carendmr_md380_init() {
         g_last_error = "Firmware nicht geladen; carendmr_md380_init_files verwenden.";
         return kNotLoaded;
     }
-    return md380_init();
+    return start_emulator_once();
 }
 
 CARENDMR_EXPORT int carendmr_md380_encode_fec(const int16_t* pcm, uint8_t* ambe) {

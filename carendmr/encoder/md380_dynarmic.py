@@ -4,12 +4,44 @@ from __future__ import annotations
 import ctypes
 import os
 import sys
+import threading
 from pathlib import Path
 
 PCM_SAMPLES_PER_FRAME = 160
 AMBE_BYTES_PER_FRAME = 9
 MD380_INPUT_GAIN_DB = 2.0
 MD380_INPUT_GAIN = 10.0 ** (MD380_INPUT_GAIN_DB / 20.0)
+
+# 0.2.1.197: Upstream ``md380_init()`` legt bei JEDEM Aufruf mit ``new`` einen
+# neuen Emulator (dynarmic-JIT) an und gibt den alten nie frei. Weil bisher jede
+# Sendung (Encoder) und jeder empfangene Durchgang (Decoder) neu initialisiert
+# hat, wuchs der Prozess um ca. 384 MB (Empfang) bzw. 2,5 GB (Senden)
+# Adressraum – auf dem Pi 4B mit 1 GB RAM bis zum OOM-Kill. Darum: Die Bridge
+# wird je Prozess und geladener Bibliothek nur EINMAL initialisiert; danach
+# teilen sich Encoder und Decoder diesen einen Emulator (wie DroidStar/DVSwitch).
+_INIT_LOCK = threading.Lock()
+_INITIALIZED_HANDLES: set[int] = set()
+# Der gemeinsame Emulator ist nicht threadsicher: Kodieren und Dekodieren laufen
+# nacheinander unter dieser Sperre.
+MD380_CODEC_LOCK = threading.RLock()
+
+
+def _already_initialized(lib) -> bool:
+    handle = getattr(lib, "_handle", None)
+    if isinstance(handle, int):
+        return handle in _INITIALIZED_HANDLES
+    return bool(getattr(lib, "_carendmr_md380_ready", False))
+
+
+def _mark_initialized(lib) -> None:
+    handle = getattr(lib, "_handle", None)
+    if isinstance(handle, int):
+        _INITIALIZED_HANDLES.add(handle)
+    else:
+        try:
+            lib._carendmr_md380_ready = True
+        except AttributeError:
+            pass
 
 
 def default_md380_bridge_path(project_root: Path) -> Path:
@@ -24,9 +56,23 @@ def default_md380_bridge_path(project_root: Path) -> Path:
 
 
 def initialize_md380(lib, project_root: Path) -> int:
-    """Initialisiert die Bridge; neue Bridges laden die Firmware aus Dateien.
+    """Initialisiert die Bridge einmal je Prozess (siehe 0.2.1.197 oben).
 
-    Ab 0.2.1.88 vorbereitet: Bietet die Bridge ``carendmr_md380_init_files``,
+    Ist die Bibliothek schon initialisiert, passiert nichts (Rückgabe 0). Nur ein
+    erfolgreicher Start wird gemerkt; schlägt er fehl, versucht es der nächste
+    Aufruf erneut (z. B. nachdem der Codec eingerichtet wurde).
+    """
+    with _INIT_LOCK:
+        if _already_initialized(lib):
+            return 0
+        result = _initialize_md380_now(lib, project_root)
+        if result == 0:
+            _mark_initialized(lib)
+        return result
+
+
+def _initialize_md380_now(lib, project_root: Path) -> int:
+    """Ab 0.2.1.88 vorbereitet: Bietet die Bridge ``carendmr_md380_init_files``,
     werden ``D002.032.bin`` und ``d02032-core.img`` aus dem Firmware-Ordner
     des Datenordners übergeben. Ältere Bridges mit eingebauter Firmware
     werden unverändert über ``carendmr_md380_init`` gestartet.
@@ -140,7 +186,8 @@ class Md380DynarmicEncoder:
         )
         pcm_buf = (ctypes.c_int16 * PCM_SAMPLES_PER_FRAME)(*adjusted)
         ambe_buf = (ctypes.c_uint8 * AMBE_BYTES_PER_FRAME)()
-        result = int(self._lib.carendmr_md380_encode_fec(pcm_buf, ambe_buf))
+        with MD380_CODEC_LOCK:
+            result = int(self._lib.carendmr_md380_encode_fec(pcm_buf, ambe_buf))
         if result != 0:
             raise RuntimeError(f"MD380-Encoding fehlgeschlagen (Code {result}).")
         return bytes(ambe_buf)
@@ -151,7 +198,8 @@ class Md380DynarmicEncoder:
             raise ValueError("Ein AMBE-Frame muss genau 9 Bytes enthalten.")
         ambe_buf = (ctypes.c_uint8 * AMBE_BYTES_PER_FRAME).from_buffer_copy(ambe)
         pcm_buf = (ctypes.c_int16 * PCM_SAMPLES_PER_FRAME)()
-        result = int(self._lib.carendmr_md380_decode_fec(ambe_buf, pcm_buf))
+        with MD380_CODEC_LOCK:
+            result = int(self._lib.carendmr_md380_decode_fec(ambe_buf, pcm_buf))
         if result != 0:
             raise RuntimeError(f"MD380-Decoding fehlgeschlagen (Code {result}).")
         return tuple(int(value) for value in pcm_buf)

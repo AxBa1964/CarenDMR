@@ -8,6 +8,7 @@ from pathlib import Path
 
 from carendmr.encoder.md380_dynarmic import (
     AMBE_BYTES_PER_FRAME,
+    MD380_CODEC_LOCK,
     PCM_SAMPLES_PER_FRAME,
     default_md380_bridge_path,
     initialize_md380,
@@ -74,7 +75,8 @@ class Md380DynarmicReceiveVocoder:
 
         ambe_buf = (ctypes.c_uint8 * AMBE_BYTES_PER_FRAME).from_buffer_copy(codeword)
         pcm_buf = (ctypes.c_int16 * PCM_SAMPLES_PER_FRAME)()
-        result = int(self._lib.carendmr_md380_decode_fec(ambe_buf, pcm_buf))
+        with MD380_CODEC_LOCK:
+            result = int(self._lib.carendmr_md380_decode_fec(ambe_buf, pcm_buf))
         if result != 0:
             raise VocoderDecodeError(
                 f"MD380-Decoding fehlgeschlagen (Code {result})."

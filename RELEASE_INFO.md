@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.196
+# CarenDMR 0.2.1.197
+
+Sprach-Codec: Speicherleck behoben – die Box stürzte nach längerem Empfang oder vielen Sendungen wegen Speichermangels ab (auch Desktop betroffen).
+
+Aus 0.2.1.196:
 
 Box: X lang wechselt zwischen DMR und FM-Funknetz (FM vorerst nur Empfang, Senden gesperrt bis zur CarenFM-Freigabe).
 

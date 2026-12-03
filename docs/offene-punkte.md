@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 02.12.2026, Version 0.2.1.196.
+Einzige Quelle für den Projektstand. Stand: 03.12.2026, Version 0.2.1.197.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -61,17 +61,10 @@ nicht wiederholbar. Pi hat **1 GB RAM**.
       `disconnect`, Box meldet nur „Noch nicht verbunden“. Betrifft auch den Desktop.
       Lösung: Ende-Merker im Vorsammeln beachten, Vorlaufstille immer vollständig
       zerlegen (auch Rest > 1 Frame), Warten nur mit Zeitgrenze.
-- [ ] **Speicherleck je Sendung → OOM-Kill** (12:04, `total-vm` 79 GB, `pgtables` 151 MB):
-      gemessen VmSize 4,48 GB → 7,02 GB nach **einer** Sendung (+2,5 GB, RSS +57 MB),
-      TG-Wechsel +0,13 GB. **Auch reiner Empfang:** jeder fremde Durchgang +384 MB
-      VmSize (RSS +3 MB) – der Empfang legt je Stream einen frischen
-      `Md380DynarmicReceiveVocoder` an (`receive_service.py` decoder_factory).
-      Gemeinsame Ursache: jede Init ruft `md380_init()` neu. Jede Sendung legt einen Encoder an
-      (`parrot_test_service.py` → `create_transmit_encoder`), dessen Init ruft in der
-      Bridge `md380_init()` neu auf (`native/md380_dynarmic_bridge.cpp`); vermutlich
-      wird dabei jedes Mal eine neue dynarmic-Instanz angelegt und die alte nicht
-      freigegeben (Upstream-Quelle in `native/vendor` prüfen). Lösung: Emulator
-      einmal je Prozess initialisieren bzw. alte Instanz freigeben.
+- [ ] **0.2.1.197 Speicherleck** (behoben, Pi-Test): Nach dem Update VmSize messen
+      (`grep -E "VmSize|VmRSS" /proc/$(pgrep -f "main.py --box-keypad")/status`) –
+      bleibt nach mehreren fremden Durchgängen und eigenen Sendungen gleich? Klingt der
+      Empfang am Anfang eines Durchgangs normal (Decoder wird nicht mehr frisch gestartet)?
 - [ ] **Wunsch**: „Noch nicht verbunden“ soll Grund und Ort sagen (kein Internet, Server
       antwortet nicht, Anmeldung abgelehnt, Aufbau läuft …).
 - [ ] **Wunsch**: Verlorene Verbindung selbst neu aufbauen und ansagen.
