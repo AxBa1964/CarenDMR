@@ -116,7 +116,8 @@ class KeypadController:
         self._actions = actions
         self._recognizer = GestureRecognizer(configs or default_key_configs(), self._on_gesture,
                                              combos=DEFAULT_COMBOS,
-                                             combo_holds=DEFAULT_COMBO_HOLDS)
+                                             combo_holds=DEFAULT_COMBO_HOLDS,
+                                             hold_paused=self._announcing)
         self._dispatch = self._build_dispatch()
         # Nummerneingabe (X gehalten): None = aus, sonst bisherige Ziffern.
         self._entry: str | None = None
@@ -174,6 +175,11 @@ class KeypadController:
             import logging
             logging.getLogger("carendmr.box.keypad").exception(
                 "Fehler bei Taste %s / Geste %s", key, getattr(gesture, "value", gesture))
+
+    def _announcing(self) -> bool:
+        """Spricht die Box noch? Dann zählt die Haltezeit (Neustart/Löschen) noch nicht."""
+        busy = getattr(self._actions, "announcing", None)
+        return bool(busy()) if callable(busy) else False
 
     # ------------------------------------------------- Nummerneingabe (X halten)
     def _start_entry(self) -> None:

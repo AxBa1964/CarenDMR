@@ -69,6 +69,7 @@ class GestureRecognizer:
         on_gesture: Callable[[str, Gesture], None],
         combos: dict[str, tuple[str, str]] | None = None,
         combo_holds: dict[str, float] | None = None,
+        hold_paused: Callable[[], bool] | None = None,
     ) -> None:
         self._configs = dict(configs)
         self._on_gesture = on_gesture
@@ -78,6 +79,9 @@ class GestureRecognizer:
         # Name der Kombination → Haltezeit (s); laufende: Name → Startzeit
         self._combo_holds = dict(combo_holds or {})
         self._held_combos: dict[str, float] = {}
+        # Solange True (z. B. Rückfrage wird noch gesprochen), läuft die Haltezeit
+        # gehaltener Kombinationen nicht – sie zählt erst ab dem Ende (0.2.1.203).
+        self._hold_paused = hold_paused
 
     def _config(self, key: str) -> KeyConfig:
         return self._configs.get(key, KeyConfig())
@@ -170,7 +174,16 @@ class GestureRecognizer:
             self._on_gesture(key, Gesture.SHORT)
 
     def tick(self, now: float) -> None:
+        paused = False
+        if self._held_combos and self._hold_paused is not None:
+            try:
+                paused = bool(self._hold_paused())
+            except Exception:
+                paused = False
         for name, started in list(self._held_combos.items()):
+            if paused:
+                self._held_combos[name] = now   # Zählung beginnt nach der Ansage neu
+                continue
             if now - started >= self._combo_holds[name]:
                 del self._held_combos[name]
                 self._on_gesture(name, Gesture.LONG)

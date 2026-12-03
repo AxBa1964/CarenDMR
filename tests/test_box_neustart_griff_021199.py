@@ -19,6 +19,9 @@ class _Actions:
     def __init__(self) -> None:
         self.calls: list[str] = []
 
+    def announcing(self) -> bool:
+        return False
+
     def __getattr__(self, name):
         return lambda *a, **k: self.calls.append(name)
 

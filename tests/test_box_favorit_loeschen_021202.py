@@ -19,6 +19,9 @@ class _Spy:
     def clear_receive_mute(self) -> bool:
         return False
 
+    def announcing(self) -> bool:
+        return False
+
     def tg_entry_start(self) -> bool:
         self.calls.append("tg_entry_start")
         return True

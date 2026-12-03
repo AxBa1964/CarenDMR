@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 03.12.2026, Version 0.2.1.202.
+Einzige Quelle für den Projektstand. Stand: 03.12.2026, Version 0.2.1.203.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -63,6 +63,8 @@ nicht wiederholbar. Pi hat **1 GB RAM**.
       Platz 1, PTT löscht, X loslassen →
       Name angesagt, neu in Favoriten, „Bereit.“; vorhandene TG nur wählen; X doppelt =
       Netz wechseln; X kurz = „Wer war das?“.
+- [ ] **0.2.1.203 Haltezeit nach Ansage**: Neustart und Löschen – Rückfrage ganz
+      anhören, danach noch loslassen können; erst 3 s nach Ansage-Ende wird ausgeführt.
 - [ ] **0.2.1.202 Favorit löschen**: mit ◀/▶ eine TG ansagen, X + Info zusammen →
       Rückfrage; 3 s halten → „… gelöscht.“ + Vibration, Hotlist-Platz frei; früher
       loslassen → nichts.

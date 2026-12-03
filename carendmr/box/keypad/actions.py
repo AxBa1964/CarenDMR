@@ -458,6 +458,10 @@ class BoxKeypadActions:
             self._say.announce(text, interrupt=False)
         self._background(work)
 
+    def announcing(self) -> bool:
+        """True, solange eine Ansage läuft oder wartet (Haltezeit erst danach)."""
+        return bool(getattr(self._say, "busy", False))
+
     # ------------------------------------------- Favorit löschen (X + Info halten)
     def _delete_target(self):
         """Zuletzt angesagter Favorit, sonst der verbundene (falls Favorit)."""

@@ -265,6 +265,7 @@ class Announcer:
         self.on_speaking = on_speaking
         self._last_text = ""
         self._synchronous = synchronous
+        self._speaking = False
         self._stop = threading.Event()
         if synchronous:
             self._queue = None
@@ -286,6 +287,15 @@ class Announcer:
             self._stop.set()
             self._drain()
         self._queue.put(text)
+
+    @property
+    def busy(self) -> bool:
+        """True, solange gesprochen wird oder noch eine Ansage wartet."""
+        if self._speaking:
+            return True
+        # unfinished_tasks: eingereiht und noch nicht fertig gesprochen (auch im
+        # Moment zwischen Herausnehmen und Sprechbeginn).
+        return self._queue is not None and self._queue.unfinished_tasks > 0
 
     def repeat(self) -> None:
         if self._last_text:
@@ -344,18 +354,29 @@ class Announcer:
         try:
             while True:
                 self._queue.get_nowait()
+                self._queue.task_done()
         except queue.Empty:
             pass
 
     def _run(self) -> None:
         while True:
             text = self._queue.get()
-            if text is None:
-                return
-            self._stop.clear()
-            self._speak(text)
+            try:
+                if text is None:
+                    return
+                self._stop.clear()
+                self._speak(text)
+            finally:
+                self._queue.task_done()
 
     def _speak(self, text: str) -> None:
+        self._speaking = True
+        try:
+            self._speak_now(text)
+        finally:
+            self._speaking = False
+
+    def _speak_now(self, text: str) -> None:
         if self.on_speaking is not None:
             try:
                 self.on_speaking(True)

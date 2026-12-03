@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.202
+# CarenDMR 0.2.1.203
+
+Box: Bei Neustart und Favorit löschen zählen die 3 Sekunden Halten erst nach dem Ende der Rückfrage – man kann nach dem Zuhören noch abbrechen.
+
+Aus 0.2.1.202:
 
 Box: X und Info zusammen 3 Sekunden halten löscht den angesagten Favoriten (Hotlist-Platz wird frei).
 

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.203 – Box: Neustart/Löschen – 3 s zählen erst nach der Rückfrage
+
+- **Fehler (Pi 03.12.2026):** Bei Platz 1 + Kreis (Neustart) und X + Info (Löschen) lief die Haltezeit schon während der Rückfrage. War die Ansage zu Ende, waren die 3 s schon vorbei – Abbrechen nach dem Zuhören war nicht möglich.
+- **Behebung:** Solange die Box spricht (oder eine Ansage wartet), steht die Haltezeit; die 3 s beginnen erst mit dem Ende der Rückfrage. Loslassen in dieser Zeit bricht weiterhin ab.
+- `Announcer.busy` (spricht oder wartet), `GestureRecognizer(hold_paused=…)`, `BoxKeypadActions.announcing()`.
+- Test `tests/test_box_haltezeit_nach_ansage_021203.py`.
+
 ## 0.2.1.202 – Box: Favorit mit X + Info löschen
 
 - **X und Info zusammen drücken:** „Favorit Testgruppe, 9931 löschen? Zum Bestätigen beide Tasten 3 Sekunden weiter halten.“ Nach 3 s Halten: „Testgruppe gelöscht.“ + Vibration. Vorher loslassen = nichts (gleiches Muster wie der Neustart-Griff).
