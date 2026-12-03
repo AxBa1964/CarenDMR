@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.198 – Sendetaste antippen hängt die Box nicht mehr auf
+
+- **Fehler (am Pi per `py-spy` belegt):** Wurde die Sendetaste nur kurz angetippt, lieferte das Mikrofon keinen Block. Der Feeder zerlegte die 240 ms Vorlaufstille aber erst beim ersten Mikrofonblock – es entstand nur 1 Frame + Ende-Signal. Das Vorsammeln der 12 AMBE-Wörter verschluckte dieses Ende-Signal, die Hauptschleife wartete ewig (`encoded_queue.get()`) und hielt die Funksperre des ConnectionManagers. Danach hing jeder Talkgroup-Wechsel in `disconnect`, die Box meldete nur noch „Noch nicht verbunden“, jeder weitere Tastendruck startete einen weiteren wartenden Thread.
+- **Behebung** in `brandmeister/live_voice_transmit.py`: Vorlaufstille wird sofort vollständig zerlegt (auch ohne Mikrofondaten); ein beim Vorsammeln erkanntes Ende überspringt die Hauptschleife; das Warten auf den Encoder hat eine Zeitgrenze und erkennt einen beendeten Encoder-Thread selbst.
+- Gilt auch für den Desktop-Client (gleicher Sendepfad).
+- Test `tests/test_ptt_antippen_021198.py` (stellt den Hänger nach).
+
 ## 0.2.1.197 – Speicherleck im Sprach-Codec behoben (Box-Absturz nach längerem Betrieb)
 
 - **Ursache:** Upstream `md380_init()` (md380_vocoder_dynarmic) legt bei jedem Aufruf mit `new` einen neuen Emulator (dynarmic-JIT) an und gibt den alten nie frei. CarenDMR hat bisher für **jeden empfangenen Durchgang** (frischer Decoder je Stream) und **jede Sendung** (frischer Encoder) neu initialisiert. Am Pi gemessen: +384 MB Adressraum je fremdem Durchgang, +2,5 GB je Sendung; nach ca. 200 Durchgängen (1–2 Stunden auf TG 91) beendete der OOM-Killer den Box-Prozess (Pi 4B mit 1 GB RAM, `total-vm` 79 GB, `pgtables` 151 MB).

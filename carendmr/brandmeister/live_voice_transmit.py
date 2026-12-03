@@ -274,17 +274,25 @@ def execute_live_voice_once(
         def feeder_worker() -> None:
             nonlocal encoder_queue_max, pcm_frames_produced
             pcm_buffer = [0] * int(round(8000 * lead_in_seconds))
+
+            def put_full_frames() -> None:
+                nonlocal encoder_queue_max, pcm_frames_produced
+                while len(pcm_buffer) >= PCM_FRAME_SAMPLES:
+                    frame = tuple(pcm_buffer[:PCM_FRAME_SAMPLES])
+                    del pcm_buffer[:PCM_FRAME_SAMPLES]
+                    pcm_frame_queue.put(frame)
+                    pcm_frames_produced += 1
+                    encoder_queue_max = max(encoder_queue_max, pcm_frame_queue.qsize())
+
             try:
+                # 0.2.1.198: Die Vorlaufstille sofort zerlegen – auch wenn das
+                # Mikrofon keinen einzigen Block liefert (Sendetaste nur angetippt).
+                put_full_frames()
                 for chunk in pcm_chunks:
                     if monotonic() - tx_start >= PARROT_TRANSMIT_CAP_SECONDS:
                         raise RuntimeError('Die Sendezeitgrenze wurde erreicht.')
                     pcm_buffer.extend(chunk)
-                    while len(pcm_buffer) >= PCM_FRAME_SAMPLES:
-                        frame = tuple(pcm_buffer[:PCM_FRAME_SAMPLES])
-                        del pcm_buffer[:PCM_FRAME_SAMPLES]
-                        pcm_frame_queue.put(frame)
-                        pcm_frames_produced += 1
-                        encoder_queue_max = max(encoder_queue_max, pcm_frame_queue.qsize())
+                    put_full_frames()
                 if pcm_buffer:
                     frame = tuple(pcm_buffer[:PCM_FRAME_SAMPLES])
                     if len(frame) < PCM_FRAME_SAMPLES:
@@ -357,10 +365,28 @@ def execute_live_voice_once(
 
         # Vier vollständige Bursts (240 ms) vorfüllen. Das entspricht genau dem
         # bestehenden TX-Lead-In und verändert den hörbaren Sprachbeginn nicht.
+        def next_encoded():
+            """Nächstes AMBE-Wort oder ``pipeline_end``; hängt nie ewig.
+
+            0.2.1.198: Endet der Encoder-Thread, ohne dass (noch) ein Ende-Signal
+            in der Warteschlange liegt, wird das Ende hier selbst erkannt – sonst
+            hielte der Sendepfad die Funksperre für immer (Pi, 03.12.2026).
+            """
+            while True:
+                try:
+                    return encoded_queue.get(timeout=0.5)
+                except queue.Empty:
+                    if not encoder_thread.is_alive() and encoded_queue.empty():
+                        return pipeline_end
+
         prebuffer_words: list[bytes] = []
+        # Das Ende-Signal darf beim Vorsammeln nicht verschluckt werden: Kommt es
+        # hier schon (sehr kurze Sendung), entfällt die Hauptschleife unten.
+        pipeline_finished = False
         while len(prebuffer_words) < 12:
-            item = encoded_queue.get()
+            item = next_encoded()
             if item is pipeline_end:
+                pipeline_finished = True
                 break
             prebuffer_words.append(item)
         timing_mark(
@@ -410,8 +436,8 @@ def execute_live_voice_once(
         for word in prebuffer_words:
             send_word(word)
 
-        while True:
-            item = encoded_queue.get()
+        while not pipeline_finished:
+            item = next_encoded()
             if item is pipeline_end:
                 break
             send_word(item)

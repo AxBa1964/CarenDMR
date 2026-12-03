@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.197
+# CarenDMR 0.2.1.198
+
+Sendetaste: Kurzes Antippen hängt die Box nicht mehr auf (danach war kein Talkgroup-Wechsel mehr möglich, nur „Noch nicht verbunden“).
+
+Aus 0.2.1.197:
 
 Sprach-Codec: Speicherleck behoben – die Box stürzte nach längerem Empfang oder vielen Sendungen wegen Speichermangels ab (auch Desktop betroffen).
 

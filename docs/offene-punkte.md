@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 03.12.2026, Version 0.2.1.197.
+Einzige Quelle für den Projektstand. Stand: 03.12.2026, Version 0.2.1.198.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -52,15 +52,8 @@ nicht wiederholbar. Pi hat **1 GB RAM**.
 
 ## 1a. Fehler aus der Testreihe 03.12.2026 (vor allem anderen)
 
-- [ ] **PTT-Hänger bei kurzem Antippen** (belegt per `py-spy dump`): `execute_live_voice_once`
-      (`brandmeister/live_voice_transmit.py`) sammelt 12 AMBE-Wörter vor. Die 240 ms
-      Vorlaufstille werden im Feeder erst zerlegt, wenn ein Mikrofonblock kommt; ohne
-      Block nur 1 Frame + Ende. Das Vorsammeln verschluckt `pipeline_end`, die
-      Hauptschleife (`encoded_queue.get()`, ca. Z. 414) wartet ewig und hält den
-      `_operation_lock` des ConnectionManagers → jeder TG-Wechsel hängt in
-      `disconnect`, Box meldet nur „Noch nicht verbunden“. Betrifft auch den Desktop.
-      Lösung: Ende-Merker im Vorsammeln beachten, Vorlaufstille immer vollständig
-      zerlegen (auch Rest > 1 Frame), Warten nur mit Zeitgrenze.
+- [ ] **0.2.1.198 PTT antippen** (behoben, Pi-Test): Sendetaste mehrmals nur kurz
+      antippen, danach TG wechseln → „Bereit.“, kein „Noch nicht verbunden“.
 - [ ] **0.2.1.197 Speicherleck** (behoben, Pi-Test): Nach dem Update VmSize messen
       (`grep -E "VmSize|VmRSS" /proc/$(pgrep -f "main.py --box-keypad")/status`) –
       bleibt nach mehreren fremden Durchgängen und eigenen Sendungen gleich? Klingt der
