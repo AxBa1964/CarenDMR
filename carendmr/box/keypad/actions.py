@@ -36,8 +36,10 @@ DEFAULT_SHUTDOWN_MESSAGE = (
 TG_ENTRY_START = "Talkgroup eingeben."
 TG_ENTRY_FM = "Nummerneingabe nur im DMR-Netz."
 TG_ENTRY_CANCEL = "Eingabe abgebrochen."
+DELETE_CONFIRM = "Zum Bestätigen beide Tasten 3 Sekunden weiter halten."
+DELETE_NONE = "Erst mit den Pfeiltasten einen Favoriten wählen."
 
-REBOOT_HINT = "Neustart. Zum Bestätigen beide Tasten weiter halten."
+REBOOT_HINT = "Neustart. Zum Bestätigen beide Tasten 3 Sekunden weiter halten."
 REBOOT_MESSAGE = ("Die Box startet neu. Das dauert etwa eine Minute, "
                   "danach meldet sie sich wieder.")
 
@@ -185,6 +187,8 @@ class BoxKeypadActions:
         self._network_switch = network_switch
         # X halten: Nummerneingabe; Name einer neuen TG aus der BM-Liste (0.2.1.201).
         self._talkgroup_name = talkgroup_name
+        # X + Info: beim Drücken gemerkter Favorit, nach 3 s Halten gelöscht (0.2.1.202).
+        self._pending_delete = None
 
     @staticmethod
     def _default_background(func: Callable[[], None]) -> None:
@@ -453,6 +457,55 @@ class BoxKeypadActions:
             self.set_network(network, operation)
             self._say.announce(text, interrupt=False)
         self._background(work)
+
+    # ------------------------------------------- Favorit löschen (X + Info halten)
+    def _delete_target(self):
+        """Zuletzt angesagter Favorit, sonst der verbundene (falls Favorit)."""
+        favorites = self._favorites()
+        if 0 <= self._browse_index < len(favorites):
+            return favorites[self._browse_index]
+        talkgroup = getattr(self._op, "talkgroup", None)
+        for channel in favorites:
+            if talkgroup is not None and int(channel.talkgroup) == int(talkgroup):
+                return channel
+        return None
+
+    def delete_hint(self) -> None:
+        self._pending_delete = self._delete_target()
+        if self._pending_delete is None:
+            self._say.announce(DELETE_NONE)
+            return
+        self._say.announce(f"Favorit {self._spoken(self._pending_delete)} löschen? {DELETE_CONFIRM}")
+
+    def delete_favorite(self) -> None:
+        channel, self._pending_delete = self._pending_delete, None
+        if channel is None:
+            return
+        network = self._network
+        key = channel.key(network)
+        favorites = self._favorites()
+        index = next((i for i, fav in enumerate(favorites) if fav.key(network) == key), -1)
+        if index < 0:
+            self._say.announce("Dieser Favorit ist nicht mehr vorhanden.")
+            return
+        try:
+            self._fav.remove_favorite(network, index)
+            freed = []
+            for slot, entry in enumerate(self._fav.hotlist(network), start=1):
+                if entry is not None and entry.key(network) == key:
+                    self._fav.clear_hotlist(network, slot)
+                    freed.append(slot)
+        except Exception as error:
+            self._say.announce(f"Löschen nicht möglich: {error}")
+            return
+        self._browse_index = -1
+        name = (channel.name or "").strip() or f"Talkgroup {channel.talkgroup}"
+        text = f"{name} gelöscht."
+        for slot in freed:
+            text += f" Platz {slot} ist jetzt frei."
+        self._say.announce(text)
+        if self._vibrate is not None:
+            self._vibrate()
 
     # ------------------------------------------- Nummerneingabe (X halten)
     def tg_entry_start(self) -> bool:

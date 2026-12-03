@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1.202 – Box: Favorit mit X + Info löschen
+
+- **X und Info zusammen drücken:** „Favorit Testgruppe, 9931 löschen? Zum Bestätigen beide Tasten 3 Sekunden weiter halten.“ Nach 3 s Halten: „Testgruppe gelöscht.“ + Vibration. Vorher loslassen = nichts (gleiches Muster wie der Neustart-Griff).
+- Gelöscht wird der zuletzt mit ◀/▶ angesagte Favorit (nach einer Nummerneingabe die neu angelegte TG), sonst der verbundene, falls er ein Favorit ist; sonst „Erst mit den Pfeiltasten einen Favoriten wählen.“
+- Liegt der Favorit auf Hotlist-Platz 1–4, wird der Platz mit freigegeben („Platz 2 ist jetzt frei.“). Eine bestehende Verbindung bleibt bis zum nächsten Wechsel.
+- Info während der Nummerneingabe (X schon gehalten) bleibt die Ziffer 0 – nur gleichzeitiges Drücken ist Löschen.
+- Neustart-Hinweis sagt jetzt ebenfalls „… beide Tasten 3 Sekunden weiter halten.“
+- Test `tests/test_box_favorit_loeschen_021202.py`.
+
 ## 0.2.1.201 – Box: Talkgroup-Nummer über die Tasten eingeben
 
 - **X halten** → „Talkgroup eingeben.“ Solange X gehalten wird, sind die übrigen Tasten Ziffern: Platz 1–4 = 1–4, Kreis = 5, ◀ = 6, ▶ = 7, − = 8, + = 9, Info = 0. Jede Ziffer wird angesagt (höchstens 7), **PTT löscht die letzte Ziffer** (sendet dabei nicht).

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.201
+# CarenDMR 0.2.1.202
+
+Box: X und Info zusammen 3 Sekunden halten löscht den angesagten Favoriten (Hotlist-Platz wird frei).
+
+Aus 0.2.1.201:
 
 Box: X halten und Ziffern drücken wählt eine beliebige Talkgroup und legt sie (mit Namen von BrandMeister) als Favorit an. Netz wechseln jetzt mit X doppelt.
 

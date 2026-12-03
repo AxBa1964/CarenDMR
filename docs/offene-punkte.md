@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 03.12.2026, Version 0.2.1.201.
+Einzige Quelle für den Projektstand. Stand: 03.12.2026, Version 0.2.1.202.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -63,6 +63,9 @@ nicht wiederholbar. Pi hat **1 GB RAM**.
       Platz 1, PTT löscht, X loslassen →
       Name angesagt, neu in Favoriten, „Bereit.“; vorhandene TG nur wählen; X doppelt =
       Netz wechseln; X kurz = „Wer war das?“.
+- [ ] **0.2.1.202 Favorit löschen**: mit ◀/▶ eine TG ansagen, X + Info zusammen →
+      Rückfrage; 3 s halten → „… gelöscht.“ + Vibration, Hotlist-Platz frei; früher
+      loslassen → nichts.
 - [ ] **0.2.1.199 Neustart-Griff**: Platz 1 + Kreis zusammen → Hinweis-Ansage; 3 s
       halten → „Die Box startet neu …“, Box kommt wieder; früher loslassen → nichts.
 - [ ] **Wunsch**: „Noch nicht verbunden“ soll Grund und Ort sagen (kein Internet, Server

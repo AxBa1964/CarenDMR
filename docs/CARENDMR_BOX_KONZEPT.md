@@ -170,7 +170,8 @@ die gebaute Box; die 13-Tasten-Variante weiter unten bleibt als Entwurf stehen.
 | X | „Wer war das?“ (letzte Station) | **halten = Talkgroup-Nummer eingeben** (siehe unten) | Netz wechseln (DMR/FM) |
 | ◯ großer Kreis | Empfang stumm/laut (nur RX; jede andere Taste hebt auf) | Herunterfahren (3 s) | dreimal: Web-Verwaltung ansagen |
 | **Info und ◯ zusammen** | WLAN-Einrichtungs-Hotspot „CarenDMR-Setup“ öffnen (Funk so lange unterbrochen); nochmal zusammen = abbrechen | – | – |
-| **Platz 1 und ◯ zusammen halten** | Box neu starten: beim Drücken „Neustart. Zum Bestätigen beide Tasten weiter halten.“, nach 3 s Neustart (wie `sudo reboot`); vorher loslassen = nichts | – | – |
+| **Platz 1 und ◯ zusammen halten** | Box neu starten: beim Drücken „Neustart. Zum Bestätigen beide Tasten 3 Sekunden weiter halten.“, nach 3 s Neustart (wie `sudo reboot`); vorher loslassen = nichts | – | – |
+| **X und Info zusammen halten** | Favorit löschen: beim Drücken „Favorit Testgruppe, 9931 löschen? Zum Bestätigen beide Tasten 3 Sekunden weiter halten.“, nach 3 s „Testgruppe gelöscht.“ + Vibration; vorher loslassen = nichts. Gelöscht wird der zuletzt mit ◀/▶ angesagte (oder per Nummer angelegte) Favorit, sonst der verbundene. Liegt er auf Platz 1–4, wird der Platz frei („Platz 2 ist jetzt frei.“); die Verbindung bleibt bis zum nächsten Wechsel. | – | – |
 
 **Talkgroup-Nummer eingeben (0.2.1.201):** X halten → „Talkgroup eingeben.“ Solange X
 gehalten wird, sind die anderen Tasten Ziffern: Platz 1–4 = 1–4, ◯ = 5, ◀ = 6, ▶ = 7,
@@ -605,6 +606,7 @@ die gemessene GPIO-Zuordnung (oben).
 | ◯ großer Kreis (24) | Empfang stumm/laut (nur RX; jede andere Taste hebt auf) | 3 s: Herunterfahren mit Ansage | dreimal: Web-Verwaltung ansagen |
 | Info + ◯ zusammen | WLAN-Einrichtungs-Hotspot öffnen / abbrechen (0.2.1.189) | – | – |
 | Platz 1 + ◯ zusammen halten (3 s) | Box neu starten (0.2.1.199) | – | – |
+| X + Info zusammen halten (3 s) | angesagten Favoriten löschen, Hotlist-Platz frei (0.2.1.202) | – | – |
 
 ### Sprachausgabe (entschieden 29.11.2026: Piper, mit espeak-ng als Rückfall)
 

@@ -13,6 +13,7 @@ Belegung (12-Tasten-Layout, docs/CARENDMR_BOX_KONZEPT.md):
 - Info: kurz „Wo bin ich", lang voller Status, doppelt letzte Ansage wiederholen
 - Info + ◯ zusammen: WLAN-Einrichtungs-Hotspot starten (nochmal: abbrechen)
 - Platz 1 + ◯ zusammen **halten** (3 s): Box neu starten (Hinweis beim Drücken)
+- X + Info zusammen **halten** (3 s): angesagten Favoriten löschen (0.2.1.202)
 - X: kurz „Wer war das?", doppelt Netz wechseln (0.2.1.201)
 - X halten: Talkgroup-Nummer eingeben (Ziffern siehe ``DIGIT_KEYS``, PTT löscht
   die letzte Ziffer); beim Loslassen verbinden, neue Nummer als Favorit anlegen
@@ -40,10 +41,13 @@ VOLUME_BOTH = "louder+quieter"
 INFO_POWER = "info+power"
 # Platz 1 + großer Kreis zusammen halten: Box neu starten (0.2.1.199)
 FAV1_POWER = "fav1+power"
+# X + Info zusammen halten: angesagten Favoriten löschen (0.2.1.202)
+X_INFO = "x+info"
 DEFAULT_COMBOS: dict[str, tuple[str, str]] = {
     VOLUME_BOTH: (LOUDER, QUIETER),
     INFO_POWER: (INFO, POWER),
     FAV1_POWER: (FAV[0], POWER),
+    X_INFO: (X, INFO),
 }
 
 # X halten: Nummerneingabe (0.2.1.201). Ziffernbelegung nach Wunsch des Nutzers.
@@ -55,7 +59,9 @@ MAX_TG_DIGITS = 7
 
 POWER_LONG_SECONDS = 3.0
 REBOOT_HOLD_SECONDS = 3.0
-DEFAULT_COMBO_HOLDS: dict[str, float] = {FAV1_POWER: REBOOT_HOLD_SECONDS}
+DELETE_HOLD_SECONDS = 3.0
+DEFAULT_COMBO_HOLDS: dict[str, float] = {FAV1_POWER: REBOOT_HOLD_SECONDS,
+                                         X_INFO: DELETE_HOLD_SECONDS}
 
 
 def default_key_configs() -> dict[str, KeyConfig]:
@@ -97,6 +103,8 @@ class KeypadActions(Protocol):
     def wifi_setup(self) -> None: ...
     def reboot_hint(self) -> None: ...
     def reboot(self) -> None: ...
+    def delete_hint(self) -> None: ...
+    def delete_favorite(self) -> None: ...
     def tg_entry_start(self) -> bool: ...
     def tg_entry_digit(self, digit: str, digits: str) -> None: ...
     def tg_entry_delete(self, digits: str) -> None: ...
@@ -139,6 +147,8 @@ class KeypadController:
             (INFO_POWER, Gesture.COMBO): lambda: getattr(a, "wifi_setup", lambda: None)(),
             (FAV1_POWER, Gesture.COMBO): lambda: getattr(a, "reboot_hint", lambda: None)(),
             (FAV1_POWER, Gesture.LONG): lambda: getattr(a, "reboot", lambda: None)(),
+            (X_INFO, Gesture.COMBO): lambda: getattr(a, "delete_hint", lambda: None)(),
+            (X_INFO, Gesture.LONG): lambda: getattr(a, "delete_favorite", lambda: None)(),
         }
         for slot, name in enumerate(FAV, start=1):
             table[(name, Gesture.SHORT)] = (lambda s=slot: a.select_hotlist(s))
