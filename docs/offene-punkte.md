@@ -92,11 +92,10 @@ CarenFM-Freigabe (Abschnitt 4).
 - [ ] **Einschalten per Taste**: geht nur über GPIO3/Pin 5; vorerst Stromstecker.
 - [ ] **Wunsch: Display + Drehgeber für Sehende** – erst entscheiden; GPIO reicht nur
       mit Portexpander CJMCU-2317 (`docs/NOTIZEN.md`).
-- [ ] **Wunsch 03.12.: Variante „Funkgerät für Sehende"** mit Elecrow 7" HDMI-Touch
-      (1024×600, kein GPIO): Touch-Oberfläche, gleicher Kern, im selben Repo.
-      **0.2.1.204/205 Statusanzeige** mit Ort, Hotlist 1–4 und Touch. **Nutzer:** Update,
-      `pip install -r requirements-box.txt`, Pi-Anleitung Abschnitt 10; melden:
-      Lesbarkeit, Farben, ob Antippen den richtigen Platz trifft (Log „Touch: Tipp …").
+- [ ] **Entscheidung 03.12.: Gerät für Sehende wird ein eigenes Projekt** (Arbeitsname
+      „Digitalfunk"): Pi 5 (4 GB), Display im Gehäuse, alle Digitalmodi. CarenDMR-Box
+      bleibt geschlossen, ohne Monitor. Offen: Name, Repo anlegen, Kern gemeinsam nutzen
+      (Abhängigkeit statt Kopie). Anzeige 0.2.1.204/205 war Test, ist ohne Display inaktiv.
 
 ## 4. FM-Funknetz
 
@@ -120,7 +119,6 @@ CarenFM-Freigabe (Abschnitt 4).
 - Sendewerte des Nutzers (Mikrofon 74 %, Profil „Eigene") als Vorgabe?
 - Git-Historie bereinigen (alte Bridge-DLL mit Firmware)?
 - Exe verkleinern (QRZ-Karte im Browser statt QtWebEngine)?
-- Display/Drehgeber für Sehende (siehe 3)?
 - Alte Zweige löschen (Liste: `docs/NOTIZEN.md`)?
 
 ## Ideen / später
