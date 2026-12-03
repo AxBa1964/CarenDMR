@@ -63,7 +63,10 @@ nicht wiederholbar. Pi hat **1 GB RAM**.
       zerlegen (auch Rest > 1 Frame), Warten nur mit Zeitgrenze.
 - [ ] **Speicherleck je Sendung → OOM-Kill** (12:04, `total-vm` 79 GB, `pgtables` 151 MB):
       gemessen VmSize 4,48 GB → 7,02 GB nach **einer** Sendung (+2,5 GB, RSS +57 MB),
-      TG-Wechsel +0,13 GB. Jede Sendung legt einen Encoder an
+      TG-Wechsel +0,13 GB. **Auch reiner Empfang:** jeder fremde Durchgang +384 MB
+      VmSize (RSS +3 MB) – der Empfang legt je Stream einen frischen
+      `Md380DynarmicReceiveVocoder` an (`receive_service.py` decoder_factory).
+      Gemeinsame Ursache: jede Init ruft `md380_init()` neu. Jede Sendung legt einen Encoder an
       (`parrot_test_service.py` → `create_transmit_encoder`), dessen Init ruft in der
       Bridge `md380_init()` neu auf (`native/md380_dynarmic_bridge.cpp`); vermutlich
       wird dabei jedes Mal eine neue dynarmic-Instanz angelegt und die alte nicht
