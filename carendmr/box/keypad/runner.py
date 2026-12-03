@@ -516,9 +516,10 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
     hotspot = KeypadHotspot(project_root, announce=announcer.announce,
                             before=admin_close, after=_after_hotspot)
 
-    # X lang: Netz DMR ↔ FM-Funknetz (0.2.1.196, FM nur Empfang). Der FM-Ton läuft
+    # X doppelt: Netz DMR ↔ FM-Funknetz (0.2.1.196, FM nur Empfang). Der FM-Ton läuft
     # durch dieselbe Empfangs-Lane des Mischers wie DMR.
     from carendmr.box.fm_operation import BoxNetworkSwitcher, make_fm_operation
+    from carendmr.box.talkgroup_names import TalkgroupNames
 
     actions_ref: dict = {}
 
@@ -555,6 +556,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         wifi_setup_action=hotspot.toggle,
         reboot_action=system_control.reboot,
         network_switch=switcher.toggle,
+        talkgroup_name=TalkgroupNames(project_root).lookup,
     )
     actions_ref["actions"] = actions
     controller = KeypadController(actions)

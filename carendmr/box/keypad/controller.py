@@ -13,7 +13,9 @@ Belegung (12-Tasten-Layout, docs/CARENDMR_BOX_KONZEPT.md):
 - Info: kurz „Wo bin ich", lang voller Status, doppelt letzte Ansage wiederholen
 - Info + ◯ zusammen: WLAN-Einrichtungs-Hotspot starten (nochmal: abbrechen)
 - Platz 1 + ◯ zusammen **halten** (3 s): Box neu starten (Hinweis beim Drücken)
-- X: kurz „Wer war das?", lang Netz wechseln
+- X: kurz „Wer war das?", doppelt Netz wechseln (0.2.1.201)
+- X halten: Talkgroup-Nummer eingeben (Ziffern siehe ``DIGIT_KEYS``, PTT löscht
+  die letzte Ziffer); beim Loslassen verbinden, neue Nummer als Favorit anlegen
 - ◯ (power): kurz Empfang stumm/laut, lang (3 s) Herunterfahren, dreimal Web-Verwaltung
 
 Jede andere Taste hebt eine mit der Kreis-Taste gesetzte Empfang-Stummschaltung
@@ -44,6 +46,13 @@ DEFAULT_COMBOS: dict[str, tuple[str, str]] = {
     FAV1_POWER: (FAV[0], POWER),
 }
 
+# X halten: Nummerneingabe (0.2.1.201). Ziffernbelegung nach Wunsch des Nutzers.
+DIGIT_KEYS: dict[str, str] = {
+    FAV[0]: "1", FAV[1]: "2", FAV[2]: "3", FAV[3]: "4",
+    POWER: "5", PREV: "6", NEXT: "7", QUIETER: "8", LOUDER: "9", INFO: "0",
+}
+MAX_TG_DIGITS = 7
+
 POWER_LONG_SECONDS = 3.0
 REBOOT_HOLD_SECONDS = 3.0
 DEFAULT_COMBO_HOLDS: dict[str, float] = {FAV1_POWER: REBOOT_HOLD_SECONDS}
@@ -59,7 +68,7 @@ def default_key_configs() -> dict[str, KeyConfig]:
     configs[LOUDER] = KeyConfig()                            # nur kurz
     configs[QUIETER] = KeyConfig()
     configs[INFO] = KeyConfig(has_long=True, has_double=True)
-    configs[X] = KeyConfig(has_long=True)
+    configs[X] = KeyConfig(has_long=True, has_double=True)  # kurz wer, doppelt Netz, halten Nummer
     # Großer Kreis: lang (3 s) Herunterfahren, dreimal kurz = Web-Verwaltung starten.
     configs[POWER] = KeyConfig(has_long=True, has_triple=True, long_seconds=POWER_LONG_SECONDS)
     return configs
@@ -88,6 +97,10 @@ class KeypadActions(Protocol):
     def wifi_setup(self) -> None: ...
     def reboot_hint(self) -> None: ...
     def reboot(self) -> None: ...
+    def tg_entry_start(self) -> bool: ...
+    def tg_entry_digit(self, digit: str, digits: str) -> None: ...
+    def tg_entry_delete(self, digits: str) -> None: ...
+    def tg_entry_finish(self, digits: str) -> None: ...
 
 
 class KeypadController:
@@ -97,6 +110,10 @@ class KeypadController:
                                              combos=DEFAULT_COMBOS,
                                              combo_holds=DEFAULT_COMBO_HOLDS)
         self._dispatch = self._build_dispatch()
+        # Nummerneingabe (X gehalten): None = aus, sonst bisherige Ziffern.
+        self._entry: str | None = None
+        # Während der Eingabe gedrückte Tasten – ihr Loslassen wird verschluckt.
+        self._entry_keys: set[str] = set()
 
     def _build_dispatch(self) -> dict[tuple[str, Gesture], Callable[[], None]]:
         a = self._actions
@@ -113,7 +130,8 @@ class KeypadController:
             (INFO, Gesture.LONG): a.full_status,
             (INFO, Gesture.DOUBLE): a.repeat_last,
             (X, Gesture.SHORT): a.who_was_that,
-            (X, Gesture.LONG): a.switch_network,
+            (X, Gesture.DOUBLE): a.switch_network,
+            (X, Gesture.LONG): self._start_entry,
             (POWER, Gesture.SHORT): a.toggle_receive_mute,
             (POWER, Gesture.LONG): a.shutdown,
             (POWER, Gesture.TRIPLE): a.start_admin,
@@ -147,9 +165,50 @@ class KeypadController:
             logging.getLogger("carendmr.box.keypad").exception(
                 "Fehler bei Taste %s / Geste %s", key, getattr(gesture, "value", gesture))
 
+    # ------------------------------------------------- Nummerneingabe (X halten)
+    def _start_entry(self) -> None:
+        start = getattr(self._actions, "tg_entry_start", None)
+        if not callable(start) or not start():
+            return
+        self._entry = ""
+
+    def _entry_feed(self, key: str, pressed: bool) -> bool:
+        """Behandelt eine Taste während der Nummerneingabe. True = verbraucht."""
+        if not pressed and key in self._entry_keys:
+            self._entry_keys.discard(key)
+            return True
+        if self._entry is None:
+            return False
+        a = self._actions
+        if key == X:
+            if not pressed:
+                digits, self._entry = self._entry, None
+                a.tg_entry_finish(digits)
+            return False  # Erkennung bekommt das Loslassen (Zustand aufräumen)
+        if not pressed:
+            return False
+        self._entry_keys.add(key)
+        try:
+            if key == PTT:
+                self._entry = self._entry[:-1]
+                a.tg_entry_delete(self._entry)
+            elif key in DIGIT_KEYS and len(self._entry) < MAX_TG_DIGITS:
+                self._entry += DIGIT_KEYS[key]
+                a.tg_entry_digit(DIGIT_KEYS[key], self._entry)
+        except Exception:
+            import logging
+            logging.getLogger("carendmr.box.keypad").exception("Fehler bei der Nummerneingabe")
+        return True
+
     # Von der Tastenquelle aufgerufen:
     def feed(self, key: str, pressed: bool, now: float) -> None:
+        if self._entry_feed(key, pressed):
+            return
         self._recognizer.feed(key, pressed, now)
+
+    @property
+    def entering_number(self) -> bool:
+        return self._entry is not None
 
     def tick(self, now: float) -> None:
         self._recognizer.tick(now)

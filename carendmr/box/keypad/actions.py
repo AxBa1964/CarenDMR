@@ -6,7 +6,8 @@ und Ansagen. Umsetzung der Schnittstelle ``KeypadActions`` (controller.py).
 - ◀/▶: durch die Favoriten blättern und ansagen / doppelt: wählen
 - +/−: Empfang lauter/leiser (sofort wirksam, gespeichert)
 - Info: „Wo bin ich" / voller Status / letzte Ansage wiederholen
-- X: „Wer war das?" (aktueller/letzter Sprecher) / lang: Netz wechseln
+- X: „Wer war das?" (aktueller/letzter Sprecher) / doppelt: Netz wechseln /
+  halten: Talkgroup-Nummer eingeben (0.2.1.201)
 - ◯: kurz Empfang stumm/laut, lang Herunterfahren, dreimal Web-Verwaltung
 
 Verbindungen laufen im Hintergrund, damit ein Tastendruck nie blockiert; PTT und
@@ -31,6 +32,10 @@ DEFAULT_SHUTDOWN_MESSAGE = (
     "Die Box wird heruntergefahren. Bitte etwa zwanzig Sekunden warten, "
     "bis es still ist. Danach können Sie den Strom ziehen.")
 
+
+TG_ENTRY_START = "Talkgroup eingeben."
+TG_ENTRY_FM = "Nummerneingabe nur im DMR-Netz."
+TG_ENTRY_CANCEL = "Eingabe abgebrochen."
 
 REBOOT_HINT = "Neustart. Zum Bestätigen beide Tasten weiter halten."
 REBOOT_MESSAGE = ("Die Box startet neu. Das dauert etwa eine Minute, "
@@ -140,6 +145,7 @@ class BoxKeypadActions:
         wifi_setup_action: Callable[[], None] | None = None,
         network_switch: Callable[[], tuple[str, object, str]] | None = None,
         reboot_action: Callable[[], object] | None = None,
+        talkgroup_name: Callable[[int], str] | None = None,
     ) -> None:
         self._op = operation
         self._fav = favorites
@@ -175,8 +181,10 @@ class BoxKeypadActions:
         self._browse_index = -1
         # Info + Kreis zusammen: WLAN-Einrichtungs-Hotspot an/abbrechen (0.2.1.189).
         self._wifi_setup = wifi_setup_action
-        # X lang: Netz DMR ↔ FM (0.2.1.196). Liefert (Netz, Operation, Ansage).
+        # X doppelt: Netz DMR ↔ FM (0.2.1.196, seit 0.2.1.201 doppelt). Liefert (Netz, Operation, Ansage).
         self._network_switch = network_switch
+        # X halten: Nummerneingabe; Name einer neuen TG aus der BM-Liste (0.2.1.201).
+        self._talkgroup_name = talkgroup_name
 
     @staticmethod
     def _default_background(func: Callable[[], None]) -> None:
@@ -428,7 +436,7 @@ class BoxKeypadActions:
         self._say.announce("Noch keine Station gehört.")
 
     def switch_network(self) -> None:
-        """X lang: Netz DMR ↔ FM-Funknetz (FM nur Empfang)."""
+        """X doppelt: Netz DMR ↔ FM-Funknetz (FM nur Empfang)."""
         if self._network_switch is None:
             self._say.announce("Netzwechsel ist hier nicht verfügbar.")
             return
@@ -445,6 +453,62 @@ class BoxKeypadActions:
             self.set_network(network, operation)
             self._say.announce(text, interrupt=False)
         self._background(work)
+
+    # ------------------------------------------- Nummerneingabe (X halten)
+    def tg_entry_start(self) -> bool:
+        if self._network != "dmr":
+            self._say.announce(TG_ENTRY_FM)
+            return False
+        self._say.announce(TG_ENTRY_START)
+        return True
+
+    def tg_entry_digit(self, digit: str, digits: str) -> None:
+        self._say.announce(digit)
+
+    def tg_entry_delete(self, digits: str) -> None:
+        self._say.announce(f"Gelöscht. {' '.join(digits)}" if digits else "Gelöscht. Leer.")
+
+    def tg_entry_finish(self, digits: str) -> None:
+        """X losgelassen: vorhandenen Favoriten wählen oder neu anlegen und verbinden."""
+        talkgroup = int(digits) if digits.isdigit() else 0
+        if not digits:
+            self._say.announce(TG_ENTRY_CANCEL)
+            return
+        if talkgroup <= 0:
+            self._say.announce("Ungültige Nummer. Eingabe abgebrochen.")
+            return
+        favorites = self._favorites()
+        for index, channel in enumerate(favorites):
+            if int(channel.talkgroup) == talkgroup:
+                self._browse_index = index
+                self._select(channel, prefix="")
+                return
+        self._say.announce(f"Talkgroup {talkgroup}.")
+        self._background(lambda: self._add_and_connect(talkgroup))
+
+    def _add_and_connect(self, talkgroup: int) -> None:
+        from carendmr.application.channel_rules import required_call_type
+        from carendmr.box.favorites import BoxChannel
+
+        name = ""
+        if self._talkgroup_name is not None:
+            try:
+                name = self._talkgroup_name(talkgroup) or ""
+            except Exception:
+                name = ""
+        call_type, _ = required_call_type(talkgroup, "group")
+        channel = BoxChannel(talkgroup, name, timeslot=2, call_type=call_type)
+        try:
+            channel = self._fav.add_favorite(self._network, channel)
+        except Exception as error:
+            self._say.announce(f"Favorit nicht angelegt: {error}", interrupt=False)
+        else:
+            favorites = self._favorites()
+            self._browse_index = next(
+                (i for i, fav in enumerate(favorites) if int(fav.talkgroup) == talkgroup), -1)
+        spoken = f"{name}, " if name else ""
+        self._say.announce(f"{spoken}neu in den Favoriten, verbinde.", interrupt=False)
+        self._connect(channel)
 
     def set_network(self, network: str, operation) -> None:
         """Aktives Netz und zugehörige Operation setzen (Favoriten/Hotliste je Netz)."""

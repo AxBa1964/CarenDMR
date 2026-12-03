@@ -9,7 +9,7 @@ an die DMR-Seite weitergereicht.
 
 Senden ist gesperrt, bis CarenFM vom Betreiber freigegeben ist.
 
-``BoxNetworkSwitcher`` wechselt DMR ↔ FM (Taste X lang): erst das eine Netz
+``BoxNetworkSwitcher`` wechselt DMR ↔ FM (Taste X doppelt, bis 0.2.1.200 X lang): erst das eine Netz
 trennen, dann das andere verbinden; klappt FM nicht, zurück zu DMR.
 """
 from __future__ import annotations
@@ -23,7 +23,7 @@ from typing import Any, Callable
 _log = logging.getLogger("carendmr.box.fm")
 
 TX_BLOCKED = ("Senden im FM-Funknetz ist noch nicht freigegeben. "
-              "Zum Senden mit X lang zurück zu DMR wechseln.")
+              "Zum Senden mit X doppelt zurück zu DMR wechseln.")
 FM_SAMPLE_RATE = 16000
 
 
@@ -207,7 +207,7 @@ def make_fm_operation(project_root: Path, *, dmr, mixer,
 
 
 class BoxNetworkSwitcher:
-    """X lang: DMR ↔ FM. Liefert nach dem Wechsel (Netz, Operation, Ansage)."""
+    """X doppelt: DMR ↔ FM. Liefert nach dem Wechsel (Netz, Operation, Ansage)."""
 
     def __init__(self, dmr, fm_factory: Callable[[], Any], *,
                  dmr_default_talkgroup: Callable[[], int]) -> None:

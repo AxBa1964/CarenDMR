@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.200
+# CarenDMR 0.2.1.201
+
+Box: X halten und Ziffern drücken wählt eine beliebige Talkgroup und legt sie (mit Namen von BrandMeister) als Favorit an. Netz wechseln jetzt mit X doppelt.
+
+Aus 0.2.1.200:
 
 Box: Lautstärke +/− wirkt jetzt auch bei eingeschaltetem AGC (vorher klang jede Stufe gleich, weil übersteuert); weicher Begrenzer statt Verzerrung.
 

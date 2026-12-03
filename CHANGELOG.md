@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1.201 – Box: Talkgroup-Nummer über die Tasten eingeben
+
+- **X halten** → „Talkgroup eingeben.“ Solange X gehalten wird, sind die übrigen Tasten Ziffern: Platz 1–4 = 1–4, Kreis = 5, ◀ = 6, ▶ = 7, − = 8, + = 9, Info = 0. Jede Ziffer wird angesagt (höchstens 7), **PTT löscht die letzte Ziffer** (sendet dabei nicht).
+- **X loslassen:** Ist die Nummer schon ein Favorit, wird sie gewählt und verbunden. Sonst wird sie hinten in die Favoriten aufgenommen (Zeitschlitz 2, Gruppenruf; 9990 automatisch privat) und verbunden – mit **Namen aus der BrandMeister-Talkgroup-Liste**, wenn vorhanden („Talkgroup 9931.“ → „Name, neu in den Favoriten, verbinde.“ → „Bereit.“). Danach kann sie direkt mit Platz lang auf einen Hotlist-Platz. Ohne Ziffer: „Eingabe abgebrochen.“ Im FM-Netz: „Nummerneingabe nur im DMR-Netz.“
+- Namensliste: neu `box/talkgroup_names.py`, lädt `https://api.brandmeister.network/v2/talkgroup` höchstens wöchentlich nach `config/bm_talkgroups.local.json`; ohne Internet gilt die alte Liste, sonst ohne Namen.
+- **Netz wechseln (DMR ↔ FM) liegt jetzt auf X doppelt** (bisher X lang). X kurz („Wer war das?“) kommt dadurch etwa 0,4 s später.
+- Belegung in `docs/CARENDMR_BOX_KONZEPT.md` ergänzt. Test `tests/test_box_tg_eingabe_021201.py`; `test_keypad_gestures_021117.py` auf X doppelt angepasst.
+
 ## 0.2.1.200 – Box: Lautstärke wirkt auch bei eingeschaltetem AGC
 
 - **Fehler (Pi 03.12.2026):** Bei AGC an zählte +/− zwar „Lautstärke 5, 6, 7“, hörbar blieb es gleich. Die AGC hob jede Station auf ~6500 RMS (−14 dBFS), danach kam noch der Lautstärkefaktor (Stufe 5 = ×2) obendrauf → ab etwa Stufe 3 wurde hart abgeschnitten (gleich laut, nur verzerrter).

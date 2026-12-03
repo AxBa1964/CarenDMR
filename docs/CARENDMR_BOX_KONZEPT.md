@@ -167,10 +167,19 @@ die gebaute Box; die 13-Tasten-Variante weiter unten bleibt als Entwurf stehen.
 | + / − | lauter / leiser | – | – |
 | **+ und − zusammen** | AGC ein/aus: „AGC eingeschaltet“ (1× Vibration) / „AGC ausgeschaltet“ (2×), gespeichert | – | – |
 | • Info | „Wo bin ich“ (Netz, TG, Lautstärke) | voller Status (WLAN, Version, Web-Adresse) | letzte Ansage wiederholen |
-| X | „Wer war das?“ (letzte Station) | Netz wechseln (DMR/FM) | – |
+| X | „Wer war das?“ (letzte Station) | **halten = Talkgroup-Nummer eingeben** (siehe unten) | Netz wechseln (DMR/FM) |
 | ◯ großer Kreis | Empfang stumm/laut (nur RX; jede andere Taste hebt auf) | Herunterfahren (3 s) | dreimal: Web-Verwaltung ansagen |
 | **Info und ◯ zusammen** | WLAN-Einrichtungs-Hotspot „CarenDMR-Setup“ öffnen (Funk so lange unterbrochen); nochmal zusammen = abbrechen | – | – |
 | **Platz 1 und ◯ zusammen halten** | Box neu starten: beim Drücken „Neustart. Zum Bestätigen beide Tasten weiter halten.“, nach 3 s Neustart (wie `sudo reboot`); vorher loslassen = nichts | – | – |
+
+**Talkgroup-Nummer eingeben (0.2.1.201):** X halten → „Talkgroup eingeben.“ Solange X
+gehalten wird, sind die anderen Tasten Ziffern: Platz 1–4 = 1–4, ◯ = 5, ◀ = 6, ▶ = 7,
+− = 8, + = 9, Info = 0 (jede Ziffer wird angesagt, höchstens 7). PTT löscht die letzte
+Ziffer (es wird nicht gesendet). X loslassen: vorhandener Favorit → wählen und
+verbinden; neue Nummer → mit Namen aus der BrandMeister-Liste (sonst ohne) als
+Favorit hinten anlegen (Zeitschlitz 2, Gruppe; 9990 privat) und verbinden. Danach
+kann sie direkt mit Platz lang auf einen Hotlist-Platz. Ohne Ziffer = abgebrochen.
+Nur im DMR-Netz.
 
 - **Einschalten:** großer Kreis über die Hardware (GPIO3 / Pin 5 weckt den Pi aus
   dem Halt). Deshalb sollte der große Kreis an GPIO3 liegen.
@@ -592,7 +601,7 @@ die gemessene GPIO-Zuordnung (oben).
 | + (26) | lauter, neuen Pegel ansagen | – | – |
 | − (19) | leiser, neuen Pegel ansagen | – | – |
 | • Info (23) | „Wo bin ich": Netz, Talkgroup, Lautstärke | voller Status: WLAN/IP, Web-Adresse, Version | letzte Ansage wiederholen |
-| X (25) | „Wer war das?": letzte Station (Rufzeichen, Name, TG, vor wie viel Sekunden) | Netz wechseln DMR ↔ FM, Ansage (FM vorerst nur Empfang, 0.2.1.196) | – |
+| X (25) | „Wer war das?": letzte Station (Rufzeichen, Name, TG, vor wie viel Sekunden) | halten: Talkgroup-Nummer eingeben (0.2.1.201) | Netz wechseln DMR ↔ FM, Ansage (FM vorerst nur Empfang; bis 0.2.1.200 X lang) |
 | ◯ großer Kreis (24) | Empfang stumm/laut (nur RX; jede andere Taste hebt auf) | 3 s: Herunterfahren mit Ansage | dreimal: Web-Verwaltung ansagen |
 | Info + ◯ zusammen | WLAN-Einrichtungs-Hotspot öffnen / abbrechen (0.2.1.189) | – | – |
 | Platz 1 + ◯ zusammen halten (3 s) | Box neu starten (0.2.1.199) | – | – |

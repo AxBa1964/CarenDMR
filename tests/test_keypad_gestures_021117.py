@@ -175,10 +175,11 @@ def test_dispatch_x_and_power():
     c = KeypadController(spy)
     # X kurz → who_was_that
     _press(c, X, press_at=0.0, release_at=0.05)
-    # X lang → switch_network
-    c.feed(X, True, 1.0)
-    c.tick(1.8)
-    c.feed(X, False, 1.9)
+    c.tick(0.6)                        # Doppelklick-Fenster ablaufen lassen
+    # X doppelt → switch_network (seit 0.2.1.201; X halten = Nummerneingabe)
+    _press(c, X, press_at=1.0, release_at=1.05)
+    c.feed(X, True, 1.2)
+    c.feed(X, False, 1.25)
     # Power kurz → Empfang stumm/laut umschalten (nach dem Mehrfachklick-Fenster)
     _press(c, POWER, press_at=3.0, release_at=3.05)
     c.tick(4.0)                        # Fenster ablaufen lassen → SHORT fällt

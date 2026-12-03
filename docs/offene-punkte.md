@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 03.12.2026, Version 0.2.1.200.
+Einzige Quelle für den Projektstand. Stand: 03.12.2026, Version 0.2.1.201.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -59,6 +59,10 @@ nicht wiederholbar. Pi hat **1 GB RAM**.
 - [ ] **0.2.1.200 Lautstärke bei AGC** (behoben, Pi-Test): AGC an, +/− von 1 bis 10 –
       jede Stufe hörbar anders, Stationen trotzdem gleich laut, Stufe 10 nicht verzerrt?
       AGC aus: Lautstärke wie bisher.
+- [ ] **0.2.1.201 Nummerneingabe**: X halten → „Talkgroup eingeben.“, 9931 = + + Platz 3
+      Platz 1, PTT löscht, X loslassen →
+      Name angesagt, neu in Favoriten, „Bereit.“; vorhandene TG nur wählen; X doppelt =
+      Netz wechseln; X kurz = „Wer war das?“.
 - [ ] **0.2.1.199 Neustart-Griff**: Platz 1 + Kreis zusammen → Hinweis-Ansage; 3 s
       halten → „Die Box startet neu …“, Box kommt wieder; früher loslassen → nichts.
 - [ ] **Wunsch**: „Noch nicht verbunden“ soll Grund und Ort sagen (kein Internet, Server
