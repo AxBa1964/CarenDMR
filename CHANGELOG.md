@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1.205 – Box-Anzeige: Ort, Hotlist-Plätze und Touch
+
+- **Ort** (aus den RadioID-Kontaktdaten) beim aktuellen Sprecher („Augsburg · Germany · TG 262 · 37 s“) und bei „Zuletzt gehört“ („Axel · Frankfurt“).
+- **Hotlist-Plätze 1–4** als Reihe unter der Talkgroup: Platz, TG-Nummer, Name; der verbundene Platz ist blau, leere Plätze „frei“. Die Liste wird alle 10 s aus der Datei gelesen (Änderungen in der Web-Verwaltung).
+- **Touch:** Antippen eines Platzes wirkt wie ein kurzer Druck auf Taste Platz 1–4 (gleiche Ansage, gleiche Verbindung). Der Touch wird direkt als USB-Eingabegerät gelesen (evdev, kein Zusatzpaket); jeder Tipp steht mit Koordinaten im Log. `CARENDMR_BOX_TOUCH=0` schaltet nur den Touch ab.
+- Aufteilung angepasst: Band „wer spricht“ etwas flacher, „Zuletzt gehört“ 3 Zeilen (TG nur, wenn sie von der aktuellen abweicht; „vor 3 Min.“), AGC als grünes/graues Feld neben „STUMM“.
+- Die Anzeige liest die Favoriten nicht mehr bei jedem Durchgang aus der Datei.
+- Neu `carendmr/box/display/touch.py`; `BoxKeypadActions.hotlist_slots()`. Test `tests/test_box_anzeige_touch_021205.py`.
+
 ## 0.2.1.204 – Box: Statusanzeige auf dem HDMI-Display (für Sehende)
 
 - **Neu:** Ist am Pi ein HDMI-Bildschirm angeschlossen (getestet wird das Elecrow 7" Display-C, 1024×600), zeigt die Box dort ihren Zustand – ohne Desktop und ohne Browser, direkt im Framebuffer `/dev/fb0`: Netz DMR/FM und Verbindung, Talkgroup groß mit Name (Favorit, sonst BrandMeister-Liste), Rufart/Zeitschlitz, **wer spricht** (Rufzeichen, Name, Land, Dauer; grünes Band), **SENDEN** (rotes Band), die letzten 4 Rufer, Lautstärkestufe als Balken, AGC, STUMM, IP-Adresse und Uhrzeit.

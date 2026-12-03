@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.204
+# CarenDMR 0.2.1.205
+
+Box-Anzeige: Ort bei Sprecher und letzten Rufern, Hotlist-Plätze 1–4 oben; Antippen eines Platzes wählt ihn wie die Taste.
+
+Aus 0.2.1.204:
 
 Box: Statusanzeige auf einem HDMI-Display – Talkgroup, wer spricht, Senden, letzte Rufer, Lautstärke, AGC und Stumm, ohne Desktop.
 

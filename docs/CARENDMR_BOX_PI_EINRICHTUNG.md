@@ -308,6 +308,13 @@ Damit der blinkende Konsolen-Cursor nicht ins Bild malt: in
 `/boot/firmware/cmdline.txt` **an das Ende derselben Zeile** (mit Leerzeichen)
 `vt.global_cursor_default=0` anhängen und neu starten.
 
+Ab 0.2.1.205 stehen oben die **Hotlist-Plätze 1–4**; **Antippen** eines Platzes
+wirkt wie die Taste Platz 1–4 (mit Ansage). Der Touch wird als USB-Eingabegerät
+gelesen (kein Treiber); dafür braucht der Box-Benutzer die Gruppe `input`
+(Standard). Jeder Tipp steht mit Koordinaten im Log („Touch: Tipp bei …“) – liegt
+er daneben, die Zeilen schicken. Nur den Touch abschalten:
+`Environment=CARENDMR_BOX_TOUCH=0`.
+
 Abschalten ohne Display-Abbau: in der Dienstdatei
 `Environment=CARENDMR_BOX_DISPLAY=0` ergänzen. Meldungen der Anzeige stehen in
 `logs/box_keypad.log` („Statusanzeige: …“).

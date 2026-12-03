@@ -104,8 +104,27 @@ class StatusDisplay:
                 pass
 
 
-def start_status_display(project_root, actions) -> Callable[[str], None]:
-    """Startet die Anzeige, wenn möglich; gibt eine Stopp-Funktion zurück."""
+def make_tap_handler(feed: Callable[[str, bool, float], None], *,
+                     clock: Callable[[], float] = time.monotonic,
+                     width: int | None = None, height: int | None = None):
+    """Tipp auf einen Hotlist-Platz → wie ein kurzer Druck auf Taste Platz 1–4."""
+    from .render import HEIGHT, WIDTH, zone_at
+
+    def on_tap(x: float, y: float) -> None:
+        slot = zone_at(x, y, width or WIDTH, height or HEIGHT)
+        _log.info("Touch: Tipp bei x=%.0f y=%.0f → %s", x, y,
+                  f"Platz {slot}" if slot else "kein Feld")
+        if slot is None:
+            return
+        key = f"fav{slot}"
+        now = clock()
+        feed(key, True, now)
+        feed(key, False, now + 0.05)
+    return on_tap
+
+
+def start_status_display(project_root, actions, controller=None) -> Callable[[str], None]:
+    """Startet Anzeige (und Touch, wenn ``controller``); gibt eine Stopp-Funktion zurück."""
     if os.environ.get("CARENDMR_BOX_DISPLAY", "").strip() == "0":
         _log.info("Statusanzeige abgeschaltet (CARENDMR_BOX_DISPLAY=0)")
         return lambda message="": None
@@ -121,17 +140,38 @@ def start_status_display(project_root, actions) -> Callable[[str], None]:
     from .status import collect_status
 
     names = TalkgroupNames(project_root)
-    ip_cache = {"value": "", "at": -1e9}
+    cache = {"ip": "", "ip_at": -1e9, "fav_at": -1e9}
 
     def ip_address() -> str:
         # IP nur alle 60 s neu ermitteln (ruft ein Kommando auf).
         now = time.monotonic()
-        if now - ip_cache["at"] > 60.0:
-            ip_cache["value"] = box_status().ip_address or ""
-            ip_cache["at"] = now
-        return ip_cache["value"]
+        if now - cache["ip_at"] > 60.0:
+            cache["ip"] = box_status().ip_address or ""
+            cache["ip_at"] = now
+        return cache["ip"]
 
-    display = StatusDisplay(lambda: collect_status(actions, talkgroup_name=names.cached,
-                                                   ip_address=ip_address))
+    def collect() -> DisplayStatus:
+        # Hotlist alle 10 s aus der Datei lesen (Änderungen in der Web-Verwaltung).
+        now = time.monotonic()
+        reload = now - cache["fav_at"] > 10.0
+        if reload:
+            cache["fav_at"] = now
+        return collect_status(actions, talkgroup_name=names.cached, ip_address=ip_address,
+                              reload_hotlist=reload)
+
+    display = StatusDisplay(collect)
     display.start()
-    return display.close
+
+    touch = None
+    if controller is not None and os.environ.get("CARENDMR_BOX_TOUCH", "").strip() != "0":
+        from .render import HEIGHT, WIDTH
+        from .touch import TouchReader
+
+        touch = TouchReader(WIDTH, HEIGHT, make_tap_handler(controller.feed))
+        touch.start()
+
+    def stop(message: str = "") -> None:
+        if touch is not None:
+            touch.close()
+        display.close(message)
+    return stop

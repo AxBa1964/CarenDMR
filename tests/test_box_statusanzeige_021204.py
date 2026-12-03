@@ -179,6 +179,6 @@ def test_abschaltbar(monkeypatch):
 
 def test_eingebunden_und_paket():
     runner = (ROOT / "carendmr/box/keypad/runner.py").read_text(encoding="utf-8")
-    assert "start_status_display(project_root, actions)" in runner
+    assert "start_status_display(project_root, actions, controller)" in runner
     assert 'stop_display("CarenDMR-Box beendet")' in runner
     assert "pillow" in (ROOT / "requirements-box.txt").read_text(encoding="utf-8")

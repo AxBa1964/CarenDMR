@@ -19,6 +19,7 @@ class Speaker:
     country: str = ""
     talkgroup: int | None = None
     seconds: int = 0
+    city: str = ""
 
 
 @dataclass(frozen=True)
@@ -27,6 +28,15 @@ class Heard:
     name: str = ""
     talkgroup: int | None = None
     ago: str = ""
+    city: str = ""
+
+
+@dataclass(frozen=True)
+class HotSlot:
+    slot: int
+    talkgroup: int | None = None
+    name: str = ""
+    active: bool = False
 
 
 @dataclass(frozen=True)
@@ -46,6 +56,7 @@ class DisplayStatus:
     agc: bool = False
     clock: str = ""
     ip: str = ""
+    hotlist: tuple[HotSlot, ...] = field(default_factory=tuple)
 
 
 def _speaker_from_call(call) -> Speaker:
@@ -58,6 +69,7 @@ def _speaker_from_call(call) -> Speaker:
         country=(getattr(contact, "country", "") or "").strip() if contact else "",
         talkgroup=getattr(call, "talkgroup", None),
         seconds=int(getattr(call, "elapsed_seconds", 0.0) or 0),
+        city=(getattr(contact, "city", "") or "").strip() if contact else "",
     )
 
 
@@ -70,6 +82,7 @@ def _heard_from_entry(entry, now) -> Heard:
         name=(getattr(entry, "name", "") or "").strip(),
         talkgroup=getattr(entry, "talkgroup", None),
         ago=spoken_ago(getattr(entry, "ended_at", ""), now=now),
+        city=(getattr(entry, "city", "") or "").strip(),
     )
 
 
@@ -80,9 +93,24 @@ def _safe(func, default):
         return default
 
 
+def _hotlist(actions, talkgroup, reload: bool) -> tuple[HotSlot, ...]:
+    slots = _safe(lambda: actions.hotlist_slots(reload=reload), ())
+    result = []
+    for index in range(4):
+        channel = slots[index] if index < len(slots) else None
+        if channel is None:
+            result.append(HotSlot(index + 1))
+            continue
+        tg = getattr(channel, "talkgroup", None)
+        result.append(HotSlot(index + 1, tg, (getattr(channel, "name", "") or "").strip(),
+                              active=tg is not None and tg == talkgroup))
+    return tuple(result)
+
+
 def collect_status(
     actions,
     *,
+    reload_hotlist: bool = False,
     talkgroup_name: Callable[[int], str] | None = None,
     ip_address: Callable[[], str] | None = None,
     now: Callable[[], datetime] | None = None,
@@ -134,4 +162,5 @@ def collect_status(
         agc=bool(_safe(lambda: op.agc_enabled, False)),
         clock=local.strftime("%H:%M"),
         ip=_safe(ip_address, "") if ip_address is not None else "",
+        hotlist=_hotlist(actions, talkgroup, reload_hotlist),
     )

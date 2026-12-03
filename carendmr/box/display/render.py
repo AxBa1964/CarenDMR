@@ -75,6 +75,31 @@ def _duration(seconds: int) -> str:
     return f"{seconds // 60}:{seconds % 60:02d} min"
 
 
+HOTLIST_Y, HOTLIST_H = 182, 84
+BAND_Y = HOTLIST_Y + HOTLIST_H + 10
+
+
+def hotlist_zones(width: int = WIDTH, height: int = HEIGHT) -> list[tuple[int, Box]]:
+    """Antippbare Felder der Hotlist-Plätze 1–4 als (Platz, Rechteck)."""
+    pad, gap = 24, 12
+    w = (width - 2 * pad - 3 * gap) // 4
+    return [(slot, Box(pad + (slot - 1) * (w + gap), HOTLIST_Y, w, HOTLIST_H, PANEL))
+            for slot in range(1, 5)]
+
+
+def zone_at(x: float, y: float, width: int = WIDTH, height: int = HEIGHT) -> int | None:
+    """Platz 1–4 unter dem Fingerpunkt (Bildschirm-Pixel) oder None."""
+    for slot, zone in hotlist_zones(width, height):
+        if zone.x <= x < zone.x + zone.w and zone.y <= y < zone.y + zone.h:
+            return slot
+    return None
+
+
+def _short_ago(text: str) -> str:
+    return (text.replace(" Sekunden", " s").replace(" Minuten", " Min.")
+            .replace(" Stunden", " Std."))
+
+
 def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT) -> list:
     """Liste aus Box/Text in Zeichenreihenfolge."""
     ops: list = [Box(0, 0, width, height, BACKGROUND)]
@@ -93,69 +118,88 @@ def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT) -> l
     ops.append(Text(width - pad, 14, right, 30, MUTED_TEXT, False, "ra"))
 
     # --- Talkgroup
-    y = 74
+    y = 70
     if status.talkgroup is None:
-        ops.append(Text(pad, y, "Keine Talkgroup", 64, MUTED_TEXT, True))
+        ops.append(Text(pad, y, "Keine Talkgroup", 56, MUTED_TEXT, True))
     else:
-        ops.append(Text(pad, y, f"TG {status.talkgroup}", 72, TEXT, True))
+        ops.append(Text(pad, y, f"TG {status.talkgroup}", 60, TEXT, True))
         if status.talkgroup_name:
-            ops.append(Text(pad, y + 84, status.talkgroup_name[:36], 40, TEXT))
-    ops.append(Text(width - pad, y + 28, _call_type_text(status), 28, MUTED_TEXT, False, "ra"))
+            ops.append(Text(pad, y + 68, status.talkgroup_name[:40], 34, TEXT))
+    ops.append(Text(width - pad, y + 20, _call_type_text(status), 28, MUTED_TEXT, False, "ra"))
+
+    # --- Hotlist-Plätze 1–4 (antippen = wie Taste Platz 1–4)
+    for zone_slot, zone in hotlist_zones(width, height):
+        slot = next((h for h in status.hotlist if h.slot == zone_slot), None)
+        active = slot is not None and slot.active
+        ops.append(Box(zone.x, zone.y, zone.w, zone.h, BLUE if active else PANEL))
+        ops.append(Text(zone.x + 10, zone.y + 6, str(zone_slot), 22, MUTED_TEXT if not active else TEXT, True))
+        if slot is None or slot.talkgroup is None:
+            ops.append(Text(zone.x + zone.w // 2, zone.y + zone.h // 2, "frei", 26, MUTED_TEXT, False, "mm"))
+            continue
+        ops.append(Text(zone.x + 40, zone.y + 6, str(slot.talkgroup), 32, TEXT, True))
+        if slot.name:
+            ops.append(Text(zone.x + 10, zone.y + 46, slot.name[:15], 24, TEXT))
 
     # --- Band „wer spricht“
-    band_y, band_h = 210, 150
+    band_y, band_h = BAND_Y, 124
     if status.transmitting:
         ops.append(Box(0, band_y, width, band_h, RED))
-        ops.append(Text(width // 2, band_y + band_h // 2, "SENDEN", 96, TEXT, True, "mm"))
+        ops.append(Text(width // 2, band_y + band_h // 2, "SENDEN", 88, TEXT, True, "mm"))
     elif status.speaker is not None:
         sp = status.speaker
         ops.append(Box(0, band_y, width, band_h, GREEN))
-        ops.append(Text(pad, band_y + 12, sp.callsign, 80, TEXT, True))
+        ops.append(Text(pad, band_y + 6, sp.callsign, 68, TEXT, True))
         if sp.name:
-            ops.append(Text(width - pad, band_y + 30, sp.name, 52, TEXT, False, "ra"))
+            ops.append(Text(width - pad, band_y + 18, sp.name[:22], 46, TEXT, False, "ra"))
         details = [part for part in (
+            sp.city,
             sp.country,
             f"TG {sp.talkgroup}" if sp.talkgroup is not None else "",
             _duration(sp.seconds) if sp.seconds else "",
         ) if part]
         if details:
-            ops.append(Text(pad, band_y + 108, " · ".join(details), 30, TEXT))
+            ops.append(Text(pad, band_y + 84, " · ".join(details), 28, TEXT))
     else:
         ops.append(Box(0, band_y, width, band_h, PANEL))
         ops.append(Text(width // 2, band_y + band_h // 2, "Ruhe – niemand spricht",
-                        44, MUTED_TEXT, False, "mm"))
+                        40, MUTED_TEXT, False, "mm"))
 
     # --- Zuletzt gehört (links)
-    list_y = band_y + band_h + 16
-    ops.append(Text(pad, list_y, "Zuletzt gehört", 26, MUTED_TEXT, True))
+    list_y = band_y + band_h + 10
+    list_right = 740
+    ops.append(Text(pad, list_y, "Zuletzt gehört", 24, MUTED_TEXT, True))
     if not status.recent:
-        ops.append(Text(pad, list_y + 40, "noch niemand", 30, MUTED_TEXT))
-    for index, heard in enumerate(status.recent[:4]):
-        row_y = list_y + 38 + index * 46
+        ops.append(Text(pad, list_y + 36, "noch niemand", 28, MUTED_TEXT))
+    for index, heard in enumerate(status.recent[:3]):
+        row_y = list_y + 34 + index * 44
         label = heard.callsign.replace("DMR-ID ", "ID ")[:10]
-        ops.append(Text(pad, row_y, label, 32, TEXT, True))
-        if heard.name:
-            ops.append(Text(pad + 200, row_y + 2, heard.name[:14], 30, TEXT))
+        ops.append(Text(pad, row_y, label, 30, TEXT, True))
+        who = " · ".join(p for p in (heard.name, heard.city) if p)
+        if who:
+            ops.append(Text(pad + 190, row_y + 2, who[:27], 26, TEXT))
         tail = " · ".join(p for p in (
-            f"TG {heard.talkgroup}" if heard.talkgroup is not None else "", heard.ago) if p)
+            f"TG {heard.talkgroup}" if heard.talkgroup not in (None, status.talkgroup) else "",
+            _short_ago(heard.ago)) if p)
         if tail:
-            ops.append(Text(660, row_y + 4, tail, 26, MUTED_TEXT, False, "ra"))
+            ops.append(Text(list_right, row_y + 4, tail, 24, MUTED_TEXT, False, "ra"))
 
     # --- Lautstärke, AGC, Stumm (rechts)
-    vx = 700
-    ops.append(Text(vx, list_y, "Lautstärke", 26, MUTED_TEXT, True))
+    vx = 770
+    ops.append(Text(vx, list_y + 2, "Lautstärke", 22, MUTED_TEXT, True))
     level, levels = status.volume_level, max(1, status.volume_levels)
-    ops.append(Text(width - pad, list_y - 6, f"{level}/{levels}", 40, TEXT, True, "ra"))
+    ops.append(Text(width - pad, list_y - 2, f"{level}/{levels}", 28, TEXT, True, "ra"))
     bar_w = (width - pad - vx) // levels
     for step in range(levels):
         filled = step < level and not status.muted
-        h = 20 + step * 6
-        ops.append(Box(vx + step * bar_w, list_y + 110 - h, bar_w - 6, h,
+        h = 14 + step * 5
+        ops.append(Box(vx + step * bar_w, list_y + 100 - h, bar_w - 5, h,
                        GREEN if filled else BAR_OFF))
-    ops.append(Text(vx, list_y + 128, f"AGC {'an' if status.agc else 'aus'}", 30, TEXT))
+    agc_color = GREEN if status.agc else BAR_OFF
+    ops.append(Box(vx, list_y + 110, 116, 40, agc_color))
+    ops.append(Text(vx + 58, list_y + 130, "AGC an" if status.agc else "AGC aus", 22, TEXT, True, "mm"))
     if status.muted:
-        ops.append(Box(width - pad - 150, list_y + 124, 150, 44, RED))
-        ops.append(Text(width - pad - 75, list_y + 146, "STUMM", 30, TEXT, True, "mm"))
+        ops.append(Box(width - pad - 110, list_y + 110, 110, 40, RED))
+        ops.append(Text(width - pad - 55, list_y + 130, "STUMM", 22, TEXT, True, "mm"))
     return ops
 
 

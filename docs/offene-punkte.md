@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 03.12.2026, Version 0.2.1.204.
+Einzige Quelle für den Projektstand. Stand: 03.12.2026, Version 0.2.1.205.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -94,12 +94,9 @@ CarenFM-Freigabe (Abschnitt 4).
       mit Portexpander CJMCU-2317 (`docs/NOTIZEN.md`).
 - [ ] **Wunsch 03.12.: Variante „Funkgerät für Sehende"** mit Elecrow 7" HDMI-Touch
       (1024×600, kein GPIO): Touch-Oberfläche, gleicher Kern, im selben Repo.
-      **0.2.1.204 Statusanzeige** (Framebuffer, kein Browser). **Nutzer:** Update,
-      `pip install -r requirements-box.txt`, Bild prüfen (Pi-Anleitung Abschnitt 10);
-      melden: Lesbarkeit, Touch erkannt?, Strom. Danach Touch-Bedienung.
-- [ ] **Wünsche 03.12. zur Anzeige** (warten auf „jetzt umsetzen"): Ort (QTH) bei
-      Sprecher und „Zuletzt gehört"; Hotlist-Plätze 1–4 mit TG/Name oben einblenden;
-      Antippen eines Platzes = wie Taste Platz 1–4 (erster Touch-Test, USB-HID/evdev).
+      **0.2.1.204/205 Statusanzeige** mit Ort, Hotlist 1–4 und Touch. **Nutzer:** Update,
+      `pip install -r requirements-box.txt`, Pi-Anleitung Abschnitt 10; melden:
+      Lesbarkeit, Farben, ob Antippen den richtigen Platz trifft (Log „Touch: Tipp …").
 
 ## 4. FM-Funknetz
 

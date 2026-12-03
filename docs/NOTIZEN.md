@@ -95,6 +95,14 @@ Codec-Bridge einmal per `--codec-benchmark` prüfen. Anlass zum Wechsel:
 Ansage-Verzögerung oder Knackser auf dem Pi 4B nicht lösbar, oder Einschalten
 per Taste gewünscht.
 
+Nachtrag 03.12.2026 (Ausbau „Funkgerät für Sehende" mit Display, mehrere Netze,
+Aufnahme/Wiedergabe): Empfehlung **Pi 5 mit 4 GB**. 2 GB reichen für den Funk,
+4 GB lassen Luft für eine grafische Oberfläche (Qt) und Aufnahmen; 8 GB unnötig.
+Gleiche Software und gleiche 40-polige Stiftleiste (Tasten über gpiozero/lgpio,
+Belegung in der Tasten-Konfiguration). Am Pi 5 prüfen: I2S-Overlay
+`googlevoicehat-soundcard`, Codec-Bridge (Pi 5 nutzt einen Kernel mit 16-KB-Seiten),
+Framebuffer der Statusanzeige.
+
 ## Alte Zweige
 
 Vollständig in `main` übernommen, könnten gelöscht werden:

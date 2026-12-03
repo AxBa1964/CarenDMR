@@ -580,12 +580,26 @@ class BoxKeypadActions:
         """(Stufe, Anzahl Stufen) wie bei den Lauter/Leiser-Tasten."""
         return self._volume_level(), self._behavior().volume_levels
 
+    def hotlist_slots(self, *, reload: bool = False) -> tuple:
+        """Hotlist-Plätze 1–4 des aktiven Netzes (BoxChannel oder None), ohne Ansage."""
+        if reload:
+            try:
+                self._fav.load()
+            except Exception:
+                pass
+        try:
+            return tuple(self._fav.hotlist(self._network))
+        except Exception:
+            return ()
+
     def favorite_name(self, talkgroup: int | None) -> str:
         """Name des Favoriten mit dieser Talkgroup im aktiven Netz oder ""."""
         if talkgroup is None:
             return ""
         try:
-            for channel in self._favorites():
+            # Ohne Neuladen (die Anzeige fragt mehrmals pro Sekunde); neu geladen wird
+            # über hotlist_slots(reload=True) alle 10 s.
+            for channel in self._fav.favorites(self._network):
                 if int(channel.talkgroup) == int(talkgroup):
                     return (channel.name or "").strip()
         except Exception:

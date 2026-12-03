@@ -566,7 +566,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
     try:
         from carendmr.box.display.service import start_status_display
 
-        stop_display = start_status_display(project_root, actions)
+        stop_display = start_status_display(project_root, actions, controller)
     except Exception as error:
         _log.warning("Statusanzeige nicht gestartet: %s", error)
         stop_display = lambda message="": None  # noqa: E731
