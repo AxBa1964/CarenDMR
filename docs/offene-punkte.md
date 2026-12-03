@@ -34,39 +34,44 @@ Rückmeldung je Punkt: „ok" oder „Problem: …".
 - [ ] Mit Caren am Papagei die beste Mikrofon-Lautstärke (dB) finden; Wert notieren.
 - [ ] Feinschliff nach Gehör: Piep/Doppelton, Ducking, Abschalt-Wartezeit.
 - [ ] Codec-Messwerte Pi 4 (`--codec-benchmark`) in `docs/CARENDMR_BOX_KONZEPT.md`.
-- [ ] I2S: Rauschen in Pausen? **0.2.1.191**: Ton nach mehreren Neustarts noch da
-      (Kartennummer wechselt; Gerät wird jetzt ohne „(hw:N,0)“ wiedergefunden)?
-- [ ] **0.2.1.187**: `git pull`, dann + und − zusammen → „AGC eingeschaltet/
-      ausgeschaltet“ mit 1×/2× Vibration; AGC bleibt nach Neustart (auch nach
-      Lautstärke-Tasten); `--box-selftest` alle vier Punkte.
+- [ ] I2S: Rauschen in Pausen?
+- [ ] **0.2.1.187**: + und − zusammen → „AGC eingeschaltet/ausgeschaltet“ mit 1×/2×
+      Vibration; AGC bleibt nach Neustart (auch nach Lautstärke-Tasten);
+      `--box-selftest` alle vier Punkte.
 
-- [ ] **0.2.1.188**: Station vorübergehend umbenennen (`config/brandmeister.local.json`
-      → `…bak.local.json`), Box neu starten → Ansage mit Adresse, Web erreichbar;
-      Station eintragen → „Box startet“, Funk läuft, Anmeldung im Browser bleibt.
+**Testreihe 03.12.2026** (Box stand bis dahin auf altem Zweig 0.2.1.167, jetzt `main`
+0.2.1.196): ok sind 191 (Ton nach Neustarts), 190 (WLAN-Datei gelöscht, Ansage ohne
+Warnung), 194 (Codec „bereit“), 195 (Suche meldet „aktuell“), 192 (Favoriten
+verschieben), 196 (X lang → zurück zu DMR). Einmal nach `sudo reboot` nur Knacken,
+nicht wiederholbar. Pi hat **1 GB RAM**.
 
-- [ ] **0.2.1.189**: Info + Kreis zusammen → Ansage, Hotspot „CarenDMR-Setup“, Seite
-      `http://10.42.0.1:8080`; nochmal zusammen → Abbruch, zurück ins WLAN, TG neu
-      verbunden? Danach Web-Verwaltung wieder erreichbar?
+- [ ] **195 „Update installieren“** echt testen, sobald 0.2.1.197 in `main` liegt.
+- [ ] **189** Setup-Hotspot per Info + Kreis (zurückgestellt bis Fehler unten behoben).
+- [ ] **188** Box ohne Station → Ansage mit Adresse, Station im Web eintragen.
+- [ ] **193** Sicherung auf frischer Karte einspielen; dabei 194 „Herunterladen“.
 
-- [ ] **0.2.1.190**: einmal `sudo bash packaging/install_box_service.sh` (neue sudo-Regel),
-      dann `carendmr-wlan.txt` auf die Karte → nach dem Start weg? Ansage ohne Warnung?
+## 1a. Fehler aus der Testreihe 03.12.2026 (vor allem anderen)
 
-- [ ] **0.2.1.192**: Web-Favoriten mit langer Liste: ▲/▼ und Ziehen → Seite bleibt an
-      derselben Stelle, Fokus auf dem verschobenen Favoriten (auch mit NVDA)?
-
-- [ ] **0.2.1.193**: System → Sicherung speichern, auf frischer Karte einspielen →
-      Favoriten/Hotliste/Audio da? Hinweis auf Passwort, danach Station eintragen.
-
-- [ ] **0.2.1.194**: Web → Sprach-Codec: Zustand „bereit“? Auf einer Testkarte
-      „Herunterladen und einrichten“ → bereit, nach „Betrieb neu starten“ Empfang ok.
-
-- [ ] **0.2.1.195**: Web → System → „Nach Updates suchen“ / „Update installieren“
-      (ersetzt `git pull` per SSH); Betrieb startet neu, Version in der Übersicht neu?
-      Meldet es „lokale Änderungen“: `git status` am Pi zeigen.
-
-- [ ] **0.2.1.196**: X lang → „Wechsle zu FM-Funknetz“; solange CarenFM nicht
-      freigegeben ist: Ansage „FM-Anmeldung fehlgeschlagen … Zurück zu DMR“, DMR läuft
-      wieder. Braucht `sudo apt install libopus0`.
+- [ ] **PTT-Hänger bei kurzem Antippen** (belegt per `py-spy dump`): `execute_live_voice_once`
+      (`brandmeister/live_voice_transmit.py`) sammelt 12 AMBE-Wörter vor. Die 240 ms
+      Vorlaufstille werden im Feeder erst zerlegt, wenn ein Mikrofonblock kommt; ohne
+      Block nur 1 Frame + Ende. Das Vorsammeln verschluckt `pipeline_end`, die
+      Hauptschleife (`encoded_queue.get()`, ca. Z. 414) wartet ewig und hält den
+      `_operation_lock` des ConnectionManagers → jeder TG-Wechsel hängt in
+      `disconnect`, Box meldet nur „Noch nicht verbunden“. Betrifft auch den Desktop.
+      Lösung: Ende-Merker im Vorsammeln beachten, Vorlaufstille immer vollständig
+      zerlegen (auch Rest > 1 Frame), Warten nur mit Zeitgrenze.
+- [ ] **Speicherleck je Sendung → OOM-Kill** (12:04, `total-vm` 79 GB, `pgtables` 151 MB):
+      gemessen VmSize 4,48 GB → 7,02 GB nach **einer** Sendung (+2,5 GB, RSS +57 MB),
+      TG-Wechsel +0,13 GB. Jede Sendung legt einen Encoder an
+      (`parrot_test_service.py` → `create_transmit_encoder`), dessen Init ruft in der
+      Bridge `md380_init()` neu auf (`native/md380_dynarmic_bridge.cpp`); vermutlich
+      wird dabei jedes Mal eine neue dynarmic-Instanz angelegt und die alte nicht
+      freigegeben (Upstream-Quelle in `native/vendor` prüfen). Lösung: Emulator
+      einmal je Prozess initialisieren bzw. alte Instanz freigeben.
+- [ ] **Wunsch**: „Noch nicht verbunden“ soll Grund und Ort sagen (kein Internet, Server
+      antwortet nicht, Anmeldung abgelehnt, Aufbau läuft …).
+- [ ] **Wunsch**: Verlorene Verbindung selbst neu aufbauen und ansagen.
 
 ## 2. Box-Software (zu bauen, nach „jetzt umsetzen")
 
