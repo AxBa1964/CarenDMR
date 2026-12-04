@@ -102,10 +102,11 @@ Drehregler – nur ein Bedienmodell zu pflegen und zu testen.
 Zusammen: 1 Drehregler + PTT + 4 Tasten = 4 + 1 + 3 (Encoder: Takt, Richtung,
 Taster) = **8 GPIO**. Reicht ohne Portexpander, auch mit I2S-Ton.
 
-Den gleichen Drück-Drehregler wie bei der Mosebox verwenden. Aus
-`docs/NOTIZEN.md` bekannt ist ein Modul mit GND, +, SW, DT, CLK (+ an 3,3 V) –
-**bitte bestätigen, dass es dasselbe ist**, und welche Pins/Bibliothek bei der
-Mosebox benutzt wurden.
+Den gleichen Drück-Drehregler wie bei der Mosebox verwenden: **bestätigt 04.12.2026** –
+Drehgeber-Modul mit den Anschlüssen GND, +, SW, DT, CLK (+ an **3,3 V**, nicht 5 V).
+Belegt 3 GPIO (CLK = Takt, DT = Richtung, SW = Taster gegen GND). Welche GPIO und
+welche Bibliothek bei der Mosebox benutzt wurden, ist noch nicht bekannt – die
+Pin-Zuordnung für DigiFunk wird beim Schritt „Bedienfeld“ festgelegt.
 
 ### Tastatur
 
