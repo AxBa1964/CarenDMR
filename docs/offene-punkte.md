@@ -42,7 +42,8 @@ Rückmeldung je Punkt: „ok" oder „Problem: …".
 
 - [ ] **0.2.1.210 Sprachbefehle**: Pi 04.12. ok – „Talk Group neun neun neun null“ → 9990, alle
       Wörter 1,00, 0,88 s (mit zweitem Durchgang). Noch: übrige Befehle im `--box-voice-test`,
-      „TG …“, „zwo“ am Ende, `free -m`; dann mit Caren ◀ + ▶ im Betrieb (Dienst läuft).
+      „TG …“, „zwo“ am Ende; dann mit Caren ◀ + ▶ im Betrieb (Dienst läuft).
+      `free -m` 04.12.: 726 MB belegt, 178 MB verfügbar, Swap 2 von 904 MB – reicht, knapp.
 
 **Testreihe 03.12.2026** (Box stand bis dahin auf altem Zweig 0.2.1.167, jetzt `main`
 0.2.1.196): ok sind 191 (Ton nach Neustarts), 190 (WLAN-Datei gelöscht, Ansage ohne
