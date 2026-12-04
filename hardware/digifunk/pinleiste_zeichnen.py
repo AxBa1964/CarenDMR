@@ -23,9 +23,36 @@ NAMEN = {
 }
 
 # Was bei DigiFunk angeschlossen ist: Pin → (Text, Farbe)
+# GPIO-Belegung bestätigt 04.12.2026 (docs/DIGIFUNK_KONZEPT.md, F2).
+# „Labor“ = Schalter/LED/Drehgeber der Labor-Tastenplatte (hardware/labor/cad).
+TASTE, PTT, MIC, DREH, STROM = "#3f6fc9", "#e07b00", "#8e44ad", "#2e9e8f", "#d12a2a"
 BELEGT = {
-    2: ("Verstärker PAM8302 Vin (+ SD)", "#d12a2a"),
+    2: ("Verstärker PAM8302 Vin (+ SD)", STROM),
+    4: ("RT95 Pin 7 +5 V (Mikrofon-Versorgung)", STROM),
     6: ("Verstärker PAM8302 Gnd", "#222222"),
+    7: ("PTT oben (Labor 9)", PTT),
+    9: ("GND Tasten", "#222222"),
+    10: ("RT95 Pin 8 Ziffernfeld, UART-RX – erst nach Pegelmessung!", MIC),
+    11: ("Taste T1 (Labor 1)", TASTE),
+    13: ("Taste T2 (Labor 2)", TASTE),
+    14: ("GND Mikrofon (RT95 Pin 1)", "#222222"),
+    15: ("Taste T3 (Labor 3)", TASTE),
+    16: ("Taste T7 links (Labor 7)", TASTE),
+    17: ("Drehgeber + (3,3 V, nicht 5 V)", STROM),
+    18: ("Taste T8 links (Labor 8)", TASTE),
+    19: ("Taste T4 (Labor 4)", TASTE),
+    21: ("Taste T5 (Labor 5)", TASTE),
+    22: ("PTT Mikrofon, RT95 Pin 2 (Labor 10)", PTT),
+    23: ("Taste T6 (Labor 6)", TASTE),
+    24: ("Mikrofon UP, RT95 Pin 5 – erst nach Pegelmessung! (Labor 11)", MIC),
+    25: ("GND Tasten und Drehgeber", "#222222"),
+    26: ("Mikrofon DOWN, RT95 Pin 6 – erst nach Pegelmessung! (Labor 12)", MIC),
+    29: ("Drehgeber CLK", DREH),
+    31: ("Drehgeber DT", DREH),
+    32: ("LED grün Empfang, über 330 Ω (Labor L1)", "#2fa84f"),
+    33: ("Drehgeber SW", DREH),
+    34: ("GND LEDs", "#222222"),
+    36: ("LED rot Senden, über 330 Ω (Labor L2)", "#d12a2a"),
 }
 
 
@@ -42,7 +69,7 @@ def art(name: str) -> str:
 
 
 def zeichnen() -> str:
-    W, H = 1240, 1060
+    W, H = 1240, 1420
     o = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
          "<style>text{font-family:'Segoe UI',Arial,sans-serif;fill:#111}"
          ".t{font-size:28px;font-weight:700}.s{font-size:16px;fill:#444}"
@@ -95,19 +122,22 @@ def zeichnen() -> str:
     o.append(f'<text x="{bx-14}" y="{y_kante+5}" text-anchor="end" class="m">Kante →</text>')
     o.append(f'<text x="{bx-14}" y="{y_innen+5}" text-anchor="end" class="m">innen →</text>')
 
-    # Legende / Anschluss
+    # Legende / Anschluss (zwei Spalten)
     ly = by + bh + 90
-    o.append(f'<text x="{bx}" y="{ly}" class="b">Angeschlossen (gelber Ring):</text>')
-    for k, (pin, (txt, col)) in enumerate(sorted(BELEGT.items())):
-        y = ly + 28 + k * 26
-        o.append(f'<circle cx="{bx+12}" cy="{y-5}" r="10" fill="{col}" stroke="#ffd400" stroke-width="3"/>')
-        o.append(f'<text x="{bx+32}" y="{y}" class="m"><tspan style="font-weight:700">Pin {pin} ({NAMEN[pin]})</tspan> → {escape(txt)}</text>')
-    lx = bx + 560
-    o.append(f'<text x="{lx}" y="{ly}" class="b">Merkhilfe</text>')
-    for k, t in enumerate(("Gerade Pins (2, 4, 6 …) liegen an der Platinenkante,",
-                           "ungerade (1, 3, 5 …) innen. Pin 1/2 ist das Ende",
-                           "weg von USB/LAN. Pin 2 = 1. Stift außen, Pin 6 = 3.")):
-        o.append(f'<text x="{lx}" y="{ly+26+k*22}" class="m">{t}</text>')
+    o.append(f'<text x="{bx-100}" y="{ly}" class="b">Angeschlossen (gelber Ring):</text>')
+    eintraege = sorted(BELEGT.items())
+    halb = (len(eintraege) + 1) // 2
+    for k, (pin, (txt, col)) in enumerate(eintraege):
+        sx = bx - 100 + (k // halb) * 560
+        y = ly + 30 + (k % halb) * 24
+        o.append(f'<circle cx="{sx+12}" cy="{y-5}" r="9" fill="{col}" stroke="#ffd400" stroke-width="3"/>')
+        o.append(f'<text x="{sx+30}" y="{y}" class="l"><tspan style="font-weight:700">Pin {pin} ({NAMEN[pin]})</tspan> → {escape(txt)}</text>')
+    my = ly + 30 + halb * 24 + 20
+    o.append(f'<text x="{bx-100}" y="{my}" class="b">Merkhilfe</text>')
+    for k, t in enumerate(("Gerade Pins (2, 4, 6 …) liegen an der Platinenkante, ungerade (1, 3, 5 …) innen.",
+                           "Pin 1/2 ist das Ende weg von USB/LAN. Tasten gegen GND (interner Pull-up, kein Widerstand).",
+                           "GPIO vertragen nur 3,3 V: RT95-Leitungen erst nach der Pegelmessung anschließen.")):
+        o.append(f'<text x="{bx-100}" y="{my+24+k*22}" class="m">{t}</text>')
     o.append("</svg>")
     return "\n".join(o)
 

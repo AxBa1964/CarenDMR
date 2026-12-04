@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1060" viewBox="0 0 1240 1060">
+<svg xmlns="http://www.w3.org/2000/svg" width="1240" height="1420" viewBox="0 0 1240 1420">
 <style>text{font-family:'Segoe UI',Arial,sans-serif;fill:#111}.t{font-size:28px;font-weight:700}.s{font-size:16px;fill:#444}.n{font-size:11px;font-weight:700;fill:#fff}.l{font-size:13px}.b{font-size:17px;font-weight:700}.m{font-size:15px;fill:#333}</style>
-<rect width="1240" height="1060" fill="#fff"/>
+<rect width="1240" height="1420" fill="#fff"/>
 <text x="620.0" y="44" text-anchor="middle" class="t">DigiFunk · Raspberry Pi 5 · GPIO-Leiste (Pin 1–40)</text>
 <text x="620.0" y="72" text-anchor="middle" class="s">Ansicht von oben · USB- und Netzwerkbuchsen rechts · nicht maßstäblich</text>
 <rect x="150" y="270" width="900" height="560" rx="28" fill="#2e7d4f" stroke="#1d5234" stroke-width="3"/>
@@ -27,10 +27,10 @@
 <circle cx="210" cy="336" r="14" fill="#f0a640" stroke="#fff" stroke-width="1.5"/>
 <text x="210" y="340" text-anchor="middle" class="n">1</text>
 <text x="214" y="366" class="l" style="fill:#fff" transform="rotate(60 214 366)">1 · 3,3 V</text>
-<circle cx="248" cy="298" r="14" fill="#e57373" stroke="#fff" stroke-width="1.5"/>
+<circle cx="248" cy="298" r="16" fill="#d12a2a" stroke="#ffd400" stroke-width="5"/>
 <text x="248" y="302" text-anchor="middle" class="n">4</text>
 <line x1="248" y1="282" x2="248" y2="260" stroke="#bbb" stroke-width="1"/>
-<text x="252" y="256" class="l" style="" transform="rotate(-60 252 256)">4 · 5 V</text>
+<text x="252" y="256" class="l" style="font-weight:700;fill:#c00" transform="rotate(-60 252 256)">4 · 5 V</text>
 <circle cx="248" cy="336" r="14" fill="#4f8fd8" stroke="#fff" stroke-width="1.5"/>
 <text x="248" y="340" text-anchor="middle" class="n">3</text>
 <text x="252" y="366" class="l" style="fill:#fff" transform="rotate(60 252 366)">3 · GPIO2 SDA</text>
@@ -45,70 +45,70 @@
 <text x="324" y="302" text-anchor="middle" class="n">8</text>
 <line x1="324" y1="282" x2="324" y2="260" stroke="#bbb" stroke-width="1"/>
 <text x="328" y="256" class="l" style="" transform="rotate(-60 328 256)">8 · GPIO14 TXD</text>
-<circle cx="324" cy="336" r="14" fill="#4f8fd8" stroke="#fff" stroke-width="1.5"/>
+<circle cx="324" cy="336" r="16" fill="#e07b00" stroke="#ffd400" stroke-width="5"/>
 <text x="324" y="340" text-anchor="middle" class="n">7</text>
 <text x="328" y="366" class="l" style="fill:#fff" transform="rotate(60 328 366)">7 · GPIO4</text>
-<circle cx="362" cy="298" r="14" fill="#4f8fd8" stroke="#fff" stroke-width="1.5"/>
+<circle cx="362" cy="298" r="16" fill="#8e44ad" stroke="#ffd400" stroke-width="5"/>
 <text x="362" y="302" text-anchor="middle" class="n">10</text>
 <line x1="362" y1="282" x2="362" y2="260" stroke="#bbb" stroke-width="1"/>
-<text x="366" y="256" class="l" style="" transform="rotate(-60 366 256)">10 · GPIO15 RXD</text>
-<circle cx="362" cy="336" r="14" fill="#555555" stroke="#fff" stroke-width="1.5"/>
+<text x="366" y="256" class="l" style="font-weight:700;fill:#c00" transform="rotate(-60 366 256)">10 · GPIO15 RXD</text>
+<circle cx="362" cy="336" r="16" fill="#222222" stroke="#ffd400" stroke-width="5"/>
 <text x="362" y="340" text-anchor="middle" class="n">9</text>
 <text x="366" y="366" class="l" style="fill:#fff" transform="rotate(60 366 366)">9 · GND</text>
 <circle cx="400" cy="298" r="14" fill="#4f8fd8" stroke="#fff" stroke-width="1.5"/>
 <text x="400" y="302" text-anchor="middle" class="n">12</text>
 <line x1="400" y1="282" x2="400" y2="260" stroke="#bbb" stroke-width="1"/>
 <text x="404" y="256" class="l" style="" transform="rotate(-60 404 256)">12 · GPIO18</text>
-<circle cx="400" cy="336" r="14" fill="#4f8fd8" stroke="#fff" stroke-width="1.5"/>
+<circle cx="400" cy="336" r="16" fill="#3f6fc9" stroke="#ffd400" stroke-width="5"/>
 <text x="400" y="340" text-anchor="middle" class="n">11</text>
 <text x="404" y="366" class="l" style="fill:#fff" transform="rotate(60 404 366)">11 · GPIO17</text>
-<circle cx="438" cy="298" r="14" fill="#555555" stroke="#fff" stroke-width="1.5"/>
+<circle cx="438" cy="298" r="16" fill="#222222" stroke="#ffd400" stroke-width="5"/>
 <text x="438" y="302" text-anchor="middle" class="n">14</text>
 <line x1="438" y1="282" x2="438" y2="260" stroke="#bbb" stroke-width="1"/>
-<text x="442" y="256" class="l" style="" transform="rotate(-60 442 256)">14 · GND</text>
-<circle cx="438" cy="336" r="14" fill="#4f8fd8" stroke="#fff" stroke-width="1.5"/>
+<text x="442" y="256" class="l" style="font-weight:700;fill:#c00" transform="rotate(-60 442 256)">14 · GND</text>
+<circle cx="438" cy="336" r="16" fill="#3f6fc9" stroke="#ffd400" stroke-width="5"/>
 <text x="438" y="340" text-anchor="middle" class="n">13</text>
 <text x="442" y="366" class="l" style="fill:#fff" transform="rotate(60 442 366)">13 · GPIO27</text>
-<circle cx="476" cy="298" r="14" fill="#4f8fd8" stroke="#fff" stroke-width="1.5"/>
+<circle cx="476" cy="298" r="16" fill="#3f6fc9" stroke="#ffd400" stroke-width="5"/>
 <text x="476" y="302" text-anchor="middle" class="n">16</text>
 <line x1="476" y1="282" x2="476" y2="260" stroke="#bbb" stroke-width="1"/>
-<text x="480" y="256" class="l" style="" transform="rotate(-60 480 256)">16 · GPIO23</text>
-<circle cx="476" cy="336" r="14" fill="#4f8fd8" stroke="#fff" stroke-width="1.5"/>
+<text x="480" y="256" class="l" style="font-weight:700;fill:#c00" transform="rotate(-60 480 256)">16 · GPIO23</text>
+<circle cx="476" cy="336" r="16" fill="#3f6fc9" stroke="#ffd400" stroke-width="5"/>
 <text x="476" y="340" text-anchor="middle" class="n">15</text>
 <text x="480" y="366" class="l" style="fill:#fff" transform="rotate(60 480 366)">15 · GPIO22</text>
-<circle cx="514" cy="298" r="14" fill="#4f8fd8" stroke="#fff" stroke-width="1.5"/>
+<circle cx="514" cy="298" r="16" fill="#3f6fc9" stroke="#ffd400" stroke-width="5"/>
 <text x="514" y="302" text-anchor="middle" class="n">18</text>
 <line x1="514" y1="282" x2="514" y2="260" stroke="#bbb" stroke-width="1"/>
-<text x="518" y="256" class="l" style="" transform="rotate(-60 518 256)">18 · GPIO24</text>
-<circle cx="514" cy="336" r="14" fill="#f0a640" stroke="#fff" stroke-width="1.5"/>
+<text x="518" y="256" class="l" style="font-weight:700;fill:#c00" transform="rotate(-60 518 256)">18 · GPIO24</text>
+<circle cx="514" cy="336" r="16" fill="#d12a2a" stroke="#ffd400" stroke-width="5"/>
 <text x="514" y="340" text-anchor="middle" class="n">17</text>
 <text x="518" y="366" class="l" style="fill:#fff" transform="rotate(60 518 366)">17 · 3,3 V</text>
 <circle cx="552" cy="298" r="14" fill="#555555" stroke="#fff" stroke-width="1.5"/>
 <text x="552" y="302" text-anchor="middle" class="n">20</text>
 <line x1="552" y1="282" x2="552" y2="260" stroke="#bbb" stroke-width="1"/>
 <text x="556" y="256" class="l" style="" transform="rotate(-60 556 256)">20 · GND</text>
-<circle cx="552" cy="336" r="14" fill="#4f8fd8" stroke="#fff" stroke-width="1.5"/>
+<circle cx="552" cy="336" r="16" fill="#3f6fc9" stroke="#ffd400" stroke-width="5"/>
 <text x="552" y="340" text-anchor="middle" class="n">19</text>
 <text x="556" y="366" class="l" style="fill:#fff" transform="rotate(60 556 366)">19 · GPIO10 MOSI</text>
-<circle cx="590" cy="298" r="14" fill="#4f8fd8" stroke="#fff" stroke-width="1.5"/>
+<circle cx="590" cy="298" r="16" fill="#e07b00" stroke="#ffd400" stroke-width="5"/>
 <text x="590" y="302" text-anchor="middle" class="n">22</text>
 <line x1="590" y1="282" x2="590" y2="260" stroke="#bbb" stroke-width="1"/>
-<text x="594" y="256" class="l" style="" transform="rotate(-60 594 256)">22 · GPIO25</text>
-<circle cx="590" cy="336" r="14" fill="#4f8fd8" stroke="#fff" stroke-width="1.5"/>
+<text x="594" y="256" class="l" style="font-weight:700;fill:#c00" transform="rotate(-60 594 256)">22 · GPIO25</text>
+<circle cx="590" cy="336" r="16" fill="#3f6fc9" stroke="#ffd400" stroke-width="5"/>
 <text x="590" y="340" text-anchor="middle" class="n">21</text>
 <text x="594" y="366" class="l" style="fill:#fff" transform="rotate(60 594 366)">21 · GPIO9 MISO</text>
-<circle cx="628" cy="298" r="14" fill="#4f8fd8" stroke="#fff" stroke-width="1.5"/>
+<circle cx="628" cy="298" r="16" fill="#8e44ad" stroke="#ffd400" stroke-width="5"/>
 <text x="628" y="302" text-anchor="middle" class="n">24</text>
 <line x1="628" y1="282" x2="628" y2="260" stroke="#bbb" stroke-width="1"/>
-<text x="632" y="256" class="l" style="" transform="rotate(-60 632 256)">24 · GPIO8 CE0</text>
-<circle cx="628" cy="336" r="14" fill="#4f8fd8" stroke="#fff" stroke-width="1.5"/>
+<text x="632" y="256" class="l" style="font-weight:700;fill:#c00" transform="rotate(-60 632 256)">24 · GPIO8 CE0</text>
+<circle cx="628" cy="336" r="16" fill="#3f6fc9" stroke="#ffd400" stroke-width="5"/>
 <text x="628" y="340" text-anchor="middle" class="n">23</text>
 <text x="632" y="366" class="l" style="fill:#fff" transform="rotate(60 632 366)">23 · GPIO11 SCLK</text>
-<circle cx="666" cy="298" r="14" fill="#4f8fd8" stroke="#fff" stroke-width="1.5"/>
+<circle cx="666" cy="298" r="16" fill="#8e44ad" stroke="#ffd400" stroke-width="5"/>
 <text x="666" y="302" text-anchor="middle" class="n">26</text>
 <line x1="666" y1="282" x2="666" y2="260" stroke="#bbb" stroke-width="1"/>
-<text x="670" y="256" class="l" style="" transform="rotate(-60 670 256)">26 · GPIO7 CE1</text>
-<circle cx="666" cy="336" r="14" fill="#555555" stroke="#fff" stroke-width="1.5"/>
+<text x="670" y="256" class="l" style="font-weight:700;fill:#c00" transform="rotate(-60 670 256)">26 · GPIO7 CE1</text>
+<circle cx="666" cy="336" r="16" fill="#222222" stroke="#ffd400" stroke-width="5"/>
 <text x="666" y="340" text-anchor="middle" class="n">25</text>
 <text x="670" y="366" class="l" style="fill:#fff" transform="rotate(60 670 366)">25 · GND</text>
 <circle cx="704" cy="298" r="14" fill="#bbbbbb" stroke="#fff" stroke-width="1.5"/>
@@ -122,27 +122,27 @@
 <text x="742" y="302" text-anchor="middle" class="n">30</text>
 <line x1="742" y1="282" x2="742" y2="260" stroke="#bbb" stroke-width="1"/>
 <text x="746" y="256" class="l" style="" transform="rotate(-60 746 256)">30 · GND</text>
-<circle cx="742" cy="336" r="14" fill="#4f8fd8" stroke="#fff" stroke-width="1.5"/>
+<circle cx="742" cy="336" r="16" fill="#2e9e8f" stroke="#ffd400" stroke-width="5"/>
 <text x="742" y="340" text-anchor="middle" class="n">29</text>
 <text x="746" y="366" class="l" style="fill:#fff" transform="rotate(60 746 366)">29 · GPIO5</text>
-<circle cx="780" cy="298" r="14" fill="#4f8fd8" stroke="#fff" stroke-width="1.5"/>
+<circle cx="780" cy="298" r="16" fill="#2fa84f" stroke="#ffd400" stroke-width="5"/>
 <text x="780" y="302" text-anchor="middle" class="n">32</text>
 <line x1="780" y1="282" x2="780" y2="260" stroke="#bbb" stroke-width="1"/>
-<text x="784" y="256" class="l" style="" transform="rotate(-60 784 256)">32 · GPIO12</text>
-<circle cx="780" cy="336" r="14" fill="#4f8fd8" stroke="#fff" stroke-width="1.5"/>
+<text x="784" y="256" class="l" style="font-weight:700;fill:#c00" transform="rotate(-60 784 256)">32 · GPIO12</text>
+<circle cx="780" cy="336" r="16" fill="#2e9e8f" stroke="#ffd400" stroke-width="5"/>
 <text x="780" y="340" text-anchor="middle" class="n">31</text>
 <text x="784" y="366" class="l" style="fill:#fff" transform="rotate(60 784 366)">31 · GPIO6</text>
-<circle cx="818" cy="298" r="14" fill="#555555" stroke="#fff" stroke-width="1.5"/>
+<circle cx="818" cy="298" r="16" fill="#222222" stroke="#ffd400" stroke-width="5"/>
 <text x="818" y="302" text-anchor="middle" class="n">34</text>
 <line x1="818" y1="282" x2="818" y2="260" stroke="#bbb" stroke-width="1"/>
-<text x="822" y="256" class="l" style="" transform="rotate(-60 822 256)">34 · GND</text>
-<circle cx="818" cy="336" r="14" fill="#4f8fd8" stroke="#fff" stroke-width="1.5"/>
+<text x="822" y="256" class="l" style="font-weight:700;fill:#c00" transform="rotate(-60 822 256)">34 · GND</text>
+<circle cx="818" cy="336" r="16" fill="#2e9e8f" stroke="#ffd400" stroke-width="5"/>
 <text x="818" y="340" text-anchor="middle" class="n">33</text>
 <text x="822" y="366" class="l" style="fill:#fff" transform="rotate(60 822 366)">33 · GPIO13</text>
-<circle cx="856" cy="298" r="14" fill="#4f8fd8" stroke="#fff" stroke-width="1.5"/>
+<circle cx="856" cy="298" r="16" fill="#d12a2a" stroke="#ffd400" stroke-width="5"/>
 <text x="856" y="302" text-anchor="middle" class="n">36</text>
 <line x1="856" y1="282" x2="856" y2="260" stroke="#bbb" stroke-width="1"/>
-<text x="860" y="256" class="l" style="" transform="rotate(-60 860 256)">36 · GPIO16</text>
+<text x="860" y="256" class="l" style="font-weight:700;fill:#c00" transform="rotate(-60 860 256)">36 · GPIO16</text>
 <circle cx="856" cy="336" r="14" fill="#4f8fd8" stroke="#fff" stroke-width="1.5"/>
 <text x="856" y="340" text-anchor="middle" class="n">35</text>
 <text x="860" y="366" class="l" style="fill:#fff" transform="rotate(60 860 366)">35 · GPIO19</text>
@@ -162,13 +162,61 @@
 <text x="936" y="366" class="l" style="fill:#fff" transform="rotate(60 936 366)">39 · GND</text>
 <text x="136" y="303" text-anchor="end" class="m">Kante →</text>
 <text x="136" y="341" text-anchor="end" class="m">innen →</text>
-<text x="150" y="920" class="b">Angeschlossen (gelber Ring):</text>
-<circle cx="162" cy="943" r="10" fill="#d12a2a" stroke="#ffd400" stroke-width="3"/>
-<text x="182" y="948" class="m"><tspan style="font-weight:700">Pin 2 (5 V)</tspan> → Verstärker PAM8302 Vin (+ SD)</text>
-<circle cx="162" cy="969" r="10" fill="#222222" stroke="#ffd400" stroke-width="3"/>
-<text x="182" y="974" class="m"><tspan style="font-weight:700">Pin 6 (GND)</tspan> → Verstärker PAM8302 Gnd</text>
-<text x="710" y="920" class="b">Merkhilfe</text>
-<text x="710" y="946" class="m">Gerade Pins (2, 4, 6 …) liegen an der Platinenkante,</text>
-<text x="710" y="968" class="m">ungerade (1, 3, 5 …) innen. Pin 1/2 ist das Ende</text>
-<text x="710" y="990" class="m">weg von USB/LAN. Pin 2 = 1. Stift außen, Pin 6 = 3.</text>
+<text x="50" y="920" class="b">Angeschlossen (gelber Ring):</text>
+<circle cx="62" cy="945" r="9" fill="#d12a2a" stroke="#ffd400" stroke-width="3"/>
+<text x="80" y="950" class="l"><tspan style="font-weight:700">Pin 2 (5 V)</tspan> → Verstärker PAM8302 Vin (+ SD)</text>
+<circle cx="62" cy="969" r="9" fill="#d12a2a" stroke="#ffd400" stroke-width="3"/>
+<text x="80" y="974" class="l"><tspan style="font-weight:700">Pin 4 (5 V)</tspan> → RT95 Pin 7 +5 V (Mikrofon-Versorgung)</text>
+<circle cx="62" cy="993" r="9" fill="#222222" stroke="#ffd400" stroke-width="3"/>
+<text x="80" y="998" class="l"><tspan style="font-weight:700">Pin 6 (GND)</tspan> → Verstärker PAM8302 Gnd</text>
+<circle cx="62" cy="1017" r="9" fill="#e07b00" stroke="#ffd400" stroke-width="3"/>
+<text x="80" y="1022" class="l"><tspan style="font-weight:700">Pin 7 (GPIO4)</tspan> → PTT oben (Labor 9)</text>
+<circle cx="62" cy="1041" r="9" fill="#222222" stroke="#ffd400" stroke-width="3"/>
+<text x="80" y="1046" class="l"><tspan style="font-weight:700">Pin 9 (GND)</tspan> → GND Tasten</text>
+<circle cx="62" cy="1065" r="9" fill="#8e44ad" stroke="#ffd400" stroke-width="3"/>
+<text x="80" y="1070" class="l"><tspan style="font-weight:700">Pin 10 (GPIO15 RXD)</tspan> → RT95 Pin 8 Ziffernfeld, UART-RX – erst nach Pegelmessung!</text>
+<circle cx="62" cy="1089" r="9" fill="#3f6fc9" stroke="#ffd400" stroke-width="3"/>
+<text x="80" y="1094" class="l"><tspan style="font-weight:700">Pin 11 (GPIO17)</tspan> → Taste T1 (Labor 1)</text>
+<circle cx="62" cy="1113" r="9" fill="#3f6fc9" stroke="#ffd400" stroke-width="3"/>
+<text x="80" y="1118" class="l"><tspan style="font-weight:700">Pin 13 (GPIO27)</tspan> → Taste T2 (Labor 2)</text>
+<circle cx="62" cy="1137" r="9" fill="#222222" stroke="#ffd400" stroke-width="3"/>
+<text x="80" y="1142" class="l"><tspan style="font-weight:700">Pin 14 (GND)</tspan> → GND Mikrofon (RT95 Pin 1)</text>
+<circle cx="62" cy="1161" r="9" fill="#3f6fc9" stroke="#ffd400" stroke-width="3"/>
+<text x="80" y="1166" class="l"><tspan style="font-weight:700">Pin 15 (GPIO22)</tspan> → Taste T3 (Labor 3)</text>
+<circle cx="62" cy="1185" r="9" fill="#3f6fc9" stroke="#ffd400" stroke-width="3"/>
+<text x="80" y="1190" class="l"><tspan style="font-weight:700">Pin 16 (GPIO23)</tspan> → Taste T7 links (Labor 7)</text>
+<circle cx="62" cy="1209" r="9" fill="#d12a2a" stroke="#ffd400" stroke-width="3"/>
+<text x="80" y="1214" class="l"><tspan style="font-weight:700">Pin 17 (3,3 V)</tspan> → Drehgeber + (3,3 V, nicht 5 V)</text>
+<circle cx="62" cy="1233" r="9" fill="#3f6fc9" stroke="#ffd400" stroke-width="3"/>
+<text x="80" y="1238" class="l"><tspan style="font-weight:700">Pin 18 (GPIO24)</tspan> → Taste T8 links (Labor 8)</text>
+<circle cx="622" cy="945" r="9" fill="#3f6fc9" stroke="#ffd400" stroke-width="3"/>
+<text x="640" y="950" class="l"><tspan style="font-weight:700">Pin 19 (GPIO10 MOSI)</tspan> → Taste T4 (Labor 4)</text>
+<circle cx="622" cy="969" r="9" fill="#3f6fc9" stroke="#ffd400" stroke-width="3"/>
+<text x="640" y="974" class="l"><tspan style="font-weight:700">Pin 21 (GPIO9 MISO)</tspan> → Taste T5 (Labor 5)</text>
+<circle cx="622" cy="993" r="9" fill="#e07b00" stroke="#ffd400" stroke-width="3"/>
+<text x="640" y="998" class="l"><tspan style="font-weight:700">Pin 22 (GPIO25)</tspan> → PTT Mikrofon, RT95 Pin 2 (Labor 10)</text>
+<circle cx="622" cy="1017" r="9" fill="#3f6fc9" stroke="#ffd400" stroke-width="3"/>
+<text x="640" y="1022" class="l"><tspan style="font-weight:700">Pin 23 (GPIO11 SCLK)</tspan> → Taste T6 (Labor 6)</text>
+<circle cx="622" cy="1041" r="9" fill="#8e44ad" stroke="#ffd400" stroke-width="3"/>
+<text x="640" y="1046" class="l"><tspan style="font-weight:700">Pin 24 (GPIO8 CE0)</tspan> → Mikrofon UP, RT95 Pin 5 – erst nach Pegelmessung! (Labor 11)</text>
+<circle cx="622" cy="1065" r="9" fill="#222222" stroke="#ffd400" stroke-width="3"/>
+<text x="640" y="1070" class="l"><tspan style="font-weight:700">Pin 25 (GND)</tspan> → GND Tasten und Drehgeber</text>
+<circle cx="622" cy="1089" r="9" fill="#8e44ad" stroke="#ffd400" stroke-width="3"/>
+<text x="640" y="1094" class="l"><tspan style="font-weight:700">Pin 26 (GPIO7 CE1)</tspan> → Mikrofon DOWN, RT95 Pin 6 – erst nach Pegelmessung! (Labor 12)</text>
+<circle cx="622" cy="1113" r="9" fill="#2e9e8f" stroke="#ffd400" stroke-width="3"/>
+<text x="640" y="1118" class="l"><tspan style="font-weight:700">Pin 29 (GPIO5)</tspan> → Drehgeber CLK</text>
+<circle cx="622" cy="1137" r="9" fill="#2e9e8f" stroke="#ffd400" stroke-width="3"/>
+<text x="640" y="1142" class="l"><tspan style="font-weight:700">Pin 31 (GPIO6)</tspan> → Drehgeber DT</text>
+<circle cx="622" cy="1161" r="9" fill="#2fa84f" stroke="#ffd400" stroke-width="3"/>
+<text x="640" y="1166" class="l"><tspan style="font-weight:700">Pin 32 (GPIO12)</tspan> → LED grün Empfang, über 330 Ω (Labor L1)</text>
+<circle cx="622" cy="1185" r="9" fill="#2e9e8f" stroke="#ffd400" stroke-width="3"/>
+<text x="640" y="1190" class="l"><tspan style="font-weight:700">Pin 33 (GPIO13)</tspan> → Drehgeber SW</text>
+<circle cx="622" cy="1209" r="9" fill="#222222" stroke="#ffd400" stroke-width="3"/>
+<text x="640" y="1214" class="l"><tspan style="font-weight:700">Pin 34 (GND)</tspan> → GND LEDs</text>
+<circle cx="622" cy="1233" r="9" fill="#d12a2a" stroke="#ffd400" stroke-width="3"/>
+<text x="640" y="1238" class="l"><tspan style="font-weight:700">Pin 36 (GPIO16)</tspan> → LED rot Senden, über 330 Ω (Labor L2)</text>
+<text x="50" y="1282" class="b">Merkhilfe</text>
+<text x="50" y="1306" class="m">Gerade Pins (2, 4, 6 …) liegen an der Platinenkante, ungerade (1, 3, 5 …) innen.</text>
+<text x="50" y="1328" class="m">Pin 1/2 ist das Ende weg von USB/LAN. Tasten gegen GND (interner Pull-up, kein Widerstand).</text>
+<text x="50" y="1350" class="m">GPIO vertragen nur 3,3 V: RT95-Leitungen erst nach der Pegelmessung anschließen.</text>
 </svg>

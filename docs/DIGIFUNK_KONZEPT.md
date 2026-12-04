@@ -368,7 +368,7 @@ Kommandozeile einrichten können:
 
 ### F. Prototyp (Tischaufbau)
 - ✔ F1 Alle Teile vorhanden; RJ45-Buchse wird aus dem RT95 ausgelötet.
-- ? F2 GPIO-Zuordnung – **Vorschlag 04.12.2026** (wartet auf Bestätigung):
+- ✔ F2 GPIO-Zuordnung **bestätigt 04.12.2026**, Bild `hardware/digifunk/pinleiste_pi5.png`:
 
   | Funktion | GPIO | Pin | Labor-Platte |
   |---|---|---|---|
