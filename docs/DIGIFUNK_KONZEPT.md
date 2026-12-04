@@ -152,7 +152,31 @@ GPIO-Bilanz damit: 6 + 2 Schalter + Drehregler 3 + PTT 1 + 2 LEDs = **14 GPIO**
 (Pi 5: 26 nutzbar) – ohne Portexpander, auch mit I2S. Kopfhörer und Mikrofon über
 die USB-Soundkarte.
 
-Noch offen: Belegung der 8 Schalter (Vorschlag folgt), Maße der Teile am Gerät messen.
+Noch offen: Maße der Teile am Gerät messen.
+
+### Frei belegbare Tasten (Wunsch 04.12.2026, Vorschlag – noch nicht entschieden)
+
+Statt fester Belegung: ein **Katalog von Funktionen**, die man frei auf die Tasten
+legt. Änderbar **im Menü am Gerät** und über eine **Web-Verwaltung**; beide
+schreiben dieselbe Datei.
+
+- **Funktionskatalog** (Beispiele): Lautstärke, lauter, leiser, stumm,
+  Talkgroup blättern, Favorit 1–n wählen, TG-Nummer eingeben, Netz wechseln,
+  Wer war das?, Info, Menü, Zurück, Aufnahme, keine Funktion.
+- **Kurz und lang** je Taste getrennt belegbar → 8 Tasten = 16 Plätze.
+- **Fest, nicht belegbar** (gegen Aussperren): PTT am Mikrofon, Drehregler
+  (Drehen = blättern, Drücken = bestätigen, lang = Menü/zurück). So bleibt das Menü
+  immer erreichbar, auch bei verstellter Belegung.
+- **Einstellen am Gerät:** Menü „Tasten belegen“ → gewünschte Taste drücken
+  (Lernmodus) → Funktion mit dem Drehregler wählen. „Werkseinstellung“ setzt zurück.
+- **Speicherort:** eine Datei im Datenordner (z. B. `digifunk_tasten.json`), mit
+  Vorgabebelegung; unbekannte Einträge beim Laden ignorieren, nicht abstürzen.
+- **Web-Verwaltung:** Muster der Box übernehmen (`carendmr/box/web/`: Anmeldung,
+  CSRF, nur Heimnetz), aber eigener Code in `carendmr/digifunk/` – Box-Code nicht
+  ändern. Widerspricht Punkt 4 unter „Einrichtung out of the box“ („keine
+  Web-Verwaltung nötig“) → dort entscheiden: Menü zuerst, Web als zweiter Schritt?
+- Gleicher Mechanismus später auch für Tastatur-Kürzel möglich.
+
 
 ### Tastatur
 
