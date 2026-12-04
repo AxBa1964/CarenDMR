@@ -101,6 +101,8 @@ def execute_live_voice_once(
 ) -> VoiceTransmitResult:
     """Sendet PCM fortlaufend. Nach Ende des Iterators folgen nur Pad/Terminator."""
     source_id = config.dmr_id
+    # Repeater-ID = Anmeldekennung (mit Gerätezusatz), Absender = DMR-ID.
+    repeater_id = getattr(config, "hotspot_id", source_id)
     stream_id = secrets.randbelow(0xFFFFFFFF) + 1
     reference_flow = platform.system() in {"Darwin", "Windows"}
     sequence = 0 if reference_flow else secrets.randbelow(256)
@@ -242,7 +244,7 @@ def execute_live_voice_once(
             f"SequencePolicy={'zero-reference' if reference_flow else 'random-existing'}",
         )
         header = _packet(sequence=sequence, source_id=source_id, destination_id=destination_id,
-                         repeater_id=source_id, timeslot=timeslot, call_type=call_type,
+                         repeater_id=repeater_id, timeslot=timeslot, call_type=call_type,
                          frame_class=DmrdFrameClass.DATA_SYNC, stream_id=stream_id,
                          payload=_encode_full_lc_burst(lc, 0x01),
                          data_type=DmrdDataType.VOICE_LC_HEADER.value)
@@ -424,7 +426,7 @@ def execute_live_voice_once(
                 voice_no = number
             packet = _packet(
                 sequence=sequence, source_id=source_id, destination_id=destination_id,
-                repeater_id=source_id, timeslot=timeslot, call_type=call_type,
+                repeater_id=repeater_id, timeslot=timeslot, call_type=call_type,
                 frame_class=frame_class, stream_id=stream_id,
                 payload=bytes(burst), voice_no=voice_no,
             )
@@ -493,7 +495,7 @@ def execute_live_voice_once(
             f"Dst={destination_id};TS={timeslot};CallType={call_type};VoiceBursts={voice}",
         )
         terminator = _packet(sequence=sequence, source_id=source_id, destination_id=destination_id,
-                             repeater_id=source_id, timeslot=timeslot, call_type=call_type,
+                             repeater_id=repeater_id, timeslot=timeslot, call_type=call_type,
                              frame_class=DmrdFrameClass.DATA_SYNC, stream_id=stream_id,
                              payload=_encode_full_lc_burst(lc, 0x02),
                              data_type=DmrdDataType.TERMINATOR_WITH_LC.value)

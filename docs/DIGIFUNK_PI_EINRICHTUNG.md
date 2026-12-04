@@ -200,3 +200,18 @@ Papagei-Antwort zuerst nicht gehört, BrandMeister „Last Heard“ zeigte nicht
 angemeldet. Mit `Stop-Service UDPProvider` kommt der Papagei am Pi 5 zurück –
 **erster Funktest DigiFunk erfolgreich (04.12.2026)**. `--box` schreibt keine
 Protokolldatei (nur Konsole).
+
+## 9. Eigene Hotspot-Kennung (ab 0.2.1.214)
+
+Damit DigiFunk und der PC (UDPProvider) gleichzeitig angemeldet sein können:
+
+```bash
+cd ~/CarenDMR
+git pull
+.venv/bin/python main.py --box-web
+```
+
+In **DMR-Station** als DMR-ID die 9-stellige Kennung eintragen, z. B. `263219802`
+(DMR-ID 2632198 + Zusatz 02; Zusatz im BrandMeister-Selfcare frei wählen, keiner
+doppelt). Kennwort leer lassen = bleibt. Speichern, Strg+C, dann Papagei-Test
+(Abschnitt 8) – diesmal mit laufendem UDPProvider am PC.

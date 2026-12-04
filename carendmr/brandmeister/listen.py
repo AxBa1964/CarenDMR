@@ -290,6 +290,7 @@ def listen_receive_only(
             activate_dynamic_talkgroup(
                 client.transport,
                 dmr_id=config.dmr_id,
+                repeater_id=config.hotspot_id,
                 talkgroup=target_talkgroup,
                 timeslot=target_timeslot,
                 call_type=target_call_type,
@@ -368,7 +369,7 @@ def listen_receive_only(
                 if not first_datagram_marked:
                     timing_mark("RX_ERSTES_UDP_DATAGRAMM", f"{len(datagram)} Byte; Start={datagram[:4]!r}")
                     first_datagram_marked = True
-                if is_master_pong(datagram, config.dmr_id):
+                if is_master_pong(datagram, config.hotspot_id):
                     pongs += 1
                     continue
                 if not datagram.startswith(b"DMRD"):

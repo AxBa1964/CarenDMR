@@ -170,7 +170,7 @@ def execute_locked_parrot_voice_once(
     monotonic=time.monotonic, sleep=time.sleep,
 ) -> ParrotVoiceResult:
     packets = build_locked_parrot_voice_packets(
-        source_id=config.dmr_id, repeater_id=config.dmr_id,
+        source_id=config.dmr_id, repeater_id=config.hotspot_id,
         stream_id=stream_factory(), first_sequence=sequence_factory(),
         pcm_samples=pcm_samples, encoder=encoder,
     )

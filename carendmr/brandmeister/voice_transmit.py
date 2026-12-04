@@ -75,7 +75,7 @@ def build_voice_packets(*, source_id, repeater_id, destination_id, timeslot, cal
     return tuple(packets)
 
 def execute_voice_once(config: BrandMeisterConfig, *, destination_id:int, timeslot:int, call_type:DmrdCallType, pcm_samples:tuple[int,...], encoder:AmbeEncoder, client_factory=BrandMeisterClient, sequence_factory=lambda:secrets.randbelow(256), stream_factory=lambda:secrets.randbelow(0xFFFFFFFF)+1, monotonic=time.monotonic, sleep=time.sleep):
-    packets=build_voice_packets(source_id=config.dmr_id,repeater_id=config.dmr_id,destination_id=destination_id,timeslot=timeslot,call_type=call_type,stream_id=stream_factory(),first_sequence=sequence_factory(),pcm_samples=pcm_samples,encoder=encoder)
+    packets=build_voice_packets(source_id=config.dmr_id,repeater_id=config.hotspot_id,destination_id=destination_id,timeslot=timeslot,call_type=call_type,stream_id=stream_factory(),first_sequence=sequence_factory(),pcm_samples=pcm_samples,encoder=encoder)
     client=client_factory(config); sent=voice=0; authenticated=False; closed=False; start=0.0
     try:
         timing_mark("TX_LOGIN_START")

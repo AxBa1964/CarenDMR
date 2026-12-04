@@ -194,8 +194,8 @@ Domain · BrandMeister · FM-Funknetz · Audio · Vocoder (MD380-Bridge ARM64)
 
 ## Offene Entscheidungen
 
-1. **Hotspot-Kennung mit Suffix** (DMR-ID + 01…99), damit DigiFunk, Desktop und
-   Test-Box gleichzeitig laufen können – betrifft den gemeinsamen Kern. **Dringend:**
+1. **Hotspot-Kennung mit Suffix** (DMR-ID + 01…99) – **gebaut in 0.2.1.214**, Pi-Test
+   offen. Damit können DigiFunk, Desktop und Test-Box gleichzeitig laufen. Anlass:
    Am 04.12. blockierte der UDPProvider am PC (gleiche DMR-ID) das Senden des Pi 5.
    Absender-ID bleibt die 7-stellige DMR-ID, nur die Anmeldekennung bekommt das
    Suffix. Ob das Hotspot-Kennwort für alle Suffixe gilt: im BrandMeister-Selfcare prüfen.

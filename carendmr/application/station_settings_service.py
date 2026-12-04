@@ -73,7 +73,11 @@ class StationSettingsService:
     def draft(self) -> dict:
         """Werte für den Einrichtungsdialog (vorhandene oder Vorgaben)."""
         try:
-            data = self._store.load().to_dict()
+            loaded = self._store.load()
+            data = loaded.to_dict()
+            # Mit Gerätezusatz die volle Hotspot-Kennung zeigen (263219802),
+            # damit Speichern ohne Änderung den Zusatz behält.
+            data["dmr_id"] = loaded.hotspot_id
         except ValueError:
             data = {}
         default_master = next(
@@ -114,7 +118,10 @@ class StationSettingsService:
         data.update(
             {
                 "callsign": callsign.strip().upper(),
+                # 7 Stellen = ohne Gerätezusatz, 9 Stellen = DMR-ID + Zusatz
+                # (wird in BrandMeisterConfig.from_dict aufgeteilt).
                 "dmr_id": int(dmr_id),
+                "hotspot_suffix": 0,
                 "password": password,
                 "host": host.strip(),
                 "port": int(port),

@@ -10,6 +10,10 @@ from typing import Any
 
 
 DEFAULT_PACKAGE_ID = "MMDVM_MMDVM_HS_Hat"
+#: Größte persönliche DMR-ID (7 Stellen). Eine 9-stellige Eingabe ist
+#: DMR-ID + zweistelliger Gerätezusatz (BrandMeister-Hotspot-Kennung).
+MAX_RADIO_ID = 9_999_999
+MIN_HOTSPOT_ID_WITH_SUFFIX = 100_000_000
 LEGACY_PACKAGE_IDS = {"MMDVM_HS_Hat"}
 
 
@@ -29,6 +33,18 @@ class BrandMeisterConfig:
     software_id: str = "20260728_CarenDMR"
     package_id: str = "MMDVM_MMDVM_HS_Hat"
     timeout_seconds: float = 5.0
+    #: Gerätezusatz 1–99 (0 = keiner). Angemeldet wird dann mit
+    #: ``dmr_id * 100 + hotspot_suffix`` (z. B. 263219802), gesendet weiter
+    #: mit der 7-stelligen ``dmr_id`` als Absender. So können mehrere Geräte
+    #: mit derselben DMR-ID gleichzeitig bei BrandMeister angemeldet sein.
+    hotspot_suffix: int = 0
+
+    @property
+    def hotspot_id(self) -> int:
+        """Anmeldekennung bei BrandMeister (RPTL/RPTK/RPTC/Ping, Repeater-ID)."""
+        if self.hotspot_suffix:
+            return self.dmr_id * 100 + self.hotspot_suffix
+        return self.dmr_id
 
     def validate(self) -> None:
         if not self.host.strip():
@@ -37,6 +53,12 @@ class BrandMeisterConfig:
             raise ValueError("Der UDP-Port muss zwischen 1 und 65535 liegen.")
         if not 1 <= self.dmr_id <= 0xFFFFFFFF:
             raise ValueError("Die DMR-ID muss eine positive Zahl sein.")
+        if not 0 <= self.hotspot_suffix <= 99:
+            raise ValueError("Der Gerätezusatz muss zwischen 01 und 99 liegen.")
+        if self.hotspot_suffix and self.dmr_id > MAX_RADIO_ID:
+            raise ValueError(
+                "Mit Gerätezusatz muss die DMR-ID 7-stellig sein."
+            )
         if not self.password:
             raise ValueError("Das BrandMeister-Hotspot-Passwort fehlt.")
         callsign = self.callsign.strip().upper()
@@ -67,10 +89,13 @@ class BrandMeisterConfig:
 
     @classmethod
     def from_dict(cls, data: dict[str, Any]) -> "BrandMeisterConfig":
+        dmr_id, hotspot_suffix = split_hotspot_id(
+            int(data["dmr_id"]), int(data.get("hotspot_suffix", 0) or 0)
+        )
         config = cls(
             host=str(data["host"]),
             port=int(data.get("port", 62031)),
-            dmr_id=int(data["dmr_id"]),
+            dmr_id=dmr_id,
             password=str(data["password"]),
             callsign=str(data["callsign"]).upper(),
             latitude=float(data.get("latitude", 0.0)),
@@ -82,9 +107,26 @@ class BrandMeisterConfig:
             software_id=str(data.get("software_id", "20260728_CarenDMR")),
             package_id=str(data.get("package_id", "MMDVM_MMDVM_HS_Hat")),
             timeout_seconds=float(data.get("timeout_seconds", 5.0)),
+            hotspot_suffix=hotspot_suffix,
         )
         config.validate()
         return config
+
+
+def split_hotspot_id(dmr_id: int, hotspot_suffix: int = 0) -> tuple[int, int]:
+    """Teilt eine 9-stellige Hotspot-Kennung in DMR-ID und Gerätezusatz.
+
+    ``263219802`` → ``(2632198, 2)``. Kürzere Werte bleiben unverändert.
+    Eine 9-stellige Kennung mit Zusatz ``00`` ist ungültig.
+    """
+    if dmr_id >= MIN_HOTSPOT_ID_WITH_SUFFIX and not hotspot_suffix:
+        radio_id, suffix = divmod(dmr_id, 100)
+        if radio_id > MAX_RADIO_ID:
+            raise ValueError("Die DMR-ID darf höchstens 9 Stellen haben (7 + Gerätezusatz).")
+        if suffix == 0:
+            raise ValueError("Der Gerätezusatz der Hotspot-Kennung muss zwischen 01 und 99 liegen.")
+        return radio_id, suffix
+    return dmr_id, hotspot_suffix
 
 
 class BrandMeisterConfigStore:

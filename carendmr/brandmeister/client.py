@@ -70,7 +70,7 @@ class BrandMeisterClient:
 
         try:
             self.state = LoginState.WAITING_LOGIN_ACK
-            self._send("RPTL", build_login_packet(self.config.dmr_id))
+            self._send("RPTL", build_login_packet(self.config.hotspot_id))
             first = self._receive_ack(
                 "Der BrandMeister-Master hat das Login nicht bestätigt."
             )
@@ -80,7 +80,7 @@ class BrandMeisterClient:
             self._send(
                 "RPTK",
                 build_auth_packet(
-                    self.config.dmr_id,
+                    self.config.hotspot_id,
                     challenge,
                     self.config.password,
                 )
@@ -93,7 +93,7 @@ class BrandMeisterClient:
             self._send(
                 "RPTC",
                 build_config_packet(
-                    dmr_id=self.config.dmr_id,
+                    dmr_id=self.config.hotspot_id,
                     callsign=self.config.callsign,
                     frequency_hz=self.config.frequency_hz,
                     latitude=self.config.latitude,
@@ -131,28 +131,28 @@ class BrandMeisterClient:
             raise BrandMeisterLoginError(
                 "Ein Heartbeat ist erst nach erfolgreicher Anmeldung möglich."
             )
-        self._send("RPTPING", build_ping_packet(self.config.dmr_id))
+        self._send("RPTPING", build_ping_packet(self.config.hotspot_id))
 
     def ping(self) -> bool:
         if self.state is not LoginState.CONNECTED or self.transport is None:
             raise BrandMeisterLoginError(
                 "Ein Ping ist erst nach erfolgreicher Anmeldung möglich."
             )
-        self._send("RPTPING", build_ping_packet(self.config.dmr_id))
+        self._send("RPTPING", build_ping_packet(self.config.hotspot_id))
         reply = self._receive()
         if is_master_nak(reply):
             self.state = LoginState.REJECTED
             raise BrandMeisterLoginError(
                 "Der Master erkennt die angemeldete Station nicht mehr."
             )
-        return is_master_pong(reply, self.config.dmr_id)
+        return is_master_pong(reply, self.config.hotspot_id)
 
     def close(self, *, send_close: bool = True) -> None:
         transport, self.transport = self.transport, None
         if transport is not None:
             if send_close and self.state is LoginState.CONNECTED:
                 try:
-                    packet = build_close_packet(self.config.dmr_id)
+                    packet = build_close_packet(self.config.hotspot_id)
                     self.packet_logger.log("TX", "BrandMeister", "RPTCL", packet)
                     transport.send(packet)
                 except Exception:

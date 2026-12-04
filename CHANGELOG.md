@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1.214 – Hotspot-Kennung mit Gerätezusatz (betrifft Desktop, Box und DigiFunk)
+
+- **Mehrere Geräte mit derselben DMR-ID gleichzeitig:** Als DMR-ID kann jetzt auch die 9-stellige BrandMeister-Hotspot-Kennung eingetragen werden (DMR-ID + Gerätezusatz 01–99, z. B. 263219802). Angemeldet wird mit dieser Kennung (RPTL/RPTK/RPTC, Ping, Abmeldung, Repeater-ID der DMRD-Pakete), gesendet weiter mit der 7-stelligen DMR-ID als Absender. Das Hotspot-Kennwort gilt laut BrandMeister für alle Zusätze einer DMR-ID.
+- Anlass: Am 04.12. blockierte der UDPProvider am PC (gleiche DMR-ID) das Senden des DigiFunk-Pi.
+- `BrandMeisterConfig`: neues Feld `hotspot_suffix` (0 = keiner, Vorgabe) und Eigenschaft `hotspot_id`; eine 9-stellige Eingabe wird in DMR-ID und Zusatz geteilt (`split_hotspot_id`), Zusatz 00 wird abgelehnt. Alte Dateien ohne Feld laden unverändert – **ohne Zusatz ändert sich nichts.**
+- Stationseinrichtung (Desktop-Ersteinrichtung, Box-Web-Verwaltung): zeigt die volle Kennung; 7 Stellen eintragen = Zusatz entfernen.
+- Tests `tests/test_hotspot_kennung_021214.py`.
+
 ## 0.2.1.213 – Box: Update-Prüfung beim Start vor dem Empfang
 
 - **Reihenfolge beim Start:** „Box bereit“ → Update-Prüfung → ggf. Update-Ansage (abgewartet) → erst dann Verbindung zur Start-Talkgroup. Bisher kam die Ansage 20 s später mitten in den laufenden Empfang (Pi-Test 04.12.).

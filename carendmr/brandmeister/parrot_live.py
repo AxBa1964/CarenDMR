@@ -73,7 +73,7 @@ def execute_locked_parrot_once(
 
     plan = build_locked_parrot_test_plan(
         source_id=config.dmr_id,
-        repeater_id=config.dmr_id,
+        repeater_id=config.hotspot_id,
         stream_id=stream_factory(),
         first_sequence=sequence_factory(),
     )

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.213
+# CarenDMR 0.2.1.214
+
+Mehrere Geräte mit derselben DMR-ID gleichzeitig: Als DMR-ID kann die 9-stellige Hotspot-Kennung (DMR-ID + 01–99, z. B. 263219802) eingetragen werden. Ohne Zusatz ändert sich nichts.
+
+Aus 0.2.1.213:
 
 Box: Beim Start wird erst nach Updates gesehen und ein Update angesagt, danach startet der Empfang.
 

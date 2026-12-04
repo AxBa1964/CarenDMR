@@ -28,7 +28,8 @@ def normalize_call_type(call_type: str) -> str:
 
 
 def build_dynamic_tg_packets(*, dmr_id: int, talkgroup: int, timeslot: int,
-                             stream_id: int | None = None, call_type: str = "group") -> tuple[bytes, ...]:
+                             stream_id: int | None = None, call_type: str = "group",
+                             repeater_id: int | None = None) -> tuple[bytes, ...]:
     """Erzeugt einen vollständigen gültigen stummen DMR-Gruppenruf."""
     talkgroup, timeslot = validate_receive_target(talkgroup, timeslot)
     call_type = normalize_call_type(call_type)
@@ -39,7 +40,7 @@ def build_dynamic_tg_packets(*, dmr_id: int, talkgroup: int, timeslot: int,
     if stream_id is None:
         stream_id = secrets.randbelow(0xFFFFFFFF) + 1
     return build_silent_call_fixture(
-        source_id=dmr_id, repeater_id=dmr_id, destination_id=talkgroup,
+        source_id=dmr_id, repeater_id=repeater_id or dmr_id, destination_id=talkgroup,
         timeslot=timeslot, stream_id=stream_id,
         call_type=DmrdCallType.GROUP,
     ).to_bytes()
@@ -47,6 +48,7 @@ def build_dynamic_tg_packets(*, dmr_id: int, talkgroup: int, timeslot: int,
 
 def activate_dynamic_talkgroup(transport, *, dmr_id: int, talkgroup: int,
                                timeslot: int, call_type: str = "group", pause_seconds: float = 0.06,
+                               repeater_id: int | None = None,
                                sleep: Callable[[float], None] = time.sleep) -> None:
     """Sendet einen vollständigen stummen Gruppenruf über die Login-Sitzung.
 
@@ -54,7 +56,8 @@ def activate_dynamic_talkgroup(transport, *, dmr_id: int, talkgroup: int,
     Aktivierungsruf wäre bereits ein echter privater DMR-Ruf.
     """
     packets = build_dynamic_tg_packets(
-        dmr_id=dmr_id, talkgroup=talkgroup, timeslot=timeslot, call_type=call_type
+        dmr_id=dmr_id, talkgroup=talkgroup, timeslot=timeslot, call_type=call_type,
+        repeater_id=repeater_id,
     )
     for index, packet in enumerate(packets):
         sent = transport.send(packet)
