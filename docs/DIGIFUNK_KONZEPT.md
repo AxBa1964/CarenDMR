@@ -320,7 +320,8 @@ Kommandozeile einrichten können:
 - ✔ A4 Weitere Netze (YSF/C4FM …): umsetzen, was geht; **Architektur von Anfang an
      für weitere Netze offen** (Netz als austauschbarer Baustein).
 - ✔ A5 Zeitschlitz, Gruppe/Privat, Papagei 9990 privat wie am Desktop.
-- ✔ A6 Aufnahmen von Empfang und Sendung.
+- ✔ A6 Aufnahmen von Empfang und Sendung auf Tastendruck, 7 Tage aufheben,
+     herunterladbar (Web, Stufe 2).
 
 ### B. Bedienung
 - ✔ B1 Drei Eingabewege (Touch, Tastatur, Bedienfeld), eine Bedienlogik.
@@ -331,33 +332,73 @@ Kommandozeile einrichten können:
 - ✔ B5 PTT auf allen Wegen: Mikrofon, Bildschirm, Leertaste; ggf. zusätzliche
      PTT-Taste oben am Gehäuse.
 - ✔ B6 Ansagen (Piper) übernehmen, abschaltbar.
+- ✔ B7 PTT-Taste oben am Gehäuse (eigener GPIO).
+- ✔ B8 Lautstärke über Drehregler, Taste und Touch (eigener Lautstärkeknopf
+     vorerst nicht).
 
 ### C. Anzeige
 - ✔ C1 Elecrow 7" 1024×600 Touch, Qt (PySide6) im Vollbild.
-- ✔ C2 QRZ-Daten, Karte, Pegel vorsehen, je nach Platz auf dem Display.
+- ✔ C2 QRZ-Daten und Pegel vorsehen, je nach Platz auf dem Display. Statt Kartenbild
+     reichen **Entfernung und Richtung** zur Gegenstation.
 - ✔ C3 Helligkeit, Nachtmodus, Bildschirmschoner optional und einstellbar.
 
 ### D. Ton, Mikrofon, LEDs
 - ✔ D1 USB-Soundkarte (Vorschlag UGREEN), HDMI nie als Tonausgabe.
 - ✔ D2 Handmikrofon Retevis RT95 (RJ45), Belegung erst im Handbuch prüfen.
-- ✔ D3 LEDs Senden und Empfang.
+- ✔ D3 Zwei LEDs: grün (Empfang), rot (Senden). Fehler als Blinkcode, passend zum
+     Statustext auf dem Display.
 - ✔ D4 Eingebauter Lautsprecher (PAM8302) **und** Kopfhörerbuchse; eingesteckter
      Kopfhörer schaltet den Lautsprecher ab.
 - ✔ D5 RT95-Mikrofon nutzen mit PTT, P1–P4 und Ziffernfeld (TG-Eingabe, Favoriten).
-     **Wie das Mikrofon die Tasten überträgt (Datenleitung, Widerstandsnetz o. ä.),
-     ist unbekannt – vor der Planung prüfen (Handbuch, Messung).**
+     Belegung und Übertragung: Abschnitt „Handmikrofon RT95“ unten.
 
 ### E. Einrichtung und Betrieb
 - ✔ E1 Ein Installationsbefehl, Ersteinrichtung am Touchscreen, Autostart.
 - ✔ E2 Protokolldatei `logs/digifunk.log`.
 - ✔ E3 Einstellungen am Gerät Stufe 1, Web-Verwaltung Stufe 2.
 - ✔ E4 Updates wie bei der Box (prüfen + installieren am Gerät).
-- ✔ E5 Ein/Aus-Schalter mit sauberem Herunterfahren, schon im Prototyp.
+- ✔ E5 Ein/Aus-**Taster** mit sauberem Herunterfahren (Anschluss J2 des Pi 5, kein
+     GPIO), schon im Prototyp.
 - ✔ E6 Nur WLAN (LAN nicht nach außen).
+- ✔ E7 Mehrere Stationen/Rufzeichen am Gerät umschaltbar.
+- ✔ E8 Sprachen Deutsch und Englisch von Anfang an (Oberfläche und Ansagen).
+- ✔ E9 Veröffentlichung auf dk7ee.de am Ende vorgesehen.
+- ✔ E10 Box-Funktionen übernehmen: „Wer war das?“, „Zuletzt gehört“, Kontakte-Update,
+     Verbindungswächter, Sendezeitbegrenzung 0–300 s. Neue Funktionen kommen dazu.
 
 ### F. Prototyp (Tischaufbau)
 - ✔ F1 Alle Teile vorhanden; RJ45-Buchse wird aus dem RT95 ausgelötet.
 - ? F2 GPIO-Zuordnung festlegen (14 GPIO, Drehregler an 3,3 V).
+
+### Handmikrofon RT95 (Recherche 04.12.2026)
+
+Stecker: 8-polig modular (RJ45). Belegung laut RT95-Handbuch, Abschnitt „MIC
+Connector Diagram (in the front view of connector)“ (Seite 6 der Mehrsprachen-Anleitung):
+
+| Pin | Signal | Verwendung am Pi 5 |
+|---|---|---|
+| 1 | GND | Masse |
+| 2 | PTT | GPIO (gegen Masse, Pull-up) |
+| 3 | MIC | Mikrofoneingang USB-Soundkarte |
+| 4 | MIC GND | Masse der Soundkarte |
+| 5 | UP | GPIO |
+| 6 | DOWN | GPIO |
+| 7 | +5V | Versorgung des Mikrofons vom Pi (5 V) |
+| 8 | Key Pad Serial Data | UART-Empfang des Pi (Ziffernfeld, PA–PD, A/B) |
+
+- Hamlib (Pull Request 2233, Anytone AT-778UV/RT95) bestätigt: Pin 8 serielle
+  Eindrahtleitung, **9600 Baud 8N1, halbduplex**, Pin 2 PTT gegen Masse; Tastendruck
+  als Rahmen `41 00 01 00 <Taste> 00 00 06`. Für das RT95 dort ungetestet,
+  Tastencodes nicht gefunden.
+- **Vor dem Anschluss messen (nicht geraten):** Pegel an Pin 8, 5 und 6. Liegen dort
+  5 V, braucht der Pi (GPIO nur 3,3 V!) einen Spannungsteiler oder Pegelwandler.
+- **Tastencodes ermitteln:** Im Tischaufbau Pin 8 (über Pegelanpassung) an den
+  UART-Eingang, jede Taste drücken und die Bytes mitschreiben (kleines Mitschreib-Werkzeug).
+- Mikrofonkapsel: ob sie Vorspannung der Soundkarte braucht oder über +5 V verstärkt
+  wird, am Gerät prüfen.
+- GPIO-Bilanz neu: 8 Tasten + Drehregler 3 + PTT Mikrofon + PTT oben + UP/DOWN 2 +
+  2 LEDs + UART-RX 1 = **18 GPIO** (Pi 5: 26 nutzbar, ohne Portexpander, auch mit I2S).
+  Ein/Aus-Taster an J2 braucht keinen GPIO.
 
 ### G. Gehäuse (zuletzt)
 - ✔ G1 Senkrechte Front, Funkgerät-Optik, Display links, Drehregler rechts.
