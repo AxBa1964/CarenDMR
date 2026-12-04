@@ -195,4 +195,8 @@ derselben DMR-ID beenden** (siehe oben).
 (Standardgerät) → „Standard-Wiedergabegerät konnte nicht geöffnet werden“.
 Lösung: in der Web-Verwaltung „USB Audio Device: - (hw:2,0)“ für beide wählen. Die
 Soundkarte meldet sich in PipeWire als **Unitek Y-247A**. Danach: Senden läuft,
-Papagei-Antwort noch nicht gehört – in Klärung (Log `logs/carendmr.log`).
+Papagei-Antwort zuerst nicht gehört, BrandMeister „Last Heard“ zeigte nichts.
+**Ursache:** Der Windows-Dienst UDPProvider am PC war mit derselben DMR-ID
+angemeldet. Mit `Stop-Service UDPProvider` kommt der Papagei am Pi 5 zurück –
+**erster Funktest DigiFunk erfolgreich (04.12.2026)**. `--box` schreibt keine
+Protokolldatei (nur Konsole).

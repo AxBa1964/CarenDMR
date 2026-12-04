@@ -108,9 +108,9 @@ CarenFM-Freigabe (Abschnitt 4).
       bleibt geschlossen, ohne Monitor. **Name 04.12.: DigiFunk** (Gerätename `digifunk`,
       Raspberry Pi OS 64-bit mit Desktop). Offen: Repo anlegen, Kern gemeinsam nutzen
       (Abhängigkeit statt Kopie). Anzeige 0.2.1.204/205 war Test, ist ohne Display inaktiv.
-- [ ] **DigiFunk** (`docs/DIGIFUNK_KONZEPT.md`): Elecrow 7" und Repo = CarenDMR bestätigt;
-      Trennregeln Box/DigiFunk dort. Pi 5 läuft, Codec ok (12 %, 04.12.). **Nutzer:**
-      USB-Ton anstecken, PySide6-Test (`docs/DIGIFUNK_PI_EINRICHTUNG.md`); Drehregler offen.
+- [ ] **DigiFunk** (`docs/DIGIFUNK_KONZEPT.md`, `docs/DIGIFUNK_PI_EINRICHTUNG.md`): Pi 5
+      eingerichtet, Codec 12 %, PySide6 6.10.1, Ton USB (Unitek), **Papagei ok 04.12.**
+      Nächstes (nach „jetzt umsetzen“): Hotspot-Kennung mit Suffix, dann Oberfläche.
 - **Entscheidung 04.12. (ergänzt 03.12.):** Box für Blinde funktioniert vollständig ohne
       Monitor. Ein Monitor ist nur Hilfe für den Betreuer vor Ort (prüfen ohne Rechner):
       optional, ohne Einbau-Display, keine aufwendige Oberfläche. Anzeige als eigener,

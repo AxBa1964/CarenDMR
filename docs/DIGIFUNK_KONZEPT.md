@@ -195,7 +195,12 @@ Domain · BrandMeister · FM-Funknetz · Audio · Vocoder (MD380-Bridge ARM64)
 ## Offene Entscheidungen
 
 1. **Hotspot-Kennung mit Suffix** (DMR-ID + 01…99), damit DigiFunk, Desktop und
-   Test-Box gleichzeitig laufen können – betrifft den gemeinsamen Kern.
+   Test-Box gleichzeitig laufen können – betrifft den gemeinsamen Kern. **Dringend:**
+   Am 04.12. blockierte der UDPProvider am PC (gleiche DMR-ID) das Senden des Pi 5.
+   Absender-ID bleibt die 7-stellige DMR-ID, nur die Anmeldekennung bekommt das
+   Suffix. Ob das Hotspot-Kennwort für alle Suffixe gilt: im BrandMeister-Selfcare prüfen.
+7. **Protokolldatei** von Anfang an (`logs/digifunk.log`), damit Fehler ohne
+   Konsole nachvollziehbar sind.
 2. **Ton:** USB-Soundkarte/-Headset oder I2S wie in der Box.
 3. **Bedienfeld:** Anzahl Tasten (Vorschlag 4 + PTT + Drehregler) und Belegung.
 4. **Netze zum Start:** nur DMR, oder DMR + FM (FM wartet auf Freigabe CarenFM).
