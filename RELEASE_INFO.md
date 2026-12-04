@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.215
+# CarenDMR 0.2.1.216
+
+DigiFunk: Strg+C und Strg+Q beenden sauber; das Protokoll zeigt Bildschirm-Angaben.
+
+Aus 0.2.1.215:
 
 DigiFunk: erste Hauptansicht für Touch und Tastatur (`python main.py --digifunk`, am PC mit `--fenster`). Box unverändert.
 

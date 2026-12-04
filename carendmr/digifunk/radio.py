@@ -233,6 +233,14 @@ class DigiFunkRadio:
         return tuple(slots)
 
     def select(self, channel: Channel) -> None:
+        if not channel.name:
+            # Name einmal beim Wählen nachschlagen – nicht bei jeder Anzeige (0.2.1.216).
+            try:
+                name = self.backend.channel_name(channel.talkgroup)
+            except Exception:
+                name = ""
+            if name:
+                channel = Channel(channel.talkgroup, name, channel.timeslot, channel.call_type)
         self.channel = channel
         if self._on_channel_changed is not None:
             self._on_channel_changed(self.network, channel)
@@ -332,9 +340,7 @@ class DigiFunkRadio:
             state, message = backend.state()
         except Exception as error:
             state, message = "error", str(error)
-        name = ""
-        if self.channel is not None:
-            name = self.channel.name or backend.channel_name(self.channel.talkgroup)
+        name = self.channel.name if self.channel is not None else ""
 
         def safe(getter, fallback):
             try:

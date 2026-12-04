@@ -29,6 +29,8 @@ from carendmr.digifunk.i18n import tr
 from carendmr.digifunk.radio import VOLUME_MAX, Channel, DigiFunkRadio, RadioStatus, format_age
 from carendmr.digifunk.settings import LANGUAGES, LastChannel, SettingsStore
 
+from carendmr.version import get_version
+
 _log = logging.getLogger("carendmr.digifunk")
 
 REFRESH_MS = 200
@@ -303,6 +305,9 @@ class DigiFunkWindow(QMainWindow):
     }
 
     def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
+        if event.key() == Qt.Key.Key_Q and event.modifiers() & Qt.KeyboardModifier.ControlModifier:
+            self.close()  # Strg+Q beendet (0.2.1.216)
+            return
         if event.key() == Qt.Key.Key_Space:
             if not event.isAutoRepeat():
                 self.ptt_down()
@@ -409,9 +414,11 @@ def run_digifunk(project_root: Path, *, windowed: bool = False) -> int:
     from carendmr.digifunk.logs import configure_digifunk_logging
 
     root = Path(project_root)
-    configure_digifunk_logging(root / "logs")
-    _log.info("DigiFunk startet (Datenordner %s)", root)
+    log_path = configure_digifunk_logging(root / "logs")
+    _log.info("DigiFunk %s startet (Datenordner %s)", get_version(), root)
+    print(f"DigiFunk startet – Protokoll: {log_path}. Beenden: Strg+C oder Strg+Q.", flush=True)
     app = QApplication.instance() or QApplication([])
+    install_quit_on_signals(app)
     settings = SettingsStore(root)
     radio = DigiFunkRadio({"dmr": DmrBackend(root)}, favorites=BoxFavoritesService(root),
                           on_channel_changed=remember_channel(settings))
@@ -427,4 +434,49 @@ def run_digifunk(project_root: Path, *, windowed: bool = False) -> int:
         window.showFullScreen()
     else:
         window.show()
-    return app.exec()
+    log_display(app, window)
+    try:
+        return app.exec()
+    finally:
+        _log.info("DigiFunk beendet")
+
+
+def install_quit_on_signals(app) -> None:
+    """Strg+C (SIGINT) und SIGTERM beenden Qt sauber (0.2.1.216).
+
+    Qt läuft in C++; Python sieht Signale nur, wenn es regelmäßig drankommt –
+    dafür sorgt ein leerer Zeitgeber.
+    """
+    import signal
+
+    def quit_app(*_args) -> None:
+        _log.info("Beenden per Signal")
+        app.quit()
+
+    for sig in (signal.SIGINT, signal.SIGTERM):
+        try:
+            signal.signal(sig, quit_app)
+        except (ValueError, OSError):  # nicht im Hauptfaden
+            pass
+    timer = QTimer(app)
+    timer.timeout.connect(lambda: None)
+    timer.start(250)
+    app._digifunk_signal_timer = timer  # am Leben halten
+
+
+def log_display(app, window) -> None:
+    """Bildschirm-Angaben ins Protokoll – hilft, wenn nichts zu sehen ist."""
+    try:
+        from PySide6.QtGui import QGuiApplication
+
+        import os
+
+        _log.info("Qt-Plattform %s, WAYLAND_DISPLAY=%s, DISPLAY=%s",
+                  QGuiApplication.platformName(), os.environ.get("WAYLAND_DISPLAY", ""),
+                  os.environ.get("DISPLAY", ""))
+        for screen in QGuiApplication.screens():
+            _log.info("Bildschirm %s: %s", screen.name(), screen.geometry())
+        _log.info("Fenster: sichtbar=%s, Vollbild=%s, Lage=%s",
+                  window.isVisible(), window.isFullScreen(), window.geometry())
+    except Exception as error:
+        _log.warning("Bildschirm-Angaben nicht lesbar: %s", error)

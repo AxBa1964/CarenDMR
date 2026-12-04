@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 04.12.2026, Version 0.2.1.215.
+Einzige Quelle für den Projektstand. Stand: 04.12.2026, Version 0.2.1.216.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -114,7 +114,8 @@ CarenFM-Freigabe (Abschnitt 4).
       (2632198) gleichzeitig verified, Papagei antwortet. **Nächstes:** DigiFunk-Oberfläche
       (neue Sitzung, wartet auf „jetzt umsetzen“).
       **Vorgehen 04.12.:** Anforderungen gesammelt (Konzept), Software → Tischaufbau → Gehäuse.
-- [ ] **0.2.1.215 DigiFunk-Hauptansicht** (Pi-5-Test): `python main.py --digifunk` – Hotlist
+- [ ] **0.2.1.215/216 DigiFunk-Hauptansicht** (Pi-5-Test; 04.12.: am Display nichts zu sehen,
+      Strg+C ging nicht → 216 behoben, Ursache Anzeige noch offen): `python main.py --digifunk` – Hotlist
       antippen, Papagei 9990 mit PTT-Fläche und Leertaste, Lautstärke, Ziffernfeld, Sprache
       umschalten, Neustart wählt letzte TG. Nächstes: Menüseiten (Favoriten, Audio, System,
       Tasten belegen), Ersteinrichtung, Autostart; dann Tischaufbau (RT95-Pegel messen).

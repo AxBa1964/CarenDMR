@@ -123,3 +123,25 @@ def test_parser_knows_digifunk():
     assert args.digifunk and args.fenster
     assert run(["--fenster"]) == 2
     assert run(["--digifunk", "--gui"]) == 2
+
+
+def test_ctrl_q_closes_window(app, tmp_path):
+    window, backend, _ = make_window(tmp_path)
+    window.show()
+    event = QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_Q, Qt.KeyboardModifier.ControlModifier, "q")
+    window.keyPressEvent(event)
+    assert backend.closed
+
+
+def test_sigint_quits_event_loop(app):
+    import signal
+
+    from carendmr.digifunk.window import install_quit_on_signals
+
+    old = signal.getsignal(signal.SIGINT)
+    try:
+        install_quit_on_signals(app)
+        handler = signal.getsignal(signal.SIGINT)
+        assert callable(handler) and handler is not signal.default_int_handler
+    finally:
+        signal.signal(signal.SIGINT, old)

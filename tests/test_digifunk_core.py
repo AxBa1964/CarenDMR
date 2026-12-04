@@ -289,3 +289,14 @@ def test_digifunk_does_not_change_box_code():
     root = Path(__file__).resolve().parents[1] / "carendmr" / "box"
     for path in root.rglob("*.py"):
         assert "digifunk" not in path.read_text(encoding="utf-8"), path
+
+
+def test_channel_name_looked_up_once_on_select():
+    radio, backend = make_radio()
+    calls = []
+    original = backend.channel_name
+    backend.channel_name = lambda tg: calls.append(tg) or original(tg)
+    radio.select(Channel(262))
+    for _ in range(5):
+        assert radio.status().channel_name == "Deutschland"
+    assert calls == [262]

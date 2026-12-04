@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.216 – DigiFunk – Beenden mit Strg+C/Strg+Q, Bildschirm-Angaben im Protokoll
+
+- **Strg+C im Terminal beendet DigiFunk jetzt sauber** (auch SIGTERM, z. B. `pkill`). Bisher fing Qt das Signal ab, und das Programm lief weiter (Pi-Test 04.12.). Zusätzlich beendet **Strg+Q** im Fenster.
+- Beim Start steht im Terminal, wo das Protokoll liegt. `logs/digifunk.log` enthält jetzt Version, Qt-Plattform, `WAYLAND_DISPLAY`/`DISPLAY`, die Bildschirme und die Fensterlage. Das hilft, wenn am Display nichts zu sehen ist.
+- Der Talkgroup-Name wird einmal beim Wählen nachgeschlagen, nicht mehr fünfmal pro Sekunde aus der BrandMeister-Liste gelesen.
+- Tests in `tests/test_digifunk_core.py` und `tests/test_digifunk_window.py` ergänzt.
+
 ## 0.2.1.215 – DigiFunk – Grundgerüst und Hauptansicht (Touch + Tastatur)
 
 - **Neu: `python main.py --digifunk`** (Vollbild, Raspberry Pi 5), `--digifunk --fenster` zum Testen am PC. Paket `carendmr/digifunk/`; Box-Code wird nur importiert, nicht geändert.
