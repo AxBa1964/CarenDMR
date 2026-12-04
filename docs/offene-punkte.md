@@ -121,6 +121,9 @@ CarenFM-Freigabe (Abschnitt 4).
       Noch: Leertaste als PTT, Ziffernfeld, Sprache umschalten, letzte TG nach Neustart.
       Nächstes: Menüseiten (Favoriten, Audio mit Pegel, System, Tasten belegen),
       Ersteinrichtung, Autostart; dann Tischaufbau (RT95-Pegel messen).
+- [ ] **Wunsch 04.12.: DigiFunk zeigt nur DMR-IDs** – Auflösung (Rufzeichen, Name, Ort, Land)
+      ist eingebaut, aber am Pi fehlt die RadioID-Datenbank. Kontakte laden im Menü,
+      in der Ersteinrichtung und automatisch (wöchentlich). Wartet auf „jetzt umsetzen“.
 - **Entscheidung 04.12. (ergänzt 03.12.):** Box für Blinde funktioniert vollständig ohne
       Monitor. Ein Monitor ist nur Hilfe für den Betreuer vor Ort (prüfen ohne Rechner):
       optional, ohne Einbau-Display, keine aufwendige Oberfläche. Anzeige als eigener,
