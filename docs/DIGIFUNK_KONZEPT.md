@@ -1,0 +1,194 @@
+# DigiFunk – Funkgerät für Sehende auf dem Raspberry Pi 5 (Grundkonzept, Stand 04.12.2026)
+
+Grundlage ist die CarenDMR-Box (`docs/CARENDMR_BOX_KONZEPT.md`). DigiFunk nutzt
+denselben Funk-Kern, ist aber für **sehende** Nutzer gebaut: Bildschirm mit Touch,
+Tastatur und ein kleines Bedienfeld mit Tasten und Drück-Drehregler.
+
+Umsetzung erst nach „jetzt umsetzen“. Bis dahin werden hier Wünsche und
+Entscheidungen gesammelt.
+
+## Abgrenzung zur CarenDMR-Box
+
+| | CarenDMR-Box | DigiFunk |
+|---|---|---|
+| Zielgruppe | Caren (blind) | Sehende |
+| Rechner | Pi 4B, 1 GB | **Pi 5, 8 GB** |
+| Betriebssystem | Pi OS Lite 64 Bit, ohne Desktop | **Pi OS 64 Bit mit Desktop** |
+| Bedienung | 12 Tasten + Ansagen | **Touch + Tastatur + Bedienfeld** |
+| Anzeige | keine (Monitor nur Betreuer-Hilfe) | **Bildschirm ist Hauptbedienung** |
+| Ansagen | Pflicht | optional (abschaltbar) |
+| Gerätename | `carendmr-box` | `digifunk` |
+
+Die Box bleibt unverändert und geschlossen (Entscheidung 03./04.12.2026).
+
+## Entschieden (bisher)
+
+- Name **DigiFunk**, Gerätename im Netz `digifunk` (04.12.2026).
+- **Raspberry Pi 5 mit 8 GB RAM** (vorhanden). Ältere Empfehlung „4 GB reichen“
+  (`docs/NOTIZEN.md`) ist damit erledigt – 8 GB geben Luft für Oberfläche,
+  Aufnahmen und mehrere Netze gleichzeitig.
+- **Raspberry Pi OS 64 Bit mit Desktop.**
+- Anmeldename im FM-Funknetz: **CarenFM** wie alle eigenen Varianten.
+- Funk-Kern wird **gemeinsam genutzt (Abhängigkeit statt Kopie)**; wie genau,
+  ist unten unter „Offene Entscheidungen“.
+
+## Hardware
+
+| Teil | Stand | Hinweis |
+|---|---|---|
+| Raspberry Pi 5, 8 GB | vorhanden | Aktivkühler nötig |
+| Netzteil 5 V / 5 A USB-C | prüfen | mit 3-A-Netzteil liefert der Pi 5 nur wenig Strom an USB – Display und Soundkarte hängen dort |
+| Monitor | vorhanden, an der Box getestet | vermutlich Elecrow 7" Display-C (1024×600, HDMI + Touch über USB, 0.2.1.204/205) – **bitte bestätigen** |
+| Micro-HDMI-Kabel/-Adapter | prüfen | Pi 5 hat zwei Micro-HDMI-Buchsen |
+| Ton | offen | Der Pi 5 hat **keine 3,5-mm-Klinke**. Wege: USB-Soundkarte/USB-Headset (einfachster Start) oder I2S wie in der Box (MAX98357A + INMP441) |
+| Tastatur | USB oder Funk-Tastatur | jede Standard-Tastatur |
+| Bedienfeld | aus Box/Mosebox-Teilen | wenige Tasten + Drück-Drehregler, siehe unten |
+| Ein/Aus | Pi 5 hat eigenen Taster + Anschluss J2 | externer Ein/Aus-Taster ohne GPIO möglich |
+| Gehäuse | offen | Pultform mit Display schräg; Lochbild am Gerät messen |
+
+Strom des Displays am Gerät messen, nicht schätzen.
+
+## Bedienkonzept
+
+### Grundsatz: drei Eingabewege, eine Bedienlogik
+
+Touch, Tastatur und Bedienfeld lösen **dieselben Aktionen** aus. Keine Funktion
+gibt es nur auf einem Weg (Ausnahme: Texteingabe, z. B. WLAN-Kennwort, geht per
+Tastatur oder Bildschirmtastatur).
+
+```text
+Touch (Qt)          ─┐
+Tastatur (Qt)        ├─► Aktionen (z. B. „TG wählen“, „lauter“, „PTT“) ─► OperatingController
+Bedienfeld (GPIO)   ─┘
+```
+
+Technisch: Das Bedienfeld wird im Programm in **Tastatur-Ereignisse** übersetzt
+(Drehen = nächstes/vorheriges Element, Drücken = Enter, lang Drücken = zurück).
+Damit funktioniert alles, was per Tastatur geht, automatisch auch mit dem
+Drehregler – nur ein Bedienmodell zu pflegen und zu testen.
+
+### Bedienfeld (Vorschlag – „nur ein paar Tasten und der Drück-Drehregler“)
+
+| Element | kurz | lang | Drehen |
+|---|---|---|---|
+| **Drück-Drehregler** | Auswahl bestätigen | zurück / Hauptansicht | in Listen blättern bzw. markierten Wert ändern (Lautstärke, TG) |
+| **PTT** | senden, solange gedrückt | – | – |
+| **Taste 1 – Lautstärke** | Drehregler stellt Lautstärke (bis Loslassen/Zeitablauf) | stumm | – |
+| **Taste 2 – Talkgroup** | Drehregler blättert Favoriten | Nummer eingeben (Bildschirm-Ziffernfeld) | – |
+| **Taste 3 – Netz** | DMR / FM / später YSF wechseln | – | – |
+| **Taste 4 – Menü** | Menü (Einstellungen, Kontakte, Aufnahmen) | Herunterfahren mit Rückfrage | – |
+
+Zusammen: 1 Drehregler + PTT + 4 Tasten = 4 + 1 + 3 (Encoder: Takt, Richtung,
+Taster) = **8 GPIO**. Reicht ohne Portexpander, auch mit I2S-Ton.
+
+Den gleichen Drück-Drehregler wie bei der Mosebox verwenden. Aus
+`docs/NOTIZEN.md` bekannt ist ein Modul mit GND, +, SW, DT, CLK (+ an 3,3 V) –
+**bitte bestätigen, dass es dasselbe ist**, und welche Pins/Bibliothek bei der
+Mosebox benutzt wurden.
+
+### Tastatur
+
+| Taste | Aktion |
+|---|---|
+| Leertaste (halten) | PTT |
+| Pfeil hoch/runter | Favoriten blättern |
+| Enter | Auswahl bestätigen / verbinden |
+| Esc | zurück |
+| F1–F4 | Hotlist-Platz 1–4 |
+| + / − | lauter / leiser |
+| Ziffern + Enter | Talkgroup direkt eingeben |
+| N | Netz wechseln |
+| M | Menü |
+| Tab | nächstes Bedienelement |
+
+PTT auf der Leertaste nur, solange kein Textfeld den Fokus hat. Belegung in einer
+Konfigurationsdatei änderbar.
+
+### Touch
+
+Große Schaltflächen (mind. ca. 10 mm, auf 7" also ca. 60 px), keine Wischgesten
+als einziger Weg. PTT auf dem Bildschirm als große Fläche (halten), zusätzlich
+„PTT einrasten“ abschaltbar.
+
+## Bildschirm (Hauptansicht, 1024×600)
+
+Baut auf der Box-Statusanzeige (0.2.1.204/205) auf, nur interaktiv:
+
+```text
+┌──────────────────────────────────────────────────────────────┐
+│ DMR ● verbunden  master2      WLAN ▂▄▆  10:42   [Menü]         │
+├──────────────────────────────────────────────────────────────┤
+│  TG 262  Deutschland            TS2 · Gruppe                    │
+│  [1: 91 World] [2: 9990 Papagei] [3: 262 DL] [4: 2623 NI/HB]    │
+├──────────────────────────────────────────────────────────────┤
+│  ▶ DL1ABC  Hans · Augsburg · Germany          0:37              │  grünes Band
+├──────────────────────────────────────────────────────────────┤
+│  Zuletzt gehört: DK7EE Axel (vor 3 Min.) · DO1XYZ …             │
+│  Lautstärke ▮▮▮▮▮▯▯▯  AGC   STUMM                     [  PTT  ] │
+└──────────────────────────────────────────────────────────────┘
+```
+
+Weitere Seiten über Menü: Favoriten, Kontakte, Netz-Einstellungen, Audio,
+Aufnahmen, System (Update, Sicherung, Herunterfahren).
+
+## Software
+
+### Oberfläche
+
+Empfehlung: **Qt (PySide6) im Vollbild**, gestartet automatisch nach der Anmeldung
+am Desktop (Kiosk-artig, Desktop bleibt für Wartung erreichbar). Gründe:
+
+- PySide6 ist im Projekt schon vorhanden (Hauptfenster, Easy) – Fokus-,
+  Tastatur- und Touch-Handling von Qt nutzen, statt es im Framebuffer selbst zu bauen.
+- 8 GB RAM und Desktop-OS → der Speicherengpass der Box (1 GB) gibt es hier nicht.
+- Framebuffer-Anzeige der Box (`carendmr/box/display/`) bleibt der Box vorbehalten.
+
+Alternative (nicht empfohlen): Web-Oberfläche im Chromium-Kiosk – Drehregler und
+PTT wären dann umständlicher anzubinden.
+
+### Aufbau
+
+```text
+Oberfläche DigiFunk (Qt, Vollbild)
+   │  Aktionen
+   ├── Eingabe: Touch · Tastatur · Bedienfeld (gpiozero/lgpio → Tastatur-Ereignisse)
+   ▼
+bootstrap.py → build_radio_core() → OperatingController
+   ▼
+Domain · BrandMeister · FM-Funknetz · Audio · Vocoder (MD380-Bridge ARM64)
+```
+
+- Funk nur über den `OperatingController` (wie alle Oberflächen).
+- Wiederverwendbar aus der Box: Favoriten, Talkgroup-Namen, Kontakte-Update,
+  Verbindungswächter, Update-/Sicherungslogik, Web-Verwaltung (optional zusätzlich).
+- Ansagen (Piper) optional übernehmen, Standard aus.
+
+### Am Pi 5 zu prüfen (nicht geraten)
+
+- Codec-Bridge ARM64 auf dem Pi 5 (Kernel mit 16-KB-Seiten) – `--codec-benchmark`.
+- GPIO über `gpiozero` mit `lgpio` am Pi 5 (anderer GPIO-Baustein RP1 als am Pi 4).
+- I2S-Overlay `googlevoicehat-soundcard`, falls I2S statt USB-Ton.
+- Touch des Displays unter dem Desktop (Wayland) ohne Zusatztreiber.
+- PySide6 für ARM64: aus pip oder aus Debian-Paketen.
+
+## Offene Entscheidungen
+
+1. **Repo:** eigenes Repo `DigiFunk` mit CarenDMR-Kern als Abhängigkeit, oder
+   vorerst Variante im CarenDMR-Repo (`carendmr/digifunk/`), bis der Kern als
+   Paket herausgelöst ist. Empfehlung: **erst im CarenDMR-Repo starten**, Kern
+   herauslösen, wenn DigiFunk läuft (vermeidet doppelte Arbeit jetzt).
+2. **Ton:** USB-Soundkarte/-Headset oder I2S wie in der Box.
+3. **Bedienfeld:** Anzahl Tasten (Vorschlag 4 + PTT + Drehregler) und Belegung.
+4. **Netze zum Start:** nur DMR, oder DMR + FM (FM wartet auf Freigabe CarenFM).
+5. **Gehäuse:** Pultgehäuse selbst drucken oder fertiges Display-Gehäuse.
+6. **Ansagen:** ganz weglassen oder optional übernehmen.
+
+## Grober Schrittplan (nach „jetzt umsetzen“)
+
+1. Pi 5 einrichten (Pi OS Desktop, `digifunk`), Codec-Bridge bauen, Benchmark.
+2. DMR-Empfang/Senden mit USB-Ton über die vorhandenen Dienste (ohne neue Oberfläche).
+3. Qt-Hauptansicht mit Touch und Tastatur.
+4. Bedienfeld: Drück-Drehregler + Tasten an GPIO, Übersetzung in Tastatur-Ereignisse.
+5. Menüseiten (Favoriten, Audio, System), Autostart.
+6. Gehäuse.
+7. Weitere Netze (FM, YSF).

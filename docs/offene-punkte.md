@@ -104,10 +104,13 @@ CarenFM-Freigabe (Abschnitt 4).
 - [ ] **Wunsch: Display + Drehgeber für Sehende** – erst entscheiden; GPIO reicht nur
       mit Portexpander CJMCU-2317 (`docs/NOTIZEN.md`).
 - [ ] **Entscheidung 03.12.: Gerät für Sehende wird ein eigenes Projekt** (Arbeitsname
-      „Digitalfunk"): Pi 5 (4 GB), Display im Gehäuse, alle Digitalmodi. CarenDMR-Box
+      „Digitalfunk"): Pi 5 (8 GB vorhanden), Display im Gehäuse, alle Digitalmodi. CarenDMR-Box
       bleibt geschlossen, ohne Monitor. **Name 04.12.: DigiFunk** (Gerätename `digifunk`,
       Raspberry Pi OS 64-bit mit Desktop). Offen: Repo anlegen, Kern gemeinsam nutzen
       (Abhängigkeit statt Kopie). Anzeige 0.2.1.204/205 war Test, ist ohne Display inaktiv.
+- [ ] **DigiFunk-Grundkonzept** (04.12.): `docs/DIGIFUNK_KONZEPT.md` – Pi 5 **8 GB**, Desktop,
+      Touch + Tastatur + Bedienfeld (4 Tasten, PTT, Drück-Drehregler). **Nutzer:** Monitor-Typ,
+      Drehregler (wie Mosebox), Ton USB/I2S und Repo-Frage bestätigen.
 - **Entscheidung 04.12. (ergänzt 03.12.):** Box für Blinde funktioniert vollständig ohne
       Monitor. Ein Monitor ist nur Hilfe für den Betreuer vor Ort (prüfen ohne Rechner):
       optional, ohne Einbau-Display, keine aufwendige Oberfläche. Anzeige als eigener,
