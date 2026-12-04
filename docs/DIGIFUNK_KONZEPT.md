@@ -316,43 +316,47 @@ Kommandozeile einrichten können:
 ### A. Funk und Netze
 - ✔ A1 DMR über BrandMeister mit eigener Hotspot-Kennung (Suffix, 0.2.1.214).
 - ✔ A2 Funk nur über den gemeinsamen Kern / `OperatingController`.
-- ? A3 FM-Funknetz zum Start oder später (wartet auf CarenFM-Freigabe).
-- ? A4 YSF/C4FM und weitere Netze: wann?
-- ? A5 Zeitschlitz/Gruppe/Privat, Papagei 9990 privat wie Desktop – übernehmen?
-- ? A6 Aufnahmen von Empfang/Sendung gewünscht?
+- ✔ A3 FM-Funknetz vorsehen wie bei CarenDMR (Anmeldename CarenFM, wartet auf Freigabe).
+- ✔ A4 Weitere Netze (YSF/C4FM …): umsetzen, was geht; **Architektur von Anfang an
+     für weitere Netze offen** (Netz als austauschbarer Baustein).
+- ✔ A5 Zeitschlitz, Gruppe/Privat, Papagei 9990 privat wie am Desktop.
+- ✔ A6 Aufnahmen von Empfang und Sendung.
 
 ### B. Bedienung
 - ✔ B1 Drei Eingabewege (Touch, Tastatur, Bedienfeld), eine Bedienlogik.
 - ✔ B2 Drück-Drehregler fest (blättern/bestätigen/Menü), PTT am Mikrofon fest.
 - ✔ B3 Übrige Tasten frei belegbar (kurz/lang), Einstellung im Menü am Gerät.
-- ? B4 Endgültige Zahl der Tasten (Entwurf: 6 rechts + 2 links).
-- ? B5 PTT auf dem Bildschirm und Leertaste zusätzlich zum Mikrofon?
-- ? B6 Ansagen (Piper): weglassen oder abschaltbar übernehmen?
+- ✔ B4 Entwurf 6 Tasten rechts + 2 links; endgültige Zahl ergibt sich aus den
+     Anforderungen (deshalb Gehäuse zuletzt).
+- ✔ B5 PTT auf allen Wegen: Mikrofon, Bildschirm, Leertaste; ggf. zusätzliche
+     PTT-Taste oben am Gehäuse.
+- ✔ B6 Ansagen (Piper) übernehmen, abschaltbar.
 
 ### C. Anzeige
 - ✔ C1 Elecrow 7" 1024×600 Touch, Qt (PySide6) im Vollbild.
-- ? C2 Inhalte Hauptansicht (Entwurf oben) – fehlt etwas (z. B. QRZ-Daten, Karte, Pegel)?
-- ? C3 Helligkeit/Nachtmodus, Bildschirmschoner?
+- ✔ C2 QRZ-Daten, Karte, Pegel vorsehen, je nach Platz auf dem Display.
+- ✔ C3 Helligkeit, Nachtmodus, Bildschirmschoner optional und einstellbar.
 
 ### D. Ton, Mikrofon, LEDs
 - ✔ D1 USB-Soundkarte (Vorschlag UGREEN), HDMI nie als Tonausgabe.
 - ✔ D2 Handmikrofon Retevis RT95 (RJ45), Belegung erst im Handbuch prüfen.
 - ✔ D3 LEDs Senden und Empfang.
-- ? D4 Eingebauter Lautsprecher + Verstärker (PAM8302) und/oder Kopfhörerbuchse
-     – schaltet die Buchse den Lautsprecher ab?
-- ? D5 Hat das RT95-Mikrofon weitere Tasten (hoch/runter), die genutzt werden sollen?
+- ✔ D4 Eingebauter Lautsprecher (PAM8302) **und** Kopfhörerbuchse; eingesteckter
+     Kopfhörer schaltet den Lautsprecher ab.
+- ✔ D5 RT95-Mikrofon nutzen mit PTT, P1–P4 und Ziffernfeld (TG-Eingabe, Favoriten).
+     **Wie das Mikrofon die Tasten überträgt (Datenleitung, Widerstandsnetz o. ä.),
+     ist unbekannt – vor der Planung prüfen (Handbuch, Messung).**
 
 ### E. Einrichtung und Betrieb
 - ✔ E1 Ein Installationsbefehl, Ersteinrichtung am Touchscreen, Autostart.
 - ✔ E2 Protokolldatei `logs/digifunk.log`.
 - ✔ E3 Einstellungen am Gerät Stufe 1, Web-Verwaltung Stufe 2.
-- ? E4 Updates: wie bei der Box (Prüfen + Installieren am Gerät) oder nur `git pull`?
-- ? E5 Sauberes Herunterfahren / Ein-Aus-Taster (J2) – nötig für Stufe 1?
-- ? E6 Netz: nur WLAN, oder auch LAN-Buchse nach außen führen?
+- ✔ E4 Updates wie bei der Box (prüfen + installieren am Gerät).
+- ✔ E5 Ein/Aus-Schalter mit sauberem Herunterfahren, schon im Prototyp.
+- ✔ E6 Nur WLAN (LAN nicht nach außen).
 
 ### F. Prototyp (Tischaufbau)
-- ? F1 Welche Teile sind vorhanden (Soundkarte, PAM8302, Lautsprecher, Taster,
-     LEDs, RJ45-Buchse), welche müssen bestellt werden?
+- ✔ F1 Alle Teile vorhanden; RJ45-Buchse wird aus dem RT95 ausgelötet.
 - ? F2 GPIO-Zuordnung festlegen (14 GPIO, Drehregler an 3,3 V).
 
 ### G. Gehäuse (zuletzt)
