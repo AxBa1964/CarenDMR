@@ -109,8 +109,8 @@ CarenFM-Freigabe (Abschnitt 4).
       Raspberry Pi OS 64-bit mit Desktop). Offen: Repo anlegen, Kern gemeinsam nutzen
       (Abhängigkeit statt Kopie). Anzeige 0.2.1.204/205 war Test, ist ohne Display inaktiv.
 - [ ] **DigiFunk** (`docs/DIGIFUNK_KONZEPT.md`): Elecrow 7" und Repo = CarenDMR bestätigt;
-      Trennregeln Box/DigiFunk dort. Pi 5 läuft (Desktop, 192.168.68.86). **Nutzer:**
-      `docs/DIGIFUNK_PI_EINRICHTUNG.md` Schritte 1–6, Ausgaben melden; Drehregler/Ton offen.
+      Trennregeln Box/DigiFunk dort. Pi 5 läuft, Codec ok (12 %, 04.12.). **Nutzer:**
+      USB-Ton anstecken, PySide6-Test (`docs/DIGIFUNK_PI_EINRICHTUNG.md`); Drehregler offen.
 - **Entscheidung 04.12. (ergänzt 03.12.):** Box für Blinde funktioniert vollständig ohne
       Monitor. Ein Monitor ist nur Hilfe für den Betreuer vor Ort (prüfen ohne Rechner):
       optional, ohne Einbau-Display, keine aufwendige Oberfläche. Anzeige als eigener,

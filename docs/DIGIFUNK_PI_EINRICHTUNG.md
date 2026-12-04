@@ -95,6 +95,10 @@ cd ~/CarenDMR
 SHA-256 (wie bei der Box). Bitte die **komplette Ausgabe** zurückmelden – besonders
 wichtig, weil der Pi 5 einen Kernel mit 16-KB-Seiten nutzt (Box: 4 KB).
 
+**Messung 04.12.2026 (Pi 5, 16-KB-Seiten, Bridge läuft ohne Umstellung):**
+Kodieren 99 % 1,78 ms, Dekodieren 99 % 0,62 ms, beide 2,40 ms = **12,0 %** des
+20-ms-Rahmens, 51,8 → 53,5 °C – „gut“. Der 4-KB-Kernel ist nicht nötig.
+
 ## 6. Ton (vor dem ersten Funktest klären)
 
 Der Pi 5 hat **keine Klinkenbuchse**. Für den ersten Test eine USB-Soundkarte oder
