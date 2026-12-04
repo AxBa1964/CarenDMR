@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.218 – Empfang auf beiden Kanälen (betrifft DigiFunk und Desktop, nicht die Tasten-Box)
+
+- **Fehler (Pi-5-Test 04.12.):** Der Empfang war in DigiFunk etwa um den Faktor 100 leiser als der Prüfton (`speaker-test`) und schlecht verständlich. `BufferedPcmOutput` öffnete das Gerät mit **einem** Kanal. Unter ALSA direkt (`hw:2,0`) kommt Mono dann nur **links** an. Der Verstärker am anderen Kanal bekam nur Übersprechen. Unter Windows verteilt das System Mono selbst, deshalb fiel es dort nicht auf.
+- Jetzt wird ein Stereo-Gerät mit 2 Kanälen geöffnet, und jedes Sample geht links **und** rechts hinaus. Ein Mono-Gerät bleibt einkanalig.
+- Gilt für alle Ausgaben über `BufferedPcmOutput`: DigiFunk, Desktop, `--box` an der Konsole und `--fm-listen`. Die Tasten-Box (`BoxMixerOutput`) ist unverändert.
+- Tests `tests/test_pcm_output_stereo_021218.py`.
+
 ## 0.2.1.217 – DigiFunk – per SSH gestartet auf dem Pi-Display
 
 - **Ursache „am Display nichts zu sehen“ (Pi-Test 04.12.):** Der Start lief per SSH. Die Sitzung kannte den Pi-Desktop nicht (`WAYLAND_DISPLAY` leer), deshalb zeichnete Qt unsichtbar („offscreen“).

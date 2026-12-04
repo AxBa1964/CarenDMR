@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.217
+# CarenDMR 0.2.1.218
+
+Empfang kommt auf beiden Kanälen der Soundkarte heraus. Bisher kam er nur links (unter Linux sehr leise, wenn der Verstärker rechts hing).
+
+Aus 0.2.1.217:
 
 DigiFunk: Auch per SSH gestartet erscheint das Fenster auf dem Pi-Display.
 

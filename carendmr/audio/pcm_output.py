@@ -42,6 +42,8 @@ class BufferedPcmOutput:
         self._level_callback = level_callback
         self._processed_tap = processed_tap
         self._stream: Any | None = None
+        # Ausgabekanäle des Geräts: Mono wird auf 2 Kanäle verdoppelt (0.2.1.218).
+        self._channels = 1
         self._buffer = bytearray()
         self._lock = threading.Lock()
         self._agc_gain = 1.0
@@ -79,9 +81,13 @@ class BufferedPcmOutput:
                 raise PcmOutputError(
                     "Das gewählte Wiedergabegerät besitzt keinen Ausgabekanal."
                 )
+            # 0.2.1.218: Auf Stereo-Geräten Mono auf BEIDE Kanäle legen. Mit
+            # channels=1 spielt ALSA direkt (hw:…) nur links – ein Verstärker am
+            # rechten Kanal bekam nur Übersprechen (DigiFunk, Pi 5, Faktor ~100 leiser).
+            self._channels = 2 if int(device["max_output_channels"]) >= 2 else 1
             self._stream = sd.RawOutputStream(
                 samplerate=self._output_sample_rate,
-                channels=1,
+                channels=self._channels,
                 dtype="int16",
                 callback=self._callback,
                 blocksize=max(1, int(round(self._output_sample_rate * 0.02))),
@@ -156,7 +162,7 @@ class BufferedPcmOutput:
         if self._muted():
             with self._lock:
                 self._buffer.clear()
-            outdata[:required] = bytes(required)
+            outdata[:required * self._channels] = bytes(required * self._channels)
             self.samples_played += frames
             if self._level_callback is not None:
                 self._level_callback(0.0)
@@ -182,11 +188,24 @@ class BufferedPcmOutput:
             if self._processed_tap is not None:
                 self._processed_tap(processed)
             chunk = struct.pack(f"<{len(processed)}h", *processed)
-        outdata[:available] = chunk
         if available < required:
-            outdata[available:required] = bytes(required - available)
+            chunk = chunk + bytes(required - available)
             self.underrun_callbacks += 1
+        if self._channels == 2:
+            chunk = self._mono_to_stereo(chunk)
+        outdata[:len(chunk)] = chunk
         self.samples_played += frames
+
+    @staticmethod
+    def _mono_to_stereo(mono: bytes) -> bytes:
+        """Mono-PCM16 → Stereo (jedes Sample links und rechts)."""
+        stereo = bytearray(len(mono) * 2)
+        low, high = mono[0::2], mono[1::2]
+        stereo[0::4] = low
+        stereo[1::4] = high
+        stereo[2::4] = low
+        stereo[3::4] = high
+        return bytes(stereo)
 
     def close(self) -> None:
         stream, self._stream = self._stream, None
