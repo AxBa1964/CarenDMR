@@ -43,6 +43,7 @@ VOICE_DISABLED = "Spracherkennung ist ausgeschaltet."
 VOICE_NOT_UNDERSTOOD = "Nicht verstanden."
 VOICE_NOTHING = "Nichts gehört."
 VOICE_CANCELLED = "Abgebrochen."
+UPDATE_UNAVAILABLE = "Update per Sprache ist auf dieser Box nicht eingerichtet."
 
 REBOOT_HINT = "Neustart. Zum Bestätigen beide Tasten 3 Sekunden weiter halten."
 REBOOT_MESSAGE = ("Die Box startet neu. Das dauert etwa eine Minute, "
@@ -155,6 +156,7 @@ class BoxKeypadActions:
         talkgroup_name: Callable[[int], str] | None = None,
         voice=None,
         voice_disabled_text: str = VOICE_DISABLED,
+        updates=None,
     ) -> None:
         self._op = operation
         self._fav = favorites
@@ -200,6 +202,8 @@ class BoxKeypadActions:
         # VoiceCommandService oder None (ausgeschaltet / nicht eingerichtet).
         self._voice = voice
         self._voice_disabled_text = voice_disabled_text
+        # Update per Sprache (0.2.1.211): ``UpdateOffer`` oder None.
+        self._updates = updates
         self._voice_ducked = False
 
     @staticmethod
@@ -825,8 +829,33 @@ class BoxKeypadActions:
             self.toggle_agc()
         elif kind == vc.NETWORK:
             self.switch_network()
+        elif kind in (vc.UPDATE_CHECK, vc.YES, vc.NO):
+            self._voice_update(kind)
         else:
             self._say.announce(VOICE_NOT_UNDERSTOOD)
+
+    @property
+    def update_pending(self) -> bool:
+        """True, solange ein Update-Angebot auf „Ja“/„Nein“ wartet."""
+        updates = self._updates
+        return bool(updates is not None and updates.pending)
+
+    def _voice_update(self, kind: str) -> None:
+        """„Prüfe Update“, „Ja“, „Nein“ (0.2.1.211). Läuft im Hintergrund-Thread."""
+        from carendmr.box.voice import commands as vc
+
+        updates = self._updates
+        if updates is None:
+            self._say.announce(UPDATE_UNAVAILABLE)
+        elif kind == vc.UPDATE_CHECK:
+            from carendmr.box.update_offer import CHECKING
+
+            self._say.announce(CHECKING)
+            self._say.announce(updates.check(), interrupt=False)
+        elif kind == vc.YES:
+            updates.confirm(lambda text: self._say.announce(text, interrupt=False))
+        else:
+            self._say.announce(updates.decline())
 
     def _voice_talkgroup(self, digits: str) -> None:
         """Talkgroup per Sprache: vorhandenen Favoriten wählen, im DMR-Netz sonst anlegen."""

@@ -677,9 +677,11 @@ class BoxWebApp:
                     info = updater.check()
                     if not info.update_available:
                         return show(message=f"Die Box ist aktuell (Version {info.installed}).")
+                    note = getattr(info, "note", "")
                     return self._render(pages.system_page(
                         csrf, message=(f"Update verfügbar: {info.available} (installiert "
-                                       f"{info.installed}, {info.behind} Änderungen)."),
+                                       f"{info.installed}, {info.behind} Änderungen)."
+                                       + (f" {note}" if note else "")),
                         update_available=True))
                 text = updater.install()
             except UpdateError as error:

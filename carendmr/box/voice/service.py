@@ -43,12 +43,14 @@ class VoiceCommandService:
         *,
         favorites: Callable[[], list[tuple[str, str]]] = lambda: [],
         gain: Callable[[], float] = lambda: 1.0,
+        confirm_words: Callable[[], bool] = lambda: False,
         max_seconds: float = DEFAULT_MAX_SECONDS,
     ) -> None:
         self._record = record
         self._recognizer = recognizer
         self._favorites = favorites
         self._gain = gain
+        self._confirm_words = confirm_words
         self._max_seconds = float(max_seconds)
         self._stop: threading.Event | None = None
         self._thread: threading.Thread | None = None
@@ -105,14 +107,19 @@ class VoiceCommandService:
             gain = float(self._gain())
         except Exception:
             gain = 1.0
+        try:
+            confirm = bool(self._confirm_words())
+        except Exception:
+            confirm = False
         pcm = to_pcm16(samples, gain)
-        text = self._recognizer.recognize(pcm, vocabulary([name for name, _ in favorites]))
+        text = self._recognizer.recognize(
+            pcm, vocabulary([name for name, _ in favorites], confirm=confirm))
         command = parse_command(text, favorites)
         _log.info("Sprachbefehl erkannt: %r → %s", text, command.kind if command else "–")
         if favorites and _needs_digit_pass(text, command):
             # Zweiter Durchgang ohne Favoritennamen (0.2.1.209): Namen können Ziffern
             # verdrängen („wide“ aus „World-wide“ statt „zwei“).
-            text2 = self._recognizer.recognize(pcm, vocabulary([]))
+            text2 = self._recognizer.recognize(pcm, vocabulary([], confirm=confirm))
             command2 = parse_command(text2, favorites)
             _log.info("Zweiter Durchgang (nur Befehle/Ziffern): %r → %s", text2,
                       command2.kind if command2 else "–")

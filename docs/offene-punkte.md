@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 04.12.2026, Version 0.2.1.210.
+Einzige Quelle für den Projektstand. Stand: 04.12.2026, Version 0.2.1.211.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -85,11 +85,10 @@ nicht wiederholbar. Pi hat **1 GB RAM**.
 Punkte 1–7 vom 02.12.2026 sind gebaut (0.2.1.188–196). Offen: FM-Senden erst nach
 CarenFM-Freigabe (Abschnitt 4).
 
-- [ ] **Wunsch 04.12.: Update per Sprache** (entschieden, wartet auf „jetzt umsetzen“):
-      Quelle nur Zweig `box-stabil` (Nutzer setzt ihn nach Pi-Test vor); „prüfe Update“ →
-      „Update auf Version … verfügbar[, kurzer Satz falls hinterlegt]. Installieren?“;
-      ◀ + ▶ halten, „ja“ sprechen = installieren, sonst nichts. Beim Start selbst prüfen
-      und ansagen, dann mit „ja“ bestätigen. Grundlage `box/updater.py`.
+- [ ] **0.2.1.211 Update per Sprache** (gebaut, Pi-Test): 1. Box per Web auf 211 bringen
+      (kommt noch von `main`). 2. Am Pi testen. 3. `tools\box_freigeben.py 0.2.1.211`.
+      4. Box einmalig umstellen (Handbuch Abschnitt 11). 5. „Prüfe Update“ → „Kein Update“;
+      echter Update-Test mit der nächsten Freigabe; Start-Ansage; „Nein“; `free -m`.
 
 
 ## 3. Hardware

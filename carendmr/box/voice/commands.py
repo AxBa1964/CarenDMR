@@ -15,6 +15,7 @@ Befehle (Beispiele):
 - „Automatik an“ / „Automatik aus“ (AGC), „Automatik“ allein = umschalten
 - „Funknetz wechseln“ / „umschalten“
 - „Hilfe“, „Abbrechen“
+- „Prüfe Update“ / „Update“; nach einem Angebot „Ja“ (installieren) / „Nein“ (0.2.1.211)
 
 Senden, Herunterfahren, Neustart, Löschen und WLAN-Einrichtung gibt es bewusst
 nicht per Sprache.
@@ -44,6 +45,9 @@ AGC_TOGGLE = "agc_toggle"
 NETWORK = "switch_network"
 HELP = "help"
 CANCEL = "cancel"
+UPDATE_CHECK = "update_check"
+YES = "yes"
+NO = "no"
 
 PARROT_TALKGROUP = "9990"
 
@@ -72,13 +76,17 @@ COMMAND_PHRASES: tuple[str, ...] = (
     "automatik an", "automatik aus",
     "funknetz wechseln", "umschalten",
     "hilfe", "abbrechen",
+    "prüfe update", "update",
 )
+# „ja“/„nein“ nur im Wortschatz, solange ein Update-Angebot auf Antwort wartet
+# (0.2.1.211) – sonst könnte „nein“ ein gesprochenes „neun“ verdrängen.
+CONFIRM_PHRASES: tuple[str, ...] = ("ja", "nein")
 
 HELP_TEXT = (
     "Sprachbefehle: Talk Group oder T G und die Ziffern einzeln, zum Beispiel Talk Group zwei sechs zwei. "
     "Lautstärke und eine Zahl von eins bis zehn, lauter, leiser. Platz eins bis vier. "
     "Papagei oder der Name eines Favoriten. Wo bin ich, Status, wer war das, wiederholen. "
-    "Stumm, Empfang an. Automatik an oder aus. Funknetz wechseln. Abbrechen.")
+    "Stumm, Empfang an. Automatik an oder aus. Funknetz wechseln. Prüfe Update. Abbrechen.")
 
 
 @dataclass(frozen=True)
@@ -112,7 +120,8 @@ def _name_tokens(name: str) -> list[str]:
 
 
 def _reserved_words() -> set[str]:
-    words = {w for phrase in COMMAND_PHRASES + DIGIT_PHRASES for w in phrase.split()}
+    words = {w for phrase in COMMAND_PHRASES + DIGIT_PHRASES + CONFIRM_PHRASES
+             for w in phrase.split()}
     return words | set(TALKGROUP_WORDS) | set(DIGITS)
 
 
@@ -126,9 +135,12 @@ def favorite_phrases(names: list[str]) -> list[str]:
     return phrases
 
 
-def vocabulary(favorite_names: list[str] | None = None) -> list[str]:
-    """Fester Wortschatz der Erkennung: Befehls-Phrasen, Ziffern, Favoritennamen."""
+def vocabulary(favorite_names: list[str] | None = None, *, confirm: bool = False) -> list[str]:
+    """Fester Wortschatz der Erkennung: Befehls-Phrasen, Ziffern, Favoritennamen;
+    mit ``confirm`` zusätzlich „ja“/„nein“ (offenes Update-Angebot)."""
     phrases = list(COMMAND_PHRASES) + list(DIGIT_PHRASES) + favorite_phrases(favorite_names or [])
+    if confirm:
+        phrases += list(CONFIRM_PHRASES)
     return list(dict.fromkeys(phrases))
 
 
@@ -202,6 +214,14 @@ def parse_command(text: str, favorites: list[tuple[str, str]] | None = None) -> 
         return cmd(CANCEL)
     if present & {"hilfe", "befehle"}:
         return cmd(HELP)
+    # „Ja“/„Nein“ nur, wenn sonst nichts gesagt wurde (0.2.1.211): Antwort auf das
+    # Update-Angebot, nie Teil eines anderen Befehls.
+    if present == {"ja"}:
+        return cmd(YES)
+    if present == {"nein"}:
+        return cmd(NO)
+    if "update" in present:
+        return cmd(UPDATE_CHECK)
 
     # Lautstärke mit Zahl, sonst lauter/leiser
     if "lautstärke" in present:
@@ -272,5 +292,5 @@ __all__ = [
     "Command", "parse_command", "vocabulary", "HELP_TEXT", "DIGITS",
     "TALKGROUP", "FAVORITE", "VOLUME_LEVEL", "LOUDER", "QUIETER", "HOTLIST", "WHERE",
     "STATUS", "WHO", "REPEAT", "MUTE", "UNMUTE", "AGC_ON", "AGC_OFF", "AGC_TOGGLE", "NETWORK", "HELP",
-    "CANCEL",
+    "CANCEL", "UPDATE_CHECK", "YES", "NO", "CONFIRM_PHRASES",
 ]

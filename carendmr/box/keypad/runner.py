@@ -338,8 +338,39 @@ def _make_voice_service(project_root: Path, voice_config, dmr_operation, actions
     def gain():
         return dmr_operation.microphone_gain
 
+    def confirm_words():
+        actions = actions_ref.get("actions")
+        return bool(actions is not None and actions.update_pending)
+
     return VoiceCommandService(record, recognizer, favorites=favorites, gain=gain,
+                               confirm_words=confirm_words,
                                max_seconds=voice_config.max_seconds)
+
+
+# Update-Prüfung beim Start (0.2.1.211): nach Begrüßung und Verbindung.
+UPDATE_CHECK_DELAY = 20.0
+
+
+def _make_update_offer(project_root: Path, announcer):
+    """``UpdateOffer`` der Box: nach „Ja“ erst ausreden lassen, dann Dienst neu starten."""
+    from carendmr.box import system_control
+    from carendmr.box.update_offer import UpdateOffer
+
+    def restart() -> None:
+        def run() -> None:
+            deadline = time.monotonic() + 30.0
+            while announcer.busy and time.monotonic() < deadline:
+                time.sleep(0.2)
+            time.sleep(1.0)
+            try:
+                system_control.restart_service()
+            except Exception as error:
+                _log.warning("Neustart nach Update fehlgeschlagen: %s", error)
+                announcer.announce("Bitte die Box einmal neu starten.", interrupt=False)
+
+        threading.Thread(target=run, daemon=True, name="box-update-restart").start()
+
+    return UpdateOffer(project_root=project_root, restart=restart)
 
 
 def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) -> int:
@@ -577,6 +608,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         dmr_default_talkgroup=lambda: default_talkgroup(project_root),
     )
     voice_service = _make_voice_service(project_root, config.voice, operation, actions_ref)
+    update_offer = _make_update_offer(project_root, announcer)
     actions = BoxKeypadActions(
         operation, favorites, announcer,
         volume_step_percent=config.volume_step_percent,
@@ -599,6 +631,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         network_switch=switcher.toggle,
         talkgroup_name=TalkgroupNames(project_root).lookup,
         voice=voice_service,
+        updates=update_offer,
     )
     actions_ref["actions"] = actions
     controller = KeypadController(actions)
@@ -679,6 +712,19 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
 
     threading.Thread(target=_contact_autoupdate, name="CarenDMR-KontaktUpdate",
                      daemon=True).start()
+
+    # Beim Start einmal still nach einem Update auf „box-stabil“ sehen (0.2.1.211).
+    # Nur mit Spracherkennung (Bestätigung per „Ja“); ohne Internet bleibt es still.
+    def _update_check_on_start() -> None:
+        if shutdown_requested.wait(UPDATE_CHECK_DELAY):
+            return
+        text = update_offer.check(quiet=True)
+        if text:
+            announcer.announce(text, interrupt=False)
+
+    if voice_service is not None:
+        threading.Thread(target=_update_check_on_start, name="CarenDMR-UpdatePruefung",
+                         daemon=True).start()
 
     say("CarenDMR-Box läuft (Tasten aktiv). Beenden mit Strg+C.")
     try:

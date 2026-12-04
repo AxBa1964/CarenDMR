@@ -371,9 +371,51 @@ Einrichtungs-WLAN von selbst. Weg B (Datei auf der Speicherkarte) geht immer.
 
 ### Update
 
-Web-Verwaltung → **System** → „Nach Updates suchen“. Gibt es eine neue
-Version, mit „Update installieren“ übernehmen. Die Box lädt die neue Version,
-installiert fehlende Pakete und startet die Box-Software neu.
+Die Box bekommt nur **freigegebene** Versionen (Zweig `box-stabil`), nie
+einen ungetesteten Entwicklungsstand.
+
+**Per Sprache** (◀ und ▶ halten, sprechen, loslassen):
+
+1. **„Prüfe Update“** (oder nur „Update“). Die Box sagt „Kein Update, Version …
+   ist aktuell“ oder „Ein Update auf Version … ist verfügbar“, ggf. mit einem
+   kurzen Satz, was neu ist.
+2. Zum Installieren innerhalb von 5 Minuten noch einmal ◀ und ▶ halten und
+   **„Ja“** sagen. „Nein“ oder nichts sagen: es wird nichts installiert.
+3. „Das Update wird installiert. Bitte die Box nicht ausschalten.“ – danach
+   „Update installiert. Die Box startet neu …“. Nach etwa einer Minute meldet
+   sie sich mit „Box bereit“.
+
+**Beim Einschalten** sieht die Box etwa 20 Sekunden nach „Box bereit“ selbst
+nach. Gibt es ein Update, sagt sie es an; bestätigt wird wie oben mit „Ja“.
+Ohne Internet bleibt sie still.
+
+**Im Browser:** Web-Verwaltung → **System** → „Nach Updates suchen“, dann
+„Update installieren“.
+
+Schlägt ein Update fehl, sagt die Box den Grund und arbeitet mit dem bisherigen
+Stand weiter.
+
+### Für den Betreuer: Version freigeben
+
+Nach einem erfolgreichen Test am Pi (PowerShell):
+
+```powershell
+cd C:\ABDevelop\CarenDMR
+.\.venv\Scripts\python.exe tools\box_freigeben.py 0.2.1.211
+```
+
+Das Skript nimmt den letzten Stand dieser Version aus `main`, zeigt den
+Hinweissatz und fragt nach. Es geht nur vorwärts. Der Hinweissatz steht in
+`box_update.json` (`{"version": "…", "hinweis": "…"}`) und wird nur angesagt,
+wenn die Version passt.
+
+**Einmalig** muss eine Box, die noch auf `main` steht, umgestellt werden (per
+SSH, nachdem die Version freigegeben ist):
+
+```bash
+cd ~/CarenDMR
+git fetch origin box-stabil && git checkout -B box-stabil --track origin/box-stabil
+```
 
 ### Sicherung
 
@@ -414,6 +456,8 @@ Die Befehle:
 - **„Stumm“**, **„Empfang an“**.
 - **„Automatik an“**, **„Automatik aus“** – AGC; „Automatik“ allein schaltet um.
 - **„Funknetz wechseln“** oder **„Umschalten“** – zwischen DMR und FM.
+- **„Prüfe Update“** – nach einer neuen Version sehen; danach **„Ja“**
+  (installieren) oder **„Nein“** (Abschnitt 11).
 - **„Hilfe“** – die Box sagt die Befehle an.
 - **„Abbrechen“** – nichts tun.
 

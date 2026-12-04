@@ -35,7 +35,7 @@ def _commit(repo: Path, version: str, extra: dict[str, str] | None = None) -> No
 def repos(tmp_path):
     upstream = tmp_path / "up"
     upstream.mkdir()
-    _git(upstream, "init", "-q", "-b", "main")
+    _git(upstream, "init", "-q", "-b", "box-stabil")
     _commit(upstream, "0.2.1.1", {"requirements-box.txt": "a\n"})
     box = tmp_path / "box"
     _git(tmp_path, "clone", "-q", str(upstream), str(box))

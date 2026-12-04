@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.210
+# CarenDMR 0.2.1.211
+
+Box: „Prüfe Update“ per Sprache, Bestätigen mit „Ja“; die Box sieht auch beim Start nach. Updates kommen nur noch aus freigegebenen Versionen (Zweig box-stabil).
+
+Aus 0.2.1.210:
 
 Sprachbefehle: Leere Erkennung am Pi behoben (Knackser beim Öffnen des Mikrofons schnitt die Sprache weg); Test zeigt Pegel und speichert die Aufnahme.
 

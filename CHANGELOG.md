@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1.211 – Box: Update per Sprache und beim Start, nur freigegebene Versionen
+
+- **Quelle `box-stabil`:** Die Box holt Updates (Sprache, Start, Web) nur noch vom Zweig `box-stabil`, nicht mehr von `main` – kein ungetesteter Stand mehr bei Caren. Eine Box auf `main` bekommt einen Hinweis mit dem einmaligen Umstell-Befehl.
+- **Freigabe:** `tools/box_freigeben.py <Version>` setzt `box-stabil` auf den letzten Stand dieser Version in `origin/main` (nur vorwärts, mit Rückfrage).
+- **Sprachbefehl „Prüfe Update“** (oder „Update“): „Kein Update, Version … ist aktuell“ oder „Ein Update auf Version … ist verfügbar“ plus optionalem Satz aus `box_update.json` (nur bei passender Version). „Ja“ binnen 5 Minuten installiert und startet den Dienst neu, „Nein“ verwirft.
+- „Ja“/„Nein“ stehen nur im Wortschatz, solange ein Angebot wartet, und gelten nur allein gesprochen (Verwechslung „nein“/„neun“). Alle neuen Wörter am Modell `vosk-model-small-de-0.15` als bekannt geprüft.
+- **Beim Start** prüft die Box nach 20 s still; nur bei neuem Update gibt es eine Ansage. Ohne Internet bleibt sie still.
+- Web-Verwaltung zeigt den Hinweissatz beim gefundenen Update.
+- Neu `carendmr/box/update_offer.py`; Tests `tests/test_box_update_sprache_021211.py`; Handbuch Abschnitte 11 und 12.
+
 ## 0.2.1.210 – Sprachbefehle: leere Erkennung am Pi behoben
 
 - **Fehler aus 0.2.1.209:** Am Pi kam nur noch leerer Text. Nachgestellt: Ein Knackser beim Öffnen des Mikrofons war das lauteste Stück; das Kürzen des leisen Endes richtete sich danach und schnitt die leise Sprache weg (von 4 s blieben 0,29 s).

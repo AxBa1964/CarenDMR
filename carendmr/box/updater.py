@@ -1,5 +1,11 @@
 """Update der Box aus dem Git-Repository (Web → System → Update, 0.2.1.195).
 
+Seit 0.2.1.211 kommen Updates nur vom Zweig ``box-stabil``: Dorthin kommt ein
+Stand erst, wenn er am Pi getestet ist (``tools/box_freigeben.py``). So bekommt
+die Box nie einen ungetesteten ``main``-Stand. Ein kurzer Hinweissatz zur
+Version steht in ``box_update.json`` (``{"version": …, "hinweis": …}``); er
+wird nur angesagt, wenn die Version passt.
+
 Die Box ist ein ``git clone`` von GitHub (Einrichtungsanleitung). Das Update
 macht genau das, was bisher von Hand per SSH lief: ``git fetch`` + nur
 Vorspulen (``merge --ff-only``) auf ``origin/main`` – nie Überschreiben, nie
@@ -10,13 +16,15 @@ Lokale Änderungen oder ein anderer Zweig → kein Update (Klartext-Hinweis).
 """
 from __future__ import annotations
 
+import json
 import re
 import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Callable, Sequence
 
-BRANCH = "main"
+BRANCH = "box-stabil"
+NOTE_FILE = "box_update.json"
 REMOTE = "origin"
 REQUIREMENTS = "requirements-box.txt"
 GIT_TIMEOUT = 120
@@ -41,6 +49,7 @@ class UpdateInfo:
     installed: str
     available: str
     behind: int
+    note: str = ""          # kurzer Satz zur neuen Version (box_update.json), sonst leer
 
     @property
     def update_available(self) -> bool:
@@ -52,8 +61,9 @@ _VERSION = re.compile(r'__version__\s*=\s*"([^"]+)"')
 
 class BoxUpdater:
     def __init__(self, project_root: Path, *, runner: Runner | None = None,
-                 python: str | None = None) -> None:
+                 python: str | None = None, branch: str = BRANCH) -> None:
         self.root = Path(project_root)
+        self.branch = branch
         self._run = runner or _default_runner
         self._python = python or str(self.root / ".venv" / "bin" / "python")
 
@@ -72,9 +82,11 @@ class BoxUpdater:
         if not (self.root / ".git").exists():
             raise UpdateError("Diese Installation ist kein Git-Ordner – Update hier nicht möglich.")
         branch = self._git("rev-parse", "--abbrev-ref", "HEAD")
-        if branch != BRANCH:
-            raise UpdateError(f"Die Box steht auf dem Zweig „{branch}“, nicht auf „{BRANCH}“. "
-                              "Update bitte von Hand.")
+        if branch != self.branch:
+            raise UpdateError(
+                f"Die Box steht auf dem Zweig „{branch}“, Updates kommen aber vom Zweig "
+                f"„{self.branch}“. Einmalig von Hand umstellen: git fetch {REMOTE} {self.branch} "
+                f"und git checkout -B {self.branch} --track {REMOTE}/{self.branch}")
         if self._git("status", "--porcelain", "--untracked-files=no"):
             raise UpdateError("Im Programmordner gibt es lokale Änderungen. Update bitte von Hand "
                               "(git status).")
@@ -84,25 +96,39 @@ class BoxUpdater:
         found = _VERSION.search(text)
         return found.group(1) if found else "?"
 
+    def _note_at(self, ref: str, version: str) -> str:
+        """Hinweissatz aus ``box_update.json`` – nur, wenn er zu ``version`` gehört."""
+        try:
+            data = json.loads(self._git("show", f"{ref}:{NOTE_FILE}"))
+        except (UpdateError, ValueError):
+            return ""
+        if not isinstance(data, dict) or str(data.get("version", "")).strip() != version:
+            return ""
+        return " ".join(str(data.get("hinweis", "")).split())
+
     def check(self) -> UpdateInfo:
         self._preflight()
+        remote_ref = f"{REMOTE}/{self.branch}"
         try:
-            self._git("fetch", "--quiet", REMOTE, BRANCH)
+            self._git("fetch", "--quiet", REMOTE,
+                      f"+refs/heads/{self.branch}:refs/remotes/{remote_ref}")
         except UpdateError as error:
             raise UpdateError(f"GitHub nicht erreichbar: {error}") from error
-        behind = int(self._git("rev-list", "--count", f"HEAD..{REMOTE}/{BRANCH}") or "0")
-        ahead = int(self._git("rev-list", "--count", f"{REMOTE}/{BRANCH}..HEAD") or "0")
+        behind = int(self._git("rev-list", "--count", f"HEAD..{remote_ref}") or "0")
+        ahead = int(self._git("rev-list", "--count", f"{remote_ref}..HEAD") or "0")
         if ahead:
             raise UpdateError("Die Box hat eigene Commits, die nicht auf GitHub sind. "
                               "Update bitte von Hand.")
-        return UpdateInfo(self._version_at("HEAD"), self._version_at(f"{REMOTE}/{BRANCH}"), behind)
+        available = self._version_at(remote_ref)
+        note = self._note_at(remote_ref, available) if behind else ""
+        return UpdateInfo(self._version_at("HEAD"), available, behind, note)
 
     def install(self) -> str:
         info = self.check()
         if not info.update_available:
             return f"Die Box ist aktuell (Version {info.installed})."
         old = self._git("rev-parse", "HEAD")
-        self._git("merge", "--ff-only", f"{REMOTE}/{BRANCH}")
+        self._git("merge", "--ff-only", f"{REMOTE}/{self.branch}")
         changed = self._git("diff", "--name-only", old, "HEAD").splitlines()
         text = f"Update von {info.installed} auf {info.available} installiert."
         if REQUIREMENTS in changed:
