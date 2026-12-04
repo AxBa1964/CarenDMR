@@ -135,6 +135,11 @@ analogen Weg über die Soundkarte. Kapselkabel kurz und geschirmt halten; das
 USB-Kabel der Soundkarte (ca. 20 cm) ist digital und unkritisch – nur kürzen,
 wenn es im Gehäuse stört.
 
+Verstärker-Eingang (PAM8302 ist mono): **nur links (Spitze) → A+, Masse (Schaft) → A−**,
+rechts (Ring) frei lassen. **Links und rechts nicht überbrücken:** Gibt ein Programm nur
+links aus, schließt der stumme rechte Kanal das Signal fast kurz (Befund 04.12.2026:
+Empfang etwa Faktor 100 leiser; seit 0.2.1.218 gibt CarenDMR Mono auf beiden Kanälen aus).
+
 Verstärker-Strom: **Vin → Pin 2 (5 V)**, **Gnd → Pin 6**, SD an Vin (immer an).
 Bild der Leiste: `hardware/digifunk/pinleiste_pi5.png` (Skript
 `pinleiste_zeichnen.py` daneben). Vor dem Stecken herunterfahren.
