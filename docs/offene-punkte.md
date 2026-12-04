@@ -85,10 +85,9 @@ nicht wiederholbar. Pi hat **1 GB RAM**.
 Punkte 1–7 vom 02.12.2026 sind gebaut (0.2.1.188–196). Offen: FM-Senden erst nach
 CarenFM-Freigabe (Abschnitt 4).
 
-- [ ] **0.2.1.211 Update per Sprache** (gebaut, Pi-Test): 1. Box per Web auf 211 bringen
-      (kommt noch von `main`). 2. Am Pi testen. 3. `tools\box_freigeben.py 0.2.1.211`.
-      4. Box einmalig umstellen (Handbuch Abschnitt 11). 5. „Prüfe Update“ → „Kein Update“;
-      echter Update-Test mit der nächsten Freigabe; Start-Ansage; „Nein“; `free -m`.
+- [ ] **0.2.1.211 Update per Sprache** (Pi-Test): 04.12. freigegeben (`box-stabil` = 211),
+      Box umgestellt. Noch: „Prüfe Update“ → „Kein Update“; „Nein“; Start-Ansage und „Ja“
+      mit der nächsten Freigabe; `free -m`.
 
 
 ## 3. Hardware
