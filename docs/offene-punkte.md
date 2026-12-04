@@ -114,12 +114,11 @@ CarenFM-Freigabe (Abschnitt 4).
       (2632198) gleichzeitig verified, Papagei antwortet. **Nächstes:** DigiFunk-Oberfläche
       (neue Sitzung, wartet auf „jetzt umsetzen“).
       **Vorgehen 04.12.:** Anforderungen gesammelt (Konzept), Software → Tischaufbau → Gehäuse.
-- [ ] **0.2.1.215–218 DigiFunk-Hauptansicht** (Pi-5-Test; 04.12.: Start per SSH lief unsichtbar
-      → 217 öffnet auf dem Pi-Display; Strg+C → 216; Empfang
-      sehr leise, Papagei nicht gehört → 218 Mono auf beide Kanäle): `python main.py --digifunk` – Hotlist
-      antippen, Papagei 9990 mit PTT-Fläche und Leertaste, Lautstärke, Ziffernfeld, Sprache
-      umschalten, Neustart wählt letzte TG. Nächstes: Menüseiten (Favoriten, Audio, System,
-      Tasten belegen), Ersteinrichtung, Autostart; dann Tischaufbau (RT95-Pegel messen).
+- [ ] **0.2.1.215–218 DigiFunk-Hauptansicht**: Pi 04.12. ok – Anzeige (auch per SSH gestartet),
+      Hotlist 1–4, Sprecher mit Dauer, Empfang laut und klar, **Papagei kommt zurück**.
+      Noch: Leertaste als PTT, Ziffernfeld, Sprache umschalten, letzte TG nach Neustart.
+      Nächstes: Menüseiten (Favoriten, Audio mit Pegel, System, Tasten belegen),
+      Ersteinrichtung, Autostart; dann Tischaufbau (RT95-Pegel messen).
 - **Entscheidung 04.12. (ergänzt 03.12.):** Box für Blinde funktioniert vollständig ohne
       Monitor. Ein Monitor ist nur Hilfe für den Betreuer vor Ort (prüfen ohne Rechner):
       optional, ohne Einbau-Display, keine aufwendige Oberfläche. Anzeige als eigener,
