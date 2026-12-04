@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.216
+# CarenDMR 0.2.1.217
+
+DigiFunk: Auch per SSH gestartet erscheint das Fenster auf dem Pi-Display.
+
+Aus 0.2.1.216:
 
 DigiFunk: Strg+C und Strg+Q beenden sauber; das Protokoll zeigt Bildschirm-Angaben.
 

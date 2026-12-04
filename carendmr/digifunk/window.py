@@ -417,8 +417,16 @@ def run_digifunk(project_root: Path, *, windowed: bool = False) -> int:
     log_path = configure_digifunk_logging(root / "logs")
     _log.info("DigiFunk %s startet (Datenordner %s)", get_version(), root)
     print(f"DigiFunk startet – Protokoll: {log_path}. Beenden: Strg+C oder Strg+Q.", flush=True)
+    note = attach_to_local_desktop()
+    if note:
+        _log.info("%s", note)
+        print(note, flush=True)
     app = QApplication.instance() or QApplication([])
     install_quit_on_signals(app)
+    warning = headless_warning(app.platformName())
+    if warning:
+        _log.warning("%s", warning)
+        print(warning, flush=True)
     settings = SettingsStore(root)
     radio = DigiFunkRadio({"dmr": DmrBackend(root)}, favorites=BoxFavoritesService(root),
                           on_channel_changed=remember_channel(settings))
@@ -439,6 +447,52 @@ def run_digifunk(project_root: Path, *, windowed: bool = False) -> int:
         return app.exec()
     finally:
         _log.info("DigiFunk beendet")
+
+
+HEADLESS_PLATFORMS = ("offscreen", "minimal", "vnc")
+
+
+def find_wayland_socket(runtime_dir: Path) -> str:
+    """Name der Wayland-Verbindung des Pi-Desktops (z. B. „wayland-0“) oder ""."""
+    try:
+        sockets = sorted(p.name for p in Path(runtime_dir).glob("wayland-*")
+                         if not p.name.endswith(".lock"))
+    except OSError:
+        return ""
+    return sockets[0] if sockets else ""
+
+
+def attach_to_local_desktop(environ=None, uid: int | None = None) -> str:
+    """Per SSH gestartet: Fenster trotzdem auf dem Pi-Display öffnen (0.2.1.217).
+
+    Ohne ``WAYLAND_DISPLAY``/``DISPLAY`` (typisch bei SSH) wird die laufende
+    Desktop-Sitzung desselben Benutzers gesucht. Gibt einen Hinweistext zurück,
+    wenn umgestellt wurde, sonst "".
+    """
+    import os
+
+    env = os.environ if environ is None else environ
+    if env.get("WAYLAND_DISPLAY") or env.get("DISPLAY"):
+        return ""
+    if env.get("QT_QPA_PLATFORM", "offscreen") not in ("", "offscreen"):
+        return ""  # bewusst gewählte Plattform (z. B. eglfs) nicht überschreiben
+    if uid is None:
+        uid = os.getuid() if hasattr(os, "getuid") else -1
+    runtime = env.get("XDG_RUNTIME_DIR") or f"/run/user/{uid}"
+    socket = find_wayland_socket(Path(runtime))
+    if not socket:
+        return ""
+    env["XDG_RUNTIME_DIR"] = runtime
+    env["WAYLAND_DISPLAY"] = socket
+    env["QT_QPA_PLATFORM"] = "wayland"
+    return f"Kein Bildschirm in dieser Sitzung (SSH?) – öffne DigiFunk auf dem Pi-Display ({socket})."
+
+
+def headless_warning(platform: str) -> str:
+    if platform not in HEADLESS_PLATFORMS:
+        return ""
+    return ("Achtung: Kein Bildschirm erreichbar (Qt-Plattform „%s“) – DigiFunk läuft "
+            "unsichtbar. Am Pi-Desktop anmelden oder im Terminal auf dem Pi starten." % platform)
 
 
 def install_quit_on_signals(app) -> None:

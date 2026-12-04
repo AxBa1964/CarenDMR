@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.217 – DigiFunk – per SSH gestartet auf dem Pi-Display
+
+- **Ursache „am Display nichts zu sehen“ (Pi-Test 04.12.):** Der Start lief per SSH. Die Sitzung kannte den Pi-Desktop nicht (`WAYLAND_DISPLAY` leer), deshalb zeichnete Qt unsichtbar („offscreen“).
+- Ohne `WAYLAND_DISPLAY`/`DISPLAY` sucht DigiFunk jetzt die Wayland-Verbindung des eigenen Pi-Desktops (`/run/user/<uid>/wayland-*`) und öffnet das Fenster dort. Im Terminal steht dann ein Hinweis. Eine bewusst gewählte Qt-Plattform (z. B. `eglfs`) bleibt unberührt.
+- Läuft DigiFunk trotzdem ohne Bildschirm, steht eine deutliche Warnung im Terminal und im Protokoll.
+- Tests in `tests/test_digifunk_window.py`.
+
 ## 0.2.1.216 – DigiFunk – Beenden mit Strg+C/Strg+Q, Bildschirm-Angaben im Protokoll
 
 - **Strg+C im Terminal beendet DigiFunk jetzt sauber** (auch SIGTERM, z. B. `pkill`). Bisher fing Qt das Signal ab, und das Programm lief weiter (Pi-Test 04.12.). Zusätzlich beendet **Strg+Q** im Fenster.
