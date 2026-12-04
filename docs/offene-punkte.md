@@ -106,7 +106,7 @@ CarenFM-Freigabe (Abschnitt 4).
 - [ ] **Entscheidung 03.12.: Gerät für Sehende wird ein eigenes Projekt** (Arbeitsname
       „Digitalfunk"): Pi 5 (8 GB vorhanden), Display im Gehäuse, alle Digitalmodi. CarenDMR-Box
       bleibt geschlossen, ohne Monitor. **Name 04.12.: DigiFunk** (Gerätename `digifunk`,
-      Raspberry Pi OS 64-bit mit Desktop). Offen: Repo anlegen, Kern gemeinsam nutzen
+      Raspberry Pi OS 64-bit mit Desktop). Repo: vorerst CarenDMR (04.12.), Kern gemeinsam nutzen
       (Abhängigkeit statt Kopie). Anzeige 0.2.1.204/205 war Test, ist ohne Display inaktiv.
 - [ ] **DigiFunk** (`docs/DIGIFUNK_KONZEPT.md`, `docs/DIGIFUNK_PI_EINRICHTUNG.md`): Pi 5
       eingerichtet, Codec 12 %, PySide6 6.10.1, Ton USB (Unitek), **Papagei ok 04.12.**
