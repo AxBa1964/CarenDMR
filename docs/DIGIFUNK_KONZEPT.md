@@ -108,6 +108,45 @@ Belegt 3 GPIO (CLK = Takt, DT = Richtung, SW = Taster gegen GND). Welche GPIO un
 welche Bibliothek bei der Mosebox benutzt wurden, ist noch nicht bekannt – die
 Pin-Zuordnung für DigiFunk wird beim Schritt „Bedienfeld“ festgelegt.
 
+### Gehäuse-Entwurf „wie ein echtes Funkgerät“ (Wunsch 04.12.2026, erster Wurf)
+
+Skizze des Nutzers (Vorbild: Bedienfront eines Kurzwellen-Stationsgeräts),
+Frontplatte im Querformat:
+
+```text
+┌───────────────────────────────────────────────────────────────┐
+│ [ ]  ┌──────────────────────┐  [ ]   o  o    [ ]                │
+│ [ ]  │                      │  [ ]  ╭─────╮  [ ]                │
+│ [ ]  │  Display (Touch)     │  [ ]  │  ◯  │  [ ]                │
+│ (Mic)└──────────────────────┘       ╰─────╯                     │
+└───────────────────────────────────────────────────────────────┘
+ links: Tastenreihe +       rechts: 6 Schalter (3 links, 3 rechts
+ Mikrofonanschluss          vom Regler), 2 kleine runde Elemente oben,
+ (nicht gezeichnet)         1 großer Drück-Drehregler in der Mitte
+```
+
+- Display: Elecrow 7" (1024×600, Touch), links davon eine weitere Tastenreihe
+  und der Mikrofonanschluss.
+- Rechts: 6 Schalter, dazwischen der große Drück-Drehregler (Modul GND, +, SW, DT, CLK
+  mit großem Knopf als „Frequenzknopf“).
+- GPIO-Bilanz grob: 6 Schalter + linke Reihe (Anzahl offen) + Drehregler 3 + PTT 1
+  → bei 3 Tasten links 13 GPIO; Pi 5 hat 26 nutzbare, auch mit I2S-Ton (4) ohne
+  Portexpander machbar.
+- Ersetzt den Vorschlag „4 Tasten + PTT“ oben, sobald entschieden.
+
+Offene Fragen (vor dem Entwurf klären, nicht raten):
+
+1. Die zwei kleinen runden Elemente oben rechts: LEDs (z. B. Senden/Empfang)
+   oder kleine Taster/Regler?
+2. Linke Reihe: wie viele Tasten?
+3. Mikrofonanschluss: welches Mikrofon (Handmikrofon mit PTT-Taste? welcher
+   Stecker?) – bestimmt Buchse und Verdrahtung (Ton + PTT-Leitung).
+4. Belegung der Schalter (Vorschlag folgt nach Klärung).
+5. Aufstellung: senkrechte Front mit Klappbügel wie ein Funkgerät oder Pultform.
+6. Größe/Druck: Front grob 30 cm breit (Display-Modul ca. 16,5 cm) – passt
+   vermutlich nicht in einem Stück aufs Druckbett; Druckbettgröße klären,
+   ggf. Front teilen.
+
 ### Tastatur
 
 | Taste | Aktion |
@@ -203,9 +242,11 @@ Domain · BrandMeister · FM-Funknetz · Audio · Vocoder (MD380-Bridge ARM64)
 7. **Protokolldatei** von Anfang an (`logs/digifunk.log`), damit Fehler ohne
    Konsole nachvollziehbar sind.
 2. **Ton:** USB-Soundkarte/-Headset oder I2S wie in der Box.
-3. **Bedienfeld:** Anzahl Tasten (Vorschlag 4 + PTT + Drehregler) und Belegung.
+3. **Bedienfeld:** Anzahl Tasten und Belegung – neuer Entwurf „wie ein Funkgerät“
+   (04.12.), siehe Abschnitt Gehäuse-Entwurf.
 4. **Netze zum Start:** nur DMR, oder DMR + FM (FM wartet auf Freigabe CarenFM).
-5. **Gehäuse:** Pultgehäuse selbst drucken oder fertiges Display-Gehäuse.
+5. **Gehäuse:** Wunsch 04.12.: Funkgerät-Optik (Display links, großer Drehregler,
+   Schalter rechts), siehe Gehäuse-Entwurf; offene Fragen dort.
 6. **Ansagen:** ganz weglassen oder optional übernehmen.
 
 ## Einrichtung „out of the box“ (Wunsch 04.12.2026, verbindlich)
