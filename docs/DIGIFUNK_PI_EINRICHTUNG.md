@@ -150,6 +150,9 @@ aplay -D plughw:CARD=Device,DEV=0 probe.wav
 
 Zu leise/zu laut: `alsamixer -c Device` (F4 = Aufnahme), danach `sudo alsactl store`.
 
+**Befund 04.12.2026:** Prüfton laut, Aufnahme verständlich mit Mikrofon-Aufnahme
+81 % (alsamixer). Feinabstimmung später in der DigiFunk-Software.
+
 ## 7. Qt (PySide6) prüfen – Grundlage der DigiFunk-Oberfläche
 
 Nur ein Probelauf, ändert nichts an der Box-Software (`requirements-box.txt`
@@ -164,3 +167,26 @@ cd ~/CarenDMR
 Ausgabe zurückmelden. Bricht die Installation ab (kein fertiges Paket für
 aarch64/Python 3.13): die letzten Zeilen schicken, dann wird der Weg über die
 Debian-Pakete geprüft.
+
+## 8. Erster Funktest am Papagei (Box-Konsole, nur zum Testen)
+
+Station und Ton werden einmal über die Web-Verwaltung der Box eingetragen; sie
+läuft nur, solange der Befehl läuft (kein Dienst):
+
+```bash
+cd ~/CarenDMR
+.venv/bin/python main.py --box-web
+```
+
+Im Browser `http://digifunk.local:8080`: Verwaltungskennwort festlegen, dann nur
+**DMR-Station** (direkt `master2.bm262.de`, Port 62031) und **Audio** (USB-Soundkarte
+für Mikrofon und Lautsprecher). Hotspot/WLAN- und System-Seiten nicht benutzen.
+Mit Strg+C beenden, dann:
+
+```bash
+cd ~/CarenDMR
+.venv/bin/python main.py --box --tg 9990
+```
+
+Enter = Senden ein/aus, `s` Status, `q` Ende. **Vorher den Desktop-Client mit
+derselben DMR-ID beenden** (siehe oben).
