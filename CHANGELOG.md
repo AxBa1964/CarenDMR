@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.213 – Box: Update-Prüfung beim Start vor dem Empfang
+
+- **Reihenfolge beim Start:** „Box bereit“ → Update-Prüfung → ggf. Update-Ansage (abgewartet) → erst dann Verbindung zur Start-Talkgroup. Bisher kam die Ansage 20 s später mitten in den laufenden Empfang (Pi-Test 04.12.).
+- Die Prüfung beim Start wartet höchstens 10 s auf GitHub (`START_FETCH_TIMEOUT`); ohne Internet startet die Box normal. Auf „Ja“ wird nicht gewartet – das Angebot gilt weiter 5 Minuten.
+- Pi-Test 0.2.1.211/212: Start-Ansage mit Hinweissatz und „Ja“ (Update 211 → 212 mit Neustart) ok.
+- Tests `tests/test_box_update_start_021213.py`; Handbuch Abschnitt 11.
+
 ## 0.2.1.212 – Box: Verbindungsgrund ansagen, selbst neu verbinden, Testzweig
 
 - **Grund und Ort statt „Noch nicht verbunden.“** (Sendetaste): „Die Box erreicht das Internet nicht. Bitte WLAN und Router prüfen.“, „Der BrandMeister-Server antwortet nicht.“, „… hat die Anmeldung abgelehnt. Bitte Rufzeichen, DMR-ID und Hotspot-Kennwort … prüfen.“, „Die Station ist nicht vollständig eingerichtet …“, „Die Verbindung wird gerade aufgebaut.“ (`carendmr/box/connection_watch.py`).

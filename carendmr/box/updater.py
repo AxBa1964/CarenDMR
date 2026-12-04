@@ -28,6 +28,7 @@ NOTE_FILE = "box_update.json"
 REMOTE = "origin"
 REQUIREMENTS = "requirements-box.txt"
 GIT_TIMEOUT = 120
+START_FETCH_TIMEOUT = 10      # Prüfung beim Start: nie lange auf GitHub warten (0.2.1.213)
 PIP_TIMEOUT = 900
 
 CommandResult = tuple[int, str, str]
@@ -61,9 +62,11 @@ _VERSION = re.compile(r'__version__\s*=\s*"([^"]+)"')
 
 class BoxUpdater:
     def __init__(self, project_root: Path, *, runner: Runner | None = None,
-                 python: str | None = None, branch: str = BRANCH) -> None:
+                 python: str | None = None, branch: str = BRANCH,
+                 fetch_timeout: int = GIT_TIMEOUT) -> None:
         self.root = Path(project_root)
         self.branch = branch
+        self._fetch_timeout = int(fetch_timeout)
         self._run = runner or _default_runner
         self._python = python or str(self.root / ".venv" / "bin" / "python")
 
@@ -111,7 +114,8 @@ class BoxUpdater:
         remote_ref = f"{REMOTE}/{self.branch}"
         try:
             self._git("fetch", "--quiet", REMOTE,
-                      f"+refs/heads/{self.branch}:refs/remotes/{remote_ref}")
+                      f"+refs/heads/{self.branch}:refs/remotes/{remote_ref}",
+                      timeout=self._fetch_timeout)
         except UpdateError as error:
             raise UpdateError(f"GitHub nicht erreichbar: {error}") from error
         behind = int(self._git("rev-list", "--count", f"HEAD..{remote_ref}") or "0")

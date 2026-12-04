@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 04.12.2026, Version 0.2.1.212.
+Einzige Quelle für den Projektstand. Stand: 04.12.2026, Version 0.2.1.213.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -86,9 +86,9 @@ nicht wiederholbar. Pi hat **1 GB RAM**.
 Punkte 1–7 vom 02.12.2026 sind gebaut (0.2.1.188–196). Offen: FM-Senden erst nach
 CarenFM-Freigabe (Abschnitt 4).
 
-- [ ] **0.2.1.211 Update per Sprache** (Pi-Test): 04.12. freigegeben (`box-stabil` = 211),
-      Box umgestellt; „Prüfe Update“ → „Kein Update“ ok (erst nach Dienst-Neustart).
-      Noch: Start-Ansage und „Ja“/„Nein“ mit Freigabe von 0.2.1.212; `free -m`.
+- [ ] **0.2.1.213 Update beim Start** (Pi-Test): 211/212 ok (Start-Ansage, „Ja“ → 212).
+      Jetzt: nach Freigabe 213 Neustart → Update-Ansage **vor** dem Empfang, dann Empfang;
+      ohne Update startet die Box normal; „Nein“; `free -m`.
 
 
 ## 3. Hardware

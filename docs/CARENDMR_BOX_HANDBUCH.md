@@ -385,9 +385,11 @@ einen ungetesteten Entwicklungsstand.
    „Update installiert. Die Box startet neu …“. Nach etwa einer Minute meldet
    sie sich mit „Box bereit“.
 
-**Beim Einschalten** sieht die Box etwa 20 Sekunden nach „Box bereit“ selbst
-nach. Gibt es ein Update, sagt sie es an; bestätigt wird wie oben mit „Ja“.
-Ohne Internet bleibt sie still.
+**Beim Einschalten** sieht die Box direkt nach „Box bereit“ selbst nach, noch
+bevor der Empfang startet. Gibt es ein Update, sagt sie es an und verbindet
+erst danach; bestätigt wird wie oben mit „Ja“ (auch noch während des
+Empfangs). Ohne Update oder ohne Internet startet sie nach wenigen Sekunden
+ganz normal.
 
 **Im Browser:** Web-Verwaltung → **System** → „Nach Updates suchen“, dann
 „Update installieren“.

@@ -347,8 +347,9 @@ def _make_voice_service(project_root: Path, voice_config, dmr_operation, actions
                                max_seconds=voice_config.max_seconds)
 
 
-# Update-Prüfung beim Start (0.2.1.211): nach Begrüßung und Verbindung.
-UPDATE_CHECK_DELAY = 20.0
+# Update-Ansage beim Start (0.2.1.213): höchstens so lange warten, bis sie
+# ausgesprochen ist, dann erst verbinden.
+UPDATE_ANNOUNCE_WAIT = 60.0
 # Verbindungswächter (0.2.1.212): Prüfabstand und Zeit ohne Antwort vom Server.
 WATCH_INTERVAL = 2.0
 LINK_TIMEOUT_SECONDS = 30.0
@@ -374,6 +375,27 @@ def _make_update_offer(project_root: Path, announcer):
         threading.Thread(target=run, daemon=True, name="box-update-restart").start()
 
     return UpdateOffer(project_root=project_root, restart=restart)
+
+
+def announce_update_before_connect(update_offer, announcer, *,
+                                   max_wait: float = UPDATE_ANNOUNCE_WAIT,
+                                   sleep: Callable[[float], None] = time.sleep,
+                                   clock: Callable[[], float] = time.monotonic) -> bool:
+    """Beim Start VOR dem Verbinden nach einem Update sehen (0.2.1.213).
+
+    Gibt es eins, wird es angesagt und abgewartet, bis die Ansage vorbei ist –
+    erst danach läuft der Empfang. Ohne Update oder ohne Internet (kurze
+    Zeitgrenze) geht es sofort weiter. Gewartet wird nicht auf Carens Antwort:
+    „Ja“ geht noch 5 Minuten lang, auch während des Empfangs.
+    """
+    text = update_offer.check(quiet=True, quick=True)
+    if not text:
+        return False
+    announcer.announce(text, interrupt=False)
+    deadline = clock() + max_wait
+    while announcer.busy and clock() < deadline:
+        sleep(0.2)
+    return True
 
 
 def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) -> int:
@@ -675,6 +697,14 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
     # Begrüßung (über den gemeinsamen Ausgang), dann auf einer Start-Talkgroup
     # verbinden, damit sofort Empfang läuft.
     announcer.announce("Box bereit. Tasten sind aktiv.")
+    # Erst nach einem Update sehen und es ansagen, dann verbinden (0.2.1.213):
+    # sonst spräche die Update-Ansage in den schon laufenden Empfang. Nur mit
+    # Spracherkennung (Bestätigung per „Ja“).
+    if voice_service is not None:
+        try:
+            announce_update_before_connect(update_offer, announcer)
+        except Exception as error:
+            _log.warning("Update-Prüfung beim Start: %s", error)
     # Mikrofon einmal aufwärmen, damit der erste PTT die ersten Wörter nicht verliert.
     try:
         operation.warm_up_microphone()
@@ -740,19 +770,6 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
 
     threading.Thread(target=_watch_connection, name="CarenDMR-Verbindungswaechter",
                      daemon=True).start()
-
-    # Beim Start einmal still nach einem Update auf „box-stabil“ sehen (0.2.1.211).
-    # Nur mit Spracherkennung (Bestätigung per „Ja“); ohne Internet bleibt es still.
-    def _update_check_on_start() -> None:
-        if shutdown_requested.wait(UPDATE_CHECK_DELAY):
-            return
-        text = update_offer.check(quiet=True)
-        if text:
-            announcer.announce(text, interrupt=False)
-
-    if voice_service is not None:
-        threading.Thread(target=_update_check_on_start, name="CarenDMR-UpdatePruefung",
-                         daemon=True).start()
 
     say("CarenDMR-Box läuft (Tasten aktiv). Beenden mit Strg+C.")
     try:

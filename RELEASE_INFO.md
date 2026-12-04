@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.212
+# CarenDMR 0.2.1.213
+
+Box: Beim Start wird erst nach Updates gesehen und ein Update angesagt, danach startet der Empfang.
+
+Aus 0.2.1.212:
 
 Box: sagt bei fehlender Verbindung den Grund (Internet, Server, Anmeldung, Station) und verbindet sich nach einem Abriss selbst neu. Neuer Testbefehl --box-zweig main/stabil.
 

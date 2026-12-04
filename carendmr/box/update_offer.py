@@ -14,7 +14,7 @@ import threading
 import time
 from typing import Callable
 
-from .updater import BoxUpdater
+from .updater import START_FETCH_TIMEOUT, BoxUpdater
 
 CONFIRM_SECONDS = 300.0       # so lange gilt ein Angebot für „Ja“
 
@@ -37,13 +37,19 @@ class UpdateOffer:
         updater_factory: Callable[[], object] | None = None,
         *,
         project_root=None,
+        quick_factory: Callable[[], object] | None = None,
         restart: Callable[[], None] | None = None,
         clock: Callable[[], float] = time.monotonic,
         confirm_seconds: float = CONFIRM_SECONDS,
     ) -> None:
         if updater_factory is None:
             updater_factory = lambda: BoxUpdater(project_root)  # noqa: E731
+            if quick_factory is None:
+                quick_factory = lambda: BoxUpdater(  # noqa: E731
+                    project_root, fetch_timeout=START_FETCH_TIMEOUT)
         self._factory = updater_factory
+        # Kurze Prüfung beim Start (0.2.1.213): GitHub nur wenige Sekunden abwarten.
+        self._quick_factory = quick_factory or updater_factory
         self._restart = restart
         self._clock = clock
         self._confirm_seconds = float(confirm_seconds)
@@ -63,10 +69,11 @@ class UpdateOffer:
             return False
         return True
 
-    def check(self, *, quiet: bool = False) -> str:
-        """Prüfen; Ansagetext zurück. ``quiet`` (beim Start): nur bei neuem Update ein Text."""
+    def check(self, *, quiet: bool = False, quick: bool = False) -> str:
+        """Prüfen; Ansagetext zurück. ``quiet`` (beim Start): nur bei neuem Update ein Text.
+        ``quick``: GitHub nur kurz abwarten (Start, vor dem Verbinden)."""
         try:
-            info = self._factory().check()
+            info = (self._quick_factory if quick else self._factory)().check()
         except Exception as error:   # UpdateError oder Unerwartetes – nie den Funk stören
             with self._lock:
                 self._offered_at = None
