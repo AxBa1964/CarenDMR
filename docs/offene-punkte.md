@@ -120,6 +120,10 @@ CarenFM-Freigabe (Abschnitt 4).
       Hotlist 1–4, Sprecher mit Dauer, Empfang laut und klar, **Papagei kommt zurück**.
       Noch: Leertaste als PTT, Ziffernfeld, Sprache umschalten, letzte TG nach Neustart.
       Nächstes: Ersteinrichtung, Autostart; dann Tischaufbau (RT95-Pegel messen).
+- [ ] **DigiFunk Ersteinrichtung + Autostart – Entscheidung 04.12.:** eigene Bildschirmtastatur,
+      WLAN über den Pi-Desktop, eine Station (E7 später), Installationsskript danach. Ablauf:
+      Sprache → Station + Test → Codec → Audio (USB, Pegel) → fertig; Autostart-Schalter unter
+      System. **Nutzer:** `echo $XDG_CURRENT_DESKTOP` am Pi melden. Neue Sitzung, „jetzt umsetzen“.
 - [ ] **0.2.1.221 DigiFunk-Menüseiten** (Favoriten, Audio mit Pegel/Mikrofon-Test, Tasten
       belegen, System mit Update/Neustart/Herunterfahren). **Nutzer: am Pi testen** – `git pull`,
       `--digifunk`, jede Seite einmal; melden: Mikrofon-Test-Spitze, Lautsprecherwahl,

@@ -295,6 +295,11 @@ Kommandozeile einrichten können:
    Verbindungstest → Codec herunterladen → Audio → Kontakte.
 3. **Audio automatisch wählen:** USB-Soundkarte/-Headset vor HDMI; HDMI nie als
    Vorgabe (kann das Tonformat nicht, Befund 04.12.). Pegel-Test mit Anzeige.
+Entscheidung 04.12.2026 zur Ersteinrichtung: **eigene Bildschirmtastatur** in DigiFunk
+   (Rufzeichen, Kennwort), **WLAN über den Pi-Desktop** (nicht in DigiFunk), **eine Station**
+   (Umschalten nach E7 später), **Installationsskript als eigener Schritt danach**.
+   Autostart nach der Desktop-Anmeldung, abschaltbar unter Menü → System; Mechanismus erst
+   nach Prüfung der Desktop-Oberfläche am Pi festlegen.
 4. Einstellungen direkt am Gerät (Stufe 1). Web-Verwaltung optional als Stufe 2
    oder später (Entscheidung 04.12.).
 
