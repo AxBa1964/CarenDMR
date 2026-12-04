@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.220 – DigiFunk zeigt Rufzeichen, Name und Ort statt der DMR-ID
+
+- **Ursache:** Die Auflösung DMR-ID → Rufzeichen, Name, Ort, Land war im gemeinsamen Kern schon eingebaut. Am Pi fehlte aber die RadioID-Datenbank (`data/contacts.db`), deshalb zeigte DigiFunk nur Nummern.
+- **Neu:** `carendmr/digifunk/contacts.py` lädt die Kontaktdaten von RadioID.net im Hintergrund. Das passiert beim Start, wenn sie fehlen oder älter als 7 Tage sind, danach stündlich geprüft. Die Oberfläche blockiert dabei nicht.
+- **Menü:** neuer Eintrag „Kontakte aktualisieren (Anzahl · Datum)“. Ergebnis oder Fehlergrund erscheinen als Meldung in der Hauptansicht. Schlägt der Download fehl, bleibt die alte Datenbank nutzbar.
+- Box und Desktop unverändert. Tests `tests/test_digifunk_contacts_021220.py`.
+
 ## 0.2.1.219 – Labor-Tastenplatte für Versuche am Steckbrett (nur Hardware, Programm unverändert)
 
 - **Neu: `hardware/labor/cad/laborplatte.py`** (CadQuery): Platte 154 × 110 × 23 auf vier Füßen (20 hoch, unten offen zum Anlöten) mit 12 Gateron-Ausschnitten (14,0, Raster 24, 4 × 3, Nummern 1–12), Kabelschlitzen, 4 LED-Löchern Ø5,2 (L1–L4, 5-mm-LED von unten) und einem Drehgeber-Loch Ø7,5 (D, Gewindehals M7).

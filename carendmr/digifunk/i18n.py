@@ -28,6 +28,12 @@ TEXTS: dict[str, dict[str, str]] = {
     "not_available": {"de": "Kommt in einem späteren Schritt.", "en": "Coming in a later step."},
     "network_only_dmr": {"de": "Zurzeit nur DMR verfügbar.", "en": "Only DMR available for now."},
     "free_slot": {"de": "frei", "en": "empty"},
+    "contacts_update": {"de": "Kontakte aktualisieren", "en": "Update contacts"},
+    "contacts_none": {"de": "noch keine", "en": "none yet"},
+    "contacts_running": {"de": "Kontaktdaten werden geladen …", "en": "Loading contact data …"},
+    "contacts_busy": {"de": "Kontaktdaten werden schon geladen.", "en": "Contact data is already loading."},
+    "contacts_done": {"de": "Kontaktdaten geladen: {count} Einträge.", "en": "Contact data loaded: {count} entries."},
+    "contacts_failed": {"de": "Kontaktdaten nicht geladen: {error}", "en": "Contact data not loaded: {error}"},
 }
 
 

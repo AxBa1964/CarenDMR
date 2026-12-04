@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
 )
 
 from carendmr.digifunk.actions import HOTLIST_ACTIONS, Action
+from carendmr.digifunk.contacts import ContactsState, ContactUpdater, format_updated
 from carendmr.digifunk.i18n import tr
 from carendmr.digifunk.radio import VOLUME_MAX, Channel, DigiFunkRadio, RadioStatus, format_age
 from carendmr.digifunk.settings import LANGUAGES, LastChannel, SettingsStore
@@ -34,6 +35,7 @@ from carendmr.version import get_version
 _log = logging.getLogger("carendmr.digifunk")
 
 REFRESH_MS = 200
+CONTACTS_CHECK_MS = 60 * 60 * 1000   # stündlich prüfen, ob die Kontakte älter als 7 Tage sind
 TOUCH_HEIGHT = 64          # ca. 10 mm auf dem 7-Zoll-Display
 MAX_TALKGROUP_DIGITS = 8
 
@@ -117,15 +119,36 @@ class NumberPad(QDialog):
             super().keyPressEvent(event)
 
 
+def format_count(count: int, language: str) -> str:
+    text = f"{count:,}"
+    return text.replace(",", ".") if language == "de" else text
+
+
+def contacts_label(state: ContactsState, language: str) -> str:
+    """Menüeintrag, z. B. „Kontakte aktualisieren (270.123 · 04.12.2026)“."""
+    if state.running:
+        detail = tr("contacts_running", language).rstrip(" …")
+    elif state.loaded:
+        detail = " · ".join(p for p in (format_count(state.count, language),
+                                        format_updated(state.updated_at)) if p)
+    else:
+        detail = tr("contacts_none", language)
+    return f"{tr('contacts_update', language)} ({detail})"
+
+
 class MenuDialog(QDialog):
     """Erstes, kleines Menü; Einstellungsseiten folgen in späteren Schritten."""
 
-    def __init__(self, parent: QWidget | None, language: str) -> None:
+    def __init__(self, parent: QWidget | None, language: str,
+                 contacts: ContactsState | None = None) -> None:
         super().__init__(parent)
         self.setWindowTitle(tr("menu", language))
         self.choice = ""
         layout = QVBoxLayout(self)
-        for key, label in (("language", self._language_label(language)),
+        entries = [("language", self._language_label(language))]
+        if contacts is not None:
+            entries.append(("contacts", contacts_label(contacts, language)))
+        for key, label in (*entries,
                            ("quit", tr("quit", language)),
                            ("close", tr("close", language))):
             button = QPushButton(label)
@@ -143,10 +166,12 @@ class MenuDialog(QDialog):
 
 
 class DigiFunkWindow(QMainWindow):
-    def __init__(self, radio: DigiFunkRadio, settings: SettingsStore) -> None:
+    def __init__(self, radio: DigiFunkRadio, settings: SettingsStore,
+                 contacts: ContactUpdater | None = None) -> None:
         super().__init__()
         self.radio = radio
         self.settings = settings
+        self.contacts = contacts
         self._ptt_keys_down = 0
         self._message_until = 0.0
         self.setWindowTitle("DigiFunk")
@@ -156,6 +181,11 @@ class DigiFunkWindow(QMainWindow):
         self._timer = QTimer(self)
         self._timer.timeout.connect(self.refresh)
         self._timer.start(REFRESH_MS)
+        if contacts is not None:
+            self._contacts_timer = QTimer(self)
+            self._contacts_timer.timeout.connect(self.update_contacts_if_due)
+            self._contacts_timer.start(CONTACTS_CHECK_MS)
+            self.update_contacts_if_due()
         self.refresh()
 
     @property
@@ -272,13 +302,27 @@ class DigiFunkWindow(QMainWindow):
         if pad.exec() == QDialog.DialogCode.Accepted and pad.talkgroup() is not None:
             self.radio.select_talkgroup(pad.talkgroup())
 
+    def update_contacts_if_due(self) -> None:
+        """Beim Start und stündlich: fehlende oder >7 Tage alte Kontakte laden."""
+        if self.contacts is not None and self.contacts.start_if_due():
+            self.show_message(tr("contacts_running", self.language), seconds=8.0)
+
+    def update_contacts(self) -> None:
+        if self.contacts is None:
+            return
+        key = "contacts_running" if self.contacts.start() else "contacts_busy"
+        self.show_message(tr(key, self.language), seconds=8.0)
+
     def open_menu(self) -> None:
-        menu = MenuDialog(self, self.language)
+        state = self.contacts.state() if self.contacts is not None else None
+        menu = MenuDialog(self, self.language, state)
         menu.setStyleSheet(STYLE)
         menu.exec()
         if menu.choice == "language":
             other = LANGUAGES[(LANGUAGES.index(self.language) + 1) % len(LANGUAGES)]
             self.settings.update(language=other)
+        elif menu.choice == "contacts":
+            self.update_contacts()
         elif menu.choice == "quit":
             self.close()
         self.refresh()
@@ -336,6 +380,13 @@ class DigiFunkWindow(QMainWindow):
         status = self.radio.status()
         lang = self.language
         self.render(status, lang)
+        finished = self.contacts.take_finished() if self.contacts is not None else None
+        if finished is not None:
+            if finished.error:
+                self.show_message(tr("contacts_failed", lang, error=finished.error), seconds=10.0)
+            else:
+                self.show_message(tr("contacts_done", lang, count=format_count(finished.count, lang)),
+                                  seconds=8.0)
         if self._message_until and time.monotonic() > self._message_until:
             self.message_label.clear()
             self._message_until = 0.0
@@ -430,7 +481,7 @@ def run_digifunk(project_root: Path, *, windowed: bool = False) -> int:
     settings = SettingsStore(root)
     radio = DigiFunkRadio({"dmr": DmrBackend(root)}, favorites=BoxFavoritesService(root),
                           on_channel_changed=remember_channel(settings))
-    window = DigiFunkWindow(radio, settings)
+    window = DigiFunkWindow(radio, settings, ContactUpdater(root))
     last = settings.settings.last_channel
     if last.talkgroup > 0:
         radio.select(Channel(last.talkgroup, "", last.timeslot, last.call_type))

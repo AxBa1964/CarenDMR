@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 04.12.2026, Version 0.2.1.219.
+Einzige Quelle für den Projektstand. Stand: 04.12.2026, Version 0.2.1.220.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -121,9 +121,9 @@ CarenFM-Freigabe (Abschnitt 4).
       Noch: Leertaste als PTT, Ziffernfeld, Sprache umschalten, letzte TG nach Neustart.
       Nächstes: Menüseiten (Favoriten, Audio mit Pegel, System, Tasten belegen),
       Ersteinrichtung, Autostart; dann Tischaufbau (RT95-Pegel messen).
-- [ ] **Wunsch 04.12.: DigiFunk zeigt nur DMR-IDs** – Auflösung (Rufzeichen, Name, Ort, Land)
-      ist eingebaut, aber am Pi fehlt die RadioID-Datenbank. Kontakte laden im Menü,
-      in der Ersteinrichtung und automatisch (wöchentlich). Wartet auf „jetzt umsetzen“.
+- [ ] **0.2.1.220 DigiFunk-Kontakte** – Pi-Test: beim Start erscheint „Kontaktdaten werden
+      geladen …“, danach Anzahl; Sprecher mit Rufzeichen/Name/Ort; Menü „Kontakte aktualisieren“.
+      Schritt in der Ersteinrichtung folgt mit dieser.
 - **Entscheidung 04.12. (ergänzt 03.12.):** Box für Blinde funktioniert vollständig ohne
       Monitor. Ein Monitor ist nur Hilfe für den Betreuer vor Ort (prüfen ohne Rechner):
       optional, ohne Einbau-Display, keine aufwendige Oberfläche. Anzeige als eigener,

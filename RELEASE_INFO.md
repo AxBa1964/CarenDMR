@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.219
+# CarenDMR 0.2.1.220
+
+DigiFunk: zeigt Rufzeichen, Name und Ort statt der DMR-ID. Die Kontaktdaten werden beim ersten Start geladen und wöchentlich aktualisiert, auch über das Menü.
+
+Aus 0.2.1.219:
 
 Neu: Labor-Tastenplatte zum Drucken (12 Schalter, Drehgeber, 4 LEDs) für Versuche am Steckbrett. Das Programm ist unverändert.
 
