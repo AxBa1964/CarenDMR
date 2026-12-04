@@ -190,3 +190,9 @@ cd ~/CarenDMR
 
 Enter = Senden ein/aus, `s` Status, `q` Ende. **Vorher den Desktop-Client mit
 derselben DMR-ID beenden** (siehe oben).
+
+**Befund 04.12.2026:** Ohne `config/audio.local.json` nahm die Wiedergabe HDMI
+(Standardgerät) → „Standard-Wiedergabegerät konnte nicht geöffnet werden“.
+Lösung: in der Web-Verwaltung „USB Audio Device: - (hw:2,0)“ für beide wählen. Die
+Soundkarte meldet sich in PipeWire als **Unitek Y-247A**. Danach: Senden läuft,
+Papagei-Antwort noch nicht gehört – in Klärung (Log `logs/carendmr.log`).

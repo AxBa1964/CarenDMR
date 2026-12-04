@@ -202,12 +202,28 @@ Domain · BrandMeister · FM-Funknetz · Audio · Vocoder (MD380-Bridge ARM64)
 5. **Gehäuse:** Pultgehäuse selbst drucken oder fertiges Display-Gehäuse.
 6. **Ansagen:** ganz weglassen oder optional übernehmen.
 
+## Einrichtung „out of the box“ (Wunsch 04.12.2026, verbindlich)
+
+Die vielen Einzelschritte der Entwicklung (`docs/DIGIFUNK_PI_EINRICHTUNG.md`)
+sind nur für den ersten Aufbau. Ein anderer Nutzer soll DigiFunk ohne
+Kommandozeile einrichten können:
+
+1. **Ein Installationsbefehl** (Skript `digifunk/install.sh` o. ä.): Pakete, Quellcode,
+   Python-Umgebung, Codec-Bridge, Autostart der Oberfläche – alles auf einmal.
+   Später ggf. fertiges SD-Karten-Abbild.
+2. **Ersteinrichtung auf dem Touchscreen** beim ersten Start, nach dem Vorbild
+   der Desktop-Ersteinrichtung (`ui_qt/first_run_dialogs.py`): Station mit
+   Verbindungstest → Codec herunterladen → Audio → Kontakte.
+3. **Audio automatisch wählen:** USB-Soundkarte/-Headset vor HDMI; HDMI nie als
+   Vorgabe (kann das Tonformat nicht, Befund 04.12.). Pegel-Test mit Anzeige.
+4. Keine Web-Verwaltung der Box nötig; Einstellungen direkt am Gerät.
+
 ## Grober Schrittplan (nach „jetzt umsetzen“)
 
-1. Pi 5 einrichten (Pi OS Desktop, `digifunk`), Codec-Bridge bauen, Benchmark.
+1. Pi 5 einrichten (Pi OS Desktop, `digifunk`), Codec-Bridge bauen, Benchmark (erledigt 04.12.).
 2. DMR-Empfang/Senden mit USB-Ton über die vorhandenen Dienste (ohne neue Oberfläche).
 3. Qt-Hauptansicht mit Touch und Tastatur.
 4. Bedienfeld: Drück-Drehregler + Tasten an GPIO, Übersetzung in Tastatur-Ereignisse.
-5. Menüseiten (Favoriten, Audio, System), Autostart.
+5. Menüseiten (Favoriten, Audio, System), Ersteinrichtung, Installationsskript, Autostart.
 6. Gehäuse.
 7. Weitere Netze (FM, YSF).
