@@ -65,7 +65,7 @@ Die Box bleibt unverändert und geschlossen (Entscheidung 03./04.12.2026).
 | Tastatur | USB oder Funk-Tastatur | jede Standard-Tastatur |
 | Bedienfeld | aus Box/Mosebox-Teilen | wenige Tasten + Drück-Drehregler, siehe unten |
 | Ein/Aus | Pi 5 hat eigenen Taster + Anschluss J2 | externer Ein/Aus-Taster ohne GPIO möglich |
-| Gehäuse | offen | Pultform mit Display schräg; Lochbild am Gerät messen |
+| Gehäuse | zuletzt (Entscheidung 04.12.) | senkrechte Front wie ein Funkgerät (siehe Gehäuse-Entwurf); Maße erst am fertigen Tischaufbau messen |
 
 Strom des Displays am Gerät messen, nicht schätzen.
 
@@ -298,12 +298,75 @@ Kommandozeile einrichten können:
 4. Einstellungen direkt am Gerät (Stufe 1). Web-Verwaltung optional als Stufe 2
    oder später (Entscheidung 04.12.).
 
+## Vorgehen (Entscheidung 04.12.2026)
+
+1. **Anforderungen sammeln** (Liste unten) – nichts bauen, bis sie vollständig ist
+   und der Nutzer „jetzt umsetzen“ schreibt.
+2. **Software zuerst.**
+3. **Prototyp verdrahtet auf dem Tisch:** Pi 5, Display, Soundkarte, Mikrofon,
+   Taster, Drehregler, LEDs lose auf Steckbrett/Litze – so lange, bis feststeht,
+   was wirklich gebraucht wird.
+4. **Gehäuse ganz zum Schluss:** erst Frontplatte, dann restliches Gehäuse; vorher
+   Prüfschablone drucken. Maße am fertigen Tischaufbau messen.
+
+## Anforderungen (Sammlung, Stand 04.12.2026)
+
+✔ = entschieden, ? = offen. Ergänzungen hier eintragen, Fragen in „Offene Entscheidungen“.
+
+### A. Funk und Netze
+- ✔ A1 DMR über BrandMeister mit eigener Hotspot-Kennung (Suffix, 0.2.1.214).
+- ✔ A2 Funk nur über den gemeinsamen Kern / `OperatingController`.
+- ? A3 FM-Funknetz zum Start oder später (wartet auf CarenFM-Freigabe).
+- ? A4 YSF/C4FM und weitere Netze: wann?
+- ? A5 Zeitschlitz/Gruppe/Privat, Papagei 9990 privat wie Desktop – übernehmen?
+- ? A6 Aufnahmen von Empfang/Sendung gewünscht?
+
+### B. Bedienung
+- ✔ B1 Drei Eingabewege (Touch, Tastatur, Bedienfeld), eine Bedienlogik.
+- ✔ B2 Drück-Drehregler fest (blättern/bestätigen/Menü), PTT am Mikrofon fest.
+- ✔ B3 Übrige Tasten frei belegbar (kurz/lang), Einstellung im Menü am Gerät.
+- ? B4 Endgültige Zahl der Tasten (Entwurf: 6 rechts + 2 links).
+- ? B5 PTT auf dem Bildschirm und Leertaste zusätzlich zum Mikrofon?
+- ? B6 Ansagen (Piper): weglassen oder abschaltbar übernehmen?
+
+### C. Anzeige
+- ✔ C1 Elecrow 7" 1024×600 Touch, Qt (PySide6) im Vollbild.
+- ? C2 Inhalte Hauptansicht (Entwurf oben) – fehlt etwas (z. B. QRZ-Daten, Karte, Pegel)?
+- ? C3 Helligkeit/Nachtmodus, Bildschirmschoner?
+
+### D. Ton, Mikrofon, LEDs
+- ✔ D1 USB-Soundkarte (Vorschlag UGREEN), HDMI nie als Tonausgabe.
+- ✔ D2 Handmikrofon Retevis RT95 (RJ45), Belegung erst im Handbuch prüfen.
+- ✔ D3 LEDs Senden und Empfang.
+- ? D4 Eingebauter Lautsprecher + Verstärker (PAM8302) und/oder Kopfhörerbuchse
+     – schaltet die Buchse den Lautsprecher ab?
+- ? D5 Hat das RT95-Mikrofon weitere Tasten (hoch/runter), die genutzt werden sollen?
+
+### E. Einrichtung und Betrieb
+- ✔ E1 Ein Installationsbefehl, Ersteinrichtung am Touchscreen, Autostart.
+- ✔ E2 Protokolldatei `logs/digifunk.log`.
+- ✔ E3 Einstellungen am Gerät Stufe 1, Web-Verwaltung Stufe 2.
+- ? E4 Updates: wie bei der Box (Prüfen + Installieren am Gerät) oder nur `git pull`?
+- ? E5 Sauberes Herunterfahren / Ein-Aus-Taster (J2) – nötig für Stufe 1?
+- ? E6 Netz: nur WLAN, oder auch LAN-Buchse nach außen führen?
+
+### F. Prototyp (Tischaufbau)
+- ? F1 Welche Teile sind vorhanden (Soundkarte, PAM8302, Lautsprecher, Taster,
+     LEDs, RJ45-Buchse), welche müssen bestellt werden?
+- ? F2 GPIO-Zuordnung festlegen (14 GPIO, Drehregler an 3,3 V).
+
+### G. Gehäuse (zuletzt)
+- ✔ G1 Senkrechte Front, Funkgerät-Optik, Display links, Drehregler rechts.
+- ✔ G2 Druck auf Bambu Lab H2S, Front in einem Stück; erst Prüfschablone.
+- ? G3 Anschlüsse hinten (Strom, USB, LAN), Lüftung für den Pi-5-Aktivkühler.
+
 ## Grober Schrittplan (nach „jetzt umsetzen“)
 
 1. Pi 5 einrichten (Pi OS Desktop, `digifunk`), Codec-Bridge bauen, Benchmark (erledigt 04.12.).
 2. DMR-Empfang/Senden mit USB-Ton über die vorhandenen Dienste (ohne neue Oberfläche).
 3. Qt-Hauptansicht mit Touch und Tastatur.
-4. Bedienfeld: Drück-Drehregler + Tasten an GPIO, Übersetzung in Tastatur-Ereignisse.
-5. Menüseiten (Favoriten, Audio, System), Ersteinrichtung, Installationsskript, Autostart.
-6. Gehäuse.
-7. Weitere Netze (FM, YSF).
+4. Menüseiten (Favoriten, Audio, System, Tasten belegen), Ersteinrichtung,
+   Installationsskript, Autostart.
+5. Tischaufbau: Bedienfeld (Drehregler, Tasten, LEDs, Mikrofon-PTT) an GPIO.
+6. Weitere Netze (FM, YSF) je nach Freigabe.
+7. Gehäuse: Frontplatte, dann Rest.

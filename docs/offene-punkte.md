@@ -113,6 +113,8 @@ CarenFM-Freigabe (Abschnitt 4).
       **0.2.1.214 Hotspot-Kennung: Pi-Test ok 04.12.** – Pi (263219802) und PC/UDPProvider
       (2632198) gleichzeitig verified, Papagei antwortet. **Nächstes:** DigiFunk-Oberfläche
       (neue Sitzung, wartet auf „jetzt umsetzen“).
+      **Vorgehen 04.12.:** erst Anforderungen sammeln (Konzept, Abschnitt „Anforderungen“),
+      dann Software, Tischaufbau, Gehäuse zuletzt.
 - **Entscheidung 04.12. (ergänzt 03.12.):** Box für Blinde funktioniert vollständig ohne
       Monitor. Ein Monitor ist nur Hilfe für den Betreuer vor Ort (prüfen ohne Rechner):
       optional, ohne Einbau-Display, keine aufwendige Oberfläche. Anzeige als eigener,
