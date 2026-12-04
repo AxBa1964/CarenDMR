@@ -428,7 +428,7 @@ Connector Diagram (in the front view of connector)“ (Seite 6 der Mehrsprachen-
 1. Pi 5 einrichten (Pi OS Desktop, `digifunk`), Codec-Bridge bauen, Benchmark (erledigt 04.12.).
 2. DMR-Empfang/Senden mit USB-Ton über die vorhandenen Dienste (ohne neue Oberfläche).
 3. Qt-Hauptansicht mit Touch und Tastatur (gebaut 0.2.1.215, `carendmr/digifunk/`).
-4. Menüseiten (Favoriten, Audio, System, Tasten belegen), Ersteinrichtung,
+4. Menüseiten (Favoriten, Audio, System, Tasten belegen – gebaut 0.2.1.221), Ersteinrichtung,
    Installationsskript, Autostart.
 5. Tischaufbau: Bedienfeld (Drehregler, Tasten, LEDs, Mikrofon-PTT) an GPIO.
 6. Weitere Netze (FM, YSF) je nach Freigabe.

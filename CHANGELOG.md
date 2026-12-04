@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1.221 – DigiFunk – Menüseiten Favoriten, Audio mit Pegel, Tasten belegen, System
+
+- **Menü neu gegliedert:** Favoriten, Audio, Tasten belegen, System; dazu wie bisher Sprache, Kontakte, Programm beenden (jetzt mit Rückfrage). Alle Seiten im Format 1024×600, Schaltflächen mindestens 64 px. Pfeil hoch/runter wandert durch die Schaltflächen (später der Drehregler), Esc geht zurück. Listen lassen sich mit dem Finger schieben.
+- **Favoriten:** wählen, neu (Ziffernfeld, Name wird nachgeschlagen), löschen mit Rückfrage, hoch/runter, Zeitschlitz und Gruppe/Privat umschalten, auf Hotlist 1–4 legen. 9990 bleibt immer Privatruf. Beim ersten Öffnen wird die Vorbelegung (91, 9990, 262, 2623) gespeichert. Gleiche Datei wie die Box (`config/box_favorites.local.json` über `BoxFavoritesService`, nur benutzt).
+- **Audio:** Lautstärke und Stumm, Empfangspegel live, automatische Lautstärke (AGC) ein/aus, Mikrofon und Lautsprecher wählen (HDMI wird als „nicht geeignet“ markiert), Mikrofon-Verstärkung in 2-dB-Schritten, **Mikrofon-Test mit Pegelanzeige** (es wird nicht gesendet; am Ende die Spitze, gut sind etwa 40–80 %). Der Lautsprecher gilt ab dem nächsten Empfang.
+- **Tasten belegen:** alle 8 Tasten kurz und lang mit einer Funktion aus dem Katalog belegen, Werkseinstellung mit Rückfrage. PTT und Drehregler bleiben fest. Gespeichert in `config/digifunk_tasten.local.json`. Der Lernmodus („Taste drücken“) kommt mit dem Bedienfeld im Tischaufbau.
+- **System:** Version, Gerätename, IP-Adresse, Protokollpfad; nach Updates suchen und Update installieren (Zweig `main`, wie `git pull`, nur Vorspulen), DigiFunk neu starten, Neustart und Herunterfahren des Pi (mit Rückfrage).
+- Neue Dateien `carendmr/digifunk/menu_services.py` (Qt-frei, auch für die spätere Web-Verwaltung), `pages.py`, `dialogs.py`, `style.py`. Box-Code unverändert (Updater, Systemsteuerung und Favoriten nur importiert). Tests `tests/test_digifunk_menu_021221.py`.
+
 ## 0.2.1.220 – DigiFunk zeigt Rufzeichen, Name und Ort statt der DMR-ID
 
 - **Ursache:** Die Auflösung DMR-ID → Rufzeichen, Name, Ort, Land war im gemeinsamen Kern schon eingebaut. Am Pi fehlte aber die RadioID-Datenbank (`data/contacts.db`), deshalb zeigte DigiFunk nur Nummern.

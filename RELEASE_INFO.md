@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.220
+# CarenDMR 0.2.1.221
+
+DigiFunk: Menüseiten Favoriten, Audio mit Pegel und Mikrofon-Test, Tasten belegen und System (Update, Neustart, Herunterfahren).
+
+Aus 0.2.1.220:
 
 DigiFunk: zeigt Rufzeichen, Name und Ort statt der DMR-ID. Die Kontaktdaten werden beim ersten Start geladen und wöchentlich aktualisiert, auch über das Menü.
 

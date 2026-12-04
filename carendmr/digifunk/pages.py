@@ -1,0 +1,556 @@
+"""Menüseiten von DigiFunk (Qt): Favoriten, Audio mit Pegel, Tasten belegen, System.
+
+Die Logik steckt Qt-frei in ``menu_services`` und ``bindings``; hier nur Anzeige
+und Bedienung (Touch, Tastatur, später Drehregler über dieselben Tasten).
+"""
+from __future__ import annotations
+
+import logging
+from pathlib import Path
+from typing import Callable
+
+from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import (
+    QGridLayout,
+    QHBoxLayout,
+    QLabel,
+    QProgressBar,
+    QPushButton,
+    QVBoxLayout,
+    QWidget,
+)
+
+from carendmr.digifunk.actions import ASSIGNABLE_ACTIONS, label as action_label
+from carendmr.digifunk.bindings import BUTTONS, PRESSES, KeyBindings
+from carendmr.digifunk.dialogs import ChoiceDialog, ConfirmDialog, NumberPad, Page, make_scroll
+from carendmr.digifunk.i18n import tr
+from carendmr.digifunk.menu_services import (
+    HOTLIST_SLOTS,
+    MIC_GAIN_STEP_DB,
+    AudioControls,
+    FavoritesEditor,
+    MenuError,
+    SystemPanel,
+    host_name,
+    ip_address,
+)
+from carendmr.digifunk.radio import VOLUME_MAX, Channel
+
+_log = logging.getLogger("carendmr.digifunk")
+
+LEVEL_REFRESH_MS = 100
+JOB_POLL_MS = 300
+
+
+def channel_text(channel: Channel, language: str) -> str:
+    return f"{channel.label()} · TS{channel.timeslot} · {tr(channel.call_type, language)}"
+
+
+# --------------------------------------------------------------- Favoriten
+class FavoritesPage(Page):
+    """Favoriten wählen, anlegen, löschen, sortieren, TS/Rufart, Hotlist 1–4."""
+
+    def __init__(self, parent: QWidget | None, language: str, editor: FavoritesEditor,
+                 on_select: Callable[[Channel], None]) -> None:
+        super().__init__(parent, language, tr("page.favorites", language))
+        self.editor = editor
+        self.on_select = on_select
+        self.editor.seed_defaults()
+        self.selected: int | None = 0 if self.editor.favorites() else None
+
+        left = QVBoxLayout()
+        self.hotlist_label = QLabel()
+        self.hotlist_label.setWordWrap(True)
+        left.addWidget(self.hotlist_label)
+        self.list_area, self.list_column = make_scroll(left)
+        self.body.addLayout(left, 3)
+
+        side = QGridLayout()
+        self.select_button = self._side(side, tr("fav.select", language), self.select_current, 0, 0, 2)
+        self._side(side, tr("fav.new", language), self.add_new, 1, 0)
+        self.remove_button = self._side(side, tr("fav.remove", language), self.remove_current, 1, 1)
+        self._side(side, tr("fav.up", language), lambda: self.move_current(-1), 2, 0)
+        self._side(side, tr("fav.down", language), lambda: self.move_current(1), 2, 1)
+        self._side(side, tr("fav.timeslot", language), self.toggle_timeslot, 3, 0)
+        self._side(side, tr("fav.call_type", language), self.toggle_call_type, 3, 1)
+        self.hotlist_buttons = []
+        for slot in range(1, HOTLIST_SLOTS + 1):
+            button = self._side(side, tr("fav.hotlist", language, n=slot),
+                                lambda _=False, s=slot: self.put_on_hotlist(s),
+                                4 + (slot - 1) // 2, (slot - 1) % 2)
+            self.hotlist_buttons.append(button)
+        side.setRowStretch(6, 1)
+        self.body.addLayout(side, 2)
+        self.list_buttons: list[QPushButton] = []
+        self.rebuild()
+
+    @staticmethod
+    def _side(grid: QGridLayout, text: str, slot, row: int, column: int, span: int = 1) -> QPushButton:
+        button = QPushButton(text)
+        button.clicked.connect(slot)
+        grid.addWidget(button, row, column, 1, span)
+        return button
+
+    def rebuild(self) -> None:
+        for button in self.list_buttons:
+            button.setParent(None)
+            button.deleteLater()
+        self.list_buttons = []
+        while self.list_column.count():
+            self.list_column.takeAt(0)
+        favorites = self.editor.favorites()
+        if self.selected is not None and favorites:
+            self.selected = max(0, min(self.selected, len(favorites) - 1))
+        elif not favorites:
+            self.selected = None
+        for index, channel in enumerate(favorites):
+            button = QPushButton(channel_text(channel, self.language))
+            button.setCheckable(True)
+            button.setChecked(index == self.selected)
+            button.clicked.connect(lambda _=False, i=index: self.mark(i))
+            self.list_column.addWidget(button)
+            self.list_buttons.append(button)
+        self.list_column.addStretch(1)
+        hot = [f"{slot}: {entry.label() if entry else tr('free_slot', self.language)}"
+               for slot, entry in enumerate(self.editor.hotlist(), start=1)]
+        self.hotlist_label.setText(f"{tr('fav.hotlist_line', self.language)} – " + " · ".join(hot))
+        if self.selected is not None:
+            self.list_buttons[self.selected].setFocus()
+            self.list_area.ensureWidgetVisible(self.list_buttons[self.selected])
+
+    def mark(self, index: int) -> None:
+        self.selected = index
+        for i, button in enumerate(self.list_buttons):
+            button.setChecked(i == index)
+
+    def _current(self) -> Channel | None:
+        if self.selected is None:
+            self.show_message(tr("fav.none_selected", self.language))
+            return None
+        return self.editor.favorites()[self.selected]
+
+    def _run(self, work: Callable[[], object]) -> bool:
+        try:
+            work()
+        except MenuError as error:
+            self.show_message(str(error))
+            return False
+        return True
+
+    def select_current(self) -> None:
+        channel = self._current()
+        if channel is not None:
+            self.on_select(channel)
+            self.accept()
+
+    def add_new(self) -> None:
+        pad = NumberPad(self, self.language)
+        pad.setStyleSheet(self.styleSheet())
+        if pad.exec() != NumberPad.DialogCode.Accepted or pad.talkgroup() is None:
+            return
+        result: list[Channel] = []
+        if self._run(lambda: result.append(self.editor.add(pad.talkgroup()))):
+            self.selected = len(self.editor.favorites()) - 1
+            self.show_message(tr("fav.added", self.language, name=result[0].label()))
+        self.rebuild()
+
+    def remove_current(self) -> None:
+        channel = self._current()
+        if channel is None:
+            return
+        if not ConfirmDialog.ask(self, self.language,
+                                 tr("fav.confirm_remove", self.language, name=channel.label())):
+            return
+        if self._run(lambda: self.editor.remove(self.selected)):
+            self.show_message(tr("fav.removed", self.language, name=channel.label()))
+        self.rebuild()
+
+    def move_current(self, delta: int) -> None:
+        if self._current() is None:
+            return
+        self.selected = self.editor.move(self.selected, delta)
+        self.rebuild()
+
+    def toggle_timeslot(self) -> None:
+        if self._current() is not None:
+            self._run(lambda: self.editor.toggle_timeslot(self.selected))
+            self.rebuild()
+
+    def toggle_call_type(self) -> None:
+        if self._current() is not None:
+            self._run(lambda: self.editor.toggle_call_type(self.selected))
+            self.rebuild()
+
+    def put_on_hotlist(self, slot: int) -> None:
+        channel = self._current()
+        if channel is None:
+            return
+        if self._run(lambda: self.editor.put_on_hotlist(slot, self.selected)):
+            self.show_message(tr("fav.on_hotlist", self.language, name=channel.label(), n=slot))
+        self.rebuild()
+
+
+# ------------------------------------------------------------------ Audio
+class AudioPage(Page):
+    """Lautstärke, AGC, Geräte, Mikrofon-Verstärkung und Pegel (Empfang, Mikrofon-Test)."""
+
+    def __init__(self, parent: QWidget | None, language: str, radio, audio: AudioControls | None,
+                 volume_step: int = 10) -> None:
+        super().__init__(parent, language, tr("page.audio", language))
+        self.radio = radio
+        self.audio = audio
+        self.volume_step = volume_step
+        _area, column = make_scroll(self.body)
+
+        row = QHBoxLayout()
+        self.volume_down = QPushButton("−")
+        self.volume_down.clicked.connect(lambda: self.change_volume(-self.volume_step))
+        self.volume_bar = QProgressBar()
+        self.volume_bar.setRange(0, VOLUME_MAX)
+        self.volume_up = QPushButton("+")
+        self.volume_up.clicked.connect(lambda: self.change_volume(self.volume_step))
+        self.mute_button = QPushButton(tr("mute", language))
+        self.mute_button.setCheckable(True)
+        self.mute_button.clicked.connect(self.toggle_mute)
+        for button in (self.volume_down, self.volume_up):
+            button.setMinimumWidth(80)
+        for widget in (self.volume_down, self.volume_bar, self.volume_up, self.mute_button):
+            row.addWidget(widget)
+        column.addLayout(row)
+
+        self.rx_bar = self._level_bar()
+        rx_row = QHBoxLayout()
+        rx_row.addWidget(self.rx_bar, 1)
+        column.addLayout(rx_row)
+
+        if audio is None:
+            note = QLabel(tr("audio.unavailable", language))
+            note.setWordWrap(True)
+            column.addWidget(note)
+            column.addStretch(1)
+            self.agc_button = self.mic_button = self.speaker_button = None
+            self.gain_label = self.mic_bar = self.mic_test_button = None
+        else:
+            self.agc_button = QPushButton()
+            self.agc_button.setCheckable(True)
+            self.agc_button.clicked.connect(self.toggle_agc)
+            rx_row.addWidget(self.agc_button)
+
+            devices = QHBoxLayout()
+            self.mic_button = QPushButton()
+            self.mic_button.clicked.connect(self.choose_microphone)
+            self.speaker_button = QPushButton()
+            self.speaker_button.clicked.connect(self.choose_speaker)
+            devices.addWidget(self.mic_button, 1)
+            devices.addWidget(self.speaker_button, 1)
+            column.addLayout(devices)
+
+            gain = QHBoxLayout()
+            minus = QPushButton("−")
+            minus.clicked.connect(lambda: self.change_gain(-MIC_GAIN_STEP_DB))
+            plus = QPushButton("+")
+            plus.clicked.connect(lambda: self.change_gain(MIC_GAIN_STEP_DB))
+            self.gain_label = QLabel()
+            for button in (minus, plus):
+                button.setMinimumWidth(80)
+            self.mic_test_button = QPushButton()
+            self.mic_test_button.setMinimumWidth(260)
+            self.mic_test_button.clicked.connect(self.toggle_mic_test)
+            gain.addWidget(minus)
+            gain.addWidget(self.gain_label, 1)
+            gain.addWidget(plus)
+            gain.addWidget(self.mic_test_button)
+            column.addLayout(gain)
+
+            self.mic_bar = self._level_bar()
+            column.addWidget(self.mic_bar)
+            column.addStretch(1)
+
+        self.refresh()
+        self._timer = QTimer(self)
+        self._timer.timeout.connect(self.refresh)
+        self._timer.start(LEVEL_REFRESH_MS)
+        self.volume_up.setFocus()
+
+    @staticmethod
+    def _level_bar() -> QProgressBar:
+        bar = QProgressBar()
+        bar.setRange(0, 100)
+        bar.setMinimumHeight(40)
+        return bar
+
+    def change_volume(self, delta: int) -> None:
+        self.radio.change_volume(delta)
+        self.refresh()
+
+    def toggle_mute(self) -> None:
+        self.radio.toggle_mute()
+        self.refresh()
+
+    def toggle_agc(self) -> None:
+        self.audio.set_agc_enabled(not self.audio.agc_enabled())
+        self.refresh()
+
+    def change_gain(self, delta: float) -> None:
+        self.audio.change_mic_gain_db(delta)
+        self.refresh()
+
+    def _device_options(self, devices) -> list[tuple[str, str]]:
+        hdmi = tr("audio.hdmi", self.language)
+        return [(d.key, f"{d.name} {hdmi}" if d.unsuitable else d.name) for d in devices]
+
+    def _choose(self, what: str, devices, current_name: str) -> str:
+        if not devices:
+            self.show_message(f"{what}: {tr('audio.none', self.language)}")
+            return ""
+        current = next((d.key for d in devices if d.name == current_name), "")
+        dialog = ChoiceDialog(self, self.language, tr("audio.choose", self.language, what=what),
+                              self._device_options(devices), current)
+        dialog.exec()
+        return dialog.choice
+
+    def choose_microphone(self) -> None:
+        what = tr("audio.microphone", self.language)
+        key = self._choose(what, self.audio.microphones(), self.audio.microphone_name())
+        if key:
+            try:
+                self.audio.select_microphone(key)
+                self.show_message(tr("audio.mic_saved", self.language))
+            except MenuError as error:
+                self.show_message(str(error))
+        self.refresh()
+
+    def choose_speaker(self) -> None:
+        what = tr("audio.speaker", self.language)
+        key = self._choose(what, self.audio.speakers(), self.audio.speaker_name())
+        if key:
+            try:
+                self.audio.select_speaker(key)
+                self.show_message(tr("audio.speaker_saved", self.language))
+            except MenuError as error:
+                self.show_message(str(error))
+        self.refresh()
+
+    def toggle_mic_test(self) -> None:
+        if self.audio.mic_test_running:
+            self.audio.stop_mic_test()
+        else:
+            try:
+                self.audio.start_mic_test()
+            except MenuError as error:
+                self.show_message(str(error))
+        self.refresh()
+
+    def refresh(self) -> None:
+        lang = self.language
+        status = self.radio.status()
+        self.volume_bar.setValue(max(0, min(VOLUME_MAX, status.volume)))
+        self.volume_bar.setFormat(f"{tr('volume', lang)} {status.volume} %")
+        self.mute_button.setChecked(status.muted)
+        if self.audio is None:
+            self.rx_bar.setFormat(tr("audio.rx_level", lang))
+            return
+        rx = int(self.audio.receive_level())
+        self.rx_bar.setValue(rx)
+        self.rx_bar.setFormat(f"{tr('audio.rx_level', lang)} {rx} %")
+        self.agc_button.setChecked(self.audio.agc_enabled())
+        self.agc_button.setText(tr("audio.agc_on" if self.audio.agc_enabled() else "audio.agc_off", lang))
+        none = tr("audio.none", lang)
+        self.mic_button.setText(f"{tr('audio.microphone', lang)}: {self.audio.microphone_name() or none}")
+        self.speaker_button.setText(f"{tr('audio.speaker', lang)}: {self.audio.speaker_name() or none}")
+        self.gain_label.setText(tr("audio.mic_gain", lang, db=f"{self.audio.mic_gain_db():+.0f}"))
+        running = self.audio.mic_test_running
+        mic = int(self.audio.mic_level)
+        self.mic_bar.setValue(mic)
+        self.mic_bar.setFormat(f"{tr('audio.mic_level', lang)} {mic} %")
+        self.mic_test_button.setText(tr("audio.mic_stop" if running else "audio.mic_test", lang))
+        done = self.audio.take_mic_result()
+        if done is not None:
+            _name, _result, error = done
+            self.show_message(tr("sys.failed", lang, error=error) if error else
+                              tr("audio.mic_peak", lang, peak=int(self.audio.mic_peak)))
+
+    def done(self, result: int) -> None:  # noqa: D401 – Seite schließt: Test beenden
+        if self.audio is not None:
+            self.audio.stop_mic_test()
+        self._timer.stop()
+        super().done(result)
+
+
+# ------------------------------------------------------------ Tasten belegen
+def button_name(button: str, language: str) -> str:
+    side = "keys.left" if button.startswith("L") else "keys.right"
+    return tr(side, language, n=button[1:])
+
+
+class KeysPage(Page):
+    """Jede Taste kurz/lang mit einer Funktion aus dem Katalog belegen."""
+
+    def __init__(self, parent: QWidget | None, language: str, bindings: KeyBindings) -> None:
+        super().__init__(parent, language, tr("page.keys", language))
+        self.bindings = bindings
+        left = QVBoxLayout()
+        hint = QLabel(tr("keys.fixed", language))
+        hint.setWordWrap(True)
+        left.addWidget(hint)
+        _area, column = make_scroll(left)
+        self.body.addLayout(left, 1)
+        self.slot_buttons: dict[tuple[str, str], QPushButton] = {}
+        for button in BUTTONS:
+            row = QHBoxLayout()
+            for press in PRESSES:
+                widget = QPushButton()
+                widget.clicked.connect(lambda _=False, b=button, p=press: self.choose(b, p))
+                row.addWidget(widget, 1)
+                self.slot_buttons[(button, press)] = widget
+            column.addLayout(row)
+        column.addStretch(1)
+        reset = QPushButton(tr("keys.reset", language))
+        reset.clicked.connect(self.reset)
+        self.body.addWidget(reset)
+        self.refresh()
+        self.slot_buttons[(BUTTONS[0], PRESSES[0])].setFocus()
+
+    def slot_text(self, button: str, press: str) -> str:
+        return f"{button_name(button, self.language)} · {tr('keys.' + press, self.language)}"
+
+    def refresh(self) -> None:
+        for (button, press), widget in self.slot_buttons.items():
+            action = self.bindings.action_for(button, press)
+            widget.setText(f"{self.slot_text(button, press)}: {action_label(action, self.language)}")
+
+    def choose(self, button: str, press: str) -> None:
+        current = self.bindings.action_for(button, press)
+        options = [(a.value, action_label(a, self.language)) for a in ASSIGNABLE_ACTIONS]
+        dialog = ChoiceDialog(self, self.language,
+                              tr("keys.choose", self.language, slot=self.slot_text(button, press)),
+                              options, current.value)
+        dialog.exec()
+        if dialog.choice:
+            from carendmr.digifunk.actions import parse_action
+
+            action = parse_action(dialog.choice)
+            if action is not None:
+                self.bindings.assign(button, press, action)
+                self.show_message(tr("keys.saved", self.language, slot=self.slot_text(button, press),
+                                     action=action_label(action, self.language)))
+        self.refresh()
+        self.slot_buttons[(button, press)].setFocus()
+
+    def reset(self) -> None:
+        if ConfirmDialog.ask(self, self.language, tr("keys.confirm_reset", self.language)):
+            self.bindings.reset()
+            self.show_message(tr("keys.reset", self.language))
+            self.refresh()
+
+
+# ----------------------------------------------------------------- System
+class SystemPage(Page):
+    """Version, Gerätename, IP, Update, DigiFunk neu starten, Neustart, Herunterfahren, Beenden."""
+
+    def __init__(self, parent: QWidget | None, language: str, panel: SystemPanel, *,
+                 version: str, log_path: Path | None = None,
+                 on_quit: Callable[[], None] | None = None,
+                 on_restart: Callable[[], None] | None = None) -> None:
+        super().__init__(parent, language, tr("page.system", language))
+        self.panel = panel
+        self.version = version
+        self.on_quit = on_quit
+        self.on_restart = on_restart
+        _area, column = make_scroll(self.body)
+        unknown = tr("sys.unknown", language)
+        info = [(tr("sys.version", language), version),
+                (tr("sys.host", language), host_name() or unknown),
+                (tr("sys.ip", language), ip_address() or unknown)]
+        if log_path is not None:
+            info.append((tr("sys.log", language), str(log_path)))
+        self.info_label = QLabel("\n".join(f"{name}: {value}" for name, value in info))
+        self.info_label.setWordWrap(True)
+        column.addWidget(self.info_label)
+        grid = QGridLayout()
+        self.check_button = QPushButton(tr("sys.check", language))
+        self.check_button.clicked.connect(self.check_update)
+        self.install_button = QPushButton(tr("sys.install", language))
+        self.install_button.clicked.connect(self.install_update)
+        restart = QPushButton(tr("sys.restart_app", language))
+        restart.clicked.connect(self.restart_app)
+        quit_button = QPushButton(tr("quit", language))
+        quit_button.clicked.connect(self.quit_app)
+        reboot = QPushButton(tr("sys.reboot", language))
+        reboot.clicked.connect(self.reboot)
+        shutdown = QPushButton(tr("sys.shutdown", language))
+        shutdown.clicked.connect(self.shutdown)
+        for index, widget in enumerate((self.check_button, self.install_button, restart,
+                                        quit_button, reboot, shutdown)):
+            grid.addWidget(widget, index // 2, index % 2)
+        column.addLayout(grid)
+        column.addStretch(1)
+        self._timer = QTimer(self)
+        self._timer.timeout.connect(self.poll)
+        self._timer.start(JOB_POLL_MS)
+        self._update_buttons()
+        self.check_button.setFocus()
+
+    def _update_buttons(self) -> None:
+        busy = self.panel.job.running
+        info = self.panel.update_info
+        self.check_button.setEnabled(not busy)
+        self.install_button.setEnabled(not busy and info is not None and info.update_available)
+
+    def check_update(self) -> None:
+        if self.panel.check_update():
+            self.show_message(tr("sys.checking", self.language))
+        self._update_buttons()
+
+    def install_update(self) -> None:
+        if self.panel.install_update():
+            self.show_message(tr("sys.installing", self.language))
+        self._update_buttons()
+
+    def poll(self) -> None:
+        done = self.panel.take_result()
+        if done is not None:
+            name, result, error = done
+            lang = self.language
+            if error:
+                self.show_message(tr("sys.failed", lang, error=error))
+            elif name == "check":
+                if result.update_available:
+                    text = tr("sys.available", lang, installed=result.installed, available=result.available)
+                    self.show_message(f"{text} {result.note}".strip())
+                else:
+                    self.show_message(tr("sys.current", lang, version=result.installed))
+            elif name == "install":
+                self.show_message(tr("sys.installed", lang, text=str(result)))
+        self._update_buttons()
+
+    def _confirm(self, key: str) -> bool:
+        return ConfirmDialog.ask(self, self.language, tr(key, self.language))
+
+    def restart_app(self) -> None:
+        if self.on_restart is not None and self._confirm("sys.confirm_restart"):
+            self.accept()
+            self.on_restart()
+
+    def quit_app(self) -> None:
+        if self.on_quit is not None and self._confirm("sys.confirm_quit"):
+            self.accept()
+            self.on_quit()
+
+    def _system(self, key: str, action: Callable[[], str]) -> None:
+        if not self._confirm(key):
+            return
+        try:
+            self.show_message(action())
+        except MenuError as error:
+            self.show_message(tr("sys.failed", self.language, error=str(error)))
+
+    def reboot(self) -> None:
+        self._system("sys.confirm_reboot", self.panel.reboot)
+
+    def shutdown(self) -> None:
+        self._system("sys.confirm_shutdown", self.panel.shutdown)
+
+    def done(self, result: int) -> None:
+        self._timer.stop()
+        super().done(result)

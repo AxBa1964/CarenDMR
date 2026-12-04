@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 04.12.2026, Version 0.2.1.220.
+Einzige Quelle für den Projektstand. Stand: 04.12.2026, Version 0.2.1.221.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -119,8 +119,11 @@ CarenFM-Freigabe (Abschnitt 4).
 - [ ] **0.2.1.215–218 DigiFunk-Hauptansicht**: Pi 04.12. ok – Anzeige (auch per SSH gestartet),
       Hotlist 1–4, Sprecher mit Dauer, Empfang laut und klar, **Papagei kommt zurück**.
       Noch: Leertaste als PTT, Ziffernfeld, Sprache umschalten, letzte TG nach Neustart.
-      Nächstes: Menüseiten (Favoriten, Audio mit Pegel, System, Tasten belegen),
-      Ersteinrichtung, Autostart; dann Tischaufbau (RT95-Pegel messen).
+      Nächstes: Ersteinrichtung, Autostart; dann Tischaufbau (RT95-Pegel messen).
+- [ ] **0.2.1.221 DigiFunk-Menüseiten** (Favoriten, Audio mit Pegel/Mikrofon-Test, Tasten
+      belegen, System mit Update/Neustart/Herunterfahren). **Nutzer: am Pi testen** – `git pull`,
+      `--digifunk`, jede Seite einmal; melden: Mikrofon-Test-Spitze, Lautsprecherwahl,
+      Neustart/Herunterfahren (braucht `sudo` ohne Kennwort), Update-Suche.
 - **0.2.1.220 DigiFunk-Kontakte: Pi-Test ok 04.12.** Schritt in der Ersteinrichtung folgt mit dieser.
 - **Entscheidung 04.12. (ergänzt 03.12.):** Box für Blinde funktioniert vollständig ohne
       Monitor. Ein Monitor ist nur Hilfe für den Betreuer vor Ort (prüfen ohne Rechner):

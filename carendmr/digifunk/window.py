@@ -9,6 +9,7 @@ from __future__ import annotations
 import logging
 from datetime import datetime
 from pathlib import Path
+from typing import Callable
 
 from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QKeyEvent
@@ -25,10 +26,13 @@ from PySide6.QtWidgets import (
 )
 
 from carendmr.digifunk.actions import HOTLIST_ACTIONS, Action
+from carendmr.digifunk.bindings import KeyBindings
 from carendmr.digifunk.contacts import ContactsState, ContactUpdater, format_updated
+from carendmr.digifunk.dialogs import ConfirmDialog, FocusDialog, NumberPad
 from carendmr.digifunk.i18n import tr
 from carendmr.digifunk.radio import VOLUME_MAX, Channel, DigiFunkRadio, RadioStatus, format_age
 from carendmr.digifunk.settings import LANGUAGES, LastChannel, SettingsStore
+from carendmr.digifunk.style import MAX_TALKGROUP_DIGITS, STYLE, TOUCH_HEIGHT  # noqa: F401
 
 from carendmr.version import get_version
 
@@ -36,87 +40,8 @@ _log = logging.getLogger("carendmr.digifunk")
 
 REFRESH_MS = 200
 CONTACTS_CHECK_MS = 60 * 60 * 1000   # stündlich prüfen, ob die Kontakte älter als 7 Tage sind
-TOUCH_HEIGHT = 64          # ca. 10 mm auf dem 7-Zoll-Display
-MAX_TALKGROUP_DIGITS = 8
-
-STYLE = """
-QWidget { background: #111418; color: #e8eaed; font-size: 20px; }
-QPushButton { background: #2a2f36; border: 2px solid #3c434c; border-radius: 10px;
-              min-height: %dpx; padding: 4px 12px; }
-QPushButton:pressed, QPushButton:checked { background: #3d6db5; }
-QPushButton:focus { border-color: #f0c040; }
-QPushButton#ptt { background: #6b1f1f; font-size: 28px; font-weight: bold; min-width: 180px; }
-QPushButton#ptt:pressed { background: #d03030; }
-QLabel#channel { font-size: 30px; font-weight: bold; }
-QLabel#call { font-size: 28px; padding: 10px; border-radius: 10px; background: #1b1f24; }
-QLabel#call[active="rx"] { background: #1e6b35; }
-QLabel#call[active="tx"] { background: #a02828; }
-QLabel#message { color: #f0c040; }
-QProgressBar { border: 1px solid #3c434c; border-radius: 6px; min-height: 26px; text-align: center; }
-QProgressBar::chunk { background: #3d6db5; }
-""" % TOUCH_HEIGHT
-
 STATE_DOT = {"connected": "#2ecc71", "transmitting": "#e74c3c", "connecting": "#f0c040",
              "disconnecting": "#f0c040", "error": "#e74c3c"}
-
-
-class NumberPad(QDialog):
-    """Ziffernfeld für die Talkgroup-Eingabe (Touch, Tastatur, später Mikrofon)."""
-
-    def __init__(self, parent: QWidget | None, language: str, first_digit: str = "") -> None:
-        super().__init__(parent)
-        self.setWindowTitle(tr("enter_tg", language))
-        self.setModal(True)
-        self.value = first_digit[:MAX_TALKGROUP_DIGITS]
-        layout = QVBoxLayout(self)
-        self.display = QLabel(self.value or "–")
-        self.display.setObjectName("channel")
-        self.display.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(QLabel(tr("enter_tg", language)))
-        layout.addWidget(self.display)
-        grid = QGridLayout()
-        for index, digit in enumerate("123456789"):
-            grid.addWidget(self._digit_button(digit), index // 3, index % 3)
-        delete = QPushButton(tr("delete", language))
-        delete.clicked.connect(self.delete_digit)
-        grid.addWidget(delete, 3, 0)
-        grid.addWidget(self._digit_button("0"), 3, 1)
-        ok = QPushButton(tr("ok", language))
-        ok.clicked.connect(self.accept)
-        grid.addWidget(ok, 3, 2)
-        layout.addLayout(grid)
-        cancel = QPushButton(tr("cancel", language))
-        cancel.clicked.connect(self.reject)
-        layout.addWidget(cancel)
-
-    def _digit_button(self, digit: str) -> QPushButton:
-        button = QPushButton(digit)
-        button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        button.clicked.connect(lambda: self.add_digit(digit))
-        return button
-
-    def add_digit(self, digit: str) -> None:
-        if len(self.value) < MAX_TALKGROUP_DIGITS:
-            self.value += digit
-            self.display.setText(self.value)
-
-    def delete_digit(self) -> None:
-        self.value = self.value[:-1]
-        self.display.setText(self.value or "–")
-
-    def talkgroup(self) -> int | None:
-        return int(self.value) if self.value.isdigit() and int(self.value) > 0 else None
-
-    def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
-        text = event.text()
-        if text.isdigit():
-            self.add_digit(text)
-        elif event.key() == Qt.Key.Key_Backspace:
-            self.delete_digit()
-        elif event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
-            self.accept()
-        else:
-            super().keyPressEvent(event)
 
 
 def format_count(count: int, language: str) -> str:
@@ -136,8 +61,11 @@ def contacts_label(state: ContactsState, language: str) -> str:
     return f"{tr('contacts_update', language)} ({detail})"
 
 
-class MenuDialog(QDialog):
-    """Erstes, kleines Menü; Einstellungsseiten folgen in späteren Schritten."""
+MENU_PAGES = ("favorites", "audio", "keys", "system")
+
+
+class MenuDialog(FocusDialog):
+    """Hauptmenü: Seiten Favoriten, Audio, Tasten belegen, System; Sprache, Kontakte."""
 
     def __init__(self, parent: QWidget | None, language: str,
                  contacts: ContactsState | None = None) -> None:
@@ -145,6 +73,14 @@ class MenuDialog(QDialog):
         self.setWindowTitle(tr("menu", language))
         self.choice = ""
         layout = QVBoxLayout(self)
+        grid = QGridLayout()
+        self.buttons: dict[str, QPushButton] = {}
+        for index, key in enumerate(MENU_PAGES):
+            button = QPushButton(tr(f"page.{key}", language))
+            button.clicked.connect(lambda _=False, k=key: self._choose(k))
+            grid.addWidget(button, index // 2, index % 2)
+            self.buttons[key] = button
+        layout.addLayout(grid)
         entries = [("language", self._language_label(language))]
         if contacts is not None:
             entries.append(("contacts", contacts_label(contacts, language)))
@@ -154,6 +90,8 @@ class MenuDialog(QDialog):
             button = QPushButton(label)
             button.clicked.connect(lambda _=False, k=key: self._choose(k))
             layout.addWidget(button)
+            self.buttons[key] = button
+        self.buttons["favorites"].setFocus()
 
     @staticmethod
     def _language_label(language: str) -> str:
@@ -165,13 +103,29 @@ class MenuDialog(QDialog):
         self.accept()
 
 
+def restart_process() -> None:
+    """DigiFunk mit denselben Startangaben neu starten (nach einem Update)."""
+    import os
+    import sys
+
+    os.execv(sys.executable, [sys.executable, *sys.argv])
+
+
 class DigiFunkWindow(QMainWindow):
     def __init__(self, radio: DigiFunkRadio, settings: SettingsStore,
-                 contacts: ContactUpdater | None = None) -> None:
+                 contacts: ContactUpdater | None = None, *,
+                 bindings: KeyBindings | None = None, system=None,
+                 log_path: Path | None = None,
+                 restart: Callable[[], None] | None = None) -> None:
         super().__init__()
         self.radio = radio
         self.settings = settings
         self.contacts = contacts
+        self.bindings = bindings
+        self.system = system
+        self.log_path = log_path
+        self._restart = restart or restart_process
+        self._restart_requested = False
         self._ptt_keys_down = 0
         self._message_until = 0.0
         self.setWindowTitle("DigiFunk")
@@ -318,14 +272,63 @@ class DigiFunkWindow(QMainWindow):
         menu = MenuDialog(self, self.language, state)
         menu.setStyleSheet(STYLE)
         menu.exec()
-        if menu.choice == "language":
+        if menu.choice in MENU_PAGES:
+            self.open_page(menu.choice)
+        elif menu.choice == "language":
             other = LANGUAGES[(LANGUAGES.index(self.language) + 1) % len(LANGUAGES)]
             self.settings.update(language=other)
         elif menu.choice == "contacts":
             self.update_contacts()
         elif menu.choice == "quit":
-            self.close()
+            if ConfirmDialog.ask(self, self.language, tr("sys.confirm_quit", self.language)):
+                self.close()
         self.refresh()
+
+    def build_page(self, key: str):
+        """Menüseite bauen (getrennt von ``open_page`` für Tests)."""
+        from carendmr.digifunk import pages
+        from carendmr.digifunk.menu_services import FavoritesEditor, SystemPanel
+
+        lang = self.language
+        if key == "favorites":
+            service = self.radio.favorites_service
+            if service is None:
+                return None
+            editor = FavoritesEditor(service, self.radio.network, self.radio.backend.channel_name)
+            return pages.FavoritesPage(self, lang, editor, self.radio.select)
+        if key == "audio":
+            return pages.AudioPage(self, lang, self.radio, self.radio.audio_controls(),
+                                   self.settings.settings.volume_step)
+        if key == "keys":
+            if self.bindings is None:
+                self.bindings = KeyBindings(self.settings.path.parent.parent)
+            return pages.KeysPage(self, lang, self.bindings)
+        if key == "system":
+            if self.system is None:
+                self.system = SystemPanel(self.settings.path.parent.parent)
+            return pages.SystemPage(self, lang, self.system, version=get_version(),
+                                    log_path=self.log_path, on_quit=self.close,
+                                    on_restart=self.restart_program)
+        return None
+
+    def open_page(self, key: str) -> None:
+        page = self.build_page(key)
+        if page is None:
+            self.show_message(tr("not_available", self.language))
+            return
+        page.show_fullscreen_like(self)
+        page.exec()
+        self.refresh()
+
+    def restart_program(self) -> None:
+        self._restart_requested = True
+        self.close()
+
+    def press_button(self, button: str, press: str = "short") -> None:
+        """Taste des Bedienfelds → belegte Funktion (Bedienfeld folgt im Tischaufbau)."""
+        if self.bindings is None:
+            self.bindings = KeyBindings(self.settings.path.parent.parent)
+        self.trigger(self.bindings.action_for(button, press))
 
     def show_message(self, text: str, seconds: float = 4.0) -> None:
         import time
@@ -447,6 +450,9 @@ class DigiFunkWindow(QMainWindow):
         self._timer.stop()
         self.radio.close()
         super().closeEvent(event)
+        if self._restart_requested:
+            _log.info("DigiFunk startet neu")
+            self._restart()
 
 
 def remember_channel(settings: SettingsStore):
@@ -481,7 +487,8 @@ def run_digifunk(project_root: Path, *, windowed: bool = False) -> int:
     settings = SettingsStore(root)
     radio = DigiFunkRadio({"dmr": DmrBackend(root)}, favorites=BoxFavoritesService(root),
                           on_channel_changed=remember_channel(settings))
-    window = DigiFunkWindow(radio, settings, ContactUpdater(root))
+    window = DigiFunkWindow(radio, settings, ContactUpdater(root), bindings=KeyBindings(root),
+                            log_path=log_path)
     last = settings.settings.last_channel
     if last.talkgroup > 0:
         radio.select(Channel(last.talkgroup, "", last.timeslot, last.call_type))

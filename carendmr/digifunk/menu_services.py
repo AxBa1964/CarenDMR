@@ -1,0 +1,403 @@
+"""Logik hinter den Menüseiten von DigiFunk (Qt-frei, testbar).
+
+- ``FavoritesEditor`` – Favoriten und Hotlist 1–4 (Datei der Box-Favoriten,
+  ``BoxFavoritesService`` wird nur benutzt, nicht geändert)
+- ``AudioControls``   – Mikrofon/Lautsprecher wählen, Pegel, AGC, Mikrofon-Verstärkung
+- ``SystemPanel``     – Version, Gerätename, IP, Update, Neustart, Herunterfahren
+- ``BackgroundJob``   – kleine Hintergrundarbeit, die die Oberfläche abfragt
+
+Die Web-Verwaltung (Stufe 2) kann dieselben Klassen nutzen.
+"""
+from __future__ import annotations
+
+import logging
+import socket
+import threading
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any, Callable
+
+from carendmr.application.channel_rules import required_call_type
+from carendmr.digifunk.radio import DEFAULT_CHANNELS, Channel
+
+_log = logging.getLogger("carendmr.digifunk")
+
+HOTLIST_SLOTS = 4
+UPDATE_BRANCH = "main"           # DigiFunk folgt main (Pi holt nur per git pull)
+MIC_TEST_SECONDS = 15.0
+MIC_GAIN_STEP_DB = 2.0
+
+
+class MenuError(ValueError):
+    """Klartext-Fehler für die Menüseiten."""
+
+
+# --------------------------------------------------------------- Favoriten
+class FavoritesEditor:
+    """Favoriten eines Netzes bearbeiten; ändert dieselbe Liste, die das Funkteil liest."""
+
+    def __init__(self, service, network: str = "dmr",
+                 name_lookup: Callable[[int], str] | None = None) -> None:
+        self._service = service
+        self.network = network
+        self._name_lookup = name_lookup
+
+    def _box_channel(self, channel: Channel):
+        from carendmr.box.favorites import BoxChannel
+
+        return BoxChannel(int(channel.talkgroup), channel.name, int(channel.timeslot), channel.call_type)
+
+    @staticmethod
+    def _channel(item) -> Channel:
+        return Channel(int(item.talkgroup), item.name, int(item.timeslot), item.call_type)
+
+    def favorites(self) -> tuple[Channel, ...]:
+        return tuple(self._channel(item) for item in self._service.favorites(self.network))
+
+    def hotlist(self) -> tuple[Channel | None, ...]:
+        slots = [self._channel(item) if item is not None else None
+                 for item in self._service.hotlist(self.network)[:HOTLIST_SLOTS]]
+        return tuple(slots + [None] * (HOTLIST_SLOTS - len(slots)))
+
+    def seed_defaults(self) -> bool:
+        """Leere Liste → Vorbelegung (91, 9990 privat, 262, 2623) speichern, Hotlist 1–4.
+
+        Bis dahin zeigt das Funkteil dieselben Kanäle nur als Vorgabe an; zum
+        Bearbeiten müssen sie in der Datei stehen.
+        """
+        if self._service.favorites(self.network) or any(self._service.hotlist(self.network)):
+            return False
+        for index, item in enumerate(DEFAULT_CHANNELS[:HOTLIST_SLOTS]):
+            self._service.add_favorite(self.network, self._box_channel(Channel(*item)))
+            self._service.assign_hotlist(self.network, index + 1, index)
+        for item in DEFAULT_CHANNELS[HOTLIST_SLOTS:]:
+            self._service.add_favorite(self.network, self._box_channel(Channel(*item)))
+        return True
+
+    def _error(self, error: Exception) -> MenuError:
+        return MenuError(str(error))
+
+    def add(self, talkgroup: int, timeslot: int = 2, call_type: str = "group",
+            name: str = "") -> Channel:
+        """Neuer Favorit; 9990 (Papagei) wird automatisch Privatruf."""
+        talkgroup = int(talkgroup)
+        call_type, _notice = required_call_type(talkgroup, call_type)
+        if not name and self._name_lookup is not None:
+            try:
+                name = self._name_lookup(talkgroup) or ""
+            except Exception:
+                name = ""
+        try:
+            item = self._service.add_favorite(
+                self.network, self._box_channel(Channel(talkgroup, name, timeslot, call_type)))
+        except ValueError as error:
+            raise self._error(error) from error
+        return self._channel(item)
+
+    def _update(self, index: int, channel: Channel) -> Channel:
+        old = self.favorites()[index]
+        try:
+            item = self._service.update_favorite(self.network, index, self._box_channel(channel))
+        except ValueError as error:
+            raise self._error(error) from error
+        # Hotlist-Plätze sind Kopien – geänderten Favoriten dort mitziehen.
+        for slot, entry in enumerate(self.hotlist(), start=1):
+            if entry == old:
+                self._service.assign_hotlist(self.network, slot, index)
+        return self._channel(item)
+
+    def toggle_timeslot(self, index: int) -> Channel:
+        channel = self.favorites()[index]
+        return self._update(index, Channel(channel.talkgroup, channel.name,
+                                           1 if channel.timeslot == 2 else 2, channel.call_type))
+
+    def toggle_call_type(self, index: int) -> Channel:
+        channel = self.favorites()[index]
+        wanted = "private" if channel.call_type == "group" else "group"
+        wanted, notice = required_call_type(channel.talkgroup, wanted)
+        if wanted == channel.call_type and notice:
+            raise MenuError(notice)
+        return self._update(index, Channel(channel.talkgroup, channel.name, channel.timeslot, wanted))
+
+    def remove(self, index: int) -> None:
+        try:
+            self._service.remove_favorite(self.network, index)
+        except ValueError as error:
+            raise self._error(error) from error
+
+    def move(self, index: int, delta: int) -> int:
+        count = len(self.favorites())
+        self._service.move_favorite(self.network, index, delta)
+        return max(0, min(index + delta, count - 1))
+
+    def put_on_hotlist(self, slot: int, index: int) -> None:
+        try:
+            self._service.assign_hotlist(self.network, slot, index)
+        except ValueError as error:
+            raise self._error(error) from error
+
+    def clear_hotlist(self, slot: int) -> None:
+        try:
+            self._service.clear_hotlist(self.network, slot)
+        except ValueError as error:
+            raise self._error(error) from error
+
+
+# ---------------------------------------------------------- Hintergrund
+class BackgroundJob:
+    """Eine Arbeit im Hintergrund; die Oberfläche fragt ``take_result`` ab."""
+
+    def __init__(self, run_async: Callable[[Callable[[], None]], None] | None = None) -> None:
+        self._run_async = run_async or self._thread
+        self._lock = threading.Lock()
+        self._running = False
+        self._done: tuple[str, Any, str] | None = None
+
+    @staticmethod
+    def _thread(job: Callable[[], None]) -> None:
+        threading.Thread(target=job, name="digifunk-job", daemon=True).start()
+
+    @property
+    def running(self) -> bool:
+        with self._lock:
+            return self._running
+
+    def start(self, name: str, work: Callable[[], Any]) -> bool:
+        with self._lock:
+            if self._running:
+                return False
+            self._running = True
+
+        def job() -> None:
+            result, error = None, ""
+            try:
+                result = work()
+            except Exception as exc:  # Klartext an die Oberfläche, nie abstürzen
+                _log.warning("%s fehlgeschlagen: %s", name, exc)
+                error = str(exc) or exc.__class__.__name__
+            with self._lock:
+                self._running = False
+                self._done = (name, result, error)
+
+        self._run_async(job)
+        return True
+
+    def take_result(self) -> tuple[str, Any, str] | None:
+        """(Name, Ergebnis, Fehlertext) einmal nach Abschluss, sonst None."""
+        with self._lock:
+            done, self._done = self._done, None
+        return done
+
+
+# ------------------------------------------------------------------ Audio
+@dataclass(frozen=True)
+class DeviceChoice:
+    key: str
+    name: str
+    unsuitable: bool = False     # HDMI: kann das Tonformat nicht (Befund 04.12.)
+
+
+def _is_hdmi(name: str) -> bool:
+    return "hdmi" in name.casefold()
+
+
+class AudioControls:
+    """Audio-Einstellungen über den gemeinsamen Funkkern (nur benutzt, nicht geändert)."""
+
+    def __init__(self, core, operation, *, run_async=None) -> None:
+        self._core = core
+        self._op = operation
+        self._mic_level = 0.0
+        self._mic_peak = 0.0
+        self._mic_stop: threading.Event | None = None
+        self._mic_job = BackgroundJob(run_async)
+
+    @property
+    def _audio(self):
+        return self._core.audio_send_service
+
+    @property
+    def _receive(self):
+        return self._core.receive_service
+
+    # Geräte
+    def _devices(self, direction: str) -> tuple[DeviceChoice, ...]:
+        from carendmr.audio.devices import AudioDirection
+
+        manager = self._audio.manager
+        if direction == "input":
+            self._audio.microphones()  # scannt auch
+        elif not manager.devices:
+            manager.scan()
+        kind = AudioDirection.INPUT if direction == "input" else AudioDirection.OUTPUT
+        return tuple(DeviceChoice(d.stable_key, d.name, _is_hdmi(d.name))
+                     for d in manager.list_devices(kind))
+
+    def microphones(self) -> tuple[DeviceChoice, ...]:
+        return self._devices("input")
+
+    def speakers(self) -> tuple[DeviceChoice, ...]:
+        return self._devices("output")
+
+    def _resolved(self, direction: str):
+        from carendmr.audio.devices import AudioDirection
+
+        kind = AudioDirection.INPUT if direction == "input" else AudioDirection.OUTPUT
+        try:
+            return self._audio.manager.resolve(kind).device
+        except Exception:
+            return None
+
+    def microphone_name(self) -> str:
+        device = self._audio.selected_input or self._resolved("input")
+        return device.name if device is not None else ""
+
+    def speaker_name(self) -> str:
+        device = self._resolved("output")
+        return device.name if device is not None else ""
+
+    def select_microphone(self, key: str) -> None:
+        if self._mic_job.running:
+            raise MenuError("Erst den Mikrofon-Test beenden.")
+        try:
+            self._audio.select_microphone(key)
+        except ValueError as error:
+            raise MenuError(str(error)) from error
+
+    def select_speaker(self, key: str) -> None:
+        """Gilt ab dem nächsten Empfang (das Ausgabegerät wird je Durchgang geöffnet)."""
+        from carendmr.audio.devices import AudioDirection, match_device
+
+        manager = self._audio.manager
+        if not manager.devices:
+            manager.scan()
+        output = match_device(manager.list_devices(AudioDirection.OUTPUT), key)
+        if output is None:
+            raise MenuError("Der gewählte Lautsprecher ist nicht mehr verfügbar.")
+        microphone = self._audio.selected_input or self._resolved("input")
+        if microphone is None:
+            raise MenuError("Kein Mikrofon gefunden – erst ein Mikrofon anschließen.")
+        manager.save_selection(microphone, output)
+
+    # Empfang
+    def agc_enabled(self) -> bool:
+        return bool(self._op.agc_enabled)
+
+    def set_agc_enabled(self, enabled: bool) -> None:
+        self._op.set_agc_enabled(bool(enabled), persist=True)
+
+    def receive_level(self) -> float:
+        try:
+            return float(self._receive.output_level_percent)
+        except Exception:
+            return 0.0
+
+    # Mikrofon
+    def mic_gain_db(self) -> float:
+        return float(self._audio.tx_input_gain_db)
+
+    def change_mic_gain_db(self, delta: float) -> float:
+        value = self._audio.set_tx_input_gain_db(self.mic_gain_db() + float(delta))
+        self._audio.save_settings()
+        return float(value)
+
+    @property
+    def mic_test_running(self) -> bool:
+        return self._mic_job.running
+
+    @property
+    def mic_level(self) -> float:
+        return self._mic_level
+
+    @property
+    def mic_peak(self) -> float:
+        return self._mic_peak
+
+    def start_mic_test(self, seconds: float = MIC_TEST_SECONDS) -> bool:
+        """Mikrofon-Pegel messen, ohne zu senden."""
+        if self._op.transmitting:
+            raise MenuError("Während des Sendens ist kein Mikrofon-Test möglich.")
+        stop = threading.Event()
+        self._mic_stop = stop
+        self._mic_level = self._mic_peak = 0.0
+
+        def level(value: float) -> None:
+            self._mic_level = float(value)
+            self._mic_peak = max(self._mic_peak, self._mic_level)
+
+        def work() -> None:
+            try:
+                self._audio.monitor_microphone_until(stop, max_duration_seconds=float(seconds),
+                                                     level_callback=level)
+            finally:
+                self._mic_level = 0.0
+
+        return self._mic_job.start("Mikrofon-Test", work)
+
+    def stop_mic_test(self) -> None:
+        if self._mic_stop is not None:
+            self._mic_stop.set()
+
+    def take_mic_result(self):
+        return self._mic_job.take_result()
+
+
+# ----------------------------------------------------------------- System
+def host_name() -> str:
+    try:
+        return socket.gethostname()
+    except OSError:
+        return ""
+
+
+def ip_address() -> str:
+    """Eigene IP im Heimnetz (UDP-„Verbindung“ ohne Senden), sonst ""."""
+    try:
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+            probe.connect(("192.0.2.1", 9))  # Dokumentationsadresse, es geht nichts hinaus
+            return probe.getsockname()[0]
+    except OSError:
+        return ""
+
+
+class SystemPanel:
+    """Update, Neustart und Herunterfahren – Updater und Systemsteuerung der Box nur benutzt."""
+
+    def __init__(self, project_root: Path, *, updater=None, system=None, run_async=None) -> None:
+        self.root = Path(project_root)
+        if updater is None:
+            from carendmr.box.updater import BoxUpdater
+
+            updater = BoxUpdater(self.root, branch=UPDATE_BRANCH)
+        if system is None:
+            from carendmr.box import system_control as system
+        self._updater = updater
+        self._system = system
+        self.job = BackgroundJob(run_async)
+        self.update_info = None
+
+    def check_update(self) -> bool:
+        return self.job.start("check", self._updater.check)
+
+    def install_update(self) -> bool:
+        return self.job.start("install", self._updater.install)
+
+    def take_result(self):
+        done = self.job.take_result()
+        if done is not None and done[0] == "check" and not done[2]:
+            self.update_info = done[1]
+        if done is not None and done[0] == "install" and not done[2]:
+            self.update_info = None
+        return done
+
+    def reboot(self) -> str:
+        try:
+            return self._system.reboot()
+        except RuntimeError as error:
+            raise MenuError(str(error)) from error
+
+    def shutdown(self) -> str:
+        try:
+            return self._system.shutdown()
+        except RuntimeError as error:
+            raise MenuError(str(error)) from error

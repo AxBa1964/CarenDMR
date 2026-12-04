@@ -99,11 +99,14 @@ class DmrBackend:
 
     name = "dmr"
 
-    def __init__(self, project_root: Path, *, operation=None, names=None) -> None:
+    def __init__(self, project_root: Path, *, operation=None, names=None, core=None) -> None:
         if operation is None:
+            from carendmr.bootstrap import build_radio_core
             from carendmr.box.operation import BoxOperation
 
-            operation = BoxOperation(Path(project_root), say=lambda text: _log.info("%s", text),
+            core = core or build_radio_core(Path(project_root))
+            operation = BoxOperation(Path(project_root), core=core,
+                                     say=lambda text: _log.info("%s", text),
                                      announce_tx=False, announce_connect=False)
         if names is None:
             from carendmr.box.talkgroup_names import TalkgroupNames
@@ -111,6 +114,11 @@ class DmrBackend:
             names = TalkgroupNames(Path(project_root))
         self._op = operation
         self._names = names
+        self.audio = None
+        if core is not None:
+            from carendmr.digifunk.menu_services import AudioControls
+
+            self.audio = AudioControls(core, operation)   # Menüseite „Audio“ (0.2.1.221)
 
     def connect(self, channel: Channel) -> bool:
         return bool(self._op.connect(channel.talkgroup, channel.timeslot, channel.call_type))
@@ -206,6 +214,15 @@ class DigiFunkRadio:
     @property
     def networks(self) -> tuple[str, ...]:
         return tuple(self._backends)
+
+    @property
+    def favorites_service(self):
+        """Gemeinsame Favoritenliste (für die Menüseite „Favoriten“)."""
+        return self._favorites
+
+    def audio_controls(self):
+        """Audio-Einstellungen des aktuellen Netzes oder None."""
+        return getattr(self.backend, "audio", None)
 
     # ------------------------------------------------------------ Kanäle
     def favorites(self) -> tuple[Channel, ...]:
