@@ -105,7 +105,8 @@ CarenFM-Freigabe (Abschnitt 4).
       mit Portexpander CJMCU-2317 (`docs/NOTIZEN.md`).
 - [ ] **Entscheidung 03.12.: Gerät für Sehende wird ein eigenes Projekt** (Arbeitsname
       „Digitalfunk"): Pi 5 (4 GB), Display im Gehäuse, alle Digitalmodi. CarenDMR-Box
-      bleibt geschlossen, ohne Monitor. Offen: Name, Repo anlegen, Kern gemeinsam nutzen
+      bleibt geschlossen, ohne Monitor. **Name 04.12.: DigiFunk** (Gerätename `digifunk`,
+      Raspberry Pi OS 64-bit mit Desktop). Offen: Repo anlegen, Kern gemeinsam nutzen
       (Abhängigkeit statt Kopie). Anzeige 0.2.1.204/205 war Test, ist ohne Display inaktiv.
 - **Entscheidung 04.12. (ergänzt 03.12.):** Box für Blinde funktioniert vollständig ohne
       Monitor. Ein Monitor ist nur Hilfe für den Betreuer vor Ort (prüfen ohne Rechner):
@@ -122,6 +123,9 @@ CarenFM-Freigabe (Abschnitt 4).
 - [ ] **CarenFM wartet auf Jens (DJ1JAY)**: freigeschalteter Name/Versionsformat
       („Software/Version nicht zugelassen"). Danach `fm_funknetz.local.json`,
       `--fm-listen`. Keine fremde Software-Kennung vortäuschen.
+- [ ] **Entscheidung 04.12.:** Anmeldename im FM-Funknetz ist für alle eigenen Varianten
+      **CarenFM** (CarenDMR-Box, Desktop, später DigiFunk) – nur ein Name wird beantragt.
+      Bei Jens klären, dass die Freigabe für alle Varianten gilt und wie die Version aussieht.
 - [ ] Danach: Senden, Box-Netzwechsel, `libopus-0.dll` ins Setup; Test nur TG 20,
       Papageien 9990/9998; Protokollversion beim Betreiber klären.
 
