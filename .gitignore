@@ -19,3 +19,6 @@ native/md380_dynarmic_build/out*/
 native/vendor/
 # Vom Nutzer bereitgestellte MD380-Firmware niemals einchecken
 firmware/
+
+# Sprachmodelle (Piper-Stimme, Vosk-Spracherkennung) – zu groß fürs Repository
+voices/

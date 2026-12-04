@@ -318,3 +318,56 @@ er daneben, die Zeilen schicken. Nur den Touch abschalten:
 Abschalten ohne Display-Abbau: in der Dienstdatei
 `Environment=CARENDMR_BOX_DISPLAY=0` ergänzen. Meldungen der Anzeige stehen in
 `logs/box_keypad.log` („Statusanzeige: …“).
+
+## 11. Spracherkennung einrichten (ab 0.2.1.208)
+
+Sprachbefehle: ◀ und ▶ zusammen halten, sprechen, loslassen (Befehle im
+Handbuch `docs/CARENDMR_BOX_HANDBUCH.md`, Abschnitt 12). Offline mit Vosk und
+dem kleinen deutschen Modell `vosk-model-small-de-0.15` (45 MB, Apache 2.0,
+laut Hersteller ca. 300 MB Arbeitsspeicher im Betrieb).
+
+```bash
+cd ~/CarenDMR
+git pull
+.venv/bin/pip install vosk
+mkdir -p voices && cd voices
+wget https://alphacephei.com/vosk/models/vosk-model-small-de-0.15.zip
+unzip vosk-model-small-de-0.15.zip
+rm vosk-model-small-de-0.15.zip
+cd ~/CarenDMR
+```
+
+Danach liegt das Modell in `~/CarenDMR/voices/vosk-model-small-de-0.15`
+(Ordner `voices/` ist nicht im Repository). Ein anderer Ort geht über
+`config/keypad.local.json`:
+
+```json
+"sprache": {
+  "aktiv": true,
+  "modell": "",
+  "fester_wortschatz": true,
+  "max_sekunden": 6
+}
+```
+
+- `modell`: leer = `voices/vosk-model-small-de-0.15`.
+- `fester_wortschatz`: `true` lassen. Ohne festen Wortschatz war die Erkennung
+  im Test unbrauchbar.
+- `aktiv: false` schaltet die Sprachbefehle ab (der Griff sagt dann
+  „Spracherkennung ist ausgeschaltet.“).
+
+**Testen ohne Funk** (Dienst vorher stoppen, sonst ist das Mikrofon belegt):
+
+```bash
+sudo systemctl stop carendmr-box
+cd ~/CarenDMR
+.venv/bin/python main.py --box-voice-test
+```
+
+Zeigt die Ladezeit des Modells, nimmt je Enter 4 Sekunden auf und zeigt den
+erkannten Text, den Befehl und die Erkennungszeit. Mit `--wav datei.wav` wird
+eine Datei erkannt. Danach `sudo systemctl start carendmr-box`.
+
+Bitte zurückmelden: Ladezeit, Erkennungszeit, welche Befehle nicht erkannt
+wurden, und den Speicher während des Betriebs (`free -m`).
+

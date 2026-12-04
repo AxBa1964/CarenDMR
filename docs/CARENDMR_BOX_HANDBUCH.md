@@ -1,6 +1,6 @@
 # CarenDMR-Box – Handbuch
 
-Stand: Version 0.2.1.206 (04.12.2026). Gilt für die gebaute Box mit 12 Tasten
+Stand: Version 0.2.1.208 (04.12.2026). Gilt für die gebaute Box mit 12 Tasten
 auf dem Raspberry Pi 4B.
 
 Die CarenDMR-Box ist ein eigenständiger DMR-Client ohne Bildschirm. Sie geht
@@ -28,8 +28,9 @@ Aufbau, Verdrahtung und Software-Installation stehen in:
 9. Die Web-Verwaltung
 10. WLAN wechseln
 11. Update und Sicherung
-12. Was tun, wenn …
-13. Kurzübersicht aller Tastengriffe
+12. Sprachbefehle
+13. Was tun, wenn …
+14. Kurzübersicht aller Tastengriffe
 
 ## 1. Lieferumfang und Anschlüsse
 
@@ -53,7 +54,8 @@ Auf dem Tastenfeld liegen 12 Tasten:
 
 - **PTT** – die lange Leiste. Halten zum Senden.
 - **1, 2, 3, 4** – die vier Hotlist-Plätze.
-- **◀ und ▶** – Pfeile links und rechts, zum Blättern in den Favoriten.
+- **◀ und ▶** – Pfeile links und rechts, zum Blättern in den Favoriten;
+  zusammen gehalten die Sprechtaste für Sprachbefehle.
 - **+ und −** – lauter und leiser.
 - **• Info** – Auskunft: Wo bin ich, Status.
 - **X** – Wer war das, Netz wechseln, Talkgroup-Nummer eingeben.
@@ -381,7 +383,52 @@ wählen (oder ihren Inhalt einfügen) und „Sicherung einspielen“.
 Nach dem Einspielen die Kennwörter (BrandMeister-Hotspot-Kennwort, ggf.
 FM-Funknetz) neu eintragen.
 
-## 12. Was tun, wenn …
+## 12. Sprachbefehle
+
+Viele Funktionen gehen auch per Sprache – praktisch vor allem für Talkgroup-
+Nummern und die Lautstärke.
+
+1. **◀ und ▶ zusammen halten.** Ein kurzer Ton kommt, der Empfang wird leise.
+2. Den Befehl sprechen, etwa eine Handbreit vom Mikrofon.
+3. **Loslassen.** Die Box erkennt den Befehl und führt ihn mit der gewohnten
+   Ansage aus.
+
+Es wird dabei **nie gesendet**. Während Sie senden, geht keine Spracheingabe.
+Die Aufnahme endet spätestens nach 6 Sekunden.
+
+Die Befehle:
+
+- **„Talk Group zwei sechs zwei“** – Talkgroup 262 wählen. Die Ziffern
+  **einzeln** sprechen, null bis neun. „Gruppe“ statt „Talk Group“ geht auch,
+  ebenso nur die Ziffern („zwei sechs zwei“). Neue Talkgroups werden wie bei
+  der Nummerneingabe als Favorit angelegt (nur im DMR-Netz).
+- **„Papagei“** – Talkgroup 9990.
+- **Name eines Favoriten**, z. B. „Deutschland“ – diesen Favoriten wählen.
+- **„Platz eins“ bis „Platz vier“** – Hotlist-Platz wählen.
+- **„Lautstärke sieben“** – Lautstärke direkt auf Stufe 7 (eins bis zehn).
+- **„Lauter“, „Leiser“** – eine Stufe.
+- **„Wo bin ich“**, **„Status“**, **„Wer war das“**, **„Wiederholen“**.
+- **„Stumm“**, **„Empfang an“**.
+- **„Automatik an“**, **„Automatik aus“** – AGC; „Automatik“ allein schaltet um.
+- **„Funknetz wechseln“** oder **„Umschalten“** – zwischen DMR und FM.
+- **„Hilfe“** – die Box sagt die Befehle an.
+- **„Abbrechen“** – nichts tun.
+
+Nicht per Sprache, aus Sicherheitsgründen: Senden, Herunterfahren, Neustart,
+Favorit löschen, WLAN-Einrichtung.
+
+Antworten der Box:
+
+- **„Nicht verstanden.“** – noch einmal deutlich sprechen oder die Taste nehmen.
+- **„Nichts gehört.“** – Tasten zu kurz gehalten oder zu leise gesprochen.
+- **„Spracherkennung ist nicht eingerichtet …“** – das Sprachmodell fehlt;
+  der Betreuer richtet es ein (`docs/CARENDMR_BOX_PI_EINRICHTUNG.md`,
+  Abschnitt 11).
+
+Tipp: „zwei“ statt „zwo“ sagen – „zwo“ am Ende einer Nummer wurde im Test
+manchmal nicht erkannt.
+
+## 13. Was tun, wenn …
 
 - **… die Box „Noch nicht verbunden.“ sagt?**
   WLAN und Internet prüfen (Info lang sagt WLAN und IP). In der
@@ -411,7 +458,7 @@ FM-Funknetz) neu eintragen.
   und neu stecken. Hilft das nicht, Hilfe beim Betreuer holen; die Ursache
   steht im Protokoll der Box.
 
-## 13. Kurzübersicht aller Tastengriffe
+## 14. Kurzübersicht aller Tastengriffe
 
 - PTT halten: senden
 - 1–4 kurz: Hotlist-Platz wählen
@@ -432,6 +479,7 @@ FM-Funknetz) neu eintragen.
 - Info und Kreis zusammen: WLAN-Einrichtung öffnen / abbrechen
 - Platz 1 und Kreis zusammen 3 s halten: Neustart
 - X und Info zusammen 3 s halten: angesagten Favoriten löschen
+- ◀ und ▶ zusammen halten: Sprachbefehl sprechen, loslassen = ausführen
 
 Ziffern bei der Nummerneingabe (X gehalten): Platz 1–4 = 1–4, Kreis = 5,
 ◀ = 6, ▶ = 7, − = 8, + = 9, Info = 0, PTT = letzte Ziffer löschen.

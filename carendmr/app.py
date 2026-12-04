@@ -66,6 +66,11 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Hardware-Selbsttest der Box: Lautsprecher, Mikrofon, Tasten, Vibration (ohne Funk)",
     )
     parser.add_argument(
+        "--box-voice-test",
+        action="store_true",
+        help="Spracherkennung der Box testen (Modell laden, aufnehmen, erkennen; mit --wav aus Datei)",
+    )
+    parser.add_argument(
         "--box-keypad",
         action="store_true",
         help="Box-Betriebsart mit GPIO-Tasten und Sprachansagen (Raspberry Pi)",
@@ -309,6 +314,9 @@ def run(argv: Sequence[str] | None = None) -> int:
             wav=args.wav,
             setup_codec=args.setup_codec,
         )
+    if args.box_voice_test:
+        from carendmr.box.voice.cli import run_voice_test
+        return run_voice_test(project_root, wav=args.wav)
     if args.box_selftest:
         from carendmr.box.selftest import run_selftest
         return run_selftest(project_root)

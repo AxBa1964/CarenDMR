@@ -1,4 +1,8 @@
-# CarenDMR-Box – Spracherkennung (Bewertung, Stand 04.12.2026)
+# CarenDMR-Box – Spracherkennung (Stand 04.12.2026, umgesetzt in 0.2.1.208)
+
+> **Umgesetzt in 0.2.1.208.** Bedienung: Handbuch Abschnitt 12, Einrichtung am
+> Pi: `docs/CARENDMR_BOX_PI_EINRICHTUNG.md` Abschnitt 11. Abschnitt 7 unten:
+> Messergebnisse und Abweichungen vom ersten Entwurf.
 
 Frage: Inwieweit lässt sich eine Spracherkennung in die Box einbauen, damit
 Caren Befehle sprechen kann statt Tastengriffe zu merken?
@@ -8,7 +12,7 @@ Am besten passt eine Offline-Erkennung mit **festem, kleinem Wortschatz**
 (Vosk, kleines deutsches Modell), ausgelöst per Tastengriff. Ein Weckwort
 („Hey Box“) und freie Sprache sind auf dem Pi 4B mit 1 GB RAM nicht sinnvoll.
 
-Umsetzung erst nach „jetzt umsetzen“. Offene Messungen am Pi stehen unten.
+Offene Messungen am Pi stehen in Abschnitt 7.
 
 ## 1. Was die Spracherkennung leisten soll
 
@@ -105,3 +109,38 @@ und welche Python-Version das ARM64-Paket für Raspberry Pi OS unterstützt.
 3. Tastengriff, Aufnahme, Empfang stumm, Anbindung an `BoxKeypadActions`.
 4. Web-Verwaltung: Ein/Aus, Modell herunterladen, Testseite.
 5. Test mit Caren, Trefferquote und Wortschatz nachschärfen.
+
+## 7. Umsetzung 0.2.1.208 und Messung
+
+Code: `carendmr/box/voice/` (`numbers.py` Zahlwörter, `commands.py` Text →
+Befehl und Wortschatz, `recognizer.py` Vosk, `service.py` Ablauf, `cli.py`
+Testbefehl `--box-voice-test`). Tastengriff: `GestureRecognizer` meldet für
+◀ + ▶ `COMBO` beim Drücken und `COMBO_END` beim Loslassen; die Aktionen
+`voice_start`/`voice_stop` in `BoxKeypadActions` rufen dieselben Funktionen
+wie die Tasten. Mikrofon: `BoxOperation.record_microphone` (16 kHz mono, wie
+beim Senden, ohne zu senden); der Empfang wird währenddessen gedämpft.
+
+Probelauf in der Cloud (x86_64, kein Pi) mit dem echten Modell
+`vosk-model-small-de-0.15` und 29 von espeak-ng gesprochenen Befehlen:
+
+| Variante | Ergebnis |
+|---|---|
+| ohne festen Wortschatz | fast nichts brauchbar („Wo bin ich“ → „in ich“) |
+| fester Wortschatz, Einzelwörter | 16 von 22 richtig |
+| **fester Wortschatz, Phrasen (umgesetzt)** | **28 von 29 richtig**, 0,02–0,08 s je Befehl, Modell lädt in 0,5 s |
+
+Erkenntnisse daraus (im Code umgesetzt):
+
+- Vosk liefert auch Teile einer Phrase einzeln: Mit „netz wechseln“ im
+  Wortschatz wurde „sechs“ als „netz“ erkannt. Netzwechsel heißt deshalb
+  „Funknetz wechseln“ bzw. „umschalten“.
+- „talkgroup“ kennt das Modell nicht, „talk group“ schon.
+- „ein/eine“ im Wortschatz machte aus „zwei sechs zwei“ „eine zwei“ – nur
+  Einzelziffern (plus „zwo“, „zehn“) im Wortschatz.
+- Offen: „zwo“ am Ende einer Nummer ging verloren (espeak-Aussprache?);
+  mit echter Stimme am Pi prüfen.
+
+Noch am Pi zu messen: Ladezeit und Erkennungszeit auf dem Pi 4B, Speicher
+(`free -m`) im Betrieb, Trefferquote mit Carens Stimme und dem INMP441.
+Installation: Vosk hängt beim Import von `srt` ab; in der venv ließ es sich
+normal installieren.

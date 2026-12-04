@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.207
+# CarenDMR 0.2.1.208
+
+Box: Sprachbefehle – ◀ und ▶ zusammen halten, z. B. „Talk Group zwei sechs zwei“ oder „Lautstärke sieben“ sprechen, loslassen.
+
+Aus 0.2.1.207:
 
 Test „WLAN-Datei löschen“ läuft jetzt auch unter Windows.
 

@@ -35,6 +35,15 @@ class TtsConfig:
     espeak_wpm: int = 160
 
 
+@dataclass(frozen=True)
+class VoiceConfig:
+    """Spracherkennung (◀ + ▶ halten, 0.2.1.208), Abschnitt ``"sprache"``."""
+    enabled: bool = True
+    model: str = ""                 # leer = voices/vosk-model-small-de-0.15
+    grammar: bool = True            # fester Wortschatz (treffsicherer)
+    max_seconds: float = 6.0
+
+
 TALKGROUP_MODES = ("name_nummer", "nummer", "name")
 DEFAULT_VOLUME_LEVELS = 10
 
@@ -63,6 +72,7 @@ class KeypadConfig:
     volume_step_percent: int = DEFAULT_VOLUME_STEP
     tts: TtsConfig = field(default_factory=TtsConfig)
     behavior: BehaviorConfig = field(default_factory=BehaviorConfig)
+    voice: VoiceConfig = field(default_factory=VoiceConfig)
 
 
 def _load_raw(project_root: Path) -> dict:
@@ -136,8 +146,19 @@ def load_keypad_config(project_root: Path) -> KeypadConfig:
         callsign_phonetic=(callsign_mode != "kurzform"),
         contact_update_days=update_days,
     )
+    raw_voice = raw.get("sprache") if isinstance(raw.get("sprache"), dict) else {}
+    try:
+        max_seconds = float(raw_voice.get("max_sekunden", 6.0))
+    except (TypeError, ValueError):
+        max_seconds = 6.0
+    voice = VoiceConfig(
+        enabled=bool(raw_voice.get("aktiv", True)),
+        model=str(raw_voice.get("modell", "") or ""),
+        grammar=bool(raw_voice.get("fester_wortschatz", True)),
+        max_seconds=max(2.0, min(15.0, max_seconds)),
+    )
     return KeypadConfig(gpio=gpio, vibration_gpio=vibration, volume_step_percent=step,
-                        tts=tts, behavior=behavior)
+                        tts=tts, behavior=behavior, voice=voice)
 
 
 def save_behavior(

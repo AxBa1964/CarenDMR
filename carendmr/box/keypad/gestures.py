@@ -20,6 +20,9 @@ Regeln:
   (``combo_holds``) meldet das gemeinsame Drücken ``COMBO`` (Hinweis-Ansage) und
   erst das Weiterhalten beider Tasten bis zur Haltezeit ``LONG``. Wird eine der
   beiden vorher losgelassen, passiert nichts weiter.
+- **Kombination mit Loslassen** (0.2.1.208, Spracherkennung): Für Kombinationen in
+  ``combo_releases`` meldet das gemeinsame Drücken ``COMBO`` und das Loslassen der
+  ersten der beiden Tasten genau einmal ``COMBO_END`` (wie eine Sprechtaste).
 """
 from __future__ import annotations
 
@@ -34,6 +37,7 @@ class Gesture(str, Enum):
     DOUBLE = "double"
     TRIPLE = "triple"
     COMBO = "combo"
+    COMBO_END = "combo_end"
     HOLD_START = "hold_start"
     HOLD_END = "hold_end"
 
@@ -70,6 +74,7 @@ class GestureRecognizer:
         combos: dict[str, tuple[str, str]] | None = None,
         combo_holds: dict[str, float] | None = None,
         hold_paused: Callable[[], bool] | None = None,
+        combo_releases: set[str] | frozenset[str] | None = None,
     ) -> None:
         self._configs = dict(configs)
         self._on_gesture = on_gesture
@@ -82,6 +87,9 @@ class GestureRecognizer:
         # Solange True (z. B. Rückfrage wird noch gesprochen), läuft die Haltezeit
         # gehaltener Kombinationen nicht – sie zählt erst ab dem Ende (0.2.1.203).
         self._hold_paused = hold_paused
+        # Kombinationen, deren Loslassen gemeldet wird; laufende werden gemerkt.
+        self._combo_releases = set(combo_releases or ())
+        self._active_releases: set[str] = set()
 
     def _config(self, key: str) -> KeyConfig:
         return self._configs.get(key, KeyConfig())
@@ -103,6 +111,7 @@ class GestureRecognizer:
             return
         if not pressed:
             self._cancel_held_combos(key)
+            self._end_release_combos(key)
         if pressed:
             self._on_press(key, config, state, now)
         else:
@@ -112,6 +121,12 @@ class GestureRecognizer:
         for name in list(self._held_combos):
             if key in self._combos.get(name, ()):
                 del self._held_combos[name]
+
+    def _end_release_combos(self, key: str) -> None:
+        for name in sorted(self._active_releases):
+            if key in self._combos.get(name, ()):
+                self._active_releases.discard(name)
+                self._on_gesture(name, Gesture.COMBO_END)
 
     def _try_combo(self, key: str, state: _KeyState, now: float = 0.0) -> bool:
         for name, (a, b) in self._combos.items():
@@ -129,6 +144,8 @@ class GestureRecognizer:
                 self._reset_clicks(st)
             if name in self._combo_holds:
                 self._held_combos[name] = now
+            if name in self._combo_releases:
+                self._active_releases.add(name)
             self._on_gesture(name, Gesture.COMBO)
             return True
         return False

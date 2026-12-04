@@ -302,6 +302,45 @@ def wait_for_station(
         return True
 
 
+def _make_voice_service(project_root: Path, voice_config, dmr_operation, actions_ref: dict):
+    """Spracherkennung (◀ + ▶ halten, 0.2.1.208) – oder None, wenn ausgeschaltet.
+
+    Fehlen Vosk oder das Modell, wird der Dienst trotzdem gebaut: Der Tastengriff
+    sagt dann den Grund an („… nicht eingerichtet …“). Das Modell wird im
+    Hintergrund vorgeladen, damit der erste Befehl nicht warten muss.
+    """
+    if not voice_config.enabled:
+        return None
+    from carendmr.box.voice.recognizer import VoskRecognizer, resolve_model_path
+    from carendmr.box.voice.service import VoiceCommandService
+
+    recognizer = VoskRecognizer(resolve_model_path(project_root, voice_config.model),
+                                use_grammar=voice_config.grammar)
+
+    def preload() -> None:
+        try:
+            recognizer.load()
+            _log.info("Spracherkennung bereit")
+        except Exception as error:
+            _log.info("Spracherkennung nicht verfügbar: %s", error)
+
+    threading.Thread(target=preload, daemon=True, name="box-voice-load").start()
+
+    def record(stop, max_seconds):
+        # Immer das DMR-Mikrofon (BoxOperation); im FM-Netz gleiche Hardware.
+        return dmr_operation.record_microphone(stop, max_seconds)
+
+    def favorites():
+        actions = actions_ref.get("actions")
+        return actions.voice_favorites() if actions is not None else []
+
+    def gain():
+        return dmr_operation.microphone_gain
+
+    return VoiceCommandService(record, recognizer, favorites=favorites, gain=gain,
+                               max_seconds=voice_config.max_seconds)
+
+
 def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) -> int:
     from carendmr.application.station_settings_service import StationSettingsService
     from carendmr.box import system_control
@@ -536,6 +575,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         lambda: make_fm_operation(project_root, dmr=operation, mixer=mixer, on_disconnect=_fm_lost),
         dmr_default_talkgroup=lambda: default_talkgroup(project_root),
     )
+    voice_service = _make_voice_service(project_root, config.voice, operation, actions_ref)
     actions = BoxKeypadActions(
         operation, favorites, announcer,
         volume_step_percent=config.volume_step_percent,
@@ -557,6 +597,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         reboot_action=system_control.reboot,
         network_switch=switcher.toggle,
         talkgroup_name=TalkgroupNames(project_root).lookup,
+        voice=voice_service,
     )
     actions_ref["actions"] = actions
     controller = KeypadController(actions)

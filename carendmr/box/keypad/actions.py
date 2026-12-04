@@ -39,6 +39,11 @@ TG_ENTRY_CANCEL = "Eingabe abgebrochen."
 DELETE_CONFIRM = "Zum Bestätigen beide Tasten 3 Sekunden weiter halten."
 DELETE_NONE = "Erst mit den Pfeiltasten einen Favoriten wählen."
 
+VOICE_DISABLED = "Spracherkennung ist ausgeschaltet."
+VOICE_NOT_UNDERSTOOD = "Nicht verstanden."
+VOICE_NOTHING = "Nichts gehört."
+VOICE_CANCELLED = "Abgebrochen."
+
 REBOOT_HINT = "Neustart. Zum Bestätigen beide Tasten 3 Sekunden weiter halten."
 REBOOT_MESSAGE = ("Die Box startet neu. Das dauert etwa eine Minute, "
                   "danach meldet sie sich wieder.")
@@ -148,6 +153,8 @@ class BoxKeypadActions:
         network_switch: Callable[[], tuple[str, object, str]] | None = None,
         reboot_action: Callable[[], object] | None = None,
         talkgroup_name: Callable[[int], str] | None = None,
+        voice=None,
+        voice_disabled_text: str = VOICE_DISABLED,
     ) -> None:
         self._op = operation
         self._fav = favorites
@@ -189,6 +196,11 @@ class BoxKeypadActions:
         self._talkgroup_name = talkgroup_name
         # X + Info: beim Drücken gemerkter Favorit, nach 3 s Halten gelöscht (0.2.1.202).
         self._pending_delete = None
+        # ◀ + ▶ halten: Sprachbefehl (0.2.1.208). ``voice`` ist ein
+        # VoiceCommandService oder None (ausgeschaltet / nicht eingerichtet).
+        self._voice = voice
+        self._voice_disabled_text = voice_disabled_text
+        self._voice_ducked = False
 
     @staticmethod
     def _default_background(func: Callable[[], None]) -> None:
@@ -343,6 +355,20 @@ class BoxKeypadActions:
             return
         self._say.announce(f"Lautstärke {new_level}.")
 
+    def set_volume_level(self, level: int) -> None:
+        """Sprachbefehl „Lautstärke 7“: Stufe direkt setzen (1 … Anzahl Stufen)."""
+        levels = self._behavior().volume_levels
+        if not 1 <= int(level) <= levels:
+            self._say.announce(f"Lautstärke geht von 1 bis {levels}.")
+            return
+        percent = int(round(int(level) * MAX_VOLUME_PERCENT / levels))
+        try:
+            self._op.set_output_volume_percent(percent)
+        except Exception as error:
+            self._say.announce(f"Lautstärke nicht möglich: {error}")
+            return
+        self._say.announce(f"Lautstärke {int(level)}.")
+
     # ----------------------------------------------------- AGC (+ und − zusammen)
     AGC_PULSE_GAP = 0.35   # Sekunden zwischen zwei Vibrationsstößen
 
@@ -370,6 +396,14 @@ class BoxKeypadActions:
                     time.sleep(gap)
                 vibrate()
         self._background(run)
+
+    def set_agc(self, enabled: bool) -> None:
+        """Sprachbefehl „Automatik an/aus“: AGC gezielt setzen."""
+        if bool(self._op.agc_enabled) == bool(enabled):
+            self._say.announce("AGC ist schon eingeschaltet." if enabled
+                               else "AGC ist schon ausgeschaltet.")
+            return
+        self.toggle_agc()
 
     # ----------------------------------------------------- Empfang stummschalten
     def toggle_receive_mute(self) -> None:
@@ -693,3 +727,124 @@ class BoxKeypadActions:
                                interrupt=False)
 
         self._background(work)
+
+    # ------------------------------------------- Sprachbefehl (◀ + ▶ halten, 0.2.1.208)
+    def voice_start(self) -> None:
+        """◀ + ▶ gedrückt: Signalton, Empfang kurz leise, Mikrofon auf."""
+        if self._voice is None:
+            self._say.announce(self._voice_disabled_text)
+            return
+        if getattr(self._op, "transmitting", False):
+            return   # nie während des Sendens
+        self._say.silence()
+        if self._ptt_tone is not None:
+            try:
+                self._ptt_tone()
+            except Exception:
+                pass
+        if self._duck is not None:
+            try:
+                self._duck(True)
+                self._voice_ducked = True
+            except Exception:
+                self._voice_ducked = False
+        if not self._voice.start():
+            self._voice_undo_duck()
+
+    def _voice_undo_duck(self) -> None:
+        if self._voice_ducked and self._duck is not None:
+            try:
+                self._duck(False)
+            except Exception:
+                pass
+        self._voice_ducked = False
+
+    def voice_stop(self) -> None:
+        """◀ oder ▶ losgelassen: Mikrofon zu, erkennen und ausführen (im Hintergrund)."""
+        voice = self._voice
+        if voice is None or not getattr(voice, "listening", False):
+            return
+
+        def run() -> None:
+            try:
+                command, text = voice.finish()
+            except Exception as error:
+                self._voice_undo_duck()
+                self._say.announce(str(error) or VOICE_NOT_UNDERSTOOD)
+                return
+            self._voice_undo_duck()
+            if command is None:
+                self._say.announce(VOICE_NOT_UNDERSTOOD if text else VOICE_NOTHING)
+                return
+            self.run_voice_command(command)
+
+        self._background(run)
+
+    def run_voice_command(self, command) -> None:
+        """Erkannten Befehl ausführen – über dieselben Aktionen wie die Tasten."""
+        from carendmr.box.voice import commands as vc
+
+        kind, value = command.kind, command.value
+        if kind == vc.CANCEL:
+            self._say.announce(VOICE_CANCELLED)
+        elif kind == vc.HELP:
+            self._say.announce(vc.HELP_TEXT)
+        elif kind in (vc.TALKGROUP, vc.FAVORITE):
+            self._voice_talkgroup(value)
+        elif kind == vc.VOLUME_LEVEL:
+            self.set_volume_level(int(value))
+        elif kind == vc.LOUDER:
+            self.volume_step(+1)
+        elif kind == vc.QUIETER:
+            self.volume_step(-1)
+        elif kind == vc.HOTLIST:
+            self.select_hotlist(int(value))
+        elif kind == vc.WHERE:
+            self.where_am_i()
+        elif kind == vc.STATUS:
+            self.full_status()
+        elif kind == vc.WHO:
+            self.who_was_that()
+        elif kind == vc.REPEAT:
+            self.repeat_last()
+        elif kind == vc.MUTE:
+            if not self._op.receive_muted:
+                self.toggle_receive_mute()
+            else:
+                self._say.announce("Empfang ist schon stumm.")
+        elif kind == vc.UNMUTE:
+            if self._op.receive_muted:
+                self.toggle_receive_mute()
+            else:
+                self._say.announce("Empfang ist an.")
+        elif kind == vc.AGC_ON:
+            self.set_agc(True)
+        elif kind == vc.AGC_OFF:
+            self.set_agc(False)
+        elif kind == vc.AGC_TOGGLE:
+            self.toggle_agc()
+        elif kind == vc.NETWORK:
+            self.switch_network()
+        else:
+            self._say.announce(VOICE_NOT_UNDERSTOOD)
+
+    def _voice_talkgroup(self, digits: str) -> None:
+        """Talkgroup per Sprache: vorhandenen Favoriten wählen, im DMR-Netz sonst anlegen."""
+        if self._network != "dmr":
+            for index, channel in enumerate(self._favorites()):
+                if str(channel.talkgroup) == str(digits):
+                    self._browse_index = index
+                    self._select(channel, prefix="")
+                    return
+            self._say.announce(f"Talkgroup {digits} ist hier kein Favorit.")
+            return
+        self.tg_entry_finish(str(digits))
+
+    def voice_favorites(self) -> list[tuple[str, str]]:
+        """(Name, Talkgroup) der Favoriten des aktiven Netzes – für Wortschatz und Namen."""
+        result = []
+        for channel in self._favorites():
+            name = (getattr(channel, "name", "") or "").strip()
+            if name:
+                result.append((name, str(channel.talkgroup)))
+        return result

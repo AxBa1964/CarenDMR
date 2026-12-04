@@ -30,5 +30,12 @@
     "lautstaerke_stufen": 10,
     "rufzeichen_ansage": "alphabet",
     "kontakt_update_tage": 7
+  },
+  "sprache": {
+    "_hinweis": "Spracherkennung: ◀ und ▶ zusammen halten, Befehl sprechen, loslassen. Modell leer = voices/vosk-model-small-de-0.15.",
+    "aktiv": true,
+    "modell": "",
+    "fester_wortschatz": true,
+    "max_sekunden": 6
   }
 }

@@ -17,6 +17,7 @@ Belegung (12-Tasten-Layout, docs/CARENDMR_BOX_KONZEPT.md):
 - X: kurz „Wer war das?", doppelt Netz wechseln (0.2.1.201)
 - X halten: Talkgroup-Nummer eingeben (Ziffern siehe ``DIGIT_KEYS``, PTT löscht
   die letzte Ziffer); beim Loslassen verbinden, neue Nummer als Favorit anlegen
+- ◀ + ▶ zusammen **halten**: Sprachbefehl sprechen, loslassen = erkennen (0.2.1.208)
 - ◯ (power): kurz Empfang stumm/laut, lang (3 s) Herunterfahren, dreimal Web-Verwaltung
 
 Jede andere Taste hebt eine mit der Kreis-Taste gesetzte Empfang-Stummschaltung
@@ -43,12 +44,16 @@ INFO_POWER = "info+power"
 FAV1_POWER = "fav1+power"
 # X + Info zusammen halten: angesagten Favoriten löschen (0.2.1.202)
 X_INFO = "x+info"
+# ◀ + ▶ zusammen halten: Sprachbefehl (drücken = zuhören, loslassen = erkennen, 0.2.1.208)
+VOICE = "prev+next"
 DEFAULT_COMBOS: dict[str, tuple[str, str]] = {
     VOLUME_BOTH: (LOUDER, QUIETER),
     INFO_POWER: (INFO, POWER),
     FAV1_POWER: (FAV[0], POWER),
     X_INFO: (X, INFO),
+    VOICE: (PREV, NEXT),
 }
+DEFAULT_COMBO_RELEASES = frozenset({VOICE})
 
 # X halten: Nummerneingabe (0.2.1.201). Ziffernbelegung nach Wunsch des Nutzers.
 DIGIT_KEYS: dict[str, str] = {
@@ -117,7 +122,8 @@ class KeypadController:
         self._recognizer = GestureRecognizer(configs or default_key_configs(), self._on_gesture,
                                              combos=DEFAULT_COMBOS,
                                              combo_holds=DEFAULT_COMBO_HOLDS,
-                                             hold_paused=self._announcing)
+                                             hold_paused=self._announcing,
+                                             combo_releases=DEFAULT_COMBO_RELEASES)
         self._dispatch = self._build_dispatch()
         # Nummerneingabe (X gehalten): None = aus, sonst bisherige Ziffern.
         self._entry: str | None = None
@@ -150,6 +156,8 @@ class KeypadController:
             (FAV1_POWER, Gesture.LONG): lambda: getattr(a, "reboot", lambda: None)(),
             (X_INFO, Gesture.COMBO): lambda: getattr(a, "delete_hint", lambda: None)(),
             (X_INFO, Gesture.LONG): lambda: getattr(a, "delete_favorite", lambda: None)(),
+            (VOICE, Gesture.COMBO): lambda: getattr(a, "voice_start", lambda: None)(),
+            (VOICE, Gesture.COMBO_END): lambda: getattr(a, "voice_stop", lambda: None)(),
         }
         for slot, name in enumerate(FAV, start=1):
             table[(name, Gesture.SHORT)] = (lambda s=slot: a.select_hotlist(s))

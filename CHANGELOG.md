@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1.208 – Box: Sprachbefehle (◀ + ▶ halten)
+
+- **Neu:** ◀ und ▶ zusammen halten = Sprechtaste für Befehle. Drücken: Ton, Empfang gedämpft, Mikrofon auf (es wird **nie** gesendet, nie während des Sendens). Loslassen: Erkennung offline mit Vosk, dann dieselbe Aktion wie per Taste mit der gewohnten Ansage.
+- Befehle: „Talk Group zwei sechs zwei“ (auch „Gruppe …“ oder nur die Ziffern; neue TG wird wie bei der Nummerneingabe Favorit), „Papagei“, Favoritenname, „Platz eins–vier“, „Lautstärke sieben“ (Stufe direkt), „lauter/leiser“, „Wo bin ich“, „Status“, „Wer war das“, „Wiederholen“, „Stumm“, „Empfang an“, „Automatik an/aus“ (AGC), „Funknetz wechseln“/„umschalten“, „Hilfe“, „Abbrechen“. Herunterfahren, Neustart, Löschen, WLAN und Senden bewusst nicht per Sprache.
+- Fester Wortschatz als Phrasen; am echten Modell `vosk-model-small-de-0.15` mit 29 gesprochenen Testbefehlen 28 richtig (ohne festen Wortschatz fast nichts). Kein „netz“ im Wortschatz (wurde statt „sechs“ erkannt).
+- Ansagen: „Nicht verstanden.“, „Nichts gehört.“, „Spracherkennung ist nicht eingerichtet …“ (Vosk oder Modell fehlt), „Spracherkennung ist ausgeschaltet.“.
+- Neues Paket `carendmr/box/voice/` (`numbers`, `commands`, `recognizer`, `service`, `cli`); Gestenerkennung: Kombination mit Loslassen (`Gesture.COMBO_END`); `BoxOperation.record_microphone`; `BoxKeypadActions.voice_start/voice_stop/run_voice_command/set_volume_level/set_agc`.
+- `keypad.local.json` Abschnitt `"sprache"` (aktiv, modell, fester_wortschatz, max_sekunden). Testbefehl `python main.py --box-voice-test` (mit `--wav` aus Datei).
+- Einrichtung am Pi: `docs/CARENDMR_BOX_PI_EINRICHTUNG.md` Abschnitt 11; Handbuch Abschnitt 12; Messung in `docs/CARENDMR_BOX_SPRACHERKENNUNG.md`. `voices/` (Sprachmodelle) in `.gitignore`.
+- Tests `tests/test_box_sprache_021208.py`; Handbuch-Test angepasst (◀ + ▶ ist jetzt belegt).
+
 ## 0.2.1.207 – Test „WLAN-Datei löschen“ unter Windows
 
 - `remove_boot_wifi_file` vergleicht den Pfad jetzt mit `as_posix()` statt `str()`. Unter Windows lieferte `str(Path("/boot/firmware/…"))` Backslashes, der feste Pfad wurde nicht erkannt und `tests/test_box_wlan_datei_loeschen_021190.py::test_sudo_nur_fuer_feste_pfade` schlug fehl. Am Pi ändert sich nichts; sudo bleibt auf genau die festen Pfade beschränkt.

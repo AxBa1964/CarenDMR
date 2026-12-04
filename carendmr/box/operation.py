@@ -75,6 +75,45 @@ class BoxOperation:
         except Exception:
             return False
 
+    def record_microphone(self, stop_event: threading.Event, max_seconds: float):
+        """Nimmt für einen Sprachbefehl auf (0.2.1.208) – es wird NICHT gesendet.
+
+        Gleiches Mikrofon und gleiche Rate (16 kHz mono) wie beim Senden; endet,
+        wenn ``stop_event`` gesetzt ist oder ``max_seconds`` erreicht sind.
+        Rückgabe: Float-Samples (numpy), ohne Gain.
+        """
+        import numpy as np
+
+        if self._transmitting:
+            raise BoxOperationError("Während des Sendens ist keine Spracheingabe möglich.")
+        audio = self._core.audio_send_service
+        device = audio.selected_input
+        if device is None:
+            audio.microphones()
+            device = audio.selected_input
+        if device is None:
+            raise BoxOperationError("Kein Mikrofon gewählt.")
+        blocks: list = []
+        audio.backend.stream_input_blocks_until(
+            input_index=device.index, stop_event=stop_event,
+            max_duration_seconds=max(0.5, float(max_seconds)),
+            sample_rate=audio.SAMPLE_RATE, channels=audio.CHANNELS,
+            block_callback=blocks.append, level_callback=None,
+        )
+        if not blocks:
+            return np.zeros(0, dtype="float32")
+        data = np.concatenate([np.asarray(b, dtype="float32").reshape(len(b), -1)[:, 0]
+                               for b in blocks])
+        return data
+
+    @property
+    def microphone_gain(self) -> float:
+        """Mikrofon-Verstärkung wie beim Senden („Mikrofon-Lautstärke (dB)“)."""
+        try:
+            return float(self._core.audio_send_service.tx_input_gain_factor)
+        except Exception:
+            return 1.0
+
     @property
     def output_volume_percent(self) -> int:
         try:

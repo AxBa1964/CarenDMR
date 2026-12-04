@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 04.12.2026, Version 0.2.1.207.
+Einzige Quelle für den Projektstand. Stand: 04.12.2026, Version 0.2.1.208.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -39,6 +39,10 @@ Rückmeldung je Punkt: „ok" oder „Problem: …".
 - [ ] **0.2.1.187**: + und − zusammen → „AGC eingeschaltet/ausgeschaltet“ mit 1×/2×
       Vibration; AGC bleibt nach Neustart (auch nach Lautstärke-Tasten);
       `--box-selftest` alle vier Punkte.
+
+- [ ] **0.2.1.208 Sprachbefehle**: Vosk + Modell einrichten (`docs/CARENDMR_BOX_PI_EINRICHTUNG.md`
+      Abschnitt 11), `--box-voice-test`: Lade-/Erkennungszeit, `free -m`; dann mit Caren
+      ◀ + ▶ halten: Talk Group, Lautstärke, Papagei … Trefferquote, „zwo“ am Ende?
 
 **Testreihe 03.12.2026** (Box stand bis dahin auf altem Zweig 0.2.1.167, jetzt `main`
 0.2.1.196): ok sind 191 (Ton nach Neustarts), 190 (WLAN-Datei gelöscht, Ansage ohne
@@ -129,8 +133,6 @@ CarenFM-Freigabe (Abschnitt 4).
 - Mini-Box auf dem Zero 2 W als Experiment.
 - Easy-Oberfläche für das Tastenfeld umbauen.
 - Vision Box: eigenständiger DMR-Client für Blinde und Sehende.
-- **Spracherkennung in der Box** (Befehle sprechen, Griff ◀ + ▶): Bewertung und Schrittplan
-  `docs/CARENDMR_BOX_SPRACHERKENNUNG.md`; zuerst Vosk-Messung am Pi (Speicher, Zeit).
 - Quelltext-Tests schrittweise durch Verhaltenstests ersetzen.
 - Android-Prototyp (`feature/android-arm64-prototype`) an Laufzeit-Firmware anpassen.
 - DVSI-Stick (`UsbAmbeEncoder`) als Codec-Alternative.

@@ -1,0 +1,99 @@
+"""``python main.py --box-voice-test`` – Spracherkennung am Pi prüfen (0.2.1.208).
+
+Ohne Funk: Modell laden (Zeit messen), dann je Enter 4 Sekunden aufnehmen und
+anzeigen, was erkannt wurde und welcher Befehl daraus würde. Mit ``--wav`` wird
+stattdessen eine Datei erkannt. Vorher den Box-Dienst stoppen
+(``sudo systemctl stop carendmr-box``), sonst ist das Mikrofon belegt.
+"""
+from __future__ import annotations
+
+import threading
+import time
+import wave
+from pathlib import Path
+from typing import Callable
+
+RECORD_SECONDS = 4.0
+
+
+def read_wav_16k(path: Path):
+    """WAV (16 Bit, mono oder stereo) → Float-Samples 16 kHz mono."""
+    import numpy as np
+
+    with wave.open(str(path), "rb") as wf:
+        if wf.getsampwidth() != 2:
+            raise ValueError("Bitte eine WAV-Datei mit 16 Bit verwenden.")
+        rate, channels = wf.getframerate(), wf.getnchannels()
+        data = np.frombuffer(wf.readframes(wf.getnframes()), dtype="<i2").astype("float32")
+    data = data.reshape(-1, channels)[:, 0] / 32768.0
+    if rate != 16_000 and data.size:
+        target = int(round(data.size * 16_000 / rate))
+        data = np.interp(np.linspace(0, data.size - 1, target), np.arange(data.size),
+                         data).astype("float32")
+    return data
+
+
+def _favorites(project_root: Path) -> list[tuple[str, str]]:
+    try:
+        from carendmr.box.favorites import BoxFavoritesService
+
+        return [((c.name or "").strip(), str(c.talkgroup))
+                for c in BoxFavoritesService(project_root).favorites("dmr") if (c.name or "").strip()]
+    except Exception:
+        return []
+
+
+def run_voice_test(project_root: Path, *, wav: str | None = None,
+                   reader: Callable[[], str] = input, out: Callable[[str], None] = print) -> int:
+    from carendmr.box.keypad.config import load_keypad_config
+    from carendmr.box.voice.recognizer import RecognizerUnavailable, VoskRecognizer, resolve_model_path
+    from carendmr.box.voice.service import VoiceCommandService
+
+    project_root = Path(project_root)
+    cfg = load_keypad_config(project_root).voice
+    model = resolve_model_path(project_root, cfg.model)
+    out(f"Modell: {model}  (fester Wortschatz: {'ja' if cfg.grammar else 'nein'})")
+    recognizer = VoskRecognizer(model, use_grammar=cfg.grammar)
+    started = time.monotonic()
+    try:
+        recognizer.load()
+    except RecognizerUnavailable as error:
+        out(str(error))
+        out("Einrichtung: docs/CARENDMR_BOX_PI_EINRICHTUNG.md, Abschnitt 11.")
+        return 2
+    out(f"Modell geladen in {time.monotonic() - started:.1f} s.")
+    favorites = _favorites(project_root)
+
+    def show(service: VoiceCommandService, audio) -> None:
+        t0 = time.monotonic()
+        command, text = service.recognize(audio)
+        took = time.monotonic() - t0
+        out(f"Erkannt ({took:.2f} s): „{text}“")
+        out(f"Befehl: {command.kind} {command.value}".rstrip() if command else "Befehl: – (nicht verstanden)")
+
+    if wav:
+        service = VoiceCommandService(lambda *_: None, recognizer, favorites=lambda: favorites)
+        show(service, read_wav_16k(Path(wav)))
+        return 0
+
+    from carendmr.box.operation import BoxOperation
+
+    operation = BoxOperation(project_root, say=lambda *_: None)
+    service = VoiceCommandService(operation.record_microphone, recognizer,
+                                  favorites=lambda: favorites,
+                                  gain=lambda: operation.microphone_gain)
+    try:
+        while True:
+            line = reader(f"Enter = {RECORD_SECONDS:.0f} s sprechen, q = Ende: ").strip().lower()
+            if line == "q":
+                return 0
+            out("Jetzt sprechen …")
+            audio = operation.record_microphone(threading.Event(), RECORD_SECONDS)
+            show(service, audio)
+    except (EOFError, KeyboardInterrupt):
+        return 0
+    finally:
+        try:
+            operation.close()
+        except Exception:
+            pass

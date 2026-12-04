@@ -39,7 +39,8 @@ def test_handbuch_ziffern_der_nummerneingabe():
     assert f"höchstens {controller.MAX_TG_DIGITS} Ziffern" in HANDBUCH
 
 
-def test_spracherkennung_griff_ist_frei():
-    belegt = {frozenset(keys) for keys in controller.DEFAULT_COMBOS.values()}
-    assert frozenset((controller.PREV, controller.NEXT)) not in belegt
+def test_spracherkennung_griff_belegt_und_beschrieben():
+    # Seit 0.2.1.208 ist ◀ + ▶ die Sprechtaste der Spracherkennung.
+    assert controller.DEFAULT_COMBOS[controller.VOICE] == (controller.PREV, controller.NEXT)
     assert "◀ und ▶ zusammen halten" in SPRACHE
+    assert "◀ und ▶ zusammen halten" in HANDBUCH
