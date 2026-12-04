@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.1.209 – Box-Sprachbefehle nach dem ersten Pi-Test nachgeschärft
+
+- **Befund am Pi** (Modell lädt 1,9 s, Erkennung ca. 0,4 s): „Talk Group neun neun neun null“ wurde zweimal zu „… null eins“ (99901), zweimal zu „to uk neun neun neun null“ (nicht verstanden), „TG 9990“ zu „war wide eins“.
+- **Ende der Aufnahme:** leises Ende (Rauschen, Atmen) abschneiden und 0,3 s Stille davor, 0,6 s danach anfügen – ohne Stille ging am Modell das letzte Wort verloren.
+- **Sicherheit je Wort:** Vosk liefert sie jetzt mit; unsichere Wörter **am Ende** werden verworfen (`"min_sicherheit"`, Vorgabe 0,45). `--box-voice-test` zeigt jedes Wort mit Sicherheit.
+- **„TG“ gesprochen** („T G“) als Befehlswort neben „Talk Group“ und „Gruppe“.
+- **Ziffernfolge ohne Befehlswort** (mindestens zwei Ziffern) gilt als Talkgroup; eine einzelne Ziffer nicht.
+- **Favoritennamen:** Wörter unter 3 Buchstaben und Befehlswörter nicht im Wortschatz; Teiltreffer („wide“ → World-wide), wenn eindeutig; mehrdeutige Namen wählen nichts.
+- **Zweiter Durchgang ohne Favoritennamen** bei Zahlenbefehlen: „wide“ war am Modell statt „zwei“ erkannt worden.
+- Probelauf am echten Modell: 29 von 30 Testsätzen richtig (mit und ohne Geräusch), offen „zwo“ am Ende.
+- Tests `tests/test_box_sprache_feinschliff_021209.py`; Doku: Handbuch Abschnitt 12, Pi-Einrichtung Abschnitt 11, `docs/CARENDMR_BOX_SPRACHERKENNUNG.md` Abschnitt 8.
+
 ## 0.2.1.208 – Box: Sprachbefehle (◀ + ▶ halten)
 
 - **Neu:** ◀ und ▶ zusammen halten = Sprechtaste für Befehle. Drücken: Ton, Empfang gedämpft, Mikrofon auf (es wird **nie** gesendet, nie während des Sendens). Loslassen: Erkennung offline mit Vosk, dann dieselbe Aktion wie per Taste mit der gewohnten Ansage.

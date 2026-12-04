@@ -42,6 +42,7 @@ class VoiceConfig:
     model: str = ""                 # leer = voices/vosk-model-small-de-0.15
     grammar: bool = True            # fester Wortschatz (treffsicherer)
     max_seconds: float = 6.0
+    min_confidence: float = 0.45     # unsichere Wörter am Ende verwerfen (0.2.1.209)
 
 
 TALKGROUP_MODES = ("name_nummer", "nummer", "name")
@@ -151,11 +152,16 @@ def load_keypad_config(project_root: Path) -> KeypadConfig:
         max_seconds = float(raw_voice.get("max_sekunden", 6.0))
     except (TypeError, ValueError):
         max_seconds = 6.0
+    try:
+        min_conf = float(raw_voice.get("min_sicherheit", 0.45))
+    except (TypeError, ValueError):
+        min_conf = 0.45
     voice = VoiceConfig(
         enabled=bool(raw_voice.get("aktiv", True)),
         model=str(raw_voice.get("modell", "") or ""),
         grammar=bool(raw_voice.get("fester_wortschatz", True)),
         max_seconds=max(2.0, min(15.0, max_seconds)),
+        min_confidence=max(0.0, min(1.0, min_conf)),
     )
     return KeypadConfig(gpio=gpio, vibration_gpio=vibration, volume_step_percent=step,
                         tts=tts, behavior=behavior, voice=voice)

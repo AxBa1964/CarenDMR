@@ -16,6 +16,10 @@ from pathlib import Path
 from typing import Any, Protocol
 
 SAMPLE_RATE = 16_000
+# Wörter am Ende mit geringerer Sicherheit werden verworfen (0.2.1.209): Am Pi
+# wurde aus „… neun neun neun null“ zweimal „… null eins“ (Geräusch nach dem Sprechen).
+# Nicht zu streng: ein richtiges „sieben“ hatte im Test nur 0,59–0,67.
+DEFAULT_MIN_CONFIDENCE = 0.45
 DEFAULT_MODEL_DIR = "voices/vosk-model-small-de-0.15"
 MODEL_URL = "https://alphacephei.com/vosk/models/vosk-model-small-de-0.15.zip"
 
@@ -56,8 +60,13 @@ class VoskRecognizer:
     """
 
     def __init__(self, model_path: Path, *, use_grammar: bool = True,
-                 vosk_module: Any | None = None) -> None:
+                 vosk_module: Any | None = None,
+                 min_confidence: float = DEFAULT_MIN_CONFIDENCE) -> None:
         self._path = Path(model_path)
+        self._min_confidence = float(min_confidence)
+        # Wörter des letzten Laufs mit Sicherheit (für --box-voice-test):
+        # (Wort, Sicherheit 0…1, behalten?)
+        self.last_words: list[tuple[str, float, bool]] = []
         self._use_grammar = bool(use_grammar)
         self._vosk = vosk_module
         self._model: Any | None = None
@@ -102,23 +111,68 @@ class VoskRecognizer:
             rec = vosk.KaldiRecognizer(self._model, SAMPLE_RATE, grammar)
         else:
             rec = vosk.KaldiRecognizer(self._model, SAMPLE_RATE)
+        try:
+            rec.SetWords(True)           # Sicherheit je Wort
+        except Exception:
+            pass
         step = SAMPLE_RATE * 2 // 5          # 0,2 s je Häppchen
         for start in range(0, len(pcm16), step):
             rec.AcceptWaveform(pcm16[start:start + step])
         try:
             result = json.loads(rec.FinalResult() or "{}")
         except json.JSONDecodeError:
+            self.last_words = []
             return ""
+        words = result.get("result")
+        if isinstance(words, list) and words:
+            return self._filter_words(words)
+        self.last_words = []
         text = str(result.get("text", "")).replace("[unk]", " ")
         return " ".join(text.split())
 
+    def _filter_words(self, words: list) -> str:
+        """Unsichere Wörter **am Ende** verwerfen; der Rest bleibt, wie erkannt."""
+        items = [(str(w.get("word", "")), float(w.get("conf", 1.0))) for w in words
+                 if str(w.get("word", "")) and str(w.get("word", "")) != "[unk]"]
+        keep = len(items)
+        while keep > 0 and items[keep - 1][1] < self._min_confidence:
+            keep -= 1
+        self.last_words = [(word, conf, index < keep) for index, (word, conf) in enumerate(items)]
+        return " ".join(word for word, _ in items[:keep])
 
-def to_pcm16(samples: Any, gain: float = 1.0, *, target_peak: float = 0.7) -> bytes:
+
+LEAD_SILENCE = 0.3     # s Stille vor der Aufnahme
+TAIL_SILENCE = 0.6     # s Stille danach (sonst geht das letzte Wort verloren)
+TAIL_KEEP = 0.25       # s nach dem letzten lauten Stück behalten
+FRAME = 320            # 20 ms
+
+
+def trim_tail(data: Any, *, rel_threshold: float = 0.12, keep_seconds: float = TAIL_KEEP) -> Any:
+    """Leises Ende (Rauschen, Atmen) hinter dem letzten lauten 20-ms-Stück abschneiden."""
+    import numpy as np
+
+    data = np.asarray(data, dtype="float32").reshape(-1)
+    frames = data.size // FRAME
+    if frames < 3:
+        return data
+    rms = np.sqrt(np.mean(np.square(data[:frames * FRAME].reshape(frames, FRAME)), axis=1))
+    threshold = float(rms.max()) * rel_threshold
+    loud = np.nonzero(rms >= threshold)[0]
+    if loud.size == 0:
+        return data
+    end = min(data.size, (int(loud[-1]) + 1) * FRAME + int(keep_seconds * SAMPLE_RATE))
+    return data[:end]
+
+
+def to_pcm16(samples: Any, gain: float = 1.0, *, target_peak: float = 0.7,
+             pad: bool = True) -> bytes:
     """Float-Aufnahme (16 kHz mono, −1…1) → 16-Bit-PCM für Vosk.
 
-    Das INMP441 ist leise: Nach dem Mikrofon-Gain wird auf ``target_peak``
-    angehoben (nur verstärken, höchstens 30-fach), damit die Erkennung genug
-    Pegel hat.
+    - Das INMP441 ist leise: Nach dem Mikrofon-Gain wird auf ``target_peak``
+      angehoben (nur verstärken, höchstens 30-fach).
+    - Leises Ende abschneiden und mit echter Stille auffüllen (0.2.1.209): Ohne
+      Stille danach ging im Test das letzte Wort verloren („… neun neun neun“
+      statt „… null“), und Geräusche nach dem Sprechen wurden zu Wörtern.
     """
     import numpy as np
 
@@ -129,4 +183,8 @@ def to_pcm16(samples: Any, gain: float = 1.0, *, target_peak: float = 0.7) -> by
     if peak > 1e-4:
         data = data * min(30.0, max(1.0, target_peak / peak))
     data = np.clip(data, -1.0, 1.0)
+    if pad:
+        data = np.concatenate([np.zeros(int(LEAD_SILENCE * SAMPLE_RATE), dtype="float32"),
+                               trim_tail(data),
+                               np.zeros(int(TAIL_SILENCE * SAMPLE_RATE), dtype="float32")])
     return (data * 32767.0).astype("<i2").tobytes()

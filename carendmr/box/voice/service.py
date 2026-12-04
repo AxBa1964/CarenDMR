@@ -10,13 +10,26 @@ import logging
 import threading
 from typing import Any, Callable
 
-from .commands import Command, parse_command, vocabulary
+from .commands import HOTLIST, TALKGROUP, VOLUME_LEVEL, Command, parse_command, vocabulary
+from .numbers import is_number_word
 from .recognizer import Recognizer, to_pcm16
 
 _log = logging.getLogger("carendmr.box.voice")
 
 DEFAULT_MAX_SECONDS = 6.0
 MIN_SECONDS = 0.3
+
+_NUMBER_KINDS = (TALKGROUP, VOLUME_LEVEL, HOTLIST)
+
+
+def _needs_digit_pass(text: str, command: Command | None) -> bool:
+    """Zahlenbefehl oder Zahlwort im Text (oder gar nichts verstanden) → zweiter Durchgang."""
+    if command is None:
+        return bool(text.strip())
+    if command.kind in _NUMBER_KINDS:
+        return True
+    return any(is_number_word(word) for word in text.split())
+
 
 # record(stop_event, max_seconds) → Float-Aufnahme 16 kHz mono
 RecordFunc = Callable[[threading.Event, float], Any]
@@ -88,11 +101,21 @@ class VoiceCommandService:
             favorites = list(self._favorites())
         except Exception:
             favorites = []
-        words = vocabulary([name for name, _ in favorites])
         try:
             gain = float(self._gain())
         except Exception:
             gain = 1.0
-        text = self._recognizer.recognize(to_pcm16(samples, gain), words)
-        _log.info("Sprachbefehl erkannt: %r", text)
-        return parse_command(text, favorites), text
+        pcm = to_pcm16(samples, gain)
+        text = self._recognizer.recognize(pcm, vocabulary([name for name, _ in favorites]))
+        command = parse_command(text, favorites)
+        _log.info("Sprachbefehl erkannt: %r → %s", text, command.kind if command else "–")
+        if favorites and _needs_digit_pass(text, command):
+            # Zweiter Durchgang ohne Favoritennamen (0.2.1.209): Namen können Ziffern
+            # verdrängen („wide“ aus „World-wide“ statt „zwei“).
+            text2 = self._recognizer.recognize(pcm, vocabulary([]))
+            command2 = parse_command(text2, favorites)
+            _log.info("Zweiter Durchgang (nur Befehle/Ziffern): %r → %s", text2,
+                      command2.kind if command2 else "–")
+            if command2 is not None and command2.kind in _NUMBER_KINDS:
+                return command2, text2
+        return command, text

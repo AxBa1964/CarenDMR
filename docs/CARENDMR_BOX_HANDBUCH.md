@@ -1,6 +1,6 @@
 # CarenDMR-Box – Handbuch
 
-Stand: Version 0.2.1.208 (04.12.2026). Gilt für die gebaute Box mit 12 Tasten
+Stand: Version 0.2.1.209 (04.12.2026). Gilt für die gebaute Box mit 12 Tasten
 auf dem Raspberry Pi 4B.
 
 Die CarenDMR-Box ist ein eigenständiger DMR-Client ohne Bildschirm. Sie geht
@@ -399,11 +399,14 @@ Die Aufnahme endet spätestens nach 6 Sekunden.
 Die Befehle:
 
 - **„Talk Group zwei sechs zwei“** – Talkgroup 262 wählen. Die Ziffern
-  **einzeln** sprechen, null bis neun. „Gruppe“ statt „Talk Group“ geht auch,
-  ebenso nur die Ziffern („zwei sechs zwei“). Neue Talkgroups werden wie bei
+  **einzeln** sprechen, null bis neun. „T G“ (Te Ge) oder „Gruppe“ statt
+  „Talk Group“ geht auch, ebenso nur die Ziffern („zwei sechs zwei“, mindestens
+  zwei Ziffern). Neue Talkgroups werden wie bei
   der Nummerneingabe als Favorit angelegt (nur im DMR-Netz).
 - **„Papagei“** – Talkgroup 9990.
 - **Name eines Favoriten**, z. B. „Deutschland“ – diesen Favoriten wählen.
+  Ein Teil des Namens reicht („Wide“ für „World-wide“), wenn er nur zu einem
+  Favoriten passt.
 - **„Platz eins“ bis „Platz vier“** – Hotlist-Platz wählen.
 - **„Lautstärke sieben“** – Lautstärke direkt auf Stufe 7 (eins bis zehn).
 - **„Lauter“, „Leiser“** – eine Stufe.
@@ -425,8 +428,11 @@ Antworten der Box:
   der Betreuer richtet es ein (`docs/CARENDMR_BOX_PI_EINRICHTUNG.md`,
   Abschnitt 11).
 
-Tipp: „zwei“ statt „zwo“ sagen – „zwo“ am Ende einer Nummer wurde im Test
-manchmal nicht erkannt.
+Tipps:
+
+- „zwei“ statt „zwo“ sagen – „zwo“ am Ende einer Nummer wurde im Test
+  manchmal nicht erkannt.
+- Nach dem letzten Wort die Tasten ruhig noch einen Augenblick halten.
 
 ## 13. Was tun, wenn …
 

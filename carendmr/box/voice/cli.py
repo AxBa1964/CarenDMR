@@ -52,8 +52,9 @@ def run_voice_test(project_root: Path, *, wav: str | None = None,
     project_root = Path(project_root)
     cfg = load_keypad_config(project_root).voice
     model = resolve_model_path(project_root, cfg.model)
-    out(f"Modell: {model}  (fester Wortschatz: {'ja' if cfg.grammar else 'nein'})")
-    recognizer = VoskRecognizer(model, use_grammar=cfg.grammar)
+    out(f"Modell: {model}  (fester Wortschatz: {'ja' if cfg.grammar else 'nein'}, "
+        f"Mindest-Sicherheit am Ende: {cfg.min_confidence:.2f})")
+    recognizer = VoskRecognizer(model, use_grammar=cfg.grammar, min_confidence=cfg.min_confidence)
     started = time.monotonic()
     try:
         recognizer.load()
@@ -69,6 +70,10 @@ def run_voice_test(project_root: Path, *, wav: str | None = None,
         command, text = service.recognize(audio)
         took = time.monotonic() - t0
         out(f"Erkannt ({took:.2f} s): „{text}“")
+        words = getattr(recognizer, "last_words", [])
+        if words:
+            out("Wörter: " + ", ".join(f"{w} {c:.2f}" + ("" if keep else " (verworfen)")
+                                        for w, c, keep in words))
         out(f"Befehl: {command.kind} {command.value}".rstrip() if command else "Befehl: – (nicht verstanden)")
 
     if wav:

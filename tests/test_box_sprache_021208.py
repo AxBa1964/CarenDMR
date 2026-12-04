@@ -154,9 +154,11 @@ class FakeRecognizer:
     def __init__(self, text):
         self.text = text
         self.vocab = None
+        self.vocabs = []
 
     def recognize(self, pcm16, vocabulary=None):
         self.vocab = vocabulary
+        self.vocabs.append(vocabulary)
         assert isinstance(pcm16, bytes) and len(pcm16) > 0
         return self.text
 
@@ -175,7 +177,8 @@ def test_dienst_nimmt_auf_und_erkennt():
     assert not service.start()                     # zweiter Start wird ignoriert
     command, text = service.finish()
     assert (command.kind, command.value, text) == (vc.TALKGROUP, "262", "talk group zwei sechs zwei")
-    assert "deutschland" in rec.vocab and not service.listening
+    # 1. Durchgang mit Favoritennamen, 2. (Zahlenbefehl) ohne – seit 0.2.1.209
+    assert "deutschland" in rec.vocabs[0] and not service.listening
 
 
 def test_dienst_zu_kurz_nichts_gehoert():

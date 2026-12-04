@@ -36,6 +36,7 @@
     "aktiv": true,
     "modell": "",
     "fester_wortschatz": true,
-    "max_sekunden": 6
+    "max_sekunden": 6,
+    "min_sicherheit": 0.45
   }
 }

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.208
+# CarenDMR 0.2.1.209
+
+Box-Sprachbefehle zuverlässiger: kein falsches „eins“ am Ende, „TG“ verstanden, Ziffern auch ohne „Talk Group“.
+
+Aus 0.2.1.208:
 
 Box: Sprachbefehle – ◀ und ▶ zusammen halten, z. B. „Talk Group zwei sechs zwei“ oder „Lautstärke sieben“ sprechen, loslassen.
 

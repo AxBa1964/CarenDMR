@@ -315,7 +315,8 @@ def _make_voice_service(project_root: Path, voice_config, dmr_operation, actions
     from carendmr.box.voice.service import VoiceCommandService
 
     recognizer = VoskRecognizer(resolve_model_path(project_root, voice_config.model),
-                                use_grammar=voice_config.grammar)
+                                use_grammar=voice_config.grammar,
+                                min_confidence=voice_config.min_confidence)
 
     def preload() -> None:
         try:

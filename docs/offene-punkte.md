@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 04.12.2026, Version 0.2.1.208.
+Einzige Quelle für den Projektstand. Stand: 04.12.2026, Version 0.2.1.209.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -40,9 +40,9 @@ Rückmeldung je Punkt: „ok" oder „Problem: …".
       Vibration; AGC bleibt nach Neustart (auch nach Lautstärke-Tasten);
       `--box-selftest` alle vier Punkte.
 
-- [ ] **0.2.1.208 Sprachbefehle**: Vosk + Modell einrichten (`docs/CARENDMR_BOX_PI_EINRICHTUNG.md`
-      Abschnitt 11), `--box-voice-test`: Lade-/Erkennungszeit, `free -m`; dann mit Caren
-      ◀ + ▶ halten: Talk Group, Lautstärke, Papagei … Trefferquote, „zwo“ am Ende?
+- [ ] **0.2.1.209 Sprachbefehle**: `--box-voice-test` erneut (Pi 04.12.: lädt 1,9 s, erkennt
+      0,4 s): „Talk Group/TG …“, Wörter mit Sicherheit notieren, `free -m`; dann mit Caren
+      ◀ + ▶ im Betrieb. Schwelle `min_sicherheit` ggf. anpassen, „zwo“ am Ende?
 
 **Testreihe 03.12.2026** (Box stand bis dahin auf altem Zweig 0.2.1.167, jetzt `main`
 0.2.1.196): ok sind 191 (Ton nach Neustarts), 190 (WLAN-Datei gelöscht, Ansage ohne

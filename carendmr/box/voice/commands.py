@@ -6,7 +6,7 @@ Die Erkennung (``recognizer.py``) liefert Kleinbuchstaben-Text, z. B.
 ``Command(TALKGROUP, "262")``.
 
 Befehle (Beispiele):
-- „Talk Group zwei sechs zwei“, „Gruppe neun neun neun null“, nur „zwei sechs zwei“
+- „Talk Group zwei sechs zwei“, „TG …“, „Gruppe neun neun neun null“, nur „zwei sechs zwei“
 - „Lautstärke sieben“, „lauter“, „leiser“
 - „Platz drei“
 - „Papagei“ (Talkgroup 9990) oder der Name eines Favoriten („Deutschland“)
@@ -63,7 +63,7 @@ DIGIT_PHRASES: tuple[str, ...] = (
     "null", "eins", "zwei", "zwo", "drei", "vier", "fünf", "sechs", "sieben", "acht",
     "neun", "zehn")
 COMMAND_PHRASES: tuple[str, ...] = (
-    "talk group", "gruppe",
+    "talk group", "t g", "gruppe",
     "lautstärke", "lauter", "leiser",
     "platz",
     "papagei",
@@ -75,7 +75,7 @@ COMMAND_PHRASES: tuple[str, ...] = (
 )
 
 HELP_TEXT = (
-    "Sprachbefehle: Talk Group und die Ziffern einzeln, zum Beispiel Talk Group zwei sechs zwei. "
+    "Sprachbefehle: Talk Group oder T G und die Ziffern einzeln, zum Beispiel Talk Group zwei sechs zwei. "
     "Lautstärke und eine Zahl von eins bis zehn, lauter, leiser. Platz eins bis vier. "
     "Papagei oder der Name eines Favoriten. Wo bin ich, Status, wer war das, wiederholen. "
     "Stumm, Empfang an. Automatik an oder aus. Funknetz wechseln. Abbrechen.")
@@ -89,13 +89,31 @@ class Command:
 
 
 def normalize(text: str) -> list[str]:
-    text = text.lower().replace("talk group", "talkgroup").replace("talk gruppe", "talkgruppe")
+    text = f" {text.lower()} "
+    for spoken, word in ((" talk group ", " talkgroup "), (" talk gruppe ", " talkgruppe "),
+                         (" t g ", " tg "), (" tee gee ", " tg ")):
+        text = text.replace(spoken, word)
     text = text.replace("[unk]", " ")
     return [w for w in re.split(r"[^0-9a-zäöüß]+", text) if w]
 
 
+# Namenswörter unter 3 Buchstaben kommen nicht in den Wortschatz und zählen
+# nicht als Teiltreffer: Am Pi wurde „talk group“ zu „to uk“ (Wörter aus einem
+# Favoritennamen, 0.2.1.209).
+MIN_NAME_WORD = 3
+
+
 def _name_tokens(name: str) -> list[str]:
-    return [w for w in normalize(name) if not w.isdigit()]
+    """Wörter eines Favoritennamens für Wortschatz und Treffer – ohne Zahlen, ohne
+    Kurzwörter und ohne Wörter, die schon Befehle oder Ziffern sind („talk“)."""
+    reserved = _reserved_words()
+    return [w for w in normalize(name)
+            if not w.isdigit() and len(w) >= MIN_NAME_WORD and w not in reserved]
+
+
+def _reserved_words() -> set[str]:
+    words = {w for phrase in COMMAND_PHRASES + DIGIT_PHRASES for w in phrase.split()}
+    return words | set(TALKGROUP_WORDS) | set(DIGITS)
 
 
 def favorite_phrases(names: list[str]) -> list[str]:
@@ -125,14 +143,45 @@ def _numbers_after(words: list[str], index: int) -> str:
 
 
 def _match_favorite(words: list[str], favorites: list[tuple[str, str]]) -> str:
-    """Name eines Favoriten im Text → seine Talkgroup (längster Treffer gewinnt)."""
-    best, best_len = "", 0
+    """Name eines Favoriten im Text → seine Talkgroup (längster Treffer gewinnt).
+
+    Passen mehrere Favoriten gleich gut („Nord A“/„Nord B“ → beide „nord“), gilt
+    das als nicht eindeutig (0.2.1.209).
+    """
+    best_len, hits = 0, set()
     present = set(words)
     for name, talkgroup in favorites:
         tokens = _name_tokens(name)
-        if tokens and all(t in present for t in tokens) and len(tokens) > best_len:
-            best, best_len = str(talkgroup), len(tokens)
-    return best
+        if not tokens or not all(t in present for t in tokens):
+            continue
+        if len(tokens) > best_len:
+            best_len, hits = len(tokens), {str(talkgroup)}
+        elif len(tokens) == best_len:
+            hits.add(str(talkgroup))
+    return hits.pop() if len(hits) == 1 else ""
+
+
+def _partial_favorite(words: list[str], favorites: list[tuple[str, str]]) -> str:
+    """Teil eines Favoritennamens erkannt („wide“ aus „World-wide“) → Talkgroup,
+    aber nur, wenn das Wort genau zu einem Favoriten passt."""
+    present = set(words)
+    hits = {str(talkgroup) for name, talkgroup in favorites
+            if present & set(_name_tokens(name))}
+    return hits.pop() if len(hits) == 1 else ""
+
+
+def _longest_number_run(words: list[str]) -> str:
+    """Längste zusammenhängende Folge von Zahlwörtern als Ziffern („to uk neun neun …“)."""
+    best: list[str] = []
+    run: list[str] = []
+    for word in words + [""]:
+        if word and is_number_word(word) and word != "und":
+            run.append(word)
+            continue
+        if len(run) > len(best):
+            best = run
+        run = []
+    return words_to_digits(best)
 
 
 def parse_command(text: str, favorites: list[tuple[str, str]] | None = None) -> Command | None:
@@ -206,11 +255,16 @@ def parse_command(text: str, favorites: list[tuple[str, str]] | None = None) -> 
     if talkgroup:
         return cmd(FAVORITE, talkgroup)
 
-    # Nur Zahlwörter gesprochen → als Talkgroup lesen („zwei sechs zwei“).
-    if all(is_number_word(w) for w in words):
-        digits = words_to_digits(words)
-        if digits and int(digits) > 0:
-            return cmd(TALKGROUP, str(int(digits)))
+    # Ziffernfolge ohne erkanntes Befehlswort → Talkgroup („zwei sechs zwei“, auch
+    # wenn davor Unverständliches steht: „to uk neun neun neun null“, 0.2.1.209).
+    # Eine einzelne Ziffer reicht dafür nicht.
+    digits = _longest_number_run(words)
+    if len(digits) >= 2 and int(digits) > 0:
+        return cmd(TALKGROUP, str(int(digits)))
+
+    talkgroup = _partial_favorite(words, favorites or [])
+    if talkgroup:
+        return cmd(FAVORITE, talkgroup)
     return None
 
 

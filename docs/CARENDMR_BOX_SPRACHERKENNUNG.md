@@ -144,3 +144,27 @@ Noch am Pi zu messen: Ladezeit und Erkennungszeit auf dem Pi 4B, Speicher
 (`free -m`) im Betrieb, Trefferquote mit Carens Stimme und dem INMP441.
 Installation: Vosk hängt beim Import von `srt` ab; in der venv ließ es sich
 normal installieren.
+
+## 8. Erster Test am Pi und Nachbesserung (0.2.1.209)
+
+Pi 4B, `--box-voice-test`, gesprochen jeweils „Talk Group neun neun neun null“
+bzw. „TG 9990“: Modell lädt in **1,9 s**, Erkennung **ca. 0,4 s**.
+
+| Erkannt | Ursache | Abhilfe 0.2.1.209 |
+|---|---|---|
+| „… null **eins**“ (2×) | Geräusch nach dem Sprechen | leises Ende abschneiden, echte Stille anfügen, unsichere Wörter am Ende verwerfen (`min_sicherheit` 0,45) |
+| „**to uk** neun neun neun null“ (2×) | Kurzwörter aus einem Favoritennamen verdrängen „talk group“ | Namenswörter unter 3 Buchstaben nicht im Wortschatz; Ziffernfolge zählt auch ohne Befehlswort |
+| „**war wide** eins“ („TG 9990“) | „TG“ fehlte im Wortschatz | Phrase „t g“ (am Modell geprüft: „te ge“ wird zu „zehn ge“) |
+
+In der Cloud am echten Modell zusätzlich gefunden und behoben:
+
+- „wide“ (aus „World-wide“) wurde sicher (1,0) statt „zwei“ erkannt. Enthält
+  das Ergebnis eine Zahl, erkennt die Box dieselbe Aufnahme ein zweites Mal
+  **ohne** Favoritennamen und nimmt dann diesen Zahlenbefehl (am Pi ca. 0,4 s
+  mehr, nur bei Zahlen).
+- Ohne Stille nach dem letzten Wort ging es verloren; mit 0,6 s Stille nicht.
+- Ein richtiges „sieben“ hatte nur 0,59–0,67 Sicherheit – daher Schwelle 0,45
+  statt 0,6.
+
+Probelauf danach (30 Testsätze, mit und ohne Geräusch am Ende): 29 richtig,
+offen nur „zwo“ am Ende (espeak-Stimme; mit echter Stimme prüfen).

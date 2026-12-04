@@ -346,13 +346,18 @@ Danach liegt das Modell in `~/CarenDMR/voices/vosk-model-small-de-0.15`
   "aktiv": true,
   "modell": "",
   "fester_wortschatz": true,
-  "max_sekunden": 6
+  "max_sekunden": 6,
+  "min_sicherheit": 0.45
 }
 ```
 
 - `modell`: leer = `voices/vosk-model-small-de-0.15`.
 - `fester_wortschatz`: `true` lassen. Ohne festen Wortschatz war die Erkennung
   im Test unbrauchbar.
+- `min_sicherheit` (ab 0.2.1.209): Wörter **am Ende** mit geringerer Sicherheit
+  (0 bis 1) werden verworfen – gegen Geräusche nach dem Sprechen, die als
+  „eins“ erkannt wurden. Zu hoch, und ein richtiges letztes Wort geht verloren
+  (ein „sieben“ hatte im Test nur 0,59).
 - `aktiv: false` schaltet die Sprachbefehle ab (der Griff sagt dann
   „Spracherkennung ist ausgeschaltet.“).
 
@@ -365,7 +370,8 @@ cd ~/CarenDMR
 ```
 
 Zeigt die Ladezeit des Modells, nimmt je Enter 4 Sekunden auf und zeigt den
-erkannten Text, den Befehl und die Erkennungszeit. Mit `--wav datei.wav` wird
+erkannten Text, jedes Wort mit seiner Sicherheit (verworfene markiert), den
+Befehl und die Erkennungszeit. Mit `--wav datei.wav` wird
 eine Datei erkannt. Danach `sudo systemctl start carendmr-box`.
 
 Bitte zurückmelden: Ladezeit, Erkennungszeit, welche Befehle nicht erkannt
