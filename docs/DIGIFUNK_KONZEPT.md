@@ -394,6 +394,8 @@ Connector Diagram (in the front view of connector)“ (Seite 6 der Mehrsprachen-
   5 V, braucht der Pi (GPIO nur 3,3 V!) einen Spannungsteiler oder Pegelwandler.
 - **Tastencodes ermitteln:** Im Tischaufbau Pin 8 (über Pegelanpassung) an den
   UART-Eingang, jede Taste drücken und die Bytes mitschreiben (kleines Mitschreib-Werkzeug).
+- Lautsprecher im Mikrofon wird nicht genutzt (04.12.). Messung mit Multimeter durch den
+  Nutzer (vorhanden).
 - Mikrofonkapsel: ob sie Vorspannung der Soundkarte braucht oder über +5 V verstärkt
   wird, am Gerät prüfen.
 - GPIO-Bilanz neu: 8 Tasten + Drehregler 3 + PTT Mikrofon + PTT oben + UP/DOWN 2 +
@@ -403,7 +405,8 @@ Connector Diagram (in the front view of connector)“ (Seite 6 der Mehrsprachen-
 ### G. Gehäuse (zuletzt)
 - ✔ G1 Senkrechte Front, Funkgerät-Optik, Display links, Drehregler rechts.
 - ✔ G2 Druck auf Bambu Lab H2S, Front in einem Stück; erst Prüfschablone.
-- ? G3 Anschlüsse hinten (Strom, USB, LAN), Lüftung für den Pi-5-Aktivkühler.
+- ✔ G3 Hinten: Strom USB-C, ein USB für die Tastatur, Lüftungsschlitze für den
+     Pi-5-Aktivkühler.
 
 ## Grober Schrittplan (nach „jetzt umsetzen“)
 
