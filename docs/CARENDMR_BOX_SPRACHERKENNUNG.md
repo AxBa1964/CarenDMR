@@ -1,0 +1,107 @@
+# CarenDMR-Box – Spracherkennung (Bewertung, Stand 04.12.2026)
+
+Frage: Inwieweit lässt sich eine Spracherkennung in die Box einbauen, damit
+Caren Befehle sprechen kann statt Tastengriffe zu merken?
+
+Kurzantwort: **Machbar, als Ergänzung zu den Tasten, nicht als Ersatz.**
+Am besten passt eine Offline-Erkennung mit **festem, kleinem Wortschatz**
+(Vosk, kleines deutsches Modell), ausgelöst per Tastengriff. Ein Weckwort
+(„Hey Box“) und freie Sprache sind auf dem Pi 4B mit 1 GB RAM nicht sinnvoll.
+
+Umsetzung erst nach „jetzt umsetzen“. Offene Messungen am Pi stehen unten.
+
+## 1. Was die Spracherkennung leisten soll
+
+Befehle, die heute Tastengriffe oder Kombinationen brauchen:
+
+| Gesprochen (Beispiel) | Wirkung (vorhandene Aktion) |
+|---|---|
+| „Talkgroup zwei sechs zwei“ / „Talkgroup zweihundertzweiundsechzig“ | Nummerneingabe → `tg_entry_finish("262")` |
+| „Deutschland“, „Papagei“, … (Namen aus der Favoritenliste) | Favorit wählen |
+| „Platz drei“ | `select_hotlist(3)` |
+| „lauter“, „leiser“, „Lautstärke fünf“ | `volume_step` bzw. Stufe setzen |
+| „Wo bin ich“, „Status“ | `where_am_i`, `full_status` |
+| „Wer war das“ | `who_was_that` |
+| „Stumm“, „Empfang an“ | `toggle_receive_mute` |
+| „AGC an / aus“ | `toggle_agc` |
+| „Wiederholen“ | `repeat_last` |
+| „Netz wechseln“ | `switch_network` |
+
+Gefährliche Befehle (Herunterfahren, Neustart, Favorit löschen, WLAN-Einrichtung)
+**bleiben bei den Tasten** mit ihrer 3-Sekunden-Bestätigung. Senden (PTT) wird
+**nie** per Sprache ausgelöst.
+
+Vorteil: Die Erkennung ruft genau die Aktionen auf, die die Tasten schon
+nutzen (`carendmr/box/keypad/actions.py`, `BoxKeypadActions`). Es entsteht
+keine zweite Bedienlogik, und jede Aktion sagt ihr Ergebnis an wie bisher.
+
+## 2. Auslösen: Tastengriff statt Weckwort
+
+- **Vorschlag: ◀ und ▶ zusammen halten = „Befehl sprechen“** (diese Kombination
+  ist noch frei; belegt sind + −, Info ◯, Platz 1 ◯, X Info). Kurzer Ton beim
+  Drücken, sprechen, loslassen; dann erkennt die Box und sagt das Ergebnis an.
+  Mit Caren abstimmen.
+- Kein Dauerlauschen: spart Rechenzeit, nichts wird versehentlich ausgelöst
+  (Funkgespräche aus dem Lautsprecher klingen wie Befehle), und es wird nichts
+  aufgenommen, wenn die Taste nicht gedrückt ist.
+- Ein Weckwort bräuchte ein eigenes Modell, das ständig mitläuft, und ein für
+  Deutsch trainiertes Wort. Das lohnt erst, wenn der Tastengriff sich nicht
+  bewährt.
+
+## 3. Technik-Optionen
+
+| Option | Bewertung |
+|---|---|
+| **Vosk, `vosk-model-small-de-0.15`** | **Empfohlen.** Offline, Lizenz Apache 2.0, Modell 45 MB. Laut Hersteller „Lightweight wideband model for Android and RPi“; kleine Modelle brauchen „about 300Mb of memory in runtime“; pip-Pakete u. a. für „Raspbian on Raspberry Pi 3/4“ und „Linux on arm64“. Kleine Modelle erlauben einen veränderbaren Wortschatz – damit lassen sich die Favoritennamen zur Laufzeit einspeisen. |
+| Vosk, große deutsche Modelle (1,9–4,4 GB) | Zu groß für 1 GB RAM. |
+| Whisper (whisper.cpp, tiny/base) | Erkennt freie Sprache gut, ist aber für kurze Befehle überdimensioniert und auf dem Pi 4 langsamer; kein fester Wortschatz. Nur als Vergleich messen. |
+| Cloud-Dienste | Nein: Sprachdaten verlassen das Haus, Zugangsschlüssel nötig, Ausfall bei schlechtem Internet. Passt nicht zum Offline-Prinzip der Box. |
+
+Quellen: alphacephei.com/vosk/models, /vosk/install (abgerufen 04.12.2026).
+Noch zu prüfen: die genaue Python-Schnittstelle für den festen Wortschatz
+(Beispiel „fixed small vocabulary“ im Ordner `python/example` von vosk-api)
+und welche Python-Version das ARM64-Paket für Raspberry Pi OS unterstützt.
+
+## 4. Einbau in die Box (Skizze)
+
+- Neues Paket `carendmr/box/voice/`, Qt-frei:
+  - `CommandRecognizer` (Schnittstelle) mit `VoskRecognizer` und
+    `FakeRecognizer` für Tests.
+  - `grammar.py`: Wortschatz aus festen Befehlen, Zahlwörtern und den
+    Favoritennamen beider Netze; wird neu gebaut, wenn sich die Favoriten
+    ändern.
+  - `parser.py`: erkannten Text auf eine Aktion abbilden („zwei sechs zwei“
+    und „zweihundertzweiundsechzig“ → 262). Rein textbasiert, voll testbar.
+- Mikrofon: dieselbe I2S-Aufnahme wie beim Senden. Während der Befehlsaufnahme
+  wird der Empfang kurz stumm geschaltet (sonst hört das Mikrofon den
+  Lautsprecher mit), es wird **nicht** gesendet.
+- Unsichere Erkennung: Die Box fragt nicht lange nach, sondern sagt
+  „Nicht verstanden.“ – Caren kann sofort neu sprechen oder die Taste nehmen.
+- Ein/Aus in der Web-Verwaltung (Seite Bedienung); Modell wird wie Piper bei
+  der Einrichtung geladen, nicht ins Repository gelegt.
+- Läuft das Modell nicht (fehlt, zu wenig Speicher), bleibt alles wie heute;
+  der Griff sagt „Spracherkennung ist nicht eingerichtet.“
+
+## 5. Risiken und offene Fragen
+
+- **Arbeitsspeicher:** Pi 4B mit 1 GB. Box-Programm, Codec-Emulation, Piper
+  und ca. 300 MB für Vosk müssen gemeinsam passen. Am Pi messen
+  (`free -m` während Empfang + Ansage + Erkennung). Notfalls Modell nur bei
+  Bedarf laden oder Piper-Modell `low`.
+- **Antwortzeit:** Ziel unter 1 s nach dem Loslassen. Am Pi messen.
+- **Erkennungsqualität** mit dem INMP441 und Carens Stimme: Test mit 20
+  Befehlen, Trefferquote notieren. Fester Wortschatz hilft stark.
+- **Ähnlich klingende Favoritennamen** (z. B. „Bayern“ / „Bayern Süd“):
+  bei Mehrdeutigkeit lieber nachfragen oder Nummer verwenden.
+- **Rufzeichen** per Sprache (Buchstabieralphabet) wäre möglich, wird aber
+  vorerst nicht gebraucht.
+
+## 6. Schrittplan (Vorschlag)
+
+1. Messung am Pi: Vosk installieren, kleines Modell, 10 Testbefehle per
+   Kommandozeile (`--voice-test`), Speicher und Zeit messen. Erst danach
+   entscheiden.
+2. Parser + Wortschatz + Tests (ohne Hardware).
+3. Tastengriff, Aufnahme, Empfang stumm, Anbindung an `BoxKeypadActions`.
+4. Web-Verwaltung: Ein/Aus, Modell herunterladen, Testseite.
+5. Test mit Caren, Trefferquote und Wortschatz nachschärfen.

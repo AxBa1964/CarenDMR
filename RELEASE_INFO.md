@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.205
+# CarenDMR 0.2.1.206
+
+Box: Handbuch (Inbetriebnahme und Bedienung) und Bewertung einer Spracherkennung.
+
+Aus 0.2.1.205:
 
 Box-Anzeige: Ort bei Sprecher und letzten Rufern, Hotlist-Plätze 1–4 oben; Antippen eines Platzes wählt ihn wie die Taste.
 

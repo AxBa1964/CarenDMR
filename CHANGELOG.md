@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.206 – Handbuch für die CarenDMR-Box, Bewertung Spracherkennung
+
+- **Neu `docs/CARENDMR_BOX_HANDBUCH.md`:** Inbetriebnahme (WLAN über Einrichtungs-WLAN oder `carendmr-wlan.txt`, Web-Verwaltung, Einrichtungs-Assistent, Papagei-Test), Ein-/Ausschalten und Neustart, Senden, Hotliste/Favoriten/Nummerneingabe, Lautstärke/AGC/Stumm, Info-Abfragen, alle Seiten der Web-Verwaltung, WLAN wechseln, Update und Sicherung, Fehlersuche, Kurzübersicht aller Tastengriffe. Screenreader-freundlich (Listen statt breiter Tabellen).
+- **Neu `docs/CARENDMR_BOX_SPRACHERKENNUNG.md`:** Bewertung, wie eine Spracherkennung in die Box passt – Vorschlag Vosk (kleines deutsches Modell, offline, fester Wortschatz), ausgelöst per Tastengriff ◀ + ▶, Anbindung an die vorhandenen Tastenaktionen; Risiken (1 GB RAM) und Schrittplan. Noch nicht umgesetzt.
+- Test `tests/test_box_handbuch_021206.py`: Handbuch nennt dieselben Werte wie der Code (Hotspot-Name/-Kennwort/-Adresse, Port, Zeiten, Ansagetexte, Ziffernbelegung).
+
 ## 0.2.1.205 – Box-Anzeige: Ort, Hotlist-Plätze und Touch
 
 - **Ort** (aus den RadioID-Kontaktdaten) beim aktuellen Sprecher („Augsburg · Germany · TG 262 · 37 s“) und bei „Zuletzt gehört“ („Axel · Frankfurt“).

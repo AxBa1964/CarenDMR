@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 03.12.2026, Version 0.2.1.205.
+Einzige Quelle für den Projektstand. Stand: 04.12.2026, Version 0.2.1.206.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -15,6 +15,7 @@ Arbeitsweise mit `main` und Sitzungen: `CLAUDE.md`, Abschnitt „Git".
 - Ton und Mikrofon über I2S (MAX98357A + INMP441, Overlay `googlevoicehat-soundcard`);
   Verdrahtung: `hardware/box/VERDRAHTUNG_PI4B.md`. Gehäuse `box2` montiert.
 - Desktop: letztes Setup 0.2.1.92 unter dk7ee.de/download.
+- Handbuch der Box: `docs/CARENDMR_BOX_HANDBUCH.md` (bei Änderungen an Tasten mitpflegen).
 
 ## 1. Tests am Pi (Nutzer)
 
@@ -128,6 +129,8 @@ CarenFM-Freigabe (Abschnitt 4).
 - Mini-Box auf dem Zero 2 W als Experiment.
 - Easy-Oberfläche für das Tastenfeld umbauen.
 - Vision Box: eigenständiger DMR-Client für Blinde und Sehende.
+- **Spracherkennung in der Box** (Befehle sprechen, Griff ◀ + ▶): Bewertung und Schrittplan
+  `docs/CARENDMR_BOX_SPRACHERKENNUNG.md`; zuerst Vosk-Messung am Pi (Speicher, Zeit).
 - Quelltext-Tests schrittweise durch Verhaltenstests ersetzen.
 - Android-Prototyp (`feature/android-arm64-prototype`) an Laufzeit-Firmware anpassen.
 - DVSI-Stick (`UsbAmbeEncoder`) als Codec-Alternative.
