@@ -368,7 +368,22 @@ Kommandozeile einrichten können:
 
 ### F. Prototyp (Tischaufbau)
 - ✔ F1 Alle Teile vorhanden; RJ45-Buchse wird aus dem RT95 ausgelötet.
-- ? F2 GPIO-Zuordnung festlegen (14 GPIO, Drehregler an 3,3 V).
+- ? F2 GPIO-Zuordnung – **Vorschlag 04.12.2026** (wartet auf Bestätigung):
+
+  | Funktion | GPIO | Pin | Labor-Platte |
+  |---|---|---|---|
+  | Taste T1–T6 (rechts) | 17, 27, 22, 10, 9, 11 | 11, 13, 15, 19, 21, 23 | 1–6 |
+  | Taste T7, T8 (links) | 23, 24 | 16, 18 | 7, 8 |
+  | PTT oben | 4 | 7 | 9 |
+  | PTT Mikrofon (RT95 Pin 2) | 25 | 22 | 10 |
+  | Mikrofon UP / DOWN (RT95 Pin 5/6) | 8 / 7 | 24 / 26 | 11 / 12 |
+  | Mikrofon Ziffernfeld (RT95 Pin 8, UART-RX) | 15 | 10 | – |
+  | Drehgeber CLK / DT / SW | 5 / 6 / 13 | 29 / 31 / 33 | D |
+  | LED grün (Empfang) / rot (Senden) | 12 / 16 | 32 / 36 | L1 / L2 |
+
+  Tasten gegen GND mit internem Pull-up; LEDs über 330 Ω gegen GND (Pin 34);
+  Drehgeber + an 3,3 V (Pin 17). Frei gehalten: GPIO2/3 (I2C), 14 (UART-TX),
+  18–21 (I2S als Reserve), 26 (Ersatz). RT95-Leitungen erst nach Pegelmessung anschließen.
 
 ### Handmikrofon RT95 (Recherche 04.12.2026)
 
