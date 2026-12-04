@@ -34,6 +34,16 @@ def _build_parser() -> argparse.ArgumentParser:
         help="öffnet die extrem reduzierte barrierefreie Easy-Oberfläche",
     )
     parser.add_argument(
+        "--digifunk",
+        action="store_true",
+        help="startet DigiFunk (Funkgerät für Sehende, Raspberry Pi 5) im Vollbild",
+    )
+    parser.add_argument(
+        "--fenster",
+        action="store_true",
+        help="mit --digifunk: im Fenster statt im Vollbild (zum Testen am PC)",
+    )
+    parser.add_argument(
         "--tg-monitor",
         action="store_true",
         help="öffnet nur den eigenständigen TG-Monitor",
@@ -280,6 +290,16 @@ def run(argv: Sequence[str] | None = None) -> int:
         # Die Exe hat keine Konsole; ohne Angabe öffnet sie das Hauptfenster.
         args.gui = True
 
+    if args.fenster and not args.digifunk:
+        print("--fenster ist nur zusammen mit --digifunk zulässig.", file=sys.stderr)
+        return 2
+    if args.digifunk:
+        if any((args.gui, args.easy, args.listen, args.tg_monitor, args.fm_listen,
+                args.codec_benchmark, args.box, args.box_web, args.box_keypad)):
+            print("--digifunk kann nicht mit einer anderen Betriebsart kombiniert werden.", file=sys.stderr)
+            return 2
+        from carendmr.digifunk.window import run_digifunk
+        return run_digifunk(project_root, windowed=args.fenster)
     if args.tg_monitor and (args.gui or args.easy or args.listen):
         print("--tg-monitor kann nicht mit einer anderen Betriebsart kombiniert werden.", file=sys.stderr)
         return 2

@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 04.12.2026, Version 0.2.1.214.
+Einzige Quelle für den Projektstand. Stand: 04.12.2026, Version 0.2.1.215.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -113,8 +113,11 @@ CarenFM-Freigabe (Abschnitt 4).
       **0.2.1.214 Hotspot-Kennung: Pi-Test ok 04.12.** – Pi (263219802) und PC/UDPProvider
       (2632198) gleichzeitig verified, Papagei antwortet. **Nächstes:** DigiFunk-Oberfläche
       (neue Sitzung, wartet auf „jetzt umsetzen“).
-      **Vorgehen 04.12.:** erst Anforderungen sammeln (Konzept, Abschnitt „Anforderungen“),
-      dann Software, Tischaufbau, Gehäuse zuletzt.
+      **Vorgehen 04.12.:** Anforderungen gesammelt (Konzept), Software → Tischaufbau → Gehäuse.
+- [ ] **0.2.1.215 DigiFunk-Hauptansicht** (Pi-5-Test): `python main.py --digifunk` – Hotlist
+      antippen, Papagei 9990 mit PTT-Fläche und Leertaste, Lautstärke, Ziffernfeld, Sprache
+      umschalten, Neustart wählt letzte TG. Nächstes: Menüseiten (Favoriten, Audio, System,
+      Tasten belegen), Ersteinrichtung, Autostart; dann Tischaufbau (RT95-Pegel messen).
 - **Entscheidung 04.12. (ergänzt 03.12.):** Box für Blinde funktioniert vollständig ohne
       Monitor. Ein Monitor ist nur Hilfe für den Betreuer vor Ort (prüfen ohne Rechner):
       optional, ohne Einbau-Display, keine aufwendige Oberfläche. Anzeige als eigener,

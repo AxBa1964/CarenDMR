@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.1.215 – DigiFunk – Grundgerüst und Hauptansicht (Touch + Tastatur)
+
+- **Neu: `python main.py --digifunk`** (Vollbild, Raspberry Pi 5), `--digifunk --fenster` zum Testen am PC. Paket `carendmr/digifunk/`; Box-Code wird nur importiert, nicht geändert.
+- **Hauptansicht 1024×600** für das Elecrow-7"-Display: Netz und Zustand, Uhr, Menü; Talkgroup mit Name, Zeitschlitz, Gruppe/Privat; Hotlist 1–4; Band für den aktuellen Sprecher (grün Empfang, rot Senden) mit Name, Ort, Land, Dauer; „Zuletzt gehört“; Lautstärke −/+, Stumm; große PTT-Fläche zum Halten. Schaltflächen mindestens 64 px hoch.
+- **Tastatur:** Leertaste halten = PTT, F1–F4 Hotlist, Pfeil hoch/runter Favoriten, +/− Lautstärke, Ziffern = Talkgroup-Eingabe, M Menü, N Netz.
+- **Ziffernfeld** für die Talkgroup-Eingabe (Touch und Tastatur). Menü vorerst: Sprache Deutsch/Englisch, Beenden.
+- **Funktionskatalog** (`actions.py`) und **frei belegbare Tasten** kurz/lang für 8 Tasten (`bindings.py`, `config/digifunk_tasten.local.json`, unbekannte Einträge werden ignoriert, PTT nicht belegbar) – Grundlage für Bedienfeld und Menü „Tasten belegen“.
+- **Netze als austauschbare Bausteine** (`radio.py`, `NetworkBackend`): zuerst DMR über `BoxOperation`/`OperatingController`; FM und YSF kommen ohne Umbau der Oberfläche dazu.
+- Einstellungen `config/digifunk.local.json` (Sprache, Vollbild, letzter Kanal – wird beim Start wieder gewählt). Ohne Favoriten: 91, 9990 (privat), 262, 2623.
+- Protokoll `logs/digifunk.log` (rotierend).
+- Tests `tests/test_digifunk_core.py`, `tests/test_digifunk_window.py`.
+
 ## 0.2.1.214 – Hotspot-Kennung mit Gerätezusatz (betrifft Desktop, Box und DigiFunk)
 
 - **Mehrere Geräte mit derselben DMR-ID gleichzeitig:** Als DMR-ID kann jetzt auch die 9-stellige BrandMeister-Hotspot-Kennung eingetragen werden (DMR-ID + Gerätezusatz 01–99, z. B. 263219802). Angemeldet wird mit dieser Kennung (RPTL/RPTK/RPTC, Ping, Abmeldung, Repeater-ID der DMRD-Pakete), gesendet weiter mit der 7-stelligen DMR-ID als Absender. Das Hotspot-Kennwort gilt laut BrandMeister für alle Zusätze einer DMR-ID.

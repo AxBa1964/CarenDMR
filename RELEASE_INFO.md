@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.214
+# CarenDMR 0.2.1.215
+
+DigiFunk: erste Hauptansicht für Touch und Tastatur (`python main.py --digifunk`, am PC mit `--fenster`). Box unverändert.
+
+Aus 0.2.1.214:
 
 Mehrere Geräte mit derselben DMR-ID gleichzeitig: Als DMR-ID kann die 9-stellige Hotspot-Kennung (DMR-ID + 01–99, z. B. 263219802) eingetragen werden. Ohne Zusatz ändert sich nichts.
 

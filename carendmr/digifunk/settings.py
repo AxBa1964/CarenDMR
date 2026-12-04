@@ -1,0 +1,69 @@
+"""Einstellungen von DigiFunk (Qt-frei): ``config/digifunk.local.json``."""
+from __future__ import annotations
+
+import json
+from dataclasses import asdict, dataclass, field, replace
+from pathlib import Path
+
+SETTINGS_FILE = "digifunk.local.json"
+LANGUAGES = ("de", "en")
+
+
+@dataclass(frozen=True)
+class LastChannel:
+    network: str = "dmr"
+    talkgroup: int = 0
+    timeslot: int = 2
+    call_type: str = "group"
+
+
+@dataclass(frozen=True)
+class DigiFunkSettings:
+    language: str = "de"
+    fullscreen: bool = True
+    volume_step: int = 10
+    last_channel: LastChannel = field(default_factory=LastChannel)
+
+
+class SettingsStore:
+    def __init__(self, project_root: Path) -> None:
+        self.path = Path(project_root) / "config" / SETTINGS_FILE
+        self.settings = self._load()
+
+    def _load(self) -> DigiFunkSettings:
+        try:
+            raw = json.loads(self.path.read_text(encoding="utf-8"))
+        except (OSError, ValueError):
+            return DigiFunkSettings()
+        if not isinstance(raw, dict):
+            return DigiFunkSettings()
+        base = DigiFunkSettings()
+        language = raw.get("language")
+        language = language if language in LANGUAGES else base.language
+        try:
+            step = min(50, max(1, int(raw.get("volume_step", base.volume_step))))
+        except (TypeError, ValueError):
+            step = base.volume_step
+        channel = base.last_channel
+        last = raw.get("last_channel")
+        if isinstance(last, dict):
+            try:
+                channel = LastChannel(
+                    network=str(last.get("network", "dmr")),
+                    talkgroup=max(0, int(last.get("talkgroup", 0))),
+                    timeslot=int(last.get("timeslot", 2)) if int(last.get("timeslot", 2)) in (1, 2) else 2,
+                    call_type="private" if last.get("call_type") == "private" else "group",
+                )
+            except (TypeError, ValueError):
+                channel = base.last_channel
+        return DigiFunkSettings(language=language, fullscreen=bool(raw.get("fullscreen", True)),
+                                volume_step=step, last_channel=channel)
+
+    def update(self, **changes) -> DigiFunkSettings:
+        self.settings = replace(self.settings, **changes)
+        self.path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = self.path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(asdict(self.settings), ensure_ascii=False, indent=2) + "\n",
+                       encoding="utf-8")
+        tmp.replace(self.path)
+        return self.settings

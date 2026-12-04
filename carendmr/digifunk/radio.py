@@ -1,0 +1,370 @@
+"""Funkbedienung von DigiFunk (Qt-frei, testbar).
+
+Die Oberfläche spricht nur mit ``DigiFunkRadio``. Jedes Netz (zuerst DMR,
+später FM, YSF …) ist ein austauschbarer Baustein mit derselben Schnittstelle
+(``NetworkBackend``) – so kommen weitere Netze ohne Umbau der Oberfläche dazu
+(Anforderung A4). Der DMR-Baustein nutzt die erprobte ``BoxOperation`` der Box
+(nur importiert, Box-Code bleibt unverändert) und damit den gemeinsamen
+Funkkern mit dem ``OperatingController``.
+"""
+from __future__ import annotations
+
+import logging
+import threading
+from dataclasses import dataclass, field
+from datetime import datetime
+from pathlib import Path
+from typing import Callable, Protocol
+
+from carendmr.digifunk.actions import HOTLIST_ACTIONS, Action
+
+_log = logging.getLogger("carendmr.digifunk")
+
+# Vorbelegung wie bei der Desktop-Ersteinrichtung (CLAUDE.md, „Ersteinrichtung“).
+DEFAULT_CHANNELS = (
+    (91, "World", 2, "group"),
+    (9990, "Papagei", 2, "private"),
+    (262, "Deutschland", 2, "group"),
+    (2623, "NI/HB", 2, "group"),
+)
+VOLUME_MAX = 200
+
+
+@dataclass(frozen=True)
+class Channel:
+    talkgroup: int
+    name: str = ""
+    timeslot: int = 2
+    call_type: str = "group"
+
+    def label(self) -> str:
+        return f"{self.talkgroup} {self.name}".strip()
+
+
+@dataclass(frozen=True)
+class Heard:
+    callsign: str
+    name: str = ""
+    city: str = ""
+    country: str = ""
+    talkgroup: int = 0
+    seconds: float = 0.0          # laufend: Dauer; zuletzt gehört: Alter in Sekunden
+
+
+@dataclass(frozen=True)
+class RadioStatus:
+    network: str = "dmr"
+    state: str = "disconnected"    # disconnected/connecting/connected/transmitting/error
+    message: str = ""
+    channel: Channel | None = None
+    channel_name: str = ""
+    transmitting: bool = False
+    current: Heard | None = None
+    recent: tuple[Heard, ...] = field(default_factory=tuple)
+    volume: int = 100
+    muted: bool = False
+
+
+class NetworkBackend(Protocol):
+    """Schnittstelle eines Netzes (DMR, später FM, YSF …)."""
+
+    name: str
+
+    def connect(self, channel: Channel) -> bool: ...
+    def disconnect(self) -> None: ...
+    def start_tx(self) -> bool: ...
+    def stop_tx(self) -> None: ...
+    def state(self) -> tuple[str, str]: ...
+    def current(self) -> Heard | None: ...
+    def recent(self, count: int) -> tuple[Heard, ...]: ...
+    def volume(self) -> int: ...
+    def set_volume(self, percent: int) -> int: ...
+    def muted(self) -> bool: ...
+    def set_muted(self, muted: bool) -> None: ...
+    def channel_name(self, talkgroup: int) -> str: ...
+    def close(self) -> None: ...
+
+
+def _age_seconds(stamp: str, now: datetime | None = None) -> float:
+    try:
+        then = datetime.fromisoformat(str(stamp))
+    except ValueError:
+        return 0.0
+    now = now or (datetime.now(then.tzinfo) if then.tzinfo else datetime.now())
+    return max(0.0, (now - then).total_seconds())
+
+
+class DmrBackend:
+    """DMR über BrandMeister – dünne Hülle um ``BoxOperation``."""
+
+    name = "dmr"
+
+    def __init__(self, project_root: Path, *, operation=None, names=None) -> None:
+        if operation is None:
+            from carendmr.box.operation import BoxOperation
+
+            operation = BoxOperation(Path(project_root), say=lambda text: _log.info("%s", text),
+                                     announce_tx=False, announce_connect=False)
+        if names is None:
+            from carendmr.box.talkgroup_names import TalkgroupNames
+
+            names = TalkgroupNames(Path(project_root))
+        self._op = operation
+        self._names = names
+
+    def connect(self, channel: Channel) -> bool:
+        return bool(self._op.connect(channel.talkgroup, channel.timeslot, channel.call_type))
+
+    def disconnect(self) -> None:
+        self._op.disconnect()
+
+    def start_tx(self) -> bool:
+        if not self._op.ready:
+            return False
+        self._op.start_tx()
+        return bool(self._op.transmitting)
+
+    def stop_tx(self) -> None:
+        self._op.stop_tx()
+
+    def state(self) -> tuple[str, str]:
+        state, message = self._op.connection_state()
+        if self._op.transmitting:
+            state = "transmitting"
+        return state or "disconnected", message
+
+    def current(self) -> Heard | None:
+        call = self._op.current_call()
+        if call is None:
+            return None
+        contact = getattr(call, "contact", None)
+        return Heard(
+            callsign=getattr(contact, "callsign", "") or str(call.source_id),
+            name=getattr(contact, "display_name", "") if contact else "",
+            city=getattr(contact, "city", "") if contact else "",
+            country=getattr(contact, "country", "") if contact else "",
+            talkgroup=int(call.talkgroup),
+            seconds=float(getattr(call, "elapsed_seconds", 0.0)),
+        )
+
+    def recent(self, count: int) -> tuple[Heard, ...]:
+        entries = []
+        for entry in self._op.recent_heard(count):
+            entries.append(Heard(
+                callsign=entry.callsign or str(entry.source_id),
+                name=entry.name, city=entry.city, country=entry.country,
+                talkgroup=int(entry.talkgroup), seconds=_age_seconds(entry.ended_at),
+            ))
+        return tuple(entries)
+
+    def volume(self) -> int:
+        return int(self._op.output_volume_percent)
+
+    def set_volume(self, percent: int) -> int:
+        return int(self._op.set_output_volume_percent(percent))
+
+    def muted(self) -> bool:
+        return bool(self._op.receive_muted)
+
+    def set_muted(self, muted: bool) -> None:
+        self._op.set_receive_muted(muted)
+
+    def channel_name(self, talkgroup: int) -> str:
+        try:
+            return self._names.cached(talkgroup)
+        except Exception:
+            return ""
+
+    def close(self) -> None:
+        self._op.close()
+
+
+class DigiFunkRadio:
+    """Aktionen → Funk. Verbinden läuft im Hintergrund, die Oberfläche blockiert nie."""
+
+    def __init__(self, backends: dict[str, NetworkBackend], *, favorites=None,
+                 on_channel_changed: Callable[[str, Channel], None] | None = None,
+                 run_async: Callable[[Callable[[], None]], None] | None = None) -> None:
+        if not backends:
+            raise ValueError("Mindestens ein Netz nötig.")
+        self._backends = dict(backends)
+        self.network = next(iter(self._backends))
+        self._favorites = favorites
+        self._on_channel_changed = on_channel_changed
+        self._run_async = run_async or self._thread
+        self.channel: Channel | None = None
+        self._muted_volume: int | None = None
+
+    @staticmethod
+    def _thread(job: Callable[[], None]) -> None:
+        threading.Thread(target=job, name="digifunk-radio", daemon=True).start()
+
+    @property
+    def backend(self) -> NetworkBackend:
+        return self._backends[self.network]
+
+    @property
+    def networks(self) -> tuple[str, ...]:
+        return tuple(self._backends)
+
+    # ------------------------------------------------------------ Kanäle
+    def favorites(self) -> tuple[Channel, ...]:
+        channels = ()
+        if self._favorites is not None:
+            try:
+                channels = tuple(Channel(c.talkgroup, c.name, c.timeslot, c.call_type)
+                                 for c in self._favorites.favorites(self.network))
+            except Exception as error:
+                _log.warning("Favoriten nicht lesbar: %s", error)
+        return channels or tuple(Channel(*item) for item in DEFAULT_CHANNELS)
+
+    def hotlist(self) -> tuple[Channel | None, ...]:
+        slots: list[Channel | None] = [None] * 4
+        if self._favorites is not None:
+            try:
+                for index, item in enumerate(self._favorites.hotlist(self.network)[:4]):
+                    if item is not None:
+                        slots[index] = Channel(item.talkgroup, item.name, item.timeslot, item.call_type)
+            except Exception as error:
+                _log.warning("Hotliste nicht lesbar: %s", error)
+        if not any(slots):
+            defaults = self.favorites()[:4]
+            slots[:len(defaults)] = defaults
+        return tuple(slots)
+
+    def select(self, channel: Channel) -> None:
+        self.channel = channel
+        if self._on_channel_changed is not None:
+            self._on_channel_changed(self.network, channel)
+        backend = self.backend
+
+        def job() -> None:
+            try:
+                backend.connect(channel)
+            except Exception as error:
+                _log.warning("Verbinden fehlgeschlagen (%s): %s", channel.talkgroup, error)
+
+        self._run_async(job)
+
+    def select_talkgroup(self, talkgroup: int) -> None:
+        for channel in self.favorites():
+            if channel.talkgroup == int(talkgroup):
+                self.select(channel)
+                return
+        self.select(Channel(int(talkgroup), self.backend.channel_name(int(talkgroup))))
+
+    def step_favorite(self, delta: int) -> None:
+        channels = self.favorites()
+        keys = [(c.talkgroup, c.timeslot, c.call_type) for c in channels]
+        current = self.channel
+        key = (current.talkgroup, current.timeslot, current.call_type) if current else None
+        index = keys.index(key) if key in keys else -1
+        self.select(channels[(index + delta) % len(channels)])
+
+    # ------------------------------------------------------------- Senden
+    def ptt_pressed(self) -> bool:
+        try:
+            return self.backend.start_tx()
+        except Exception as error:
+            _log.warning("Senden nicht gestartet: %s", error)
+            return False
+
+    def ptt_released(self) -> None:
+        try:
+            self.backend.stop_tx()
+        except Exception as error:
+            _log.warning("Senden nicht beendet: %s", error)
+
+    # --------------------------------------------------------- Lautstärke
+    def change_volume(self, delta: int) -> int:
+        backend = self.backend
+        if backend.muted():
+            backend.set_muted(False)
+        value = max(0, min(VOLUME_MAX, backend.volume() + int(delta)))
+        return backend.set_volume(value)
+
+    def toggle_mute(self) -> bool:
+        backend = self.backend
+        backend.set_muted(not backend.muted())
+        return backend.muted()
+
+    # ------------------------------------------------------------- Aktionen
+    def perform(self, action: Action, *, volume_step: int = 10) -> bool:
+        """Führt Funk-Aktionen aus; False = Sache der Oberfläche (Menü, Eingabe …)."""
+        if action in HOTLIST_ACTIONS:
+            channel = self.hotlist()[HOTLIST_ACTIONS.index(action)]
+            if channel is not None:
+                self.select(channel)
+            return True
+        if action is Action.VOLUME_UP:
+            self.change_volume(volume_step)
+            return True
+        if action is Action.VOLUME_DOWN:
+            self.change_volume(-volume_step)
+            return True
+        if action is Action.MUTE:
+            self.toggle_mute()
+            return True
+        if action is Action.NEXT_FAVORITE:
+            self.step_favorite(1)
+            return True
+        if action is Action.PREVIOUS_FAVORITE:
+            self.step_favorite(-1)
+            return True
+        if action is Action.NONE:
+            return True
+        return False
+
+    def switch_network(self) -> str:
+        """Nächstes Netz; mit nur DMR bleibt alles, wie es ist."""
+        names = self.networks
+        if len(names) < 2:
+            return self.network
+        self.backend.disconnect()
+        self.network = names[(names.index(self.network) + 1) % len(names)]
+        self.channel = None
+        return self.network
+
+    # -------------------------------------------------------------- Status
+    def status(self, recent_count: int = 5) -> RadioStatus:
+        backend = self.backend
+        try:
+            state, message = backend.state()
+        except Exception as error:
+            state, message = "error", str(error)
+        name = ""
+        if self.channel is not None:
+            name = self.channel.name or backend.channel_name(self.channel.talkgroup)
+
+        def safe(getter, fallback):
+            try:
+                return getter()
+            except Exception:
+                return fallback
+
+        return RadioStatus(
+            network=self.network,
+            state=state,
+            message=message,
+            channel=self.channel,
+            channel_name=name,
+            transmitting=state == "transmitting",
+            current=safe(backend.current, None),
+            recent=safe(lambda: backend.recent(recent_count), ()),
+            volume=safe(backend.volume, 100),
+            muted=safe(backend.muted, False),
+        )
+
+    def close(self) -> None:
+        for backend in self._backends.values():
+            try:
+                backend.close()
+            except Exception as error:
+                _log.warning("Netz %s nicht sauber beendet: %s", backend.name, error)
+
+
+def format_age(seconds: float, language: str = "de") -> str:
+    from carendmr.digifunk.i18n import tr
+
+    minutes = int(seconds // 60)
+    return tr("just_now", language) if minutes < 1 else tr("minutes_ago", language, n=minutes)
