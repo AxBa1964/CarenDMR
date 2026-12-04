@@ -100,8 +100,8 @@ CarenFM-Freigabe (Abschnitt 4).
 - [ ] **Mikrofongehäuse INMP441** (0.2.1.163–165) für den Schwanenhals: überholt.
 - [ ] **Tastenfeld-Blende** drucken, Spiel der Kappen prüfen (`bezel_clear`).
 - [ ] **Wunsch 04.12.2026: Labor-Tastenplatte** 4 × 3 Gateron (Ausschnitt 14,0), Raster mit
-      Platz für Kabel, für Versuche am Steckbrett (GPIO-Extension-Board). Wartet auf
-      „jetzt umsetzen“; Vorschlag siehe Sitzung 04.12.2026.
+      Platz für Kabel, für Versuche am Steckbrett. Festgelegt: Raster 24, Kabel angelötet
+      (Füße 20 hoch), steht frei ohne Lasche, Nummern 1–12. Wartet auf „jetzt umsetzen“.
 - [ ] **Verdrahtungsplan**: Kabelfarben wie gebaut nachtragen (Nutzer).
 - [ ] **Einschalten per Taste**: geht nur über GPIO3/Pin 5; vorerst Stromstecker.
 - [ ] **Wunsch: Display + Drehgeber für Sehende** – erst entscheiden; GPIO reicht nur
