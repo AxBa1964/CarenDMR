@@ -135,6 +135,10 @@ analogen Weg über die Soundkarte. Kapselkabel kurz und geschirmt halten; das
 USB-Kabel der Soundkarte (ca. 20 cm) ist digital und unkritisch – nur kürzen,
 wenn es im Gehäuse stört.
 
+Verstärker-Strom: **Vin → Pin 2 (5 V)**, **Gnd → Pin 6**, SD an Vin (immer an).
+Bild der Leiste: `hardware/digifunk/pinleiste_pi5.png` (Skript
+`pinleiste_zeichnen.py` daneben). Vor dem Stecken herunterfahren.
+
 Prüfen (Kartenname aus `arecord -l` einsetzen, bei der UGREEN bisher `Device`):
 
 ```bash
