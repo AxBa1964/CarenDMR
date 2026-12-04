@@ -121,3 +121,18 @@ noch nicht (die Kennung wird auch als Absender-ID benutzt, die nur 7 Stellen
 erlaubt). Bis das gebaut ist: **immer nur ein Gerät mit derselben DMR-ID
 gleichzeitig verbinden.** Carens Box mit Carens eigener DMR-ID ist davon nicht
 betroffen.
+
+## 7. Qt (PySide6) prüfen – Grundlage der DigiFunk-Oberfläche
+
+Nur ein Probelauf, ändert nichts an der Box-Software (`requirements-box.txt`
+bleibt ohne Qt):
+
+```bash
+cd ~/CarenDMR
+.venv/bin/pip install PySide6
+.venv/bin/python -c "import PySide6, PySide6.QtWidgets; print(PySide6.__version__)"
+```
+
+Ausgabe zurückmelden. Bricht die Installation ab (kein fertiges Paket für
+aarch64/Python 3.13): die letzten Zeilen schicken, dann wird der Weg über die
+Debian-Pakete geprüft.
