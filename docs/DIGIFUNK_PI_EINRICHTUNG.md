@@ -58,6 +58,15 @@ hostname; uname -m; getconf PAGESIZE; grep PRETTY /etc/os-release; python3 --ver
 Wichtig daraus: `aarch64`, Seitengröße (Pi 5: vermutlich 16384 – prüfen),
 Debian-Version, Python-Version, Wayland/X11, vorhandene Tongeräte.
 
+**Befund 04.12.2026:** Name `digifunk` und SSH waren schon vom Imager gesetzt
+(Schritte 1–2 entfallen). `aarch64`, Seitengröße **16384**, Debian 13 (trixie),
+Python 3.13.5, 7,9 GB RAM, 2 GB Swap. Ton: nur HDMI-Ausgänge, **kein Aufnahmegerät**
+→ USB-Soundkarte/-Headset nötig.
+
+Falls die Codec-Bridge mit 16-KB-Seiten nicht läuft: Der Pi 5 kann mit dem
+4-KB-Kernel starten (`kernel=kernel8.img` in `/boot/firmware/config.txt`) – erst
+nach Rücksprache, nicht vorsorglich.
+
 ## 4. Pakete und Quellcode
 
 ```bash
