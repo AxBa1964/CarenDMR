@@ -107,6 +107,10 @@ CarenFM-Freigabe (Abschnitt 4).
       „Digitalfunk"): Pi 5 (4 GB), Display im Gehäuse, alle Digitalmodi. CarenDMR-Box
       bleibt geschlossen, ohne Monitor. Offen: Name, Repo anlegen, Kern gemeinsam nutzen
       (Abhängigkeit statt Kopie). Anzeige 0.2.1.204/205 war Test, ist ohne Display inaktiv.
+- [ ] **Wunsch 04.12.: Anzeige zeigt, was die Box sagt** – jede Ansage als Textfeld über der
+      Statusmaske (Start, „Prüfe Update“, Status mit IP/WLAN/DMR …), nach der Ansage zurück.
+      Vorschlag: am Ansager einhängen (`box/display/`). Offen: passt das zur Entscheidung
+      03.12. (Box ohne Display)? Wartet auf „jetzt umsetzen“.
 
 ## 4. FM-Funknetz
 
