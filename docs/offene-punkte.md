@@ -110,9 +110,9 @@ CarenFM-Freigabe (Abschnitt 4).
       (Abhängigkeit statt Kopie). Anzeige 0.2.1.204/205 war Test, ist ohne Display inaktiv.
 - [ ] **DigiFunk** (`docs/DIGIFUNK_KONZEPT.md`, `docs/DIGIFUNK_PI_EINRICHTUNG.md`): Pi 5
       eingerichtet, Codec 12 %, PySide6 6.10.1, Ton USB (Unitek), **Papagei ok 04.12.**
-      **0.2.1.214 Hotspot-Kennung**: BrandMeister-Log 04.12. 12:42 „Repeater 263219802 verified“
-      (Kennwort gilt für den Zusatz). Offen: Papagei 9990 mit laufendem UDPProvider.
-      PC-Client weiter 7-stellig (oder eigener Zusatz). Danach: DigiFunk-Oberfläche.
+      **0.2.1.214 Hotspot-Kennung: Pi-Test ok 04.12.** – Pi (263219802) und PC/UDPProvider
+      (2632198) gleichzeitig verified, Papagei antwortet. **Nächstes:** DigiFunk-Oberfläche
+      (neue Sitzung, wartet auf „jetzt umsetzen“).
 - **Entscheidung 04.12. (ergänzt 03.12.):** Box für Blinde funktioniert vollständig ohne
       Monitor. Ein Monitor ist nur Hilfe für den Betreuer vor Ort (prüfen ohne Rechner):
       optional, ohne Einbau-Display, keine aufwendige Oberfläche. Anzeige als eigener,
