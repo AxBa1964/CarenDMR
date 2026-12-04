@@ -85,6 +85,10 @@ nicht wiederholbar. Pi hat **1 GB RAM**.
 Punkte 1–7 vom 02.12.2026 sind gebaut (0.2.1.188–196). Offen: FM-Senden erst nach
 CarenFM-Freigabe (Abschnitt 4).
 
+- [ ] **Wunsch 04.12.: Update per Sprache** („prüfe Update“/„Update“): Box prüft wie
+      Web → System (`box/updater.py`), sagt „Update auf Version … verfügbar. Installieren?“,
+      Antwort ja/nein. Offen: Quelle (heute jeder `main`-Stand!), Bestätigungsweg, Ansagen.
+
 
 ## 3. Hardware
 
