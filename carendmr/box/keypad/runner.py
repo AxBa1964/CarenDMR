@@ -349,6 +349,9 @@ def _make_voice_service(project_root: Path, voice_config, dmr_operation, actions
 
 # Update-Prüfung beim Start (0.2.1.211): nach Begrüßung und Verbindung.
 UPDATE_CHECK_DELAY = 20.0
+# Verbindungswächter (0.2.1.212): Prüfabstand und Zeit ohne Antwort vom Server.
+WATCH_INTERVAL = 2.0
+LINK_TIMEOUT_SECONDS = 30.0
 
 
 def _make_update_offer(project_root: Path, announcer):
@@ -479,6 +482,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         # kurz selbst Bescheid, damit sich nichts überlagert.
         operation = BoxOperation(project_root, say=announcer.announce,
                                  announce_tx=False, announce_connect=False)
+        operation.set_link_timeout(LINK_TIMEOUT_SECONDS)
     except Exception as error:
         say(f"Funkkern konnte nicht gestartet werden: {error}")
         announcer.close()
@@ -711,6 +715,30 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
             shutdown_requested.wait(24 * 3600)
 
     threading.Thread(target=_contact_autoupdate, name="CarenDMR-KontaktUpdate",
+                     daemon=True).start()
+
+    # Verbindungswächter (0.2.1.212): verlorene DMR-Verbindung mit Grund ansagen
+    # und selbst neu verbinden; „Wieder verbunden“, sobald es klappt.
+    from carendmr.box.connection_watch import ConnectionWatcher
+
+    def _watch_label() -> str:
+        talkgroup = operation.talkgroup
+        if talkgroup is None:
+            return ""
+        name = TalkgroupNames(project_root).lookup(int(talkgroup))
+        return f"{name}, {talkgroup}" if name else f"Talkgroup {talkgroup}"
+
+    watcher = ConnectionWatcher(
+        operation, lambda text: announcer.announce(text, interrupt=False), label=_watch_label)
+
+    def _watch_connection() -> None:
+        while not shutdown_requested.wait(WATCH_INTERVAL):
+            try:
+                watcher.tick()
+            except Exception as error:
+                _log.warning("Verbindungswächter: %s", error)
+
+    threading.Thread(target=_watch_connection, name="CarenDMR-Verbindungswaechter",
                      daemon=True).start()
 
     # Beim Start einmal still nach einem Update auf „box-stabil“ sehen (0.2.1.211).

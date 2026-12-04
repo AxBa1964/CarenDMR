@@ -30,6 +30,10 @@ from .protocol import LoginState, is_master_pong
 MAX_LISTEN_SECONDS = 3600.0
 DEFAULT_PROGRESS_INTERVAL_SECONDS = 30.0
 DEFAULT_HEARTBEAT_INTERVAL_SECONDS = 5.0
+
+
+class ConnectionLostError(RuntimeError):
+    """Laufende Verbindung zum Master verloren (nur mit ``link_timeout_seconds``, 0.2.1.212)."""
 DIAGNOSTIC_SUMMARY_INTERVAL_SECONDS = 5.0
 
 
@@ -128,6 +132,7 @@ def listen_receive_only(
     existing_client: BrandMeisterClient | None = None,
     skip_target_activation: bool = False,
     preserve_client_on_exit: Callable[[], bool] | None = None,
+    link_timeout_seconds: float | None = None,
     output_factory=BufferedPcmOutput,
     decoder_factory=NativeMbeReceiveVocoder,
     monotonic=time.monotonic,
@@ -304,11 +309,21 @@ def listen_receive_only(
             client.transport.set_receive_timeout(0.1)
 
         deadline = None if seconds is None else started_at + seconds
+        # Verbindungswächter (0.2.1.212, nur wenn eingeschaltet – die Box): Kommt
+        # so lange gar nichts vom Master (auch kein PONG auf die Heartbeats), gilt
+        # die Verbindung als verloren. Ohne Wächter bliebe der Empfang still „taub“.
+        # Nur vorhandene Zeitwerte nutzen: keine zusätzlichen monotonic()-Aufrufe.
+        last_server_packet = started_at
         try:
             while deadline is None or monotonic() < deadline:
                 if stop_requested is not None and stop_requested():
                     break
                 now = monotonic()
+                if link_timeout_seconds is not None and now - last_server_packet > link_timeout_seconds:
+                    raise ConnectionLostError(
+                        "Der Server antwortet nicht mehr "
+                        f"(seit {link_timeout_seconds:.0f} Sekunden keine Antwort)."
+                    )
                 if now >= next_heartbeat:
                     client.send_ping()
                     next_heartbeat = now + heartbeat_interval
@@ -344,6 +359,11 @@ def listen_receive_only(
                     datagram = client.transport.receive()
                 except NetworkReceiveTimeout:
                     continue
+                last_server_packet = now
+                if link_timeout_seconds is not None and (
+                    datagram.startswith(b"MSTNAK") or datagram.startswith(b"MSTCL")
+                ):
+                    raise ConnectionLostError("Der Server hat die Verbindung beendet.")
                 datagrams += 1
                 if not first_datagram_marked:
                     timing_mark("RX_ERSTES_UDP_DATAGRAMM", f"{len(datagram)} Byte; Start={datagram[:4]!r}")

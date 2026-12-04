@@ -71,6 +71,11 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Spracherkennung der Box testen (Modell laden, aufnehmen, erkennen; mit --wav aus Datei)",
     )
     parser.add_argument(
+        "--box-zweig",
+        metavar="ZWEIG",
+        help="Box auf „main“ (Testversion vor der Freigabe) oder zurück auf „stabil“ stellen",
+    )
+    parser.add_argument(
         "--box-keypad",
         action="store_true",
         help="Box-Betriebsart mit GPIO-Tasten und Sprachansagen (Raspberry Pi)",
@@ -317,6 +322,9 @@ def run(argv: Sequence[str] | None = None) -> int:
     if args.box_voice_test:
         from carendmr.box.voice.cli import run_voice_test
         return run_voice_test(project_root, wav=args.wav)
+    if args.box_zweig:
+        from carendmr.box.updater import run_switch_branch
+        return run_switch_branch(project_root, args.box_zweig)
     if args.box_selftest:
         from carendmr.box.selftest import run_selftest
         return run_selftest(project_root)

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1.212 – Box: Verbindungsgrund ansagen, selbst neu verbinden, Testzweig
+
+- **Grund und Ort statt „Noch nicht verbunden.“** (Sendetaste): „Die Box erreicht das Internet nicht. Bitte WLAN und Router prüfen.“, „Der BrandMeister-Server antwortet nicht.“, „… hat die Anmeldung abgelehnt. Bitte Rufzeichen, DMR-ID und Hotspot-Kennwort … prüfen.“, „Die Station ist nicht vollständig eingerichtet …“, „Die Verbindung wird gerade aufgebaut.“ (`carendmr/box/connection_watch.py`).
+- **Verbindungswächter im Empfang** (nur Box, Desktop unverändert): Kommt 30 s gar nichts vom Server (auch kein PONG auf die Heartbeats) oder meldet er MSTNAK/MSTCL, gilt die Verbindung als verloren. Bisher blieb der Empfang dann still „taub“ (`listen_receive_only(link_timeout_seconds=…)`, `ReceiveService.set_link_timeout`).
+- **Selbst neu verbinden:** „Verbindung verloren. <Grund> Ich versuche es weiter.“ (beim Start ohne Verbindung: „Keine Verbindung. …“), Versuche nach 5, 10, 20, 30, dann alle 60 s; „Wieder verbunden: <Talkgroup>.“ Nicht im FM-Netz und nicht bei gewolltem Trennen.
+- Fehlermeldungen des Funkkerns werden im Tastenbetrieb nicht mehr vorgelesen, nur protokolliert.
+- **Testzweig:** `python main.py --box-zweig main` holt den neuesten Stand von `main` zum Testen vor der Freigabe, `--box-zweig stabil` stellt zurück; startet den Dienst neu.
+- Tests `tests/test_box_verbindung_021212.py`; Handbuch Abschnitte 11 und 13.
+
 ## 0.2.1.211 – Box: Update per Sprache und beim Start, nur freigegebene Versionen
 
 - **Quelle `box-stabil`:** Die Box holt Updates (Sprache, Start, Web) nur noch vom Zweig `box-stabil`, nicht mehr von `main` – kein ungetesteter Stand mehr bei Caren. Eine Box auf `main` bekommt einen Hinweis mit dem einmaligen Umstell-Befehl.

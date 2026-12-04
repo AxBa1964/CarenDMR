@@ -409,6 +409,25 @@ Hinweissatz und fragt nach. Es geht nur vorwärts. Der Hinweissatz steht in
 `box_update.json` (`{"version": "…", "hinweis": "…"}`) und wird nur angesagt,
 wenn die Version passt.
 
+**Neue Version vor der Freigabe am Pi testen** (per SSH): holt den neuesten
+Stand von `main` und startet die Box-Software neu.
+
+```bash
+cd ~/CarenDMR
+.venv/bin/python main.py --box-zweig main
+```
+
+Nach dem Test zurück auf den freigegebenen Stand (oder erst freigeben, dann
+zurückstellen – dann bleibt die getestete Version):
+
+```bash
+cd ~/CarenDMR
+.venv/bin/python main.py --box-zweig stabil
+```
+
+Solange die Box auf `main` steht, meldet „Prüfe Update“ nur, dass sie nicht auf
+`box-stabil` steht.
+
 **Einmalig** muss eine Box, die noch auf `main` steht, umgestellt werden (per
 SSH, nachdem die Version freigegeben ist):
 
@@ -481,9 +500,20 @@ Tipps:
 ## 13. Was tun, wenn …
 
 - **… die Box „Noch nicht verbunden.“ sagt?**
-  WLAN und Internet prüfen (Info lang sagt WLAN und IP). In der
-  Web-Verwaltung unter DMR-Station „Verbindung testen“. Häufigste Ursache ist
-  ein falsches Hotspot-Kennwort von BrandMeister.
+  Sie sagt den Grund gleich dazu:
+  - „Die Box erreicht das Internet nicht“ – WLAN und Router prüfen (Info lang
+    sagt WLAN und IP).
+  - „Der BrandMeister-Server antwortet nicht“ – meist kurz warten; die Box
+    versucht es selbst weiter.
+  - „… hat die Anmeldung abgelehnt“ – Rufzeichen, DMR-ID und Hotspot-Kennwort
+    in der Web-Verwaltung unter DMR-Station prüfen („Verbindung testen“).
+  - „Die Station ist nicht vollständig eingerichtet“ – in der Web-Verwaltung
+    unter DMR-Station eintragen.
+  - „Die Verbindung wird gerade aufgebaut“ – ein paar Sekunden warten.
+- **… die Box „Verbindung verloren“ sagt?**
+  Nichts tun: Sie verbindet sich selbst neu (zuerst nach 5 Sekunden, dann in
+  wachsenden Abständen bis jede Minute) und sagt „Wieder verbunden“. Fällt das
+  Internet aus, merkt sie es nach etwa 30 Sekunden.
 - **… nichts zu hören ist?**
   Ist der Empfang stumm? Eine beliebige Taste drücken, z. B. Info kurz.
   Lautstärke mit + erhöhen. Ist die richtige Talkgroup verbunden?

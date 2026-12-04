@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 04.12.2026, Version 0.2.1.211.
+Einzige Quelle für den Projektstand. Stand: 04.12.2026, Version 0.2.1.212.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -76,9 +76,10 @@ nicht wiederholbar. Pi hat **1 GB RAM**.
       loslassen → nichts.
 - [ ] **0.2.1.199 Neustart-Griff**: Platz 1 + Kreis zusammen → Hinweis-Ansage; 3 s
       halten → „Die Box startet neu …“, Box kommt wieder; früher loslassen → nichts.
-- [ ] **Wunsch**: „Noch nicht verbunden“ soll Grund und Ort sagen (kein Internet, Server
-      antwortet nicht, Anmeldung abgelehnt, Aufbau läuft …).
-- [ ] **Wunsch**: Verlorene Verbindung selbst neu aufbauen und ansagen.
+- [ ] **0.2.1.212 Verbindung** (gebaut, Pi-Test): PTT ohne Verbindung sagt Grund; WLAN/Router
+      ziehen → nach ca. 30 s „Verbindung verloren. … Ich versuche es weiter.“, wieder
+      einstecken → „Wieder verbunden: …“; falsches Kennwort → „Anmeldung abgelehnt“.
+- [ ] **0.2.1.212 Testzweig**: `--box-zweig main` (Testversion), `--box-zweig stabil` (zurück).
 
 ## 2. Box-Software (zu bauen, nach „jetzt umsetzen")
 
@@ -87,7 +88,7 @@ CarenFM-Freigabe (Abschnitt 4).
 
 - [ ] **0.2.1.211 Update per Sprache** (Pi-Test): 04.12. freigegeben (`box-stabil` = 211),
       Box umgestellt; „Prüfe Update“ → „Kein Update“ ok (erst nach Dienst-Neustart).
-      Noch: Start-Ansage und „Ja“/„Nein“ mit der nächsten Freigabe; `free -m`.
+      Noch: Start-Ansage und „Ja“/„Nein“ mit Freigabe von 0.2.1.212; `free -m`.
 
 
 ## 3. Hardware

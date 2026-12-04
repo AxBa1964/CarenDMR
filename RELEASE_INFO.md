@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.211
+# CarenDMR 0.2.1.212
+
+Box: sagt bei fehlender Verbindung den Grund (Internet, Server, Anmeldung, Station) und verbindet sich nach einem Abriss selbst neu. Neuer Testbefehl --box-zweig main/stabil.
+
+Aus 0.2.1.211:
 
 Box: „Prüfe Update“ per Sprache, Bestätigen mit „Ja“; die Box sieht auch beim Start nach. Updates kommen nur noch aus freigegebenen Versionen (Zweig box-stabil).
 

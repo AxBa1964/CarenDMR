@@ -244,8 +244,13 @@ class BoxKeypadActions:
             self._say.announce(blocked, interrupt=False)
             return
         if not getattr(self._op, "ready", False):
-            # Nicht sendebereit (keine aktive Verbindung) – kurze, passende Ansage.
-            self._say.announce("Noch nicht verbunden.", interrupt=False)
+            # Nicht sendebereit: Grund und Ort ansagen (0.2.1.212), z. B. „Noch nicht
+            # verbunden. Die Box erreicht das Internet nicht …“.
+            try:
+                reason = str(getattr(self._op, "not_ready_reason", "") or "")
+            except Exception:
+                reason = ""
+            self._say.announce(reason or "Noch nicht verbunden.", interrupt=False)
             return
         # „Jetzt sprechen"-Piep, solange das Mikrofon noch zu ist (kein Leak),
         # dann Mikrofon auf und Vibration als taktile Bestätigung.

@@ -123,6 +123,42 @@ class BoxUpdater:
         note = self._note_at(remote_ref, available) if behind else ""
         return UpdateInfo(self._version_at("HEAD"), available, behind, note)
 
+    def switch_branch(self, branch: str) -> str:
+        """Box auf einen anderen Zweig stellen (``--box-zweig``, 0.2.1.212).
+
+        Zum Testen einer neuen Version vor der Freigabe (``main``) und wieder
+        zurück (``box-stabil``). Nur ohne lokale Änderungen; der Stand von GitHub
+        wird genau übernommen (auch ein älterer). Danach Pakete wie beim Update.
+        """
+        if not (self.root / ".git").exists():
+            raise UpdateError("Diese Installation ist kein Git-Ordner.")
+        if self._git("status", "--porcelain", "--untracked-files=no"):
+            raise UpdateError("Im Programmordner gibt es lokale Änderungen (git status).")
+        remote_ref = f"{REMOTE}/{branch}"
+        try:
+            self._git("fetch", "--quiet", REMOTE, f"+refs/heads/{branch}:refs/remotes/{remote_ref}")
+        except UpdateError as error:
+            raise UpdateError(f"GitHub nicht erreichbar oder Zweig fehlt: {error}") from error
+        old_version = self._version_at("HEAD")
+        old = self._git("rev-parse", "HEAD")
+        self._git("checkout", "--quiet", "-B", branch, "--track", remote_ref)
+        text = f"Box steht jetzt auf „{branch}“, Version {self._version_at('HEAD')} (vorher {old_version})."
+        changed = self._git("diff", "--name-only", old, "HEAD").splitlines()
+        if REQUIREMENTS in changed:
+            text += " " + self._install_requirements()
+        return text
+
+    def _install_requirements(self) -> str:
+        try:
+            code, _out, err = self._run(
+                [self._python, "-m", "pip", "install", "-r", REQUIREMENTS], self.root, PIP_TIMEOUT)
+        except (OSError, subprocess.TimeoutExpired) as error:
+            code, err = 1, str(error)
+        if code != 0:
+            return ("Achtung: Die Box-Pakete konnten nicht nachinstalliert werden "
+                    f"({(err or '').strip()[-200:]}).")
+        return "Box-Pakete aktualisiert."
+
     def install(self) -> str:
         info = self.check()
         if not info.update_available:
@@ -132,14 +168,36 @@ class BoxUpdater:
         changed = self._git("diff", "--name-only", old, "HEAD").splitlines()
         text = f"Update von {info.installed} auf {info.available} installiert."
         if REQUIREMENTS in changed:
-            try:
-                code, out, err = self._run(
-                    [self._python, "-m", "pip", "install", "-r", REQUIREMENTS], self.root, PIP_TIMEOUT)
-            except (OSError, subprocess.TimeoutExpired) as error:
-                code, err = 1, str(error)
-            if code != 0:
-                text += (" Achtung: Die Box-Pakete konnten nicht nachinstalliert werden "
-                         f"({(err or '').strip()[-200:]}).")
-            else:
-                text += " Box-Pakete aktualisiert."
+            text += " " + self._install_requirements()
         return text
+
+
+BRANCH_ALIASES = {"main": "main", "test": "main", "stabil": BRANCH, BRANCH: BRANCH}
+
+
+def run_switch_branch(project_root: Path, name: str, *, say: Callable[[str], None] = print,
+                      updater: BoxUpdater | None = None,
+                      restart: Callable[[], object] | None = None) -> int:
+    """``python main.py --box-zweig main|stabil`` – Testversion holen bzw. zurück."""
+    branch = BRANCH_ALIASES.get(str(name).strip().lower())
+    if branch is None:
+        say(f"Unbekannter Zweig „{name}“. Erlaubt: main (Testversion) oder stabil.")
+        return 2
+    try:
+        say((updater or BoxUpdater(project_root)).switch_branch(branch))
+    except UpdateError as error:
+        say(f"Nicht umgestellt: {error}")
+        return 1
+    if branch != BRANCH:
+        say("Hinweis: Auf „main“ meldet „Prüfe Update“, dass die Box nicht auf box-stabil steht. "
+            "Nach dem Test zurück mit: .venv/bin/python main.py --box-zweig stabil")
+    if restart is None:
+        from carendmr.box import system_control
+
+        restart = system_control.restart_service
+    try:
+        restart()
+        say("Box-Dienst neu gestartet.")
+    except Exception as error:
+        say(f"Box-Dienst bitte von Hand neu starten (sudo systemctl restart carendmr-box): {error}")
+    return 0

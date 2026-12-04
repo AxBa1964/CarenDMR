@@ -59,6 +59,8 @@ class ReceiveService:
         self._decoded_pcm_callback = None
         self._connection_lost_callback = None
         self._connection_restored_callback = None
+        # Verbindungswächter im Empfang (0.2.1.212): None = aus (Desktop wie bisher).
+        self._link_timeout_seconds: float | None = None
         self._call_activity_observer = None
         self._audio_debug_dir_provider = None
         self._output_factory = None
@@ -82,6 +84,10 @@ class ReceiveService:
     def set_connection_callbacks(self, *, lost=None, restored=None) -> None:
         self._connection_lost_callback = lost
         self._connection_restored_callback = restored
+
+    def set_link_timeout(self, seconds: float | None) -> None:
+        """Wächter: ohne Antwort vom Master so lange → Verbindung verloren (None = aus)."""
+        self._link_timeout_seconds = None if seconds is None else max(10.0, float(seconds))
 
     def set_audio_debug_dir_provider(self, provider) -> None:
         self._audio_debug_dir_provider = provider
@@ -420,6 +426,8 @@ class ReceiveService:
             )
             if self._output_factory is not None:
                 listen_kwargs["output_factory"] = self._output_factory
+            if self._link_timeout_seconds is not None:
+                listen_kwargs["link_timeout_seconds"] = self._link_timeout_seconds
             if use_persistent_session:
                 listen_kwargs.update(
                     existing_client=session_client,

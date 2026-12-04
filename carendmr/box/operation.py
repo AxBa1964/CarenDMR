@@ -59,6 +59,9 @@ class BoxOperation:
         self.talkgroup: int | None = None
         self.timeslot = 2
         self.call_type = "group"
+        # Soll die Box mit DMR verbunden sein? (Wächter, 0.2.1.212) – aus nach
+        # disconnect()/close(), z. B. beim Wechsel ins FM-Netz.
+        self._wants_connection = False
 
     @property
     def transmitting(self) -> bool:
@@ -67,6 +70,43 @@ class BoxOperation:
     @property
     def ready(self) -> bool:
         return self._ready()
+
+    @property
+    def wants_connection(self) -> bool:
+        return self._wants_connection
+
+    def set_link_timeout(self, seconds: float | None) -> None:
+        """Verbindungswächter im Empfang einschalten (0.2.1.212)."""
+        try:
+            self._core.receive_service.set_link_timeout(seconds)
+        except Exception as error:
+            _log.warning("Verbindungswächter nicht gesetzt: %s", error)
+
+    def connection_state(self) -> tuple[str, str]:
+        """(Funkzustand klein, z. B. „error“; letzte Meldung des Empfangs)."""
+        try:
+            state = self.controller.snapshot().state
+            state = str(getattr(state, "value", state)).lower()
+        except Exception:
+            state = ""
+        try:
+            message = str(self._core.receive_service.state_store.get().message or "")
+        except Exception:
+            message = ""
+        return state, message
+
+    @property
+    def not_ready_reason(self) -> str:
+        """Ansage, warum nicht gesendet werden kann – mit Grund und Ort (0.2.1.212)."""
+        from carendmr.box.connection_watch import explain_not_connected
+
+        return explain_not_connected(*self.connection_state())
+
+    def reconnect(self) -> bool:
+        """Mit dem zuletzt gewählten Kanal neu verbinden (Wächter)."""
+        if self.talkgroup is None:
+            return False
+        return self.connect(self.talkgroup, self.timeslot, self.call_type)
 
     def warm_up_microphone(self, seconds: float = 0.4) -> bool:
         """Mikrofon einmal kurz öffnen (gegen verlorene Wortanfänge beim ersten PTT)."""
@@ -217,6 +257,11 @@ class BoxOperation:
         level = getattr(getattr(event, "level", None), "name", "")
         message = getattr(event, "message", None) or str(event)
         if level in ("ERROR", "WARNING"):
+            if not self._announce_connect:
+                # Tastenbetrieb: nicht vorlesen – Grund und Ort sagt der
+                # Verbindungswächter verständlich an (0.2.1.212).
+                _log.warning("[%s] %s", level, message)
+                return
             self._say(f"[{level}] {message}")
 
     def _ready(self) -> bool:
@@ -230,6 +275,7 @@ class BoxOperation:
         # Nur eine Verbindung gleichzeitig (verhindert den Boot-Wettlauf zwischen
         # Start-Connect und Tasten-Connect).
         with self._connect_lock:
+            self._wants_connection = True
             return self._connect_locked(talkgroup, timeslot, call_type, wait_seconds=wait_seconds)
 
     def _connect_locked(self, talkgroup: int, timeslot: int, call_type: str,
@@ -319,11 +365,13 @@ class BoxOperation:
     def disconnect(self) -> None:
         """DMR trennen, Talkgroup merken (Netzwechsel zu FM, 0.2.1.196)."""
         with self._connect_lock:
+            self._wants_connection = False
             if self._transmitting:
                 self.stop_tx()
             self.controller.disconnect(wait_timeout=6.0)
 
     def close(self) -> None:
+        self._wants_connection = False
         try:
             if self._transmitting:
                 self.stop_tx()
