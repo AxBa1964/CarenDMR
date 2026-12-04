@@ -122,6 +122,30 @@ erlaubt). Bis das gebaut ist: **immer nur ein Gerät mit derselben DMR-ID
 gleichzeitig verbinden.** Carens Box mit Carens eigener DMR-ID ist davon nicht
 betroffen.
 
+**Befund 04.12.2026:** Mit USB-Soundkarte am Pi flackerte das Display und ging
+aus; mit einem stärkeren Netzteil läuft alles. → Für DigiFunk ein Netzteil mit
+**5 V / 5 A** (offizielles 27-W-Netzteil des Pi 5) verwenden, weil Display und
+Soundkarte am USB des Pi hängen.
+
+**Ton-Vorschlag (04.12.2026):** UGREEN-USB-Soundkarte (C-Media) wie beim ersten
+Box-Aufbau: Elektret-Kapsel mit 3,5-mm-Stecker an die **rote** Buchse,
+Verstärker PAM8302 an die **grüne** Buchse → Lautsprecher. Die Störungen bei der
+Box kamen vom I2S-Mikrofon INMP441 am langen Kabel (Bit-Takt), nicht vom
+analogen Weg über die Soundkarte. Kapselkabel kurz und geschirmt halten; das
+USB-Kabel der Soundkarte (ca. 20 cm) ist digital und unkritisch – nur kürzen,
+wenn es im Gehäuse stört.
+
+Prüfen (Kartenname aus `arecord -l` einsetzen, bei der UGREEN bisher `Device`):
+
+```bash
+arecord -l
+aplay -l
+arecord -D plughw:CARD=Device,DEV=0 -f S16_LE -r 8000 -c 1 -d 5 probe.wav
+aplay -D plughw:CARD=Device,DEV=0 probe.wav
+```
+
+Zu leise/zu laut: `alsamixer -c Device` (F4 = Aufnahme), danach `sudo alsactl store`.
+
 ## 7. Qt (PySide6) prüfen – Grundlage der DigiFunk-Oberfläche
 
 Nur ein Probelauf, ändert nichts an der Box-Software (`requirements-box.txt`

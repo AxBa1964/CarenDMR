@@ -58,10 +58,10 @@ Die Box bleibt unverändert und geschlossen (Entscheidung 03./04.12.2026).
 | Teil | Stand | Hinweis |
 |---|---|---|
 | Raspberry Pi 5, 8 GB | vorhanden, Desktop läuft, Updates installiert (04.12.) | Aktivkühler nötig; Einrichtung `docs/DIGIFUNK_PI_EINRICHTUNG.md` |
-| Netzteil 5 V / 5 A USB-C | prüfen | mit 3-A-Netzteil liefert der Pi 5 nur wenig Strom an USB – Display und Soundkarte hängen dort |
+| Netzteil 5 V / 5 A USB-C | nötig (04.12.: mit schwächerem Netzteil flackerte das Display) | mit 3-A-Netzteil liefert der Pi 5 nur wenig Strom an USB – Display und Soundkarte hängen dort |
 | Monitor | vorhanden, läuft am Pi 5 (04.12.) | **Elecrow 7" Display-C** (1024×600, HDMI + Touch über USB) |
 | Micro-HDMI-Kabel/-Adapter | prüfen | Pi 5 hat zwei Micro-HDMI-Buchsen |
-| Ton | offen | Der Pi 5 hat **keine 3,5-mm-Klinke**. Wege: USB-Soundkarte/USB-Headset (einfachster Start) oder I2S wie in der Box (MAX98357A + INMP441) |
+| Ton | Vorschlag 04.12.: UGREEN-USB-Soundkarte, Kapsel an Rot, PAM8302 + Lautsprecher an Grün | Der Pi 5 hat **keine 3,5-mm-Klinke**. Wege: USB-Soundkarte/USB-Headset (einfachster Start) oder I2S wie in der Box (MAX98357A + INMP441) |
 | Tastatur | USB oder Funk-Tastatur | jede Standard-Tastatur |
 | Bedienfeld | aus Box/Mosebox-Teilen | wenige Tasten + Drück-Drehregler, siehe unten |
 | Ein/Aus | Pi 5 hat eigenen Taster + Anschluss J2 | externer Ein/Aus-Taster ohne GPIO möglich |
