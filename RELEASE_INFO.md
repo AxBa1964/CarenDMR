@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.206
+# CarenDMR 0.2.1.207
+
+Test „WLAN-Datei löschen“ läuft jetzt auch unter Windows.
+
+Aus 0.2.1.206:
 
 Box: Handbuch (Inbetriebnahme und Bedienung) und Bewertung einer Spracherkennung.
 

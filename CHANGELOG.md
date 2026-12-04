@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1.207 – Test „WLAN-Datei löschen“ unter Windows
+
+- `remove_boot_wifi_file` vergleicht den Pfad jetzt mit `as_posix()` statt `str()`. Unter Windows lieferte `str(Path("/boot/firmware/…"))` Backslashes, der feste Pfad wurde nicht erkannt und `tests/test_box_wlan_datei_loeschen_021190.py::test_sudo_nur_fuer_feste_pfade` schlug fehl. Am Pi ändert sich nichts; sudo bleibt auf genau die festen Pfade beschränkt.
+
 ## 0.2.1.206 – Handbuch für die CarenDMR-Box, Bewertung Spracherkennung
 
 - **Neu `docs/CARENDMR_BOX_HANDBUCH.md`:** Inbetriebnahme (WLAN über Einrichtungs-WLAN oder `carendmr-wlan.txt`, Web-Verwaltung, Einrichtungs-Assistent, Papagei-Test), Ein-/Ausschalten und Neustart, Senden, Hotliste/Favoriten/Nummerneingabe, Lautstärke/AGC/Stumm, Info-Abfragen, alle Seiten der Web-Verwaltung, WLAN wechseln, Update und Sicherung, Fehlersuche, Kurzübersicht aller Tastengriffe. Screenreader-freundlich (Listen statt breiter Tabellen).

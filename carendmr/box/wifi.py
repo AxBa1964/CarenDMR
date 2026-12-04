@@ -287,11 +287,14 @@ def remove_boot_wifi_file(path: Path, *, runner: Runner | None = None) -> bool:
         return True
     except OSError:
         pass
-    if str(path) not in BOOT_WIFI_CANDIDATES:
+    # Immer mit Schrägstrichen vergleichen: unter Windows (Tests) würde str()
+    # Backslashes liefern; am Pi ist as_posix() == str().
+    posix = path.as_posix()
+    if posix not in BOOT_WIFI_CANDIDATES:
         return False
     run = runner or _default_runner
     try:
-        code, _, _ = run(["sudo", "-n", RM_PATH, "-f", "--", str(path)])
+        code, _, _ = run(["sudo", "-n", RM_PATH, "-f", "--", posix])
     except (FileNotFoundError, OSError):
         return False
     return code == 0 and not path.exists()
