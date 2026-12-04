@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1.210 – Sprachbefehle: leere Erkennung am Pi behoben
+
+- **Fehler aus 0.2.1.209:** Am Pi kam nur noch leerer Text. Nachgestellt: Ein Knackser beim Öffnen des Mikrofons war das lauteste Stück; das Kürzen des leisen Endes richtete sich danach und schnitt die leise Sprache weg (von 4 s blieben 0,29 s).
+- Knackser in den ersten 0,1 s werden stumm geschaltet – nur wenn sie deutlich lauter sind als der Rest (sonst wird Sprache am Anfang abgeschnitten, „leiser“ → „eins“).
+- Kürzen und Anheben richten sich nach der typischen Lautstärke statt nach der höchsten Spitze; die ersten 0,3 s zählen beim Kürzen nicht mit.
+- `--box-voice-test` zeigt je Aufnahme Länge, Spitze, Sprachpegel, Knackser ja/nein und ausgewertete Länge und speichert die letzte Aufnahme in `logs/voice_test_last.wav`.
+- Modellpfad bei relativem Projektordner nicht mehr doppelt (`resolve_model_path`).
+- Test `tests/test_box_sprache_knackser_021210.py`.
+
 ## 0.2.1.209 – Box-Sprachbefehle nach dem ersten Pi-Test nachgeschärft
 
 - **Befund am Pi** (Modell lädt 1,9 s, Erkennung ca. 0,4 s): „Talk Group neun neun neun null“ wurde zweimal zu „… null eins“ (99901), zweimal zu „to uk neun neun neun null“ (nicht verstanden), „TG 9990“ zu „war wide eins“.

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.209
+# CarenDMR 0.2.1.210
+
+Sprachbefehle: Leere Erkennung am Pi behoben (Knackser beim Öffnen des Mikrofons schnitt die Sprache weg); Test zeigt Pegel und speichert die Aufnahme.
+
+Aus 0.2.1.209:
 
 Box-Sprachbefehle zuverlässiger: kein falsches „eins“ am Ende, „TG“ verstanden, Ziffern auch ohne „Talk Group“.
 

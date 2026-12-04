@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 04.12.2026, Version 0.2.1.209.
+Einzige Quelle für den Projektstand. Stand: 04.12.2026, Version 0.2.1.210.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -40,7 +40,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …".
       Vibration; AGC bleibt nach Neustart (auch nach Lautstärke-Tasten);
       `--box-selftest` alle vier Punkte.
 
-- [ ] **0.2.1.209 Sprachbefehle**: `--box-voice-test` erneut (Pi 04.12.: lädt 1,9 s, erkennt
+- [ ] **0.2.1.210 Sprachbefehle** (0.2.1.209 erkannte am Pi nichts): `--box-voice-test` erneut (Pi 04.12.: lädt 1,9 s, erkennt
       0,4 s): „Talk Group/TG …“, Wörter mit Sicherheit notieren, `free -m`; dann mit Caren
       ◀ + ▶ im Betrieb. Schwelle `min_sicherheit` ggf. anpassen, „zwo“ am Ende?
 

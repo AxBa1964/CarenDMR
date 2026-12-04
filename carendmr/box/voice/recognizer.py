@@ -35,10 +35,10 @@ class Recognizer(Protocol):
 
 
 def resolve_model_path(project_root: Path, configured: str = "") -> Path:
-    path = Path(configured) if configured else Path(project_root) / DEFAULT_MODEL_DIR
-    if not path.is_absolute():
-        path = Path(project_root) / path
-    return path
+    if not configured:
+        return Path(project_root) / DEFAULT_MODEL_DIR
+    path = Path(configured)
+    return path if path.is_absolute() else Path(project_root) / path
 
 
 def check_model_dir(path: Path) -> None:
@@ -147,21 +147,52 @@ TAIL_KEEP = 0.25       # s nach dem letzten lauten Stück behalten
 FRAME = 320            # 20 ms
 
 
-def trim_tail(data: Any, *, rel_threshold: float = 0.12, keep_seconds: float = TAIL_KEEP) -> Any:
-    """Leises Ende (Rauschen, Atmen) hinter dem letzten lauten 20-ms-Stück abschneiden."""
+START_MUTE = 0.1       # s am Anfang stumm (Einschalt-Knackser des Mikrofons)
+TRIM_SKIP = 0.3        # s am Anfang zählen beim Kürzen nicht mit
+
+
+def trim_tail(data: Any, *, rel_threshold: float = 0.12, keep_seconds: float = TAIL_KEEP,
+              skip_seconds: float = TRIM_SKIP) -> Any:
+    """Leises Ende (Rauschen, Atmen) hinter dem letzten lauten 20-ms-Stück abschneiden.
+
+    Maßstab ist die typische Lautstärke der lauten Stücke (90-%-Wert), nicht das
+    lauteste Stück: Am Pi machte ein Knackser beim Öffnen des Mikrofons die Sprache
+    „leise“, und fast alles wurde abgeschnitten (0.2.1.210). Der Anfang
+    (``skip_seconds``) zählt nicht mit; abgeschnitten wird nie davor.
+    """
     import numpy as np
 
     data = np.asarray(data, dtype="float32").reshape(-1)
     frames = data.size // FRAME
-    if frames < 3:
+    skip = int(skip_seconds * SAMPLE_RATE) // FRAME
+    if frames - skip < 3:
         return data
     rms = np.sqrt(np.mean(np.square(data[:frames * FRAME].reshape(frames, FRAME)), axis=1))
-    threshold = float(rms.max()) * rel_threshold
-    loud = np.nonzero(rms >= threshold)[0]
+    body = rms[skip:]
+    level = float(np.percentile(body, 90))
+    if level <= 0.0:
+        return data
+    loud = np.nonzero(body >= level * rel_threshold)[0]
     if loud.size == 0:
         return data
-    end = min(data.size, (int(loud[-1]) + 1) * FRAME + int(keep_seconds * SAMPLE_RATE))
+    end = min(data.size, (skip + int(loud[-1]) + 1) * FRAME + int(keep_seconds * SAMPLE_RATE))
     return data[:end]
+
+
+def mute_start_click(data: Any, *, factor: float = 3.0) -> Any:
+    """Knackser beim Öffnen des Mikrofons stumm schalten – aber nur, wenn die ersten
+    0,1 s deutlich lauter sind als der Rest (sonst wäre es Sprache: „leiser“
+    wurde ohne diese Prüfung zu „eins“)."""
+    import numpy as np
+
+    data = np.asarray(data, dtype="float32").copy()
+    head = int(START_MUTE * SAMPLE_RATE)
+    if data.size <= head * 2:
+        return data
+    rest = float(np.percentile(np.abs(data[head:]), 99.9))
+    if float(np.max(np.abs(data[:head]))) > factor * max(rest, 1e-6):
+        data[:head] = 0.0
+    return data
 
 
 def to_pcm16(samples: Any, gain: float = 1.0, *, target_peak: float = 0.7,
@@ -170,6 +201,7 @@ def to_pcm16(samples: Any, gain: float = 1.0, *, target_peak: float = 0.7,
 
     - Das INMP441 ist leise: Nach dem Mikrofon-Gain wird auf ``target_peak``
       angehoben (nur verstärken, höchstens 30-fach).
+    - Ein Knackser in den ersten 0,1 s (Öffnen des Mikrofons) wird stumm geschaltet (0.2.1.210).
     - Leises Ende abschneiden und mit echter Stille auffüllen (0.2.1.209): Ohne
       Stille danach ging im Test das letzte Wort verloren („… neun neun neun“
       statt „… null“), und Geräusche nach dem Sprechen wurden zu Wörtern.
@@ -179,7 +211,10 @@ def to_pcm16(samples: Any, gain: float = 1.0, *, target_peak: float = 0.7,
     data = np.asarray(samples, dtype="float32").reshape(-1) * float(gain)
     if data.size == 0:
         return b""
-    peak = float(np.max(np.abs(data)))
+    data = mute_start_click(data)
+    # Pegel nach dem 99,9-%-Wert statt der höchsten Spitze: ein einzelner Knackser
+    # soll die Sprache nicht leise halten (0.2.1.210).
+    peak = float(np.percentile(np.abs(data), 99.9))
     if peak > 1e-4:
         data = data * min(30.0, max(1.0, target_peak / peak))
     data = np.clip(data, -1.0, 1.0)
@@ -188,3 +223,20 @@ def to_pcm16(samples: Any, gain: float = 1.0, *, target_peak: float = 0.7,
                                trim_tail(data),
                                np.zeros(int(TAIL_SILENCE * SAMPLE_RATE), dtype="float32")])
     return (data * 32767.0).astype("<i2").tobytes()
+
+
+def describe_audio(samples: Any, gain: float = 1.0) -> str:
+    """Kurzbefund einer Aufnahme für ``--box-voice-test`` (Fehlersuche am Pi)."""
+    import numpy as np
+
+    data = np.asarray(samples if samples is not None else [], dtype="float32").reshape(-1) * float(gain)
+    if data.size == 0:
+        return "Aufnahme leer."
+    head = int(START_MUTE * SAMPLE_RATE)
+    peak = float(np.max(np.abs(data)))
+    cleaned = mute_start_click(data)
+    click = bool(np.any(cleaned[:head] != data[:head]))
+    typical = float(np.percentile(np.abs(cleaned), 99.9))
+    used = trim_tail(cleaned).size / SAMPLE_RATE
+    return (f"Aufnahme {data.size / SAMPLE_RATE:.1f} s, Spitze {peak:.3f}, Sprachpegel {typical:.3f}, "
+            f"Knackser am Anfang: {'ja' if click else 'nein'}, ausgewertet {used:.1f} s")

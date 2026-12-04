@@ -371,7 +371,10 @@ cd ~/CarenDMR
 
 Zeigt die Ladezeit des Modells, nimmt je Enter 4 Sekunden auf und zeigt den
 erkannten Text, jedes Wort mit seiner Sicherheit (verworfene markiert), den
-Befehl und die Erkennungszeit. Mit `--wav datei.wav` wird
+Befehl und die Erkennungszeit. Ab 0.2.1.210 zusätzlich je Aufnahme: Länge,
+Spitze, Sprachpegel, ob ein Knackser am Anfang war und wie viel ausgewertet
+wurde; die letzte Aufnahme liegt in `logs/voice_test_last.wav` (zum Nachhören,
+z. B. `aplay logs/voice_test_last.wav`). Mit `--wav datei.wav` wird
 eine Datei erkannt. Danach `sudo systemctl start carendmr-box`.
 
 Bitte zurückmelden: Ladezeit, Erkennungszeit, welche Befehle nicht erkannt

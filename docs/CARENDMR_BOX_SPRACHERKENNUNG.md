@@ -168,3 +168,17 @@ In der Cloud am echten Modell zusätzlich gefunden und behoben:
 
 Probelauf danach (30 Testsätze, mit und ohne Geräusch am Ende): 29 richtig,
 offen nur „zwo“ am Ende (espeak-Stimme; mit echter Stimme prüfen).
+
+## 9. Leere Erkennung nach 0.2.1.209 (behoben in 0.2.1.210)
+
+Am Pi lieferte 0.2.1.209 nur noch leeren Text („“), Erkennung 0,2 statt 0,4 s.
+Nachgestellt: Ein Knackser beim Öffnen des Mikrofons war das lauteste Stück der
+Aufnahme; das neue Kürzen des leisen Endes richtete sich danach und ließ von 4 s
+nur 0,29 s übrig. Abhilfe: Knackser in den ersten 0,1 s stumm (nur wenn deutlich
+lauter als der Rest – pauschal stumm machte „leiser“ zu „eins“), Maßstab für
+Kürzen und Anheben ist die typische Lautstärke (90-%- bzw. 99,9-%-Wert), die
+ersten 0,3 s zählen beim Kürzen nicht mit. Probelauf: 29 von 30 wie vorher,
+Knackser am Anfang, in der Mitte und am Ende ohne Einfluss.
+
+Ob am Pi wirklich ein Knackser die Ursache war, ist nicht bewiesen – dafür zeigt
+`--box-voice-test` jetzt den Befund je Aufnahme und speichert sie als WAV.

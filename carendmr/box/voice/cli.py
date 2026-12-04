@@ -14,6 +14,20 @@ from pathlib import Path
 from typing import Callable
 
 RECORD_SECONDS = 4.0
+LAST_RECORDING = Path("logs") / "voice_test_last.wav"
+
+
+def save_wav_16k(path: Path, samples) -> None:
+    """Float-Aufnahme (16 kHz mono) als 16-Bit-WAV speichern (zum Nachhören)."""
+    import numpy as np
+
+    data = np.clip(np.asarray(samples, dtype="float32").reshape(-1), -1.0, 1.0)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with wave.open(str(path), "wb") as wf:
+        wf.setnchannels(1)
+        wf.setsampwidth(2)
+        wf.setframerate(16_000)
+        wf.writeframes((data * 32767.0).astype("<i2").tobytes())
 
 
 def read_wav_16k(path: Path):
@@ -65,7 +79,16 @@ def run_voice_test(project_root: Path, *, wav: str | None = None,
     out(f"Modell geladen in {time.monotonic() - started:.1f} s.")
     favorites = _favorites(project_root)
 
-    def show(service: VoiceCommandService, audio) -> None:
+    from carendmr.box.voice.recognizer import describe_audio
+
+    def show(service: VoiceCommandService, audio, gain: float = 1.0) -> None:
+        out(describe_audio(audio, gain))
+        if not wav:
+            try:
+                save_wav_16k(project_root / LAST_RECORDING, audio)
+                out(f"Aufnahme gespeichert: {LAST_RECORDING}")
+            except Exception as error:
+                out(f"Aufnahme nicht gespeichert: {error}")
         t0 = time.monotonic()
         command, text = service.recognize(audio)
         took = time.monotonic() - t0
@@ -94,7 +117,7 @@ def run_voice_test(project_root: Path, *, wav: str | None = None,
                 return 0
             out("Jetzt sprechen …")
             audio = operation.record_microphone(threading.Event(), RECORD_SECONDS)
-            show(service, audio)
+            show(service, audio, operation.microphone_gain)
     except (EOFError, KeyboardInterrupt):
         return 0
     finally:
