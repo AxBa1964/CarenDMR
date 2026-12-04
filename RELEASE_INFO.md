@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.218
+# CarenDMR 0.2.1.219
+
+Neu: Labor-Tastenplatte zum Drucken (12 Schalter, Drehgeber, 4 LEDs) für Versuche am Steckbrett. Das Programm ist unverändert.
+
+Aus 0.2.1.218:
 
 Empfang kommt auf beiden Kanälen der Soundkarte heraus. Bisher kam er nur links (unter Linux sehr leise, wenn der Verstärker rechts hing).
 

@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 04.12.2026, Version 0.2.1.218.
+Einzige Quelle für den Projektstand. Stand: 04.12.2026, Version 0.2.1.219.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -99,9 +99,8 @@ CarenFM-Freigabe (Abschnitt 4).
       melden: Gelenk, Kappe, Brücken. Danach ggf. 33–47 Ω an Pin 12; 74HC125 nur bei Bedarf.
 - [ ] **Mikrofongehäuse INMP441** (0.2.1.163–165) für den Schwanenhals: überholt.
 - [ ] **Tastenfeld-Blende** drucken, Spiel der Kappen prüfen (`bezel_clear`).
-- [ ] **Wunsch 04.12.2026: Labor-Tastenplatte** 4 × 3 Gateron (Ausschnitt 14,0), Raster mit
-      Platz für Kabel, für Versuche am Steckbrett. Festgelegt: Raster 24, Kabel angelötet
-      (Füße 20 hoch), steht frei ohne Lasche, Nummern 1–12. Wartet auf „jetzt umsetzen“.
+- [ ] **Labor-Tastenplatte** (0.2.1.219, `hardware/labor/cad/README.md`): erst Prüfschablone
+      drucken (Schalter, Drehgeber Ø7,5, LED Ø5,2), melden, dann Platte drucken.
 - [ ] **Verdrahtungsplan**: Kabelfarben wie gebaut nachtragen (Nutzer).
 - [ ] **Einschalten per Taste**: geht nur über GPIO3/Pin 5; vorerst Stromstecker.
 - [ ] **Wunsch: Display + Drehgeber für Sehende** – erst entscheiden; GPIO reicht nur

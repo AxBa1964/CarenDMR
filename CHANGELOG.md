@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.219 – Labor-Tastenplatte für Versuche am Steckbrett (nur Hardware, Programm unverändert)
+
+- **Neu: `hardware/labor/cad/laborplatte.py`** (CadQuery): Platte 154 × 110 × 23 auf vier Füßen (20 hoch, unten offen zum Anlöten) mit 12 Gateron-Ausschnitten (14,0, Raster 24, 4 × 3, Nummern 1–12), Kabelschlitzen, 4 LED-Löchern Ø5,2 (L1–L4, 5-mm-LED von unten) und einem Drehgeber-Loch Ø7,5 (D, Gewindehals M7).
+- Platte 3 stark, unter Schaltern und Drehgeber Taschen auf 1,5 (Klipse, Gewindelänge). STL in Drucklage (Oberseite aufs Bett, keine Stützen), dazu eine Prüfschablone.
+- Anleitung `hardware/labor/cad/README.md`, Tests `tests/test_laborplatte_021219.py`.
+
 ## 0.2.1.218 – Empfang auf beiden Kanälen (betrifft DigiFunk und Desktop, nicht die Tasten-Box)
 
 - **Fehler (Pi-5-Test 04.12.):** Der Empfang war in DigiFunk etwa um den Faktor 100 leiser als der Prüfton (`speaker-test`) und schlecht verständlich. `BufferedPcmOutput` öffnete das Gerät mit **einem** Kanal. Unter ALSA direkt (`hw:2,0`) kommt Mono dann nur **links** an. Der Verstärker am anderen Kanal bekam nur Übersprechen. Unter Windows verteilt das System Mono selbst, deshalb fiel es dort nicht auf.
