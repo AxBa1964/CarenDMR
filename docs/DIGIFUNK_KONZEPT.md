@@ -134,18 +134,25 @@ Frontplatte im Querformat:
   Portexpander machbar.
 - Ersetzt den Vorschlag „4 Tasten + PTT“ oben, sobald entschieden.
 
-Offene Fragen (vor dem Entwurf klären, nicht raten):
+Antworten des Nutzers (04.12.2026):
 
-1. Die zwei kleinen runden Elemente oben rechts: LEDs (z. B. Senden/Empfang)
-   oder kleine Taster/Regler?
-2. Linke Reihe: wie viele Tasten?
-3. Mikrofonanschluss: welches Mikrofon (Handmikrofon mit PTT-Taste? welcher
-   Stecker?) – bestimmt Buchse und Verdrahtung (Ton + PTT-Leitung).
-4. Belegung der Schalter (Vorschlag folgt nach Klärung).
-5. Aufstellung: senkrechte Front mit Klappbügel wie ein Funkgerät oder Pultform.
-6. Größe/Druck: Front grob 30 cm breit (Display-Modul ca. 16,5 cm) – passt
-   vermutlich nicht in einem Stück aufs Druckbett; Druckbettgröße klären,
-   ggf. Front teilen.
+1. Die zwei runden Elemente oben rechts sind **LEDs: Senden und Empfang**.
+2. Links: **2 Schalter, Kopfhörerbuchse, Mikrofonbuchse** (Wortlaut „Mikrofonschalter“ –
+   als Buchse verstanden, noch bestätigen).
+3. Mikrofon: **altes Handmikrofon mit PTT-Taste von einem Retevis RT95**. Laut
+   Digirig-Forum RJ45-Stecker; Belegung **vor dem Verdrahten im RT95-Handbuch
+   prüfen** (Abschnitt „MIC Connector Diagram“), nicht raten. Ton → Mikrofoneingang
+   der USB-Soundkarte, PTT-Leitung → GPIO. Ob das Mikrofon weitere Tasten (z. B.
+   hoch/runter) und eine Versorgungsspannung braucht: im Handbuch prüfen.
+4. Aufstellung: **senkrechte Front** wie ein Funkgerät (Klappbügel/Füße vorsehen).
+5. Drucker: **Bambu Lab H2S**, Bauraum 340 × 320 × 340 mm → Front (~30 cm) passt
+   in einem Stück. Vorher Prüfschablone (Lochbild, Display-Ausschnitt) drucken.
+
+GPIO-Bilanz damit: 6 + 2 Schalter + Drehregler 3 + PTT 1 + 2 LEDs = **14 GPIO**
+(Pi 5: 26 nutzbar) – ohne Portexpander, auch mit I2S. Kopfhörer und Mikrofon über
+die USB-Soundkarte.
+
+Noch offen: Belegung der 8 Schalter (Vorschlag folgt), Maße der Teile am Gerät messen.
 
 ### Tastatur
 
