@@ -154,7 +154,7 @@ die USB-Soundkarte.
 
 Noch offen: Maße der Teile am Gerät messen.
 
-### Frei belegbare Tasten (Wunsch 04.12.2026, Vorschlag – noch nicht entschieden)
+### Frei belegbare Tasten (Wunsch 04.12.2026, **entschieden 04.12.**)
 
 Statt fester Belegung: ein **Katalog von Funktionen**, die man frei auf die Tasten
 legt. Änderbar **im Menü am Gerät** und über eine **Web-Verwaltung**; beide
@@ -173,8 +173,9 @@ schreiben dieselbe Datei.
   Vorgabebelegung; unbekannte Einträge beim Laden ignorieren, nicht abstürzen.
 - **Web-Verwaltung:** Muster der Box übernehmen (`carendmr/box/web/`: Anmeldung,
   CSRF, nur Heimnetz), aber eigener Code in `carendmr/digifunk/` – Box-Code nicht
-  ändern. Widerspricht Punkt 4 unter „Einrichtung out of the box“ („keine
-  Web-Verwaltung nötig“) → dort entscheiden: Menü zuerst, Web als zweiter Schritt?
+  ändern. **Entscheidung 04.12.:** Alles am Gerät (Menü) ist Stufe 1 und Pflicht;
+  Web-Verwaltung erst Stufe 2 oder später – beim Bau aber schon vorsehen
+  (Belegung in eigener Datei mit Lade-/Speicher-Funktionen ohne Qt).
 - Gleicher Mechanismus später auch für Tastatur-Kürzel möglich.
 
 
@@ -294,7 +295,8 @@ Kommandozeile einrichten können:
    Verbindungstest → Codec herunterladen → Audio → Kontakte.
 3. **Audio automatisch wählen:** USB-Soundkarte/-Headset vor HDMI; HDMI nie als
    Vorgabe (kann das Tonformat nicht, Befund 04.12.). Pegel-Test mit Anzeige.
-4. Keine Web-Verwaltung der Box nötig; Einstellungen direkt am Gerät.
+4. Einstellungen direkt am Gerät (Stufe 1). Web-Verwaltung optional als Stufe 2
+   oder später (Entscheidung 04.12.).
 
 ## Grober Schrittplan (nach „jetzt umsetzen“)
 
