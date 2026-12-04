@@ -29,16 +29,37 @@ Die Box bleibt unverändert und geschlossen (Entscheidung 03./04.12.2026).
   Aufnahmen und mehrere Netze gleichzeitig.
 - **Raspberry Pi OS 64 Bit mit Desktop.**
 - Anmeldename im FM-Funknetz: **CarenFM** wie alle eigenen Varianten.
-- Funk-Kern wird **gemeinsam genutzt (Abhängigkeit statt Kopie)**; wie genau,
-  ist unten unter „Offene Entscheidungen“.
+- Funk-Kern wird **gemeinsam genutzt (Abhängigkeit statt Kopie)**.
+- **Monitor: Elecrow 7" Display-C** (bestätigt 04.12.2026).
+- **Repo: vorerst im CarenDMR-Repo** (04.12.2026), Paket `carendmr/digifunk/`,
+  Start `python main.py --digifunk`. Kern erst später als Paket herauslösen.
+
+## Nichts kaputt machen – Trennung Box / DigiFunk (verbindlich)
+
+- **Ein Repo, ein Zweig `main`.** Kein eigenes DigiFunk-Repo, keine Sonderzweige
+  außer dem kurzen Arbeitszweig der Sitzung (Regeln in `CLAUDE.md`, „Git“).
+- **Carens Box ist geschützt:** Sie holt Updates nur von `box-stabil`; dorthin
+  kommt ein Stand erst nach Pi-Test und `tools/box_freigeben.py`. DigiFunk-Arbeit
+  in `main` erreicht Carens Box also nie von allein.
+- **Eigener Code-Bereich:** DigiFunk-Code nur in `carendmr/digifunk/`,
+  Tests `tests/test_digifunk_*.py`. Box-Dateien (`carendmr/box/`) werden für
+  DigiFunk **nicht geändert**; braucht DigiFunk etwas daraus, wird es nur benutzt
+  (importiert). Muss doch etwas Gemeinsames angepasst werden: eigener Schritt,
+  alle Tests (auch Box) grün, im CHANGELOG ausdrücklich „betrifft auch die Box“.
+- **Gemeinsame Versionsnummern** 0.2.1.x wie bisher, CHANGELOG-Einträge mit
+  „DigiFunk –“ am Anfang.
+- **Der Pi 5 holt nur** (`git pull`), schreibt nie nach GitHub. Keine Box-Dienste,
+  kein Box-Update, kein Box-Hotspot auf dem Pi 5.
+- **Eine DMR-ID nie auf zwei Geräten gleichzeitig verbinden**, bis eine eigene
+  Hotspot-Kennung (Suffix) gebaut ist (siehe Einrichtungsanleitung).
 
 ## Hardware
 
 | Teil | Stand | Hinweis |
 |---|---|---|
-| Raspberry Pi 5, 8 GB | vorhanden | Aktivkühler nötig |
+| Raspberry Pi 5, 8 GB | vorhanden, Desktop läuft, Updates installiert (04.12.) | Aktivkühler nötig; Einrichtung `docs/DIGIFUNK_PI_EINRICHTUNG.md` |
 | Netzteil 5 V / 5 A USB-C | prüfen | mit 3-A-Netzteil liefert der Pi 5 nur wenig Strom an USB – Display und Soundkarte hängen dort |
-| Monitor | vorhanden, an der Box getestet | vermutlich Elecrow 7" Display-C (1024×600, HDMI + Touch über USB, 0.2.1.204/205) – **bitte bestätigen** |
+| Monitor | vorhanden, läuft am Pi 5 (04.12.) | **Elecrow 7" Display-C** (1024×600, HDMI + Touch über USB) |
 | Micro-HDMI-Kabel/-Adapter | prüfen | Pi 5 hat zwei Micro-HDMI-Buchsen |
 | Ton | offen | Der Pi 5 hat **keine 3,5-mm-Klinke**. Wege: USB-Soundkarte/USB-Headset (einfachster Start) oder I2S wie in der Box (MAX98357A + INMP441) |
 | Tastatur | USB oder Funk-Tastatur | jede Standard-Tastatur |
@@ -173,10 +194,8 @@ Domain · BrandMeister · FM-Funknetz · Audio · Vocoder (MD380-Bridge ARM64)
 
 ## Offene Entscheidungen
 
-1. **Repo:** eigenes Repo `DigiFunk` mit CarenDMR-Kern als Abhängigkeit, oder
-   vorerst Variante im CarenDMR-Repo (`carendmr/digifunk/`), bis der Kern als
-   Paket herausgelöst ist. Empfehlung: **erst im CarenDMR-Repo starten**, Kern
-   herauslösen, wenn DigiFunk läuft (vermeidet doppelte Arbeit jetzt).
+1. **Hotspot-Kennung mit Suffix** (DMR-ID + 01…99), damit DigiFunk, Desktop und
+   Test-Box gleichzeitig laufen können – betrifft den gemeinsamen Kern.
 2. **Ton:** USB-Soundkarte/-Headset oder I2S wie in der Box.
 3. **Bedienfeld:** Anzahl Tasten (Vorschlag 4 + PTT + Drehregler) und Belegung.
 4. **Netze zum Start:** nur DMR, oder DMR + FM (FM wartet auf Freigabe CarenFM).

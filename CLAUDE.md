@@ -137,6 +137,12 @@ per dynarmic emulieren; Firmware **nicht** ausliefern, sondern zur Laufzeit lade
   dann versionen.json. Webseite liegt in `C:\ABDevelop\DK7EE.web` (eigenes Projekt).
 - Exe ist unsigniert → SmartScreen-Warnung.
 
+## DigiFunk (Variante für Sehende, Pi 5)
+
+Konzept `docs/DIGIFUNK_KONZEPT.md`, Einrichtung `docs/DIGIFUNK_PI_EINRICHTUNG.md`.
+Code nur in `carendmr/digifunk/`, `carendmr/box/` dafür nicht ändern; Carens Box
+bekommt nur `box-stabil`. Regeln: Konzept, Abschnitt „Nichts kaputt machen“.
+
 ## Git
 
 **`main` ist der einzige gültige Stand.** Pro Thema eine eigene Sitzung; jede

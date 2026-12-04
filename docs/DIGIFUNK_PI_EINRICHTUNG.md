@@ -1,0 +1,110 @@
+# DigiFunk – Raspberry Pi 5 einrichten (Schritt 1: Grundlage und Codec)
+
+Stand 04.12.2026. Konzept: `docs/DIGIFUNK_KONZEPT.md`. Ausgangslage: Pi 5 (8 GB),
+Raspberry Pi OS 64 Bit **mit Desktop**, Elecrow 7" zeigt den Desktop, Updates
+installiert, IP im Heimnetz `192.168.68.86`.
+
+Ziel dieses Schritts: Der Pi 5 heißt `digifunk`, ist per SSH erreichbar, hat den
+CarenDMR-Quellcode, und der Sprach-Codec läuft (Messwert). **Es wird noch nichts
+dauerhaft installiert** (kein Autostart, kein Dienst).
+
+## Was auf dem DigiFunk-Pi NICHT gemacht wird
+
+Diese Schritte aus der Box-Anleitung gehören nur zur CarenDMR-Box:
+
+- kein Dienst `carendmr-box.service`, kein Autostart der Box
+- kein `--box-zweig …`, kein Box-Update über die Web-Verwaltung
+- kein WLAN-Hotspot / Einrichtungsmodus der Box
+- keine Änderung an `/boot/firmware/cmdline.txt` (Cursor-Abschaltung für fb0)
+- keine Framebuffer-Statusanzeige (beim Testen mit `--box` immer
+  `CARENDMR_BOX_DISPLAY=0`, sonst malt sie über den Desktop)
+
+## 1. Am Pi selbst (Terminal auf dem Desktop)
+
+Gerätename setzen und SSH einschalten:
+
+```bash
+sudo raspi-config nonint do_hostname digifunk
+sudo raspi-config nonint do_ssh 0
+sudo reboot
+```
+
+(`do_ssh 0` bedeutet „SSH ein“.)
+
+Tipp: Im Router für den Pi 5 eine feste IP eintragen, damit `192.168.68.86` bleibt.
+
+## 2. Vom PC aus anmelden
+
+```powershell
+cd C:\ABDevelop\CarenDMR
+ssh <benutzer>@digifunk.local
+```
+
+Klappt der Name nicht, die IP nehmen:
+
+```powershell
+cd C:\ABDevelop\CarenDMR
+ssh <benutzer>@192.168.68.86
+```
+
+Alle weiteren Befehle laufen auf dem Pi.
+
+## 3. Bestandsaufnahme (Ausgabe bitte zurückmelden)
+
+```bash
+hostname; uname -m; getconf PAGESIZE; grep PRETTY /etc/os-release; python3 --version; free -h; echo $XDG_SESSION_TYPE; aplay -l; arecord -l
+```
+
+Wichtig daraus: `aarch64`, Seitengröße (Pi 5: vermutlich 16384 – prüfen),
+Debian-Version, Python-Version, Wayland/X11, vorhandene Tongeräte.
+
+## 4. Pakete und Quellcode
+
+```bash
+sudo apt update
+sudo apt install -y git cmake ninja-build g++ libboost-dev python3-venv alsa-utils \
+  libopus0 libportaudio2 swig python3-dev liblgpio-dev tmux
+cd ~
+git clone https://github.com/AxBa1964/CarenDMR.git
+cd CarenDMR
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-box.txt
+.venv/bin/pip install lgpio gpiozero
+```
+
+Der Pi holt nur (`git clone`/`git pull`), er schreibt nie zurück nach GitHub.
+
+## 5. Codec-Bridge bauen und messen
+
+```bash
+cd ~/CarenDMR
+./native/build_md380_dynarmic_linux.sh
+.venv/bin/python main.py --codec-benchmark --setup-codec
+```
+
+`--setup-codec` lädt beim ersten Mal Firmware und RAM-Abbild und prüft beide per
+SHA-256 (wie bei der Box). Bitte die **komplette Ausgabe** zurückmelden – besonders
+wichtig, weil der Pi 5 einen Kernel mit 16-KB-Seiten nutzt (Box: 4 KB).
+
+## 6. Ton (vor dem ersten Funktest klären)
+
+Der Pi 5 hat **keine Klinkenbuchse**. Für den ersten Test eine USB-Soundkarte oder
+ein USB-Headset anstecken, dann:
+
+```bash
+arecord -l
+aplay -l
+```
+
+Ausgabe zurückmelden; danach folgt der Papagei-Test (Schritt 2 der Einrichtung).
+
+## Vor dem ersten Funktest: eigene Anmeldung
+
+CarenDMR meldet sich mit der DMR-ID als Hotspot-Kennung bei BrandMeister an.
+**Laufen zwei Geräte mit derselben DMR-ID gleichzeitig** (z. B. DigiFunk und der
+Desktop-Client oder die eigene Test-Box), kommen sich die Anmeldungen in die
+Quere. Eine eigene Hotspot-Kennung (DMR-ID + zweistelliges Suffix) kann CarenDMR
+noch nicht (die Kennung wird auch als Absender-ID benutzt, die nur 7 Stellen
+erlaubt). Bis das gebaut ist: **immer nur ein Gerät mit derselben DMR-ID
+gleichzeitig verbinden.** Carens Box mit Carens eigener DMR-ID ist davon nicht
+betroffen.
