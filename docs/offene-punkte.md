@@ -40,9 +40,9 @@ Rückmeldung je Punkt: „ok" oder „Problem: …".
       Vibration; AGC bleibt nach Neustart (auch nach Lautstärke-Tasten);
       `--box-selftest` alle vier Punkte.
 
-- [ ] **0.2.1.210 Sprachbefehle** (0.2.1.209 erkannte am Pi nichts): `--box-voice-test` erneut (Pi 04.12.: lädt 1,9 s, erkennt
-      0,4 s): „Talk Group/TG …“, Wörter mit Sicherheit notieren, `free -m`; dann mit Caren
-      ◀ + ▶ im Betrieb. Schwelle `min_sicherheit` ggf. anpassen, „zwo“ am Ende?
+- [ ] **0.2.1.210 Sprachbefehle**: Pi 04.12. ok – „Talk Group neun neun neun null“ → 9990, alle
+      Wörter 1,00, 0,88 s (mit zweitem Durchgang). Noch: übrige Befehle im `--box-voice-test`,
+      „TG …“, „zwo“ am Ende, `free -m`; dann mit Caren ◀ + ▶ im Betrieb (Dienst läuft).
 
 **Testreihe 03.12.2026** (Box stand bis dahin auf altem Zweig 0.2.1.167, jetzt `main`
 0.2.1.196): ok sind 191 (Ton nach Neustarts), 190 (WLAN-Datei gelöscht, Ansage ohne
