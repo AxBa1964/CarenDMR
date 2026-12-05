@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.222 – Plättchen 1–12 für die Labor-Tastenplatte (nur Hardware)
+
+- **Neu:** zweifarbige Plättchen 14,3 × 14,3 × 1,4 für die Kappen, schwarz mit weißer Ziffer 1–12. Die Ziffer ist **eingelassen und bündig** (0,8 tief), also nur zum Ansehen. 6 und 9 haben einen Strich darunter.
+- `out/3mf/plaettchen_1_12.3mf` (ein Objekt, Teile „basis“ und „ziffer“), dazu beide STL. Erzeugt von `hardware/labor/cad/laborplatte.py`, Anleitung im README.
+- Tests in `tests/test_laborplatte_021219.py` ergänzt (`test_number_label…`).
+
 ## 0.2.1.221 – DigiFunk – Menüseiten Favoriten, Audio mit Pegel, Tasten belegen, System
 
 - **Menü neu gegliedert:** Favoriten, Audio, Tasten belegen, System; dazu wie bisher Sprache, Kontakte, Programm beenden (jetzt mit Rückfrage). Alle Seiten im Format 1024×600, Schaltflächen mindestens 64 px. Pfeil hoch/runter wandert durch die Schaltflächen (später der Drehregler), Esc geht zurück. Listen lassen sich mit dem Finger schieben.

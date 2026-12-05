@@ -167,6 +167,58 @@ def test_template(p: Params) -> cq.Workplane:
     return body
 
 
+# ---------------------------------------------------------------- Plättchen
+
+LABEL_SIZE = 14.3          # wie beim Tastenfeld: etwas kleiner als die Kappenoberseite (14,5)
+LABEL_T = 1.4
+LABEL_INLAY = 0.8          # Ziffer eingelassen und bündig (4 Schichten à 0,2, deckt Schwarz ab), nicht fühlbar
+LABEL_TEXT_H = 10.0       # Schriftgröße; Ziffern ca. 7 mm hoch
+
+
+def number_label(n: int) -> tuple[cq.Workplane, cq.Workplane]:
+    """Plättchen als (Grundplatte schwarz, Ziffer weiß), Oberseite eben.
+
+    6 und 9 bekommen einen Strich darunter, damit man sie nicht verwechselt.
+    """
+    base = (cq.Workplane("XY").rect(LABEL_SIZE, LABEL_SIZE).extrude(LABEL_T)
+            .edges("|Z").fillet(1.0))
+    z0 = LABEL_T - LABEL_INLAY
+    dy = 1.0 if n in (6, 9) else 0.0
+    sign = (cq.Workplane("XY").workplane(offset=z0)
+            .text(str(n), LABEL_TEXT_H, LABEL_INLAY, combine=False, halign="center",
+                  valign="center", kind="bold"))
+    bb = sign.val().BoundingBox()        # nach Umriss mittig setzen (Schrift hat Rand)
+    sign = sign.translate((-(bb.xmin + bb.xmax) / 2, dy - (bb.ymin + bb.ymax) / 2, 0))
+    if n in (6, 9):
+        sign = sign.union(_box(-2.5, 2.5, -6.1, -5.1, z0, LABEL_T))
+    return base.cut(sign), sign
+
+
+def number_labels_sheet(pitch: float = 18.0, columns: int = 4) -> tuple[cq.Workplane, cq.Workplane]:
+    """Alle 12 Plättchen in einem Druckauftrag, Nummer 1 oben links."""
+    base_all = sign_all = None
+    for i in range(12):
+        dx, dy = (i % columns) * pitch, -(i // columns) * pitch
+        base, sign = number_label(i + 1)
+        base, sign = base.translate((dx, dy, 0)), sign.translate((dx, dy, 0))
+        base_all = base if base_all is None else base_all.union(base)
+        sign_all = sign if sign_all is None else sign_all.union(sign)
+    return base_all, sign_all
+
+
+def _write_3mf():
+    """``write_3mf`` des Tastenfeld-Modells (ein Objekt, zwei Teile) wiederverwenden."""
+    import importlib.util
+    import sys
+
+    path = Path(__file__).resolve().parents[2] / "keypad" / "cad" / "tastenfeld.py"
+    spec = importlib.util.spec_from_file_location("_tastenfeld_cad", path)
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module      # nötig für @dataclass
+    spec.loader.exec_module(module)
+    return module.write_3mf
+
+
 def to_print(part: cq.Workplane) -> cq.Workplane:
     """Um die X-Achse auf den Kopf drehen (Oberseite aufs Druckbett)."""
     flipped = part.rotate((0, 0, 0), (1, 0, 0), 180)
@@ -189,6 +241,15 @@ def export_all(out: Path, p: Params | None = None) -> list[Path]:
         cq.exporters.export(part, str(step))
         cq.exporters.export(to_print(part), str(stl), tolerance=0.05, angularTolerance=0.2)
         written += [step, stl]
+    # Plättchen: liegen schon flach, Oberseite oben
+    base_all, sign_all = number_labels_sheet()
+    for part, name in ((base_all, "basis"), (sign_all, "ziffer")):
+        stl = out / "stl" / f"plaettchen_1_12_{name}.stl"
+        cq.exporters.export(part, str(stl), tolerance=0.02, angularTolerance=0.1)
+        written.append(stl)
+    (out / "3mf").mkdir(parents=True, exist_ok=True)
+    written.append(_write_3mf()(out / "3mf" / "plaettchen_1_12.3mf", "plaettchen_1_12",
+                                [("basis", base_all, "#1A1A1A"), ("ziffer", sign_all, "#FFFFFF")]))
     return written
 
 

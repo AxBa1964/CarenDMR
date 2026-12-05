@@ -32,6 +32,22 @@ Die STL-Dateien liegen schon in **Drucklage**: Oberseite auf dem Druckbett,
 Füße und Taschen zeigen nach oben. PETG oder PLA, **keine Stützen**.
 Die Nummern sind 0,6 tief eingeprägt und stehen nach dem Umdrehen richtig herum.
 
+## Plättchen 1–12 (zweifarbig)
+
+![Plättchen](vorschau_plaettchen.png)
+
+Für die Kappen: 14,3 × 14,3 × 1,4, schwarz mit **weißer Ziffer, eingelassen und
+bündig** (0,8 tief) – nur zum Ansehen, nicht zum Fühlen. 6 und 9 haben einen Strich
+darunter. Aufkleben wie beim Tastenfeld (Sekundenkleber oder doppelseitiges Klebeband).
+
+1. In Bambu Studio `out/3mf/plaettchen_1_12.3mf` öffnen – ein Objekt mit den Teilen
+   „basis“ und „ziffer“.
+2. „basis“ Schwarz, „ziffer“ Weiß zuweisen, flach liegen lassen, ohne Stützen drucken.
+
+Erscheint die 3MF-Datei nicht als ein Objekt: `out/stl/plaettchen_1_12_basis.stl` und
+`out/stl/plaettchen_1_12_ziffer.stl` **gleichzeitig** importieren und die Frage nach
+„einem Objekt mit mehreren Teilen“ mit **Ja** beantworten.
+
 ## Prüfen vor dem großen Druck
 
 1. Gateron Brown in die Schablone klipsen: rastet er hörbar ein und wackelt nicht?

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.221
+# CarenDMR 0.2.1.222
+
+Neu: Plättchen 1–12 (weiße Ziffer, eingelassen) für die Labor-Tastenplatte. Das Programm ist unverändert.
+
+Aus 0.2.1.221:
 
 DigiFunk: Menüseiten Favoriten, Audio mit Pegel und Mikrofon-Test, Tasten belegen und System (Update, Neustart, Herunterfahren).
 

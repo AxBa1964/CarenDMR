@@ -91,3 +91,24 @@ def test_print_orientation_is_rotation_not_mirror(model):
 
 def cq_vec(model, x, y, z):
     return model.cq.Vector(x, y, z)
+
+
+def test_number_labels_exported():
+    """0.2.1.222: Plättchen 1–12, weiße Ziffer eingelassen."""
+    assert (CAD / "out" / "3mf" / "plaettchen_1_12.3mf").is_file()
+    for name in ("basis", "ziffer"):
+        assert (CAD / "out" / "stl" / f"plaettchen_1_12_{name}.stl").is_file()
+    assert (CAD / "vorschau_plaettchen.png").is_file()
+
+
+def test_number_label_is_flush_inlay(model):
+    for n in (1, 6, 12):
+        base, sign = model.number_label(n)
+        bb, sb = base.val().BoundingBox(), sign.val().BoundingBox()
+        assert base.val().isValid() and sign.val().isValid()
+        assert (bb.xlen, bb.ylen, bb.zlen) == pytest.approx((14.3, 14.3, 1.4), abs=0.01)
+        assert sb.zmax == pytest.approx(bb.zmax, abs=0.01)          # bündig, nicht erhaben
+        assert sb.zmin == pytest.approx(1.4 - 0.8, abs=0.01)
+        assert sb.xlen < 14.3 - 2 and sb.ylen < 14.3 - 2
+        # Ziffer und Grundplatte überlappen nicht (zwei Teile, zwei Farben)
+        assert base.intersect(sign).val().Volume() == pytest.approx(0, abs=1e-6)
