@@ -116,7 +116,7 @@ class DigiFunkWindow(QMainWindow):
                  contacts: ContactUpdater | None = None, *,
                  bindings: KeyBindings | None = None, system=None,
                  log_path: Path | None = None,
-                 restart: Callable[[], None] | None = None) -> None:
+                 restart: Callable[[], None] | None = None, autostart=None) -> None:
         super().__init__()
         self.radio = radio
         self.settings = settings
@@ -125,6 +125,7 @@ class DigiFunkWindow(QMainWindow):
         self.system = system
         self.log_path = log_path
         self._restart = restart or restart_process
+        self.autostart = autostart
         self._restart_requested = False
         self._ptt_keys_down = 0
         self._message_until = 0.0
@@ -306,9 +307,14 @@ class DigiFunkWindow(QMainWindow):
         if key == "system":
             if self.system is None:
                 self.system = SystemPanel(self.settings.path.parent.parent)
+            if self.autostart is None:
+                from carendmr.digifunk.autostart import Autostart
+
+                self.autostart = Autostart()
             return pages.SystemPage(self, lang, self.system, version=get_version(),
                                     log_path=self.log_path, on_quit=self.close,
-                                    on_restart=self.restart_program)
+                                    on_restart=self.restart_program,
+                                    on_setup=self.request_setup, autostart=self.autostart)
         return None
 
     def open_page(self, key: str) -> None:
@@ -319,6 +325,11 @@ class DigiFunkWindow(QMainWindow):
         page.show_fullscreen_like(self)
         page.exec()
         self.refresh()
+
+    def request_setup(self) -> None:
+        """Ersteinrichtung beim Neustart zeigen (vor dem Funkkern, 0.2.1.223)."""
+        self.settings.update(setup_requested=True)
+        self.restart_program()
 
     def restart_program(self) -> None:
         self._restart_requested = True
@@ -485,6 +496,9 @@ def run_digifunk(project_root: Path, *, windowed: bool = False) -> int:
         _log.warning("%s", warning)
         print(warning, flush=True)
     settings = SettingsStore(root)
+    from carendmr.digifunk.first_run import run_first_run_if_needed
+
+    run_first_run_if_needed(root, settings, fullscreen=settings.settings.fullscreen and not windowed)
     radio = DigiFunkRadio({"dmr": DmrBackend(root)}, favorites=BoxFavoritesService(root),
                           on_channel_changed=remember_channel(settings))
     window = DigiFunkWindow(radio, settings, ContactUpdater(root), bindings=KeyBindings(root),

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.222
+# CarenDMR 0.2.1.223
+
+DigiFunk: Ersteinrichtung am Touchscreen mit eigener Bildschirmtastatur (Station, Codec, Audio) und Autostart nach der Anmeldung.
+
+Aus 0.2.1.222:
 
 Neu: Plättchen 1–12 (weiße Ziffer, eingelassen) für die Labor-Tastenplatte. Das Programm ist unverändert.
 

@@ -451,9 +451,12 @@ class SystemPage(Page):
     def __init__(self, parent: QWidget | None, language: str, panel: SystemPanel, *,
                  version: str, log_path: Path | None = None,
                  on_quit: Callable[[], None] | None = None,
-                 on_restart: Callable[[], None] | None = None) -> None:
+                 on_restart: Callable[[], None] | None = None,
+                 on_setup: Callable[[], None] | None = None, autostart=None) -> None:
         super().__init__(parent, language, tr("page.system", language))
         self.panel = panel
+        self.on_setup = on_setup
+        self.autostart = autostart
         self.version = version
         self.on_quit = on_quit
         self.on_restart = on_restart
@@ -480,8 +483,14 @@ class SystemPage(Page):
         reboot.clicked.connect(self.reboot)
         shutdown = QPushButton(tr("sys.shutdown", language))
         shutdown.clicked.connect(self.shutdown)
+        setup = QPushButton(tr("sys.setup", language))
+        setup.clicked.connect(self.start_setup)
+        self.autostart_button = QPushButton()
+        self.autostart_button.setCheckable(True)
+        self.autostart_button.clicked.connect(self.toggle_autostart)
         for index, widget in enumerate((self.check_button, self.install_button, restart,
-                                        quit_button, reboot, shutdown)):
+                                        quit_button, setup, self.autostart_button,
+                                        reboot, shutdown)):
             grid.addWidget(widget, index // 2, index % 2)
         column.addLayout(grid)
         column.addStretch(1)
@@ -489,7 +498,30 @@ class SystemPage(Page):
         self._timer.timeout.connect(self.poll)
         self._timer.start(JOB_POLL_MS)
         self._update_buttons()
+        self._update_autostart()
         self.check_button.setFocus()
+
+    def _update_autostart(self) -> None:
+        supported = self.autostart is not None and self.autostart.supported
+        enabled = supported and self.autostart.enabled()
+        self.autostart_button.setEnabled(supported)
+        self.autostart_button.setChecked(enabled)
+        key = "autostart.unsupported" if not supported else ("autostart.on" if enabled else "autostart.off")
+        self.autostart_button.setText(tr(key, self.language))
+
+    def toggle_autostart(self) -> None:
+        from carendmr.digifunk.autostart import AutostartError
+
+        try:
+            self.autostart.set_enabled(not self.autostart.enabled())
+        except (AutostartError, OSError) as error:
+            self.show_message(tr("sys.failed", self.language, error=str(error)))
+        self._update_autostart()
+
+    def start_setup(self) -> None:
+        if self.on_setup is not None and self._confirm("sys.confirm_setup"):
+            self.accept()
+            self.on_setup()
 
     def _update_buttons(self) -> None:
         busy = self.panel.job.running

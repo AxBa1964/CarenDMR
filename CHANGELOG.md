@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1.223 – DigiFunk – Ersteinrichtung am Touchscreen, Bildschirmtastatur, Autostart
+
+- **Ersteinrichtung** in fünf Schritten: Sprache → Station (Rufzeichen, DMR-ID mit Gerätezusatz, Hotspot-Kennwort, Server, Verbindungstest ohne Senden) → Sprach-Codec (Download mit Fortschritt) → Audio (USB-Soundkarte vorgewählt, HDMI nie; Testton, Mikrofon-Test mit Pegel) → fertig mit Autostart-Schalter. „Später“ überspringt; „Zurück“ geht einen Schritt zurück.
+- Sie erscheint beim Start **vor** dem Funkkern, wenn keine Station gespeichert ist oder der Codec fehlt, und auf Wunsch über **Menü → System → Ersteinrichtung** (DigiFunk startet dazu neu). So stört der Verbindungstest keine laufende Verbindung mit derselben Kennung. Vorhandene Werte werden angezeigt, der Standort (Locator, Koordinaten) bleibt erhalten.
+- **Eigene Bildschirmtastatur** (`carendmr/digifunk/keyboard.py`): QWERTZ (de) bzw. QWERTY (en) mit Umschalten, Sonderzeichen, Ziffernfeld für die DMR-ID; Kennwort verdeckt mit „Zeigen“. Eine USB-Tastatur geht gleichzeitig.
+- **Autostart nach der Desktop-Anmeldung:** Datei `~/.config/autostart/digifunk.desktop` (Freedesktop-Autostart), Schalter in der Ersteinrichtung und unter Menü → System. Ausschalten löscht nur die eigene Datei. Ob der Pi-Desktop sie ausführt, ist am Pi noch zu prüfen.
+- WLAN wird weiter über den Pi-Desktop eingerichtet; eine Station. Genutzt werden die Einrichtungsdienste des Desktops (`build_first_run_services`), Box und Desktop unverändert. Tests `tests/test_digifunk_setup_021223.py`.
+
 ## 0.2.1.222 – Plättchen 1–12 für die Labor-Tastenplatte (nur Hardware)
 
 - **Neu:** zweifarbige Plättchen 14,3 × 14,3 × 1,4 für die Kappen, schwarz mit weißer Ziffer 1–12. Die Ziffer ist **eingelassen und bündig** (0,8 tief), also nur zum Ansehen. 6 und 9 haben einen Strich darunter.

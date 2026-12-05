@@ -23,6 +23,8 @@ class DigiFunkSettings:
     fullscreen: bool = True
     volume_step: int = 10
     last_channel: LastChannel = field(default_factory=LastChannel)
+    # Menü → System → „Ersteinrichtung“: beim nächsten Start zeigen (0.2.1.223)
+    setup_requested: bool = False
 
 
 class SettingsStore:
@@ -57,7 +59,8 @@ class SettingsStore:
             except (TypeError, ValueError):
                 channel = base.last_channel
         return DigiFunkSettings(language=language, fullscreen=bool(raw.get("fullscreen", True)),
-                                volume_step=step, last_channel=channel)
+                                volume_step=step, last_channel=channel,
+                                setup_requested=raw.get("setup_requested") is True)
 
     def update(self, **changes) -> DigiFunkSettings:
         self.settings = replace(self.settings, **changes)
