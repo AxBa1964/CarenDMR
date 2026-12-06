@@ -178,9 +178,21 @@ Noch offen: Maße der Teile am Gerät messen.
   darunter Lautsprechergitter; rechts daneben **8 Tasten in 2 Spalten zu je 4** (statt 6).
 - Tastenbeschriftung mit Symbolen (z. B. ◀ ▶ Blättern, + − Lautstärke, ● Aufnahme) –
   Belegung wird separat beschlossen; sie muss zur Vorgabe in `digifunk/bindings.py` passen.
-- Zu klären: die zwei kleinen Zeichen zwischen Display und Drehregler (LEDs Senden/Empfang?),
-  PTT oben bleibt?, Kopfhörer schaltet Lautsprecher ab?, Ein/Aus-Taster, Klappbügel/Füße.
-- GPIO: 8 + 2 Tasten = 10 (bisher 8) → 2 Tasten mehr, freie GPIO z. B. 26, 19/20 (Pin-Bild prüfen).
+- Links zusätzlich (fehlt in der Skizze): **Ein/Aus-Taster vorne**, über Pi-5-Anschluss J2 (kein GPIO).
+- Die zwei kleinen Zeichen in der Skizze sind nichts: dort stecken hinter der Blende rechts am
+  Display oben HDMI, darunter USB (Touch, zurück zum Pi) – **Platz hinter der Blende**. Deshalb sitzt
+  der Drehregler höhenmäßig zwischen beiden Steckern und etwas weiter rechts.
+- **Alle Bedienelemente nur in der Front**, oben auf dem Gehäuse nichts. PTT oben entfällt.
+  PTT: Bildschirm, eine Fronttaste (belegt), später RJ45-Mikrofon oder eine **Klinkenbuchse hinten**
+  für einen externen Taster (Art noch offen) – GPIO4 (bisher PTT oben) dafür frei.
+- **Tasten bündig, nicht aufgesetzt:** Kappe schließt in Ruhe bündig mit der Front ab und taucht beim
+  Drücken ca. 3,5 mm ins Gehäuse (Gateron-Schalter, Hub am Teil messen). Tasten eng beieinander.
+- **Ton wie im Tischaufbau:** USB-Soundkarte → PAM8302 → kleiner Lautsprecher (nicht I2S wie die Box);
+  Treiberabhängigkeit bewusst in Kauf genommen. Mikrofon ebenfalls an der Soundkarte.
+- **Kopfhörer schaltet Lautsprecher ab:** Einbau-Klinkenbuchse mit Schaltkontakt zwischen Soundkarte
+  und PAM8302-Eingang (rein in Hardware, keine Software).
+- Offen: LEDs Senden/Empfang (GPIO12/16) sind in Skizze 2 nicht eingezeichnet – bleiben sie?
+- GPIO: 10 Tasten (bisher 8) → 2 mehr, freie GPIO z. B. 26, 19/20 (Pin-Bild prüfen); PTT hinten = GPIO4.
 - Maße: alle Teile am Tischaufbau messen (Display-Rahmen und Sichtfeld, Schalter, Buchsen,
   Drehgeber-Achse, Lautsprecher); vorher Prüfschablone drucken.
 
