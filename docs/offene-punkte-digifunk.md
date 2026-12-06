@@ -44,7 +44,9 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
-Zurzeit keine.
+- [ ] **Weckwort noch zu oft verpasst (Sprachtest 0.2.1.237, 06.12.):** erkannt „handy …“, „hey digi …“;
+      verpasst „hey idee …“, „hey g“, „herr d“, „a d“. Vorschlag: „hey/hei/hi/he/herr“ + kurzes Wort bzw.
+      d/g/i-Anlaut; „a d“/„d“ nur als „Hey Digi allein“ (Bestätigung „digi“ im festen Wortschatz).
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
