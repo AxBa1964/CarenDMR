@@ -8,10 +8,15 @@ DigiFunk (Desktop und Box bleiben unverändert):
 - Die AGC gleicht auf einen **normalen Sprecherpegel** an (``AGC_REFERENCE_RMS``).
   Danach wirkt die Lautstärke wie bei AGC aus: 100 % = dieser Pegel.
 - **Weicher Begrenzer** statt hartem Abschneiden (wie die Box, 0.2.1.200).
+- **Ansagen** (Quittung des Sprachassistenten, 0.2.1.238): Der Empfang hält die
+  Soundkarte während der ganzen Verbindung offen; ein zweiter Wiedergabestrom bekam
+  am Pi „Device unavailable“. Darum mischt ``announce`` die Ansage in diesen Ausgang –
+  in Geräterate, an AGC und Stummschaltung vorbei.
 """
 from __future__ import annotations
 
 import math
+import threading
 from typing import Callable
 
 from carendmr.audio.pcm_output import BufferedPcmOutput
@@ -25,6 +30,19 @@ AGC_MAX_GAIN = 6.0          # leise Stationen so weit anheben
 AGC_SILENCE_RMS = 80.0      # darunter (Pause) Verstärkung halten
 AGC_ATTACK = 0.025          # leiser → lauter: ruhig, kein „Pumpen“
 AGC_DECAY = 0.08            # lauter → leiser: schneller, gegen „Knall“
+
+ANNOUNCE_LEVEL = 0.7           # Ansage bei Lautstärke 100 % (Anteil der Vollaussteuerung)
+ANNOUNCE_MIN_FACTOR = 0.3      # auch bei kleiner Lautstärke noch hörbar
+
+_active: list["DigiFunkPcmOutput"] = []
+_active_lock = threading.Lock()
+
+
+def active_output() -> "DigiFunkPcmOutput | None":
+    """Der gerade offene Empfangs-Ausgang (oder None ohne Verbindung)."""
+    with _active_lock:
+        return _active[-1] if _active else None
+
 
 LIMITER_KNEE = 0.6 * 32767.0
 LIMITER_CEILING = 0.98 * 32767.0
@@ -44,6 +62,65 @@ class DigiFunkPcmOutput(BufferedPcmOutput):
     """``BufferedPcmOutput`` mit DigiFunk-AGC und weichem Begrenzer."""
 
     reference_rms = AGC_REFERENCE_RMS
+
+    def __init__(self, **kwargs) -> None:
+        super().__init__(**kwargs)
+        self._announcement = bytearray()     # PCM16 mono in Geräterate
+        self._announce_lock = threading.Lock()
+
+    def start(self) -> None:
+        super().start()
+        with _active_lock:
+            if self not in _active:
+                _active.append(self)
+
+    def close(self) -> None:
+        with _active_lock:
+            if self in _active:
+                _active.remove(self)
+        with self._announce_lock:
+            self._announcement.clear()
+        super().close()
+
+    def announce(self, samples, src_rate: int) -> float:
+        """Ansage (Float −1…1) einmischen; Rückgabe: Dauer in Sekunden."""
+        import numpy as np
+        from math import gcd
+
+        from scipy.signal import resample_poly
+
+        data = np.asarray(samples, dtype="float32").reshape(-1)
+        if data.size == 0:
+            return 0.0
+        rate = int(self._output_sample_rate)
+        if int(src_rate) != rate:
+            divisor = gcd(int(src_rate), rate)
+            data = resample_poly(data, rate // divisor, int(src_rate) // divisor)
+        try:
+            factor = max(ANNOUNCE_MIN_FACTOR, min(2.0, float(self._volume())))
+        except Exception:
+            factor = 1.0
+        pcm = np.clip(data * (ANNOUNCE_LEVEL * factor * 32767.0), -32768, 32767).astype("<i2")
+        with self._announce_lock:
+            self._announcement.extend(pcm.tobytes())
+        return pcm.size / float(rate)
+
+    def _callback(self, outdata, frames, _time, _status) -> None:
+        super()._callback(outdata, frames, _time, _status)
+        with self._announce_lock:
+            if not self._announcement:
+                return
+            take = min(len(self._announcement), frames * 2)
+            chunk = bytes(self._announcement[:take])
+            del self._announcement[:take]
+        import numpy as np
+
+        voice = np.frombuffer(chunk, dtype="<i2").astype("int32")
+        if self._channels == 2:
+            voice = np.repeat(voice, 2)
+        size = voice.size * 2
+        mixed = np.frombuffer(bytes(outdata[:size]), dtype="<i2").astype("int32") + voice
+        outdata[:size] = np.clip(mixed, -32768, 32767).astype("<i2").tobytes()
 
     @staticmethod
     def _limit_pcm16(value: float) -> int:  # überschreibt das harte Kappen

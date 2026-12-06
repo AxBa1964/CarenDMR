@@ -293,7 +293,16 @@ darum jeder Satz mit „hey/hei/hi“ + d-Laut (nicht „hey du …“, „hey, 
 „handy“ als **Weckwort-Kandidat**. Bestätigt wird er erst durch die Befehlserkennung: Nur ein
 gültiger Befehl wird ausgeführt; nur „Hey Digi“ → „Ich höre …“; sonst bleibt DigiFunk still
 (keine Meldung bei Fehlauslösung). „A G C“ bzw. „Automatik“ nur mit „ein“ oder „aus“.
+Seit 0.2.1.238 zählen auch „hey idee“, „hey g“, „herr d“ und kurze Silben wie „a d“ (diese nur
+als „Hey Digi“ allein, wenn die Befehlserkennung „digi“ hört).
 Löst es zu oft aus: Weckwort aus und Sprechtaste nutzen.
+
+**Quittung per Sprache (ab 0.2.1.238):** Der Empfang hält die USB-Soundkarte während der ganzen
+Verbindung offen; ein eigener Wiedergabestrom bekam „Device unavailable“ (Protokoll
+„Quittung nicht gesprochen“). Die Ansage wird darum in den offenen Empfangs-Ausgang gemischt –
+auch bei „Stumm“, mit der eingestellten Lautstärke (mindestens 30 %). Ohne Verbindung spielt sie
+direkt. Während eines Empfangs wird nicht gesprochen (dann nur Anzeige); auf belebten
+Talkgroups (z. B. 91) pausiert das Weckwort oft – zum Ausprobieren eine ruhige TG nehmen.
 Protokoll: `logs/digifunk.log` (Zeilen „Sprachassistent bereit“, „Weckwort: hört zu/pausiert“,
 „Weckwort-Kandidat gehört“, „… ohne Befehl verworfen“, „Sprachbefehl: …“). Gesprochenes ohne Weckwort kommt nicht ins Protokoll.
 

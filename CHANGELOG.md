@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.1.238 – DigiFunk – Quittung hörbar, Weckwort großzügiger
+
+- DigiFunk: **Quittung per Sprache hörbar** (Pi-Test 06.12.2026: „Quittung nicht gesprochen:
+  Device unavailable“). Der Empfang hält die USB-Soundkarte während der ganzen Verbindung offen;
+  ein zweiter Wiedergabestrom bekam sie nicht. Neu: `DigiFunkPcmOutput.announce` mischt die
+  Ansage in den offenen Empfangs-Ausgang – in Geräterate, an AGC und Stumm vorbei, mit der
+  eingestellten Lautstärke (mindestens 30 %). Ohne Verbindung spielt die Quittung wie bisher direkt.
+- **Weckwort großzügiger** (Sprachtest 0.2.1.237: verpasst „hey idee …“, „hey g“, „herr d“, „a d“):
+  „hey/hei/hi/he/herr“ + d-, g- oder i-Anlaut oder kurzes Wort; kurze Silben („a d“, „d“) nur als
+  „Hey Digi“ allein. „Ich höre …“ nur noch, wenn die Befehlserkennung wirklich „digi“ hört
+  (sonst würde jedes Geräusch es auslösen). Weiterhin: ausgeführt wird nur ein erkannter Befehl.
+- Probe: alle Schreibweisen von „Hey Digi“ aus beiden Pi-Sprachtests sind Kandidaten; keiner der
+  gehörten Pi-Sätze ohne Weckwort und keine Gegenprobe.
+- Tests: `tests/test_digifunk_quittung_weckwort_021238.py`.
+
 ## 0.2.1.237 – DigiFunk – Weckwort am Pi
 
 - DigiFunk: **Weckwort „Hey Digi“ am Pi erkannt** (Fehler aus dem Sprachtest 06.12.2026).

@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.237. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.238. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -37,19 +37,15 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 - [ ] **0.2.1.235 Sprachassistent „Hey Digi“:** erst `bash packaging/install_digifunk.sh --sprache`
       (Vosk, Piper, Modelle), dann Menü → System → Einstellungen → ein. Weckwort und Sprechtaste
       („Sprachbefehl“ belegen, Taste V) probieren; Fehlauslösungen und Quittung melden (Pi-Abschnitt 10).
-      Pi 06.12.: Weckwort kam nie als „heidi“ → 0.2.1.237 erkennt „hey d“, „handy“ usw. als Kandidat,
-      bestätigt per Befehl. Erst `--digifunk-sprachtest`, dann in DigiFunk; Fehlauslösungen melden.
+      Pi 06.12.: Weckwort + Befehl laufen in DigiFunk (0.2.1.237). 0.2.1.238: Quittung per Sprache über
+      den Empfangs-Ausgang (vorher „Device unavailable“), Weckwort großzügiger („hey idee“, „herr d“,
+      „a d“). Prüfen: Quittung hörbar? Weckwort zuverlässig, keine Fehlauslösung? Ruhige TG nehmen.
 - [ ] **0.2.1.230 Systeminfo:** WLAN mit Signal, Speicher, Karte, CPU-Temperatur, Laufzeit,
       Pi-Modell, Pi OS stimmen? Zurück → Seite System.
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
-- [ ] **Weckwort noch zu oft verpasst (Sprachtest 0.2.1.237, 06.12.):** erkannt „handy …“, „hey digi …“;
-      verpasst „hey idee …“, „hey g“, „herr d“, „a d“. Vorschlag: „hey/hei/hi/he/herr“ + kurzes Wort bzw.
-      d/g/i-Anlaut; „a d“/„d“ nur als „Hey Digi allein“ (Bestätigung „digi“ im festen Wortschatz).
-- [ ] **Quittung per Sprache stumm (Pi 06.12.):** ALSA-Fehler beim Öffnen der Wiedergabe – der Empfang
-      hält die USB-Soundkarte während der ganzen Verbindung offen. Vorschlag: Quittung in den offenen
-      Empfangs-Ausgang (`digifunk/rx_output.py`) einspeisen; ohne Verbindung wie bisher direkt.
+Zurzeit keine.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 

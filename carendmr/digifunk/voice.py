@@ -77,7 +77,7 @@ def has_wake_word(words: list[tuple[str, float]] | list[str]) -> bool:
 # fast nie als „heidi“, sondern als „hey d“, „hey d g“, „hey die g“, „hey digital“,
 # „hey digi“ (unsicher) oder „handy“. Darum großzügig als **Kandidat** erkennen;
 # bestätigt wird erst durch die Befehlserkennung mit festem Wortschatz (0.2.1.237).
-CANDIDATE_FIRST = ("hey", "hei", "hi", "hai")
+CANDIDATE_FIRST = ("hey", "hei", "hi", "hai", "he", "herr")   # „he/herr“: Pi-Test 0.2.1.237
 CANDIDATE_SECOND = ("d", "de", "di", "die", "digi", "didi", "diggi", "dicki", "dick", "dicke")
 CANDIDATE_SINGLE = ("handy", "heidi")
 NOT_WAKE = ("du", "dir", "dich", "das", "der", "den", "dem", "da", "doch")
@@ -86,11 +86,17 @@ NOT_WAKE = ("du", "dir", "dich", "das", "der", "den", "dem", "da", "doch")
 def wake_candidate(words: list[tuple[str, float]] | list[str]) -> bool:
     """Klingt der Satz nach „Hey Digi“? Großzügig – bestätigt wird danach.
 
-    „hey“/„hei“/„hi“ + d-Laut („d“, „die g“, „digi“, „digital“) oder „handy“/„heidi“.
+    - „hey/hei/hi/he/herr“ + d-, g- oder i-Anlaut oder ein kurzes Wort („hey d“,
+      „hey die g“, „hey digital“, „hey idee“, „hey g“, „herr d“; 0.2.1.237/238)
+    - „handy“, „heidi“
+    - nur kurze Silben wie „a d“, „d“ (0.2.1.238) – zählt nur als „Hey Digi“ allein,
+      wenn die Befehlserkennung „digi“ findet
     Nicht: „hey du …“, „hey die Diagnose …“ (nach „die“ ein langes Wort).
     """
     items = [w if isinstance(w, str) else str(w[0]) for w in words]
     if has_wake_word(words):
+        return True
+    if items and len(items) <= 3 and all(len(w) <= 2 for w in items) and set(items) & {"d", "g"}:
         return True
     for index, word in enumerate(items):
         if word in CANDIDATE_SINGLE or word.startswith("heidi"):
@@ -103,9 +109,15 @@ def wake_candidate(words: list[tuple[str, float]] | list[str]) -> bool:
             continue
         if nxt == "die" and len(after) > 2:
             continue                       # „hey, die Diagnose …“
-        if nxt in CANDIDATE_SECOND or nxt.startswith("digi") or nxt.startswith("didi"):
+        if nxt in CANDIDATE_SECOND or nxt[:1] in ("d", "g", "i") or len(nxt) <= 2:
             return True
     return False
+
+
+def only_wake_word(text: str) -> bool:
+    """Befehlserkennung ergab nur „hey digi“ (nichts sonst) – „Hey Digi“ allein."""
+    words = _words(text)
+    return "digi" in words and not strip_wake_word(text)
 
 
 def strip_wake_word(text: str) -> str:

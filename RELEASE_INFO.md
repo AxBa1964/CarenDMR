@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.237
+# CarenDMR 0.2.1.238
+
+DigiFunk: Die gesprochene Quittung des Sprachassistenten ist jetzt hörbar (über den offenen Empfangs-Ausgang), und „Hey Digi“ wird in weiteren Schreibweisen erkannt.
+
+Aus 0.2.1.237:
 
 DigiFunk: Weckwort „Hey Digi“ wird am Pi erkannt – Vosk-Schreibweisen wie „hey d“ oder „handy“ gelten als Kandidat, ausgeführt wird erst nach einem erkannten Befehl; Fehlauslöser bleiben still.
 

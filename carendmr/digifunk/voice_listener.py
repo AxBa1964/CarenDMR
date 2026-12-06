@@ -280,7 +280,9 @@ class VoiceAssistant:
         if command is not None:
             self._emit("command", command, text)
             return COMMAND
-        return WAKE_ONLY if not voice.strip_wake_word(text) else NOTHING
+        # „Hey Digi“ allein nur, wenn auch der feste Wortschatz „digi“ hört (0.2.1.238):
+        # sonst würde jedes Geräusch wie „a d“ ein „Ich höre …“ auslösen.
+        return WAKE_ONLY if voice.only_wake_word(text) else NOTHING
 
     def _safe_favorites(self) -> list[tuple[str, str]]:
         try:
@@ -427,7 +429,23 @@ class SpeechFeedback:
                                piper_config=str(model) + ".json")
         else:
             config = TtsConfig(engine="espeak", espeak_language=language)
-        return build_voice(config, device_index=device_index, say=lambda text: _log.info("%s", text))
+        return build_voice(config, device_index=device_index, say=lambda text: _log.info("%s", text),
+                           player=self.play)
+
+    def play(self, samples, src_rate: int, stop: threading.Event) -> None:
+        """Ansage abspielen: in den offenen Empfangs-Ausgang (Verbindung steht),
+        sonst direkt auf den Lautsprecher (0.2.1.238). Kehrt nach dem Abspielen zurück."""
+        from carendmr.digifunk.rx_output import active_output
+
+        output = active_output()
+        if output is None:
+            from carendmr.box.keypad.announce import play_audio
+
+            play_audio(samples, src_rate, device_index=self._speaker_index(), stop=stop)
+            return
+        end = time.monotonic() + output.announce(samples, src_rate) + 0.2
+        while time.monotonic() < end and not stop.is_set():
+            time.sleep(0.05)
 
     def say(self, text: str, language: str = "de") -> None:
         if not text:
