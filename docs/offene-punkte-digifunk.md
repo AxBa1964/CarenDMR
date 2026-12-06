@@ -81,7 +81,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 - [ ] **Sprachassistent, später (06.12.):** Befehle nach dem Pi-Test erweitern; openWakeWord nur bei vielen Fehlauslösungen.
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).
-- [ ] **Oberfläche aus einem Guss (06.12.):** Stil der Hauptansicht (Symbole, bunt, gerahmt) in allen Menüs; erst besprechen.
+- [ ] **Oberfläche aus einem Guss (06.12.):** Farbe + Symbol der Kachel je Seite (entschieden), Rest offen – Konzept.
 
 ## 4. Tischaufbau und Hardware
 

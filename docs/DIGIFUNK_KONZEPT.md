@@ -294,6 +294,17 @@ am Desktop (Kiosk-artig, Desktop bleibt für Wartung erreichbar). Gründe:
 Alternative (nicht empfohlen): Web-Oberfläche im Chromium-Kiosk – Drehregler und
 PTT wären dann umständlicher anzubinden.
 
+### Oberfläche aus einem Guss (Wunsch 06.12.2026)
+
+Übersicht aller Seiten (Bildschirmfotos, 0.2.1.254): nur das Kachelmenü hat Symbole und Farben,
+Hauptansicht, Unterseiten und Dialoge sind graue Knopfraster.
+
+- **Entschieden 06.12.:** Jede Unterseite übernimmt **Farbe und Symbol ihrer Kachel** (Kopfzeile),
+  das Menü ist die Vorlage; der goldene Fokusrahmen bleibt überall.
+- Noch zu besprechen (Vorschlag Claude): kleine Symbole auf den Knöpfen; eigene Warnfarbe für
+  Herunterfahren/Neustart/Löschen; Ein/Aus als Schalter statt blauem Knopf (Blau heißt bisher
+  „markiert“ bei Favoriten, „ein“ in den Einstellungen); Hinweistexte größer; Hauptansicht im selben Stil.
+
 ### Aufbau
 
 ```text
