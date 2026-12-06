@@ -12,6 +12,10 @@ DigiFunk (Desktop und Box bleiben unverändert):
   Soundkarte während der ganzen Verbindung offen; ein zweiter Wiedergabestrom bekam
   am Pi „Device unavailable“. Darum mischt ``announce`` die Ansage in diesen Ausgang –
   in Geräterate, an AGC und Stummschaltung vorbei.
+- **Absenken** (0.2.1.239): ``duck(seconds)`` senkt den Empfang auf ``DUCK_LEVEL``,
+  solange man mit dem Sprachassistenten spricht (wie im Auto).
+- **Bezug für die Echo-Unterdrückung** (0.2.1.239): Was tatsächlich abgespielt wird,
+  geht an ``set_reference_sink`` (siehe ``digifunk/echo.py``).
 """
 from __future__ import annotations
 
@@ -36,6 +40,48 @@ ANNOUNCE_MIN_FACTOR = 0.3      # auch bei kleiner Lautstärke noch hörbar
 
 _active: list["DigiFunkPcmOutput"] = []
 _active_lock = threading.Lock()
+
+DUCK_LEVEL = 0.15              # Empfang beim Sprechen mit dem Assistenten (−16 dB)
+DUCK_STEP = 0.2                # je Ausgabeblock (20 ms) → weicher Übergang ~0,1 s
+_duck_until = 0.0
+_duck_factor = 1.0
+_reference_sink: Callable | None = None
+
+
+def duck(seconds: float) -> None:
+    """Empfang für ``seconds`` absenken (verlängert, nie verkürzt)."""
+    global _duck_until
+    import time
+
+    _duck_until = max(_duck_until, time.monotonic() + float(seconds))
+
+
+def release_duck() -> None:
+    global _duck_until
+    _duck_until = 0.0
+
+
+def ducking() -> bool:
+    import time
+
+    return time.monotonic() < _duck_until
+
+
+def duck_factor() -> float:
+    """Aktueller Faktor; nähert sich dem Ziel weich (einmal je Ausgabeblock aufrufen)."""
+    global _duck_factor
+    target = DUCK_LEVEL if ducking() else 1.0
+    if abs(target - _duck_factor) <= DUCK_STEP:
+        _duck_factor = target
+    else:
+        _duck_factor += DUCK_STEP if target > _duck_factor else -DUCK_STEP
+    return _duck_factor
+
+
+def set_reference_sink(sink: Callable | None) -> None:
+    """``sink(pcm16_mono_numpy, rate)`` bekommt alles, was abgespielt wird."""
+    global _reference_sink
+    _reference_sink = sink
 
 
 def active_output() -> "DigiFunkPcmOutput | None":
@@ -67,6 +113,9 @@ class DigiFunkPcmOutput(BufferedPcmOutput):
         super().__init__(**kwargs)
         self._announcement = bytearray()     # PCM16 mono in Geräterate
         self._announce_lock = threading.Lock()
+        user_volume = self._volume
+        self._user_volume = user_volume
+        self._volume = lambda: user_volume() * duck_factor()   # Absenken (0.2.1.239)
 
     def start(self) -> None:
         super().start()
@@ -97,7 +146,7 @@ class DigiFunkPcmOutput(BufferedPcmOutput):
             divisor = gcd(int(src_rate), rate)
             data = resample_poly(data, rate // divisor, int(src_rate) // divisor)
         try:
-            factor = max(ANNOUNCE_MIN_FACTOR, min(2.0, float(self._volume())))
+            factor = max(ANNOUNCE_MIN_FACTOR, min(2.0, float(self._user_volume())))
         except Exception:
             factor = 1.0
         pcm = np.clip(data * (ANNOUNCE_LEVEL * factor * 32767.0), -32768, 32767).astype("<i2")
@@ -108,19 +157,29 @@ class DigiFunkPcmOutput(BufferedPcmOutput):
     def _callback(self, outdata, frames, _time, _status) -> None:
         super()._callback(outdata, frames, _time, _status)
         with self._announce_lock:
-            if not self._announcement:
-                return
             take = min(len(self._announcement), frames * 2)
             chunk = bytes(self._announcement[:take])
             del self._announcement[:take]
+        sink = _reference_sink
+        if not chunk and sink is None:
+            return
         import numpy as np
 
-        voice = np.frombuffer(chunk, dtype="<i2").astype("int32")
-        if self._channels == 2:
-            voice = np.repeat(voice, 2)
-        size = voice.size * 2
-        mixed = np.frombuffer(bytes(outdata[:size]), dtype="<i2").astype("int32") + voice
-        outdata[:size] = np.clip(mixed, -32768, 32767).astype("<i2").tobytes()
+        size = frames * 2 * self._channels
+        played = np.frombuffer(bytes(outdata[:size]), dtype="<i2").astype("int32")
+        if chunk:
+            voice = np.frombuffer(chunk, dtype="<i2").astype("int32")
+            if self._channels == 2:
+                voice = np.repeat(voice, 2)
+            played[:voice.size] += voice
+            played = np.clip(played, -32768, 32767)
+            outdata[:size] = played.astype("<i2").tobytes()
+        if sink is not None:
+            mono = played[0::2] if self._channels == 2 else played
+            try:
+                sink(mono.astype("<i2"), int(self._output_sample_rate))
+            except Exception:
+                pass                          # Echo-Unterdrückung darf den Empfang nie stören
 
     @staticmethod
     def _limit_pcm16(value: float) -> int:  # überschreibt das harte Kappen

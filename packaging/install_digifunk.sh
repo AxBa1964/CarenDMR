@@ -150,8 +150,8 @@ if [ "$VOICE" -eq 1 ]; then
     step "Sprachassistent (Vosk, Piper, Modelle)"
     VOICES="$TARGET/voices"
     run mkdir -p "$VOICES"
-    if ! run "$PY" -m pip install vosk piper-tts; then
-        say "  Warnung: vosk/piper-tts nicht installiert – Sprachassistent nicht nutzbar."
+    if ! run "$PY" -m pip install vosk piper-tts livekit; then
+        say "  Warnung: vosk/piper-tts/livekit nicht installiert – Sprachassistent nicht nutzbar."
     fi
     if [ -d "$VOICES/$VOSK_MODEL" ]; then
         say "  vorhanden: $VOICES/$VOSK_MODEL"

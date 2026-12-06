@@ -135,6 +135,8 @@ def run_voice_test(project_root: Path, *, out: Callable[[str], None] = print) ->
             favorites = []
         assistant = build_assistant(project_root, audio, settings=lambda: settings,
                                     busy=lambda: False, favorites=lambda: favorites)
+        out("Echo-Unterdrückung (für „Hey Digi“ beim Empfang): " +
+            ("bereit" if assistant.echo_available else "fehlt – install_digifunk.sh --sprache"))
         out("Sprachmodell wird geladen … Danach „Hey Digi, Lautstärke achtzig“ o. ä. sagen. "
             "Ende mit Strg+C.")
         out("Hinweis: „Hey Digi“ erscheint z. B. als „hey d“, „hey die g“ oder „handy“ – "

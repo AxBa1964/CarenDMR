@@ -743,7 +743,10 @@ class SettingsPage(Page):
         self.wake_button.clicked.connect(self.toggle_wake)
         self.feedback_button = QPushButton()
         self.feedback_button.clicked.connect(self.next_feedback)
-        for widget in (self.voice_button, self.wake_button, self.feedback_button):
+        self.echo_button = QPushButton()
+        self.echo_button.setCheckable(True)
+        self.echo_button.clicked.connect(self.toggle_echo)
+        for widget in (self.voice_button, self.wake_button, self.echo_button, self.feedback_button):
             column.addWidget(widget)
         hint = QLabel(tr("set.voice_hint", language))
         hint.setObjectName("hint")
@@ -774,6 +777,9 @@ class SettingsPage(Page):
     def toggle_wake(self) -> None:
         self._changed(voice_wake_word=not self.settings.settings.voice_wake_word)
 
+    def toggle_echo(self) -> None:
+        self._changed(voice_echo=not self.settings.settings.voice_echo)
+
     def next_feedback(self) -> None:
         from carendmr.digifunk.settings import FEEDBACK_MODES
 
@@ -789,7 +795,9 @@ class SettingsPage(Page):
         self.wake_button.setChecked(current.voice_wake_word)
         self.wake_button.setText(tr("set.wake_on" if current.voice_wake_word else "set.wake_off", lang))
         self.feedback_button.setText(tr(f"set.feedback.{current.voice_feedback}", lang))
-        for widget in (self.wake_button, self.feedback_button):
+        self.echo_button.setChecked(current.voice_echo)
+        self.echo_button.setText(tr("set.echo_on" if current.voice_echo else "set.echo_off", lang))
+        for widget in (self.wake_button, self.echo_button, self.feedback_button):
             widget.setEnabled(current.voice_enabled)
         state = ""
         if current.voice_enabled and self.voice_state is not None:

@@ -301,14 +301,22 @@ class DigiFunkWindow(QMainWindow):
             voice.apply_settings()
 
     def voice_busy(self) -> bool:
-        """Nicht zuhören bei Empfang, Senden, Quittung per Sprache oder Mikrofon-Test."""
+        """Nicht zuhören beim Senden, während der Quittung per Sprache oder beim Mikrofon-Test.
+
+        Empfang sperrt nicht mehr (0.2.1.239): Mit Echo-Unterdrückung hört das Weckwort
+        weiter zu, die Sprechtaste senkt den Empfang ab (``voice_receiving``).
+        """
         status = self._last_status
-        if status is not None and (status.transmitting or status.current is not None):
+        if status is not None and status.transmitting:
             return True
         if self.speech is not None and self.speech.speaking:
             return True
         audio = self.radio.audio_controls()
         return bool(audio is not None and getattr(audio, "mic_test_running", False))
+
+    def voice_receiving(self) -> bool:
+        status = self._last_status
+        return bool(status is not None and status.current is not None)
 
     def voice_state(self) -> str:
         voice = self.voice
@@ -316,7 +324,9 @@ class DigiFunkWindow(QMainWindow):
             return tr("not_available", self.language)
         if voice.error:
             return tr("voice.error", self.language, error=voice.error)
-        return tr("set.voice_ready" if voice.ready else "set.voice_loading", self.language)
+        state = tr("set.voice_ready" if voice.ready else "set.voice_loading", self.language)
+        echo = "set.echo_ready" if getattr(voice, "echo_available", False) else "set.echo_missing"
+        return f"{state} {tr(echo, self.language)}"
 
     def voice_command(self) -> None:
         """Sprechtaste: einen Befehl aufnehmen (Ergebnis kommt über ``handle_voice_events``)."""
@@ -359,9 +369,7 @@ class DigiFunkWindow(QMainWindow):
         if mode in ("display", "both") or self.speech is None:
             self.show_message(text, seconds=6.0)
         if mode in ("speech", "both") and self.speech is not None:
-            status = self._last_status
-            if status is None or status.current is None:   # nicht in einen Empfang sprechen
-                self.speech.say(text, self.language)
+            self.speech.say(text, self.language)   # beim Empfang: Empfang wird abgesenkt
 
     def voice_settings_changed(self) -> None:
         if self.voice is not None:
@@ -783,10 +791,11 @@ def attach_voice_assistant(window: DigiFunkWindow, root: Path) -> None:
         from carendmr.digifunk.voice_listener import SpeechFeedback, build_assistant
 
         audio = window.radio.audio_controls()
+        speech = SpeechFeedback(root, audio.speaker_index) if audio is not None else None
         assistant = build_assistant(
             root, audio, settings=lambda: window.settings.settings, busy=window.voice_busy,
-            favorites=lambda: [(c.name, str(c.talkgroup)) for c in window.radio.favorites() if c.name])
-        speech = SpeechFeedback(root, audio.speaker_index) if audio is not None else None
+            favorites=lambda: [(c.name, str(c.talkgroup)) for c in window.radio.favorites() if c.name],
+            receiving=window.voice_receiving, beep=speech.beep if speech is not None else None)
         window.attach_voice(assistant, speech)
     except Exception:
         _log.exception("Sprachassistent nicht verfügbar")

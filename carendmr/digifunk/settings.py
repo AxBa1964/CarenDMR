@@ -33,6 +33,8 @@ class DigiFunkSettings:
     voice_enabled: bool = False
     voice_wake_word: bool = True
     voice_feedback: str = "display"
+    # Weckwort auch während eines Empfangs (Echo-Unterdrückung + Absenken, 0.2.1.239)
+    voice_echo: bool = True
 
 
 class SettingsStore:
@@ -72,6 +74,7 @@ class SettingsStore:
                                 knob_reverse=raw.get("knob_reverse") is True,
                                 voice_enabled=raw.get("voice_enabled") is True,
                                 voice_wake_word=raw.get("voice_wake_word") is not False,
+                                voice_echo=raw.get("voice_echo") is not False,
                                 voice_feedback=raw.get("voice_feedback") if raw.get("voice_feedback")
                                 in FEEDBACK_MODES else base.voice_feedback)
 

@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.238. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.239. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -39,6 +39,9 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       („Sprachbefehl“ belegen, Taste V) probieren; Fehlauslösungen und Quittung melden (Pi-Abschnitt 10).
       Pi 06.12. (0.2.1.238): „Hey Digi“ + Befehl gehen auf 9990 und in den Pausen auf TG 91. Offen:
       Quittung per Sprache hörbar? Fehlauslösungen?
+- [ ] **0.2.1.239 „Hey Digi“ beim Empfang + Ton:** erneut `bash packaging/install_digifunk.sh --sprache`
+      (livekit). Auf TG 91 während eines Durchgangs „Hey Digi, Lautstärke achtzig“: wird der Empfang
+      leiser, kommt der Befehl? Sonst „Hey Digi“ – Ton – Befehl. Gespräche im Raum lösen etwas aus? (Pi-Abschnitt 10)
 - [ ] **0.2.1.230 Systeminfo:** WLAN mit Signal, Speicher, Karte, CPU-Temperatur, Laufzeit,
       Pi-Modell, Pi OS stimmen? Zurück → Seite System.
 
@@ -50,11 +53,6 @@ Zurzeit keine.
 
 - [ ] **Konzept E11 (06.12.):** Gerätebetrieb ohne Pi-Desktop + Tastengriff zum Desktop.
       Claude klärt erst den Weg und stellt ihn vor.
-- [ ] **„Hey Digi“ auch während des Empfangs (Nutzer 06.12., wie im Auto; Punkt 3 geprüft):** Echo-
-      Unterdrückung WebRTC AEC3 aus `livekit` (Apache-2.0, 29 MB, Pi-Paket aarch64) entfernt den Funk
-      fast ganz, frisst beim Gleichzeitig-Sprechen aber viel der eigenen Stimme. Vorschlag: AEC +
-      Absenken, sobald nach AEC Sprache bleibt; Befehl dann sauber. Wartet auf Entscheidung.
-- [ ] **„Ich höre …“ auch hörbar?** (Pi 06.12.: nur Anzeige) – z. B. kurzer Ton oder „Ja?“. Nutzer fragen.
 - [ ] **Sprachassistent, später (06.12.):** Befehle erweitern nach dem Pi-Test; openWakeWord nur,
       falls Vosk am Pi zu oft fehlauslöst (offiziell nur Englisch, Lizenz/Py 3.13/ARM64 vorher prüfen).
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).

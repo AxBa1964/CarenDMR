@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.238
+# CarenDMR 0.2.1.239
+
+DigiFunk: Sprachassistent hört auch während eines Empfangs zu (Echo-Unterdrückung mit livekit, Empfang wird beim Sprechen abgesenkt); kurzer Ton bei „Ich höre …“. Am Pi erneut `bash packaging/install_digifunk.sh --sprache`.
+
+Aus 0.2.1.238:
 
 DigiFunk: Die gesprochene Quittung des Sprachassistenten ist jetzt hörbar (über den offenen Empfangs-Ausgang), und „Hey Digi“ wird in weiteren Schreibweisen erkannt.
 

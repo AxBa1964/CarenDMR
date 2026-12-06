@@ -429,10 +429,11 @@ def test_window_ptt_pauses_and_busy(qt, tmp_path):  # noqa: F811
     window.ptt_up()
     assert (assistant.paused, assistant.resumed) == (1, 1)
     window.refresh()
-    assert window.voice_busy()                                              # Empfang läuft
+    # Seit 0.2.1.239 sperrt der Empfang nicht mehr (Echo-Unterdrückung + Absenken)
+    assert window.voice_receiving() and not window.voice_busy()
     backend.current = lambda: None
     window.refresh()
-    assert not window.voice_busy()
+    assert not window.voice_receiving() and not window.voice_busy()
     window.close()
 
 
@@ -454,7 +455,7 @@ def test_settings_page_toggles_and_system_button(qt, tmp_path):  # noqa: F811
     assert page.feedback_button.text() == "Quittung: Anzeige und Sprache"
     page.wake_button.click()
     assert not window.settings.settings.voice_wake_word
-    assert page.state_label.text() == "Spracherkennung bereit."
+    assert page.state_label.text().startswith("Spracherkennung bereit. Echo-Unterdrückung fehlt")
     page.reject()
     system = window.build_page("system")
     assert system.settings_button.isEnabled() and system.settings_button.text() == "Einstellungen"

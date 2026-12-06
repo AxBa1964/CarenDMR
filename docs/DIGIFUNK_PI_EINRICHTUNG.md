@@ -266,14 +266,26 @@ Modelle liegen danach in `~/CarenDMR/voices/` (nicht im Repository). Danach in D
 - **Sprachassistent: ein/aus** (Vorgabe aus).
 - **Weckwort „Hey Digi“: ein/aus.** Ein: DigiFunk hört über das Mikrofon der Audio-Seite
   (Elektret an der USB-Soundkarte) mit. „Hey Digi, Lautstärke achtzig“ führt sofort aus;
-  nur „Hey Digi“ → Anzeige „Ich höre …“, dann den Befehl sprechen (bis 5 s).
+  nur „Hey Digi“ → kurzer Ton und Anzeige „Ich höre …“, dann den Befehl sprechen (bis 5 s).
+- **Beim Empfang zuhören: ein/aus** (Vorgabe ein, ab 0.2.1.239) – siehe unten.
 - **Quittung: Anzeige / Sprache / Anzeige und Sprache.**
 - Ohne Weckwort: eine Taste mit **„Sprachbefehl“** belegen (Menü → Tasten belegen),
   an der Tastatur **V**. Drücken, dann sprechen; eine Sprechpause beendet den Befehl.
 
-Zugehört wird **nie während Empfang oder Senden** (PTT schließt das Mikrofon sofort) und
-nicht während der Mikrofon-Test läuft. Gesprochen wird die Quittung nicht in einen
-laufenden Empfang (dann nur Anzeige).
+Zugehört wird **nie während des Sendens** (PTT schließt das Mikrofon sofort) und nicht
+während der Mikrofon-Test läuft. Die Sprechtaste gibt vor der Aufnahme ebenfalls den kurzen Ton.
+
+**Beim Empfang (ab 0.2.1.239, „wie im Auto“):** DigiFunk kennt den Ton, den es gerade abspielt,
+und rechnet ihn aus dem Mikrofon heraus (Echo-Unterdrückung, Paket `livekit` – kommt mit
+`install_digifunk.sh --sprache`). Bleibt danach die eigene Stimme übrig, wird der Empfang
+sofort leiser (Absenken auf 15 %), solange man spricht und der Befehl läuft. Beim Empfang
+muss die Befehlserkennung „hey digi“ deutlich hören, sonst bleibt DigiFunk still (Gespräche
+im Raum sollen nichts umschalten). Geht der Befehl im Funk unter: „Hey Digi“ sagen, Ton
+abwarten, dann den Befehl bei leisem Empfang. Fehlt `livekit` oder ist „Beim Empfang
+zuhören“ aus, pausiert das Weckwort beim Empfang wie bisher (Einstellungen zeigt „Echo-
+Unterdrückung fehlt“). Probe vorab mit Testsätzen und nachgebildetem Raumhall (nicht am Pi):
+6 von 6 Befehlen beim laufenden Empfang erkannt; von 6 Gegenproben schaltete keine etwas
+um, zwei gaben nur den Ton.
 
 Befehle (deutsch): „Talkgroup neun eins“, „T G zwei sechs zwei“, „Papagei“, Name eines
 Favoriten, „Favorit eins“ … „vier“ (= FAV 1–4), „Lautstärke achtzig“ (bis zehn zählt
@@ -301,10 +313,10 @@ Löst es zu oft aus: Weckwort aus und Sprechtaste nutzen.
 Verbindung offen; ein eigener Wiedergabestrom bekam „Device unavailable“ (Protokoll
 „Quittung nicht gesprochen“). Die Ansage wird darum in den offenen Empfangs-Ausgang gemischt –
 auch bei „Stumm“, mit der eingestellten Lautstärke (mindestens 30 %). Ohne Verbindung spielt sie
-direkt. Während eines Empfangs wird nicht gesprochen (dann nur Anzeige); auf belebten
-Talkgroups (z. B. 91) pausiert das Weckwort oft – zum Ausprobieren eine ruhige TG nehmen.
+direkt. Seit 0.2.1.239 auch während eines Empfangs (der Empfang wird dabei abgesenkt).
 Protokoll: `logs/digifunk.log` (Zeilen „Sprachassistent bereit“, „Weckwort: hört zu/pausiert“,
-„Weckwort-Kandidat gehört“, „… ohne Befehl verworfen“, „Sprachbefehl: …“). Gesprochenes ohne Weckwort kommt nicht ins Protokoll.
+„Weckwort-Kandidat gehört“, „… ohne Befehl verworfen“, „Sprachbefehl: …“, „Absenken: eigene
+Sprache beim Empfang“, „Echo-Unterdrückung bereit“ bzw. „… nicht verfügbar“). Gesprochenes ohne Weckwort kommt nicht ins Protokoll.
 
 **Sprachtest (ab 0.2.1.236):** prüft genau den Weg von DigiFunk, ohne zu funken. DigiFunk
 vorher beenden (das Mikrofon geht nur einmal auf), dann:

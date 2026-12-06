@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.2.1.239 – DigiFunk: „Hey Digi“ auch beim Empfang (Echo-Unterdrückung, Absenken), Ton bei „Ich höre“
+
+Wunsch 06.12.2026 („wie im Auto“, Punkt 3 geprüft, „Weg so bauen, kurzer Ton bei Ich höre“).
+
+- **Echo-Unterdrückung** (`digifunk/echo.py`, neu): Was DigiFunk abspielt (Empfang, Quittung,
+  Ton), geht als Bezug an die WebRTC-Audioverarbeitung (AEC3 aus dem Paket `livekit`,
+  Apache-2.0) und wird aus dem Mikrofon herausgerechnet. `livekit` ist optional
+  (`install_digifunk.sh --sprache` installiert es); ohne pausiert das Weckwort beim Empfang wie bisher.
+- **Absenken** (`rx_output.duck`): Bleibt nach der Echo-Unterdrückung eigene Sprache übrig,
+  wird der Empfang sofort auf 15 % abgesenkt (weich), solange man spricht, der Befehl
+  aufgenommen oder die Quittung gesprochen wird. Die Quittung selbst bleibt laut.
+- **Weckwort und Befehle auch beim Empfang:** Erkannt wird der bereinigte und – falls der
+  nichts ergibt – der rohe Satz. Beim Empfang muss die Befehlserkennung „hey digi“
+  hören (`voice.has_wake_phrase`); sonst bleibt DigiFunk still. Ging der Befehl im Funk
+  unter, reicht „hey digi“ für „Ich höre …“, der Befehl kommt dann bei leisem Empfang.
+- **Kurzer Ton bei „Ich höre …“** (0,12 s, 880 Hz), auch vor der Sprechtaste.
+- Quittung per Sprache jetzt auch während eines Empfangs.
+- Einstellungen: **„Beim Empfang zuhören: ein/aus“** (Vorgabe ein, `voice_echo`); der Zustand
+  zeigt „Echo-Unterdrückung bereit/fehlt“. Sprachtest meldet die Echo-Unterdrückung.
+- Probe (Testsätze, nachgebildeter Raumhall, laufender Funk, nicht am Pi): 6 von 6 Befehlen
+  erkannt; von 6 Gegenproben schaltete keine etwas um (zwei gaben nur den Ton).
+- Tests: `tests/test_digifunk_echo_empfang_021239.py`.
+
 ## 0.2.1.238 – DigiFunk – Quittung hörbar, Weckwort großzügiger
 
 - DigiFunk: **Quittung per Sprache hörbar** (Pi-Test 06.12.2026: „Quittung nicht gesprochen:

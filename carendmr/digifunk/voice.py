@@ -114,6 +114,17 @@ def wake_candidate(words: list[tuple[str, float]] | list[str]) -> bool:
     return False
 
 
+def normalize_words(text: str) -> list[str]:
+    return _words(text)
+
+
+def has_wake_phrase(text: str) -> bool:
+    """Befehlserkennung hörte „hey digi“ (beide Wörter hintereinander) – beim Empfang
+    nötig, ein „digi“ allein entsteht dort zu leicht aus dem Funk (Probe 06.12., 0.2.1.239)."""
+    words = _words(text)
+    return any(a in WAKE_FIRST and b == "digi" for a, b in zip(words, words[1:]))
+
+
 def only_wake_word(text: str) -> bool:
     """Befehlserkennung ergab nur „hey digi“ (nichts sonst) – „Hey Digi“ allein."""
     words = _words(text)
