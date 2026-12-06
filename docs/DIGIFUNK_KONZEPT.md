@@ -408,6 +408,10 @@ Entscheidung 04.12.2026 zur Ersteinrichtung: **eigene Bildschirmtastatur** in Di
 
 ### Handmikrofon RT95 (Recherche 04.12.2026)
 
+**Typ laut Nutzer 06.12.2026: QHM-05.** Im Handel als Ersatzmikrofon für Anytone AT-778UV und
+AT-5888UV angeboten; eine Belegung des QHM-05 selbst wurde nicht gefunden. Ob sie der
+RT95-Tabelle unten entspricht, ist **ungeprüft** – vor dem Anschluss am Stecker nachmessen.
+
 Stecker: 8-polig modular (RJ45). Belegung laut RT95-Handbuch, Abschnitt „MIC
 Connector Diagram (in the front view of connector)“ (Seite 6 der Mehrsprachen-Anleitung):
 
