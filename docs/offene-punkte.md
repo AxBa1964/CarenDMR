@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM)
 
-Quelle für den Projektstand von CarenDMR. Stand: 06.12.2026, Version 0.2.1.269.
+Quelle für den Projektstand von CarenDMR. Stand: 06.12.2026, Version 0.2.1.270.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -48,6 +48,12 @@ Arbeitsweise mit `main` und Sitzungen: `CLAUDE.md`, Abschnitt „Git".
 - [ ] Lokal aufräumen: `tests/test_release_zip.py`, `logs\tg_monitor.log`, alte Setups.
 - [ ] Tastenfeld am PC: `KeypadService` liegt auf `claude/lucid-dirac-3b4o0u`.
 
+## 5. YSF/C4FM (`docs/YSF.md`)
+
+- [ ] **Nutzer: Empfang am echten Reflektor testen** (0.2.1.270): `config\ysf.local.json`
+      anlegen, `--ysf-listen`; melden, ob Ansage und Ton passen (DN) und ob FICH-Fehler auftreten.
+- [ ] Danach: Senden (DN), Reflektorliste, Box-Netzwechsel und DigiFunk, VW-Empfang (IMBE).
+
 ## Offene Entscheidungen
 
 - Sendewerte des Nutzers (Mikrofon 74 %, Profil „Eigene") als Vorgabe?
@@ -57,7 +63,7 @@ Arbeitsweise mit `main` und Sitzungen: `CLAUDE.md`, Abschnitt „Git".
 
 ## Ideen / später
 
-- Weitere Digitalnetze: zuerst YSF/C4FM, danach M17 (Nutzer-Entscheidung 06.12.2026, `docs/NOTIZEN.md`).
+- Weitere Digitalnetze nach YSF/C4FM: M17 (Nutzer-Entscheidung 06.12.2026, `docs/NOTIZEN.md`).
 - Easy-Oberfläche für das Tastenfeld umbauen.
 - Quelltext-Tests schrittweise durch Verhaltenstests ersetzen.
 - Android-Prototyp (`feature/android-arm64-prototype`) an Laufzeit-Firmware anpassen.

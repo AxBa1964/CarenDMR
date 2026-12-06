@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.269. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.270. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -119,10 +119,9 @@ Vorschlag (Nutzen hoch und Aufwand klein zuerst); Nummern bleiben fest, Erledigt
 14. [ ] **Themes „im Stil von“ Icom/Yaesu** (N) – mittel / mittel: Farben/Anordnung, keine Logos oder Markennamen.
 15. [ ] **Menü: Nummernliste (Yaesu-Art)** (N) – gering–mittel / klein: zweite Ansicht neben den Kacheln,
         passt zu Ansagen.
-20. [ ] **Weitere Betriebsarten** (C) – mittel / hoch: zuerst **YSF/C4FM** (DN-Modus = AMBE+2, die
-        MD380-Bridge reicht; viel Verkehr über Brücken zu WIRES-X/BM), danach **M17** (Codec 2, keine
-        Firmware); FM/SvxReflector teils vorhanden (`carendmr/svxreflector`); D-STAR nur mit DVSI-Stick.
-        Reihenfolge Nutzer-Entscheidung 06.12.2026, Analyse `docs/NOTIZEN.md`.
+20. [ ] **Weitere Betriebsarten** (C) – mittel / hoch: **YSF/C4FM** Empfang (DN) seit 0.2.1.270 in
+        `carendmr/ysf` (Konsole, `docs/YSF.md`), Einbau in DigiFunk offen; danach **M17** (Codec 2);
+        FM teils vorhanden (`carendmr/svxreflector`); D-STAR nur mit DVSI-Stick (Entscheidung 06.12.2026).
 
 Ohne Nummer (Aufgabe Nutzer): eigene, schönere Kachel-Symbole – `carendmr/digifunk/icons/<name>.png`
 legen, ersetzt das SVG.

@@ -137,3 +137,18 @@ Patente: DVSI vergibt Lizenzen für AMBE+2. Ob für die Nutzung des
 emulierten Codecs Patentrechte berührt sind, ist nicht geprüft; die
 Verantwortung liegt wie bei DroidStar und VoxDMR beim Nutzer. Diese
 Dokumentation ist keine Rechtsberatung.
+
+## YSF/C4FM ab 0.2.1.270
+
+- `carendmr/ysf/` ist eine Neuumsetzung in Python, keine Kopie von Quelltext.
+  Vorlagen (alle GPL-2.0-or-later, mit GPLv3 vereinbar):
+  - G4KLX YSFClients (github.com/g4klx/YSFClients): `YSFGateway/YSFNetwork.cpp`
+    (Pakete `YSFP`/`YSFU`/`YSFD`, Abfrage 5 s, Verlust nach 120 s), `YSFFICH.cpp`,
+    `YSFConvolution.cpp`, `Golay24128.cpp`, `CRC.cpp`, `YSFDefines.h`.
+  - MMDVM_CM (github.com/juribeparada/MMDVM_CM) `YSF2DMR/ModeConv.cpp`
+    (Jonathan Naylor G4KLX, Mathias Weyland HB9FRV, Andy Uribe CA6JAU):
+    Verschachtelung und Weißung des VCH, Bitlagen der DMR-AMBE-Codewörter.
+- Golay- und PRNG-Tabellen werden berechnet statt übernommen; Tests vergleichen
+  Stichproben und die Stille-Rahmen (`YSF_SILENCE`/`DMR_SILENCE`) mit Upstream.
+- Abweichung: Die dreifach wiederholten Bits im VCH werden per Mehrheitsentscheid
+  gelesen (Upstream nimmt das mittlere Bit).

@@ -1,6 +1,6 @@
 """Central version metadata for CarenDMR."""
 
-__version__ = "0.2.1.269"
+__version__ = "0.2.1.270"
 
 def get_version() -> str:
     return __version__

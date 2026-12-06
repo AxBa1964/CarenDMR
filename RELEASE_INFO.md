@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.269
+# CarenDMR 0.2.1.270
+
+YSF/C4FM: an einem YSF-Reflektor anmelden und DN-Sprache hören (`main.py --ysf-listen`, nur Empfang).
+
+Aus 0.2.1.269:
 
 DigiFunk: Web-Verwaltung im Heimnetz (Einstellungen → Web-Verwaltung) – Favoriten, Listen, Schalter und Logbuch im Browser, mit Kennwort.
 

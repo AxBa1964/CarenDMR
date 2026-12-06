@@ -71,7 +71,7 @@ def _build_parser() -> argparse.ArgumentParser:
         type=float,
         metavar="SEKUNDEN",
         help=(
-            "begrenzt --listen bzw. --fm-listen auf 1 bis 3600 Sekunden; "
+            "begrenzt --listen, --fm-listen bzw. --ysf-listen auf 1 bis 3600 Sekunden; "
             "ohne Angabe endet der Empfang mit Strg+C"
         ),
     )
@@ -152,6 +152,14 @@ def _build_parser() -> argparse.ArgumentParser:
         help=(
             "FM-Funknetz: anmelden und empfangen (nur Empfang, sendet nichts); "
             "Zugang in config/fm_funknetz.local.json"
+        ),
+    )
+    parser.add_argument(
+        "--ysf-listen",
+        action="store_true",
+        help=(
+            "YSF/C4FM-Reflektor: anmelden und empfangen, DN-Sprache "
+            "(nur Empfang, sendet nichts); Einstellungen in config/ysf.local.json"
         ),
     )
     parser.add_argument(
@@ -321,7 +329,7 @@ def run(argv: Sequence[str] | None = None) -> int:
         print("--fenster ist nur zusammen mit --digifunk zulässig.", file=sys.stderr)
         return 2
     if args.digifunk:
-        if any((args.gui, args.easy, args.listen, args.tg_monitor, args.fm_listen,
+        if any((args.gui, args.easy, args.listen, args.tg_monitor, args.fm_listen, args.ysf_listen,
                 args.codec_benchmark, args.box, args.box_web, args.box_keypad)):
             print("--digifunk kann nicht mit einer anderen Betriebsart kombiniert werden.", file=sys.stderr)
             return 2
@@ -336,11 +344,16 @@ def run(argv: Sequence[str] | None = None) -> int:
     if args.fm_listen and (args.gui or args.easy or args.listen or args.tg_monitor):
         print("--fm-listen kann nicht mit einer anderen Betriebsart kombiniert werden.", file=sys.stderr)
         return 2
+    if args.ysf_listen and any((args.gui, args.easy, args.listen, args.tg_monitor, args.fm_listen,
+                                args.codec_benchmark, args.box, args.box_web, args.box_keypad,
+                                args.tg is not None)):
+        print("--ysf-listen kann nicht mit einer anderen Betriebsart kombiniert werden.", file=sys.stderr)
+        return 2
     if args.tg is not None and not (args.fm_listen or args.box):
         print("--tg ist nur zusammen mit --fm-listen oder --box zulässig.", file=sys.stderr)
         return 2
-    if args.duration is not None and not (args.listen or args.fm_listen):
-        print("--duration ist nur zusammen mit --listen oder --fm-listen zulässig.", file=sys.stderr)
+    if args.duration is not None and not (args.listen or args.fm_listen or args.ysf_listen):
+        print("--duration ist nur zusammen mit --listen, --fm-listen oder --ysf-listen zulässig.", file=sys.stderr)
         return 2
     if args.duration is not None and not 1 <= args.duration <= MAX_LISTEN_SECONDS:
         print(
@@ -428,6 +441,9 @@ def run(argv: Sequence[str] | None = None) -> int:
             return 2
         from carendmr.svxreflector.listen import run_fm_listen
         return run_fm_listen(project_root, seconds=args.duration, talkgroup=args.tg)
+    if args.ysf_listen:
+        from carendmr.ysf.listen import run_ysf_listen
+        return run_ysf_listen(project_root, seconds=args.duration)
     if args.tg_monitor:
         from carendmr.tg_monitor.window import run_tg_monitor
         return run_tg_monitor(project_root)

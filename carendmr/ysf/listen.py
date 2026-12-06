@@ -1,0 +1,229 @@
+"""Konsolen-Empfang an einem YSF-Reflektor: ``python main.py --ysf-listen``.
+
+Meldet sich an, sagt an, wer spricht, und gibt DN-Sprache (AMBE+2) über den
+MD380-Decoder aus. VW (Vollrate, IMBE) wird erkannt und angesagt, aber noch
+nicht abgespielt. Sendet nichts.
+"""
+from __future__ import annotations
+
+import queue
+import threading
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Callable
+
+from . import protocol as p
+from .client import DataReceived, Disconnected, Linked, YsfConnectionError, YsfReflectorClient
+from .config import YsfConfig, YsfConfigError, load_ysf_config
+
+SAMPLE_RATE = 8000
+SAMPLES_PER_BLOCK = 160
+TALKER_TIMEOUT_SECONDS = 1.5  # ohne Endekennung gilt der Durchgang danach als beendet
+
+
+@dataclass
+class YsfListenStats:
+    talker_starts: int = 0
+    voice_frames: int = 0
+    decoded_blocks: int = 0
+    concealed_blocks: int = 0
+    fich_errors: int = 0
+    decode_errors: int = 0
+    unsupported_frames: int = 0
+    talkers: list[str] = field(default_factory=list)
+    disconnect_reason: str = ""
+
+
+def _fmt_seconds(value: float) -> str:
+    return f"{value:.1f}".replace(".", ",")
+
+
+class YsfReceiver:
+    """Verbindet Client, Rahmen-Auswertung, Decoder und Ausgabe (ohne Konsole testbar)."""
+
+    def __init__(self, config: YsfConfig, *, decoder, output,
+                 say: Callable[[str], None] = print,
+                 client_factory=YsfReflectorClient,
+                 clock: Callable[[], float] = time.monotonic) -> None:
+        self.config = config
+        self.stats = YsfListenStats()
+        self._decoder = decoder  # decode(9 Byte) -> PcmFrame
+        self._output = output
+        self._say = say
+        self._clock = clock
+        self._events: "queue.Queue[object]" = queue.Queue()
+        self._client = client_factory(config, self._events.put)
+        self._talker: str | None = None
+        self._talker_since = 0.0
+        self._last_frame = 0.0
+        self._last_dt: int | None = None
+        self._unsupported_said = False
+        self.disconnected = threading.Event()
+
+    @property
+    def talker(self) -> str | None:
+        return self._talker
+
+    def start(self) -> Linked:
+        linked = self._client.connect()
+        self._output.start()
+        return linked
+
+    def process(self, timeout: float = 0.2) -> None:
+        """Verarbeitet anstehende Ereignisse (im Haupt-Thread aufrufen)."""
+        try:
+            event = self._events.get(timeout=timeout)
+        except queue.Empty:
+            self._check_timeout()
+            return
+        self.handle(event)
+        while True:
+            try:
+                event = self._events.get_nowait()
+            except queue.Empty:
+                break
+            self.handle(event)
+        self._check_timeout()
+
+    def handle(self, event: object) -> None:
+        if isinstance(event, Linked):
+            self._say(f"Verbunden mit {self.config.display_name} als {self.config.callsign}.")
+        elif isinstance(event, DataReceived):
+            self._handle_packet(event.packet)
+        elif isinstance(event, Disconnected):
+            self._end_talker()
+            self.stats.disconnect_reason = event.reason
+            self._say(f"Verbindung beendet: {event.reason}")
+            self.disconnected.set()
+
+    def _handle_packet(self, packet: p.YsfDataPacket) -> None:
+        now = self._clock()
+        talker = packet.talker or "Unbekannt"
+        if self._talker is not None and talker != self._talker:
+            self._end_talker()
+        fich = p.decode_fich(packet.frame)
+        if fich is None:
+            self.stats.fich_errors += 1
+            if self._talker is not None and self._last_dt == p.DT_VD_MODE2:
+                self._conceal(p.VOICE_BLOCKS_PER_FRAME)
+                self._last_frame = now
+            if packet.end_of_transmission:
+                self._end_talker()
+            return
+        if fich.fi == p.FI_TEST:
+            return
+        if self._talker is None and fich.fi != p.FI_TERMINATOR and not packet.end_of_transmission:
+            self._start_talker(talker, now)
+        self._last_frame = now
+        if fich.fi == p.FI_COMMUNICATIONS and self._talker is not None:
+            self._last_dt = fich.dt
+            if fich.dt == p.DT_VD_MODE2:
+                self._play(packet.frame)
+            else:
+                self.stats.unsupported_frames += 1
+                if not self._unsupported_said:
+                    self._unsupported_said = True
+                    name = p.DATA_TYPE_NAMES.get(fich.dt, str(fich.dt))
+                    self._say(f"{self._talker} sendet im Modus {name} – das kann CarenDMR noch nicht abspielen.")
+        if fich.fi == p.FI_TERMINATOR or packet.end_of_transmission:
+            self._end_talker()
+
+    def _start_talker(self, talker: str, now: float) -> None:
+        self._talker = talker
+        self._talker_since = now
+        self._last_dt = None
+        self._unsupported_said = False
+        self.stats.talker_starts += 1
+        self.stats.talkers.append(talker)
+        self._say(f"{talker} spricht.")
+
+    def _end_talker(self) -> None:
+        if self._talker is None:
+            return
+        duration = max(0.0, self._last_frame - self._talker_since)
+        self._say(f"{self._talker} fertig nach {_fmt_seconds(duration)} Sekunden.")
+        self._talker = None
+
+    def _check_timeout(self) -> None:
+        if self._talker is not None and self._clock() - self._last_frame >= TALKER_TIMEOUT_SECONDS:
+            self._end_talker()
+
+    def _play(self, frame: bytes) -> None:
+        from carendmr.vocoder.base import VocoderDecodeError
+
+        self.stats.voice_frames += 1
+        for codeword in p.extract_dn_voice(frame):
+            try:
+                pcm = self._decoder.decode(codeword)
+            except VocoderDecodeError:
+                self.stats.decode_errors += 1
+                self._conceal(1)
+                continue
+            self.stats.decoded_blocks += 1
+            self._output.write(pcm.samples)
+
+    def _conceal(self, blocks: int) -> None:
+        for _ in range(blocks):
+            self._output.write((0,) * SAMPLES_PER_BLOCK)
+            self.stats.concealed_blocks += 1
+
+    def close(self) -> None:
+        self._client.close()
+        try:
+            self._output.close()
+        finally:
+            self._decoder.close()
+
+
+def run_ysf_listen(project_root: Path, *, seconds: float | None = None) -> int:
+    """Konsolen-Ablauf. Rückgabe 0 = Verbindung ohne Fehler beendet."""
+    from carendmr.audio.pcm_output import BufferedPcmOutput, PcmOutputError
+    from carendmr.vocoder import Md380DynarmicReceiveVocoder, VocoderUnavailableError
+
+    try:
+        config = load_ysf_config(project_root)
+    except YsfConfigError as error:
+        print(str(error))
+        return 2
+    try:
+        decoder = Md380DynarmicReceiveVocoder(project_root)
+    except VocoderUnavailableError as error:
+        print(f"Sprach-Codec nicht verfügbar: {error}")
+        return 2
+
+    output = BufferedPcmOutput(sample_rate=SAMPLE_RATE)
+    receiver = YsfReceiver(config, decoder=decoder, output=output)
+    print(f"Verbinde mit {config.display_name} ({config.host}:{config.port}) als {config.callsign} …")
+    print("Nur Empfang – es wird nichts gesendet. Ende mit Strg+C.")
+    try:
+        receiver.start()
+    except YsfConnectionError as error:
+        print(f"Verbindung fehlgeschlagen: {error}")
+        receiver.close()
+        return 2
+    except PcmOutputError as error:
+        print(f"Audioausgabe nicht möglich: {error}")
+        receiver.close()
+        return 2
+
+    deadline = time.monotonic() + seconds if seconds else None
+    try:
+        while not receiver.disconnected.is_set():
+            if deadline is not None and time.monotonic() >= deadline:
+                break
+            receiver.process(0.2)
+    except KeyboardInterrupt:
+        print("Abbruch mit Strg+C.")
+    finally:
+        receiver.close()
+
+    stats = receiver.stats
+    print("-" * 40)
+    print(f"Sprechende Stationen : {stats.talker_starts}")
+    print(f"DN-Sprachrahmen      : {stats.voice_frames}")
+    print(f"Verschleierte Blöcke : {stats.concealed_blocks}")
+    print(f"FICH-Fehler          : {stats.fich_errors}")
+    print(f"Dekodierfehler       : {stats.decode_errors}")
+    print(f"VW/andere Rahmen     : {stats.unsupported_frames}")
+    return 0 if not stats.disconnect_reason else 1

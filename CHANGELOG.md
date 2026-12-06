@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.1.270 – YSF/C4FM: anmelden und empfangen (DN-Modus)
+
+Wunsch 06.12.2026 („YSF jetzt umsetzen“), Reihenfolge „zuerst YSF, danach M17“.
+
+- Neu `carendmr/ysf/` (Qt-frei): YSF-Reflektor per UDP (Port 42000) – Anmeldung `YSFP`
+  (dreimal, dann alle 5 s), Abmeldung `YSFU`, Verlust nach 120 s Stille; nur Rufzeichen, kein Key.
+- Rahmenkopf (FICH): Viterbi (K=5), Golay(24,12), CRC-CCITT – unterscheidet Kopf, Sprache,
+  Ende sowie DN und VW.
+- DN-Sprache (V/D-Modus 2): 5 × 49 Bit AMBE+2 je Rahmen werden in DMR-AMBE (72 Bit) umgesetzt
+  und mit der vorhandenen MD380-Bridge dekodiert – kein neuer Codec. Mehrheitsentscheid über
+  die dreifach gesendeten Bits. Fehlende/kaputte Blöcke werden mit Stille überbrückt.
+- VW (IMBE) und V/D-Modus 1 werden erkannt und einmal angesagt, aber noch nicht abgespielt.
+- Start: `python main.py --ysf-listen` (optional `--duration`), Einstellungen in
+  `config/ysf.local.json` (Vorlage `config/ysf.example.json`). Sendet nichts.
+- Quellen: G4KLX YSFClients und MMDVM_CM YSF2DMR (GPLv2+), in Python neu umgesetzt;
+  geprüft gegen die Stille-Rahmen und Tabellen von Upstream. Doku `docs/YSF.md`.
+- Tests: `tests/test_ysf_021270.py` (u. a. Ablauf gegen nachgebauten Reflektor auf 127.0.0.1).
+
 ## 0.2.1.269 – DigiFunk: Web-Verwaltung im Heimnetz (Idee 17)
 
 Wunsch 06.12.2026 („11, 12, 13, 17, 18, 19 jetzt umsetzen“).

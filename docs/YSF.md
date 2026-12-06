@@ -1,0 +1,56 @@
+# YSF/C4FM in CarenDMR
+
+Stand 0.2.1.270: an einem **YSF-Reflektor anmelden und empfangen**, Sprache im
+**DN-Modus** (V/D-Modus 2, AMBE+2) wird abgespielt. Es wird **nichts gesendet**.
+Entscheidung „zuerst YSF, danach M17“: Nutzer 06.12.2026 (`docs/NOTIZEN.md`).
+
+## Technik
+
+- Code: `carendmr/ysf/` (Qt-frei) – `fec.py` (Golay, CRC, Faltungscode/Viterbi),
+  `protocol.py` (Pakete, FICH, DN-Sprache), `client.py` (UDP), `config.py`,
+  `listen.py` (Konsolen-Empfang).
+- Netz: UDP, Vorgabe-Port 42000. Anmeldung mit `YSFP` + Rufzeichen (dreimal), danach
+  alle 5 s; der Reflektor antwortet mit `YSFP`. Nach 120 s Stille gilt die Verbindung
+  als verloren. Abmelden mit dreimal `YSFU`. Kein Key, nur das Rufzeichen.
+- Sprache: Je Rahmen 5 × 49 Bit AMBE+2. CarenDMR setzt sie in das 72-Bit-Format von
+  DMR um (Golay + Verwürfelung) und dekodiert mit **derselben MD380-Bridge** wie bei
+  BrandMeister – kein neuer Codec. Die drei Wiederholungen je Bit werden per
+  Mehrheitsentscheid ausgewertet.
+- **VW** (Vollrate, IMBE) und V/D-Modus 1 werden erkannt und einmal angesagt, aber
+  noch nicht abgespielt. Viele Reflektoren mit Brücke zu DMR/WIRES-X senden DN.
+- Quellen (GPLv2+, in Python neu umgesetzt): G4KLX YSFClients (`YSFNetwork.cpp`,
+  `YSFFICH.cpp`, `YSFConvolution.cpp`, `Golay24128.cpp`, `CRC.cpp`) und MMDVM_CM
+  `YSF2DMR/ModeConv.cpp`. Details: `docs/UPSTREAM_PROVENANCE.md`.
+- Geprüft gegen Upstream-Werte (Stille-Rahmen YSF ↔ DMR, Golay- und PRNG-Tabellen).
+  **Noch nicht gegen einen echten Reflektor getestet.**
+
+## Einrichten
+
+```powershell
+cd C:\ABDevelop\CarenDMR
+Copy-Item config\ysf.example.json config\ysf.local.json
+notepad config\ysf.local.json
+```
+
+- `callsign`: eigenes Rufzeichen ohne Zusatz (z. B. `DK7EE`, höchstens 10 Zeichen).
+- `host` und `port`: Adresse des YSF-Reflektors (aus der Reflektorliste, z. B.
+  im Dashboard des Reflektors). CarenDMR gibt keinen Reflektor vor.
+- `reflector_name`: nur für die Ansage (frei, darf leer bleiben).
+- Die Datei ist gitignored.
+
+## Empfangen
+
+```powershell
+cd C:\ABDevelop\CarenDMR
+.\.venv\Scripts\python.exe main.py --ysf-listen
+```
+
+- Begrenzte Dauer: `--duration 300` (1–3600 s). Ende sonst mit Strg+C.
+- Ausgabe: „Verbunden mit …“, „DL1XYZ spricht.“, „DL1XYZ fertig nach 4,2 Sekunden.“,
+  am Ende eine Zusammenfassung (DN-Rahmen, FICH-Fehler, VW-Rahmen).
+- Voraussetzung: Sprach-Codec eingerichtet (wie für DMR).
+
+## Nächste Schritte
+
+Senden (DN), Reflektorliste, Einbau in Box (Netzwechsel) und DigiFunk, VW-Empfang
+(IMBE). Offene Punkte: `docs/offene-punkte.md`, Abschnitt „5. YSF/C4FM“.

@@ -74,6 +74,7 @@ Touch über USB. Handbuch: elecrow.com/download/Elecrow_7_Inch_HDMI_Display-C_Us
 
 Entscheidung Nutzer 06.12.2026: **zuerst YSF/C4FM, danach M17.** Gilt für Box und
 DigiFunk (`docs/offene-punkte.md`, `docs/offene-punkte-digifunk.md` Punkt 20).
+Stand 0.2.1.270: YSF-Empfang (DN) als Konsole, `docs/YSF.md`.
 
 - YSF/C4FM-Reflektoren (UDP 42000, nur Rufzeichen): DN-Modus nutzt AMBE+2 wie DMR
   → vorhandene MD380-Bridge reicht; Bridge-Räume oft mit WIRES-X/BM verbunden.
