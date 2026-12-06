@@ -140,6 +140,7 @@ class DigiFunkWindow(QMainWindow):
         self.autostart = autostart
         self._restart_requested = False
         self._closed = False
+        self._go_home = False                   # Drehregler lang: zurück in die Hauptansicht
         self._ptt_keys_down = 0
         self._message_until = 0.0
         self.panel = panel
@@ -302,18 +303,20 @@ class DigiFunkWindow(QMainWindow):
     def open_menu(self) -> None:
         """Menü zeigen. Aus einer Seite führt „Zurück“ wieder hierher (immer genau eine Ebene).
 
-        Zurück aus einer Seite (Knopf, Esc, Drehregler doppelt/lang, Taste „zurück“)
+        Zurück aus einer Seite (Knopf, Esc, Drehregler doppelt, Taste „zurück“)
         öffnet das Menü erneut, mit dem Fokus auf dem Eintrag der Seite. Was eine Seite
-        selbst abschließt (z. B. Favorit wählen), führt in die Hauptansicht.
+        selbst abschließt (z. B. Favorit wählen), und Drehregler lang führen in die
+        Hauptansicht.
         """
         focus = "favorites"
+        self._go_home = False
         while True:
             state = self.contacts.state() if self.contacts is not None else None
             menu = MenuDialog(self, self.language, state, focus=focus)
             menu.setStyleSheet(STYLE)
             menu.exec()
             if menu.choice in MENU_PAGES:
-                if self.open_page(menu.choice) and not self._closed:
+                if self.open_page(menu.choice) and not self._closed and not self._go_home:
                     focus = menu.choice
                     continue
             elif menu.choice == "language":
@@ -465,6 +468,24 @@ class DigiFunkWindow(QMainWindow):
         self.refresh()
         return True
 
+    def go_home(self) -> None:
+        """Alle offenen Fenster (Menü, Seiten, Auswahl, Rückfrage) schließen → Hauptansicht.
+
+        Die Fenster laufen ineinander geschachtelt (``exec``); ``_go_home`` sorgt dafür,
+        dass ``open_menu`` das Menü danach nicht wieder öffnet. Einstellungen sind schon
+        beim Ändern gespeichert, auch ein gerade bewegter Schieberegler.
+        """
+        self._go_home = True
+        for _ in range(20):                     # Schutz gegen Endlosschleife
+            modal = QApplication.activeModalWidget()
+            if modal is None or modal is self:
+                break
+            if isinstance(modal, QDialog):
+                modal.reject()
+            else:
+                modal.close()
+        self.refresh()
+
     def handle_panel_event(self, event: PanelEvent) -> None:
         """Bedienfeld → dieselben Wege wie Touch und Tastatur.
 
@@ -472,7 +493,8 @@ class DigiFunkWindow(QMainWindow):
         öffnet bzw. verbindet ihn (ohne Markierung: Menü), lang oder doppelt
         Drücken öffnet das Menü.
         In Menü und Seiten: Drehen wandert wie Pfeil hoch/runter, kurz drückt die
-        markierte Schaltfläche, doppelt oder lang geht eine Ebene zurück. PTT gilt immer.
+        markierte Schaltfläche, doppelt geht eine Ebene zurück, lang schließt alles
+        und führt in die Hauptansicht (Wunsch 06.12.2026). PTT gilt immer.
         """
         _log.info("Bedienfeld: %s %s %s", event.kind, event.name, event.press or event.steps)
         if event.kind == "ptt":
@@ -503,10 +525,13 @@ class DigiFunkWindow(QMainWindow):
             QApplication.sendEvent(modal, QKeyEvent(QEvent.Type.KeyPress, key,
                                                     Qt.KeyboardModifier.NoModifier))
         elif event.kind == "knob":
-            if isinstance(focus, LevelSlider) and focus.editing and event.press in ("long", "double"):
+            if event.press == "long":
+                self.go_home()                  # lang = ganz zurück in die Hauptansicht
+                return
+            if isinstance(focus, LevelSlider) and focus.editing and event.press == "double":
                 focus.set_editing(False)        # erst den Schieberegler verlassen
                 return
-            if event.press in ("long", "double"):
+            if event.press == "double":
                 modal.reject() if isinstance(modal, QDialog) else modal.close()
                 return
             if isinstance(focus, LevelSlider):

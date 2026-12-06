@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.232. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.233. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -25,12 +25,15 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       Autostart ein, Pi neu starten – startet DigiFunk? (`~/.config/autostart/digifunk.desktop`)
 - [ ] **0.2.1.224 Installationsskript:** am Pi einmal `bash packaging/install_digifunk.sh` – Ausgabe melden.
 - [ ] **0.2.1.225 Bedienfeld, Rest:** Lernmodus, Tasten 5–7.
-- [ ] **0.2.1.226 Drehregler/Startsperre:** im Menü Drehen wandert, kurz wählt, Doppelklick/lang
+- [ ] **0.2.1.226 Drehregler/Startsperre:** im Menü Drehen wandert, kurz wählt, Doppelklick
       zurück; zweiter Start → „DigiFunk läuft schon“.
 - [ ] **0.2.1.228 „Tasten belegen“, FAV:** je Taste eine Zeile „R1 | kurz: FAV 1 | lang: –“,
       Drehrichtung/Werkseinstellung klein unten; Lernmodus meldet „R2 · lang“; überall „FAV“.
 - [ ] **0.2.1.229 Schieberegler:** Lautstärke/Mikrofon antippen/ziehen; Drehregler: markieren,
       Drücken (grüner Rand), Drehen stellt, Drücken = fertig.
+- [ ] **0.2.1.233 Drehregler lang = Hauptansicht:** aus Menü, Seite, Auswahlliste, Rückfrage und
+      Schieberegler (grüner Rand) lang drücken → Hauptansicht; Doppelklick nur eine Ebene;
+      Taste „zurück“ eine Ebene; in der Hauptansicht öffnet lang weiter das Menü.
 - [ ] **0.2.1.230 Systeminfo:** WLAN mit Signal, Speicher, Karte, CPU-Temperatur, Laufzeit,
       Pi-Modell, Pi OS stimmen? Zurück → Seite System.
 
@@ -40,9 +43,6 @@ Zurzeit keine.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **Wunsch 06.12.: Drehregler lang = ganz zurück in die Hauptansicht** – aus jeder Tiefe (Seite,
-      Auswahlliste, Rückfrage, Menü) alles schließen. Doppelklick bleibt genau eine Ebene zurück.
-      Weg: in `window.handle_panel_event` alle offenen Dialoge schließen, `open_menu` nicht neu öffnen.
 - [ ] **Konzept E11, B9 und Ansagen (06.12.):** Gerätebetrieb ohne Pi-Desktop + Tastengriff zum
       Desktop; Ansagen (Piper); Sprachsteuerung „Hey Digi“ (Idee, Befehle sammeln).
       Claude klärt erst den Weg und stellt ihn vor.

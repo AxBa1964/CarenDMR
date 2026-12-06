@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.232
+# CarenDMR 0.2.1.233
+
+DigiFunk: Drehregler lang drücken führt aus jedem Menü direkt in die Hauptansicht, Doppelklick geht eine Ebene zurück.
+
+Aus 0.2.1.232:
 
 DigiFunk: Automatische Lautstärke (AGC) und Lautstärke bleiben nach „DigiFunk neu starten“ erhalten.
 

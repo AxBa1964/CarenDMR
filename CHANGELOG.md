@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.233 – DigiFunk – Drehregler lang = Hauptansicht, Doppelklick = eine Ebene
+
+- **Drehregler lang drücken = ganz zurück in die Hauptansicht (Wunsch 06.12.):** Aus jeder Tiefe (Menü, Seite, Auswahlliste, Rückfrage) schließt lang drücken alles; das Menü öffnet sich danach nicht wieder. Das gilt auch im Ändern-Modus eines Schiebereglers (grüner Rand); der eingestellte Wert bleibt gespeichert.
+- **Doppelklick** geht weiter genau eine Ebene zurück (im Schieberegler: erst den Ändern-Modus verlassen). Eine Taste mit der Funktion „zurück“ geht ebenfalls eine Ebene zurück. In der Hauptansicht öffnet lang drücken weiterhin das Menü.
+- Konzept (`docs/DIGIFUNK_KONZEPT.md`) angepasst. Box unverändert. Tests `tests/test_digifunk_lang_heim_021233.py`, darunter ein echt geschachtelter Ablauf Menü → Tasten belegen → Auswahlliste → lang.
+
 ## 0.2.1.232 – DigiFunk – AGC und Lautstärke überstehen den Neustart
 
 - **Fehler behoben: DigiFunk vergaß die automatische Lautstärke (AGC) nach „DigiFunk neu starten“** (Pi-Test 06.12.). Der Wert wurde zwar in `config/audio_send.local.json` gespeichert, beim Start aber nicht angewendet; der Funkkern startet mit AGC aus. DigiFunk setzt jetzt beim Start AGC und Empfangslautstärke aus der gespeicherten Datei, wie die Box es in `box/keypad/runner.py` tut (neu: `apply_saved_audio` in `carendmr/digifunk/radio.py`). Ohne gespeicherte Datei bleibt alles bei der Vorgabe.
