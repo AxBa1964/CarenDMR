@@ -136,6 +136,9 @@ CarenFM-Freigabe (Abschnitt 4).
       melden. Danach `--digifunk`: Drehen blättert, Drücken = Menü, PTT oben/10, LEDs, Lernmodus.
       Pi 06.12.: Prüfwerkzeug ok für Tasten 1–8, Drehregler-Taste, Drehen (±1), beide LEDs, kein
       SPI-Fehler. Noch: Platz 9–12 (GPIO4, 25, 8, 7) melden sich nicht – verkabelt?
+- [ ] **Vorschlag 06.12.: DigiFunk nur einmal starten** – Pi-Test 06.12.: per SSH gestartete 225
+      lief neben der Autostart-Instanz (224) → Ton belegt („Wiedergabegerät konnte nicht geöffnet
+      werden“), Anmeldung ERROR (gleiche Kennung). Sperre beim Start + Hinweis. Wartet auf Freigabe.
 - [ ] **Handmikrofon QHM-05 zurückgestellt** (06.12., zu fummelig): PTT über Taste 9/10. Stand der
       Messung und nächster Schritt (Pull-up 4,7–10 kΩ nach 3V3): Konzept, „Handmikrofon RT95“.
 - **0.2.1.220 DigiFunk-Kontakte: Pi-Test ok 04.12.** Schritt in der Ersteinrichtung folgt mit dieser.
