@@ -19,8 +19,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 - [ ] **0.2.1.215–218 Hauptansicht, Rest:** Leertaste als PTT, Ziffernfeld, Sprache umschalten,
       letzte TG nach Neustart.
-- [ ] **0.2.1.221 Menüseiten:** Mikrofon-Test-Spitze, Lautsprecherwahl, Neustart/Herunterfahren
-      (braucht `sudo` ohne Kennwort). Update suchen und installieren: Pi 06.12. ok.
+- [ ] **0.2.1.221 Menüseiten:** Mikrofon-Test-Spitze, Lautsprecherwahl (Update: Pi 06.12. ok; Neustart → 0.2.1.253).
 - [ ] **0.2.1.223 Ersteinrichtung + Autostart:** Menü → System → Ersteinrichtung einmal durchgehen;
       Autostart ein, Pi neu starten – startet DigiFunk? (`~/.config/autostart/digifunk.desktop`)
 - [ ] **0.2.1.224 Installationsskript:** am Pi einmal `bash packaging/install_digifunk.sh` – Ausgabe melden.
@@ -63,17 +62,14 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       mit Grund, Statuszeile „neuer Versuch in … s“; wieder verbinden → „Wieder verbunden: …“, Empfang geht?
 - [ ] **0.2.1.251 Pakete:** Paket speichern/laden, Stick einstecken → „Weitergeben …“/„Holen …“ geht; Gerät
       sichern, laden → Neustart, Passwort bleibt; Paket in Carens Box „Sicherung einspielen“ → FAV da, FM bleibt?
-- [ ] **0.2.1.252 Tastengriff zum Desktop:** R1 + R6 Pi 06.12. ok (Rückfrage, Desktop; vorher Massekabel ab).
-      Offen nur noch: Strg+Alt+D an der USB-Tastatur.
-- [ ] **0.2.1.253 Neustart/Herunterfahren:** Pi 06.12. (0.2.1.252): taten nichts. Jetzt mit Grund in der
-      Meldung; ggf. Freigabe nach Pi-Anleitung Abschnitt 16.
+- [ ] **0.2.1.252 Tastengriff zum Desktop:** R1 + R6 Pi 06.12. ok; offen nur Strg+Alt+D an der USB-Tastatur.
+- [ ] **0.2.1.253 Neustart/Herunterfahren:** geht jetzt, oder Meldung mit Grund? Ggf. Pi-Anleitung Abschnitt 16.
 - [ ] **0.2.1.254 Gerätebetrieb:** Pi 06.12.: nur DigiFunk, R1 + R6 → Desktop, Symbol, `status` ok.
       Offen: Schalter unter System aus → nach Neustart Pi-Desktop + Autostart? Wieder ein → nur DigiFunk?
 - [ ] **0.2.1.241 Kachel-Menü:** Menü als 4×2 Kacheln mit Symbolen, Kopfzeile mit Status. Drehen wandert
       Kachel für Kachel, Drücken öffnet; Pfeil hoch/runter springt eine Reihe. Lesbar, Farben ok?
-- [ ] **0.2.1.240 Logbuch:** Menü → Logbuch: Station wählen, „QSO loggen“ – steht in
-      `data/digifunk_qsos.adi`? UDP an das Logbuchprogramm im Heimnetz und QRZ.com (Schlüssel unter
-      Logbuch-Einstellungen) ankommen? Pi-Abschnitt 11.
+- [ ] **0.2.1.240 Logbuch:** „QSO loggen“ → steht in `data/digifunk_qsos.adi`? UDP ans Logbuchprogramm im
+      Heimnetz und QRZ.com (Schlüssel unter Logbuch-Einstellungen) angekommen? Pi-Abschnitt 11.
 - [ ] **0.2.1.230 Systeminfo:** WLAN mit Signal, Speicher, Karte, CPU-Temperatur, Laufzeit,
       Pi-Modell, Pi OS stimmen? Zurück → Seite System.
 
@@ -147,10 +143,8 @@ Codeplug sind der Vorsprung gegenüber anderen Geräten – bei jeder neuen Funk
 
 ## Zurückgestellt (nur auf ausdrückliche Nachfrage)
 
-Bewusst auf später verschoben (Nutzer). Bei „offene Punkte“ / „nächste Schritte“ **nicht** mit
-aufzählen, nur nennen, wie viele hier stehen. Behandeln erst, wenn der Nutzer danach fragt.
+Vom Nutzer auf später verschoben – bei „offene Punkte“ nicht aufzählen, nur die Anzahl nennen (CLAUDE.md).
 
-- [ ] **Desktop-Symbol fragt nach** (06.12., 0.2.1.254): Antippen zeigt „Execute / Execute in Terminal /
-      Open / Cancel“, „Execute“ startet DigiFunk. Kommt vom Dateimanager (`pcmanfm-pi`), auch ohne
-      Ausführbar-Recht. Möglicher Weg: Einstellung `quick_exec` (libfm) – gilt aber für alle Dateien;
-      am Pi erst prüfen, ob es sie gibt.
+- [ ] **Desktop-Symbol fragt nach** (06.12., 0.2.1.254): „Execute / Execute in Terminal / Open / Cancel“;
+      „Execute“ startet. Kommt von `pcmanfm-pi`, auch ohne Ausführbar-Recht. Weg vielleicht `quick_exec`
+      (libfm) – gilt aber für alle Dateien; am Pi erst prüfen, ob es die Einstellung gibt.

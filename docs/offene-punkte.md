@@ -67,7 +67,6 @@ Arbeitsweise mit `main` und Sitzungen: `CLAUDE.md`, Abschnitt „Git".
 
 ## Zurückgestellt (nur auf ausdrückliche Nachfrage)
 
-Bewusst auf später verschoben (Nutzer). Bei „offene Punkte“ / „nächste Schritte“ **nicht** mit
-aufzählen, nur nennen, wie viele hier stehen. Behandeln erst, wenn der Nutzer danach fragt.
+Vom Nutzer auf später verschoben – bei „offene Punkte“ nicht aufzählen, nur die Anzahl nennen (CLAUDE.md).
 
 - (zurzeit nichts)
