@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.247
+# CarenDMR 0.2.1.248
+
+DigiFunk: Funkrunden haben jetzt eine eigene Kachel im Menü und können auf Wunsch aufgezeichnet werden (30 bis 120 Minuten, Ordner Mitschnitte). Die Sprache der Oberfläche steht unter Einstellungen.
+
+Aus 0.2.1.247:
 
 DigiFunk: Timer für Funkrunden – unter Favoriten → „Funkrunden …“ Runden mit Wochentagen und Uhrzeit anlegen. DigiFunk erinnert vorher und schaltet zur Uhrzeit auf die TG um; gesendet wird nie automatisch, „zurück“ führt zum vorigen Kanal.
 

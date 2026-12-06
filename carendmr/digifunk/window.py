@@ -35,7 +35,7 @@ from carendmr.digifunk.dialogs import ConfirmDialog, FocusDialog, LevelSlider, N
 from carendmr.digifunk.i18n import tr
 from carendmr.digifunk.panel import Panel, PanelEvent
 from carendmr.digifunk.radio import VOLUME_MAX, Channel, DigiFunkRadio, RadioStatus, format_age
-from carendmr.digifunk.settings import LANGUAGES, LastChannel, SettingsStore
+from carendmr.digifunk.settings import LastChannel, SettingsStore
 from carendmr.digifunk.style import MAX_TALKGROUP_DIGITS, STYLE, TOUCH_HEIGHT  # noqa: F401
 
 from carendmr.version import get_version
@@ -69,8 +69,9 @@ def contacts_label(state: ContactsState, language: str) -> str:
     return f"{tr('contacts_update', language)} ({detail})"
 
 
-MENU_PAGES = ("favorites", "audio", "logbook", "keys", "system", "settings")
-MENU_TILES = MENU_PAGES + ("contacts", "language")     # 4×2 Kacheln (0.2.1.241)
+MENU_PAGES = ("favorites", "audio", "logbook", "keys", "system", "settings", "rounds")
+# 4×2 Kacheln (0.2.1.241); „Funkrunden“ statt „Sprache“, die liegt unter Einstellungen (0.2.1.248)
+MENU_TILES = ("favorites", "audio", "logbook", "keys", "system", "settings", "contacts", "rounds")
 TILE_COLUMNS = 4
 TILE_ICON_PX = 88
 ICON_DIR = Path(__file__).resolve().parent / "icons"
@@ -171,7 +172,6 @@ class MenuDialog(FocusDialog):
         details = {
             "contacts": contacts_label(contacts, language) if contacts is not None
             else tr("contacts_update", language),
-            "language": self._language_label(language),
         }
         grid = QGridLayout()
         grid.setSpacing(14)
@@ -218,11 +218,6 @@ class MenuDialog(FocusDialog):
                 self.buttons[MENU_TILES[index]].setFocus()
                 return
         super().keyPressEvent(event)
-
-    @staticmethod
-    def _language_label(language: str) -> str:
-        other = LANGUAGES[(LANGUAGES.index(language) + 1) % len(LANGUAGES)]
-        return f"{tr('language', language)} → {tr('language', other)}"
 
     def _choose(self, key: str) -> None:
         self.choice = key
@@ -390,6 +385,8 @@ class DigiFunkWindow(QMainWindow):
             self.voice_command()
         elif action is Action.LOG_QSO:
             self.log_last_qso()
+        elif action is Action.RECORD and self._recording() is not None:
+            self.stop_round_recording()      # laufende Aufzeichnung einer Funkrunde beenden
         elif action in (Action.WHO_WAS_THAT, Action.INFO, Action.RECORD):
             self.show_message(tr("not_available", self.language))
         elif action is Action.BACK:
@@ -429,9 +426,56 @@ class DigiFunkWindow(QMainWindow):
                 text = tr("rnd.started", lang, name=item.label(), talkgroup=item.talkgroup)
             else:
                 text = tr("rnd.starts", lang, name=item.label(), talkgroup=item.talkgroup)
+            if item.record_minutes:
+                text += " " + self.start_round_recording(item, event.at)
             _log.info("Funkrunde %s: %s", item.label(), text)
             self.round_notice(text)
             self.rounds.done(event)
+
+    # ------------------------------------------------- Aufzeichnung (0.2.1.248)
+    def _recording(self):
+        """Laufende Aufzeichnung einer Funkrunde oder None."""
+        recorder = self.radio.recorder()
+        return recorder if recorder is not None and recorder.active else None
+
+    def start_round_recording(self, item, begin: datetime) -> str:
+        """Aufzeichnung ab Beginn der Runde; Text für die Meldung."""
+        lang = self.language
+        recorder = self.radio.recorder()
+        if recorder is None:
+            return tr("rnd.rec_unavailable", lang)
+        try:
+            recorder.start(item.label(), item.talkgroup, item.record_minutes, now=begin)
+        except OSError as error:
+            _log.warning("Funkrunde %s: Aufzeichnung nicht möglich: %s", item.label(), error)
+            return tr("rnd.rec_failed", lang, error=str(error))
+        self.update_recording()
+        return tr("rnd.rec_started", lang, minutes=item.record_minutes)
+
+    def update_recording(self) -> None:
+        """Eigene Durchgänge nur auf der TG der Runde; nach Ablauf der Zeit abschließen."""
+        recorder = self.radio.recorder()
+        if recorder is None or not recorder.active:
+            return
+        here = self.radio.channel
+        recorder.on_round_channel = bool(here is not None and here.call_type == "group"
+                                         and here.talkgroup == recorder.talkgroup)
+        if recorder.expired():
+            self.stop_round_recording()
+
+    def stop_round_recording(self) -> None:
+        recorder = self.radio.recorder()
+        if recorder is None or not recorder.active:
+            return
+        label = recorder.label
+        try:
+            path = recorder.stop()
+        except OSError as error:
+            _log.warning("Aufzeichnung nicht abgeschlossen: %s", error)
+            path = None
+        lang = self.language
+        self.round_notice(tr("rnd.rec_saved", lang, name=label, file=f"{path.parent.name}/{path.name}")
+                          if path is not None else tr("rnd.rec_empty", lang, name=label))
 
     def round_notice(self, text: str) -> None:
         """Funkrunde: immer anzeigen (länger), gesprochen, wenn die Quittung Sprache nutzt."""
@@ -662,11 +706,6 @@ class DigiFunkWindow(QMainWindow):
                 if self.open_page(menu.choice) and not self._closed and not self._go_home:
                     focus = menu.choice
                     continue
-            elif menu.choice == "language":
-                other = LANGUAGES[(LANGUAGES.index(self.language) + 1) % len(LANGUAGES)]
-                self.settings.update(language=other)
-                focus = "language"          # im Menü bleiben, Texte in der neuen Sprache
-                continue
             elif menu.choice == "contacts":
                 self.update_contacts()
             elif menu.choice == "quit":
@@ -696,8 +735,7 @@ class DigiFunkWindow(QMainWindow):
             if service is None:
                 return None
             editor = FavoritesEditor(service, self.radio.network, self.radio.backend.channel_name)
-            return pages.FavoritesPage(self, lang, editor, self.radio.select,
-                                       rounds_page=lambda parent: self.build_page("rounds", parent))
+            return pages.FavoritesPage(self, lang, editor, self.radio.select)
         if key == "audio":
             return pages.AudioPage(self, lang, self.radio, self.radio.audio_controls(),
                                    self.settings.settings.volume_step)
@@ -980,6 +1018,7 @@ class DigiFunkWindow(QMainWindow):
         self.render(status, lang)
         self.handle_voice_events()
         self.poll_logbook()
+        self.update_recording()
         if time.monotonic() - self._rounds_checked >= ROUNDS_CHECK_SECONDS:
             self._rounds_checked = time.monotonic()
             self.check_rounds()
@@ -1021,6 +1060,9 @@ class DigiFunkWindow(QMainWindow):
                 from carendmr.digifunk.pages import back_label
 
                 mode += " · " + tr("cb.back_to", lang, channel=back_label(self.radio.return_channel))
+            recorder = self._recording()
+            if recorder is not None:
+                mode += " · " + tr("rnd.rec_running", lang, minutes=max(1, -(-int(recorder.remaining_seconds()) // 60)))
             self.mode_label.setText(mode)
 
         for index, (button, slot) in enumerate(zip(self.hot_buttons, self.radio.hotlist()), start=1):
@@ -1062,6 +1104,12 @@ class DigiFunkWindow(QMainWindow):
 
     def closeEvent(self, event) -> None:  # noqa: N802
         self._closed = True
+        try:
+            recorder = self.radio.recorder()
+            if recorder is not None:
+                recorder.stop()            # Datei abschließen
+        except Exception as error:
+            _log.warning("Aufzeichnung nicht abgeschlossen: %s", error)
         if self.voice is not None:
             self.voice.close()
         self._timer.stop()

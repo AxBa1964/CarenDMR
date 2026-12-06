@@ -43,5 +43,5 @@ QToolButton#tile[tile="keys"] { background: qlineargradient(x1:0, y1:0, x2:0, y2
 QToolButton#tile[tile="system"] { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #163a5c, stop:1 #0b1e30); }
 QToolButton#tile[tile="settings"] { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #46195a, stop:1 #240d2e); }
 QToolButton#tile[tile="contacts"] { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #124d48, stop:1 #0a2826); }
-QToolButton#tile[tile="language"] { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #1a3d5c, stop:1 #0d1f30); }
+QToolButton#tile[tile="rounds"] { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #5c2a1a, stop:1 #2e150d); }
 """ % TOUCH_HEIGHT

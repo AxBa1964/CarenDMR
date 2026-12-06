@@ -58,16 +58,10 @@ class FavoritesPage(Page):
     """Favoriten wählen, anlegen, löschen, sortieren, TS/Rufart, FAV 1–4."""
 
     def __init__(self, parent: QWidget | None, language: str, editor: FavoritesEditor,
-                 on_select: Callable[[Channel], None],
-                 rounds_page: Callable[[QWidget], "Page"] | None = None) -> None:
+                 on_select: Callable[[Channel], None]) -> None:
         super().__init__(parent, language, tr("page.favorites", language))
         self.editor = editor
         self.on_select = on_select
-        self.rounds_page = rounds_page
-        if rounds_page is not None:                 # Funkrunden (0.2.1.247)
-            self.rounds_button = QPushButton(tr("rnd.open", language))
-            self.rounds_button.clicked.connect(self.open_rounds)
-            self.add_footer_button(self.rounds_button)
         self.editor.seed_defaults()
         self.selected: int | None = 0 if self.editor.favorites() else None
 
@@ -193,13 +187,6 @@ class FavoritesPage(Page):
         if self._current() is not None:
             self._run(lambda: self.editor.toggle_call_type(self.selected))
             self.rebuild()
-
-    def open_rounds(self) -> None:
-        page = self.rounds_page(self)
-        if self.isFullScreen():
-            page.show_fullscreen_like(self)
-        page.exec()             # Zurück führt wieder auf die Seite Favoriten
-        self.rounds_button.setFocus()
 
     def put_on_hotlist(self, slot: int) -> None:
         channel = self._current()
@@ -733,6 +720,14 @@ class SystemInfoPage(Page):
         super().done(result)
 
 
+def language_label(language: str) -> str:
+    """„Sprache: Deutsch → Language: English“."""
+    from carendmr.digifunk.settings import LANGUAGES
+
+    other = LANGUAGES[(LANGUAGES.index(language) + 1) % len(LANGUAGES)] if language in LANGUAGES else LANGUAGES[0]
+    return f"{tr('language', language)} → {tr('language', other)}"
+
+
 class SettingsPage(Page):
     """Menü → System → Einstellungen: Sprachassistent (0.2.1.235), später mehr.
 
@@ -750,6 +745,9 @@ class SettingsPage(Page):
         self.voice_state = voice_state
         self.tx_limit = tx_limit
         _area, column = make_scroll(self.body)
+        self.language_button = QPushButton()            # Sprache der Oberfläche (0.2.1.248)
+        self.language_button.clicked.connect(self.next_language)
+        column.addWidget(self.language_button)
         self.voice_button = QPushButton()
         self.voice_button.setCheckable(True)
         self.voice_button.clicked.connect(self.toggle_voice)
@@ -763,10 +761,10 @@ class SettingsPage(Page):
         self.echo_button.clicked.connect(self.toggle_echo)
         for widget in (self.voice_button, self.wake_button, self.echo_button, self.feedback_button):
             column.addWidget(widget)
-        hint = QLabel(tr("set.voice_hint", language))
-        hint.setObjectName("hint")
-        hint.setWordWrap(True)
-        column.addWidget(hint)
+        self.voice_hint = QLabel(tr("set.voice_hint", language))
+        self.voice_hint.setObjectName("hint")
+        self.voice_hint.setWordWrap(True)
+        column.addWidget(self.voice_hint)
         self.state_label = QLabel()
         self.state_label.setWordWrap(True)
         column.addWidget(self.state_label)
@@ -785,7 +783,7 @@ class SettingsPage(Page):
         self._timer.timeout.connect(self.update_texts)
         self._timer.start(JOB_POLL_MS)
         self.update_texts()
-        self.voice_button.setFocus()
+        self.language_button.setFocus()
 
     def _changed(self, **changes) -> None:
         self.settings.update(**changes)
@@ -794,6 +792,21 @@ class SettingsPage(Page):
                 self.on_change()
             except Exception as error:      # Einstellungen sind gespeichert, Start später
                 self.show_message(tr("voice.error", self.language, error=str(error)))
+        self.update_texts()
+
+    def next_language(self) -> None:
+        """Sprache umschalten; die Seite übernimmt die neuen Texte sofort."""
+        from carendmr.digifunk.settings import LANGUAGES
+
+        other = LANGUAGES[(LANGUAGES.index(self.language) + 1) % len(LANGUAGES)] \
+            if self.language in LANGUAGES else LANGUAGES[0]
+        self.settings.update(language=other)
+        self.language = other
+        title = tr("page.settings", other)
+        self.setWindowTitle(title)
+        self.title_label.setText(title)
+        self.back_button.setText(tr("back", other))
+        self.voice_hint.setText(tr("set.voice_hint", other))
         self.update_texts()
 
     def toggle_voice(self) -> None:
@@ -831,6 +844,7 @@ class SettingsPage(Page):
     def update_texts(self) -> None:
         current = self.settings.settings
         lang = self.language
+        self.language_button.setText(language_label(lang))
         self.min_call_button.setText(tr("set.min_call", lang, seconds=current.min_call_seconds)
                                      if current.min_call_seconds else tr("set.min_call_off", lang))
         seconds = current.tx_warning_seconds
@@ -1249,6 +1263,8 @@ def round_text(item, language: str) -> str:
     parts.append(tr("rnd.remind_short", language, minutes=item.remind_minutes) if item.remind_minutes
                  else tr("rnd.no_remind", language))
     parts.append(tr("rnd.switch_short" if item.switch else "rnd.no_switch_short", language))
+    if item.record_minutes:
+        parts.append(tr("rnd.record_short", language, minutes=item.record_minutes))
     if not item.enabled:
         parts.append(tr("rnd.disabled_short", language))
     return head + "\n" + " · ".join(parts)
@@ -1380,6 +1396,9 @@ class RoundEditPage(Page):
         self.enabled_button = QPushButton()
         self.enabled_button.setCheckable(True)
         self.enabled_button.clicked.connect(self.toggle_enabled)
+        self.record_button = QPushButton()                  # Aufzeichnen (0.2.1.248)
+        self.record_button.setCheckable(True)
+        self.record_button.clicked.connect(self.next_record)
         grid.addWidget(self.name_button, 0, 0)
         grid.addWidget(self.tg_button, 0, 1)
         grid.addWidget(self.time_button, 1, 0)
@@ -1395,10 +1414,11 @@ class RoundEditPage(Page):
         grid.addLayout(days, 2, 0, 1, 2)
         grid.addWidget(self.remind_button, 3, 0)
         grid.addWidget(self.switch_button, 3, 1)
-        grid.addWidget(self.enabled_button, 4, 0)
+        grid.addWidget(self.record_button, 4, 0)
+        grid.addWidget(self.enabled_button, 4, 1)
         self.save_button = QPushButton(tr("rnd.save", language))
         self.save_button.clicked.connect(self.save)
-        grid.addWidget(self.save_button, 4, 1)
+        self.footer.insertWidget(0, self.save_button, 1)
         column.addLayout(grid)
         column.addStretch(1)
         self.update_texts()
@@ -1467,6 +1487,13 @@ class RoundEditPage(Page):
     def toggle_enabled(self) -> None:
         self._set(enabled=not self.draft.enabled)
 
+    def next_record(self) -> None:
+        from carendmr.digifunk.rounds import RECORD_CHOICES
+
+        current = self.draft.record_minutes
+        index = RECORD_CHOICES.index(current) if current in RECORD_CHOICES else 0
+        self._set(record_minutes=RECORD_CHOICES[(index + 1) % len(RECORD_CHOICES)])
+
     def save(self) -> None:
         from carendmr.digifunk.rounds import RoundsError
 
@@ -1491,3 +1518,6 @@ class RoundEditPage(Page):
         self.switch_button.setText(tr("rnd.switch_on" if item.switch else "rnd.switch_off", lang))
         self.enabled_button.setChecked(item.enabled)
         self.enabled_button.setText(tr("rnd.enabled_on" if item.enabled else "rnd.enabled_off", lang))
+        self.record_button.setChecked(bool(item.record_minutes))
+        self.record_button.setText(tr("rnd.record", lang, minutes=item.record_minutes)
+                                   if item.record_minutes else tr("rnd.record_off", lang))

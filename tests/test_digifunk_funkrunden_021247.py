@@ -133,8 +133,6 @@ def test_rounds_page_new_edit_remove(qt, tmp_path, monkeypatch):  # noqa: F811
     from carendmr.digifunk import pages
 
     window, _backend, _radio = make_window(tmp_path)
-    favorites = window.build_page("favorites")
-    assert favorites.rounds_button.text() == "Funkrunden …"
     page = window.build_page("rounds")
     assert page.list_buttons == [] and "Keine aktive" in page.next_label.text()
     edit = pages.RoundEditPage(page, "de", window.rounds.store, Round())

@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.2.1.248 – DigiFunk: Funkrunden als Kachel und aufzeichnen, Sprache unter Einstellungen
+
+Wunsch 06.12.2026 („Funkrunde als Kachel und Sprache unter Einstellungen“, „entfernen, noch
+Funkrunden optional aufzeichnen, jetzt umsetzen“).
+
+- **Menü:** Kachel **„Funkrunden“** statt „Sprache“ (Symbol `icons/rounds.svg`, eigenes PNG möglich).
+  Der Fußknopf „Funkrunden …“ auf der Seite Favoriten ist entfernt.
+- **Einstellungen:** oberster Knopf **„Sprache: Deutsch → Language: English“**; die Seite wechselt
+  die Texte sofort.
+- **Funkrunden optional aufzeichnen:** „Aufzeichnen: aus / 30 / 60 / 90 / 120 Min.“ je Runde.
+  Ab Beginn wird aufgenommen – Empfang nur von der TG der Runde, eigene Durchgänge nur, solange
+  DigiFunk auf dieser TG steht. WAV 8 kHz mono, fortlaufend geschrieben (nicht im Speicher), lange
+  Pausen auf 1 s gekürzt, ohne Ton keine Datei. Ablage `Mitschnitte/Funkrunde_<Datum>_<Uhrzeit>_<Name>.wav`.
+- Hauptansicht zeigt „● Aufnahme, noch N Min.“; die Taste **„Aufnahme“** beendet eine laufende
+  Aufnahme vorzeitig (sonst wie bisher „kommt später“); Programmende schließt die Datei ab.
+- Abgriff über die freien Beobachter des Funkkerns (`set_decoded_pcm_callback`,
+  `set_tx_pcm_observer`) in `digifunk/radio.py` (`make_recorder`); neu `digifunk/round_recorder.py`.
+  Desktop und Box unverändert.
+- Funkrunde bearbeiten: „Speichern“ steht jetzt unten neben „Zurück“.
+- Tests: `tests/test_digifunk_rundenaufnahme_021248.py`, angepasst `test_digifunk_kacheln_021241.py`,
+  `test_digifunk_funkrunden_021247.py`.
+
 ## 0.2.1.247 – DigiFunk: Timer für Funkrunden
 
 Wunsch 06.12.2026 („Sprachbefehl Rückruf und timer jetzt umsetzen“).

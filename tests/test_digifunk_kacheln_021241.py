@@ -20,11 +20,11 @@ from tests.test_digifunk_zurueck_021227 import FakeMenu, run_menu
 
 def test_eight_tiles_with_icons(qt):  # noqa: F811
     assert MENU_TILES == ("favorites", "audio", "logbook", "keys", "system", "settings",
-                          "contacts", "language")
+                          "contacts", "rounds")      # „Sprache“ → Einstellungen (0.2.1.248)
     menu = MenuDialog(None, "de")
     texts = [menu.buttons[key].text() for key in MENU_TILES]
     assert texts == ["Favoriten", "Audio", "Logbuch", "Tasten", "System", "Einstellungen",
-                     "Kontakte", "Sprache"]
+                     "Kontakte", "Funkrunden"]
     for key in MENU_TILES:
         assert (ICON_DIR / f"{key}.svg").is_file()
         assert not tile_icon(key).isNull(), key
@@ -61,9 +61,9 @@ def test_focus_shows_detail_and_status(qt):  # noqa: F811
     assert menu.focusWidget() is menu.buttons["keys"]
     assert menu.detail_label.text() == "Tasten belegen"
     assert menu.status_label.text() == "● verbunden · TG 91 · VOL 100"
-    menu.buttons["language"].setFocus()
+    menu.buttons["rounds"].setFocus()
     qt.processEvents()
-    assert menu.detail_label.text() == "Sprache: Deutsch → Language: English"
+    assert menu.detail_label.text() == "Funkrunden"
     menu.reject()
 
 
@@ -102,12 +102,11 @@ def test_settings_tile_opens_settings_page(qt, tmp_path):  # noqa: F811
     window.close()
 
 
-def test_language_tile_stays_in_menu(qt, tmp_path, monkeypatch):  # noqa: F811
+def test_rounds_tile_opens_page_and_returns(qt, tmp_path, monkeypatch):  # noqa: F811
     window, _backend, _radio = make_window(tmp_path)
-    opened = run_menu(monkeypatch, window, ["language", "close"], [])
-    assert opened == []
-    assert window.language == "en"
-    assert FakeMenu.focus_seen == ["favorites", "language"]   # Menü neu, Fokus auf „Sprache“
+    opened = run_menu(monkeypatch, window, ["rounds", "close"], [True])
+    assert opened == ["rounds"]
+    assert FakeMenu.focus_seen == ["favorites", "rounds"]     # Zurück → Menü, Fokus auf „Funkrunden“
     window.close()
 
 

@@ -367,12 +367,22 @@ Rufzeichen in der Quittung werden buchstabiert gesprochen.
 
 ## 12. Funkrunden (ab 0.2.1.247)
 
-**Favoriten → „Funkrunden …“**: Runde anlegen mit Name, Talkgroup, Zeitschlitz, Wochentagen und
+**Menü → Kachel „Funkrunden“** (bis 0.2.1.247: Favoriten → „Funkrunden …“): Runde anlegen mit Name, Talkgroup, Zeitschlitz, Wochentagen und
 Uhrzeit. DigiFunk **erinnert** vorher (aus, 5, 10, 15 oder 30 Minuten) und **schaltet zur Uhrzeit auf
 die TG um** (abschaltbar: „nur erinnern“). **Gesendet wird nie automatisch.** Läuft gerade eine
 Sendung, wartet die Umschaltung bis danach; bis 10 Minuten nach Beginn wird noch umgeschaltet.
 Die Taste **„zurück“** (oder „Hey Digi, zurück“) führt zum Kanal vor der Runde. Meldungen erscheinen
 20 Sekunden in der Hauptansicht und werden bei Rückmeldung „Sprache“ auch gesprochen.
+
+**Aufzeichnen (ab 0.2.1.248):** In der Runde „Aufzeichnen“ auf 30, 60, 90 oder 120 Minuten stellen.
+Ab Beginn der Runde wird für diese Zeit aufgenommen – nur der Empfang auf der TG der Runde und die
+eigenen Durchgänge, solange DigiFunk auf dieser TG steht. Lange Pausen werden auf 1 Sekunde gekürzt.
+Die Hauptansicht zeigt „● Aufnahme, noch N Min.“; eine Taste mit **„Aufnahme“** belegen (Menü →
+Tasten) beendet sie vorzeitig, Programmende schließt sie ebenfalls ab. Die Datei liegt im Datenordner
+unter `Mitschnitte/Funkrunde_<Datum>_<Uhrzeit>_<Name>.wav` (8 kHz, mono, ca. 1 MB je Minute Ton).
+Ohne jeden Ton bleibt keine Datei liegen.
+
+Die **Sprache der Oberfläche** steht seit 0.2.1.248 unter **Menü → Einstellungen** (oberster Knopf).
 
 Gespeichert in `config/digifunk_runden.local.json`. Uhrzeit des Pi prüfen:
 

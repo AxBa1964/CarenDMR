@@ -127,6 +127,24 @@ def apply_saved_audio(project_root: Path, operation) -> bool:
     return True
 
 
+def make_recorder(core):
+    """Aufzeichnung für Funkrunden an Empfang und Senden des Kerns hängen (0.2.1.248) oder None.
+
+    DigiFunk nutzt die Desktop-Dienste nicht; die beiden Beobachter des Kerns sind darum frei.
+    """
+    try:
+        from carendmr.digifunk.round_recorder import RoundRecorder
+
+        recorder = RoundRecorder(Path(core.project_root))
+        core.receive_service.set_decoded_pcm_callback(
+            lambda _source, talkgroup, _slot, _stream, samples, _errors=0: recorder.add_rx(talkgroup, samples))
+        core.audio_send_service.set_tx_pcm_observer(recorder.add_tx)
+        return recorder
+    except Exception as error:   # Aufzeichnung darf den Start nie verhindern
+        _log.warning("Aufzeichnung nicht verfügbar: %s", error)
+        return None
+
+
 def make_logbook(core):
     """Logbuch zum Funkkern (Empfangshistorie des Kerns) oder None."""
     try:
@@ -165,11 +183,13 @@ class DmrBackend:
         self._core = core
         self.audio = None
         self.logbook = None
+        self.recorder = None
         if core is not None:
             from carendmr.digifunk.menu_services import AudioControls
 
             self.audio = AudioControls(core, operation)   # Menüseite „Audio“ (0.2.1.221)
             self.logbook = make_logbook(core)               # Menüseite „Logbuch“ (0.2.1.240)
+            self.recorder = make_recorder(core)             # Funkrunden aufzeichnen (0.2.1.248)
 
     def tx_limit_seconds(self) -> int:
         """Sendezeitlimit des Funkkerns in Sekunden (0 = unbegrenzt)."""
@@ -295,6 +315,10 @@ class DigiFunkRadio:
     def logbook(self):
         """Logbuch des aktuellen Netzes (``DigiLogbook``) oder None."""
         return getattr(self.backend, "logbook", None)
+
+    def recorder(self):
+        """Aufzeichnung für Funkrunden (``RoundRecorder``) oder None."""
+        return getattr(self.backend, "recorder", None)
 
     # ------------------------------------------------------------ Kanäle
     def favorites(self) -> tuple[Channel, ...]:

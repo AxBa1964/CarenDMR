@@ -2,7 +2,8 @@
 
 Eine Funkrunde hat Name, Talkgroup, Zeitschlitz, Wochentage und Uhrzeit. Vorher
 erinnert DigiFunk (Vorgabe 5 Minuten), zur Uhrzeit schaltet es auf die TG um –
-gesendet wird nie automatisch. Gespeichert in ``config/digifunk_runden.local.json``.
+gesendet wird nie automatisch. Auf Wunsch wird die Runde aufgezeichnet (0.2.1.248,
+``digifunk/round_recorder.py``). Gespeichert in ``config/digifunk_runden.local.json``.
 """
 from __future__ import annotations
 
@@ -17,6 +18,7 @@ _log = logging.getLogger("carendmr.digifunk")
 
 ROUNDS_FILE = "digifunk_runden.local.json"
 REMIND_CHOICES = (0, 5, 10, 15, 30)       # Minuten vorher, 0 = keine Erinnerung
+RECORD_CHOICES = (0, 30, 60, 90, 120)     # Aufzeichnung in Minuten ab Beginn, 0 = aus (0.2.1.248)
 START_GRACE = timedelta(minutes=10)       # so lange nach Beginn wird noch umgeschaltet
 WEEKDAYS = {"de": ("Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"),
             "en": ("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")}
@@ -36,6 +38,7 @@ class Round:
     remind_minutes: int = 5
     switch: bool = True
     enabled: bool = True
+    record_minutes: int = 0
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:8])
 
     @property
@@ -74,8 +77,9 @@ def _validated(item: Round) -> Round:
     start = parse_time(item.start).strftime("%H:%M")
     remind = item.remind_minutes if item.remind_minutes in REMIND_CHOICES else 5
     timeslot = item.timeslot if item.timeslot in (1, 2) else 2
+    record = item.record_minutes if item.record_minutes in RECORD_CHOICES else 0
     return replace(item, talkgroup=int(item.talkgroup), days=days, start=start,
-                   remind_minutes=remind, timeslot=timeslot, name=str(item.name).strip()[:40])
+                   remind_minutes=remind, timeslot=timeslot, record_minutes=record, name=str(item.name).strip()[:40])
 
 
 class RoundsStore:
@@ -95,6 +99,7 @@ class RoundsStore:
                     timeslot=int(entry.get("timeslot", 2)), days=tuple(entry.get("days", ())),
                     start=str(entry.get("start", "")), remind_minutes=int(entry.get("remind_minutes", 5)),
                     switch=entry.get("switch") is not False, enabled=entry.get("enabled") is not False,
+                    record_minutes=int(entry.get("record_minutes", 0)),
                     id=str(entry.get("id") or uuid.uuid4().hex[:8]))))
             except (RoundsError, TypeError, ValueError, AttributeError) as error:
                 _log.warning("Funkrunde übersprungen: %s", error)

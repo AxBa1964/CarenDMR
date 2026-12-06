@@ -253,14 +253,13 @@ TEXTS: dict[str, dict[str, str]] = {
     # Funkrunden (0.2.1.247)
     "page.rounds": {"de": "Funkrunden", "en": "Nets"},
     "page.round_edit": {"de": "Funkrunde bearbeiten", "en": "Edit net"},
-    "rnd.open": {"de": "Funkrunden …", "en": "Nets …"},
     "rnd.new": {"de": "Neue Funkrunde", "en": "New net"},
     "rnd.edit": {"de": "Ändern", "en": "Edit"},
     "rnd.remove": {"de": "Löschen", "en": "Delete"},
     "rnd.none": {"de": "Noch keine Funkrunde angelegt.", "en": "No nets yet."},
     "rnd.next": {"de": "Nächste: {name} am {when}", "en": "Next: {name} on {when}"},
     "rnd.next_none": {"de": "Keine aktive Funkrunde.", "en": "No active net."},
-    "rnd.hint": {"de": "DigiFunk erinnert vorher und schaltet zur Uhrzeit auf die TG um – gesendet wird nie automatisch. „zurück“ führt danach zum vorigen Kanal.", "en": "DigiFunk reminds you beforehand and switches to the TG on time – it never transmits by itself. “back” returns to the previous channel."},
+    "rnd.hint": {"de": "DigiFunk erinnert vorher und schaltet zur Uhrzeit auf die TG um – gesendet wird nie automatisch. „zurück“ führt danach zum vorigen Kanal. Auf Wunsch wird die Runde aufgezeichnet (Ordner Mitschnitte); die Taste „Aufnahme“ beendet sie vorzeitig.", "en": "DigiFunk reminds you beforehand and switches to the TG on time – it never transmits by itself. “back” returns to the previous channel. Optionally the net is recorded (folder Mitschnitte); the “record” button stops it early."},
     "rnd.saved": {"de": "{name} gespeichert.", "en": "{name} saved."},
     "rnd.removed": {"de": "{name} gelöscht.", "en": "{name} deleted."},
     "rnd.confirm_remove": {"de": "Funkrunde {name} löschen?", "en": "Delete net {name}?"},
@@ -284,6 +283,15 @@ TEXTS: dict[str, dict[str, str]] = {
     "rnd.reminder": {"de": "In {minutes} Minuten: {name} auf TG {talkgroup}.", "en": "In {minutes} minutes: {name} on TG {talkgroup}."},
     "rnd.started": {"de": "{name} beginnt – auf TG {talkgroup} umgeschaltet. Zurück mit „zurück“.", "en": "{name} starts – switched to TG {talkgroup}. Back with “back”."},
     "rnd.starts": {"de": "{name} beginnt jetzt auf TG {talkgroup}.", "en": "{name} starts now on TG {talkgroup}."},
+    "rnd.record": {"de": "Aufzeichnen: {minutes} Min.", "en": "Record: {minutes} min"},
+    "rnd.record_off": {"de": "Aufzeichnen: aus", "en": "Record: off"},
+    "rnd.record_short": {"de": "Aufnahme {minutes} Min.", "en": "record {minutes} min"},
+    "rnd.rec_started": {"de": "Aufnahme läuft ({minutes} Min.).", "en": "Recording ({minutes} min)."},
+    "rnd.rec_running": {"de": "● Aufnahme, noch {minutes} Min.", "en": "● recording, {minutes} min left"},
+    "rnd.rec_saved": {"de": "Aufnahme {name} gespeichert: {file}", "en": "Recording {name} saved: {file}"},
+    "rnd.rec_empty": {"de": "Aufnahme {name} beendet – nichts zu hören, keine Datei.", "en": "Recording {name} stopped – nothing heard, no file."},
+    "rnd.rec_unavailable": {"de": "Aufnahme hier nicht möglich.", "en": "Recording not available."},
+    "rnd.rec_failed": {"de": "Aufnahme nicht möglich: {error}", "en": "Recording failed: {error}"},
     # Kachel-Menü (0.2.1.241)
     "tile.favorites": {"de": "Favoriten", "en": "Favorites"},
     "tile.audio": {"de": "Audio", "en": "Audio"},
@@ -292,7 +300,7 @@ TEXTS: dict[str, dict[str, str]] = {
     "tile.system": {"de": "System", "en": "System"},
     "tile.settings": {"de": "Einstellungen", "en": "Settings"},
     "tile.contacts": {"de": "Kontakte", "en": "Contacts"},
-    "tile.language": {"de": "Sprache", "en": "Language"},
+    "tile.rounds": {"de": "Funkrunden", "en": "Nets"},
 }
 
 
