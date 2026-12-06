@@ -20,7 +20,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 - [ ] **0.2.1.215–218 Hauptansicht, Rest:** Leertaste als PTT, Ziffernfeld, Sprache umschalten,
       letzte TG nach Neustart.
 - [ ] **0.2.1.221 Menüseiten:** Mikrofon-Test-Spitze, Lautsprecherwahl, Neustart/Herunterfahren
-      (braucht `sudo` ohne Kennwort), Update-Suche.
+      (braucht `sudo` ohne Kennwort). Update suchen und installieren: Pi 06.12. ok.
 - [ ] **0.2.1.223 Ersteinrichtung + Autostart:** Menü → System → Ersteinrichtung einmal durchgehen;
       Autostart ein, Pi neu starten – startet DigiFunk? (`~/.config/autostart/digifunk.desktop`)
 - [ ] **0.2.1.224 Installationsskript:** am Pi einmal `bash packaging/install_digifunk.sh` – Ausgabe melden.
@@ -35,8 +35,6 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       Drücken (grüner Rand), Drehen stellt, Drücken = fertig.
 - [ ] **0.2.1.230 Systeminfo:** WLAN mit Signal, Speicher, Karte, CPU-Temperatur, Laufzeit,
       Pi-Modell, Pi OS stimmen? Zurück → Seite System.
-- [ ] **0.2.1.232 AGC nach Neustart:** Audio → AGC ein, Menü → System → „DigiFunk neu starten“,
-      Audio → AGC steht noch auf „ein“? Ebenso mit „aus“ und mit geänderter Lautstärke.
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
