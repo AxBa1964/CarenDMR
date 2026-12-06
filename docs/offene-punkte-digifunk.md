@@ -88,40 +88,53 @@ Zurzeit keine.
 
 - Alle Digitalmodi (Konzept), FM über CarenFM (siehe `docs/offene-punkte.md`, Abschnitt 3).
 
-### Ideensammlung 06.12.2026 (Nutzer, Kurzbewertung Claude: Machbarkeit / Sinn)
+### Ideensammlung 06.12.2026 – Gesamtliste nach Nutzen und Aufwand
 
-Ziel: „richtig guter DMR-Client“, später weitere digitale Sprachbetriebsarten. Reihenfolge = Vorschlag.
+Ziel: „richtig guter DMR-Client“, später weitere digitale Sprachbetriebsarten. Reihenfolge =
+Vorschlag (Nutzen hoch und Aufwand klein zuerst). Bewertung Claude: **Nutzen / Aufwand**;
+(N) = Idee Nutzer, (C) = Ergänzung Claude.
 
-- [ ] **Konfigurationspakete** (sehr gut / hoch): Station, Favoriten, Tasten, Einstellungen als eine Datei
-      exportieren/importieren (Sicherung, Zweitgerät, Carens Box) – Passwort nie im Paket.
-- [ ] **Rufzeichen suchen und melden** (gut / hoch), z. B. DO4ADK: über Last-Heard (`tg_monitor/activity_service.py`).
-      Prüfen: liefert BrandMeister Vergangenes, ist „angemeldet“ ohne Sprechen erkennbar?
-- [ ] **Scanner über Favoriten** (mittel / hoch): eine Verbindung = eine Sprachverbindung; besser Last-Heard
-      zeigt Aktivität → hinspringen. Prüfen: mehrere Abos gleichzeitig bei BrandMeister.
-- [ ] **„Wasserfall“ über Favoriten** (gut / mittel): als Aktivitäts-Zeitleiste je Favoriten-TG (kein HF-Spektrum bei DMR).
-- [ ] **Mitschnitte** (gut / mittel–hoch): v. a. „letzten Durchgang nochmal“; Ringspeicher mit Löschfrist.
-      Weitergabe rechtlich klärt der Nutzer.
-- [ ] **Menü: Nummernliste (Yaesu-Art)** als zweite Ansicht neben den Kacheln (0.2.1.241) – passt zu Ansage.
-- [ ] Eigene, schönere Kachel-Symbole (Nutzer): `carendmr/digifunk/icons/<name>.png` legen, ersetzt das SVG.
-- [ ] **Themes „im Stil von“ Icom/Yaesu** (sehr gut / mittel): Farben/Anordnung, keine Logos oder Markennamen.
-- [ ] **Verwaltung über Web-App** (mittel / hoch): eigenes Teilprojekt (Server, Kennwort, nur Heimnetz,
-      keine Zugangsdaten im Browser); passt zu E11.
+1. [ ] **Konfigurationspakete** (N) – hoch / mittel: Station, Favoriten, Tasten, Einstellungen als eine
+       Datei exportieren/importieren (Sicherung, Zweitgerät, Carens Box) – Passwort nie im Paket.
+2. [ ] **Mehr zur Station** (C) – hoch / mittel: „schon gearbeitet?“ aus dem Logbuch (vorhanden), Land aus
+       den RadioID-Kontakten; Entfernung/Richtung aus dem QRZ-Locator (QRZ-Abfrage liefert `grid`,
+       braucht QRZ-XML-Zugang und den eigenen Locator).
+3. [ ] **Rufzeichen suchen und melden** (N) – hoch / mittel, z. B. DO4ADK: über Last-Heard
+       (`tg_monitor/activity_service.py`). Prüfen: liefert BrandMeister Vergangenes, ist „angemeldet“
+       ohne Sprechen erkennbar?
+4. [ ] **Sperrliste** für Rufzeichen/IDs (C) – mittel / klein: Störer, Baken stumm und nicht im Logbuch.
+5. [ ] **Automatischer Serverwechsel** (C) – hoch / mittel: bei Ausfall von master2 auf einen zweiten
+       BrandMeister-Server und zurück. Prüfen: welche Server, gleiche Anmeldung?
+6. [ ] **Mitschnitte** (N) – hoch / mittel: v. a. „letzten Durchgang nochmal“; Ringspeicher mit Löschfrist.
+       Baustein vorhanden (Aufnahme der Funkrunden, 0.2.1.248). Weitergabe rechtlich klärt der Nutzer.
+7. [ ] **Klangregler für den Empfang** (C) – mittel / klein: Höhen/Tiefen für Verständlichkeit an kleinen
+       Lautsprechern; nur DigiFunk-Ausgabe (`digifunk/rx_output.py`).
+8. [ ] **Nachtbetrieb** (C) – mittel / klein: leiser zu fester Uhrzeit; Display dimmen (Weg am Pi-Display prüfen).
+9. [ ] **Verbindungsanzeige als Ampel** (C) – mittel / klein: Ping/Latenz/Paketverlust.
+10. [ ] **Statistik und Diplome** (C) – mittel / mittel: Länder (aus den Kontakten), Sendezeit, QSO-Zahl,
+        Ansage „neues Land!“.
+11. [ ] **Rauschunterdrückung beim Senden** (C) – mittel / mittel: WebRTC-Rauschunterdrückung aus `livekit`
+        (für die Echo-Unterdrückung schon im Projekt); Sendeweg ist gemeinsamer Code → vorsichtig, abschaltbar.
+12. [ ] **„Wasserfall“ über Favoriten** (N) – mittel / mittel: Aktivitäts-Zeitleiste je Favoriten-TG
+        (kein HF-Spektrum bei DMR).
+13. [ ] **Scanner über Favoriten** (N) – mittel / hoch: eine Verbindung = eine Sprachverbindung; besser
+        Last-Heard zeigt Aktivität → hinspringen. Prüfen: mehrere Abos gleichzeitig bei BrandMeister.
+14. [ ] **Themes „im Stil von“ Icom/Yaesu** (N) – mittel / mittel: Farben/Anordnung, keine Logos oder Markennamen.
+15. [ ] **Menü: Nummernliste (Yaesu-Art)** (N) – gering–mittel / klein: zweite Ansicht neben den Kacheln,
+        passt zu Ansagen.
+16. [ ] **DMR-SMS** senden/empfangen, für Caren vorgelesen (C) – mittel / hoch: Prüfen, ob das über die
+        Homebrew-Verbindung überhaupt geht.
+17. [ ] **Verwaltung über Web-App** (N) – mittel / hoch: eigenes Teilprojekt (Server, Kennwort, nur Heimnetz,
+        keine Zugangsdaten im Browser); passt zu E11.
+18. [ ] **Bluetooth-Headset mit PTT-Taste** (C) – mittel / hoch: Bluetooth am Pi, Tonqualität im
+        Headset-Betrieb und PTT-Taste unklar.
+19. [ ] **Position/APRS mitsenden** (C) – gering / hoch: fester Standort; prüfen wie bei SMS.
+20. [ ] **Weitere Betriebsarten** (C) – mittel / sehr hoch: zuerst **M17** (freier Codec2, keine
+        Firmware-Emulation); FM/SvxReflector teils vorhanden (`carendmr/svxreflector`); YSF/D-STAR viel
+        Aufwand (D-STAR: Codec-Frage wie DMR).
 
-Ergänzende Ideen von Claude (06.12.):
-
-- [ ] Mehr zur Station: Entfernung/Richtung aus QRZ-Locator, Land, „schon gearbeitet?“ aus dem Logbuch.
-- [ ] Sperrliste für Rufzeichen/IDs (Störer, Baken).
-- [ ] Nachtbetrieb: Display dimmen, leiser zu fester Uhrzeit.
-- [ ] Rauschunterdrückung beim Senden vor dem Codec (WebRTC aus `livekit`).
-- [ ] Klangregler für den Empfang (Verständlichkeit, kleine Lautsprecher).
-- [ ] Bluetooth-Headset mit PTT-Taste (Zusammenspiel mit den Audio-Wegen prüfen).
-- [ ] Automatischer Serverwechsel bei Ausfall von master2 und zurück.
-- [ ] Verbindungsanzeige: Ping/Latenz/Paketverlust als Ampel.
-- [ ] DMR-SMS senden/empfangen, für Caren vorgelesen (prüfen: geht das über die Homebrew-Verbindung?).
-- [ ] Position/APRS mitsenden (fester Standort; prüfen wie bei SMS).
-- [ ] Weitere Betriebsarten: zuerst **M17** (freier Codec2, keine Firmware-Emulation); FM/SvxReflector
-      teils vorhanden (`carendmr/svxreflector`); YSF/D-STAR viel Aufwand (D-STAR: Codec-Frage wie DMR).
-- [ ] Statistik und Diplome: Länder, Sendezeit, QSO-Zahl, Ansage „neues Land!“.
+Ohne Nummer (Aufgabe Nutzer): eigene, schönere Kachel-Symbole – `carendmr/digifunk/icons/<name>.png`
+legen, ersetzt das SVG.
 
 Leitlinie: Barrierefreiheit (Ansagen, Sprachsteuerung), Update aus dem Menü und Bedienung ohne
 Codeplug sind der Vorsprung gegenüber anderen Geräten – bei jeder neuen Funktion mitdenken.
