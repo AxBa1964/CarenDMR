@@ -33,7 +33,7 @@ def test_measured_values_in_source():
 
 def test_offene_punkte_nennen_druck_und_i2s():
     text = (ROOT / "docs" / "offene-punkte.md").read_text(encoding="utf-8")
-    assert "**Mikrofongehäuse INMP441** (0.2.1.163" in text
+    # Das Gehäuse für den Schwanenhals ist überholt (0.2.1.231 aus der Liste genommen).
     assert "**Mikrofon: Schwanenhals entfällt (Wunsch 02.12.2026)**" in text
 
 

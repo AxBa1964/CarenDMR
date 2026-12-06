@@ -183,3 +183,35 @@ Qt-Hauptfenster und Easy-Oberfläche sind die unterstützten Oberflächen.
 die Tk-Rückfallebene wurde nicht mehr gepflegt und band rund 2.500 Zeilen Code
 sowie eigene Tests.
 
+
+## ADR-0021 – DigiFunk: eigenes Gerät für Sehende im selben Repository
+
+**Status:** beschlossen
+**Version:** 0.2.1.204–0.2.1.214 (03./04.12.2026), festgehalten 0.2.1.231
+
+Das Gerät für Sehende ist ein eigenes Projekt, **DigiFunk** (Pi 5, Display im Gehäuse,
+später alle Digitalmodi). Es lebt vorerst im CarenDMR-Repository, auf `main`, ohne eigenen
+Zweig. Code nur in `carendmr/digifunk/`; den Kern der Box nutzt DigiFunk als Abhängigkeit
+statt als Kopie, `carendmr/box/` wird dafür nicht geändert. Eigene Liste offener Punkte:
+`docs/offene-punkte-digifunk.md`.
+
+**Grund:** Ein gemeinsamer Kern spart doppelte Pflege; ein eigener Zweig würde wieder
+auseinanderlaufen (nur `main` gilt). Carens Box bleibt stabil und unberührt.
+
+## ADR-0022 – Box für Blinde ohne Monitor
+
+**Status:** beschlossen
+**Version:** 03./04.12.2026, festgehalten 0.2.1.231
+
+Die CarenDMR-Box funktioniert vollständig ohne Monitor. Ein Monitor ist nur eine optionale
+Hilfe für den Betreuer vor Ort, ohne Einbau-Display und ohne aufwendige Oberfläche. Die
+Anzeige (0.2.1.204/205) ist ein eigener, nur zuhörender Baustein und ohne Display inaktiv.
+
+## ADR-0023 – Ein FM-Anmeldename „CarenFM“ für alle Varianten
+
+**Status:** beschlossen
+**Version:** 04.12.2026, festgehalten 0.2.1.231
+
+Im FM-Funknetz meldet sich jede eigene Variante (CarenDMR-Box, Desktop, später DigiFunk) als
+**CarenFM** an; beantragt wird nur dieser Name. Bei Jens (DJ1JAY) klären, dass die Freigabe für
+alle Varianten gilt und wie die Version aussieht.

@@ -15,3 +15,8 @@ def test_claude_md_regelt_main_als_einzigen_stand() -> None:
 def test_offene_punkte_bleiben_kurz() -> None:
     lines = (ROOT / "docs" / "offene-punkte.md").read_text(encoding="utf-8").splitlines()
     assert len(lines) <= 250, len(lines)
+
+
+def test_digifunk_punkte_bleiben_kurz() -> None:
+    lines = (ROOT / "docs" / "offene-punkte-digifunk.md").read_text(encoding="utf-8").splitlines()
+    assert len(lines) <= 150, len(lines)

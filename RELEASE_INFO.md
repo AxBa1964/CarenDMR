@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.230
+# CarenDMR 0.2.1.231
+
+Offene Punkte aufgeräumt: CarenDMR und DigiFunk haben getrennte Listen, Erledigtes und Überholtes ist entfernt. Keine Programmänderung.
+
+Aus 0.2.1.230:
 
 DigiFunk: Menü → System → Systeminfo zeigt Version, Netz, WLAN, Speicher, Temperatur, Laufzeit und Systemversionen auf einer eigenen Seite.
 

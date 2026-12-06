@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1.231 – Offene Punkte: CarenDMR und DigiFunk getrennt, aufgeräumt
+
+- **Offene Punkte getrennt und aufgeräumt (Nutzer 06.12.):** `docs/offene-punkte.md` enthält nur noch CarenDMR (Box für Caren, Desktop, FM), die neue `docs/offene-punkte-digifunk.md` nur DigiFunk. In beiden steht nur Offenes.
+- **Pi-Tests der Box bis 0.2.1.213 geschlossen** (u. a. 143, 148–150, 158, 187–203, 210, 212, 213, Testreihe 03.12.): Die Box ist gerade nicht aufgebaut; Fehler werden beim nächsten Einsatz neu eingetragen.
+- Gestrichen, weil erledigt oder überholt: abgehakte und „Pi-Test ok“-Punkte, Mikrofongehäuse INMP441, Wunsch „Display + Drehgeber für Sehende“, Ideen „Option Raspberry Pi 5“ und „Vision Box für Blinde und Sehende“ (alles jetzt DigiFunk).
+- Entscheidungen nach `docs/DECISIONS.md`: ADR-0021 (DigiFunk im selben Repository auf `main`, kein eigener Zweig), ADR-0022 (Box ohne Monitor), ADR-0023 (FM-Name CarenFM für alle Varianten). `CLAUDE.md` nennt beide Listen.
+- Keine Programmänderung. Tests `tests/test_offene_punkte_021160.py`, `tests/test_arbeitsweise_021167.py`, `tests/test_box_zielgeraet_021161.py`, `tests/test_mikrofon_gehaeuse_021163.py` angepasst.
+
 ## 0.2.1.230 – DigiFunk – Systeminfo als eigene Seite
 
 - **Systeminfo als eigene Seite (Konzept E12, Wunsch 06.12.):** Menü → System zeigt oben keine Zahlen mehr, sondern als ersten Knopf „Systeminfo“. Die Seite zeigt Version, Gerätename, IP-Adresse, WLAN mit Signalstärke, freien Arbeitsspeicher, freien Platz auf der Speicherkarte, CPU-Temperatur, Laufzeit von Gerät und DigiFunk, Pi-Modell, Betriebssystem, Python- und Qt-Version, Datenordner und Protokoll. Sie frischt sich alle 2 s auf (WLAN alle 10 s). „Zurück“ führt auf die Seite System.

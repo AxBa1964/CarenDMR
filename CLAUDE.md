@@ -1,7 +1,9 @@
 # CLAUDE.md – CarenDMR
 
 Projektwissen für Claude Code. Der offene Stand und die nächsten Schritte stehen in
-`docs/offene-punkte.md` – das ist die einzige Quelle für den Projektstand.
+`docs/offene-punkte.md` (Box für Caren, Desktop, FM) und `docs/offene-punkte-digifunk.md`
+(DigiFunk) – das sind die einzigen Quellen für den Projektstand. Nur Offenes, Erledigtes
+gehört in den CHANGELOG.
 
 ## Zweck
 
@@ -21,7 +23,7 @@ Hauptfenster (99 % der Nutzer) und CarenDMR Easy (reduziert, für Blinde).
 - **Niemals raten** – Menüpfade, Einstellungen, Fakten erst prüfen oder klar sagen,
   dass es unbekannt ist.
 - **Erst umsetzen, wenn der Nutzer „jetzt umsetzen“ schreibt.** Bis dahin Wünsche
-  sammeln (in `docs/offene-punkte.md`).
+  sammeln (in `docs/offene-punkte.md` bzw. `docs/offene-punkte-digifunk.md`).
 - Pro umgesetztem Schritt eine neue Version (0.2.1.x) mit CHANGELOG-Eintrag,
   `RELEASE_INFO.md` und Tests.
 - Befehle für den Nutzer immer in eigenem Codeblock, PowerShell, mit `cd` vorweg,
@@ -141,7 +143,7 @@ per dynarmic emulieren; Firmware **nicht** ausliefern, sondern zur Laufzeit lade
 
 Konzept `docs/DIGIFUNK_KONZEPT.md`, Einrichtung `docs/DIGIFUNK_PI_EINRICHTUNG.md`.
 Code nur in `carendmr/digifunk/`, `carendmr/box/` dafür nicht ändern; Carens Box
-bekommt nur `box-stabil`. Regeln: Konzept, Abschnitt „Nichts kaputt machen“.
+bekommt nur `box-stabil`. Offene Punkte: `docs/offene-punkte-digifunk.md` (ADR-0021). Regeln: Konzept, Abschnitt „Nichts kaputt machen“.
 
 ## Git
 
