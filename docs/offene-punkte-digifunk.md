@@ -27,8 +27,8 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 - [ ] **0.2.1.225 Bedienfeld, Rest:** Lernmodus, Tasten 5–7.
 - [ ] **0.2.1.226 Drehregler/Startsperre:** im Menü Drehen wandert, kurz wählt, Doppelklick/lang
       zurück; zweiter Start → „DigiFunk läuft schon“.
-- [ ] **0.2.1.227 Menü in der Drehliste, Zurück eine Ebene:** drehen → Menü → 91 → … → Menü
-      („Menü“ gelb umrandet), Drücken öffnet; aus jeder Seite zurück ins Menü, Fokus auf der Seite.
+- [ ] **0.2.1.227 Zurück eine Ebene:** aus jeder Seite (Zurück, Esc, Doppelklick, lang) zurück ins
+      Menü, Fokus auf der Seite. (Menü in der Drehliste: Pi 06.12. ok.)
 - [ ] **0.2.1.228 „Tasten belegen“, FAV:** je Taste eine Zeile „R1 | kurz: FAV 1 | lang: –“,
       Drehrichtung/Werkseinstellung klein unten; Lernmodus meldet „R2 · lang“; überall „FAV“.
 - [ ] **0.2.1.229 Schieberegler:** Lautstärke/Mikrofon antippen/ziehen; Drehregler: markieren,
