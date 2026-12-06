@@ -52,7 +52,8 @@ Zurzeit keine.
       „Talkgroup 91“) + Antwort per Anzeige/Piper; Stufe 2 Weckwort (erst Vosk-Probe, sonst openWakeWord,
       nie bei Empfang/Senden). Nutzer 06.12.: Mikrofon = Elektret-Mikro an der USB-Soundkarte (wie jetzt),
       Weckwort „Hey Digi“; openWakeWord nur offiziell Englisch, Lizenz/Py 3.13/ARM64 vorher prüfen.
-      Offen: Antwort nur Anzeige oder auch gesprochen?
+      Einstellungen (Menü → System, Nutzer 06.12.): Sprachassistent ein/aus; Quittung Anzeige,
+      Sprache oder beides (Vorgabe aus). Neue Sitzung, wartet auf „jetzt umsetzen“.
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).
 
 ## 4. Tischaufbau und Hardware
