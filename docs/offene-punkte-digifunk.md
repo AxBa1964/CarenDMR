@@ -51,6 +51,10 @@ Zurzeit keine.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
+- [ ] **Moderne Kachel-Oberfläche (06.12., Vorbild-Foto Nutzer: Marinefunkgerät-Menü):** dunkler
+      Grund, Kopfzeile „MENÜ“ + Status (Verbindung, TG, VOL), 4×2 große Kacheln mit farbigem Symbol und
+      Text darunter, Auswahl mit leuchtendem Rahmen (Drehregler). Ersetzt die Menü-Knopfliste; Text und Ansage
+      bleiben. Symbole (8×, PNG/SVG 256 px, transparent) liefert der Nutzer – oder Claude zeichnet einfache. Keine Logos.
 - [ ] **Konzept E11 (06.12.):** Gerätebetrieb ohne Pi-Desktop + Tastengriff zum Desktop.
       Claude klärt erst den Weg und stellt ihn vor.
 - [ ] **Sprachassistent, später (06.12.):** Befehle erweitern nach dem Pi-Test; openWakeWord nur,
@@ -83,8 +87,7 @@ Ziel: „richtig guter DMR-Client“, später weitere digitale Sprachbetriebsart
 - [ ] **„Wasserfall“ über Favoriten** (gut / mittel): als Aktivitäts-Zeitleiste je Favoriten-TG (kein HF-Spektrum bei DMR).
 - [ ] **Mitschnitte** (gut / mittel–hoch): v. a. „letzten Durchgang nochmal“; Ringspeicher mit Löschfrist.
       Weitergabe rechtlich klärt der Nutzer.
-- [ ] **Menü: Icons (Icom-Art) oder Nummernliste (Yaesu-Art)** (gut / mittel–hoch): ein Menübaum, zwei Ansichten;
-      Nummernliste passt zu Drehregler und Ansage.
+- [ ] **Menü: Nummernliste (Yaesu-Art)** als zweite Ansicht neben den Kacheln (Abschnitt 3) – passt zu Ansage.
 - [ ] **Themes „im Stil von“ Icom/Yaesu** (sehr gut / mittel): Farben/Anordnung, keine Logos oder Markennamen.
 - [ ] **Verwaltung über Web-App** (mittel / hoch): eigenes Teilprojekt (Server, Kennwort, nur Heimnetz,
       keine Zugangsdaten im Browser); passt zu E11.
