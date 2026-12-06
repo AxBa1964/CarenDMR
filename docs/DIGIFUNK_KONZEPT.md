@@ -421,7 +421,12 @@ Aderfarben im Stecker des QHM-05 (Foto 06.12., Kontakte oben, Rastnase unten, vo
 **Messung 06.12.2026:** Ohne Strom schaltet die PTT nichts (kein Durchgang an keinem Pin). Mit
 5 V an Pin 7 (GND an Pin 1): Pin 2 in Ruhe 2,28 V, mit PTT 0,5 V; Pin 5 genauso. Also unter
 3,3 V – direkt an den GPIO möglich, ohne Spannungsteiler. 0,5 V als „gedrückt“ liegt unter der
-üblichen Schaltschwelle, am Pi bestätigen. Pin 6 und 8 noch nicht gemessen.
+üblichen Schaltschwelle, am Pi bestätigen. Pin 6: Ruhe 0,73 V, gedrückt 1,05 V (welche Taste,
+unklar). Am GPIO25 (Pi-Pull-up zu schwach) nur 1,75 V in Ruhe → Pi liest „gedrückt“, nichts
+passiert. Nötig vermutlich: Widerstand 4,7–10 kΩ von der Leitung nach **3V3** (nie 5V).
+**Entscheidung 06.12.2026: Mikrofon zurückgestellt** (zu fummelig) – PTT über Taste 9/10 der
+Platte, Bildschirm und Leertaste; Mikrofon-Ton weiter über die Soundkarte. Später: Widerstand,
+dann Tabelle Pin 2/5/6/8 je Ruhe/PTT/UP/DOWN messen.
 
 Stecker: 8-polig modular (RJ45). Belegung laut RT95-Handbuch, Abschnitt „MIC
 Connector Diagram (in the front view of connector)“ (Seite 6 der Mehrsprachen-Anleitung):
