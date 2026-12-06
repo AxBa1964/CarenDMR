@@ -2,7 +2,7 @@
 # DigiFunk mit einem Befehl einrichten (Raspberry Pi 5, Pi OS 64 Bit mit Desktop).
 #
 # Erledigt: System-Pakete, Quellcode (git clone bzw. git pull), Python-Umgebung,
-# Codec-Bridge bauen, Autostart nach der Desktop-Anmeldung. Firmware des
+# Codec-Bridge bauen, Autostart nach der Desktop-Anmeldung, Symbol auf dem Desktop. Firmware des
 # Sprach-Codecs, Station und Audio richtet danach die Ersteinrichtung am
 # Touchscreen ein. WLAN wird über den Pi-Desktop eingerichtet.
 #
@@ -177,6 +177,10 @@ else
     say "  übersprungen (--ohne-autostart); später unter Menü → System einschaltbar."
 fi
 
+# ------------------------------------------------------- Desktop-Symbol
+step "Symbol auf den Desktop und ins Pi-Menü"
+run "$PY" -c "from carendmr.digifunk.device_mode import install_icons; [print('  Symbol:', p) for p in install_icons()]"
+
 # -------------------------------------------------------------- Prüfung
 step "Prüfen"
 run "$PY" -c "import PySide6, carendmr.digifunk.window; from carendmr.version import get_version; print('  DigiFunk', get_version(), '· PySide6', PySide6.__version__)"
@@ -186,5 +190,6 @@ say "Fertig. DigiFunk starten:"
 say "  cd $TARGET && .venv/bin/python main.py --digifunk"
 say "Beim ersten Start führt die Ersteinrichtung durch Station, Sprach-Codec und Audio."
 [ "$AUTOSTART" -eq 1 ] && say "Nach einem Neustart des Pi startet DigiFunk von selbst."
+say "Ohne sichtbaren Desktop (Gerätebetrieb): bash packaging/digifunk_geraetebetrieb.sh einrichten"
 [ "$DRY_RUN" -eq 0 ] && say "Protokoll: $LOG"
 exit 0

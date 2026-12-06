@@ -479,3 +479,32 @@ sudo visudo -c
 
 `command -v systemctl` muss `/usr/bin/systemctl` zeigen (sonst den Pfad in der Zeile anpassen);
 `visudo -c` muss „parsed OK“ melden.
+
+## 17. Gerätebetrieb ohne Desktop (ab 0.2.1.254)
+
+Nach dem Einschalten erscheint gleich DigiFunk, der Pi-Desktop ist nicht zu sehen. Voraussetzung:
+automatische Anmeldung am Desktop (bei DigiFunk Standard). **Einmal einrichten** (sudo fragt nach
+dem Kennwort; legt auch das DigiFunk-Symbol auf den Desktop):
+
+```bash
+cd ~/CarenDMR
+git pull
+bash packaging/digifunk_geraetebetrieb.sh einrichten
+sudo reboot
+```
+
+- **Zum Desktop:** R1 + R6 zusammen 5 s halten (oder Strg+Alt+D), Rückfrage mit „Ja“. Auch
+  „Programm beenden“ oder ein Absturz führen zum Desktop – der Bildschirm bleibt nie leer.
+- **Zurück zu DigiFunk:** Symbol „DigiFunk“ auf dem Desktop doppelt antippen, oder Pi neu starten.
+- **Ein/aus:** Menü → System → „Gerätebetrieb (ohne Desktop)“, gilt ab dem nächsten Einschalten.
+  Aus = normaler Pi-Desktop, DigiFunk startet danach per Autostart.
+- **Ganz entfernen** (stellt die Pi-Sitzung `rpd-labwc` wieder her):
+
+```bash
+cd ~/CarenDMR
+bash packaging/digifunk_geraetebetrieb.sh entfernen
+```
+
+- Stand anzeigen: `bash packaging/digifunk_geraetebetrieb.sh status`. Protokoll der Sitzung:
+  `logs/digifunk-sitzung.log`. Notfall ohne Bildschirm: per SSH `entfernen` ausführen, dann
+  `sudo reboot`.

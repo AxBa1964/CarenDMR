@@ -378,7 +378,7 @@ Entscheidung 04.12.2026 zur Ersteinrichtung: **eigene Bildschirmtastatur** in Di
 - ✔ E9 Veröffentlichung auf dk7ee.de am Ende vorgesehen.
 - ✔ E10 Box-Funktionen übernehmen: „Wer war das?“, „Zuletzt gehört“, Kontakte-Update,
      Verbindungswächter, Sendezeitbegrenzung 0–300 s. Neue Funktionen kommen dazu.
-- ? E11 **Gerätebetrieb ohne Pi-Desktop** (Wunsch 06.12.2026): Nach dem Einschalten erscheint
+- ✔ E11 **Gerätebetrieb ohne Pi-Desktop** (Wunsch 06.12.2026): Nach dem Einschalten erscheint
      gleich DigiFunk, der Pi-Desktop ist nie zu sehen. Ein Tastengriff (z. B. vier Tasten lang
      halten) beendet DigiFunk und öffnet den Desktop für Wartung. Weg (Kiosk unter Pi OS) vor dem
      Bau am Pi prüfen; heute startet der Autostart DigiFunk erst nach dem Desktop.
@@ -393,6 +393,8 @@ Entscheidung 04.12.2026 zur Ersteinrichtung: **eigene Bildschirmtastatur** in Di
      `~/.config/labwc` ergänzen nur, Leiste und Desktop starten immer. Weg A nur mit Benutzerdateien
      geht daher nicht; zur Wahl: A1 eigene Sitzung „DigiFunk“ (lightdm `autologin-session`, einmalig
      sudo) oder A2 Pi-Sitzung wie heute (Desktop beim Start kurz sichtbar).
+     **Entscheidung 06.12.2026: A1**, gebaut in 0.2.1.254 (Sitzung „DigiFunk“, Schalter unter System,
+     Desktop nach jedem Ende von DigiFunk, Desktop-Symbol). Pi-Anleitung Abschnitt 17.
 - ✔ E12 **Systeminfo als eigene Seite** (Wunsch 06.12.2026, gebaut 0.2.1.230): Menü → System zeigt oben keine Zahlen
      mehr, stattdessen Knopf „Systeminfo“: Version, Gerätename, IP, WLAN, Protokoll, freier
      Speicher (RAM/Karte), Python-/Qt-/Pi-OS-Version, CPU-Temperatur, Laufzeit u. a.

@@ -529,8 +529,10 @@ class SystemPage(Page):
                  on_quit: Callable[[], None] | None = None,
                  on_restart: Callable[[], None] | None = None,
                  on_setup: Callable[[], None] | None = None, autostart=None,
-                 settings_page: Callable[[QWidget], "Page"] | None = None) -> None:
+                 settings_page: Callable[[QWidget], "Page"] | None = None,
+                 device_mode=None) -> None:
         super().__init__(parent, language, tr("page.system", language))
+        self.device_mode = device_mode
         self.panel = panel
         self.settings_page = settings_page
         self.on_setup = on_setup
@@ -563,11 +565,14 @@ class SystemPage(Page):
         self.autostart_button = QPushButton()
         self.autostart_button.setCheckable(True)
         self.autostart_button.clicked.connect(self.toggle_autostart)
+        self.device_button = QPushButton()      # Gerätebetrieb ohne Desktop (E11, 0.2.1.254)
+        self.device_button.setCheckable(True)
+        self.device_button.clicked.connect(self.toggle_device_mode)
         grid.addWidget(self.info_button, 0, 0)          # Systeminfo und Einstellungen oben
         grid.addWidget(self.settings_button, 0, 1)
         for index, widget in enumerate((self.check_button, self.install_button, restart,
                                         quit_button, setup, self.autostart_button,
-                                        reboot, shutdown)):
+                                        self.device_button, reboot, shutdown)):
             grid.addWidget(widget, 1 + index // 2, index % 2)
         column.addLayout(grid)
         column.addStretch(1)
@@ -608,13 +613,36 @@ class SystemPage(Page):
         self.autostart_button.setChecked(enabled)
         key = "autostart.unsupported" if not supported else ("autostart.on" if enabled else "autostart.off")
         self.autostart_button.setText(tr(key, self.language))
+        mode = self.device_mode
+        device_supported = mode is not None and mode.supported
+        device_on = device_supported and mode.enabled()
+        self.device_button.setEnabled(device_supported)
+        self.device_button.setChecked(device_on)
+        key = "device.unsupported" if not device_supported else ("device.on" if device_on else "device.off")
+        self.device_button.setText(tr(key, self.language))
 
     def toggle_autostart(self) -> None:
         from carendmr.digifunk.autostart import AutostartError
 
         try:
-            self.autostart.set_enabled(not self.autostart.enabled())
+            turn_on = not self.autostart.enabled()
+            self.autostart.set_enabled(turn_on)
+            if turn_on and self.device_mode is not None and self.device_mode.enabled():
+                self.device_mode.disable(restore_autostart=False)   # schließen sich aus
+                self.show_message(tr("device.off_by_autostart", self.language))
         except (AutostartError, OSError) as error:
+            self.show_message(tr("sys.failed", self.language, error=str(error)))
+        self._update_autostart()
+
+    def toggle_device_mode(self) -> None:
+        """Gerätebetrieb ein/aus – gilt ab dem nächsten Einschalten (Konzept E11)."""
+        from carendmr.digifunk.autostart import AutostartError
+        from carendmr.digifunk.device_mode import DeviceModeError
+
+        try:
+            on = self.device_mode.set_enabled(not self.device_mode.enabled())
+            self.show_message(tr("device.now_on" if on else "device.now_off", self.language))
+        except (DeviceModeError, AutostartError, OSError) as error:
             self.show_message(tr("sys.failed", self.language, error=str(error)))
         self._update_autostart()
 

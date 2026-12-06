@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.253
+# CarenDMR 0.2.1.254
+
+DigiFunk: Gerätebetrieb – nach dem Einschalten erscheint gleich DigiFunk, der Pi-Desktop ist nicht zu sehen (einmal einrichten, dann im Menü → System ein- und ausschaltbar). R1 + R6 öffnet den Desktop. Dazu ein DigiFunk-Symbol auf dem Desktop und im Pi-Menü.
+
+Aus 0.2.1.253:
 
 DigiFunk: Neustart und Herunterfahren aus dem Menü warten jetzt auf das Ergebnis und zeigen den Grund, wenn es nicht geht (vorher kam „wird ausgeführt“, aber nichts passierte).
 

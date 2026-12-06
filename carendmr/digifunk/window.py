@@ -806,6 +806,7 @@ class DigiFunkWindow(QMainWindow):
                 self, lang, self.system, version=get_version(), log_path=self.log_path,
                 on_quit=self.close, on_restart=self.restart_program,
                 on_setup=self.request_setup, autostart=self.autostart,
+                device_mode=self.device_mode_switch(),
                 settings_page=lambda parent: pages.SettingsPage(
                     parent, lang, self.settings, on_change=self.voice_settings_changed,
                     voice_state=self.voice_state, tx_limit=self.radio.tx_limit_seconds))
@@ -821,6 +822,12 @@ class DigiFunkWindow(QMainWindow):
         result = page.exec()
         self.refresh()
         return result == QDialog.DialogCode.Rejected
+
+    def device_mode_switch(self):
+        """Schalter Gerätebetrieb (E11); teilt sich den Autostart mit der Seite System."""
+        from carendmr.digifunk.device_mode import DeviceMode
+
+        return DeviceMode(autostart=self.autostart)
 
     def request_setup(self) -> None:
         """Ersteinrichtung beim Neustart zeigen (vor dem Funkkern, 0.2.1.223)."""

@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.2.1.254 – DigiFunk: Gerätebetrieb ohne sichtbaren Desktop (Konzept E11, Teil 2) und Desktop-Symbol
+
+Wunsch 06.12.2026 („A1, jetzt umsetzen und icon auf desktop legen“).
+
+- Befund Pi: Die Pi-Sitzung startet `labwc -m`; Dateien im Benutzerordner ergänzen nur, Leiste und
+  Desktop starten immer. Deshalb eine **eigene Sitzung „DigiFunk“** (Weg A1).
+- Neu `digifunk/device_mode.py`: Sitzungsskript `/usr/local/bin/digifunk-session` (wie
+  `/usr/bin/labwc-pi`, aber labwc bekommt einen eigenen Systemordner mit allen Dateien aus
+  `/etc/xdg/labwc` außer `autostart`; gestartet werden nur `kanshi` und DigiFunk). Ist der
+  Gerätebetrieb aus oder fehlt etwas, startet die Sitzung den normalen Pi-Desktop.
+- Neu `packaging/digifunk_kiosk.sh`: startet DigiFunk; endet es (Tastengriff R1 + R6, Beenden,
+  Absturz), startet der Pi-Desktop aus der Systemdatei – der Bildschirm bleibt nie leer.
+  Protokoll `logs/digifunk-sitzung.log`.
+- Neu `packaging/digifunk_geraetebetrieb.sh einrichten|entfernen|status`: einmalig mit sudo
+  Sitzungsdatei, Sitzungsskript und Zeile `autologin-session` in `/etc/lightdm/lightdm.conf`
+  (Sicherung `lightdm.conf.digifunk-vorher`); „entfernen“ stellt die vorige Sitzung wieder her.
+- Menü → System: Schalter **„Gerätebetrieb (ohne Desktop)“** – nur eine Datei im Benutzerordner,
+  ohne sudo, gilt ab dem nächsten Einschalten. Gerätebetrieb und Autostart schließen sich aus.
+- **Desktop-Symbol** „DigiFunk“ auf dem Desktop und im Pi-Menü (Einrichtungsskript und
+  `install_digifunk.sh`); Symbol `digifunk/icons/digifunk.svg`.
+- Pi-Anleitung Abschnitt 17. Tests: `tests/test_digifunk_geraetebetrieb_021254.py` (mit
+  nachgebildeter Sitzung).
+
 ## 0.2.1.253 – DigiFunk: Neustart und Herunterfahren prüfen das Ergebnis
 
 Fehler Pi-Test 06.12.2026: Menü → System → „Neustart (Gerät)“ und „Herunterfahren“ meldeten
