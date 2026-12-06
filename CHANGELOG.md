@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1.226 – DigiFunk – Drehregler im Menü, Blättern mit Bestätigen, nur einmal starten
+
+- **Fehler behoben:** War das Menü mit dem Drehregler geöffnet, reagierte der Drehregler darin nicht mehr, nur noch der Touchscreen ging (Pi-Test 06.12.). Der Grund: Das Bedienfeld wurde von einem Zeitgeber abgeholt, der während eines offenen Menüs stillstand. Die Ereignisse laufen jetzt über die Ereignisschleife. Ein Test öffnet dafür ein echtes Menü.
+- **Hauptansicht:** Drehen **markiert** einen Favoriten („▶ 262 Deutschland – Drehregler drücken verbindet“), erst **Drücken verbindet**. Ohne Drücken verfällt die Markierung nach 5 s. Ohne Markierung öffnet Drücken das Menü, lang drücken öffnet es immer (Wunsch des Nutzers).
+- **Zurück mit dem Drehregler:** **Doppelklick** oder lang drücken geht eine Ebene zurück. Ein einfacher Klick wird dafür 0,3 s später ausgeführt, weil auf einen zweiten gewartet wird.
+- **DigiFunk startet nur einmal** (Sperrdatei `logs/digifunk.lock`). Ein zweiter Start meldet „DigiFunk läuft schon (Prozess …)“ und beendet sich. Vorher liefen per SSH und Autostart zwei Instanzen gleichzeitig, mit belegter Soundkarte und doppelter Anmeldung. Auch `--digifunk-gpio-test` verweigert, solange DigiFunk läuft. Neustart aus dem Menü und nach Updates funktioniert weiter.
+- Box unverändert. Tests in `tests/test_digifunk_panel_021225.py` ergänzt.
+
 ## 0.2.1.225 – DigiFunk – Bedienfeld am GPIO (Tischaufbau)
 
 - **Neu: `carendmr/digifunk/panel.py`**: 8 Tasten, Drück-Drehregler, PTT oben, Mikrofon-PTT, Mikrofon UP/DOWN und die LEDs grün/rot am GPIO des Pi 5. Die Pins entsprechen dem Konzept F2. Die Tasten laufen über die `GpioButtonSource` der Box, die nur benutzt und nicht geändert wird. Ohne Pi oder ohne gpiozero läuft DigiFunk wie bisher ohne Bedienfeld.

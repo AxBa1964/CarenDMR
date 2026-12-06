@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.225
+# CarenDMR 0.2.1.226
+
+DigiFunk: Drehregler funktioniert jetzt auch im Menü (Doppelklick oder lang = zurück). In der Hauptansicht markiert Drehen einen Favoriten, Drücken verbindet. DigiFunk lässt sich nicht mehr doppelt starten.
+
+Aus 0.2.1.225:
 
 DigiFunk: Bedienfeld am GPIO mit Tasten, Drehregler, PTT oben, Mikrofon-PTT und LEDs. Neues Prüfwerkzeug `python main.py --digifunk-gpio-test`.
 

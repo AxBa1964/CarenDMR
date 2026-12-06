@@ -52,6 +52,7 @@ FUNCTION_NAME: dict[str, str] = {
 }
 
 LONG_SECONDS = 0.7          # wie die Tasten der Box
+DOUBLE_SECONDS = 0.3        # Drehregler: zweiter Klick innerhalb dieser Zeit = Doppelklick
 ALERT_SECONDS = 3.0         # rot schnell blinken nach abgelehntem Senden
 SLOW_BLINK_HZ = 1.0
 FAST_BLINK_HZ = 4.0
@@ -77,21 +78,25 @@ def describe(name: str) -> str:
 class PanelEvent:
     kind: str            # "button", "ptt", "rotate", "knob"
     name: str = ""       # Taste (R1 …) bzw. PTT-Quelle
-    press: str = ""      # "short"/"long" (button, knob), "down"/"up" (ptt)
+    press: str = ""      # "short"/"long" (button, knob), "double" (knob), "down"/"up" (ptt)
     steps: int = 0       # +1 rechts, −1 links (rotate)
 
 
 class PanelLogic:
     """Rohsignale → Ereignisse. ``on_input``/``on_rotate`` dürfen aus jedem Faden kommen."""
 
-    def __init__(self, long_seconds: float = LONG_SECONDS, *, reverse: bool = False) -> None:
+    def __init__(self, long_seconds: float = LONG_SECONDS, *, reverse: bool = False,
+                 double_seconds: float = DOUBLE_SECONDS) -> None:
         self.long_seconds = long_seconds
+        self.double_seconds = double_seconds
         self.reverse = reverse
         self._lock = threading.Lock()
         self._raw: list[tuple[str, str, bool, float, int]] = []
         self._down: dict[str, float] = {}       # Taste → Zeit des Drückens
         self._long_done: set[str] = set()
         self._ptt_held: set[str] = set()
+        self._knob_pending: float | None = None   # erster kurzer Klick, wartet auf zweiten
+        self._knob_swallow = False                # zweiter Klick: Loslassen nicht auswerten
 
     # Aus den GPIO-Fäden
     def on_input(self, name: str, pressed: bool, now: float | None = None) -> None:
@@ -120,6 +125,9 @@ class PanelLogic:
             if name not in self._long_done and now - since >= self.long_seconds:
                 self._long_done.add(name)
                 events.append(self._press_event(name, "long"))
+        if self._knob_pending is not None and now - self._knob_pending > self.double_seconds:
+            self._knob_pending = None
+            events.append(PanelEvent("knob", KNOB, "short"))
         return events
 
     def _ptt(self, name: str, pressed: bool, events: list[PanelEvent]) -> None:
@@ -133,6 +141,18 @@ class PanelLogic:
             events.append(PanelEvent("ptt", name, "down" if after else "up"))
 
     def _key(self, name: str, pressed: bool, stamp: float, events: list[PanelEvent]) -> None:
+        if name == KNOB:
+            if pressed and self._knob_pending is not None:
+                if stamp - self._knob_pending <= self.double_seconds:
+                    self._knob_pending = None
+                    self._knob_swallow = True
+                    events.append(PanelEvent("knob", KNOB, "double"))
+                    return
+                self._knob_pending = None
+                events.append(PanelEvent("knob", KNOB, "short"))
+            if not pressed and self._knob_swallow:
+                self._knob_swallow = False
+                return
         if pressed:
             if name not in self._down:
                 self._down[name] = stamp
@@ -145,6 +165,9 @@ class PanelLogic:
             self._long_done.discard(name)
             return
         press = "long" if stamp - since >= self.long_seconds else "short"
+        if name == KNOB and press == "short":
+            self._knob_pending = stamp   # erst nach DOUBLE_SECONDS als „kurz“ melden
+            return
         events.append(self._press_event(name, press))
 
     @staticmethod

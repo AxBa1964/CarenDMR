@@ -77,11 +77,31 @@ def test_knob_press_and_rotation():
     logic.on_rotate(-1)
     logic.on_input(KNOB, True, 1.0)
     logic.on_input(KNOB, False, 1.1)
-    assert logic.poll(1.2) == [PanelEvent("rotate", steps=1), PanelEvent("rotate", steps=-1),
-                               PanelEvent("knob", KNOB, "short")]
+    assert logic.poll(1.2) == [PanelEvent("rotate", steps=1), PanelEvent("rotate", steps=-1)]
+    assert logic.poll(1.5) == [PanelEvent("knob", KNOB, "short")]   # nach der Doppelklick-Zeit
     logic.reverse = True
     logic.on_rotate(1)
     assert logic.poll(2.0) == [PanelEvent("rotate", steps=-1)]
+
+
+def test_knob_double_click_and_long():
+    logic = PanelLogic()
+    logic.on_input(KNOB, True, 1.0)
+    logic.on_input(KNOB, False, 1.1)
+    logic.on_input(KNOB, True, 1.25)
+    assert logic.poll(1.26) == [PanelEvent("knob", KNOB, "double")]
+    logic.on_input(KNOB, False, 1.35)
+    assert logic.poll(2.0) == []                     # zweites Loslassen zählt nicht
+    logic.on_input(KNOB, True, 3.0)                  # lang: sofort beim Halten, kein Warten
+    assert logic.poll(3.8) == [PanelEvent("knob", KNOB, "long")]
+    logic.on_input(KNOB, False, 4.0)
+    assert logic.poll(4.5) == []
+    # zwei langsame Klicks = zweimal kurz
+    logic.on_input(KNOB, True, 5.0)
+    logic.on_input(KNOB, False, 5.1)
+    logic.on_input(KNOB, True, 5.6)
+    logic.on_input(KNOB, False, 5.7)
+    assert logic.poll(6.1) == [PanelEvent("knob", KNOB, "short")] * 2
 
 
 def test_ptt_sends_while_any_source_is_held():
@@ -258,17 +278,27 @@ def test_window_panel_main_view(qt, tmp_path, monkeypatch):
     window, backend, panel, hardware = make_panel_window(tmp_path)
     window.trigger(Action.HOTLIST_1)
     first = backend.connected[-1].talkgroup
+    count = len(backend.connected)
+    panel.logic.on_rotate(1)
     panel.logic.on_rotate(1)
     window.panel_tick()
-    assert backend.connected[-1].talkgroup != first          # Drehen blättert
-    panel.logic.on_rotate(-1)
-    window.panel_tick()
-    assert backend.connected[-1].talkgroup == first
+    qt.processEvents()
+    assert len(backend.connected) == count                   # Drehen markiert nur
+    marked = window._browse
+    assert marked is not None and marked.talkgroup != first
+    assert "Drehregler drücken verbindet" in window.message_label.text()
+    window.handle_panel_event(PanelEvent("knob", KNOB, "short"))
+    assert backend.connected[-1].talkgroup == marked.talkgroup   # Drücken verbindet
     opened = []
     monkeypatch.setattr(window, "open_menu", lambda: opened.append(True))
-    window.handle_panel_event(PanelEvent("knob", KNOB, "short"))
+    window.handle_panel_event(PanelEvent("knob", KNOB, "short"))     # nichts markiert → Menü
+    window.handle_panel_event(PanelEvent("knob", KNOB, "long"))
     window.handle_panel_event(PanelEvent("button", "L1", "short"))   # Vorgabe: Menü
-    assert len(opened) == 2
+    assert len(opened) == 3
+    window.browse(-1)
+    window._browse_until = 0.0                                       # Markierung abgelaufen
+    window.handle_panel_event(PanelEvent("knob", KNOB, "short"))
+    assert len(opened) == 4
     window.handle_panel_event(PanelEvent("button", "R5", "short"))   # Vorgabe: lauter
     window.close()
     assert hardware.closed
@@ -279,12 +309,14 @@ def test_window_panel_ptt_and_leds(qt, tmp_path):
     window.trigger(Action.HOTLIST_1)
     panel.logic.on_input("PTT_MIC", True)
     window.panel_tick()
+    qt.processEvents()
     assert backend.tx
     window.refresh()
     window.panel_tick()
     assert hardware.leds[-1] == (False, True)                # rot beim Senden
     panel.logic.on_input("PTT_MIC", False)
     window.panel_tick()
+    qt.processEvents()
     assert not backend.tx
     backend.ready = False                                    # Senden abgelehnt
     window.handle_panel_event(PanelEvent("ptt", "PTT_TOP", "down"))
@@ -335,3 +367,82 @@ def test_window_panel_knob_short_clicks_focused_button(qt, tmp_path):
     assert clicked == [("R2", "short")]
     page.reject()
     window.close()
+
+
+def test_window_panel_works_inside_open_menu(qt, tmp_path):
+    """Fehler 06.12.: Menü per Drehregler geöffnet → Drehregler danach taub."""
+    from PySide6.QtCore import QTimer
+    from PySide6.QtWidgets import QApplication
+
+    window, _backend, panel, _hardware = make_panel_window(tmp_path)
+    seen = {}
+
+    def inside_menu():
+        menu = QApplication.activeModalWidget()
+        seen["menu"] = menu
+        if menu is None:
+            return
+        seen["before"] = menu.focusWidget()
+        panel.logic.on_rotate(1)                              # über den echten Zeitgeber
+        QTimer.singleShot(300, check_and_leave)
+
+    def check_and_leave():
+        menu = seen["menu"]
+        seen["after"] = menu.focusWidget()
+        panel.logic.on_input(KNOB, True, 10.0)                # Doppelklick = zurück
+        panel.logic.on_input(KNOB, False, 10.05)
+        panel.logic.on_input(KNOB, True, 10.15)
+        QTimer.singleShot(1500, lambda: menu.isVisible() and menu.reject())   # Notbremse
+
+    panel.logic.on_input(KNOB, True)
+    panel.logic.on_input(KNOB, False)
+    QTimer.singleShot(800, inside_menu)
+    deadline = QTimer()
+    deadline.setSingleShot(True)
+    deadline.start(4000)
+    while deadline.isActive() and "after" not in seen:
+        qt.processEvents()
+    while deadline.isActive() and seen.get("menu") is not None and seen["menu"].isVisible():
+        qt.processEvents()
+    assert seen.get("menu") is not None, "Menü hat sich nicht geöffnet"
+    assert seen["after"] is not seen["before"]                # Drehen wirkt im Menü
+    assert not seen["menu"].isVisible()                       # Doppelklick ging zurück
+    window.close()
+
+
+# ------------------------------------------------------------ nur einmal starten
+def test_instance_lock_blocks_second_start(tmp_path):
+    import os as _os
+
+    from carendmr.digifunk.instance import InstanceLock, already_running_message, lock_path
+
+    first = InstanceLock(lock_path(tmp_path))
+    second = InstanceLock(lock_path(tmp_path))
+    assert first.acquire()
+    assert not second.acquire()
+    assert second.other_pid() == _os.getpid()
+    assert "läuft schon (Prozess" in already_running_message(second.other_pid())
+    first.release()
+    assert second.acquire()                                   # nach dem Ende wieder frei
+    second.release()
+
+
+def test_run_digifunk_refuses_second_start(tmp_path, capsys):
+    from carendmr.digifunk.instance import InstanceLock, lock_path
+    from carendmr.digifunk.window import run_digifunk
+
+    holder = InstanceLock(lock_path(tmp_path))
+    assert holder.acquire()
+    assert run_digifunk(tmp_path, windowed=True) == 1
+    assert "DigiFunk läuft schon" in capsys.readouterr().out
+    holder.release()
+
+
+def test_gpio_test_refuses_while_digifunk_runs(monkeypatch, capsys):
+    from carendmr import app
+    from carendmr.digifunk import instance, panel as panel_module
+
+    monkeypatch.setattr(panel_module, "run_gpio_test", lambda: 0)
+    monkeypatch.setattr(instance.InstanceLock, "acquire", lambda self: False)
+    assert app.run(["--digifunk-gpio-test"]) == 1
+    assert "DigiFunk läuft gerade" in capsys.readouterr().out

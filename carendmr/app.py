@@ -296,8 +296,18 @@ def run(argv: Sequence[str] | None = None) -> int:
         args.gui = True
 
     if args.digifunk_gpio_test:
+        from carendmr.digifunk.instance import InstanceLock, lock_path
         from carendmr.digifunk.panel import run_gpio_test
-        return run_gpio_test()
+
+        lock = InstanceLock(lock_path(project_root))
+        if not lock.acquire():   # DigiFunk hält die GPIO belegt
+            print("DigiFunk läuft gerade und belegt das Bedienfeld – erst beenden "
+                  "(Menü „Programm beenden“ oder  pkill -f \"main.py --digifunk\").")
+            return 1
+        try:
+            return run_gpio_test()
+        finally:
+            lock.release()
     if args.fenster and not args.digifunk:
         print("--fenster ist nur zusammen mit --digifunk zulässig.", file=sys.stderr)
         return 2

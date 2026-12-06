@@ -93,6 +93,9 @@ Drehregler – nur ein Bedienmodell zu pflegen und zu testen.
 | Element | kurz | lang | Drehen |
 |---|---|---|---|
 | **Drück-Drehregler** | Auswahl bestätigen | zurück / Hauptansicht | in Listen blättern bzw. markierten Wert ändern (Lautstärke, TG) |
+
+Gebaut 0.2.1.226: Hauptansicht – Drehen markiert Favorit, kurz verbindet (ohne Markierung: Menü),
+lang = Menü; im Menü kurz = auswählen, **Doppelklick oder lang = eine Ebene zurück**.
 | **PTT** | senden, solange gedrückt | – | – |
 | **Taste 1 – Lautstärke** | Drehregler stellt Lautstärke (bis Loslassen/Zeitablauf) | stumm | – |
 | **Taste 2 – Talkgroup** | Drehregler blättert Favoriten | Nummer eingeben (Bildschirm-Ziffernfeld) | – |

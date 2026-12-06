@@ -43,6 +43,7 @@ _log = logging.getLogger("carendmr.digifunk")
 
 REFRESH_MS = 200
 PANEL_MS = 40               # Bedienfeld abholen und LEDs blinken lassen
+BROWSE_SECONDS = 5.0        # Drehregler: markierter Favorit wartet so lange auf Drücken
 CONTACTS_CHECK_MS = 60 * 60 * 1000   # stündlich prüfen, ob die Kontakte älter als 7 Tage sind
 STATE_DOT = {"connected": "#2ecc71", "transmitting": "#e74c3c", "connecting": "#f0c040",
              "disconnecting": "#f0c040", "error": "#e74c3c"}
@@ -136,6 +137,8 @@ class DigiFunkWindow(QMainWindow):
         self._message_until = 0.0
         self.panel = panel
         self._last_status: RadioStatus | None = None
+        self._browse: Channel | None = None     # mit dem Drehregler markierter Favorit
+        self._browse_until = 0.0
         self.setWindowTitle("DigiFunk")
         self.setStyleSheet(STYLE)
         self.resize(1024, 600)
@@ -366,20 +369,61 @@ class DigiFunkWindow(QMainWindow):
             return
         self.panel.logic.reverse = self.settings.settings.knob_reverse
         for event in self.panel.poll():
-            try:
-                self.handle_panel_event(event)
-            except Exception:
-                _log.exception("Bedienfeld-Ereignis %s", event)
+            # Nicht hier ausführen: Öffnet ein Ereignis das Menü (exec), liefe dieser
+            # Zeitgeber erst nach dem Schließen weiter – das Menü bliebe für den
+            # Drehregler taub (Pi-Test 06.12.2026). Über die Ereignisschleife läuft
+            # der Zeitgeber auch während eines offenen Menüs weiter.
+            QTimer.singleShot(0, lambda e=event: self._dispatch_panel_event(e))
         status = self._last_status
         if status is not None:
             self.panel.update_leds(status.state, status.transmitting, status.current is not None)
 
+    def _dispatch_panel_event(self, event: PanelEvent) -> None:
+        try:
+            self.handle_panel_event(event)
+        except Exception:
+            _log.exception("Bedienfeld-Ereignis %s", event)
+
+    def browse(self, steps: int) -> Channel | None:
+        """Drehregler in der Hauptansicht: Favorit nur markieren, Drücken verbindet."""
+        import time
+
+        channels = self.radio.favorites()
+        if not channels:
+            return None
+        keys = [(c.talkgroup, c.timeslot, c.call_type) for c in channels]
+        now = time.monotonic()
+        base = self._browse if self._browse is not None and now < self._browse_until else self.radio.channel
+        key = (base.talkgroup, base.timeslot, base.call_type) if base is not None else None
+        index = keys.index(key) if key in keys else -1
+        if index < 0 and steps < 0:
+            index = 0
+        self._browse = channels[(index + steps) % len(channels)]
+        self._browse_until = now + BROWSE_SECONDS
+        self.show_message(tr("browse", self.language, channel=self._browse.label()),
+                          seconds=BROWSE_SECONDS)
+        return self._browse
+
+    def confirm_browse(self) -> bool:
+        """Markierten Favoriten verbinden; False, wenn nichts (mehr) markiert ist."""
+        import time
+
+        channel, self._browse = self._browse, None
+        if channel is None or time.monotonic() >= self._browse_until:
+            return False
+        self.message_label.clear()
+        self._message_until = 0.0
+        self.radio.select(channel)
+        self.refresh()
+        return True
+
     def handle_panel_event(self, event: PanelEvent) -> None:
         """Bedienfeld → dieselben Wege wie Touch und Tastatur.
 
-        Hauptansicht: Drehen blättert Favoriten, Drehregler kurz/lang öffnet das Menü.
+        Hauptansicht: Drehen markiert einen Favoriten, kurz Drücken verbindet ihn
+        (ohne Markierung: Menü), lang oder doppelt Drücken öffnet das Menü.
         In Menü und Seiten: Drehen wandert wie Pfeil hoch/runter, kurz drückt die
-        markierte Schaltfläche, lang geht zurück. PTT gilt immer.
+        markierte Schaltfläche, doppelt oder lang geht eine Ebene zurück. PTT gilt immer.
         """
         _log.info("Bedienfeld: %s %s %s", event.kind, event.name, event.press or event.steps)
         if event.kind == "ptt":
@@ -391,8 +435,11 @@ class DigiFunkWindow(QMainWindow):
         modal = QApplication.activeModalWidget()
         if modal is None:
             if event.kind == "rotate":
-                self.trigger(Action.NEXT_FAVORITE if event.steps > 0 else Action.PREVIOUS_FAVORITE)
+                self.browse(event.steps)
             elif event.kind == "knob":
+                if event.press == "short" and self.confirm_browse():
+                    return
+                self._browse = None
                 self.trigger(Action.MENU)
             elif event.kind == "button":
                 self.press_button(event.name, event.press)
@@ -402,7 +449,7 @@ class DigiFunkWindow(QMainWindow):
             QApplication.sendEvent(modal, QKeyEvent(QEvent.Type.KeyPress, key,
                                                     Qt.KeyboardModifier.NoModifier))
         elif event.kind == "knob":
-            if event.press == "long":
+            if event.press in ("long", "double"):
                 modal.reject() if isinstance(modal, QDialog) else modal.close()
                 return
             focus = modal.focusWidget()
@@ -569,7 +616,13 @@ def run_digifunk(project_root: Path, *, windowed: bool = False) -> int:
     from carendmr.digifunk.radio import DmrBackend
     from carendmr.digifunk.logs import configure_digifunk_logging
 
+    from carendmr.digifunk.instance import InstanceLock, already_running_message, lock_path
+
     root = Path(project_root)
+    instance = InstanceLock(lock_path(root))
+    if not instance.acquire():
+        print(already_running_message(instance.other_pid()), flush=True)
+        return 1
     log_path = configure_digifunk_logging(root / "logs")
     _log.info("DigiFunk %s startet (Datenordner %s)", get_version(), root)
     print(f"DigiFunk startet – Protokoll: {log_path}. Beenden: Strg+C oder Strg+Q.", flush=True)
@@ -609,6 +662,7 @@ def run_digifunk(project_root: Path, *, windowed: bool = False) -> int:
         return app.exec()
     finally:
         _log.info("DigiFunk beendet")
+        instance.release()
 
 
 HEADLESS_PLATFORMS = ("offscreen", "minimal", "vnc")

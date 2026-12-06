@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 06.12.2026, Version 0.2.1.225.
+Einzige Quelle für den Projektstand. Stand: 06.12.2026, Version 0.2.1.226.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -136,10 +136,9 @@ CarenFM-Freigabe (Abschnitt 4).
       melden. Danach `--digifunk`: Drehen blättert, Drücken = Menü, PTT oben/10, LEDs, Lernmodus.
       Pi 06.12.: Prüfwerkzeug ok für Tasten 1–8, Drehregler-Taste, Drehen (±1), beide LEDs, kein
       SPI-Fehler; 9–12 verkabelt. `--digifunk`: Drehen blättert, Senden mit Taste 9 + rote LED ok,
-      Papagei + grüne LED ok. Noch: Menü per Drehregler, Lernmodus, Tasten 5–7.
-- [ ] **Vorschlag 06.12.: DigiFunk nur einmal starten** – Pi-Test 06.12.: per SSH gestartete 225
-      lief neben der Autostart-Instanz (224) → Ton belegt („Wiedergabegerät konnte nicht geöffnet
-      werden“), Anmeldung ERROR (gleiche Kennung). Sperre beim Start + Hinweis. Wartet auf Freigabe.
+      Papagei + grüne LED ok; Menü per Drehregler war taub (→ 226). Noch: Lernmodus, Tasten 5–7.
+- [ ] **0.2.1.226 Drehregler/Startsperre** (Pi-Test): Drehen markiert, Drücken verbindet; im Menü
+      Drehen wandert, kurz wählt, Doppelklick/lang zurück; zweiter Start → „DigiFunk läuft schon“.
 - [ ] **Handmikrofon QHM-05 zurückgestellt** (06.12., zu fummelig): PTT über Taste 9/10. Stand der
       Messung und nächster Schritt (Pull-up 4,7–10 kΩ nach 3V3): Konzept, „Handmikrofon RT95“.
 - **0.2.1.220 DigiFunk-Kontakte: Pi-Test ok 04.12.** Schritt in der Ersteinrichtung folgt mit dieser.
