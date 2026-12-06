@@ -223,6 +223,15 @@ TEXTS: dict[str, dict[str, str]] = {
     "log.qrz_key_hint": {"de": "Steht bei QRZ.com unter Logbook → Settings. Wird nur auf dem Gerät gespeichert (config/qrz_logbook.local.json).", "en": "Found on QRZ.com under Logbook → Settings. Stored only on this device (config/qrz_logbook.local.json)."},
     "log.saved": {"de": "Gespeichert.", "en": "Saved."},
     "log.settings_hint": {"de": "Jedes geloggte QSO steht außerdem in {path} – zum Einlesen in jedes Logbuchprogramm. Eingaben brauchen eine Tastatur.", "en": "Every logged QSO is also written to {path} – for import into any logging program. Input needs a keyboard."},
+    # Kachel-Menü (0.2.1.241)
+    "tile.favorites": {"de": "Favoriten", "en": "Favorites"},
+    "tile.audio": {"de": "Audio", "en": "Audio"},
+    "tile.logbook": {"de": "Logbuch", "en": "Logbook"},
+    "tile.keys": {"de": "Tasten", "en": "Buttons"},
+    "tile.system": {"de": "System", "en": "System"},
+    "tile.settings": {"de": "Einstellungen", "en": "Settings"},
+    "tile.contacts": {"de": "Kontakte", "en": "Contacts"},
+    "tile.language": {"de": "Sprache", "en": "Language"},
 }
 
 

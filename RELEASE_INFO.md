@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.240
+# CarenDMR 0.2.1.241
+
+DigiFunk: Das Menü ist jetzt eine moderne Kachel-Ansicht – acht große Kacheln mit Symbolen (Favoriten, Audio, Logbuch, Tasten, System, Einstellungen, Kontakte, Sprache) und Statuszeile oben.
+
+Aus 0.2.1.240:
 
 DigiFunk: Neue Menüseite „Logbuch“ – gehörte Station wählen, „QSO loggen“: landet in einer ADIF-Datei und, wenn eingeschaltet, per UDP im Logbuchprogramm und bei QRZ.com. Einstellungen unter Logbuch → Logbuch-Einstellungen.
 

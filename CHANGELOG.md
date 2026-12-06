@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.1.241 – DigiFunk: Hauptmenü als Kacheln mit Symbolen
+
+Wunsch 06.12.2026 (Vorbild-Foto eines Marinefunkgeräts; „Weg 2, Belegung passt“).
+
+- **Menü** (`window.MenuDialog`): Kopfzeile „MENÜ“ mit Status rechts (● verbunden · TG 262 · VOL 80,
+  Farbe nach Zustand), darunter **4×2 Kacheln** mit Symbol und Text: Favoriten, Audio, Logbuch,
+  Tasten, System, Einstellungen, Kontakte, Sprache. Jede Kachel hat einen eigenen Farbverlauf,
+  die markierte leuchtet (hellblauer Rahmen). Unten die ausführliche Beschreibung der markierten
+  Kachel (z. B. „Kontakte aktualisieren (270.123 · 04.12.2026)“), „Programm beenden“, „Schließen“.
+  Im Vollbild öffnet das Menü ebenfalls im Vollbild.
+- **Bedienung:** Drehregler/Pfeil links-rechts wandern Kachel für Kachel, Pfeil hoch/runter
+  springt eine Reihe, Drücken/Enter/Touch öffnet. Name für Ansage = ausführliche Beschreibung.
+- **Neu im Menü:** Kachel „Einstellungen“ öffnet die Einstellungen direkt (weiter auch über
+  System). „Sprache“ bleibt im Menü und zeigt es sofort in der neuen Sprache.
+- **Symbole:** einfache eigene SVGs in `carendmr/digifunk/icons/`. Eine Datei `<name>.png` daneben
+  ersetzt das Symbol (für schönere Bilder später). Fehlt ein Symbol, bleibt die Kachel mit Text.
+- Tests: `tests/test_digifunk_kacheln_021241.py`; Menütests auf Kacheln angepasst.
+
 ## 0.2.1.240 – DigiFunk: Logbuch – QSO loggen als ADIF-Datei, per UDP und an QRZ.com
 
 Wunsch 06.12.2026 (Ideensammlung, „ADIF und QRZ für DigiFunk – jetzt umsetzen“).

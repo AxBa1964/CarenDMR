@@ -301,12 +301,15 @@ def test_menu_offers_all_pages(qt, tmp_path):
 
     from carendmr.digifunk.window import MenuDialog
 
+    from PySide6.QtWidgets import QAbstractButton
+
     menu = MenuDialog(None, "de")
-    texts = [b.text() for b in menu.findChildren(QPushButton)]
-    for text in ("Favoriten", "Audio", "Tasten belegen", "System", "Programm beenden"):
+    texts = [b.text() for b in menu.findChildren(QAbstractButton)]
+    for text in ("Favoriten", "Audio", "Tasten", "System", "Programm beenden"):
         assert text in texts
-    english = [b.text() for b in MenuDialog(None, "en").findChildren(QPushButton)]
-    assert "Assign buttons" in english
+    assert menu.buttons["keys"].accessibleName() == "Tasten belegen"   # ausführlich für Ansage
+    english = [b.text() for b in MenuDialog(None, "en").findChildren(QAbstractButton)]
+    assert "Buttons" in english
 
 
 def test_favorites_page_add_hotlist_and_select(qt, tmp_path, monkeypatch):

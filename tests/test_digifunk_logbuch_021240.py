@@ -162,7 +162,7 @@ def test_menu_has_logbook_page(qt, tmp_path):  # noqa: F811
     from carendmr.digifunk.window import MENU_PAGES, MenuDialog
 
     assert "logbook" in MENU_PAGES
-    texts = [b.text() for b in MenuDialog(None, "de").findChildren(QPushButton)]
+    texts = [b.text() for b in MenuDialog(None, "de").buttons.values()]
     assert "Logbuch" in texts
     window, _backend, _radio = make_window(tmp_path)
     assert window.build_page("logbook") is None        # ohne Funkkern: „kommt später“

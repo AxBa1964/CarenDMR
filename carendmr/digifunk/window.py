@@ -11,8 +11,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
-from PySide6.QtCore import QEvent, Qt, QTimer
-from PySide6.QtGui import QKeyEvent
+from PySide6.QtCore import QEvent, QSize, Qt, QTimer
+from PySide6.QtGui import QIcon, QKeyEvent
 from PySide6.QtWidgets import (
     QAbstractButton,
     QApplication,
@@ -22,6 +22,8 @@ from PySide6.QtWidgets import (
     QLabel,
     QMainWindow,
     QPushButton,
+    QSizePolicy,
+    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -66,7 +68,11 @@ def contacts_label(state: ContactsState, language: str) -> str:
     return f"{tr('contacts_update', language)} ({detail})"
 
 
-MENU_PAGES = ("favorites", "audio", "logbook", "keys", "system")
+MENU_PAGES = ("favorites", "audio", "logbook", "keys", "system", "settings")
+MENU_TILES = MENU_PAGES + ("contacts", "language")     # 4×2 Kacheln (0.2.1.241)
+TILE_COLUMNS = 4
+TILE_ICON_PX = 88
+ICON_DIR = Path(__file__).resolve().parent / "icons"
 BROWSE_MENU = "menu"        # Eintrag „Menü“ in der Drehliste der Hauptansicht
 
 
@@ -76,34 +82,141 @@ def _browse_key(entry) -> tuple | str:
     return (entry.talkgroup, entry.timeslot, entry.call_type)
 
 
+def tile_icon(key: str, icon_dir: Path | None = None) -> QIcon:
+    """Symbol einer Kachel: ``icons/<key>.png`` (eigenes Bild) vor ``icons/<key>.svg``.
+
+    Fehlt beides oder kann Qt es nicht lesen, bleibt die Kachel nur mit Text.
+    """
+    folder = Path(icon_dir) if icon_dir is not None else ICON_DIR
+    for suffix in (".png", ".svg"):
+        path = folder / f"{key}{suffix}"
+        if path.is_file():
+            icon = QIcon(str(path))
+            if not icon.isNull():
+                return icon
+    return QIcon()
+
+
+def menu_status_text(status: RadioStatus | None, language: str) -> str:
+    """Kopfzeile des Menüs, z. B. „● verbunden · TG 262 · VOL 80“."""
+    if status is None:
+        return ""
+    parts = [f"● {tr(f'state.{status.state}', language)}"]
+    if status.channel is not None:
+        parts.append(f"TG {status.channel.talkgroup}")
+    parts.append(tr("mute", language) if status.muted else f"VOL {status.volume}")
+    return " · ".join(parts)
+
+
+class MenuTile(QToolButton):
+    """Große Kachel mit Symbol und Text darunter; meldet den Fokus (Hinweiszeile)."""
+
+    def __init__(self, key: str, text: str, detail: str, on_focus: Callable[[str], None]) -> None:
+        super().__init__()
+        self.key = key
+        self.detail = detail
+        self._on_focus = on_focus
+        self.setObjectName("tile")
+        self.setProperty("tile", key)
+        self.setText(text)
+        self.setAccessibleName(detail or text)
+        self.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
+        self.setIcon(tile_icon(key))
+        self.setIconSize(QSize(TILE_ICON_PX, TILE_ICON_PX))
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+
+    def focusInEvent(self, event) -> None:  # noqa: N802
+        super().focusInEvent(event)
+        self._on_focus(self.detail or self.text())
+
+    def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
+        if event.key() in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+            self.click()                    # Enter wählt wie Drücken des Drehreglers
+            return
+        super().keyPressEvent(event)
+
+
 class MenuDialog(FocusDialog):
-    """Hauptmenü: Seiten Favoriten, Audio, Logbuch, Tasten belegen, System; Sprache, Kontakte."""
+    """Hauptmenü als Kacheln (Wunsch 06.12.2026, Vorbild Marinefunkgerät).
+
+    Kopfzeile „MENÜ“ mit Status, 4×2 Kacheln (Favoriten, Audio, Logbuch, Tasten,
+    System, Einstellungen, Kontakte, Sprache), die Auswahl leuchtet. Drehen bzw.
+    Pfeiltasten wandern durch die Kacheln, Drücken/Enter öffnet. Unten die
+    ausführliche Beschreibung der markierten Kachel, „Programm beenden“ und „Schließen“.
+    """
 
     def __init__(self, parent: QWidget | None, language: str,
-                 contacts: ContactsState | None = None, focus: str = "favorites") -> None:
+                 contacts: ContactsState | None = None, focus: str = "favorites",
+                 status: RadioStatus | None = None) -> None:
         super().__init__(parent)
         self.setWindowTitle(tr("menu", language))
+        self.setStyleSheet(STYLE)
+        self.resize(1024, 600)
         self.choice = ""
         layout = QVBoxLayout(self)
+        layout.setContentsMargins(14, 10, 14, 10)
+        head = QHBoxLayout()
+        title = QLabel(tr("menu", language).upper())
+        title.setObjectName("menutitle")
+        self.status_label = QLabel(menu_status_text(status, language))
+        self.status_label.setObjectName("menustatus")
+        if status is not None:
+            self.status_label.setStyleSheet(f"color: {STATE_DOT.get(status.state, '#aab0b8')};")
+        head.addWidget(title)
+        head.addStretch(1)
+        head.addWidget(self.status_label)
+        layout.addLayout(head)
+        details = {
+            "contacts": contacts_label(contacts, language) if contacts is not None
+            else tr("contacts_update", language),
+            "language": self._language_label(language),
+        }
         grid = QGridLayout()
-        self.buttons: dict[str, QPushButton] = {}
-        for index, key in enumerate(MENU_PAGES):
-            button = QPushButton(tr(f"page.{key}", language))
-            button.clicked.connect(lambda _=False, k=key: self._choose(k))
-            grid.addWidget(button, index // 2, index % 2)
-            self.buttons[key] = button
-        layout.addLayout(grid)
-        entries = [("language", self._language_label(language))]
-        if contacts is not None:
-            entries.append(("contacts", contacts_label(contacts, language)))
-        for key, label in (*entries,
-                           ("quit", tr("quit", language)),
-                           ("close", tr("close", language))):
+        grid.setSpacing(14)
+        self.buttons: dict[str, QAbstractButton] = {}
+        for index, key in enumerate(MENU_TILES):
+            tile = MenuTile(key, tr(f"tile.{key}", language), details.get(key, tr(f"page.{key}", language)),
+                            self._show_detail)
+            tile.clicked.connect(lambda _=False, k=key: self._choose(k))
+            if key == "contacts" and contacts is None:
+                tile.setEnabled(False)
+            grid.addWidget(tile, index // TILE_COLUMNS, index % TILE_COLUMNS)
+            self.buttons[key] = tile
+        layout.addLayout(grid, 1)
+        self.detail_label = QLabel()
+        self.detail_label.setObjectName("hint")
+        layout.addWidget(self.detail_label)
+        row = QHBoxLayout()
+        for key, label in (("quit", tr("quit", language)), ("close", tr("close", language))):
             button = QPushButton(label)
             button.clicked.connect(lambda _=False, k=key: self._choose(k))
-            layout.addWidget(button)
+            row.addWidget(button, 1 if key == "close" else 0)
             self.buttons[key] = button
-        (self.buttons.get(focus) or self.buttons["favorites"]).setFocus()
+        layout.addLayout(row)
+        start = self.buttons.get(focus)
+        if start is None or not start.isEnabled():
+            start = self.buttons["favorites"]
+        start.setFocus()
+        self._show_detail(getattr(start, "detail", ""))
+
+    def _show_detail(self, text: str) -> None:
+        self.detail_label.setText(text)
+
+    def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
+        """Links/rechts wandern wie Drehen; hoch/runter springt eine Kachelzeile."""
+        key = event.key()
+        if key in (Qt.Key.Key_Left, Qt.Key.Key_Right):
+            self.focusNextPrevChild(key == Qt.Key.Key_Right)
+            return
+        focus = self.focusWidget()
+        if key in (Qt.Key.Key_Up, Qt.Key.Key_Down) and isinstance(focus, MenuTile) \
+                and event.spontaneous():
+            index = MENU_TILES.index(focus.key) + (TILE_COLUMNS if key == Qt.Key.Key_Down else -TILE_COLUMNS)
+            if 0 <= index < len(MENU_TILES) and self.buttons[MENU_TILES[index]].isEnabled():
+                self.buttons[MENU_TILES[index]].setFocus()
+                return
+        super().keyPressEvent(event)
 
     @staticmethod
     def _language_label(language: str) -> str:
@@ -404,8 +517,10 @@ class DigiFunkWindow(QMainWindow):
         self._go_home = False
         while True:
             state = self.contacts.state() if self.contacts is not None else None
-            menu = MenuDialog(self, self.language, state, focus=focus)
+            menu = MenuDialog(self, self.language, state, focus=focus, status=self._menu_status())
             menu.setStyleSheet(STYLE)
+            if self.isFullScreen():
+                menu.setWindowState(Qt.WindowState.WindowFullScreen)
             menu.exec()
             if menu.choice in MENU_PAGES:
                 if self.open_page(menu.choice) and not self._closed and not self._go_home:
@@ -414,6 +529,8 @@ class DigiFunkWindow(QMainWindow):
             elif menu.choice == "language":
                 other = LANGUAGES[(LANGUAGES.index(self.language) + 1) % len(LANGUAGES)]
                 self.settings.update(language=other)
+                focus = "language"          # im Menü bleiben, Texte in der neuen Sprache
+                continue
             elif menu.choice == "contacts":
                 self.update_contacts()
             elif menu.choice == "quit":
@@ -421,6 +538,14 @@ class DigiFunkWindow(QMainWindow):
                     self.close()
             break
         self.refresh()
+
+    def _menu_status(self) -> RadioStatus | None:
+        if self._last_status is not None:
+            return self._last_status
+        try:
+            return self.radio.status()
+        except Exception:
+            return None
 
     def build_page(self, key: str):
         """Menüseite bauen (getrennt von ``open_page`` für Tests)."""
@@ -447,6 +572,9 @@ class DigiFunkWindow(QMainWindow):
                 self, lang, self.bindings,
                 knob_reverse=lambda: self.settings.settings.knob_reverse,
                 set_knob_reverse=lambda value: self.settings.update(knob_reverse=value))
+        if key == "settings":
+            return pages.SettingsPage(self, lang, self.settings, on_change=self.voice_settings_changed,
+                                      voice_state=self.voice_state)
         if key == "system":
             if self.system is None:
                 self.system = SystemPanel(self.settings.path.parent.parent)

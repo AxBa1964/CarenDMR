@@ -29,4 +29,19 @@ QProgressBar::chunk { background: #3d6db5; }
 QProgressBar#slider { border: 2px solid #3c434c; border-radius: 8px; min-height: 52px; }
 QProgressBar#slider:focus { border-color: #f0c040; }
 QProgressBar#slider[editing="true"] { border: 3px solid #2ecc71; }
+QLabel#menutitle { font-size: 34px; font-weight: bold; }
+QLabel#menustatus { font-size: 22px; color: #2ecc71; font-weight: bold; }
+QToolButton#tile { border: 3px solid #3c434c; border-radius: 16px; font-size: 22px; font-weight: bold;
+                   padding: 8px; color: #ffffff; min-height: 150px; }
+QToolButton#tile:focus { border: 4px solid #4fc3f7; }
+QToolButton#tile:pressed { border: 4px solid #ffffff; }
+QToolButton#tile:disabled { color: #6b737c; }
+QToolButton#tile[tile="favorites"] { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #5a4a12, stop:1 #2e260a); }
+QToolButton#tile[tile="audio"] { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #12445a, stop:1 #0a2430); }
+QToolButton#tile[tile="logbook"] { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #1d4d22, stop:1 #0e2811); }
+QToolButton#tile[tile="keys"] { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #5a3612, stop:1 #2e1c0a); }
+QToolButton#tile[tile="system"] { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #163a5c, stop:1 #0b1e30); }
+QToolButton#tile[tile="settings"] { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #46195a, stop:1 #240d2e); }
+QToolButton#tile[tile="contacts"] { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #124d48, stop:1 #0a2826); }
+QToolButton#tile[tile="language"] { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #1a3d5c, stop:1 #0d1f30); }
 """ % TOUCH_HEIGHT

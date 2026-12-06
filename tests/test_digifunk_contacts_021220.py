@@ -147,8 +147,8 @@ def test_menu_entry_shows_count_and_updates(qt, tmp_path):
     menu = MenuDialog(window, "de", updater.state())
     from PySide6.QtWidgets import QPushButton
 
-    texts = [b.text() for b in menu.findChildren(QPushButton)]
-    assert any(t.startswith("Kontakte aktualisieren") for t in texts)
+    assert menu.buttons["contacts"].text() == "Kontakte"
+    assert menu.buttons["contacts"].accessibleName().startswith("Kontakte aktualisieren (270.123")
     window.update_contacts()
     assert service.updates == 1
     window.close()

@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.240. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.241. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -39,6 +39,8 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       („Sprachbefehl“ belegen, Taste V) probieren; Fehlauslösungen und Quittung melden (Pi-Abschnitt 10).
       Pi 06.12. (0.2.1.238): „Hey Digi“ + Befehl gehen auf 9990 und in den Pausen auf TG 91. Offen:
       Quittung per Sprache hörbar? Fehlauslösungen?
+- [ ] **0.2.1.241 Kachel-Menü:** Menü als 4×2 Kacheln mit Symbolen, Kopfzeile mit Status. Drehen wandert
+      Kachel für Kachel, Drücken öffnet; Pfeil hoch/runter springt eine Reihe. Lesbar, Farben ok?
 - [ ] **0.2.1.240 Logbuch:** Menü → Logbuch: Station wählen, „QSO loggen“ – steht in
       `data/digifunk_qsos.adi`? UDP an das Logbuchprogramm im Heimnetz und QRZ.com (Schlüssel unter
       Logbuch-Einstellungen) ankommen? Pi-Abschnitt 11.
@@ -51,10 +53,6 @@ Zurzeit keine.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **Moderne Kachel-Oberfläche (06.12., Vorbild-Foto Nutzer: Marinefunkgerät-Menü):** dunkler
-      Grund, Kopfzeile „MENÜ“ + Status (Verbindung, TG, VOL), 4×2 große Kacheln mit farbigem Symbol und
-      Text darunter, Auswahl mit leuchtendem Rahmen (Drehregler). Ersetzt die Menü-Knopfliste; Text und Ansage
-      bleiben. Symbole (8×, PNG/SVG 256 px, transparent) liefert der Nutzer – oder Claude zeichnet einfache. Keine Logos.
 - [ ] **Konzept E11 (06.12.):** Gerätebetrieb ohne Pi-Desktop + Tastengriff zum Desktop.
       Claude klärt erst den Weg und stellt ihn vor.
 - [ ] **Sprachassistent, später (06.12.):** Befehle erweitern nach dem Pi-Test; openWakeWord nur,
@@ -87,7 +85,8 @@ Ziel: „richtig guter DMR-Client“, später weitere digitale Sprachbetriebsart
 - [ ] **„Wasserfall“ über Favoriten** (gut / mittel): als Aktivitäts-Zeitleiste je Favoriten-TG (kein HF-Spektrum bei DMR).
 - [ ] **Mitschnitte** (gut / mittel–hoch): v. a. „letzten Durchgang nochmal“; Ringspeicher mit Löschfrist.
       Weitergabe rechtlich klärt der Nutzer.
-- [ ] **Menü: Nummernliste (Yaesu-Art)** als zweite Ansicht neben den Kacheln (Abschnitt 3) – passt zu Ansage.
+- [ ] **Menü: Nummernliste (Yaesu-Art)** als zweite Ansicht neben den Kacheln (0.2.1.241) – passt zu Ansage.
+- [ ] Eigene, schönere Kachel-Symbole (Nutzer): `carendmr/digifunk/icons/<name>.png` legen, ersetzt das SVG.
 - [ ] **Themes „im Stil von“ Icom/Yaesu** (sehr gut / mittel): Farben/Anordnung, keine Logos oder Markennamen.
 - [ ] **Verwaltung über Web-App** (mittel / hoch): eigenes Teilprojekt (Server, Kennwort, nur Heimnetz,
       keine Zugangsdaten im Browser); passt zu E11.

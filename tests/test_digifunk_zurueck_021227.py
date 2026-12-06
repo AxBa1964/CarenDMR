@@ -11,7 +11,7 @@ class FakeMenu:
     script: list[str] = []
     focus_seen: list[str] = []
 
-    def __init__(self, _parent, _language, _contacts=None, focus="favorites"):
+    def __init__(self, _parent, _language, _contacts=None, focus="favorites", status=None):
         FakeMenu.focus_seen.append(focus)
         self.choice = ""
 
