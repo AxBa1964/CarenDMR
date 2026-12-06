@@ -402,6 +402,13 @@ TEXTS: dict[str, dict[str, str]] = {
     "night.ends": {"de": "Nachtbetrieb beendet.", "en": "Night mode ended."},
     "night.dim_failed": {"de": "Display nicht gedimmt: {error}", "en": "Display not dimmed: {error}"},
     "night.now": {"de": "Jetzt ist Nachtbetrieb.", "en": "Night mode is active now."},
+    # Verbindungsampel (0.2.1.260)
+    "link.label": {"de": "Verbindungsqualität", "en": "Link quality"},
+    "link.loss": {"de": "Verlust {percent} %", "en": "loss {percent} %"},
+    "link.gaps": {"de": "Aussetzer {percent} %", "en": "dropouts {percent} %"},
+    "link.reason.offline": {"de": "keine Verbindung", "en": "no connection"},
+    "link.reason.silent": {"de": "keine Antwort", "en": "no answer"},
+    "link.waiting": {"de": "misst …", "en": "measuring …"},
     # Kachel-Menü (0.2.1.241)
     "tile.favorites": {"de": "Favoriten", "en": "Favorites"},
     "tile.audio": {"de": "Audio", "en": "Audio"},

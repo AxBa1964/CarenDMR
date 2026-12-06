@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.259
+# CarenDMR 0.2.1.260
+
+DigiFunk: Verbindungsampel in der Statusleiste – grün, gelb oder rot mit Laufzeit zum BrandMeister-Server („42 ms“) und bei Problemen dem Grund (Verlust, Aussetzer, keine Antwort).
+
+Aus 0.2.1.259:
 
 DigiFunk: Nachtbetrieb – zu einer festen Uhrzeit (z. B. 22–7 Uhr) wird der Empfang leiser und auf Wunsch das Display dunkler; morgens kommt die vorige Lautstärke zurück. Einstellungen → Nachtbetrieb.
 

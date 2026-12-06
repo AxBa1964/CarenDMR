@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.1.260 – DigiFunk: Verbindungsanzeige als Ampel (Idee 9)
+
+Wunsch 06.12.2026 („3 - 9 jetzt umsetzen“).
+
+- Statusleiste der Hauptansicht: **„● 42 ms“** – grün = gut, gelb = merklich (Laufzeit über
+  150 ms, Verlust oder Tonaussetzer ab 5 %), rot = keine Verbindung, 15 s keine Antwort oder
+  Verlust ab 20 %, grau = misst noch. Bei Problemen steht der Grund dabei („Verlust 8 %“).
+- Neu `digifunk/link_quality.py` (Qt-frei): misst an den ohnehin alle 5 s laufenden
+  RPTPING/MSTPONG-Paketen. Dafür hängt sich DigiFunk an Senden/Empfangen der gerade offenen
+  Verbindung (nur diese Instanz); `brandmeister/listen.py` und `client.py` bleiben unverändert.
+  Tonaussetzer aus der Empfangsstatistik des Kerns (verdeckte je empfangene Sprachrahmen, letzte Minute).
+- Doku: Pi-Test-Einträge 0.2.1.257–259 gekürzt – die DigiFunk-Liste war über 150 Zeilen
+  (`tests/test_arbeitsweise_021167.py` schlug seit 0.2.1.259 an).
+- Tests: `tests/test_digifunk_ampel_021260.py`.
+
 ## 0.2.1.259 – DigiFunk: Nachtbetrieb (Idee 8)
 
 Wunsch 06.12.2026 („3 - 9 jetzt umsetzen“).

@@ -278,6 +278,10 @@ class DigiFunkWindow(QMainWindow):
         # Verbindungsüberwachung: Abriss melden und selbst neu verbinden (0.2.1.250)
         self.connection = ConnectionWatch(self.radio, language=lambda: self.language)
         self._connection_checked = 0.0
+        from carendmr.digifunk.link_quality import LinkQuality
+
+        self.link = LinkQuality(self.radio.link_client, statistics=self.radio.receive_statistics)
+        self.link_report = None
         from carendmr.digifunk.night import NightMode
 
         # Nachtbetrieb (0.2.1.259); Lautstärke direkt am Netz – hebt STUMM nicht auf
@@ -324,12 +328,16 @@ class DigiFunkWindow(QMainWindow):
         top = QHBoxLayout(top_bar)
         top.setContentsMargins(12, 4, 4, 4)
         self.state_label = QLabel()
+        self.link_label = QLabel()               # Verbindungsampel (0.2.1.260)
+        self.link_label.setObjectName("link")
         self.clock_label = QLabel()
         self.menu_button = QPushButton()
         self.menu_button.setProperty("role", "menu")
         self.menu_button.setMinimumWidth(150)
         self.menu_button.clicked.connect(lambda: self.trigger(Action.MENU))
         top.addWidget(self.state_label, 1)
+        top.addWidget(self.link_label)
+        top.addSpacing(16)
         top.addWidget(self.clock_label)
         top.addWidget(self.menu_button)
         layout.addWidget(top_bar)
@@ -1217,6 +1225,30 @@ class DigiFunkWindow(QMainWindow):
             _log.warning("Stationsinfo nicht möglich: %s", error)
             return ""
 
+    def link_text(self, report, lang: str) -> str:
+        """Ampel-Text: „42 ms“, bei Problemen mit Grund („180 ms · Verlust 8 %“)."""
+        from carendmr.digifunk.link_quality import short_text
+
+        if report.reason in ("offline", "silent"):
+            return tr(f"link.reason.{report.reason}", lang)
+        parts = [short_text(report) or tr("link.waiting", lang)]
+        if report.loss_percent:
+            parts.append(tr("link.loss", lang, percent=f"{report.loss_percent:.0f}"))
+        if report.reason == "gaps" and report.gaps_percent is not None:
+            parts.append(tr("link.gaps", lang, percent=f"{report.gaps_percent:.0f}"))
+        return " · ".join(parts)
+
+    def render_link(self, status: RadioStatus, lang: str) -> None:
+        try:
+            report = self.link.report(status.state)
+        except Exception as error:   # Anzeige darf den Funk nie stören
+            _log.warning("Verbindungsampel: %s", error)
+            return
+        self.link_report = report
+        text = self.link_text(report, lang)
+        self.link_label.setText(f"<span style='color:{report.color}'>●</span> {text}")
+        self.link_label.setAccessibleName(f"{tr('link.label', lang)}: {text}")
+
     def render(self, status: RadioStatus, lang: str) -> None:
         dot = STATE_DOT.get(status.state, "#888888")
         state_text = tr(f"state.{status.state}", lang) if status.state in (
@@ -1225,6 +1257,7 @@ class DigiFunkWindow(QMainWindow):
         self.state_label.setText(
             f"<span style='color:{dot}'>●</span> {status.network.upper()} · {state_text}"
             + (f" · {extra}" if extra else ""))
+        self.render_link(status, lang)
         self.clock_label.setText(datetime.now().strftime("%H:%M"))
         self.menu_button.setText(tr("menu", lang))
 

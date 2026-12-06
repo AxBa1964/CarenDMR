@@ -212,6 +212,19 @@ class DmrBackend:
             self.logbook = make_logbook(core)               # Menüseite „Logbuch“ (0.2.1.240)
             self.recorder = make_recorder(core, self.rx_hub)  # Funkrunden aufzeichnen (0.2.1.248)
 
+    def link_client(self):
+        """Offene BrandMeister-Verbindung (für die Ampel, 0.2.1.260) oder None."""
+        service = getattr(self._core, "receive_service", None)
+        return getattr(service, "session_client", None) if service is not None else None
+
+    def receive_statistics(self):
+        """Empfangsstatistik des Kerns (Sprachrahmen, verdeckte Rahmen) oder None."""
+        service = getattr(self._core, "receive_service", None)
+        try:
+            return service.state_store.get().statistics if service is not None else None
+        except Exception:
+            return None
+
     def tx_limit_seconds(self) -> int:
         """Sendezeitlimit des Funkkerns in Sekunden (0 = unbegrenzt)."""
         service = getattr(self._core, "audio_send_service", None)
@@ -343,6 +356,21 @@ class DigiFunkRadio:
             return int(getter()) if callable(getter) else 0
         except Exception:
             return 0
+
+    def link_client(self):
+        """Offene Serververbindung des aktuellen Netzes (Ampel) oder None."""
+        getter = getattr(self.backend, "link_client", None)
+        try:
+            return getter() if callable(getter) else None
+        except Exception:
+            return None
+
+    def receive_statistics(self):
+        getter = getattr(self.backend, "receive_statistics", None)
+        try:
+            return getter() if callable(getter) else None
+        except Exception:
+            return None
 
     def logbook(self):
         """Logbuch des aktuellen Netzes (``DigiLogbook``) oder None."""

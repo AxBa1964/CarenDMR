@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.259. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.260. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -73,13 +73,10 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 - [ ] **0.2.1.230 Systeminfo:** WLAN mit Signal, Speicher, Karte, CPU-Temperatur, Laufzeit,
       Pi-Modell, Pi OS stimmen? Zurück → Seite System.
 - [ ] **0.2.1.256 Oberfläche:** Hauptansicht ganz sichtbar? System/Einstellungen/Logbuch linksbündig ok? Einzelne Knöpfe anders?
-- [ ] **0.2.1.257 Sperrliste:** Logbuch → Station markieren → „Sperren“; sendet sie wieder: stumm,
-      Anzeige „Gesperrte Station sendet“, nicht in „Zuletzt gehört“? Einstellungen → Sperrliste → freigeben.
-- [ ] **0.2.1.258 Klangregler:** Audio → Höhen +3/+6 dB, Tiefen −3/−6 dB: besser verständlich am Lautsprecher?
-      Kein Knacken, keine Verzerrung bei lauten Stationen?
-- [ ] **0.2.1.259 Nachtbetrieb:** Einstellungen → Nachtbetrieb ein, Beginn in 2 Min., Ende in 5 Min.: wird es leiser
-      und dunkler, danach wieder wie vorher? Meldet DigiFunk „nicht gedimmt: …“, den Text bitte melden
-      (Rechte an `/sys/class/backlight`).
+- [ ] **0.2.1.257 Sperrliste:** Logbuch → „Sperren“: Station stumm, „Gesperrte Station sendet“, nicht in „Zuletzt gehört“?
+- [ ] **0.2.1.258 Klangregler:** Audio → Höhen/Tiefen: besser verständlich, kein Knacken, keine Verzerrung?
+- [ ] **0.2.1.259 Nachtbetrieb:** Beginn in 2, Ende in 5 Min.: leiser, dunkler, danach wie vorher? Fehlertext „nicht gedimmt“ melden.
+- [ ] **0.2.1.260 Ampel:** Statusleiste „● 42 ms“ grün? WLAN kurz trennen → gelb/rot mit Grund, danach wieder grün?
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
@@ -114,7 +111,6 @@ Vorschlag (Nutzen hoch und Aufwand klein zuerst); Nummern bleiben fest, Erledigt
        per Pi-Test prüfen. Voraussetzung Verbindungsüberwachung (0.2.1.250). Analyse A5.
 6. [ ] **Mitschnitte** (N) – hoch / mittel: v. a. „letzten Durchgang nochmal“; Ringspeicher mit Löschfrist.
        Baustein vorhanden (Aufnahme der Funkrunden, 0.2.1.248). Weitergabe rechtlich klärt der Nutzer.
-9. [ ] **Verbindungsanzeige als Ampel** (C) – mittel / klein: Ping/Latenz/Paketverlust.
 10. [ ] **Statistik und Diplome** (C) – mittel / mittel: Länder (aus den Kontakten), Sendezeit, QSO-Zahl,
         Ansage „neues Land!“.
 11. [ ] **Rauschunterdrückung beim Senden** (C) – mittel / mittel: WebRTC-Rauschunterdrückung aus `livekit`
