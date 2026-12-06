@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.234 – DigiFunk – AGC passend zur Lautstärke
+
+- **AGC passt jetzt zur Lautstärke (Wunsch 06.12.):** Mit AGC an war DigiFunk viel lauter als ohne. Grund: DigiFunk nutzte die Tonausgabe des Desktop-Programms, deren AGC jede Station auf ~6500 RMS (−14 dBFS) hebt; die Lautstärke kam noch obendrauf. Neu ist eine eigene Empfangsausgabe nur für DigiFunk (`carendmr/digifunk/rx_output.py`): Die AGC gleicht leise und laute Stationen auf einen normalen Sprecherpegel an (Stellschraube `AGC_REFERENCE_RMS`, Startwert 2250 RMS ≈ −23 dBFS, wie die Box bei Faktor 1,0), danach wirkt die Lautstärke wie bei AGC aus.
+- **Weicher Begrenzer** statt hartem Abschneiden, wie bei der Box (0.2.1.200).
+- Desktop-Programm und Box unverändert. Tests `tests/test_digifunk_agc_pegel_021234.py`.
+
 ## 0.2.1.233 – DigiFunk – Drehregler lang = Hauptansicht, Doppelklick = eine Ebene
 
 - **Drehregler lang drücken = ganz zurück in die Hauptansicht (Wunsch 06.12.):** Aus jeder Tiefe (Menü, Seite, Auswahlliste, Rückfrage) schließt lang drücken alles; das Menü öffnet sich danach nicht wieder. Das gilt auch im Ändern-Modus eines Schiebereglers (grüner Rand); der eingestellte Wert bleibt gespeichert.

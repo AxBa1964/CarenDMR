@@ -134,6 +134,9 @@ class DmrBackend:
                                      say=lambda text: _log.info("%s", text),
                                      announce_tx=False, announce_connect=False)
             apply_saved_audio(Path(project_root), operation)
+            from carendmr.digifunk.rx_output import install as install_rx_output
+
+            install_rx_output(core)        # AGC passend zur Lautstärke (0.2.1.234)
         if names is None:
             from carendmr.box.talkgroup_names import TalkgroupNames
 

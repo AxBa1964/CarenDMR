@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.233
+# CarenDMR 0.2.1.234
+
+DigiFunk: Mit eingeschalteter AGC wird es nicht mehr plötzlich laut; die Lautstärke gilt auch bei AGC.
+
+Aus 0.2.1.233:
 
 DigiFunk: Drehregler lang drücken führt aus jedem Menü direkt in die Hauptansicht, Doppelklick geht eine Ebene zurück.
 
