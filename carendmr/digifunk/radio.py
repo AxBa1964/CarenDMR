@@ -94,6 +94,31 @@ def _age_seconds(stamp: str, now: datetime | None = None) -> float:
     return max(0.0, (now - then).total_seconds())
 
 
+def apply_saved_audio(project_root: Path, operation) -> bool:
+    """Gespeicherte AGC und Lautstärke beim Start anwenden (Fehler 06.12.2026).
+
+    Der Funkkern startet mit AGC aus; gespeichert ist der Wert in
+    ``config/audio_send.local.json``. Die Box wendet ihn in ``box/keypad/runner.py``
+    an – DigiFunk tut hier dasselbe (nur benutzen, Box unverändert). Erst AGC, dann
+    Lautstärke: Das Speichern der Lautstärke schreibt die AGC mit.
+    Ohne gespeicherte Datei bleibt alles bei der Vorgabe. True, wenn angewendet.
+    """
+    from carendmr.box.audio_settings import SETTINGS_FILE, BoxAudioSettings
+
+    if not (Path(project_root) / "config" / SETTINGS_FILE).is_file():
+        return False
+    try:
+        settings = BoxAudioSettings(project_root)
+        agc, volume = settings.agc_enabled(), settings.output_volume_percent()
+        operation.set_agc_enabled(agc)
+        operation.set_output_volume_percent(volume)
+    except Exception as error:   # Start nie daran scheitern lassen
+        _log.warning("Audio-Einstellungen nicht angewendet: %s", error)
+        return False
+    _log.info("Audio-Einstellungen angewendet: AGC=%s, Lautstärke=%s %%", agc, volume)
+    return True
+
+
 class DmrBackend:
     """DMR über BrandMeister – dünne Hülle um ``BoxOperation``."""
 
@@ -108,6 +133,7 @@ class DmrBackend:
             operation = BoxOperation(Path(project_root), core=core,
                                      say=lambda text: _log.info("%s", text),
                                      announce_tx=False, announce_connect=False)
+            apply_saved_audio(Path(project_root), operation)
         if names is None:
             from carendmr.box.talkgroup_names import TalkgroupNames
 

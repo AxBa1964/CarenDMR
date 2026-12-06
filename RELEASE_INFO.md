@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.231
+# CarenDMR 0.2.1.232
+
+DigiFunk: Automatische Lautstärke (AGC) und Lautstärke bleiben nach „DigiFunk neu starten“ erhalten.
+
+Aus 0.2.1.231:
 
 Offene Punkte aufgeräumt: CarenDMR und DigiFunk haben getrennte Listen, Erledigtes und Überholtes ist entfernt. Keine Programmänderung.
 

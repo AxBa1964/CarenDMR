@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1.232 – DigiFunk – AGC und Lautstärke überstehen den Neustart
+
+- **Fehler behoben: DigiFunk vergaß die automatische Lautstärke (AGC) nach „DigiFunk neu starten“** (Pi-Test 06.12.). Der Wert wurde zwar in `config/audio_send.local.json` gespeichert, beim Start aber nicht angewendet; der Funkkern startet mit AGC aus. DigiFunk setzt jetzt beim Start AGC und Empfangslautstärke aus der gespeicherten Datei, wie die Box es in `box/keypad/runner.py` tut (neu: `apply_saved_audio` in `carendmr/digifunk/radio.py`). Ohne gespeicherte Datei bleibt alles bei der Vorgabe.
+- Box unverändert. Tests `tests/test_digifunk_agc_neustart_021232.py`.
+
 ## 0.2.1.231 – Offene Punkte: CarenDMR und DigiFunk getrennt, aufgeräumt
 
 - **Offene Punkte getrennt und aufgeräumt (Nutzer 06.12.):** `docs/offene-punkte.md` enthält nur noch CarenDMR (Box für Caren, Desktop, FM), die neue `docs/offene-punkte-digifunk.md` nur DigiFunk. In beiden steht nur Offenes.
