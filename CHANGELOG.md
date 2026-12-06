@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1.253 – DigiFunk: Neustart und Herunterfahren prüfen das Ergebnis
+
+Fehler Pi-Test 06.12.2026: Menü → System → „Neustart (Gerät)“ und „Herunterfahren“ meldeten
+„wird ausgeführt“, es passierte aber nichts.
+
+- Ursache: Die mitbenutzte Box-Fassung startet `sudo systemctl …` im Hintergrund und meldet sofort
+  Erfolg. Verlangt `sudo` ein Kennwort, scheitert der Befehl unbemerkt.
+- Neu `digifunk/power.py`: zuerst `systemctl reboot`/`poweroff` ohne sudo (DigiFunk läuft in der
+  angemeldeten Desktop-Sitzung), danach `sudo -n` (fragt nie nach einem Kennwort). Jeder Versuch
+  wird abgewartet und protokolliert; scheitern beide, zeigt DigiFunk den Grund. `carendmr/box/`
+  unverändert.
+- Pi-Anleitung Abschnitt 16 (Freigabe ohne Kennwort, falls nötig).
+  Tests: `tests/test_digifunk_power_021253.py`.
+
 ## 0.2.1.252 – DigiFunk: Tastengriff „zum Desktop“ (Konzept E11, Teil 1)
 
 Wunsch 06.12.2026 („Konzept E11 jetzt umsetzen“; Entscheidung Weg A, Tastengriff R1 + R6).

@@ -453,3 +453,29 @@ Zurück zu DigiFunk: Pi neu starten (Autostart) oder im Terminal:
 cd ~/CarenDMR
 .venv/bin/python main.py --digifunk
 ```
+
+## 16. Neustart und Herunterfahren aus dem Menü (ab 0.2.1.253)
+
+Menü → System → „Neustart (Gerät)“ / „Herunterfahren“ versucht zuerst `systemctl` ohne sudo
+(geht, wenn die angemeldete Desktop-Sitzung das darf), dann `sudo -n` (ohne Kennwort-Abfrage).
+Geht beides nicht, steht der Grund in der Meldung und in `logs/digifunk.log`.
+
+Prüfen, ob sudo ohne Kennwort geht (Ausgabe `ok` = geht):
+
+```bash
+cd ~/CarenDMR
+sudo -n true && echo ok
+```
+
+Kommt stattdessen „a password is required“, nur diese zwei Befehle ohne Kennwort freigeben:
+
+```bash
+cd ~/CarenDMR
+command -v systemctl
+echo "$USER ALL=(root) NOPASSWD: /usr/bin/systemctl reboot, /usr/bin/systemctl poweroff" | sudo tee /etc/sudoers.d/digifunk-power
+sudo chmod 440 /etc/sudoers.d/digifunk-power
+sudo visudo -c
+```
+
+`command -v systemctl` muss `/usr/bin/systemctl` zeigen (sonst den Pfad in der Zeile anpassen);
+`visudo -c` muss „parsed OK“ melden.

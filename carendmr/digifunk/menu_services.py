@@ -409,7 +409,7 @@ def ip_address() -> str:
 
 
 class SystemPanel:
-    """Update, Neustart und Herunterfahren – Updater und Systemsteuerung der Box nur benutzt."""
+    """Update (Updater der Box, nur benutzt), Neustart und Herunterfahren (``digifunk.power``)."""
 
     def __init__(self, project_root: Path, *, updater=None, system=None, run_async=None) -> None:
         self.root = Path(project_root)
@@ -418,7 +418,7 @@ class SystemPanel:
 
             updater = BoxUpdater(self.root, branch=UPDATE_BRANCH)
         if system is None:
-            from carendmr.box import system_control as system
+            from carendmr.digifunk import power as system   # prüft das Ergebnis (0.2.1.253)
         self._updater = updater
         self._system = system
         self.job = BackgroundJob(run_async)

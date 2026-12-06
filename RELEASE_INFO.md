@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.252
+# CarenDMR 0.2.1.253
+
+DigiFunk: Neustart und Herunterfahren aus dem Menü warten jetzt auf das Ergebnis und zeigen den Grund, wenn es nicht geht (vorher kam „wird ausgeführt“, aber nichts passierte).
+
+Aus 0.2.1.252:
 
 DigiFunk: Tastengriff „zum Desktop“ – R1 und R6 zusammen 5 Sekunden halten (oder Strg+Alt+D), nach der Rückfrage wird DigiFunk beendet und der Pi-Desktop ist für die Wartung frei.
 
