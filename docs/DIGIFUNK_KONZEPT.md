@@ -306,6 +306,14 @@ Hauptansicht, Unterseiten und Dialoge sind graue Knopfraster.
   Ein/Aus als Schalter statt blauem Knopf (Blau hieß bisher „markiert“ und „ein“); Hinweistexte
   größer; Hauptansicht, Unterseiten und Dialoge im selben Stil. Farbniveau wie das Menü – später
   ggf. nachjustieren. Prüfen mit der Übersicht aller Seiten (Bildschirmfotos vorher/nachher).
+- **Rückmeldung 06.12. zum ersten Entwurf** („schon gut geworden“), Wünsche:
+  - Einstellungen (Listenseiten): Text **linksbündig**, vor jedem Eintrag ein Symbol seiner Funktion –
+    auch bei Ein/Aus (bisher nur der Schalter, nur „Sprache“ hatte ein Symbol). Vorschlag: Symbol
+    links, Schalter rechts am Knopf.
+  - System: Knöpfe **nach Gruppen ordnen** statt durcheinander; die roten (Programm beenden,
+    Neustart, Herunterfahren) zusammen unten. Vorschlag: oben Info/Einstellungen/Ersteinrichtung,
+    dann Updates, dann Autostart/Gerätebetrieb (scrollbar); fest unten eine Reihe „Beenden“ mit
+    DigiFunk neu starten, Programm beenden, Neustart, Herunterfahren – immer sichtbar, ohne Scrollen.
 
 ### Aufbau
 

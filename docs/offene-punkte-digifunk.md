@@ -72,7 +72,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       Heimnetz und QRZ.com (Schlüssel unter Logbuch-Einstellungen) angekommen? Pi-Abschnitt 11.
 - [ ] **0.2.1.230 Systeminfo:** WLAN mit Signal, Speicher, Karte, CPU-Temperatur, Laufzeit,
       Pi-Modell, Pi OS stimmen? Zurück → Seite System.
-- [ ] **0.2.1.255 Oberfläche aus einem Guss:** alle Seiten durchblättern – Farben/Symbole gefallen? Schrift am Pi lesbar? Etwas abgeschnitten?
+- [ ] **0.2.1.255 Oberfläche aus einem Guss:** Pi-Blick 06.12. gut; Wünsche Einstellungen/System → Konzept. Schrift lesbar?
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
