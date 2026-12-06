@@ -37,9 +37,8 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 - [ ] **0.2.1.235 Sprachassistent „Hey Digi“:** erst `bash packaging/install_digifunk.sh --sprache`
       (Vosk, Piper, Modelle), dann Menü → System → Einstellungen → ein. Weckwort und Sprechtaste
       („Sprachbefehl“ belegen, Taste V) probieren; Fehlauslösungen und Quittung melden (Pi-Abschnitt 10).
-      Pi 06.12.: Weckwort + Befehl laufen in DigiFunk (0.2.1.237). 0.2.1.238: Quittung per Sprache über
-      den Empfangs-Ausgang (vorher „Device unavailable“), Weckwort großzügiger („hey idee“, „herr d“,
-      „a d“). Prüfen: Quittung hörbar? Weckwort zuverlässig, keine Fehlauslösung? Ruhige TG nehmen.
+      Pi 06.12. (0.2.1.238): „Hey Digi“ + Befehl gehen auf 9990 und in den Pausen auf TG 91. Offen:
+      Quittung per Sprache hörbar? Fehlauslösungen?
 - [ ] **0.2.1.230 Systeminfo:** WLAN mit Signal, Speicher, Karte, CPU-Temperatur, Laufzeit,
       Pi-Modell, Pi OS stimmen? Zurück → Seite System.
 
@@ -51,6 +50,10 @@ Zurzeit keine.
 
 - [ ] **Konzept E11 (06.12.):** Gerätebetrieb ohne Pi-Desktop + Tastengriff zum Desktop.
       Claude klärt erst den Weg und stellt ihn vor.
+- [ ] **„Hey Digi“ auch während des Empfangs, mit Absenken (Nutzer 06.12., wie im Auto):** Lautsprecher
+      leiser, sobald man spricht, damit der Befehl ankommt. Weg vorgeschlagen: Sprechtaste auch bei
+      Empfang (senkt ab), eigene Stimme am Pegel erkennen + Absenken; später Echo-Unterdrückung (AEC).
+      Wartet auf Entscheidung + „jetzt umsetzen“.
 - [ ] **Sprachassistent, später (06.12.):** Befehle erweitern nach dem Pi-Test; openWakeWord nur,
       falls Vosk am Pi zu oft fehlauslöst (offiziell nur Englisch, Lizenz/Py 3.13/ARM64 vorher prüfen).
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).
