@@ -47,6 +47,9 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 - [ ] **Weckwort noch zu oft verpasst (Sprachtest 0.2.1.237, 06.12.):** erkannt „handy …“, „hey digi …“;
       verpasst „hey idee …“, „hey g“, „herr d“, „a d“. Vorschlag: „hey/hei/hi/he/herr“ + kurzes Wort bzw.
       d/g/i-Anlaut; „a d“/„d“ nur als „Hey Digi allein“ (Bestätigung „digi“ im festen Wortschatz).
+- [ ] **Quittung per Sprache stumm (Pi 06.12.):** ALSA-Fehler beim Öffnen der Wiedergabe – der Empfang
+      hält die USB-Soundkarte während der ganzen Verbindung offen. Vorschlag: Quittung in den offenen
+      Empfangs-Ausgang (`digifunk/rx_output.py`) einspeisen; ohne Verbindung wie bisher direkt.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
