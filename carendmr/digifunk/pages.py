@@ -875,9 +875,11 @@ class SettingsPage(Page):
                  on_change: Callable[[], None] | None = None,
                  voice_state: Callable[[], str] | None = None,
                  tx_limit: Callable[[], int] | None = None, blocklist=None, backlight=None,
-                 server_switch=None) -> None:
+                 server_switch=None, callwatch=None, logbook_stations=None) -> None:
         super().__init__(parent, language, tr("page.settings", language))
         self.settings = settings
+        self.callwatch = callwatch
+        self.logbook_stations = logbook_stations
         self.server_switch = server_switch
         self.blocklist = blocklist
         self.backlight = backlight
@@ -925,6 +927,10 @@ class SettingsPage(Page):
         self.blocklist_button.clicked.connect(self.open_blocklist)
         self.blocklist_button.setVisible(blocklist is not None)
         column.addWidget(self.blocklist_button)
+        self.watch_button = QPushButton()               # Rufzeichen beobachten (0.2.1.263)
+        self.watch_button.clicked.connect(self.open_watch)
+        self.watch_button.setVisible(callwatch is not None)
+        column.addWidget(self.watch_button)
         self.server_button = QPushButton()              # Serverwechsel (0.2.1.262)
         self.server_button.setCheckable(True)
         self.server_button.clicked.connect(self.toggle_server)
@@ -1019,10 +1025,23 @@ class SettingsPage(Page):
         self.update_texts()
         self.blocklist_button.setFocus()
 
+    def open_watch(self) -> None:
+        if self.callwatch is None:
+            return
+        page = WatchPage(self, self.language, self.callwatch, self.settings,
+                         logbook_stations=self.logbook_stations)
+        if self.isFullScreen():
+            page.show_fullscreen_like(self)
+        page.exec()             # Zurück führt wieder auf die Einstellungen
+        self.update_texts()
+        self.watch_button.setFocus()
+
     def update_texts(self) -> None:
         current = self.settings.settings
         lang = self.language
         self.language_button.setText(language_label(lang))
+        if self.callwatch is not None:
+            self.watch_button.setText(tr("set.watch", lang, count=len(self.callwatch.watchlist)))
         if self.blocklist is not None:
             self.blocklist_button.setText(tr("set.blocklist", lang, count=len(self.blocklist)))
         self.night_button.setText(tr("set.night", lang, start=current.night_start, end=current.night_end)
@@ -1377,6 +1396,205 @@ class BlocklistPage(Page):
             self.rebuild()
 
 
+class WatchPage(Page):
+    """Einstellungen → Rufzeichen beobachten: Liste, melden ein/aus, suchen (Idee 3, 0.2.1.263)."""
+
+    TILE = "settings"
+
+    def __init__(self, parent: QWidget | None, language: str, callwatch, settings, *,
+                 logbook_stations: Callable[[], object] | None = None) -> None:
+        super().__init__(parent, language, tr("page.watch", language))
+        self.callwatch = callwatch
+        self.watchlist = callwatch.watchlist
+        self.settings = settings
+        self.logbook_stations = logbook_stations
+        self.selected: int | None = None
+        left = QVBoxLayout()
+        self.list_area, self.list_column = make_scroll(left)
+        self.info_label = QLabel()                  # Angaben zur markierten Station
+        self.info_label.setWordWrap(True)
+        left.addWidget(self.info_label)
+        self.body.addLayout(left, 3)
+        side = QVBoxLayout()
+        self.add_button = QPushButton(tr("watch.add", language))
+        self.add_button.clicked.connect(self.add_station)
+        self.remove_button = QPushButton(tr("watch.remove", language))
+        self.remove_button.clicked.connect(self.remove_current)
+        self.search_button = QPushButton(tr("watch.search", language))
+        self.search_button.clicked.connect(self.search_station)
+        self.enabled_button = QPushButton()
+        self.enabled_button.setCheckable(True)
+        self.enabled_button.clicked.connect(self.toggle_enabled)
+        self.state_label = QLabel()
+        self.state_label.setWordWrap(True)
+        for widget in (self.add_button, self.remove_button, self.search_button, self.enabled_button,
+                       self.state_label):
+            side.addWidget(widget)
+        hint = QLabel(tr("watch.hint", language))
+        hint.setObjectName("hint")
+        hint.setWordWrap(True)
+        side.addWidget(hint)
+        side.addStretch(1)
+        self.body.addLayout(side, 2)
+        self.list_buttons: list[QPushButton] = []
+        self.rebuild()
+        self._timer = QTimer(self)
+        self._timer.timeout.connect(self.update_state)
+        self._timer.start(JOB_POLL_MS)
+
+    # ------------------------------------------------------------ Anzeige
+    def _stations(self):
+        if self.logbook_stations is None:
+            return ()
+        try:
+            return self.logbook_stations() or ()
+        except Exception:
+            return ()
+
+    def describe(self, callsign: str = "", source_id: int = 0) -> str:
+        """„DL1ABC: zuletzt 14:03 auf TG 262 … · Logbuch: gehört …“."""
+        from carendmr.digifunk.callwatch import find_in_logbook
+
+        lang = self.language
+        station = callsign or str(source_id)
+        seen = self.callwatch.last_seen(callsign, source_id)
+        if seen is not None:
+            parts = [tr("watch.seen", lang, station=station, time=seen_time(seen.at), tg=seen.talkgroup,
+                        tgname=f" {seen.talkgroup_name}" if seen.talkgroup_name else "")]
+        else:
+            parts = [tr("watch.not_seen", lang, station=station)]
+        summary = find_in_logbook(self._stations(), callsign, source_id)
+        if summary is not None:
+            parts.append(tr("watch.in_log", lang, time=_local_time(summary.last_heard_at),
+                            tg=summary.last_talkgroup))
+        else:
+            parts.append(tr("watch.not_in_log", lang))
+        return " · ".join(parts)
+
+    def update_state(self) -> None:
+        enabled = self.settings.settings.watch_enabled
+        self.enabled_button.setChecked(enabled)
+        self.enabled_button.setText(tr("watch.on" if enabled else "watch.off", self.language))
+        self.state_label.setText(tr(f"watch.state.{self.callwatch.state}", self.language))
+        self.update_info()
+
+    def update_info(self) -> None:
+        entries = self.watchlist.entries()
+        if self.selected is None or self.selected >= len(entries):
+            self.info_label.setText("")
+            return
+        entry = entries[self.selected]
+        self.info_label.setText(self.describe(entry.callsign, entry.dmr_id))
+
+    def rebuild(self) -> None:
+        for button in self.list_buttons:
+            button.setParent(None)
+            button.deleteLater()
+        self.list_buttons = []
+        while self.list_column.count():
+            self.list_column.takeAt(0)
+        entries = self.watchlist.entries()
+        if not entries:
+            self.selected = None
+            self.list_column.addWidget(QLabel(tr("watch.none", self.language)))
+        elif self.selected is None or self.selected >= len(entries):
+            self.selected = 0
+        for index, entry in enumerate(entries):
+            button = QPushButton(entry.label())
+            button.setCheckable(True)
+            button.setChecked(index == self.selected)
+            button.clicked.connect(lambda _=False, i=index: self.mark(i))
+            self.list_column.addWidget(button)
+            self.list_buttons.append(button)
+        self.list_column.addStretch(1)
+        self.remove_button.setEnabled(self.selected is not None)
+        self.update_state()
+        (self.list_buttons[self.selected] if self.selected is not None else self.add_button).setFocus()
+
+    def mark(self, index: int) -> None:
+        self.selected = index
+        for i, button in enumerate(self.list_buttons):
+            button.setChecked(i == index)
+        self.update_info()
+
+    # ------------------------------------------------------------ Bedienung
+    def _ask_text(self, title_key: str) -> str | None:
+        from carendmr.digifunk.dialogs import TextDialog
+
+        dialog = TextDialog(self, self.language, tr(title_key, self.language),
+                            hint=tr("blk.enter_hint", self.language))
+        if dialog.exec() != TextDialog.DialogCode.Accepted:
+            return None
+        return dialog.text
+
+    def _sync(self) -> None:
+        try:
+            self.callwatch.sync()
+        except Exception as error:
+            self.show_message(str(error))
+
+    def add_station(self) -> None:
+        from carendmr.digifunk.blocklist import BlocklistError
+
+        text = self._ask_text("watch.enter_title")
+        if not text:
+            return
+        try:
+            entry = self.watchlist.add_text(text)
+        except BlocklistError as error:
+            self.show_message(str(error))
+            return
+        self.selected = len(self.watchlist) - 1
+        self._sync()
+        self.show_message(tr("watch.added", self.language, station=entry.label()))
+        self.rebuild()
+
+    def remove_current(self) -> None:
+        entries = self.watchlist.entries()
+        if self.selected is None or not entries:
+            return
+        entry = entries[self.selected]
+        if ConfirmDialog.ask(self, self.language, tr("watch.confirm_remove", self.language,
+                                                     station=entry.label())):
+            self.watchlist.remove(self.selected)
+            self._sync()
+            self.show_message(tr("watch.removed", self.language, station=entry.label()))
+            self.rebuild()
+
+    def search_station(self) -> None:
+        from carendmr.digifunk.callwatch import parse_station
+
+        text = self._ask_text("watch.search_title")
+        if not text:
+            return
+        callsign, source_id = parse_station(text)
+        if not callsign and not source_id:
+            return
+        result = self.describe(callsign, source_id)
+        self.info_label.setText(result)
+        self.show_message(result)
+
+    def toggle_enabled(self) -> None:
+        self.settings.update(watch_enabled=not self.settings.settings.watch_enabled)
+        self._sync()
+        self.update_state()
+
+    def done(self, result: int) -> None:
+        self._timer.stop()
+        super().done(result)
+
+
+def seen_time(stamp: float) -> str:
+    """Unix-Zeit → „14:03“ (heute) bzw. „05.12. 14:03“."""
+    from datetime import date, datetime
+
+    try:
+        when = datetime.fromtimestamp(float(stamp))
+    except (OverflowError, OSError, ValueError):
+        return ""
+    return when.strftime("%H:%M") if when.date() == date.today() else when.strftime("%d.%m. %H:%M")
+
+
 # ---------------------------------------------------------------- Logbuch
 def _local_time(stamp: str) -> str:
     from datetime import datetime
@@ -1437,7 +1655,8 @@ class LogbookPage(Page):
     TILE = "logbook"
 
     def __init__(self, parent: QWidget | None, language: str, logbook, *, radio=None,
-                 notify: Callable[[str], None] | None = None, blocklist=None) -> None:
+                 notify: Callable[[str], None] | None = None, blocklist=None,
+                 callwatch=None) -> None:
         super().__init__(parent, language, tr("page.logbook", language))
         self.logbook = logbook
         self.radio = radio
@@ -1467,6 +1686,10 @@ class LogbookPage(Page):
         self.block_button.clicked.connect(self.block_current)
         self.block_button.setVisible(blocklist is not None)
         self.blocklist = blocklist
+        self.callwatch = callwatch
+        self.watch_button = QPushButton(tr("watch.station", language))  # Beobachten (0.2.1.263)
+        self.watch_button.clicked.connect(self.watch_current)
+        self.watch_button.setVisible(callwatch is not None)
         grid = QGridLayout()                       # zweispaltig, passt auf 1024×600
         grid.addWidget(self.log_button, 0, 0, 1, 2)
         grid.addWidget(self.call_button, 1, 0)
@@ -1475,10 +1698,11 @@ class LogbookPage(Page):
         grid.addWidget(self.block_button, 2, 1)
         grid.addWidget(self.qrz_button, 3, 0)
         grid.addWidget(self.settings_button, 3, 1)
+        grid.addWidget(self.watch_button, 4, 0, 1, 2)
         side.addLayout(grid)
         side.addStretch(1)
         order = (self.log_button, self.call_button, self.visit_button, self.enter_button,
-                 self.block_button, self.qrz_button, self.settings_button)
+                 self.block_button, self.qrz_button, self.settings_button, self.watch_button)
         for first, second in zip(order, order[1:]):
             QWidget.setTabOrder(first, second)      # Drehregler: von oben nach unten
         self.body.addLayout(side, 2)
@@ -1557,6 +1781,21 @@ class LogbookPage(Page):
             here is not None and here.call_type == "group" and here.talkgroup == tg))
         self.enter_button.setEnabled(self.radio is not None)
         self.block_button.setEnabled(summary is not None)
+        self.watch_button.setEnabled(summary is not None)
+
+    def watch_current(self) -> None:
+        """Markierte Station auf die Beobachtungsliste (0.2.1.263)."""
+        summary = self._current()
+        if summary is None or self.callwatch is None:
+            return
+        callsign = summary.callsign if summary.callsign and not summary.callsign.isdigit() else ""
+        entry = self.callwatch.watchlist.add(callsign, summary.source_id)
+        try:
+            self.callwatch.sync()
+        except Exception as error:
+            self.show_message(str(error))
+            return
+        self.show_message(tr("watch.added", self.language, station=entry.label()))
 
     def block_current(self) -> None:
         """Markierte Station auf die Sperrliste (0.2.1.257); sie verschwindet aus der Liste."""

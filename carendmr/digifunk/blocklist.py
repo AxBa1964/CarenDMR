@@ -46,10 +46,17 @@ def _clean_call(text: str) -> str:
 
 
 class Blocklist:
-    """Gesperrte Stationen; ``blocked`` ist schnell und darf aus jedem Thread kommen."""
+    """Gesperrte Stationen; ``blocked`` ist schnell und darf aus jedem Thread kommen.
+
+    Auch Grundlage der Beobachtungsliste (``callwatch.Watchlist``, 0.2.1.263): andere
+    Datei (``FILE``), anderer Name im Protokoll (``LABEL``).
+    """
+
+    FILE = BLOCKLIST_FILE
+    LABEL = "Sperrliste"
 
     def __init__(self, project_root: Path) -> None:
-        self.path = Path(project_root) / "config" / BLOCKLIST_FILE
+        self.path = Path(project_root) / "config" / self.FILE
         self._lock = threading.Lock()
         self._entries: tuple[BlockEntry, ...] = ()
         self._ids: frozenset[int] = frozenset()
@@ -121,7 +128,7 @@ class Blocklist:
         entries = (*self._entries, entry)
         self._save(entries)
         self._set(entries)
-        _log.info("Sperrliste: %s gesperrt", entry.label())
+        _log.info("%s: %s eingetragen", self.LABEL, entry.label())
         return entry
 
     def add_text(self, text: str) -> BlockEntry:
@@ -142,5 +149,5 @@ class Blocklist:
         entry = entries.pop(index)
         self._save(tuple(entries))
         self._set(tuple(entries))
-        _log.info("Sperrliste: %s freigegeben", entry.label())
+        _log.info("%s: %s entfernt", self.LABEL, entry.label())
         return entry

@@ -57,6 +57,8 @@ class DigiFunkSettings:
     # dass das Kennwort auf beiden Mastern gilt. server_home = eigener Server während des Ausweichens.
     server_auto: bool = False
     server_home: str = ""
+    # Rufzeichen beobachten (Idee 3, 0.2.1.263): Last-Heard-Feed nur bei Einträgen in der Liste
+    watch_enabled: bool = True
 
 
 class SettingsStore:
@@ -144,6 +146,7 @@ class SettingsStore:
             clips_days = base.clips_days
         home = raw.get("server_home")
         return DigiFunkSettings(server_auto=raw.get("server_auto") is True,
+                                watch_enabled=raw.get("watch_enabled") is not False,
                                 server_home=home.strip().lower() if isinstance(home, str) else "",
                                 clips_enabled=raw.get("clips_enabled") is not False, clips_days=clips_days,
                                 night_enabled=raw.get("night_enabled") is True,

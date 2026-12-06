@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.262
+# CarenDMR 0.2.1.263
+
+DigiFunk: Rufzeichen beobachten (Einstellungen) – spricht eine beobachtete Station irgendwo bei BrandMeister, meldet DigiFunk das; „Suchen“ zeigt, wann sie seit dem Start und im Logbuch gehört wurde.
+
+Aus 0.2.1.262:
 
 DigiFunk: automatischer Serverwechsel (einschaltbar unter Einstellungen) – antwortet der BrandMeister-Server nach einem Abriss nicht mehr, weicht DigiFunk auf den anderen deutschen Master aus; lehnt der die Anmeldung ab, geht es sofort zurück.
 

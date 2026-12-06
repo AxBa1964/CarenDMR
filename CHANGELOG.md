@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.2.1.263 – DigiFunk: Rufzeichen beobachten, suchen und melden (Idee 3)
+
+Wunsch 06.12.2026 („3 - 9 jetzt umsetzen“), Analyse A3.
+
+- Neu `digifunk/callwatch.py`: Beobachtungsliste (`config/digifunk_beobachten.local.json`, Aufbau
+  wie die Sperrliste). Spricht eine dieser Stationen irgendwo bei BrandMeister, meldet DigiFunk
+  „DL1ABC Anna spricht gerade auf TG 262 Deutschland.“ – angezeigt und, bei Quittung „Sprache“,
+  gesprochen. Dieselbe Station auf derselben TG frühestens nach 10 Minuten wieder.
+- Quelle ist der öffentliche Last-Heard-Feed (Socket.IO, „join everything“, wie im TG-Monitor;
+  dessen Auswertung wird mitbenutzt, `tg_monitor/` unverändert). Der Feed läuft nur, solange die
+  Liste Einträge hat und „Melden“ eingeschaltet ist.
+- Einstellungen → „Rufzeichen beobachten“: Liste, Beobachten …, Nicht mehr beobachten, Suchen …,
+  Melden ein/aus, Zustand des Feeds. Im Logbuch neu „Beobachten“ für die markierte Station.
+- „Suchen“ zeigt nur, was DigiFunk selbst gesehen hat: im Feed seit Programmstart und im eigenen
+  Logbuch – BrandMeister bietet keinen Abruf früherer Aussendungen. „Angemeldet, ohne zu
+  sprechen“ (nur Hotspots/Relais, Bedeutung von `status` nicht dokumentiert) ist nicht umgesetzt.
+- `requirements-digifunk.txt`: neu `python-socketio[client]` (Box-Pakete unverändert). Fehlt das
+  Paket, zeigt die Seite „Feed: Paket python-socketio fehlt“.
+- `Blocklist` hat nun `FILE`/`LABEL` als Klassenwerte, damit die Beobachtungsliste sie mitbenutzt.
+- Tests: `tests/test_digifunk_rufzeichen_021263.py`.
+
 ## 0.2.1.262 – DigiFunk: automatischer Serverwechsel (Idee 5)
 
 Wunsch 06.12.2026 („3 - 9 jetzt umsetzen“), Analyse A5.

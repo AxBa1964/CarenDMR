@@ -296,6 +296,15 @@ class DigiFunkWindow(QMainWindow):
                                lambda: self.radio.backend.volume(),
                                lambda value: self.radio.backend.set_volume(value))
         self._night_checked = 0.0
+        from carendmr.digifunk.callwatch import CallWatch, Watchlist
+
+        # Rufzeichen beobachten (0.2.1.263): Feed nur, wenn die Liste Einträge hat
+        self.callwatch = CallWatch(Watchlist(self.settings.path.parent.parent),
+                                   enabled=lambda: self.settings.settings.watch_enabled)
+        try:
+            self.callwatch.sync()
+        except Exception as error:
+            _log.warning("Beobachten nicht gestartet: %s", error)
         self.clip_player = None                 # „Nochmal hören“ (0.2.1.261)
         clips = self.radio.clips()
         if clips is not None:
@@ -924,7 +933,7 @@ class DigiFunkWindow(QMainWindow):
                 return None
             return pages.LogbookPage(self, lang, logbook, radio=self.radio,
                                      notify=lambda text: self.show_message(text, seconds=10.0),
-                                     blocklist=self.radio.blocklist)
+                                     blocklist=self.radio.blocklist, callwatch=self.callwatch)
         if key == "keys":
             if self.bindings is None:
                 self.bindings = KeyBindings(self.settings.path.parent.parent)
@@ -956,7 +965,20 @@ class DigiFunkWindow(QMainWindow):
         return pages.SettingsPage(parent, self.language, self.settings, on_change=self.voice_settings_changed,
                                   voice_state=self.voice_state, tx_limit=self.radio.tx_limit_seconds,
                                   blocklist=self.radio.blocklist, backlight=self.night.backlight,
-                                  server_switch=self.server_switch)
+                                  server_switch=self.server_switch, callwatch=self.callwatch,
+                                  logbook_stations=self.logbook_stations)
+
+    def logbook_stations(self):
+        """Gehörte Stationen aus dem Logbuch (für „Suchen“ beim Beobachten)."""
+        logbook = self.radio.logbook()
+        return logbook.stations(limit=2000) if logbook is not None else ()
+
+    def report_watch(self) -> None:
+        """Meldungen „Station spricht gerade“ der Beobachtungsliste zeigen/sprechen (0.2.1.263)."""
+        for seen in self.callwatch.take_hits():
+            name = f"{seen.station()} {seen.name}".strip()
+            self.round_notice(tr("watch.hit", self.language, station=name, tg=seen.talkgroup,
+                                 tgname=f" {seen.talkgroup_name}" if seen.talkgroup_name else ""))
 
     def open_page(self, key: str) -> bool:
         """Seite zeigen; True, wenn sie mit „Zurück“ verlassen wurde (→ Menü)."""
@@ -1246,6 +1268,7 @@ class DigiFunkWindow(QMainWindow):
         self.handle_voice_events()
         self.poll_logbook()
         self.watch_connection()
+        self.report_watch()
         self.update_recording()
         if time.monotonic() - self._rounds_checked >= ROUNDS_CHECK_SECONDS:
             self._rounds_checked = time.monotonic()
@@ -1394,6 +1417,7 @@ class DigiFunkWindow(QMainWindow):
         if self.voice is not None:
             self.voice.close()
         self.night.stop()                  # Display wieder hell
+        self.callwatch.stop()
         if self.clip_player is not None:
             self.clip_player.stop()
         self._timer.stop()

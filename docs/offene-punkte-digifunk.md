@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.262. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.263. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -79,6 +79,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 - [ ] **0.2.1.260 Ampel:** Statusleiste „● 42 ms“ grün? WLAN kurz trennen → gelb/rot mit Grund, danach wieder grün?
 - [ ] **0.2.1.261 Mitschnitte:** Taste mit „Nochmal hören“ belegen: letzter Durchgang sauber? Audio → Mitschnitte → Abspielen/Stopp.
 - [ ] **0.2.1.262 Serverwechsel:** Einstellungen → ein; in `brandmeister.local.json` testweise master1 eintragen: Anmeldung ok, TGs kommen? (Analyse A5)
+- [ ] **0.2.1.263 Beobachten:** Paket nachinstallieren (Installationsskript erneut oder pip `python-socketio[client]`); eigenes Rufzeichen beobachten, Meldung kommt? Last/Datenmenge des Feeds über Stunden (Analyse A3)
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
@@ -107,8 +108,6 @@ Ziel: „richtig guter DMR-Client“, später weitere digitale Sprachbetriebsart
 Vorschlag (Nutzen hoch und Aufwand klein zuerst); Nummern bleiben fest, Erledigtes fällt heraus. Bewertung Claude: **Nutzen / Aufwand**;
 (N) = Idee Nutzer, (C) = Ergänzung Claude. Analysen A…: `docs/DIGIFUNK_IDEEN_ANALYSE.md`.
 
-3. [ ] **Rufzeichen suchen und melden** (N) – hoch / klein–mittel: live melden über den Last-Heard-Feed ja,
-       Vergangenheit nein (nur eigenes Mitschreiben); „angemeldet“ nur für Hotspot/Relais. Analyse A3.
 10. [ ] **Statistik und Diplome** (C) – mittel / mittel: Länder (aus den Kontakten), Sendezeit, QSO-Zahl,
         Ansage „neues Land!“.
 11. [ ] **Rauschunterdrückung beim Senden** (C) – mittel / mittel: WebRTC-Rauschunterdrückung aus `livekit`

@@ -6,3 +6,5 @@
 # für lgpio außerdem swig und liblgpio-dev.
 -r requirements-box.txt
 PySide6>=6.8,<7
+# Rufzeichen beobachten (0.2.1.263): BrandMeister-Last-Heard-Feed (Socket.IO).
+python-socketio[client]>=5.12,<6
