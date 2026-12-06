@@ -382,6 +382,14 @@ Entscheidung 04.12.2026 zur Ersteinrichtung: **eigene Bildschirmtastatur** in Di
      gleich DigiFunk, der Pi-Desktop ist nie zu sehen. Ein Tastengriff (z. B. vier Tasten lang
      halten) beendet DigiFunk und öffnet den Desktop für Wartung. Weg (Kiosk unter Pi OS) vor dem
      Bau am Pi prüfen; heute startet der Autostart DigiFunk erst nach dem Desktop.
+     **Entscheidung 06.12.2026: Weg A** – DigiFunk ersetzt in der normalen Desktop-Sitzung Leiste
+     und Desktop (keine eigene Kiosk-Sitzung, kein Start ohne Desktop); Tastengriff **R1 + R6,
+     5 s halten**, Rückfrage, dazu Strg+Alt+D. Teil 1 (Tastengriff) gebaut in 0.2.1.252.
+     Befund Pi 06.12.: lightdm mit Autologin, Sitzung `rpd-labwc` (labwc); Leiste und Desktop
+     startet `/etc/xdg/labwc/autostart` (`lwrespawn wf-panel-pi`, `lwrespawn pcmanfm-pi`, `kanshi`,
+     `lxsession-xdg-autostart`). labwc liest ohne `--merge-config` nur die erste gefundene
+     Datei (`~/.config/labwc` vor `/etc/xdg/labwc`), mit `-m` alle – welcher Fall am Pi gilt,
+     ist noch offen (Startbefehl der Sitzung prüfen).
 - ✔ E12 **Systeminfo als eigene Seite** (Wunsch 06.12.2026, gebaut 0.2.1.230): Menü → System zeigt oben keine Zahlen
      mehr, stattdessen Knopf „Systeminfo“: Version, Gerätename, IP, WLAN, Protokoll, freier
      Speicher (RAM/Karte), Python-/Qt-/Pi-OS-Version, CPU-Temperatur, Laufzeit u. a.

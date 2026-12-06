@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.251. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.252. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -63,6 +63,8 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       mit Grund, Statuszeile „neuer Versuch in … s“; wieder verbinden → „Wieder verbunden: …“, Empfang geht?
 - [ ] **0.2.1.251 Pakete:** Paket speichern/laden, Stick einstecken → „Weitergeben …“/„Holen …“ geht; Gerät
       sichern, laden → Neustart, Passwort bleibt; Paket in Carens Box „Sicherung einspielen“ → FAV da, FM bleibt?
+- [ ] **0.2.1.252 Tastengriff zum Desktop:** R1 + R6 zusammen halten → nach 5 s Rückfrage? „Nein“ läuft
+      weiter, „Ja“ schließt DigiFunk, Desktop sichtbar? Strg+Alt+D ebenso. R1/R6 einzeln wie bisher?
 - [ ] **0.2.1.241 Kachel-Menü:** Menü als 4×2 Kacheln mit Symbolen, Kopfzeile mit Status. Drehen wandert
       Kachel für Kachel, Drücken öffnet; Pfeil hoch/runter springt eine Reihe. Lesbar, Farben ok?
 - [ ] **0.2.1.240 Logbuch:** Menü → Logbuch: Station wählen, „QSO loggen“ – steht in
@@ -77,8 +79,9 @@ Zurzeit keine.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **Konzept E11 (06.12.):** Gerätebetrieb ohne Pi-Desktop + Tastengriff zum Desktop.
-      Claude klärt erst den Weg und stellt ihn vor.
+- [ ] **Konzept E11, Teil 2: Gerätebetrieb ohne sichtbaren Desktop** (Weg A; Tastengriff in 0.2.1.252).
+      Vor dem Bau am Pi melden: Startbefehl der Sitzung `rpd-labwc` und labwc-Version (Konzept E11).
+      Danach: Schalter unter System, Notweg bei Absturz.
 - [ ] **Sprachassistent, später (06.12.):** Befehle erweitern nach dem Pi-Test; openWakeWord nur,
       falls Vosk am Pi zu oft fehlauslöst (offiziell nur Englisch, Lizenz/Py 3.13/ARM64 vorher prüfen).
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).

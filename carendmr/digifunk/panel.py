@@ -7,7 +7,8 @@ Belegung: ``docs/DIGIFUNK_KONZEPT.md``, Abschnitt F2. Das RT95-Ziffernfeld
 Aufbau:
 - ``PanelLogic`` nimmt Drücken/Loslassen/Drehen aus den GPIO-Fäden entgegen
   (fadensicher) und macht daraus beim Abholen (``poll``) Ereignisse: Taste
-  kurz/lang, PTT an/aus, Drehen, Drehregler kurz/lang.
+  kurz/lang, PTT an/aus, Drehen, Drehregler kurz/lang und den Tastengriff
+  „zum Desktop“ (R1 + R6 zusammen 5 s halten, Konzept E11, 0.2.1.252).
 - ``led_pattern`` rechnet aus dem Funkzustand die beiden LEDs aus (Blinkcodes).
 - ``GpioPanelHardware`` verbindet die Pins über ``gpiozero`` (nur auf dem Pi);
   Tasten über die ``GpioButtonSource`` der Box (nur benutzt, nicht geändert).
@@ -55,6 +56,10 @@ LONG_SECONDS = 0.7          # wie die Tasten der Box
 DOUBLE_SECONDS = 0.3        # Drehregler: zweiter Klick innerhalb dieser Zeit = Doppelklick
 ALERT_SECONDS = 3.0         # rot schnell blinken nach abgelehntem Senden
 SLOW_BLINK_HZ = 1.0
+# Tastengriff „zum Desktop“ (E11): beide Tasten zusammen halten. Solange beide
+# gedrückt sind, lösen sie weder kurz noch lang aus; PTT gehört bewusst nicht dazu.
+DESKTOP_CHORD = ("R1", "R6")
+CHORD_SECONDS = 5.0
 FAST_BLINK_HZ = 4.0
 
 
@@ -76,7 +81,7 @@ def describe(name: str) -> str:
 # ------------------------------------------------------------ Ereignisse
 @dataclass(frozen=True)
 class PanelEvent:
-    kind: str            # "button", "ptt", "rotate", "knob"
+    kind: str            # "button", "ptt", "rotate", "knob", "chord"
     name: str = ""       # Taste (R1 …) bzw. PTT-Quelle
     press: str = ""      # "short"/"long" (button, knob), "double" (knob), "down"/"up" (ptt)
     steps: int = 0       # +1 rechts, −1 links (rotate)
@@ -86,8 +91,10 @@ class PanelLogic:
     """Rohsignale → Ereignisse. ``on_input``/``on_rotate`` dürfen aus jedem Faden kommen."""
 
     def __init__(self, long_seconds: float = LONG_SECONDS, *, reverse: bool = False,
-                 double_seconds: float = DOUBLE_SECONDS) -> None:
+                 double_seconds: float = DOUBLE_SECONDS,
+                 chord_seconds: float = CHORD_SECONDS) -> None:
         self.long_seconds = long_seconds
+        self.chord_seconds = chord_seconds
         self.double_seconds = double_seconds
         self.reverse = reverse
         self._lock = threading.Lock()
@@ -97,6 +104,9 @@ class PanelLogic:
         self._ptt_held: set[str] = set()
         self._knob_pending: float | None = None   # erster kurzer Klick, wartet auf zweiten
         self._knob_swallow = False                # zweiter Klick: Loslassen nicht auswerten
+        self._chord_since: float | None = None    # seit wann beide Griff-Tasten gedrückt sind
+        self._chord_done = False
+        self._chord_keys: set[str] = set()        # Tasten im Griff: Loslassen ohne Ereignis
 
     # Aus den GPIO-Fäden
     def on_input(self, name: str, pressed: bool, now: float | None = None) -> None:
@@ -121,7 +131,13 @@ class PanelLogic:
                 self._ptt(name, pressed, events)
             else:
                 self._key(name, pressed, stamp, events)
+        if (self._chord_since is not None and not self._chord_done
+                and now - self._chord_since >= self.chord_seconds):
+            self._chord_done = True
+            events.append(PanelEvent("chord", "desktop"))
         for name, since in list(self._down.items()):
+            if name in self._chord_keys:
+                continue
             if name not in self._long_done and now - since >= self.long_seconds:
                 self._long_done.add(name)
                 events.append(self._press_event(name, "long"))
@@ -157,9 +173,19 @@ class PanelLogic:
             if name not in self._down:
                 self._down[name] = stamp
                 self._long_done.discard(name)
+            if name in DESKTOP_CHORD and all(key in self._down for key in DESKTOP_CHORD):
+                self._chord_keys.update(DESKTOP_CHORD)
+                if self._chord_since is None:
+                    self._chord_since = stamp
+                    self._chord_done = False
             return
         since = self._down.pop(name, None)
         if since is None:
+            return
+        if name in self._chord_keys:            # Griff losgelassen: keine Tasten-Ereignisse
+            self._chord_keys.discard(name)
+            self._chord_since = None
+            self._long_done.discard(name)
             return
         if name in self._long_done:
             self._long_done.discard(name)

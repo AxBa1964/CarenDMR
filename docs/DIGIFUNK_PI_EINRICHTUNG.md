@@ -441,3 +441,15 @@ ls /media/$USER
 **Carens Box:** Ein Paket (nicht die Gerätesicherung) passt in die Box: Web-Verwaltung → System →
 „Sicherung einspielen“, Datei wählen. Übernommen werden nur DMR-Favoriten und Hotlist; FM, Station,
 Audio und Passwort der Box bleiben. Danach „Betrieb neu starten“. Eine Gerätesicherung lehnt die Box ab.
+
+## 15. Zum Desktop wechseln (ab 0.2.1.252)
+
+**R1 und R6 zusammen 5 Sekunden halten** (an der Tastatur **Strg+Alt+D**). Es kommt die Rückfrage
+„Zum Desktop wechseln?“ – „Nein“ ist vorausgewählt, mit dem Drehregler auf „Ja“ drehen und drücken.
+DigiFunk beendet dann ein laufendes Senden und schließt sich; der Pi-Desktop ist frei für die Wartung.
+Zurück zu DigiFunk: Pi neu starten (Autostart) oder im Terminal:
+
+```bash
+cd ~/CarenDMR
+.venv/bin/python main.py --digifunk
+```

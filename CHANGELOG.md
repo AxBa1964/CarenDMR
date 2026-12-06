@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1.252 – DigiFunk: Tastengriff „zum Desktop“ (Konzept E11, Teil 1)
+
+Wunsch 06.12.2026 („Konzept E11 jetzt umsetzen“; Entscheidung Weg A, Tastengriff R1 + R6).
+
+- **R1 + R6 zusammen 5 s halten** → Rückfrage „Zum Desktop wechseln? DigiFunk wird dazu beendet.“
+  (Nein hat den Fokus, bestätigen mit dem Drehregler). Ja beendet ein laufendes Senden und schließt
+  DigiFunk; dahinter liegt der Pi-Desktop. Der Griff wirkt überall, auch in Menü und Seiten (offene
+  Fenster werden vorher geschlossen). An der Tastatur dasselbe mit **Strg+Alt+D**.
+- `PanelLogic` (`digifunk/panel.py`): Solange beide Tasten gedrückt sind, lösen R1/R6 weder „kurz“
+  noch „lang“ aus; PTT gilt weiter. Andere Tastenpaare bleiben unverändert.
+- Teil 2 (Gerätebetrieb ohne sichtbaren Desktop) folgt nach einer Prüfung am Pi, siehe
+  `docs/offene-punkte-digifunk.md`. Tests: `tests/test_digifunk_desktop_griff_021252.py`.
+
 ## 0.2.1.251 – DigiFunk: Kanalpakete und Gerätesicherung (USB, Heimnetz, Carens Box)
 
 Wunsch 06.12.2026 (Ideenliste Nr. 1; „Funkrunden ja, Carens Box ja, beides – jetzt umsetzen“).

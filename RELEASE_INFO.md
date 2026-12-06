@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.251
+# CarenDMR 0.2.1.252
+
+DigiFunk: Tastengriff „zum Desktop“ – R1 und R6 zusammen 5 Sekunden halten (oder Strg+Alt+D), nach der Rückfrage wird DigiFunk beendet und der Pi-Desktop ist für die Wartung frei.
+
+Aus 0.2.1.251:
 
 DigiFunk: Kanalpakete und Gerätesicherung – Favoriten, FAV 1–4 und Funkrunden als Paket speichern, laden, über USB-Stick oder Heimnetz weitergeben, auch in Carens Box einspielen; Gerätesicherung mit Station (ohne Passwort), Einstellungen und Tasten.
 

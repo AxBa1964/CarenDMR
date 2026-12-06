@@ -250,6 +250,7 @@ class DigiFunkWindow(QMainWindow):
         self.autostart = autostart
         self._restart_requested = False
         self._closed = False
+        self._desktop_asking = False            # Rückfrage „zum Desktop“ offen
         self._go_home = False                   # Drehregler lang: zurück in die Hauptansicht
         self._ptt_keys_down = 0
         self._message_until = 0.0
@@ -948,6 +949,9 @@ class DigiFunkWindow(QMainWindow):
             else:
                 self.ptt_up()
             return
+        if event.kind == "chord":
+            self.request_desktop()               # R1 + R6 gehalten (E11), überall
+            return
         modal = QApplication.activeModalWidget()
         if modal is None:
             if event.kind == "rotate":
@@ -998,6 +1002,32 @@ class DigiFunkWindow(QMainWindow):
             elif action in self.PANEL_ACTIONS_IN_DIALOG:
                 self.trigger(action)
 
+    def request_desktop(self) -> None:
+        """Tastengriff „zum Desktop“ (Konzept E11, 0.2.1.252).
+
+        Schließt offene Fenster, fragt nach und beendet DigiFunk; ein laufendes
+        Senden wird vorher beendet. Dahinter liegt der Pi-Desktop für die Wartung.
+        """
+        if self._desktop_asking or self._closed:
+            return
+        _log.info("Tastengriff: zum Desktop")
+        self.go_home()
+        QTimer.singleShot(0, self._ask_desktop)
+
+    def _ask_desktop(self) -> None:
+        if self._desktop_asking or self._closed:
+            return
+        self._desktop_asking = True
+        try:
+            if not ConfirmDialog.ask(self, self.language, tr("sys.confirm_desktop", self.language)):
+                return
+        finally:
+            self._desktop_asking = False
+        if self.radio.status().transmitting:
+            self.ptt_up()
+        _log.info("DigiFunk beendet für den Desktop")
+        self.close()
+
     def show_message(self, text: str, seconds: float = 4.0) -> None:
         import time
 
@@ -1023,6 +1053,11 @@ class DigiFunkWindow(QMainWindow):
     def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
         if event.key() == Qt.Key.Key_Q and event.modifiers() & Qt.KeyboardModifier.ControlModifier:
             self.close()  # Strg+Q beendet (0.2.1.216)
+            return
+        modifiers = event.modifiers()
+        if (event.key() == Qt.Key.Key_D and modifiers & Qt.KeyboardModifier.ControlModifier
+                and modifiers & Qt.KeyboardModifier.AltModifier):
+            self.request_desktop()  # Strg+Alt+D wie der Tastengriff R1 + R6 (E11)
             return
         if event.key() == Qt.Key.Key_Space:
             if not event.isAutoRepeat():
