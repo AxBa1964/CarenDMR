@@ -67,9 +67,9 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       Offen nur noch: Strg+Alt+D an der USB-Tastatur.
 - [ ] **0.2.1.253 Neustart/Herunterfahren:** Pi 06.12. (0.2.1.252): taten nichts. Jetzt mit Grund in der
       Meldung; ggf. Freigabe nach Pi-Anleitung Abschnitt 16.
-- [ ] **0.2.1.254 Gerätebetrieb:** `bash packaging/digifunk_geraetebetrieb.sh einrichten`, Neustart → nur DigiFunk,
-      kein Desktop? R1 + R6 → Leiste und Desktop erscheinen, Symbol „DigiFunk“ startet wieder? Schalter
-      unter System aus → nach Neustart Pi-Desktop + Autostart? Ausgabe von `… status` melden (Pi-Abschnitt 17).
+- [ ] **0.2.1.254 Gerätebetrieb:** Pi 06.12.: nur DigiFunk ok, R1 + R6 → Desktop ok, Symbol startet – aber mit
+      Rückfrage „Execute / Execute in Terminal / Open / Cancel“ (soll weg). Offen: Schalter unter System aus →
+      nach Neustart Pi-Desktop + Autostart? Ausgabe von `… status` (Pi-Abschnitt 17).
 - [ ] **0.2.1.241 Kachel-Menü:** Menü als 4×2 Kacheln mit Symbolen, Kopfzeile mit Status. Drehen wandert
       Kachel für Kachel, Drücken öffnet; Pfeil hoch/runter springt eine Reihe. Lesbar, Farben ok?
 - [ ] **0.2.1.240 Logbuch:** Menü → Logbuch: Station wählen, „QSO loggen“ – steht in
