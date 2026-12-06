@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.1.250 – DigiFunk: Verbindungsüberwachung
+
+Wunsch 06.12.2026 („Verbindungsüberwachung jetzt umsetzen“; Befund aus der Analyse zu Ideenliste Nr. 5).
+
+- **Bisher merkte DigiFunk einen Abriss der BrandMeister-Verbindung nicht** – ohne Zeitüberwachung
+  blieb der Empfang still. Jetzt schaltet `DmrBackend` die Zeitüberwachung des Kerns ein (30 s ohne
+  Antwort → „Fehler“, wie Carens Box).
+- Neu `digifunk/connection.py` (`ConnectionWatch`, Qt-frei): meldet den Abriss einmal mit Grund
+  (Internet, Server stumm/beendet, Anmeldung abgelehnt, Station unvollständig – Erkennung aus
+  `box/connection_watch.py`, eigene Texte de/en) und verbindet im Hintergrund mit dem gewählten Kanal
+  neu (5, 10, 20, 30, 60 s, dann jede Minute); „Wieder verbunden: …“.
+- Hauptansicht: Meldung 20 s (bei Quittung „Sprache“ gesprochen), Statuszeile „Fehler · neuer
+  Versuch in N s“ / „verbindet neu …“. `DigiFunkRadio.reconnect()`.
+- Offene-Punkte-Datei wieder unter 150 Zeilen: Analyse der Ideen 3, 5, 13, 16, 19 ausführlich in
+  `docs/DIGIFUNK_IDEEN_ANALYSE.md`, in der Liste je drei Zeilen.
+- Tests: `tests/test_digifunk_verbindung_021250.py`.
+
 ## 0.2.1.249 – DigiFunk: mehr zur gehörten Station
 
 Wunsch 06.12.2026 (Ideenliste Nr. 2: „anzeigen, und wenn QRZ-Daten hinterlegt werden müssen, nur das

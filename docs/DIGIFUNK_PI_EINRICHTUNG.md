@@ -402,3 +402,13 @@ Gespeichert in `config/digifunk_runden.local.json`. Uhrzeit des Pi prüfen:
 ```bash
 timedatectl
 ```
+
+## 13. Verbindungsüberwachung (ab 0.2.1.250)
+
+Antwortet der BrandMeister-Server 30 Sekunden nicht, meldet DigiFunk **„Verbindung verloren“** mit
+Grund (Internet, Server, Anmeldung, Station) – angezeigt und bei Quittung „Sprache“ auch gesprochen –
+und verbindet **selbst neu**: nach 5, 10, 20, 30, 60 Sekunden, danach jede Minute, immer mit dem
+gewählten Kanal. Die Statuszeile zeigt „Fehler · neuer Versuch in … s“. Klappt es, kommt
+„Wieder verbunden: …“. Protokoll: `logs/digifunk.log` („Verbindung verloren“, „Neu verbinden, Versuch …“).
+
+Test ohne Eingriff am Router: WLAN bzw. Netzwerkkabel für eine Minute trennen, dann wieder verbinden.

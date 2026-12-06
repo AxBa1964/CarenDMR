@@ -267,6 +267,11 @@ class DigiFunkWindow(QMainWindow):
 
         self.rounds = RoundScheduler(RoundsStore(self.settings.path.parent.parent))   # 0.2.1.247
         self._rounds_checked = 0.0
+        from carendmr.digifunk.connection import ConnectionWatch
+
+        # Verbindungsüberwachung: Abriss melden und selbst neu verbinden (0.2.1.250)
+        self.connection = ConnectionWatch(self.radio, language=lambda: self.language)
+        self._connection_checked = 0.0
         self.voice = None                       # Sprachassistent (attach_voice, 0.2.1.235)
         self.speech = None
         self.setWindowTitle("DigiFunk")
@@ -480,6 +485,21 @@ class DigiFunkWindow(QMainWindow):
         lang = self.language
         self.round_notice(tr("rnd.rec_saved", lang, name=label, file=f"{path.parent.name}/{path.name}")
                           if path is not None else tr("rnd.rec_empty", lang, name=label))
+
+    def watch_connection(self, force: bool = False) -> None:
+        """Verbindung prüfen (alle ``WATCH_SECONDS``) und Meldungen des Wächters zeigen."""
+        import time
+
+        from carendmr.digifunk.connection import WATCH_SECONDS
+
+        if force or time.monotonic() - self._connection_checked >= WATCH_SECONDS:
+            self._connection_checked = time.monotonic()
+            try:
+                self.connection.tick()
+            except Exception as error:
+                _log.warning("Verbindungsüberwachung: %s", error)
+        for text in self.connection.take_notices():
+            self.round_notice(text)        # anzeigen, bei Quittung „Sprache“ auch sprechen
 
     def round_notice(self, text: str) -> None:
         """Funkrunde: immer anzeigen (länger), gesprochen, wenn die Quittung Sprache nutzt."""
@@ -1022,6 +1042,7 @@ class DigiFunkWindow(QMainWindow):
         self.render(status, lang)
         self.handle_voice_events()
         self.poll_logbook()
+        self.watch_connection()
         self.update_recording()
         if time.monotonic() - self._rounds_checked >= ROUNDS_CHECK_SECONDS:
             self._rounds_checked = time.monotonic()
@@ -1057,8 +1078,10 @@ class DigiFunkWindow(QMainWindow):
         dot = STATE_DOT.get(status.state, "#888888")
         state_text = tr(f"state.{status.state}", lang) if status.state in (
             "disconnected", "connecting", "connected", "transmitting", "error") else status.state
+        extra = self.connection.status_text()
         self.state_label.setText(
-            f"<span style='color:{dot}'>●</span> {status.network.upper()} · {state_text}")
+            f"<span style='color:{dot}'>●</span> {status.network.upper()} · {state_text}"
+            + (f" · {extra}" if extra else ""))
         self.clock_label.setText(datetime.now().strftime("%H:%M"))
         self.menu_button.setText(tr("menu", lang))
 

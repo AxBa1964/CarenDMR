@@ -172,6 +172,10 @@ class DmrBackend:
                                      say=lambda text: _log.info("%s", text),
                                      announce_tx=False, announce_connect=False)
             apply_saved_audio(Path(project_root), operation)
+            from carendmr.digifunk.connection import LINK_TIMEOUT_SECONDS
+
+            # Zeitüberwachung: bleibt der Server stumm, meldet der Kern „Fehler“ (0.2.1.250)
+            operation.set_link_timeout(LINK_TIMEOUT_SECONDS)
             from carendmr.digifunk.rx_output import install as install_rx_output
 
             install_rx_output(core)        # AGC passend zur Lautstärke (0.2.1.234)
@@ -376,6 +380,13 @@ class DigiFunkRadio:
                 _log.warning("Verbinden fehlgeschlagen (%s): %s", channel.talkgroup, error)
 
         self._run_async(job)
+
+    def reconnect(self) -> bool:
+        """Gewählten Kanal neu verbinden (Verbindungsüberwachung); blockiert – nur im Hintergrund."""
+        channel = self.channel
+        if channel is None:
+            return False
+        return bool(self.backend.connect(channel))
 
     def call_private(self, dmr_id: int, callsign: str = "", timeslot: int = 2) -> Channel:
         """Rückruf als Privatruf an eine DMR-ID; gesendet wird erst mit PTT."""

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.249
+# CarenDMR 0.2.1.250
+
+DigiFunk: Verbindungsüberwachung – reißt die Verbindung zu BrandMeister ab, meldet DigiFunk das mit Grund und verbindet selbst neu; danach „Wieder verbunden“.
+
+Aus 0.2.1.249:
 
 DigiFunk: Unter der empfangenen Station steht jetzt, ob sie schon gearbeitet wurde, und – mit QRZ.com-Abfrage und eigenem Locator – Entfernung und Richtung. Fehlt die Einrichtung, erscheint ein kurzer Hinweis.
 

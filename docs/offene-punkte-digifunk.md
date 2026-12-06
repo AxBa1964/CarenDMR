@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.249. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.250. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -59,6 +59,8 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 - [ ] **0.2.1.249 Mehr zur Station:** Beim Empfang zweite Zeile „noch nicht gearbeitet“ + Hinweis; nach QSO loggen
       „✓ gearbeitet“. Logbuch → Einstellungen: QRZ-Abfrage und Locator eintragen → Entfernung/Richtung plausibel?
       Liefert QRZ.com mit deinem Abo den Standort?
+- [ ] **0.2.1.250 Verbindungsüberwachung:** WLAN/Kabel 1 Minute trennen: nach ca. 30 s „Verbindung verloren …“
+      mit Grund, Statuszeile „neuer Versuch in … s“; wieder verbinden → „Wieder verbunden: …“, Empfang geht?
 - [ ] **0.2.1.241 Kachel-Menü:** Menü als 4×2 Kacheln mit Symbolen, Kopfzeile mit Status. Drehen wandert
       Kachel für Kachel, Drücken öffnet; Pfeil hoch/runter springt eine Reihe. Lesbar, Farben ok?
 - [ ] **0.2.1.240 Logbuch:** Menü → Logbuch: Station wählen, „QSO loggen“ – steht in
@@ -95,28 +97,15 @@ Zurzeit keine.
 
 Ziel: „richtig guter DMR-Client“, später weitere digitale Sprachbetriebsarten. Reihenfolge =
 Vorschlag (Nutzen hoch und Aufwand klein zuerst); Nummern bleiben fest, Erledigtes fällt heraus. Bewertung Claude: **Nutzen / Aufwand**;
-(N) = Idee Nutzer, (C) = Ergänzung Claude.
+(N) = Idee Nutzer, (C) = Ergänzung Claude. Analysen A…: `docs/DIGIFUNK_IDEEN_ANALYSE.md`.
 
 1. [ ] **Konfigurationspakete** (N) – hoch / mittel: Station, Favoriten, Tasten, Einstellungen als eine
        Datei exportieren/importieren (Sicherung, Zweitgerät, Carens Box) – Passwort nie im Paket.
-3. [ ] **Rufzeichen suchen und melden** (N) – hoch / klein–mittel, z. B. DO4ADK.
-       Analyse 06.12.: Der Last-Heard-Feed (`tg_monitor/activity_service.py`, Socket.IO
-       `api.brandmeister.network/lh`, „join everything“) liefert jede Aussendung mit Quell-ID → lokal nach
-       Rufzeichen/ID filtern und melden geht. **Kein Abruf der Vergangenheit** (API v2 ohne Last-Heard);
-       einen Verlauf gibt es nur, wenn DigiFunk selbst mitschreibt. „Angemeldet ohne Sprechen“ nur für den
-       Hotspot/das Relais: API `GET /device/byCall` (ohne Schlüssel) mit `last_seen`, `status`,
-       `lastKnownMaster`; Bedeutung von `status` nicht dokumentiert. Vorbild: n8acl/bm_monitor (GPL-3.0).
-       Pi-Test: Feed „everything“ dauerhaft (Last, Datenmenge); `status`-Werte mitschreiben.
+3. [ ] **Rufzeichen suchen und melden** (N) – hoch / klein–mittel: live melden über den Last-Heard-Feed ja,
+       Vergangenheit nein (nur eigenes Mitschreiben); „angemeldet“ nur für Hotspot/Relais. Analyse A3.
 4. [ ] **Sperrliste** für Rufzeichen/IDs (C) – mittel / klein: Störer, Baken stumm und nicht im Logbuch.
-5. [ ] **Automatischer Serverwechsel** (C) – hoch / mittel.
-       Analyse 06.12.: **DigiFunk merkt einen Verbindungsverlust heute nicht selbst** – kein Link-Timeout,
-       kein Verbindungswächter (beides gibt es nur in Carens Box: `box/connection_watch.py`,
-       `box/keypad/runner.py:507`; die Box verbindet nur zum selben Master neu). Bekannte Master im Code:
-       master1 und master2.bm262.de (`brandmeister/masters.py`). Hotspot-Passwort hängt an der DMR-ID
-       (SelfCare); ob es auf allen Mastern gilt, ist nicht belegt. Statische TGs werden laut BM-News
-       (07.07.2022) auf alle Master repliziert – genannt sind Relais, Hotspots nicht belegt.
-       Vorschlag: zuerst den Wächter in DigiFunk (neu verbinden, Anzeige), dann Ausweichen nur auf master1.
-       Pi-Test: mit demselben Passwort an master1 anmelden; kommen statische/dynamische TGs an?
+5. [ ] **Automatischer Serverwechsel** (C) – hoch / mittel: Ausweichen auf master1; Passwort/statische TGs dort
+       per Pi-Test prüfen. Voraussetzung Verbindungsüberwachung (0.2.1.250). Analyse A5.
 6. [ ] **Mitschnitte** (N) – hoch / mittel: v. a. „letzten Durchgang nochmal“; Ringspeicher mit Löschfrist.
        Baustein vorhanden (Aufnahme der Funkrunden, 0.2.1.248). Weitergabe rechtlich klärt der Nutzer.
 7. [ ] **Klangregler für den Empfang** (C) – mittel / klein: Höhen/Tiefen für Verständlichkeit an kleinen
@@ -129,32 +118,19 @@ Vorschlag (Nutzen hoch und Aufwand klein zuerst); Nummern bleiben fest, Erledigt
         (für die Echo-Unterdrückung schon im Projekt); Sendeweg ist gemeinsamer Code → vorsichtig, abschaltbar.
 12. [ ] **„Wasserfall“ über Favoriten** (N) – mittel / mittel: Aktivitäts-Zeitleiste je Favoriten-TG
         (kein HF-Spektrum bei DMR).
-13. [ ] **Scanner über Favoriten** (N) – mittel / mittel.
-        Analyse 06.12.: Eine Verbindung trägt je Zeitschlitz nur einen Sprachstrom. Mehrere statische TGs
-        gehen offiziell nur per BM-API mit API-Schlüssel (`POST /device/{id}/talkgroup`); das
-        Options-Paket RPTO (DMRGateway) sendet CarenDMR nicht, ob BM es auswertet, ist nicht belegt.
-        Empfehlung: **Scanner über den Last-Heard-Feed** – Aktivität auf Favoriten-TGs anzeigen und auf
-        Wunsch hinspringen (im TG-Monitor schon angelegt).
+13. [ ] **Scanner über Favoriten** (N) – mittel / mittel: nur ein Sprachstrom je Zeitschlitz; Empfehlung
+        Aktivität aus dem Last-Heard-Feed zeigen und hinspringen. Analyse A13.
 14. [ ] **Themes „im Stil von“ Icom/Yaesu** (N) – mittel / mittel: Farben/Anordnung, keine Logos oder Markennamen.
 15. [ ] **Menü: Nummernliste (Yaesu-Art)** (N) – gering–mittel / klein: zweite Ansicht neben den Kacheln,
         passt zu Ansagen.
-16. [ ] **DMR-SMS** senden/empfangen, für Caren vorgelesen (C) – mittel / hoch, Machbarkeit wahrscheinlich.
-        Analyse 06.12.: Das Homebrew-Format kennt Datenrahmen, MMDVMHost reicht sie durch; BM stellt SMS an
-        den zuletzt genutzten Hotspot zu (mit „TextCapture“ bis 7 Tage, dann Quittung nötig). CarenDMR kennt
-        bisher nur Sprach-Kopf/-Ende (`brandmeister/dmrd.py`). Welches Textformat BM nutzt (Motorola TMS,
-        ETSI/UDT, Hytera), ist nicht belegt. Bibliothek ok-dmrlib (AGPL-3.0, Lizenzfolgen prüfen) kann
-        Datenkopf, Rate 1/2, BPTC, CRC, TMS. Erster Schritt: nur empfangen und Rohdaten mitschreiben.
-        Pi-Test: SMS vom Handfunkgerät an die eigene ID senden, DMRD-Rohdaten aufzeichnen.
+16. [ ] **DMR-SMS**, für Caren vorgelesen (C) – mittel / hoch, wahrscheinlich machbar; Textformat bei BM
+        unklar. Erst nur empfangen und Rohdaten mitschreiben. Analyse A16.
 17. [ ] **Verwaltung über Web-App** (N) – mittel / hoch: eigenes Teilprojekt (Server, Kennwort, nur Heimnetz,
         keine Zugangsdaten im Browser); passt zu E11.
 18. [ ] **Bluetooth-Headset mit PTT-Taste** (C) – mittel / hoch: Bluetooth am Pi, Tonqualität im
         Headset-Betrieb und PTT-Taste unklar.
-19. [ ] **Position/APRS** (C) – gering / klein (Standort) bzw. mittel (eigene Bake).
-        Analyse 06.12.: Die Anmeldung (RPTC) überträgt Breite/Länge schon (`brandmeister/protocol.py`),
-        Vorgabe 0,0; BM speichert die Geräteposition. Ob BM daraus selbst eine APRS-Bake macht, ist nicht
-        belegt (BM-Wiki sperrt automatische Abrufe). Belegt nur der Weg vom Funkgerät (LRRP an nnn999 →
-        APRS-IS). Alternative: eigene Bake an APRS-IS (Passcode nötig).
-        Pi-Test: echten Standort in der Station eintragen und auf aprs.fi nachsehen.
+19. [ ] **Position/APRS** (C) – gering / klein: Standort geht schon bei der Anmeldung mit (Vorgabe 0,0);
+        ob BM daraus APRS macht, ist offen – Pi-Test aprs.fi. Analyse A19.
 20. [ ] **Weitere Betriebsarten** (C) – mittel / sehr hoch: zuerst **M17** (freier Codec2, keine
         Firmware-Emulation); FM/SvxReflector teils vorhanden (`carendmr/svxreflector`); YSF/D-STAR viel
         Aufwand (D-STAR: Codec-Frage wie DMR).
