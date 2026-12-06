@@ -528,6 +528,18 @@ TEXTS: dict[str, dict[str, str]] = {
     "bt.state_connected": {"de": "verbunden", "en": "connected"},
     "bt.state_paired": {"de": "gekoppelt", "en": "paired"},
     "bt.state_new": {"de": "neu", "en": "new"},
+    # Web-Verwaltung (Idee 17, 0.2.1.269)
+    "set.web_on": {"de": "Web-Verwaltung: ein", "en": "Web admin: on"},
+    "set.web_off": {"de": "Web-Verwaltung: aus", "en": "Web admin: off"},
+    "set.web_password": {"de": "Kennwort der Web-Verwaltung ändern …", "en": "Change web admin password …"},
+    "set.web_hint": {"de": "Im Browser im Heimnetz öffnen: {address}", "en": "Open in a browser on the home network: {address}"},
+    "set.web_hint_off": {"de": "Favoriten, Listen und einige Schalter im Browser bearbeiten – nur im Heimnetz, mit Kennwort.", "en": "Edit favorites, lists and some switches in a browser – home network only, with password."},
+    "web.password_title": {"de": "Kennwort für die Web-Verwaltung", "en": "Password for the web admin"},
+    "web.password_again": {"de": "Kennwort wiederholen", "en": "Repeat password"},
+    "web.password_hint": {"de": "mindestens 6 Zeichen", "en": "at least 6 characters"},
+    "web.password_mismatch": {"de": "Die Kennwörter sind verschieden – nicht gespeichert.", "en": "The passwords differ – not saved."},
+    "web.password_saved": {"de": "Kennwort gespeichert.", "en": "Password saved."},
+    "web.failed": {"de": "Web-Verwaltung startet nicht: {error}", "en": "Web admin does not start: {error}"},
     # Kachel-Menü (0.2.1.241)
     "tile.favorites": {"de": "Favoriten", "en": "Favorites"},
     "tile.audio": {"de": "Audio", "en": "Audio"},

@@ -915,9 +915,10 @@ class SettingsPage(Page):
                  voice_state: Callable[[], str] | None = None,
                  tx_limit: Callable[[], int] | None = None, blocklist=None, backlight=None,
                  server_switch=None, callwatch=None, logbook_stations=None, position=None,
-                 bluetooth=None) -> None:
+                 bluetooth=None, web=None) -> None:
         super().__init__(parent, language, tr("page.settings", language))
         self.settings = settings
+        self.web = web
         self.bluetooth = bluetooth
         self.position = position
         self.callwatch = callwatch
@@ -973,6 +974,17 @@ class SettingsPage(Page):
         self.watch_button.clicked.connect(self.open_watch)
         self.watch_button.setVisible(callwatch is not None)
         column.addWidget(self.watch_button)
+        self.web_button = QPushButton()                 # Web-Verwaltung (0.2.1.269)
+        self.web_button.setCheckable(True)
+        self.web_button.clicked.connect(self.toggle_web)
+        self.web_password_button = QPushButton(tr("set.web_password", language))
+        self.web_password_button.clicked.connect(self.ask_web_password)
+        self.web_label = QLabel()
+        self.web_label.setObjectName("hint")
+        self.web_label.setWordWrap(True)
+        for widget in (self.web_button, self.web_password_button, self.web_label):
+            widget.setVisible(web is not None)
+            column.addWidget(widget)
         self.bluetooth_button = QPushButton(tr("set.bluetooth", language))   # Headset (0.2.1.268)
         self.bluetooth_button.clicked.connect(self.open_bluetooth)
         self.bluetooth_button.setVisible(bluetooth is not None)
@@ -1079,6 +1091,42 @@ class SettingsPage(Page):
         self.update_texts()
         self.blocklist_button.setFocus()
 
+    def ask_web_password(self) -> bool:
+        """Kennwort der Web-Verwaltung festlegen (zweimal eingeben); True = gespeichert."""
+        from carendmr.digifunk.dialogs import TextDialog
+
+        lang = self.language
+        texts = []
+        for key in ("web.password_title", "web.password_again"):
+            dialog = TextDialog(self, lang, tr(key, lang), secret=True, hint=tr("web.password_hint", lang))
+            if dialog.exec() != TextDialog.DialogCode.Accepted:
+                return False
+            texts.append(dialog.text)
+        if texts[0] != texts[1]:
+            self.show_message(tr("web.password_mismatch", lang))
+            return False
+        try:
+            self.web.set_password(texts[0])
+        except ValueError as error:
+            self.show_message(str(error))
+            return False
+        self.show_message(tr("web.password_saved", lang))
+        self.update_texts()
+        return True
+
+    def toggle_web(self) -> None:
+        if self.web is None:
+            return
+        on = not self.settings.settings.web_enabled
+        if on and not self.web.configured() and not self.ask_web_password():
+            self.update_texts()
+            return
+        self.settings.update(web_enabled=on)
+        self.web.sync()
+        if on and not self.web.running():
+            self.show_message(tr("web.failed", self.language, error=self.web.error()))
+        self.update_texts()
+
     def open_bluetooth(self) -> None:
         if self.bluetooth is None:
             return
@@ -1125,6 +1173,13 @@ class SettingsPage(Page):
         current = self.settings.settings
         lang = self.language
         self.language_button.setText(language_label(lang))
+        if self.web is not None:
+            running = self.web.running()
+            self.web_button.setChecked(running)
+            self.web_button.setText(tr("set.web_on" if running else "set.web_off", lang))
+            self.web_password_button.setVisible(self.web.configured())
+            self.web_label.setText(tr("set.web_hint", lang, address=" · ".join(self.web.addresses()))
+                                   if running else tr("set.web_hint_off", lang))
         if self.position is not None:
             available = self.position.available
             locator = self.position.locator() if available else ""

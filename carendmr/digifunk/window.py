@@ -334,6 +334,7 @@ class DigiFunkWindow(QMainWindow):
             self.callwatch.sync()
         except Exception as error:
             _log.warning("Beobachten nicht gestartet: %s", error)
+        self.setup_web()                        # Web-Verwaltung (0.2.1.269), Vorgabe aus
         self.clip_player = None                 # „Nochmal hören“ (0.2.1.261)
         clips = self.radio.clips()
         if clips is not None:
@@ -1001,7 +1002,7 @@ class DigiFunkWindow(QMainWindow):
                                   server_switch=self.server_switch, callwatch=self.callwatch,
                                   logbook_stations=self.logbook_stations,
                                   position=StationPosition(self.settings.path.parent.parent),
-                                  bluetooth=self.bluetooth)
+                                  bluetooth=self.bluetooth, web=self.web_control())
 
     def logbook_stations(self):
         """Gehörte Stationen aus dem Logbuch (für „Suchen“ beim Beobachten)."""
@@ -1053,6 +1054,81 @@ class DigiFunkWindow(QMainWindow):
             return
         if event is not None:
             self.scan_notice(event)
+
+    # ------------------------------------------------------ Web-Verwaltung (0.2.1.269)
+    def setup_web(self) -> None:
+        from carendmr.digifunk.web import DigiFunkWebApp, WebBridge, WebServer
+
+        root = self.settings.path.parent.parent
+
+        def adif_path():
+            logbook = self.radio.logbook()
+            return logbook.adif_path if logbook is not None else None
+
+        def on_settings() -> None:
+            self.callwatch.sync()
+            self.sync_activity_feed()
+
+        self.web_bridge = WebBridge(status=self.web_status, favorites=self.favorites_editor,
+                                    select_talkgroup=self.radio.select_talkgroup,
+                                    blocklist=self.radio.blocklist, watchlist=self.callwatch.watchlist,
+                                    settings=self.settings, on_settings=on_settings, adif_path=adif_path)
+        self.web_app = DigiFunkWebApp(root, self.web_bridge)
+        self.web_server = WebServer(self.web_app)
+        self.sync_web()
+
+    def web_control(self):
+        """Für die Einstellungsseite: Zustand, Adressen, Kennwort, ein/aus."""
+        from types import SimpleNamespace
+
+        from carendmr.digifunk.web import addresses
+
+        def set_password(text: str) -> None:
+            self.web_app.auth.set_password(text)
+
+        return SimpleNamespace(running=lambda: self.web_server.running,
+                               configured=self.web_app.auth.is_configured,
+                               addresses=lambda: addresses(self.web_server.port),
+                               error=lambda: self.web_server.error,
+                               set_password=set_password, sync=self.sync_web)
+
+    def sync_web(self) -> bool:
+        """Web-Verwaltung nach Einstellung starten/stoppen; True = läuft."""
+        wanted = bool(self.settings.settings.web_enabled) and self.web_app.auth.is_configured()
+        if wanted and not self.web_server.running:
+            self.web_server.start()
+        elif not wanted and self.web_server.running:
+            self.web_server.stop()
+        return self.web_server.running
+
+    def favorites_editor(self):
+        from carendmr.digifunk.menu_services import FavoritesEditor
+
+        service = self.radio.favorites_service
+        if service is None:
+            raise RuntimeError("Favoriten sind nicht verfügbar.")
+        return FavoritesEditor(service, self.radio.network, self.radio.backend.channel_name)
+
+    def web_status(self) -> dict:
+        """Zustand für die Übersicht im Browser (Qt-Thread)."""
+        from carendmr.version import get_version
+
+        lang = self.language
+        status = self._last_status
+        result = {"Version": get_version()}
+        if status is None:
+            return result
+        result["Verbindung"] = tr(f"state.{status.state}", lang) if status.state in (
+            "disconnected", "connecting", "connected", "transmitting", "error") else status.state
+        if status.channel is not None:
+            result["Kanal"] = f"{status.channel.label()} · TS{status.channel.timeslot}"
+        if status.current is not None:
+            result["Spricht gerade"] = f"{status.current.callsign} {status.current.name}".strip()
+        if status.recent:
+            result["Zuletzt gehört"] = ", ".join(h.callsign for h in status.recent)
+        if self.scanner.enabled:
+            result["Scanner"] = "ein"
+        return result
 
     def sync_activity_feed(self) -> None:
         """„Immer mitschreiben“: Feed dauerhaft für den Wasserfall (0.2.1.266, Vorgabe aus)."""
@@ -1374,6 +1450,7 @@ class DigiFunkWindow(QMainWindow):
         self.poll_logbook()
         self.watch_connection()
         self.report_watch()
+        self.web_bridge.run_pending()
         self.run_scanner(status)
         self.update_recording()
         if time.monotonic() - self._rounds_checked >= ROUNDS_CHECK_SECONDS:
@@ -1526,6 +1603,7 @@ class DigiFunkWindow(QMainWindow):
             self.voice.close()
         self.night.stop()                  # Display wieder hell
         self.feed_hub.stop()
+        self.web_server.stop()
         if self.clip_player is not None:
             self.clip_player.stop()
         self._timer.stop()

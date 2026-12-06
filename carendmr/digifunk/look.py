@@ -73,6 +73,7 @@ KEY_ICONS: dict[str, str] = {
     "audio.noise_on": "filter", "audio.noise_off": "filter",
     "set.bluetooth": "speaker", "bt.scan": "search", "bt.connect": "ok", "bt.disconnect": "cancel",
     "bt.remove": "delete", "bt.ptt_toggle": "ptt", "bt.ptt_off": "ptt",
+    "set.web_on": "globe", "set.web_off": "globe", "set.web_password": "key",
     "set.server_on": "server", "set.server_off": "server", "set.server_unsupported": "server",
 }
 DANGER = {"sys.shutdown", "sys.reboot", "quit", "delete", "fav.remove", "pkg.remove", "rnd.remove",
@@ -87,6 +88,7 @@ TOGGLES = {
     "set.server_on", "set.server_off", "set.server_unsupported", "watch.on", "watch.off",
     "act.scan_on", "act.scan_off", "wf.always_on", "wf.always_off",
     "audio.noise_on", "audio.noise_off", "bt.ptt_toggle", "bt.ptt_off",
+    "set.web_on", "set.web_off",
 }
 
 

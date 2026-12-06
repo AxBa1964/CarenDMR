@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.1.269 – DigiFunk: Web-Verwaltung im Heimnetz (Idee 17)
+
+Wunsch 06.12.2026 („11, 12, 13, 17, 18, 19 jetzt umsetzen“).
+
+- Neu `digifunk/web.py`: kleine Verwaltung im Browser (Handy, PC) – Übersicht mit TG wählen,
+  Favoriten anlegen/löschen, Sperr- und Beobachtungsliste, einige Schalter (Beobachten melden,
+  Mitschnitte, Sende-Rauschfilter, Aktivität mitschreiben, Nachtbetrieb), Logbuch (ADIF) laden.
+  Python-Standardbibliothek, Port 8090; Seiten schlicht und ohne JavaScript (wie die Box).
+- Einstellungen → „Web-Verwaltung: ein/aus“ (Vorgabe **aus**); beim ersten Einschalten wird das
+  Kennwort **am Gerät** festgelegt (zweimal), nie über das Netz. Die Seite zeigt die Adressen
+  (`http://<Name>.local:8090`, IP).
+- Sicherheit: nur Anfragen aus dem Heimnetz (private/lokale Adressen, sonst 403); Kennwort als
+  PBKDF2-Hash in `config/digifunk_web.local.json`; Sitzungs-Cookie HttpOnly/SameSite=Strict; CSRF-Token
+  in jedem Formular; nach 5 Fehlversuchen 60 s Sperre. **Keine Zugangsdaten im Browser** (Station,
+  Hotspot-Kennwort, QRZ-Schlüssel nur am Gerät). Unverschlüsselt (HTTP) – darum nur im Heimnetz.
+- Änderungen aus dem Browser laufen im Qt-Thread von DigiFunk (`WebBridge`), nie gleichzeitig mit der
+  Bedienung am Gerät. Kennwortprüfung und Sitzungen aus `box/web/auth.py` (nur benutzt).
+- Tests: `tests/test_digifunk_web_021269.py`.
+
 ## 0.2.1.268 – DigiFunk: Bluetooth-Headset mit PTT-Taste (Idee 18)
 
 Wunsch 06.12.2026 („11, 12, 13, 17, 18, 19 jetzt umsetzen“).

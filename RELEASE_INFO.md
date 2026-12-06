@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.268
+# CarenDMR 0.2.1.269
+
+DigiFunk: Web-Verwaltung im Heimnetz (Einstellungen → Web-Verwaltung) – Favoriten, Listen, Schalter und Logbuch im Browser, mit Kennwort.
+
+Aus 0.2.1.268:
 
 DigiFunk: Bluetooth-Headset koppeln und verbinden (Einstellungen), Headset-Taste schaltet Senden ein/aus.
 
