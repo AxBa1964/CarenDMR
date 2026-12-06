@@ -306,7 +306,7 @@ Hauptansicht, Unterseiten und Dialoge sind graue Knopfraster.
   Ein/Aus als Schalter statt blauem Knopf (Blau hieß bisher „markiert“ und „ein“); Hinweistexte
   größer; Hauptansicht, Unterseiten und Dialoge im selben Stil. Farbniveau wie das Menü – später
   ggf. nachjustieren. Prüfen mit der Übersicht aller Seiten (Bildschirmfotos vorher/nachher).
-- **Rückmeldung 06.12. zum ersten Entwurf** („schon gut geworden“), Wünsche:
+- **Rückmeldung 06.12. zum ersten Entwurf** („schon gut geworden“), Wünsche (umgesetzt 0.2.1.256):
   - Einstellungen (Listenseiten): Text **linksbündig**, vor jedem Eintrag ein Symbol seiner Funktion –
     auch bei Ein/Aus (bisher nur der Schalter, nur „Sprache“ hatte ein Symbol). Vorschlag: Symbol
     links, Schalter rechts am Knopf.

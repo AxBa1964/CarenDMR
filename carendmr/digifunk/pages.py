@@ -11,6 +11,7 @@ from typing import Callable
 
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import (
+    QFrame,
     QGridLayout,
     QHBoxLayout,
     QLabel,
@@ -576,14 +577,32 @@ class SystemPage(Page):
         self.device_button = QPushButton()      # Gerätebetrieb ohne Desktop (E11, 0.2.1.254)
         self.device_button.setCheckable(True)
         self.device_button.clicked.connect(self.toggle_device_mode)
-        grid.addWidget(self.info_button, 0, 0)          # Systeminfo und Einstellungen oben
-        grid.addWidget(self.settings_button, 0, 1)
-        for index, widget in enumerate((self.check_button, self.install_button, restart,
-                                        quit_button, setup, self.autostart_button,
-                                        self.device_button, reboot, shutdown)):
-            grid.addWidget(widget, 1 + index // 2, index % 2)
+        # Nach Gruppen (Wunsch 06.12.): Gerät, Updates, Start – darunter fest die Leiste
+        # „Beenden“ mit allen Knöpfen, die DigiFunk oder den Pi beenden (immer sichtbar).
+        groups = (
+            ("sys.group.device", (self.info_button, self.settings_button, setup)),
+            ("sys.group.updates", (self.check_button, self.install_button)),
+            ("sys.group.start", (self.autostart_button, self.device_button)),
+        )
+        # Je Gruppe eine Zeile (6 Spalten: 3 Knöpfe je 2, 2 Knöpfe je 3) – passt ohne Scrollen.
+        for row, (title, widgets) in enumerate(groups):
+            heading = QLabel(tr(title, language))
+            heading.setObjectName("section")
+            grid.addWidget(heading, 2 * row, 0, 1, 6)
+            span = 6 // len(widgets)
+            for index, widget in enumerate(widgets):
+                grid.addWidget(widget, 2 * row + 1, index * span, 1, span)
+        for col in range(6):
+            grid.setColumnStretch(col, 1)
         column.addLayout(grid)
         column.addStretch(1)
+        bar = QFrame()
+        bar.setObjectName("powerbar")
+        power = QHBoxLayout(bar)
+        power.setContentsMargins(0, 0, 0, 0)
+        for widget in (restart, quit_button, reboot, shutdown):
+            power.addWidget(widget, 1)
+        self.add_bottom_bar(bar)
         self._timer = QTimer(self)
         self._timer.timeout.connect(self.poll)
         self._timer.start(JOB_POLL_MS)

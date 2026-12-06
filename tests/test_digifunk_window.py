@@ -48,7 +48,7 @@ def test_main_view_shows_channel_call_and_hotlist(app, tmp_path):
     assert "DL1ABC" in window.call_label.text()
     assert window.hot_buttons[1].text() == "2: 9990 Papagei"
     assert settings.settings.last_channel.talkgroup == 262
-    assert "DK7EE" in window.recent_label.text()
+    assert "DK7EE" in window.recent_rows[0][0].text()
     window.close()
     assert backend.closed
 

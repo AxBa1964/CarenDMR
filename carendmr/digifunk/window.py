@@ -45,6 +45,7 @@ from carendmr.version import get_version
 _log = logging.getLogger("carendmr.digifunk")
 
 REFRESH_MS = 200
+RECENT_ROWS = 3             # „Zuletzt gehört“ in der Hauptansicht (Wunsch 06.12.: passt in 600 px)
 ROUNDS_CHECK_SECONDS = 15.0  # Funkrunden: so oft auf fällige Erinnerung/Start prüfen
 PANEL_MS = 40               # Bedienfeld abholen und LEDs blinken lassen
 BROWSE_SECONDS = 5.0        # Drehregler: markierter Favorit wartet so lange auf Drücken
@@ -344,18 +345,43 @@ class DigiFunkWindow(QMainWindow):
 
         self.call_label = QLabel()
         self.call_label.setObjectName("call")
-        self.call_label.setMinimumHeight(90)
+        self.call_label.setMinimumHeight(80)
+        # Lange Empfangszeilen (Straße, Ort, Land) dürfen das Fenster nicht verbreitern.
+        self.call_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         layout.addWidget(self.call_label)
         self.station_label = QLabel()           # mehr zur Station (0.2.1.249)
         self.station_label.setObjectName("station")
-        self.station_label.setWordWrap(True)
+        self.station_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         layout.addWidget(self.station_label)
 
+        # Verlauf als eigener Block (Wunsch 06.12.): Kopf mit Uhr, je Station eine Zeile,
+        # höchstens RECENT_ROWS – sonst passt die Hauptansicht nicht in 600 px.
+        history = QFrame()
+        history.setObjectName("history")
+        history_layout = QGridLayout(history)
+        history_layout.setContentsMargins(12, 6, 12, 6)
+        history_layout.setVerticalSpacing(2)
+        head = QHBoxLayout()
+        clock = QLabel()
+        clock.setPixmap(ui_icon("clock").pixmap(22, 22))
+        clock.setFixedSize(22, 22)
         self.recent_label = QLabel()
-        self.recent_label.setObjectName("recent")
-        self.recent_label.setWordWrap(True)
-        self.recent_label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
-        layout.addWidget(self.recent_label, 1)
+        self.recent_label.setObjectName("historyhead")
+        head.addWidget(clock)
+        head.addWidget(self.recent_label, 1)
+        history_layout.addLayout(head, 0, 0, 1, 2)
+        self.recent_rows: list[tuple[QLabel, QLabel]] = []
+        for row in range(RECENT_ROWS):
+            name, age = QLabel(), QLabel()
+            age.setObjectName("historyage")
+            age.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+            name.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+            history_layout.addWidget(name, row + 1, 0)
+            history_layout.addWidget(age, row + 1, 1)
+            self.recent_rows.append((name, age))
+        history_layout.setColumnStretch(0, 1)
+        history_layout.setRowStretch(RECENT_ROWS + 1, 1)
+        layout.addWidget(history, 1)
 
         self.message_label = QLabel()
         self.message_label.setObjectName("message")
@@ -1116,7 +1142,7 @@ class DigiFunkWindow(QMainWindow):
         import time
 
         self.apply_call_filter()
-        status = self.radio.status()
+        status = self.radio.status(recent_count=RECENT_ROWS)
         self._last_status = status
         self._tx_remaining = self.tx_warning.update(status.transmitting)
         lang = self.language
@@ -1213,14 +1239,14 @@ class DigiFunkWindow(QMainWindow):
         self.call_label.style().unpolish(self.call_label)
         self.call_label.style().polish(self.call_label)
 
-        if status.recent:
-            lines = "\n".join(
-                "   " + " ".join(part for part in (h.callsign, h.name, h.city) if part)
-                + f" – {format_age(h.seconds, lang)}"
-                for h in status.recent)
-            self.recent_label.setText(f"{tr('last_heard', lang)}:\n{lines}")
-        else:
-            self.recent_label.setText(f"{tr('last_heard', lang)}: {tr('nobody_heard', lang)}")
+        recent = tuple(status.recent)[:RECENT_ROWS]
+        self.recent_label.setText(tr("last_heard", lang) if recent
+                                  else f"{tr('last_heard', lang)}: {tr('nobody_heard', lang)}")
+        for index, (name, age) in enumerate(self.recent_rows):
+            heard = recent[index] if index < len(recent) else None
+            name.setText(" ".join(part for part in (heard.callsign, heard.name, heard.city) if part)
+                         if heard else "")
+            age.setText(format_age(heard.seconds, lang) if heard else "")
 
         self.volume_bar.set_level(status.volume)
         self.mute_button.setText(tr("mute", lang))

@@ -85,6 +85,16 @@ QLabel#infoname { color: #aab0b8; }
 QLabel#hint { font-size: 18px; color: #b8c0c8; }
 QLabel#station { font-size: 20px; color: #cfd8dc; padding: 0 10px; }
 QPushButton#slot { text-align: left; padding-left: 14px; }
+QWidget#body QPushButton { text-align: left; padding-left: 16px; }
+QWidget#body QPushButton[center="true"] { text-align: center; padding-left: 14px; }
+QPushButton[role="toggle"] { padding-right: 76px; }
+QLabel#switch { background: transparent; }
+QLabel#section { font-size: 17px; font-weight: bold; color: #9fb4c8; padding: 4px 2px 0 2px; }
+QFrame#powerbar QPushButton { font-size: 18px; padding: 4px 8px; }
+QFrame#history { background: #182230; border: 2px solid #2c3d52; border-radius: 12px; }
+QFrame#history QLabel { background: transparent; }
+QLabel#historyhead { font-size: 18px; font-weight: bold; color: #9fc3e6; }
+QLabel#historyage { color: #9aa8b6; }
 QPushButton#small { font-size: 18px; }
 QScrollArea { border: none; }
 QScrollBar:vertical { background: #171b21; width: 12px; border-radius: 6px; }

@@ -51,9 +51,11 @@ def test_roles_and_switch(qt):
     assert danger.property("role") == "danger" and not danger.icon().isNull()
     assert primary.property("role") == "primary"
     assert toggle.property("role") == "toggle"
-    first = toggle.icon().cacheKey()
-    toggle.setChecked(True)                       # Schalter-Bild folgt dem Zustand
-    assert toggle.icon().cacheKey() != first
+    assert not toggle.icon().isNull()             # Symbol der Funktion links (0.2.1.256)
+    switch = look.switch_label(toggle)            # Schalter rechts im Knopf
+    assert switch.property("state") == "switch_off"
+    toggle.setChecked(True)
+    assert switch.property("state") == "switch_on"
     assert item.property("role") is None and item.icon().isNull()
     look.apply_look(root, "de")                   # zweimal schadet nicht
     assert danger.property("role") == "danger"

@@ -109,9 +109,26 @@ def _repolish(widget: QWidget) -> None:
     widget.style().polish(widget)
 
 
+def switch_label(button: QPushButton) -> QLabel | None:
+    """Schalter-Bild rechts im Knopf (nur bei Ein/Aus-Knöpfen)."""
+    return button.findChild(QLabel, "switch")
+
+
 def _update_switch(button: QPushButton) -> None:
-    button.setIcon(ui_icon("switch_on" if button.isChecked() else "switch_off"))
-    button.setIconSize(QSize(SWITCH_ICON_W, SWITCH_ICON_H))
+    label = switch_label(button)
+    if label is None:
+        # Schalter rechts im Knopf, links bleibt das Symbol der Funktion (Wunsch 06.12.).
+        row = QHBoxLayout(button)
+        row.setContentsMargins(0, 0, 14, 0)
+        row.addStretch(1)
+        label = QLabel(button)
+        label.setObjectName("switch")
+        label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+        label.setFixedSize(SWITCH_ICON_W, SWITCH_ICON_H)
+        row.addWidget(label, 0, Qt.AlignmentFlag.AlignVCenter)
+    state = "switch_on" if button.isChecked() else "switch_off"
+    label.setProperty("state", state)
+    label.setPixmap(ui_icon(state).pixmap(SWITCH_ICON_W, SWITCH_ICON_H))
 
 
 def style_button(button: QPushButton, language: str) -> str | None:
@@ -123,14 +140,14 @@ def style_button(button: QPushButton, language: str) -> str | None:
     if key is None:
         return None
     role = ""
+    if button.icon().isNull():
+        button.setIcon(ui_icon(KEY_ICONS[key]))
+        button.setIconSize(QSize(BUTTON_ICON_PX, BUTTON_ICON_PX))
     if key in TOGGLES and button.isCheckable():
         role = "toggle"
         _update_switch(button)
         button.toggled.connect(lambda _checked, b=button: _update_switch(b))
     else:
-        if button.icon().isNull():
-            button.setIcon(ui_icon(KEY_ICONS[key]))
-            button.setIconSize(QSize(BUTTON_ICON_PX, BUTTON_ICON_PX))
         if key == "mute" and button.isCheckable():
             role = "mute"
         elif key in DANGER:
@@ -143,10 +160,29 @@ def style_button(button: QPushButton, language: str) -> str | None:
     return key
 
 
+CENTER_KEYS = {"fav.hotlist", "mute"}      # kurze Einzelknöpfe bleiben mittig
+
+
+def center_button(button: QPushButton) -> None:
+    """Knopf im (linksbündigen) Seiteninhalt mittig lassen."""
+    if button.property("center") is not True:
+        button.setProperty("center", True)
+        _repolish(button)
+
+
+def center_short_buttons(root: QWidget, language: str) -> None:
+    """Kurze Knöpfe (−, +, Mo, TS2), FAV 1–4 und STUMM mittig – nur Blöcke sind linksbündig."""
+    for button in root.findChildren(QPushButton):
+        text = button.text().strip()
+        if (len(text) <= 3 and button.icon().isNull()) or key_for(text, language) in CENTER_KEYS:
+            center_button(button)
+
+
 def apply_look(root: QWidget, language: str) -> None:
     """Alle Knöpfe unter ``root`` gestalten (mehrfach aufrufbar, neue Knöpfe kommen dazu)."""
     for button in root.findChildren(QPushButton):
         style_button(button, language)
+    center_short_buttons(root, language)
 
 
 def header_icon_path(tile: str) -> Path | None:

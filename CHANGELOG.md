@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.1.256 – DigiFunk: Knopf-Blöcke linksbündig, System nach Gruppen, Verlauf als Block
+
+Rückmeldung zum Redesign 06.12.2026 (Pi-Foto: Hauptansicht unten abgeschnitten).
+
+- **Linksbündig in Knopf-Blöcken:** Der Inhalt jeder Seite liegt in einem eigenen Bereich
+  (`Page.body_widget`); Knöpfe darin stehen linksbündig – Symbol, dann Text, Symbole untereinander.
+  Mittig bleiben Fußzeile, Menü unten, Hauptansicht, Ziffernfeld, Tastatur sowie kurze Knöpfe
+  (−, +, Wochentage, TS2), FAV 1–4 und STUMM (`look.center_short_buttons`).
+- **Ein/Aus mit Symbol:** Vor jedem Eintrag steht das Symbol seiner Funktion, der Schalter sitzt
+  rechts im Knopf (vorher ersetzte er das Symbol).
+- **System nach Gruppen:** „Gerät und Einstellungen“, „Updates“, „Start“ je in einer Zeile; darunter
+  fest die Leiste DigiFunk neu starten · Programm beenden · Neustart · Herunterfahren (rot), immer
+  sichtbar (`Page.add_bottom_bar`). Passt ohne Scrollen.
+- **Hauptansicht:** „Zuletzt gehört“ als eigener, blaugrau abgesetzter Block mit Uhr-Symbol, nur
+  noch **3 Stationen**, Alter rechtsbündig. Fehler behoben: Mit 5 Stationen und langer
+  Empfangszeile brauchte die Ansicht 646 statt 600 px – PTT/STUMM waren abgeschnitten. Lange
+  Empfangs- und Stationszeilen verbreitern das Fenster nicht mehr.
+- Tests: `tests/test_digifunk_ordnung_021256.py` (u. a. passt in 600 px, auch mit DejaVu Sans).
+
 ## 0.2.1.255 – DigiFunk: Oberfläche aus einem Guss
 
 Wunsch 06.12.2026 („freie Hand zur Umgestaltung aller Seiten“, Konzept „Oberfläche aus einem Guss“).

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.255
+# CarenDMR 0.2.1.256
+
+DigiFunk: Hauptansicht passt wieder ganz aufs Display (PTT und STUMM waren unten abgeschnitten); „Zuletzt gehört“ als eigener Block mit 3 Stationen. Knopf-Blöcke linksbündig mit Symbol, Ein/Aus mit Symbol und Schalter rechts, Seite System nach Gruppen mit fester Leiste zum Beenden.
+
+Aus 0.2.1.255:
 
 DigiFunk: Oberfläche aus einem Guss – jede Seite in der Farbe und mit dem Symbol ihrer Menü-Kachel, Knöpfe mit kleinen Symbolen, Gefährliches rot, Ein/Aus als Schalter. Lautstärke-Anzeige der Hauptansicht nicht mehr abgeschnitten.
 

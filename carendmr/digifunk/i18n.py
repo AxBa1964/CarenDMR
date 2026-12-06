@@ -36,6 +36,9 @@ TEXTS: dict[str, dict[str, str]] = {
     "contacts_failed": {"de": "Kontaktdaten nicht geladen: {error}", "en": "Contact data not loaded: {error}"},
     # Menüseiten (0.2.1.221)
     "back": {"de": "Zurück", "en": "Back"},
+    "sys.group.device": {"de": "Gerät und Einstellungen", "en": "Device and settings"},
+    "sys.group.updates": {"de": "Updates", "en": "Updates"},
+    "sys.group.start": {"de": "Start", "en": "Start"},
     "page.favorites": {"de": "Favoriten", "en": "Favorites"},
     "page.audio": {"de": "Audio", "en": "Audio"},
     "page.keys": {"de": "Tasten belegen", "en": "Assign buttons"},

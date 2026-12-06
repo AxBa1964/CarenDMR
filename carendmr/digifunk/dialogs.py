@@ -420,13 +420,23 @@ class Page(FocusDialog):
         self.message_label.setWordWrap(True)
         self.header = page_header(self.TILE, self.title_label, self.message_label)
         outer.addWidget(self.header)
-        self.body = QHBoxLayout()
-        outer.addLayout(self.body, 1)
+        # Inhalt in eigenem Bereich: Knöpfe darin stehen linksbündig (Symbol, dann Text;
+        # Wunsch 06.12.), einzelne Knöpfe mit ``center_button`` mittig. Fußzeile bleibt mittig.
+        self.body_widget = QWidget()
+        self.body_widget.setObjectName("body")
+        self.body = QHBoxLayout(self.body_widget)
+        self.body.setContentsMargins(0, 0, 0, 0)
+        outer.addWidget(self.body_widget, 1)
+        self.outer = outer
         self.footer = QHBoxLayout()
         self.back_button = QPushButton(tr("back", language))
         self.back_button.clicked.connect(self.reject)
         self.footer.addWidget(self.back_button, 1)
         outer.addLayout(self.footer)
+
+    def add_bottom_bar(self, widget: QWidget) -> None:
+        """Feste Leiste über der Fußzeile (z. B. „Beenden“ bei System), immer sichtbar."""
+        self.outer.insertWidget(self.outer.count() - 1, widget)
 
     def add_footer_button(self, button: QPushButton) -> None:
         """Kleine Zusatzknöpfe unten neben „Zurück“."""
