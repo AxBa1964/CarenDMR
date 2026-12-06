@@ -418,6 +418,10 @@ Adapter 3, 4, 7, 8 dabei nicht anschließen.
 Aderfarben im Stecker des QHM-05 (Foto 06.12., Kontakte oben, Rastnase unten, von links = Pin 1):
 1 braun, 2 blau, 3 weiß, 4 blank/silbern (vermutlich Schirm = MIC GND), 5 grün, 6 gelb,
 7 orange-braun, 8 rot – Farben vom Foto abgelesen, Funktion damit nicht bewiesen.
+**Messung 06.12.2026:** Ohne Strom schaltet die PTT nichts (kein Durchgang an keinem Pin). Mit
+5 V an Pin 7 (GND an Pin 1): Pin 2 in Ruhe 2,28 V, mit PTT 0,5 V; Pin 5 genauso. Also unter
+3,3 V – direkt an den GPIO möglich, ohne Spannungsteiler. 0,5 V als „gedrückt“ liegt unter der
+üblichen Schaltschwelle, am Pi bestätigen. Pin 6 und 8 noch nicht gemessen.
 
 Stecker: 8-polig modular (RJ45). Belegung laut RT95-Handbuch, Abschnitt „MIC
 Connector Diagram (in the front view of connector)“ (Seite 6 der Mehrsprachen-Anleitung):
