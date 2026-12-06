@@ -201,6 +201,8 @@ Noch offen: Maße der Teile am Gerät messen.
     festlegen. Soll insgesamt hübsch aussehen.
   - **Entschieden 06.12.:** Schrift schlicht und technisch; Beschriftungen **englisch** (MIC, PHONES,
     ON/OFF, RX, TX). Symbole der 10 Tasten (8 rechts, 2 links) noch festlegen – sie stehen auf den Kappen.
+  - Offen (06.12.): Braucht es FAV-Tasten an der Front? Die FAV-Knöpfe stehen in der Hauptansicht schon
+    auf dem Touchscreen. Belegung der 10 Tasten erst nach der Besprechung der Gesamtdarstellung.
   - Druck mit der Sichtseite nach unten auf der Platte (glatte Front, Schrift in den ersten Lagen);
     Mindestgröße der Schrift mit der Prüfschablone testen.
 - GPIO: 10 Tasten (bisher 8) → 2 mehr, freie GPIO z. B. 26, 19/20 (Pin-Bild prüfen); PTT hinten = GPIO4.

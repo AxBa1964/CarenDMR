@@ -79,9 +79,9 @@ Zurzeit keine.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **Sprachassistent, später (06.12.):** Befehle erweitern nach dem Pi-Test; openWakeWord nur,
-      falls Vosk am Pi zu oft fehlauslöst (offiziell nur Englisch, Lizenz/Py 3.13/ARM64 vorher prüfen).
+- [ ] **Sprachassistent, später (06.12.):** Befehle nach dem Pi-Test erweitern; openWakeWord nur bei vielen Fehlauslösungen.
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).
+- [ ] **Oberfläche aus einem Guss (06.12.):** Stil der Hauptansicht (Symbole, bunt, gerahmt) in allen Menüs; erst besprechen.
 
 ## 4. Tischaufbau und Hardware
 
