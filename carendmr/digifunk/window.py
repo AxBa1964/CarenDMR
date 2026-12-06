@@ -43,6 +43,7 @@ _log = logging.getLogger("carendmr.digifunk")
 REFRESH_MS = 200
 PANEL_MS = 40               # Bedienfeld abholen und LEDs blinken lassen
 BROWSE_SECONDS = 5.0        # Drehregler: markierter Favorit wartet so lange auf Drücken
+COMMAND_MESSAGE_SECONDS = 6.0  # „Ich höre …“ so lange zeigen (Befehl dauert höchstens 5 s)
 CONTACTS_CHECK_MS = 60 * 60 * 1000   # stündlich prüfen, ob die Kontakte älter als 7 Tage sind
 STATE_DOT = {"connected": "#2ecc71", "transmitting": "#e74c3c", "connecting": "#f0c040",
              "disconnecting": "#f0c040", "error": "#e74c3c"}
@@ -147,6 +148,8 @@ class DigiFunkWindow(QMainWindow):
         self._last_status: RadioStatus | None = None
         self._browse: Channel | str | None = None   # mit dem Drehregler markiert (Favorit oder Menü)
         self._browse_until = 0.0
+        self.voice = None                       # Sprachassistent (attach_voice, 0.2.1.235)
+        self.speech = None
         self.setWindowTitle("DigiFunk")
         self.setStyleSheet(STYLE)
         self.resize(1024, 600)
@@ -259,6 +262,8 @@ class DigiFunkWindow(QMainWindow):
                 self.show_message(tr("network_only_dmr", self.language))
             else:
                 self.radio.switch_network()
+        elif action is Action.VOICE:
+            self.voice_command()
         elif action in (Action.WHO_WAS_THAT, Action.INFO, Action.RECORD):
             self.show_message(tr("not_available", self.language))
         elif action is Action.BACK:
@@ -273,6 +278,8 @@ class DigiFunkWindow(QMainWindow):
         return result
 
     def ptt_down(self) -> None:
+        if self.voice is not None:
+            self.voice.pause()                  # beim Senden nie zuhören
         if not self.radio.ptt_pressed():
             self.show_message(tr("not_ready", self.language))
             if self.panel is not None:
@@ -281,7 +288,79 @@ class DigiFunkWindow(QMainWindow):
 
     def ptt_up(self) -> None:
         self.radio.ptt_released()
+        if self.voice is not None:
+            self.voice.resume()
         self.refresh()
+
+    # ------------------------------------------------------ Sprachassistent
+    def attach_voice(self, voice, speech=None) -> None:
+        """Sprachassistent anschließen (``voice_listener.VoiceAssistant``)."""
+        self.voice = voice
+        self.speech = speech
+        if voice is not None:
+            voice.apply_settings()
+
+    def voice_busy(self) -> bool:
+        """Nicht zuhören bei Empfang, Senden, Quittung per Sprache oder Mikrofon-Test."""
+        status = self._last_status
+        if status is not None and (status.transmitting or status.current is not None):
+            return True
+        if self.speech is not None and self.speech.speaking:
+            return True
+        audio = self.radio.audio_controls()
+        return bool(audio is not None and getattr(audio, "mic_test_running", False))
+
+    def voice_state(self) -> str:
+        voice = self.voice
+        if voice is None:
+            return tr("not_available", self.language)
+        if voice.error:
+            return tr("voice.error", self.language, error=voice.error)
+        return tr("set.voice_ready" if voice.ready else "set.voice_loading", self.language)
+
+    def voice_command(self) -> None:
+        """Sprechtaste: einen Befehl aufnehmen (Ergebnis kommt über ``handle_voice_events``)."""
+        if self.voice is None:
+            self.show_message(tr("not_available", self.language))
+        elif not self.settings.settings.voice_enabled:
+            self.show_message(tr("voice.disabled", self.language))
+        else:
+            self.voice.push_to_talk()
+
+    def handle_voice_events(self) -> None:
+        from carendmr.digifunk.voice import execute
+
+        if self.voice is None:
+            return
+        for event in self.voice.take_events():
+            if event.kind == "listening":
+                self.show_message(tr("voice.listening", self.language), seconds=COMMAND_MESSAGE_SECONDS)
+                continue
+            if event.kind == "error":
+                self.show_message(tr("voice.error", self.language, error=event.text), seconds=8.0)
+                continue
+            try:
+                outcome = execute(event.command, self.radio, self.language)
+            except Exception as error:
+                _log.exception("Sprachbefehl %s", event.command)
+                outcome = None
+                self.show_message(tr("voice.error", self.language, error=str(error)), seconds=8.0)
+            if outcome is not None:
+                self.voice_feedback(outcome.text)
+
+    def voice_feedback(self, text: str) -> None:
+        """Quittung je nach Einstellung: Anzeige, Sprache oder beides."""
+        mode = self.settings.settings.voice_feedback
+        if mode in ("display", "both") or self.speech is None:
+            self.show_message(text, seconds=6.0)
+        if mode in ("speech", "both") and self.speech is not None:
+            status = self._last_status
+            if status is None or status.current is None:   # nicht in einen Empfang sprechen
+                self.speech.say(text, self.language)
+
+    def voice_settings_changed(self) -> None:
+        if self.voice is not None:
+            self.voice.apply_settings()
 
     def enter_talkgroup(self, first_digit: str = "") -> None:
         pad = NumberPad(self, self.language, first_digit)
@@ -359,10 +438,13 @@ class DigiFunkWindow(QMainWindow):
                 from carendmr.digifunk.autostart import Autostart
 
                 self.autostart = Autostart()
-            return pages.SystemPage(self, lang, self.system, version=get_version(),
-                                    log_path=self.log_path, on_quit=self.close,
-                                    on_restart=self.restart_program,
-                                    on_setup=self.request_setup, autostart=self.autostart)
+            return pages.SystemPage(
+                self, lang, self.system, version=get_version(), log_path=self.log_path,
+                on_quit=self.close, on_restart=self.restart_program,
+                on_setup=self.request_setup, autostart=self.autostart,
+                settings_page=lambda parent: pages.SettingsPage(
+                    parent, lang, self.settings, on_change=self.voice_settings_changed,
+                    voice_state=self.voice_state))
         return None
 
     def open_page(self, key: str) -> bool:
@@ -571,6 +653,7 @@ class DigiFunkWindow(QMainWindow):
         Qt.Key.Key_Minus: Action.VOLUME_DOWN,
         Qt.Key.Key_N: Action.NETWORK,
         Qt.Key.Key_M: Action.MENU,
+        Qt.Key.Key_V: Action.VOICE,
         Qt.Key.Key_Escape: Action.BACK,
     }
 
@@ -607,6 +690,7 @@ class DigiFunkWindow(QMainWindow):
         self._last_status = status
         lang = self.language
         self.render(status, lang)
+        self.handle_voice_events()
         finished = self.contacts.take_finished() if self.contacts is not None else None
         if finished is not None:
             if finished.error:
@@ -673,6 +757,8 @@ class DigiFunkWindow(QMainWindow):
 
     def closeEvent(self, event) -> None:  # noqa: N802
         self._closed = True
+        if self.voice is not None:
+            self.voice.close()
         self._timer.stop()
         if self._panel_timer is not None:
             self._panel_timer.stop()
@@ -684,6 +770,21 @@ class DigiFunkWindow(QMainWindow):
         if self._restart_requested:
             _log.info("DigiFunk startet neu")
             self._restart()
+
+
+def attach_voice_assistant(window: DigiFunkWindow, root: Path) -> None:
+    """Sprachassistent anschließen; startet erst, wenn er eingeschaltet ist."""
+    try:
+        from carendmr.digifunk.voice_listener import SpeechFeedback, build_assistant
+
+        audio = window.radio.audio_controls()
+        assistant = build_assistant(
+            root, audio, settings=lambda: window.settings.settings, busy=window.voice_busy,
+            favorites=lambda: [(c.name, str(c.talkgroup)) for c in window.radio.favorites() if c.name])
+        speech = SpeechFeedback(root, audio.speaker_index) if audio is not None else None
+        window.attach_voice(assistant, speech)
+    except Exception:
+        _log.exception("Sprachassistent nicht verfügbar")
 
 
 def remember_channel(settings: SettingsStore):
@@ -731,6 +832,7 @@ def run_digifunk(project_root: Path, *, windowed: bool = False) -> int:
 
     window = DigiFunkWindow(radio, settings, ContactUpdater(root), bindings=KeyBindings(root),
                             log_path=log_path, panel=open_panel(reverse=settings.settings.knob_reverse))
+    attach_voice_assistant(window, root)
     last = settings.settings.last_channel
     if last.talkgroup > 0:
         radio.select(Channel(last.talkgroup, "", last.timeslot, last.call_type))

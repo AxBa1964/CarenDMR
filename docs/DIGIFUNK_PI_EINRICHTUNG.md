@@ -248,3 +248,43 @@ In **DMR-Station** als DMR-ID die 9-stellige Kennung eintragen, z. B. `263219802
 (DMR-ID 2632198 + Zusatz 02; Zusatz im BrandMeister-Selfcare frei wählen, keiner
 doppelt). Kennwort leer lassen = bleibt. Speichern, Strg+C, dann Papagei-Test
 (Abschnitt 8) – diesmal mit laufendem UDPProvider am PC.
+
+## 10. Sprachassistent „Hey Digi“ (ab 0.2.1.235)
+
+Offline-Spracherkennung (Vosk, Modell `vosk-model-small-de-0.15`) und Quittung per
+Sprache (Piper, Stimme thorsten; ohne Piper spricht espeak-ng). Einmal einrichten:
+
+```bash
+cd ~/CarenDMR
+git pull
+bash packaging/install_digifunk.sh --sprache
+```
+
+Modelle liegen danach in `~/CarenDMR/voices/` (nicht im Repository). Danach in DigiFunk:
+**Menü → System → Einstellungen**:
+
+- **Sprachassistent: ein/aus** (Vorgabe aus).
+- **Weckwort „Hey Digi“: ein/aus.** Ein: DigiFunk hört über das Mikrofon der Audio-Seite
+  (Elektret an der USB-Soundkarte) mit. „Hey Digi, Lautstärke achtzig“ führt sofort aus;
+  nur „Hey Digi“ → Anzeige „Ich höre …“, dann den Befehl sprechen (bis 5 s).
+- **Quittung: Anzeige / Sprache / Anzeige und Sprache.**
+- Ohne Weckwort: eine Taste mit **„Sprachbefehl“** belegen (Menü → Tasten belegen),
+  an der Tastatur **V**. Drücken, dann sprechen; eine Sprechpause beendet den Befehl.
+
+Zugehört wird **nie während Empfang oder Senden** (PTT schließt das Mikrofon sofort) und
+nicht während der Mikrofon-Test läuft. Gesprochen wird die Quittung nicht in einen
+laufenden Empfang (dann nur Anzeige).
+
+Befehle (deutsch): „Talkgroup neun eins“, „T G zwei sechs zwei“, „Papagei“, Name eines
+Favoriten, „Favorit eins“ … „vier“ (= FAV 1–4), „Lautstärke achtzig“ (bis zehn zählt
+zehnfach: „Lautstärke acht“ = 80 %; „acht Prozent“ = 8 %), „lauter“, „leiser“, „stumm“,
+„Ton an“, „A G C ein/aus“ bzw. „Automatik ein/aus“, „wer war das“, „wo bin ich“, „Hilfe“,
+„abbrechen“.
+
+**Weckwort-Probe (06.12.2026, gesprochene Testsätze, nicht am Pi):** Vosk schreibt „Hey Digi“
+ohne festen Wortschatz als „heidi“ – 9 von 9 Weckwort-Sätzen erkannt, 0 von 10 Gegenproben
+ausgelöst („Hallo Dieter …“, „Digitalfunk macht Spaß“, „Kennst du die Diggi-Sendung?“).
+Mit festem Wortschatz löste dagegen fast jeder Satz aus; darum wird das Weckwort frei
+gesucht und erst der Befehl mit festem Wortschatz erkannt. Am Pi mit echtem Mikrofon und
+Raumgeräuschen prüfen; löst es zu oft aus, Weckwort aus und Sprechtaste nutzen.
+Protokoll: `logs/` (Zeilen „Weckwort erkannt“, „Sprachbefehl: …“).

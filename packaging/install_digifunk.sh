@@ -11,6 +11,7 @@
 #   bash install_digifunk.sh --ohne-autostart  ohne Autostart
 #   bash install_digifunk.sh --bridge-neu      Codec-Bridge neu bauen
 #   bash install_digifunk.sh --probelauf       nur zeigen, was passieren würde
+#   bash install_digifunk.sh --sprache         Sprachassistent: Vosk, Piper, Modelle
 #
 # Mehrfach aufrufen schadet nicht. Ordner: ~/CarenDMR (oder DIGIFUNK_DIR).
 # Der Pi holt nur von GitHub, er schreibt nie zurück. Box-Dienste werden hier
@@ -22,17 +23,19 @@ BRANCH="main"
 TARGET="${DIGIFUNK_DIR:-$HOME/CarenDMR}"
 LOG="${DIGIFUNK_LOG:-$HOME/digifunk-install.log}"
 APT_PACKAGES=(git cmake ninja-build g++ libboost-dev python3-venv python3-dev alsa-utils
-              libopus0 libportaudio2 swig liblgpio-dev)
+              libopus0 libportaudio2 swig liblgpio-dev curl unzip espeak-ng)
 
 AUTOSTART=1
 REBUILD_BRIDGE=0
 DRY_RUN=0
+VOICE=0
 for arg in "$@"; do
     case "$arg" in
         --ohne-autostart) AUTOSTART=0 ;;
         --bridge-neu) REBUILD_BRIDGE=1 ;;
         --probelauf) DRY_RUN=1 ;;
-        -h|--hilfe|--help) sed -n '2,17p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//'; exit 0 ;;
+        --sprache) VOICE=1 ;;
+        -h|--hilfe|--help) sed -n '2,18p' "$0" 2>/dev/null | sed 's/^# \{0,1\}//'; exit 0 ;;
         *) echo "Unbekannte Angabe: $arg (Hilfe: --hilfe)" >&2; exit 2 ;;
     esac
 done
@@ -135,6 +138,35 @@ if [ -f "$BRIDGE" ] && [ "$REBUILD_BRIDGE" -eq 0 ]; then
     say "  vorhanden: $BRIDGE (neu bauen mit --bridge-neu)"
 else
     run bash "$TARGET/native/build_md380_dynarmic_linux.sh"
+fi
+
+# ------------------------------------------------------- Sprachassistent
+# Nur mit --sprache (0.2.1.235): Spracherkennung Vosk (Modell 45 MB, Apache 2.0)
+# und Sprachausgabe Piper (Stimme thorsten, 63 MB). Fehler brechen nicht ab.
+VOSK_MODEL="vosk-model-small-de-0.15"
+VOSK_URL="https://alphacephei.com/vosk/models/$VOSK_MODEL.zip"
+PIPER_URL="https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/thorsten/medium/de_DE-thorsten-medium.onnx"
+if [ "$VOICE" -eq 1 ]; then
+    step "Sprachassistent (Vosk, Piper, Modelle)"
+    VOICES="$TARGET/voices"
+    run mkdir -p "$VOICES"
+    if ! run "$PY" -m pip install vosk piper-tts; then
+        say "  Warnung: vosk/piper-tts nicht installiert – Sprachassistent nicht nutzbar."
+    fi
+    if [ -d "$VOICES/$VOSK_MODEL" ]; then
+        say "  vorhanden: $VOICES/$VOSK_MODEL"
+    elif run curl -fL -o "$VOICES/$VOSK_MODEL.zip" "$VOSK_URL" \
+            && run unzip -q -o "$VOICES/$VOSK_MODEL.zip" -d "$VOICES"; then
+        run rm -f "$VOICES/$VOSK_MODEL.zip"
+    else
+        say "  Warnung: Sprachmodell nicht geladen ($VOSK_URL)."
+    fi
+    for suffix in "" ".json"; do
+        file="$VOICES/de_DE-thorsten-medium.onnx$suffix"
+        if [ ! -f "$file" ] && ! run curl -fL -o "$file" "$PIPER_URL$suffix"; then
+            say "  Warnung: Piper-Stimme nicht geladen – Quittung spricht dann espeak-ng."
+        fi
+    done
 fi
 
 # -------------------------------------------------------------- Autostart

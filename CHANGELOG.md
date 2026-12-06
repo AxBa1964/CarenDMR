@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.2.1.235 – DigiFunk – Sprachassistent „Hey Digi“
+
+- DigiFunk: **Sprachassistent „Hey Digi“** (Wunsch 06.12.2026, Konzept B9). Neu unter
+  Menü → System → **Einstellungen**: Sprachassistent ein/aus (Vorgabe aus), Weckwort
+  „Hey Digi“ ein/aus, Quittung Anzeige / Sprache / beides (`config/digifunk.local.json`).
+- Weckwort: Vosk hört ohne festen Wortschatz mit und sucht „heidi“ (so schreibt Vosk
+  „Hey Digi“); erst der Befehl wird mit festem Wortschatz erkannt. Probe mit gesprochenen
+  Testsätzen: 9/9 Weckwort-Sätze erkannt, 0/10 Gegenproben ausgelöst (mit festem Wortschatz
+  hatte fast jeder Satz ausgelöst). Nur „Hey Digi“ → „Ich höre …“ und Befehl nachsprechen.
+- Neue belegbare Funktion **„Sprachbefehl“** (Sprechtaste, Tastatur V): aufnehmen bis zur
+  Sprechpause (höchstens 5 s).
+- Befehle: Talkgroup/T G + Ziffern, Papagei, Favoritenname, Favorit eins–vier (FAV 1–4),
+  Lautstärke in Prozent (bis zehn zählt zehnfach), lauter/leiser, stumm/Ton an,
+  A G C bzw. Automatik ein/aus, wer war das, wo bin ich, Hilfe, abbrechen.
+  Auswertung der Box (`carendmr/box/voice/`) wird nur benutzt.
+- Nie zuhören während Empfang, Senden (PTT schließt das Mikrofon sofort), gesprochener
+  Quittung oder Mikrofon-Test; keine gesprochene Quittung in einen laufenden Empfang.
+- Neu: `carendmr/digifunk/voice.py` (Befehle, Quittung), `voice_listener.py` (Zuhören,
+  Piper-Quittung), `AudioControls.stream_microphone`/`speaker_index`, `SettingsPage`.
+- `packaging/install_digifunk.sh --sprache`: Vosk, piper-tts, Sprachmodell und Piper-Stimme
+  nach `voices/`; apt zusätzlich curl, unzip, espeak-ng. Anleitung: `docs/DIGIFUNK_PI_EINRICHTUNG.md`,
+  Abschnitt 10.
+- Tests: `tests/test_digifunk_sprachassistent_021235.py`.
+
 ## 0.2.1.234 – DigiFunk – AGC passend zur Lautstärke
 
 - **AGC passt jetzt zur Lautstärke (Wunsch 06.12.):** Mit AGC an war DigiFunk viel lauter als ohne. Grund: DigiFunk nutzte die Tonausgabe des Desktop-Programms, deren AGC jede Station auf ~6500 RMS (−14 dBFS) hebt; die Lautstärke kam noch obendrauf. Neu ist eine eigene Empfangsausgabe nur für DigiFunk (`carendmr/digifunk/rx_output.py`): Die AGC gleicht leise und laute Stationen auf einen normalen Sprecherpegel an (Stellschraube `AGC_REFERENCE_RMS`, Startwert 2250 RMS ≈ −23 dBFS, wie die Box bei Faktor 1,0), danach wirkt die Lautstärke wie bei AGC aus.

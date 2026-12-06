@@ -1,0 +1,184 @@
+"""Sprachassistent von DigiFunk: Befehle und Quittung (Qt-frei, Wunsch 06.12.2026).
+
+Erkannter Text → Befehl → Ausführung am Funk → Quittungstext. Ohne Audio und
+ohne Erkennungs-Bibliothek, voll testbar. Die Befehlsauswertung der Box
+(``box/voice/commands.py``) wird nur benutzt, nicht geändert; DigiFunk ergänzt:
+
+- **Weckwort „Hey Digi“:** Vosk schreibt es ohne festen Wortschatz als „heidi“
+  (Test mit gesprochenen Sätzen: alle 9 Weckwort-Sätze erkannt, keiner von 10
+  Gegenproben wie „Hallo Dieter“, „Digitalfunk macht Spaß“). Mit festem Wortschatz
+  dagegen wurde fast jeder Satz zu „hey digi“ – darum wird das Weckwort frei gesucht
+  und erst der Befehl mit festem Wortschatz erkannt.
+- **Lautstärke in Prozent:** „Lautstärke achtzig“ = 80 %; Zahlen bis zehn zählen
+  zehnfach („Lautstärke acht“ = 80 %), außer mit „Prozent“ („acht Prozent“ = 8 %).
+- **„A G C ein/aus“** neben „Automatik ein/aus“, **„Favorit eins … vier“** = FAV 1–4.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+from carendmr.box.voice import commands as box
+from carendmr.box.voice.commands import Command
+from carendmr.digifunk.actions import HOTLIST_ACTIONS
+from carendmr.digifunk.i18n import tr
+
+FEEDBACK_MODES = ("display", "speech", "both")
+
+# Weckwort: wie Vosk „Hey Digi“ ohne festen Wortschatz schreibt.
+WAKE_SINGLE = ("heidi",)
+WAKE_FIRST = ("hey", "hei", "hi", "he")
+WAKE_SECOND = ("digi", "didi")
+WAKE_MIN_CONFIDENCE = 0.6
+WAKE_PHRASE = "hey digi"
+
+TENS_PHRASES = ("zwanzig", "dreißig", "vierzig", "fünfzig", "sechzig", "siebzig", "achtzig",
+                "neunzig", "hundert", "zweihundert", "und")
+COMMAND_PHRASES = (
+    "talk group", "t g", "gruppe",
+    "lautstärke", "prozent", "lauter", "leiser",
+    "favorit", "platz",
+    "papagei",
+    "wo bin ich", "status", "wer war das",
+    "stumm", "empfang an", "ton an",
+    "a g c", "automatik", "ein", "an", "aus",
+    "hilfe", "abbrechen",
+)
+
+VOLUME_MAX = 200
+
+
+def vocabulary(favorite_names: list[str] | None = None) -> list[str]:
+    """Fester Wortschatz für den Befehl (nach dem Weckwort bzw. nach der Sprechtaste)."""
+    phrases = [WAKE_PHRASE, *COMMAND_PHRASES, *box.DIGIT_PHRASES, *TENS_PHRASES,
+               *box.favorite_phrases(favorite_names or [])]
+    return list(dict.fromkeys(phrases))
+
+
+def _words(text: str) -> list[str]:
+    return box.normalize(text)
+
+
+def has_wake_word(words: list[tuple[str, float]] | list[str]) -> bool:
+    """Weckwort in einer frei erkannten Wortfolge? Wörter mit Sicherheit (Wort, 0…1)."""
+    items = [(w, 1.0) if isinstance(w, str) else (str(w[0]), float(w[1])) for w in words]
+    for index, (word, conf) in enumerate(items):
+        if conf < WAKE_MIN_CONFIDENCE:
+            continue
+        if word in WAKE_SINGLE:
+            return True
+        if word in WAKE_FIRST and index + 1 < len(items):
+            nxt, nconf = items[index + 1]
+            if nxt in WAKE_SECOND and nconf >= WAKE_MIN_CONFIDENCE:
+                return True
+    return False
+
+
+def strip_wake_word(text: str) -> str:
+    """„hey digi lautstärke achtzig“ → „lautstärke achtzig“."""
+    words = _words(text)
+    while words and words[0] in WAKE_FIRST + WAKE_SECOND + WAKE_SINGLE:
+        words.pop(0)
+    return " ".join(words)
+
+
+def _digifunk_text(text: str) -> str:
+    """DigiFunk-Wörter auf die Wörter der Box-Auswertung abbilden."""
+    words = _words(strip_wake_word(text))
+    joined = f" {' '.join(words)} "
+    joined = joined.replace(" a g c ", " agc ").replace(" ton an ", " empfang an ")
+    joined = joined.replace(" favorit ", " platz ")
+    return " ".join(joined.split())
+
+
+def parse(text: str, favorites: list[tuple[str, str]] | None = None) -> Command | None:
+    """Erkannter Text → Befehl (Box-``Command``) oder None.
+
+    Lautstärke kommt hier als Prozent zurück (``VOLUME_LEVEL``, Wert „80“).
+    """
+    words = _digifunk_text(text)
+    if not words:
+        return None
+    percent_said = "prozent" in words.split()
+    command = box.parse_command(" ".join(w for w in words.split() if w != "prozent"), favorites)
+    if command is None:
+        return None
+    if command.kind == box.VOLUME_LEVEL:
+        value = int(command.value)
+        # „Lautstärke acht“ = 80 % (Stufen wie bei der Box); „acht Prozent“ = 8 %.
+        percent = value * 10 if value <= 10 and not percent_said else value
+        return Command(command.kind, str(max(0, min(VOLUME_MAX, percent))), command.text)
+    if command.kind == box.TALKGROUP and len(command.value) == 1:
+        return None     # eine einzelne Ziffer ist keine Talkgroup
+    return command
+
+
+@dataclass(frozen=True)
+class Outcome:
+    """Ergebnis eines Sprachbefehls: Quittungstext und ob er etwas verändert hat."""
+
+    text: str
+    done: bool = True
+
+
+def help_text(language: str) -> str:
+    return tr("voice.help", language)
+
+
+def execute(command: Command | None, radio, language: str = "de") -> Outcome:
+    """Befehl am Funk ausführen. ``radio`` ist ein ``DigiFunkRadio``."""
+    if command is None:
+        return Outcome(tr("voice.not_understood", language), done=False)
+    kind, value = command.kind, command.value
+    if kind == box.CANCEL:
+        return Outcome(tr("voice.cancelled", language), done=False)
+    if kind == box.HELP:
+        return Outcome(help_text(language), done=False)
+    if kind == box.VOLUME_LEVEL:
+        percent = radio.set_volume(int(value))
+        return Outcome(tr("voice.volume", language, value=percent))
+    if kind in (box.LOUDER, box.QUIETER):
+        percent = radio.change_volume(10 if kind == box.LOUDER else -10)
+        return Outcome(tr("voice.volume", language, value=percent))
+    if kind in (box.TALKGROUP, box.FAVORITE):
+        radio.select_talkgroup(int(value))
+        return Outcome(tr("voice.talkgroup", language, talkgroup=int(value)))
+    if kind == box.HOTLIST:
+        index = int(value) - 1
+        slot = radio.hotlist()[index] if 0 <= index < len(HOTLIST_ACTIONS) else None
+        if slot is None:
+            return Outcome(tr("voice.fav_empty", language, number=value), done=False)
+        radio.select(slot)
+        return Outcome(tr("voice.fav", language, number=value, channel=slot.label()))
+    if kind in (box.MUTE, box.UNMUTE):
+        muted = kind == box.MUTE
+        radio.backend.set_muted(muted)
+        return Outcome(tr("voice.muted" if muted else "voice.unmuted", language))
+    if kind in (box.AGC_ON, box.AGC_OFF, box.AGC_TOGGLE):
+        audio = radio.audio_controls()
+        if audio is None:
+            return Outcome(tr("not_available", language), done=False)
+        enabled = (kind == box.AGC_ON) if kind != box.AGC_TOGGLE else not audio.agc_enabled()
+        audio.set_agc_enabled(enabled)
+        return Outcome(tr("voice.agc_on" if enabled else "voice.agc_off", language))
+    if kind in (box.WHERE, box.STATUS):
+        channel = radio.channel
+        if channel is None:
+            return Outcome(tr("voice.no_channel", language), done=False)
+        return Outcome(tr("voice.where", language, channel=channel.label()), done=False)
+    if kind == box.WHO:
+        status = radio.status()
+        heard = status.current or (status.recent[0] if status.recent else None)
+        if heard is None:
+            return Outcome(tr("nobody_heard", language), done=False)
+        name = " ".join(part for part in (heard.name, heard.city) if part)
+        return Outcome(f"{heard.callsign} {name}".strip(), done=False)
+    return Outcome(tr("not_available", language), done=False)
+
+
+def spoken(text: str) -> str:
+    """Quittung für die Sprachausgabe: „TG 91“ → „Talkgroup 9 1“, „%“ → „Prozent“."""
+    out = text.replace("%", " Prozent").replace("TG ", "Talkgroup ").replace("FAV ", "Favorit ")
+    words = []
+    for word in out.split():
+        words.append(" ".join(word) if word.isdigit() and len(word) > 3 else word)
+    return " ".join(words)

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.234
+# CarenDMR 0.2.1.235
+
+DigiFunk: Sprachassistent „Hey Digi“ – Weckwort und Sprechtaste, Befehle für Talkgroup, Favoriten, Lautstärke und AGC, Quittung per Anzeige und/oder Sprache. Einschalten unter Menü → System → Einstellungen; Einrichtung am Pi mit install_digifunk.sh --sprache.
+
+Aus 0.2.1.234:
 
 DigiFunk: Mit eingeschalteter AGC wird es nicht mehr plötzlich laut; die Lautstärke gilt auch bei AGC.
 

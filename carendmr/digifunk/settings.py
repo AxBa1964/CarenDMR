@@ -7,6 +7,7 @@ from pathlib import Path
 
 SETTINGS_FILE = "digifunk.local.json"
 LANGUAGES = ("de", "en")
+FEEDBACK_MODES = ("display", "speech", "both")
 
 
 @dataclass(frozen=True)
@@ -27,6 +28,11 @@ class DigiFunkSettings:
     setup_requested: bool = False
     # Drehregler: Richtung umkehren, falls rechts herum zurück blättert (0.2.1.225)
     knob_reverse: bool = False
+    # Sprachassistent (0.2.1.235): aus bis eingeschaltet; Weckwort „Hey Digi“;
+    # Quittung „display“ (Anzeige), „speech“ (Sprache) oder „both“.
+    voice_enabled: bool = False
+    voice_wake_word: bool = True
+    voice_feedback: str = "display"
 
 
 class SettingsStore:
@@ -63,7 +69,11 @@ class SettingsStore:
         return DigiFunkSettings(language=language, fullscreen=bool(raw.get("fullscreen", True)),
                                 volume_step=step, last_channel=channel,
                                 setup_requested=raw.get("setup_requested") is True,
-                                knob_reverse=raw.get("knob_reverse") is True)
+                                knob_reverse=raw.get("knob_reverse") is True,
+                                voice_enabled=raw.get("voice_enabled") is True,
+                                voice_wake_word=raw.get("voice_wake_word") is not False,
+                                voice_feedback=raw.get("voice_feedback") if raw.get("voice_feedback")
+                                in FEEDBACK_MODES else base.voice_feedback)
 
     def update(self, **changes) -> DigiFunkSettings:
         self.settings = replace(self.settings, **changes)

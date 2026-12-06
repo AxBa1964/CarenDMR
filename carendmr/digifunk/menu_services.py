@@ -347,6 +347,48 @@ class AudioControls:
     def take_mic_result(self):
         return self._mic_job.take_result()
 
+    # Sprachassistent (0.2.1.235)
+    def stream_microphone(self, stop: threading.Event, max_seconds: float,
+                          on_block: Callable[[Any], None]) -> None:
+        """Mikrofon (wie beim Senden, 16 kHz mono) bis ``stop`` – es wird NICHT gesendet.
+
+        ``on_block`` bekommt Float-Blöcke (numpy, −1…1) mit der Mikrofon-Verstärkung
+        der Audio-Seite; aufgerufen im Audio-Thread, also nur kurz arbeiten.
+        """
+        import numpy as np
+
+        if self._op.transmitting:
+            raise MenuError("Während des Sendens wird nicht zugehört.")
+        if self._mic_job.running:
+            raise MenuError("Erst den Mikrofon-Test beenden.")
+        audio = self._audio
+        device = audio.selected_input
+        if device is None:
+            audio.microphones()
+            device = audio.selected_input
+        if device is None:
+            raise MenuError("Kein Mikrofon gewählt.")
+        try:
+            gain = float(audio.tx_input_gain_factor)
+        except Exception:
+            gain = 1.0
+
+        def block(data) -> None:
+            samples = np.asarray(data, dtype="float32")
+            if samples.ndim > 1:
+                samples = samples[:, 0]
+            on_block(samples * gain)
+
+        audio.backend.stream_input_blocks_until(
+            input_index=device.index, stop_event=stop,
+            max_duration_seconds=max(0.5, float(max_seconds)),
+            sample_rate=audio.SAMPLE_RATE, channels=audio.CHANNELS,
+            block_callback=block, level_callback=None)
+
+    def speaker_index(self) -> int | None:
+        device = self._resolved("output")
+        return getattr(device, "index", None)
+
 
 # ----------------------------------------------------------------- System
 def host_name() -> str:

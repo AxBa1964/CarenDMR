@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.234. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.235. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -34,6 +34,9 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 - [ ] **0.2.1.234 AGC-Pegel:** AGC ein/aus bei gleicher Lautstärke ungefähr gleich laut? Lautstärke
       wirkt bei AGC an hörbar (Schieberegler)? Leise/laute Stationen gleich? Sonst Stellschraube
       `AGC_REFERENCE_RMS` in `digifunk/rx_output.py` (Startwert 2250) – „lauter/leiser“ melden.
+- [ ] **0.2.1.235 Sprachassistent „Hey Digi“:** erst `bash packaging/install_digifunk.sh --sprache`
+      (Vosk, Piper, Modelle), dann Menü → System → Einstellungen → ein. Weckwort und Sprechtaste
+      („Sprachbefehl“ belegen, Taste V) probieren; Fehlauslösungen und Quittung melden (Pi-Abschnitt 10).
 - [ ] **0.2.1.230 Systeminfo:** WLAN mit Signal, Speicher, Karte, CPU-Temperatur, Laufzeit,
       Pi-Modell, Pi OS stimmen? Zurück → Seite System.
 
@@ -45,13 +48,8 @@ Zurzeit keine.
 
 - [ ] **Konzept E11 (06.12.):** Gerätebetrieb ohne Pi-Desktop + Tastengriff zum Desktop.
       Claude klärt erst den Weg und stellt ihn vor.
-- [ ] **Sprachsteuerung „Hey Digi“ + Ansagen (B9, B6, Weg vorgestellt 06.12.):** Stufe 1 Sprechtaste
-      (Box-Erkennung Vosk, `box/voice/` nur benutzen) + Befehle (z. B. „Lautstärke achtzig“, „AGC ein/aus“,
-      „Talkgroup 91“) + Antwort per Anzeige/Piper; Stufe 2 Weckwort (erst Vosk-Probe, sonst openWakeWord,
-      nie bei Empfang/Senden). Nutzer 06.12.: Mikrofon = Elektret-Mikro an der USB-Soundkarte (wie jetzt),
-      Weckwort „Hey Digi“; openWakeWord nur offiziell Englisch, Lizenz/Py 3.13/ARM64 vorher prüfen.
-      Einstellungen (Menü → System, Nutzer 06.12.): Sprachassistent ein/aus; Quittung Anzeige,
-      Sprache oder beides (Vorgabe aus). Neue Sitzung, wartet auf „jetzt umsetzen“.
+- [ ] **Sprachassistent, später (06.12.):** Befehle erweitern nach dem Pi-Test; openWakeWord nur,
+      falls Vosk am Pi zu oft fehlauslöst (offiziell nur Englisch, Lizenz/Py 3.13/ARM64 vorher prüfen).
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).
 
 ## 4. Tischaufbau und Hardware

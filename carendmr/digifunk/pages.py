@@ -511,9 +511,11 @@ class SystemPage(Page):
                  version: str, log_path: Path | None = None,
                  on_quit: Callable[[], None] | None = None,
                  on_restart: Callable[[], None] | None = None,
-                 on_setup: Callable[[], None] | None = None, autostart=None) -> None:
+                 on_setup: Callable[[], None] | None = None, autostart=None,
+                 settings_page: Callable[[QWidget], "Page"] | None = None) -> None:
         super().__init__(parent, language, tr("page.system", language))
         self.panel = panel
+        self.settings_page = settings_page
         self.on_setup = on_setup
         self.autostart = autostart
         self.version = version
@@ -524,6 +526,9 @@ class SystemPage(Page):
         grid = QGridLayout()
         self.info_button = QPushButton(tr("sys.info", language))
         self.info_button.clicked.connect(self.open_info)
+        self.settings_button = QPushButton(tr("sys.settings", language))
+        self.settings_button.clicked.connect(self.open_settings)
+        self.settings_button.setEnabled(settings_page is not None)
         self.check_button = QPushButton(tr("sys.check", language))
         self.check_button.clicked.connect(self.check_update)
         self.install_button = QPushButton(tr("sys.install", language))
@@ -541,13 +546,12 @@ class SystemPage(Page):
         self.autostart_button = QPushButton()
         self.autostart_button.setCheckable(True)
         self.autostart_button.clicked.connect(self.toggle_autostart)
-        for index, widget in enumerate((self.info_button, self.check_button, self.install_button, restart,
+        grid.addWidget(self.info_button, 0, 0)          # Systeminfo und Einstellungen oben
+        grid.addWidget(self.settings_button, 0, 1)
+        for index, widget in enumerate((self.check_button, self.install_button, restart,
                                         quit_button, setup, self.autostart_button,
                                         reboot, shutdown)):
-            if widget is self.info_button:
-                grid.addWidget(widget, 0, 0, 1, 2)     # Systeminfo über die volle Breite
-                continue
-            grid.addWidget(widget, 1 + (index - 1) // 2, (index - 1) % 2)
+            grid.addWidget(widget, 1 + index // 2, index % 2)
         column.addLayout(grid)
         column.addStretch(1)
         self._timer = QTimer(self)
@@ -570,6 +574,15 @@ class SystemPage(Page):
             page.show_fullscreen_like(self)
         page.exec()             # Zurück führt wieder auf die Seite System
         self.info_button.setFocus()
+
+    def open_settings(self) -> None:
+        if self.settings_page is None:
+            return
+        page = self.settings_page(self)
+        if self.isFullScreen():
+            page.show_fullscreen_like(self)
+        page.exec()             # Zurück führt wieder auf die Seite System
+        self.settings_button.setFocus()
 
     def _update_autostart(self) -> None:
         supported = self.autostart is not None and self.autostart.supported
@@ -701,6 +714,90 @@ class SystemInfoPage(Page):
 
     def text(self) -> str:
         return "\n".join(f"{name}: {label.text()}" for name, label in self.value_labels.items())
+
+    def done(self, result: int) -> None:
+        self._timer.stop()
+        super().done(result)
+
+
+class SettingsPage(Page):
+    """Menü → System → Einstellungen: Sprachassistent (0.2.1.235), später mehr.
+
+    Jede Schaltfläche schaltet weiter und speichert sofort (``settings.update``);
+    ``on_change`` meldet die Änderung (Assistent starten/anhalten).
+    """
+
+    def __init__(self, parent: QWidget | None, language: str, settings, *,
+                 on_change: Callable[[], None] | None = None,
+                 voice_state: Callable[[], str] | None = None) -> None:
+        super().__init__(parent, language, tr("page.settings", language))
+        self.settings = settings
+        self.on_change = on_change
+        self.voice_state = voice_state
+        _area, column = make_scroll(self.body)
+        self.voice_button = QPushButton()
+        self.voice_button.setCheckable(True)
+        self.voice_button.clicked.connect(self.toggle_voice)
+        self.wake_button = QPushButton()
+        self.wake_button.setCheckable(True)
+        self.wake_button.clicked.connect(self.toggle_wake)
+        self.feedback_button = QPushButton()
+        self.feedback_button.clicked.connect(self.next_feedback)
+        for widget in (self.voice_button, self.wake_button, self.feedback_button):
+            column.addWidget(widget)
+        hint = QLabel(tr("set.voice_hint", language))
+        hint.setObjectName("hint")
+        hint.setWordWrap(True)
+        column.addWidget(hint)
+        self.state_label = QLabel()
+        self.state_label.setWordWrap(True)
+        column.addWidget(self.state_label)
+        column.addStretch(1)
+        self._timer = QTimer(self)
+        self._timer.timeout.connect(self.update_texts)
+        self._timer.start(JOB_POLL_MS)
+        self.update_texts()
+        self.voice_button.setFocus()
+
+    def _changed(self, **changes) -> None:
+        self.settings.update(**changes)
+        if self.on_change is not None:
+            try:
+                self.on_change()
+            except Exception as error:      # Einstellungen sind gespeichert, Start später
+                self.show_message(tr("voice.error", self.language, error=str(error)))
+        self.update_texts()
+
+    def toggle_voice(self) -> None:
+        self._changed(voice_enabled=not self.settings.settings.voice_enabled)
+
+    def toggle_wake(self) -> None:
+        self._changed(voice_wake_word=not self.settings.settings.voice_wake_word)
+
+    def next_feedback(self) -> None:
+        from carendmr.digifunk.settings import FEEDBACK_MODES
+
+        current = self.settings.settings.voice_feedback
+        index = FEEDBACK_MODES.index(current) if current in FEEDBACK_MODES else -1
+        self._changed(voice_feedback=FEEDBACK_MODES[(index + 1) % len(FEEDBACK_MODES)])
+
+    def update_texts(self) -> None:
+        current = self.settings.settings
+        lang = self.language
+        self.voice_button.setChecked(current.voice_enabled)
+        self.voice_button.setText(tr("set.voice_on" if current.voice_enabled else "set.voice_off", lang))
+        self.wake_button.setChecked(current.voice_wake_word)
+        self.wake_button.setText(tr("set.wake_on" if current.voice_wake_word else "set.wake_off", lang))
+        self.feedback_button.setText(tr(f"set.feedback.{current.voice_feedback}", lang))
+        for widget in (self.wake_button, self.feedback_button):
+            widget.setEnabled(current.voice_enabled)
+        state = ""
+        if current.voice_enabled and self.voice_state is not None:
+            try:
+                state = self.voice_state()
+            except Exception:
+                state = ""
+        self.state_label.setText(state)
 
     def done(self, result: int) -> None:
         self._timer.stop()

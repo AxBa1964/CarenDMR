@@ -343,11 +343,10 @@ Entscheidung 04.12.2026 zur Ersteinrichtung: **eigene Bildschirmtastatur** in Di
 - ✔ B7 PTT-Taste oben am Gehäuse (eigener GPIO).
 - ✔ B8 Lautstärke über Drehregler, Taste und Touch (eigener Lautstärkeknopf
      vorerst nicht).
-- ? B9 **Sprachsteuerung** (Wunsch 06.12.2026, Idee): Weckwort „Hey Digi“, dann Befehle wie
-     „Schalte TG 91“, „Menü System“. Basis: Spracherkennung der Box (Vosk, offline, fester
-     Wortschatz, `carendmr/box/voice/`) – nur benutzen. Pi 5 hat mehr Leistung als die Box.
-     Offen: Weckwort-Erkennung (dauerhaftes Zuhören, nie während Senden/Empfang auslösen),
-     Befehlsliste, Antwort per Ansage (B6, Piper wie die Box).
+- ✔ B9 **Sprachassistent** (0.2.1.235): Weckwort „Hey Digi“ (Vosk frei, „heidi“) und Taste
+     „Sprachbefehl“; Befehle mit festem Wortschatz (Box-Auswertung `carendmr/box/voice/` nur
+     benutzt); Quittung Anzeige, Sprache (Piper) oder beides; Menü → System → Einstellungen,
+     Vorgabe aus. Nie während Empfang/Senden. Einrichtung: `docs/DIGIFUNK_PI_EINRICHTUNG.md`, Abschnitt 10.
 
 ### C. Anzeige
 - ✔ C1 Elecrow 7" 1024×600 Touch, Qt (PySide6) im Vollbild.
