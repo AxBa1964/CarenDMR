@@ -847,10 +847,11 @@ class SettingsPage(Page):
     def __init__(self, parent: QWidget | None, language: str, settings, *,
                  on_change: Callable[[], None] | None = None,
                  voice_state: Callable[[], str] | None = None,
-                 tx_limit: Callable[[], int] | None = None, blocklist=None) -> None:
+                 tx_limit: Callable[[], int] | None = None, blocklist=None, backlight=None) -> None:
         super().__init__(parent, language, tr("page.settings", language))
         self.settings = settings
         self.blocklist = blocklist
+        self.backlight = backlight
         self.on_change = on_change
         self.voice_state = voice_state
         self.tx_limit = tx_limit
@@ -888,6 +889,9 @@ class SettingsPage(Page):
         self.tx_limit_label.setWordWrap(True)
         column.addWidget(self.tx_limit_label)
         column.addWidget(self.min_call_button)
+        self.night_button = QPushButton()               # Nachtbetrieb (0.2.1.259)
+        self.night_button.clicked.connect(self.open_night)
+        column.addWidget(self.night_button)
         self.blocklist_button = QPushButton()           # Sperrliste (0.2.1.257)
         self.blocklist_button.clicked.connect(self.open_blocklist)
         self.blocklist_button.setVisible(blocklist is not None)
@@ -955,6 +959,14 @@ class SettingsPage(Page):
         self.settings.update(min_call_seconds=MIN_CALL_CHOICES[(index + 1) % len(MIN_CALL_CHOICES)])
         self.update_texts()
 
+    def open_night(self) -> None:
+        page = NightPage(self, self.language, self.settings, backlight=self.backlight)
+        if self.isFullScreen():
+            page.show_fullscreen_like(self)
+        page.exec()             # Zurück führt wieder auf die Einstellungen
+        self.update_texts()
+        self.night_button.setFocus()
+
     def open_blocklist(self) -> None:
         if self.blocklist is None:
             return
@@ -971,6 +983,8 @@ class SettingsPage(Page):
         self.language_button.setText(language_label(lang))
         if self.blocklist is not None:
             self.blocklist_button.setText(tr("set.blocklist", lang, count=len(self.blocklist)))
+        self.night_button.setText(tr("set.night", lang, start=current.night_start, end=current.night_end)
+                                  if current.night_enabled else tr("set.night_off", lang))
         self.min_call_button.setText(tr("set.min_call", lang, seconds=current.min_call_seconds)
                                      if current.min_call_seconds else tr("set.min_call_off", lang))
         seconds = current.tx_warning_seconds
@@ -1004,6 +1018,87 @@ class SettingsPage(Page):
     def done(self, result: int) -> None:
         self._timer.stop()
         super().done(result)
+
+
+class NightPage(Page):
+    """Einstellungen → Nachtbetrieb: Zeit, Nacht-Lautstärke, Display dimmen (0.2.1.259)."""
+
+    TILE = "settings"
+
+    def __init__(self, parent: QWidget | None, language: str, settings, *, backlight=None) -> None:
+        super().__init__(parent, language, tr("page.night", language))
+        self.settings = settings
+        self.backlight = backlight
+        _area, column = make_scroll(self.body)
+        self.enabled_button = QPushButton()
+        self.enabled_button.setCheckable(True)
+        self.enabled_button.clicked.connect(lambda: self._set(
+            night_enabled=not self.settings.settings.night_enabled))
+        self.start_button = QPushButton()
+        self.start_button.clicked.connect(lambda: self.edit_time("night_start", "night.start_title"))
+        self.end_button = QPushButton()
+        self.end_button.clicked.connect(lambda: self.edit_time("night_end", "night.end_title"))
+        self.volume_button = QPushButton()
+        self.volume_button.clicked.connect(self.next_volume)
+        self.dim_button = QPushButton()
+        self.dim_button.setCheckable(True)
+        self.dim_button.clicked.connect(lambda: self._set(night_dim=not self.settings.settings.night_dim))
+        times = QHBoxLayout()
+        times.addWidget(self.start_button, 1)
+        times.addWidget(self.end_button, 1)
+        column.addWidget(self.enabled_button)
+        column.addLayout(times)
+        for widget in (self.volume_button, self.dim_button):
+            column.addWidget(widget)
+        hint = QLabel(tr("night.hint", language))
+        hint.setObjectName("hint")
+        hint.setWordWrap(True)
+        column.addWidget(hint)
+        self.dim_note = QLabel(tr("night.dim_missing", language))
+        self.dim_note.setObjectName("hint")
+        self.dim_note.setWordWrap(True)
+        self.dim_note.setVisible(backlight is not None and not backlight.available)
+        column.addWidget(self.dim_note)
+        column.addStretch(1)
+        self.update_texts()
+        self.enabled_button.setFocus()
+
+    def _set(self, **changes) -> None:
+        self.settings.update(**changes)
+        self.update_texts()
+
+    def edit_time(self, name: str, title_key: str) -> None:
+        from carendmr.digifunk.dialogs import TextDialog
+        from carendmr.digifunk.rounds import RoundsError, parse_time
+
+        dialog = TextDialog(self, self.language, tr(title_key, self.language),
+                            getattr(self.settings.settings, name), hint=tr("rnd.time_hint", self.language))
+        if dialog.exec() != TextDialog.DialogCode.Accepted:
+            return
+        try:
+            self._set(**{name: parse_time(dialog.text).strftime("%H:%M")})
+        except RoundsError as error:
+            self.show_message(str(error))
+
+    def next_volume(self) -> None:
+        from carendmr.digifunk.night import NIGHT_VOLUMES
+
+        current = self.settings.settings.night_volume
+        index = NIGHT_VOLUMES.index(current) if current in NIGHT_VOLUMES else -1
+        self._set(night_volume=NIGHT_VOLUMES[(index + 1) % len(NIGHT_VOLUMES)])
+
+    def update_texts(self) -> None:
+        current = self.settings.settings
+        lang = self.language
+        self.enabled_button.setChecked(current.night_enabled)
+        self.enabled_button.setText(tr("night.on" if current.night_enabled else "night.off", lang))
+        self.start_button.setText(tr("night.start", lang, time=current.night_start))
+        self.end_button.setText(tr("night.end", lang, time=current.night_end))
+        self.volume_button.setText(tr("night.volume", lang, volume=current.night_volume))
+        self.dim_button.setChecked(current.night_dim)
+        self.dim_button.setText(tr("night.dim_on" if current.night_dim else "night.dim_off", lang))
+        for widget in (self.start_button, self.end_button, self.volume_button, self.dim_button):
+            widget.setEnabled(current.night_enabled)
 
 
 class BlocklistPage(Page):

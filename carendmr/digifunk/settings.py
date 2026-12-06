@@ -8,6 +8,7 @@ from pathlib import Path
 SETTINGS_FILE = "digifunk.local.json"
 LANGUAGES = ("de", "en")
 FEEDBACK_MODES = ("display", "speech", "both")
+VOLUME_LIMIT = 400
 
 
 @dataclass(frozen=True)
@@ -42,6 +43,13 @@ class DigiFunkSettings:
     # Klangregler für den Empfang in dB (Idee 7, 0.2.1.258)
     rx_bass_db: int = 0
     rx_treble_db: int = 0
+    # Nachtbetrieb (Idee 8, 0.2.1.259): leiser und Display dimmen zwischen Beginn und Ende
+    night_enabled: bool = False
+    night_start: str = "22:00"
+    night_end: str = "07:00"
+    night_volume: int = 30
+    night_dim: bool = True
+    night_saved_volume: int = 0      # Tag-Lautstärke, solange die Nacht läuft (0 = keine)
 
 
 class SettingsStore:
@@ -100,7 +108,31 @@ class SettingsStore:
                 return 0
             return value if value in TONE_CHOICES else 0
 
-        return DigiFunkSettings(language=language, tx_warning_seconds=tx_warning,
+        from carendmr.digifunk.night import NIGHT_VOLUMES
+        from carendmr.digifunk.rounds import RoundsError, parse_time
+
+        def clock(name: str, default: str) -> str:
+            try:
+                return parse_time(str(raw.get(name, default))).strftime("%H:%M")
+            except RoundsError:
+                return default
+
+        try:
+            night_volume = int(raw.get("night_volume", base.night_volume))
+        except (TypeError, ValueError):
+            night_volume = base.night_volume
+        if night_volume not in NIGHT_VOLUMES:
+            night_volume = base.night_volume
+        try:
+            saved_volume = max(0, min(VOLUME_LIMIT, int(raw.get("night_saved_volume", 0) or 0)))
+        except (TypeError, ValueError):
+            saved_volume = 0
+        return DigiFunkSettings(night_enabled=raw.get("night_enabled") is True,
+                                night_start=clock("night_start", base.night_start),
+                                night_end=clock("night_end", base.night_end),
+                                night_volume=night_volume, night_dim=raw.get("night_dim") is not False,
+                                night_saved_volume=saved_volume,
+                                language=language, tx_warning_seconds=tx_warning,
                                 rx_bass_db=tone("rx_bass_db"), rx_treble_db=tone("rx_treble_db"),
                                 min_call_seconds=min_call, fullscreen=bool(raw.get("fullscreen", True)),
                                 volume_step=step, last_channel=channel,

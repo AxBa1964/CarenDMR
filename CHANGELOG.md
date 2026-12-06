@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.1.259 – DigiFunk: Nachtbetrieb (Idee 8)
+
+Wunsch 06.12.2026 („3 - 9 jetzt umsetzen“).
+
+- Menü → Einstellungen → **„Nachtbetrieb“**: ein/aus, Beginn und Ende (Vorgabe 22:00–07:00,
+  auch über Mitternacht), Lautstärke nachts höchstens 10/20/30/50 %, Display dimmen ein/aus.
+- Neu `digifunk/night.py` (Qt-frei): Zu Beginn wird der Empfang auf die Nacht-Lautstärke
+  begrenzt (nie lauter gemacht, STUMM bleibt), die Tag-Lautstärke gemerkt (auch über einen
+  Neustart). Morgens kommt sie zurück – außer man hat nachts selbst verstellt. Meldung in der
+  Hauptansicht. Geprüft wird alle 20 s.
+- Display dimmen über `/sys/class/backlight/*/brightness` auf 20 % – **am Pi-Display nicht
+  geprüft**. Fehlt die Helligkeitsregelung oder ist sie nicht beschreibbar, meldet DigiFunk den
+  Grund und dimmt nicht. Beim Beenden wird das Display wieder hell.
+- Tests: `tests/test_digifunk_nacht_021259.py`.
+
 ## 0.2.1.258 – DigiFunk: Klangregler für den Empfang (Idee 7)
 
 Wunsch 06.12.2026 („3 - 9 jetzt umsetzen“).

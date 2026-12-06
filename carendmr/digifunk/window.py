@@ -47,6 +47,7 @@ _log = logging.getLogger("carendmr.digifunk")
 REFRESH_MS = 200
 RECENT_ROWS = 3             # „Zuletzt gehört“ in der Hauptansicht (Wunsch 06.12.: passt in 600 px)
 ROUNDS_CHECK_SECONDS = 15.0  # Funkrunden: so oft auf fällige Erinnerung/Start prüfen
+NIGHT_CHECK_SECONDS = 20.0   # Nachtbetrieb: so oft auf Beginn/Ende prüfen
 PANEL_MS = 40               # Bedienfeld abholen und LEDs blinken lassen
 BROWSE_SECONDS = 5.0        # Drehregler: markierter Favorit wartet so lange auf Drücken
 COMMAND_MESSAGE_SECONDS = 6.0  # „Ich höre …“ so lange zeigen (Befehl dauert höchstens 5 s)
@@ -277,6 +278,13 @@ class DigiFunkWindow(QMainWindow):
         # Verbindungsüberwachung: Abriss melden und selbst neu verbinden (0.2.1.250)
         self.connection = ConnectionWatch(self.radio, language=lambda: self.language)
         self._connection_checked = 0.0
+        from carendmr.digifunk.night import NightMode
+
+        # Nachtbetrieb (0.2.1.259); Lautstärke direkt am Netz – hebt STUMM nicht auf
+        self.night = NightMode(lambda: self.settings.settings, self.settings.update,
+                               lambda: self.radio.backend.volume(),
+                               lambda value: self.radio.backend.set_volume(value))
+        self._night_checked = 0.0
         self.voice = None                       # Sprachassistent (attach_voice, 0.2.1.235)
         self.speech = None
         from carendmr.digifunk import rx_output
@@ -539,6 +547,22 @@ class DigiFunkWindow(QMainWindow):
         lang = self.language
         self.round_notice(tr("rnd.rec_saved", lang, name=label, file=f"{path.parent.name}/{path.name}")
                           if path is not None else tr("rnd.rec_empty", lang, name=label))
+
+    def check_night(self, now: datetime | None = None) -> None:
+        """Nachtbetrieb: zur Uhrzeit leiser (und dunkler), morgens zurück (0.2.1.259)."""
+        try:
+            change = self.night.tick(now)
+        except Exception as error:
+            _log.warning("Nachtbetrieb: %s", error)
+            return
+        if change is None:
+            return
+        lang = self.language
+        text = tr("night.begins", lang, end=self.settings.settings.night_end) if change.night \
+            else tr("night.ends", lang)
+        if change.dim_error:
+            text += " " + tr("night.dim_failed", lang, error=change.dim_error)
+        self.show_message(text, seconds=10.0)
 
     def watch_connection(self, force: bool = False) -> None:
         """Verbindung prüfen (alle ``WATCH_SECONDS``) und Meldungen des Wächters zeigen."""
@@ -869,7 +893,7 @@ class DigiFunkWindow(QMainWindow):
 
         return pages.SettingsPage(parent, self.language, self.settings, on_change=self.voice_settings_changed,
                                   voice_state=self.voice_state, tx_limit=self.radio.tx_limit_seconds,
-                                  blocklist=self.radio.blocklist)
+                                  blocklist=self.radio.blocklist, backlight=self.night.backlight)
 
     def open_page(self, key: str) -> bool:
         """Seite zeigen; True, wenn sie mit „Zurück“ verlassen wurde (→ Menü)."""
@@ -1163,6 +1187,9 @@ class DigiFunkWindow(QMainWindow):
         if time.monotonic() - self._rounds_checked >= ROUNDS_CHECK_SECONDS:
             self._rounds_checked = time.monotonic()
             self.check_rounds()
+        if time.monotonic() - self._night_checked >= NIGHT_CHECK_SECONDS:
+            self._night_checked = time.monotonic()
+            self.check_night()
         finished = self.contacts.take_finished() if self.contacts is not None else None
         if finished is not None:
             if finished.error:
@@ -1276,6 +1303,7 @@ class DigiFunkWindow(QMainWindow):
             _log.warning("Aufzeichnung nicht abgeschlossen: %s", error)
         if self.voice is not None:
             self.voice.close()
+        self.night.stop()                  # Display wieder hell
         self._timer.stop()
         if self._panel_timer is not None:
             self._panel_timer.stop()

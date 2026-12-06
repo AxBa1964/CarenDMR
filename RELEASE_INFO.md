@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.258
+# CarenDMR 0.2.1.259
+
+DigiFunk: Nachtbetrieb – zu einer festen Uhrzeit (z. B. 22–7 Uhr) wird der Empfang leiser und auf Wunsch das Display dunkler; morgens kommt die vorige Lautstärke zurück. Einstellungen → Nachtbetrieb.
+
+Aus 0.2.1.258:
 
 DigiFunk: Klangregler – unter Menü → Audio Tiefen und Höhen des Empfangs in Stufen von 3 dB anheben oder absenken, z. B. Höhen +3 dB für bessere Verständlichkeit am kleinen Lautsprecher.
 

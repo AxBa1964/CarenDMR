@@ -59,6 +59,9 @@ KEY_ICONS: dict[str, str] = {
     "rnd.record": "record", "rnd.record_off": "record",
     "set.blocklist": "block", "blk.add": "block", "blk.remove": "ok", "blk.station": "block",
     "audio.bass": "eq", "audio.treble": "eq",
+    "set.night": "moon", "set.night_off": "moon", "night.on": "moon", "night.off": "moon",
+    "night.start": "clock", "night.end": "clock", "night.volume": "speaker",
+    "night.dim_on": "monitor", "night.dim_off": "monitor",
 }
 DANGER = {"sys.shutdown", "sys.reboot", "quit", "delete", "fav.remove", "pkg.remove", "rnd.remove"}
 PRIMARY = {"ok", "yes", "fav.select", "log.log", "rnd.save"}
@@ -67,6 +70,7 @@ TOGGLES = {
     "set.voice_on", "set.voice_off", "set.wake_on", "set.wake_off", "set.echo_on", "set.echo_off",
     "log.udp_on", "log.udp_off", "log.qrz_on", "log.qrz_off", "rnd.switch_on", "rnd.switch_off",
     "rnd.enabled_on", "rnd.enabled_off", "rnd.record", "rnd.record_off",
+    "night.on", "night.off", "night.dim_on", "night.dim_off",
 }
 
 
