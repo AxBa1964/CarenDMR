@@ -157,6 +157,33 @@ die USB-Soundkarte.
 
 Noch offen: Maße der Teile am Gerät messen.
 
+### Gehäuse-Entwurf 2 – Frontblende (Skizze 06.12.2026, ersetzt Entwurf 1 bei der Front)
+
+```text
+┌────────────────────────────────────────────────────────────────────┐
+│ [S]  ┌────────────────────────┐  ·   ╭───────╮    [ ][ ]            │
+│ [S]  │                        │      │   ◯   │    [ ][ ]            │
+│ (K)  │   Display 7" (Touch)   │  =   ╰───────╯    [ ][ ]            │
+│      │                        │     ║║║║║║║║║     [ ][ ]            │
+│ [RJ] └────────────────────────┘     Lautspr.                       │
+└────────────────────────────────────────────────────────────────────┘
+ links: 2 Schalter, Kopfhörer      rechts: großer Drück-Drehregler mit
+ 3,5 mm (K), RJ45 Mikrofon         eigenem gedruckten Knopf, darunter
+                                   Lautsprechergitter, daneben 2 × 4 = 8 Tasten
+```
+
+- Links von oben: 2 Schalter (Bauart wie bisher), Klinkenbuchse 3,5 mm für Kopfhörer,
+  unten RJ45 für das Handmikrofon (RT95, bleibt Ziel).
+- Rechts: Drück-Drehregler oben mit **selbst gedrucktem, größerem Knopf** (Original zu klein);
+  darunter Lautsprechergitter; rechts daneben **8 Tasten in 2 Spalten zu je 4** (statt 6).
+- Tastenbeschriftung mit Symbolen (z. B. ◀ ▶ Blättern, + − Lautstärke, ● Aufnahme) –
+  Belegung wird separat beschlossen; sie muss zur Vorgabe in `digifunk/bindings.py` passen.
+- Zu klären: die zwei kleinen Zeichen zwischen Display und Drehregler (LEDs Senden/Empfang?),
+  PTT oben bleibt?, Kopfhörer schaltet Lautsprecher ab?, Ein/Aus-Taster, Klappbügel/Füße.
+- GPIO: 8 + 2 Tasten = 10 (bisher 8) → 2 Tasten mehr, freie GPIO z. B. 26, 19/20 (Pin-Bild prüfen).
+- Maße: alle Teile am Tischaufbau messen (Display-Rahmen und Sichtfeld, Schalter, Buchsen,
+  Drehgeber-Achse, Lautsprecher); vorher Prüfschablone drucken.
+
 ### Frei belegbare Tasten (Wunsch 04.12.2026, **entschieden 04.12.**)
 
 Statt fester Belegung: ein **Katalog von Funktionen**, die man frei auf die Tasten

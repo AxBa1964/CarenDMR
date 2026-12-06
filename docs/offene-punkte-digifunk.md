@@ -89,7 +89,8 @@ Zurzeit keine.
       drucken (Schalter, Drehgeber Ø7,5, LED Ø5,2), melden, dann Platte; Plättchen 1–12 (0.2.1.222).
 - [ ] **Handmikrofon QHM-05 zurückgestellt** (06.12., zu fummelig): PTT über Taste 9/10. Nächster
       Schritt (Pull-up 4,7–10 kΩ nach 3V3): Konzept, „Handmikrofon RT95“. RT95-Ziffernfeld zum Schluss.
-- [ ] Gehäuse mit Display (nach dem Tischaufbau).
+- [ ] **Gehäuse mit Display** (nach dem Tischaufbau): Frontblende nach Skizze 06.12. (8 Tasten 2 × 4,
+      eigener Drehknopf, Lautsprechergitter, Klinke + RJ45 links) – Konzept, „Gehäuse-Entwurf 2“; Fragen offen, Maße messen.
 
 ## Ideen / später
 
