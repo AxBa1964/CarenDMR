@@ -3,7 +3,9 @@
 Projektwissen für Claude Code. Der offene Stand und die nächsten Schritte stehen in
 `docs/offene-punkte.md` (Box für Caren, Desktop, FM) und `docs/offene-punkte-digifunk.md`
 (DigiFunk) – das sind die einzigen Quellen für den Projektstand. Nur Offenes, Erledigtes
-gehört in den CHANGELOG.
+gehört in den CHANGELOG. Der Abschnitt „Zurückgestellt“ am Ende beider Listen wird bei
+„offene Punkte“/„nächste Schritte“ nicht aufgezählt (nur die Anzahl nennen), sondern erst auf
+ausdrückliche Nachfrage behandelt (Nutzer-Entscheidung 06.12.2026).
 
 ## Zweck
 

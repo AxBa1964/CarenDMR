@@ -64,3 +64,10 @@ Arbeitsweise mit `main` und Sitzungen: `CLAUDE.md`, Abschnitt „Git".
 - DVSI-Stick (`UsbAmbeEncoder`) als Codec-Alternative.
 - Modulationsvergleich: eigener AMBE-Loopback gegen TG-Referenz.
 - `ROADMAP.md` (Stand 0.2.1.87) aktualisieren oder auf diese Datei verweisen.
+
+## Zurückgestellt (nur auf ausdrückliche Nachfrage)
+
+Bewusst auf später verschoben (Nutzer). Bei „offene Punkte“ / „nächste Schritte“ **nicht** mit
+aufzählen, nur nennen, wie viele hier stehen. Behandeln erst, wenn der Nutzer danach fragt.
+
+- (zurzeit nichts)
