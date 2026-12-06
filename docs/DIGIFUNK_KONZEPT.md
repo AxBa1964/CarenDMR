@@ -320,7 +320,7 @@ Hauptansicht, Unterseiten und Dialoge sind graue Knopfraster.
     immer in 600 px Höhe.
   - **Generell (06.12.): Knöpfe mit Symbol linksbündig** – kleiner Abstand zum Rand, Symbol, dann
     Text; so stehen Symbole und Texte untereinander (aufgeräumter), z. B. Logbuch, System,
-    Einstellungen. Ausnahmen (Vorschlag Claude): Ziffern/Tastatur, −/+, FAV 1–4 und die
+    Einstellungen. Ausnahmen (entschieden 06.12.): Ziffern/Tastatur, −/+, FAV 1–4 und die
     Fußzeile (Zurück, OK/Abbrechen, Ja/Nein) bleiben mittig.
 
 ### Aufbau
