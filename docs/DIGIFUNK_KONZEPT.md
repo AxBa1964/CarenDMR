@@ -287,7 +287,7 @@ Die vielen Einzelschritte der Entwicklung (`docs/DIGIFUNK_PI_EINRICHTUNG.md`)
 sind nur für den ersten Aufbau. Ein anderer Nutzer soll DigiFunk ohne
 Kommandozeile einrichten können:
 
-1. **Ein Installationsbefehl** (Skript `digifunk/install.sh` o. ä.): Pakete, Quellcode,
+1. **Ein Installationsbefehl** (gebaut 0.2.1.224: `packaging/install_digifunk.sh`): Pakete, Quellcode,
    Python-Umgebung, Codec-Bridge, Autostart der Oberfläche – alles auf einmal.
    Später ggf. fertiges SD-Karten-Abbild.
 2. **Ersteinrichtung auf dem Touchscreen** beim ersten Start, nach dem Vorbild
@@ -434,7 +434,7 @@ Connector Diagram (in the front view of connector)“ (Seite 6 der Mehrsprachen-
 2. DMR-Empfang/Senden mit USB-Ton über die vorhandenen Dienste (ohne neue Oberfläche).
 3. Qt-Hauptansicht mit Touch und Tastatur (gebaut 0.2.1.215, `carendmr/digifunk/`).
 4. Menüseiten (Favoriten, Audio, System, Tasten belegen – gebaut 0.2.1.221), Ersteinrichtung
-   und Autostart (gebaut 0.2.1.223), Installationsskript.
+   und Autostart (gebaut 0.2.1.223), Installationsskript (gebaut 0.2.1.224).
 5. Tischaufbau: Bedienfeld (Drehregler, Tasten, LEDs, Mikrofon-PTT) an GPIO.
 6. Weitere Netze (FM, YSF) je nach Freigabe.
 7. Gehäuse: Frontplatte, dann Rest.

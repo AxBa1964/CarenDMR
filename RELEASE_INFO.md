@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.223
+# CarenDMR 0.2.1.224
+
+DigiFunk: Einrichtung eines neuen Pi 5 mit einem Befehl (`packaging/install_digifunk.sh`).
+
+Aus 0.2.1.223:
 
 DigiFunk: Ersteinrichtung am Touchscreen mit eigener Bildschirmtastatur (Station, Codec, Audio) und Autostart nach der Anmeldung.
 

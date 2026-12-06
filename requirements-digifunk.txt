@@ -1,0 +1,8 @@
+# DigiFunk (Raspberry Pi 5, Pi OS 64 Bit mit Desktop) – Python-Pakete.
+# Grundlage sind die Box-Pakete (ohne Qt); dazu die Qt-Oberfläche und GPIO.
+# Installiert von packaging/install_digifunk.sh.
+#
+# Zusätzlich als System-Paket nötig (apt): libopus0, libportaudio2,
+# für lgpio außerdem swig und liblgpio-dev.
+-r requirements-box.txt
+PySide6>=6.8,<7

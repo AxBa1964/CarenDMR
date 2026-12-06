@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.224 – DigiFunk – Einrichtung mit einem Befehl (Installationsskript)
+
+- **Neu: `packaging/install_digifunk.sh`** für einen frischen Pi 5 mit Pi OS 64 Bit (Desktop), als normaler Benutzer: prüft das System, installiert die System-Pakete (`sudo apt`), holt den Quellcode nach `~/CarenDMR` (`git clone` bzw. `git pull --ff-only` auf `main`, nie Überschreiben), richtet `.venv` mit `requirements-digifunk.txt` (Box-Pakete + PySide6) und GPIO-Paketen ein, baut die Codec-Bridge (nur wenn sie fehlt oder mit `--bridge-neu`) und schaltet den Autostart ein. Firmware, Station und Audio übernimmt danach die Ersteinrichtung.
+- Optionen `--ohne-autostart`, `--bridge-neu`, `--probelauf` (zeigt nur an). Mehrfach aufrufen schadet nicht. Bricht ab mit Schritt und Protokoll (`~/digifunk-install.log`), wenn etwas fehlschlägt; verweigert fremde oder veränderte Ordner und den Start mit `sudo`.
+- **Neu: `requirements-digifunk.txt`**; `requirements-box.txt` und alle Box-Skripte unverändert, kein Box-Dienst, kein Hotspot.
+- Anleitung oben in `docs/DIGIFUNK_PI_EINRICHTUNG.md`. Tests `tests/test_digifunk_install_021224.py`.
+
 ## 0.2.1.223 – DigiFunk – Ersteinrichtung am Touchscreen, Bildschirmtastatur, Autostart
 
 - **Ersteinrichtung** in fünf Schritten: Sprache → Station (Rufzeichen, DMR-ID mit Gerätezusatz, Hotspot-Kennwort, Server, Verbindungstest ohne Senden) → Sprach-Codec (Download mit Fortschritt) → Audio (USB-Soundkarte vorgewählt, HDMI nie; Testton, Mikrofon-Test mit Pegel) → fertig mit Autostart-Schalter. „Später“ überspringt; „Zurück“ geht einen Schritt zurück.

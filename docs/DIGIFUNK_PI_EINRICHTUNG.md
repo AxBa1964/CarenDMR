@@ -8,6 +8,34 @@ Ziel dieses Schritts: Der Pi 5 heißt `digifunk`, ist per SSH erreichbar, hat de
 CarenDMR-Quellcode, und der Sprach-Codec läuft (Messwert). **Es wird noch nichts
 dauerhaft installiert** (kein Autostart, kein Dienst).
 
+## Schnell: Einrichtung mit einem Befehl (ab 0.2.1.224)
+
+Für einen neuen Pi 5 mit Raspberry Pi OS 64 Bit **mit Desktop** (Gerätename und
+WLAN im Raspberry Pi Imager bzw. am Pi-Desktop einstellen). Im Terminal am Pi oder
+per SSH, als normaler Benutzer (nicht mit `sudo`):
+
+```bash
+cd ~
+curl -fsSL https://raw.githubusercontent.com/AxBa1964/CarenDMR/main/packaging/install_digifunk.sh -o install_digifunk.sh
+bash install_digifunk.sh
+```
+
+Fehlt `curl`: `sudo apt install -y curl`. Das Skript erledigt System-Pakete,
+Quellcode in `~/CarenDMR`, Python-Umgebung (mit PySide6), Codec-Bridge und
+Autostart; `sudo` fragt nur für die System-Pakete nach dem Kennwort. Protokoll:
+`~/digifunk-install.log`. Danach DigiFunk starten oder den Pi neu starten – die
+**Ersteinrichtung** am Touchscreen führt durch Station, Sprach-Codec (Download)
+und Audio.
+
+Optionen: `--ohne-autostart`, `--bridge-neu` (Codec-Bridge neu bauen),
+`--probelauf` (nur anzeigen, nichts ändern). Mehrfach aufrufen schadet nicht –
+das ist auch der Weg, nach einem Update neue Python-Pakete aus
+`requirements-digifunk.txt` nachzuinstallieren (das Update im Menü installiert nur
+`requirements-box.txt` nach).
+
+Die Abschnitte unten beschreiben den ersten Aufbau von Hand (Stand 04.12.) und
+bleiben als Nachschlagewerk.
+
 ## Was auf dem DigiFunk-Pi NICHT gemacht wird
 
 Diese Schritte aus der Box-Anleitung gehören nur zur CarenDMR-Box:

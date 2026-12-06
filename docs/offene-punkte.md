@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 05.12.2026, Version 0.2.1.223.
+Einzige Quelle für den Projektstand. Stand: 06.12.2026, Version 0.2.1.224.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -119,11 +119,14 @@ CarenFM-Freigabe (Abschnitt 4).
 - [ ] **0.2.1.215–218 DigiFunk-Hauptansicht**: Pi 04.12. ok – Anzeige (auch per SSH gestartet),
       Hotlist 1–4, Sprecher mit Dauer, Empfang laut und klar, **Papagei kommt zurück**.
       Noch: Leertaste als PTT, Ziffernfeld, Sprache umschalten, letzte TG nach Neustart.
-      Nächstes: Installationsskript; dann Tischaufbau (RT95-Pegel messen).
+      Nächstes: Tischaufbau (RT95-Pegel messen).
 - [ ] **0.2.1.223 DigiFunk Ersteinrichtung + Autostart** (eigene Bildschirmtastatur). **Nutzer am Pi:**
       Menü → System → Ersteinrichtung einmal durchgehen; Autostart einschalten, Pi neu starten –
       startet DigiFunk? (Weg: `~/.config/autostart/digifunk.desktop`, am Pi noch ungeprüft.)
-      Danach: Installationsskript (eigener Schritt), mehrere Stationen (E7) später.
+      Mehrere Stationen (E7) später.
+- [ ] **0.2.1.224 DigiFunk-Installationsskript** (`packaging/install_digifunk.sh`, Anleitung oben in
+      `docs/DIGIFUNK_PI_EINRICHTUNG.md`). Hier echt durchgelaufen (ohne apt, Bridge vorgetäuscht).
+      **Nutzer:** am vorhandenen Pi einmal `bash packaging/install_digifunk.sh` – Ausgabe melden.
 - [ ] **0.2.1.221 DigiFunk-Menüseiten** (Favoriten, Audio mit Pegel/Mikrofon-Test, Tasten
       belegen, System mit Update/Neustart/Herunterfahren). **Nutzer: am Pi testen** – `git pull`,
       `--digifunk`, jede Seite einmal; melden: Mikrofon-Test-Spitze, Lautsprecherwahl,
