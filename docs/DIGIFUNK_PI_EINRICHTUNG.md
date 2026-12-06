@@ -359,3 +359,8 @@ Protokoll: `logs/digifunk.log`, Zeile „Logbuch: QSO mit … geloggt (UDP: …,
 PTT. Die Hauptansicht zeigt „☎ DO4ADK“ und „zurück: …“; die Taste **„zurück“** (L1 lang, Esc) führt
 zum vorigen Kanal. Frei belegbar: **„Rückruf (privat)“** ruft die zuletzt gehörte Station.
 Nicht jeder Hotspot der Gegenstation nimmt Privatrufe an.
+
+Per Sprache (ab 0.2.1.246): **„Hey Digi, ruf Delta Oscar vier Alpha Delta Kilo“** (ICAO-Alphabet,
+Ziffern einzeln) oder **„… ruf zwei sechs zwei eins zwei drei vier“** (DMR-ID), **„Hey Digi, Rückruf“**
+(zuletzt gehörte Station) und **„Hey Digi, zurück“**. Ohne Rückfrage – gesendet wird erst mit PTT.
+Rufzeichen in der Quittung werden buchstabiert gesprochen.

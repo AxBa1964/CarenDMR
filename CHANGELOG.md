@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.1.246 – DigiFunk: Rückruf per Sprache
+
+Wunsch 06.12.2026 („Sprachbefehl Rückruf … jetzt umsetzen“).
+
+- **„Hey Digi, ruf Delta Oscar vier Alpha Delta Kilo“** – Rufzeichen nach ICAO-Alphabet, Ziffern
+  einzeln; die Auswertung versteht auch die deutsche Tafel („Dora Otto …“) und einzelne Buchstaben.
+  **„… ruf zwei sechs zwei eins zwei drei vier“** ruft eine DMR-ID (ab 6 Ziffern). Rufzeichen über die
+  Kontaktdaten; bei mehreren IDs die zuletzt gehörte, sonst die erste (`digifunk/spelling.py`).
+- **„Hey Digi, Rückruf“** / „ruf zurück“: zuletzt gehörte Station privat; **„Hey Digi, zurück“**:
+  zum Kanal vor dem Rückruf. Ohne Rückfrage, gesendet wird erst mit PTT; Quittung mit Rückweg.
+- Ein „ruf …“ ohne gültige Station wird nie als Talkgroup gedeutet.
+- **Sprachausgabe buchstabiert Rufzeichen** („Delta Oscar 4 Alpha Delta Kilo“), auch bei „Wer war das?“.
+- Wortschatz der Erkennung: nur ICAO dazu (deutsche Tafel bewusst nicht – Verwechslungsgefahr).
+- Tests: `tests/test_digifunk_sprachrueckruf_021246.py`.
+
 ## 0.2.1.245 – DigiFunk: Rückruf – Privatruf oder ihre TG, Station wählen oder eingeben
 
 Wunsch 06.12.2026 (Punkt 4, „wobei die Station ausgewählt oder konkret eingegeben werden kann“).

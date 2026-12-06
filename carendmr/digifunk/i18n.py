@@ -193,7 +193,7 @@ TEXTS: dict[str, dict[str, str]] = {
     "voice.where": {"de": "Verbunden: {channel}", "en": "Connected: {channel}"},
     "voice.no_channel": {"de": "Keine Talkgroup gewählt.", "en": "No talkgroup selected."},
     "voice.error": {"de": "Sprachassistent: {error}", "en": "Voice assistant: {error}"},
-    "voice.help": {"de": "Sprachbefehle: Talkgroup neun eins, Papagei, Favorit eins bis vier, Lautstärke achtzig, lauter, leiser, stumm, Ton an, A G C ein oder aus, wer war das, wo bin ich, QSO loggen, abbrechen.", "en": "Voice commands (German): Talkgroup neun eins, Papagei, Favorit eins … vier, Lautstärke achtzig, lauter, leiser, stumm, Ton an, A G C ein/aus, wer war das, wo bin ich, QSO loggen, abbrechen."},
+    "voice.help": {"de": "Sprachbefehle: Talkgroup neun eins, Papagei, Favorit eins bis vier, Lautstärke achtzig, lauter, leiser, stumm, Ton an, A G C ein oder aus, wer war das, wo bin ich, QSO loggen, Rückruf, ruf Delta Oscar vier Alpha Delta Kilo, zurück, abbrechen.", "en": "Voice commands (German): Talkgroup neun eins, Papagei, Favorit eins … vier, Lautstärke achtzig, lauter, leiser, stumm, Ton an, A G C ein/aus, wer war das, wo bin ich, QSO loggen, Rückruf, ruf Delta Oscar vier Alpha Delta Kilo, zurück, abbrechen."},
     # Logbuch (0.2.1.240)
     "page.logbook": {"de": "Logbuch", "en": "Logbook"},
     "log.log": {"de": "QSO loggen", "en": "Log QSO"},
@@ -248,6 +248,8 @@ TEXTS: dict[str, dict[str, str]] = {
     "cb.returned": {"de": "Zurück auf {channel}.", "en": "Back on {channel}."},
     "cb.back_to": {"de": "zurück: {channel}", "en": "back: {channel}"},
     "cb.no_id": {"de": "Für diese Station ist keine DMR-ID bekannt.", "en": "No DMR ID known for this station."},
+    "voice.calling": {"de": "Privatruf {call}. Senden mit PTT, zurück zu {back} mit „zurück“.", "en": "Private call {call}. Transmit with PTT, back to {back} with “back”."},
+    "voice.no_return": {"de": "Kein Rückweg – kein Rückruf aktiv.", "en": "Nothing to go back to – no call-back active."},
     # Kachel-Menü (0.2.1.241)
     "tile.favorites": {"de": "Favoriten", "en": "Favorites"},
     "tile.audio": {"de": "Audio", "en": "Audio"},

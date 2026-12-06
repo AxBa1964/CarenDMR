@@ -41,7 +41,7 @@ from carendmr.digifunk.menu_services import (
     MenuError,
     SystemPanel,
 )
-from carendmr.digifunk.radio import VOLUME_MAX, Channel
+from carendmr.digifunk.radio import VOLUME_MAX, Channel, back_label  # noqa: F401
 
 _log = logging.getLogger("carendmr.digifunk")
 
@@ -895,12 +895,6 @@ def qrz_result_text(done, language: str) -> str:
         return tr("log.qrz_failed", language, error=error)
     call, _sep, logid = str(result).partition(":")
     return tr("log.qrz_ok", language, call=call, logid=logid)
-
-
-def back_label(channel: Channel | None) -> str:
-    if channel is None:
-        return "–"
-    return channel.label() if channel.call_type == "group" else (channel.name or str(channel.talkgroup))
 
 
 def call_private_text(radio, channel: Channel, language: str) -> str:

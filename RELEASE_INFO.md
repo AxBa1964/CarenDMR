@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.245
+# CarenDMR 0.2.1.246
+
+DigiFunk: Rückruf per Sprache – „Hey Digi, ruf Delta Oscar vier Alpha Delta Kilo“, „Hey Digi, Rückruf“ und „Hey Digi, zurück“. Rufzeichen werden in der Quittung buchstabiert gesprochen.
+
+Aus 0.2.1.245:
 
 DigiFunk: Rückruf – im Logbuch eine gehörte Station privat anrufen oder auf ihre TG wechseln, oder eine Station per Rufzeichen/DMR-ID eingeben. Die Taste „zurück“ führt danach zum vorigen Kanal.
 

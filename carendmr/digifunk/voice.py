@@ -43,16 +43,24 @@ COMMAND_PHRASES = (
     "a g c", "automatik", "ein", "an", "aus",
     "hilfe", "abbrechen",
     "q s o", "loggen", "logbuch",
+    "ruf", "rufe", "anrufen", "rückruf", "ruf zurück", "zurück",
 )
 LOG_QSO = "log_qso"            # DigiFunk-eigener Befehl „QSO loggen“ (0.2.1.242)
 LOG_WORDS = ("loggen", "logbuch")
+# Rückruf per Sprache (0.2.1.246)
+CALL_STATION = "call_station"   # „ruf Delta Oscar vier …“ / „ruf zwei sechs zwei …“ → Wert: Rufzeichen/ID
+CALL_LAST = "call_last"         # „Rückruf“ / „ruf zurück“ → zuletzt gehörte Station
+RETURN = "return_previous"      # „zurück“ → Kanal vor dem Rückruf
+CALL_WORDS = ("ruf", "rufe", "anrufen")
 
 VOLUME_MAX = 200
 
 
 def vocabulary(favorite_names: list[str] | None = None) -> list[str]:
     """Fester Wortschatz für den Befehl (nach dem Weckwort bzw. nach der Sprechtaste)."""
-    phrases = [WAKE_PHRASE, *COMMAND_PHRASES, *box.DIGIT_PHRASES, *TENS_PHRASES,
+    from carendmr.digifunk.spelling import VOCABULARY as LETTERS
+
+    phrases = [WAKE_PHRASE, *COMMAND_PHRASES, *box.DIGIT_PHRASES, *TENS_PHRASES, *LETTERS,
                *box.favorite_phrases(favorite_names or [])]
     return list(dict.fromkeys(phrases))
 
@@ -161,6 +169,9 @@ def parse(text: str, favorites: list[tuple[str, str]] | None = None) -> Command 
         return None
     if any(word in words.split() for word in LOG_WORDS):
         return Command(LOG_QSO, "", text)
+    call = _parse_call(words.split(), text)
+    if call is not None:
+        return call if call.value or call.kind != CALL_STATION else None   # nie als TG deuten
     percent_said = "prozent" in words.split()
     command = box.parse_command(" ".join(w for w in words.split() if w != "prozent"), favorites)
     if command is None:
@@ -175,6 +186,27 @@ def parse(text: str, favorites: list[tuple[str, str]] | None = None) -> Command 
     if command.kind == box.TALKGROUP and len(command.value) == 1:
         return None     # eine einzelne Ziffer ist keine Talkgroup
     return command
+
+
+def _parse_call(words: list[str], text: str) -> Command | None:
+    """Rückruf-Befehle; None, wenn keiner gemeint ist."""
+    from carendmr.digifunk.spelling import spelled_station
+
+    if "rückruf" in words or (any(w in words for w in CALL_WORDS) and "zurück" in words):
+        return Command(CALL_LAST, "", text)
+    for index, word in enumerate(words):
+        if word in CALL_WORDS:
+            station = spelled_station(words[index + 1:])
+            # Rufzeichen braucht Buchstabe und Ziffer, eine DMR-ID mindestens 6 Ziffern.
+            if station.isdigit() and len(station) >= 6:
+                return Command(CALL_STATION, station, text)
+            if any(c.isalpha() for c in station) and any(c.isdigit() for c in station) \
+                    and 3 <= len(station) <= 10:
+                return Command(CALL_STATION, station, text)
+            return Command(CALL_STATION, "", text)      # „ruf …“ ohne gültige Station
+    if words == ["zurück"]:
+        return Command(RETURN, "", text)
+    return None
 
 
 @dataclass(frozen=True)
@@ -241,6 +273,15 @@ def execute(command: Command | None, radio, language: str = "de") -> Outcome:
         except LogbookError as error:
             return Outcome(str(error), done=False)
         return Outcome(tr("log.logged", language, call=result.callsign))
+    if kind in (CALL_STATION, CALL_LAST):
+        return _execute_call(kind, value, radio, language)
+    if kind == RETURN:
+        from carendmr.digifunk.radio import back_label
+
+        channel = radio.return_to_previous()
+        if channel is None:
+            return Outcome(tr("voice.no_return", language), done=False)
+        return Outcome(tr("cb.returned", language, channel=back_label(channel)))
     if kind == box.WHO:
         status = radio.status()
         heard = status.current or (status.recent[0] if status.recent else None)
@@ -251,9 +292,40 @@ def execute(command: Command | None, radio, language: str = "de") -> Outcome:
     return Outcome(tr("not_available", language), done=False)
 
 
+def _execute_call(kind: str, value: str, radio, language: str) -> Outcome:
+    """Privatruf per Sprache – ohne Rückfrage, gesendet wird erst mit PTT."""
+    from carendmr.digifunk.callback import CallbackError, find_stations
+    from carendmr.digifunk.radio import back_label
+
+    logbook = radio.logbook()
+    if logbook is None:
+        return Outcome(tr("log.not_available", language), done=False)
+    heard_ids = [s.source_id for s in logbook.stations()]
+    if kind == CALL_LAST:
+        if not heard_ids:
+            return Outcome(tr("nobody_heard", language), done=False)
+        summary = logbook.stations()[0]
+        dmr_id, callsign, timeslot = summary.source_id, summary.callsign, summary.last_timeslot
+    else:
+        try:
+            contacts = find_stations(logbook.root, value)
+        except CallbackError as error:
+            return Outcome(str(error), done=False)
+        # Mehrere DMR-IDs: die zuletzt gehörte nehmen, sonst die erste.
+        contact = min(contacts, key=lambda c: heard_ids.index(c.dmr_id) if c.dmr_id in heard_ids
+                      else len(heard_ids) + contacts.index(c))
+        dmr_id, callsign, timeslot = contact.dmr_id, contact.callsign, 2
+    channel = radio.call_private(dmr_id, callsign, timeslot)
+    return Outcome(tr("voice.calling", language, call=channel.name or dmr_id,
+                      back=back_label(radio.return_channel)))
+
+
 def spoken(text: str) -> str:
     """Quittung für die Sprachausgabe: „TG 91“ → „Talkgroup 9 1“, „%“ → „Prozent“."""
-    out = text.replace("%", " Prozent").replace("TG ", "Talkgroup ").replace("FAV ", "Favorit ")
+    from carendmr.digifunk.spelling import spell_for_speech
+
+    out = spell_for_speech(text)       # Rufzeichen buchstabiert (0.2.1.246)
+    out = out.replace("%", " Prozent").replace("TG ", "Talkgroup ").replace("FAV ", "Favorit ")
     words = []
     for word in out.split():
         words.append(" ".join(word) if word.isdigit() and len(word) > 3 else word)

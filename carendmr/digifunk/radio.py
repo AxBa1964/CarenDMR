@@ -500,6 +500,13 @@ class DigiFunkRadio:
                 _log.warning("Netz %s nicht sauber beendet: %s", backend.name, error)
 
 
+def back_label(channel: Channel | None) -> str:
+    """Kanal für „zurück: …“ – Gruppe mit Name, Privatruf mit Rufzeichen."""
+    if channel is None:
+        return "–"
+    return channel.label() if channel.call_type == "group" else (channel.name or str(channel.talkgroup))
+
+
 def format_age(seconds: float, language: str = "de") -> str:
     from carendmr.digifunk.i18n import tr
 

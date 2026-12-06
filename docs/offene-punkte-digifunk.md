@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.245. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.246. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -47,6 +47,8 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       angetastete Durchgänge nicht mehr unter „Zuletzt gehört“ auf? Einstellung „unter 1/2/3 s/aus“ wirkt?
 - [ ] **0.2.1.245 Rückruf:** Logbuch → Station markieren → „Privat anrufen“ / „Auf ihre TG“; „Station eingeben …“
       mit Rufzeichen (z. B. eigenes zweites Gerät) und mit DMR-ID. Kommt der Privatruf an? „zurück“ führt zum vorigen Kanal?
+- [ ] **0.2.1.246 Rückruf per Sprache:** „Hey Digi, ruf Delta Oscar vier Alpha Delta Kilo“ (eigenes Zweitgerät),
+      „… Rückruf“, „… zurück“. Versteht Vosk die ICAO-Wörter? Leiden andere Befehle (mehr Fehlerkennungen)?
 - [ ] **0.2.1.241 Kachel-Menü:** Menü als 4×2 Kacheln mit Symbolen, Kopfzeile mit Status. Drehen wandert
       Kachel für Kachel, Drücken öffnet; Pfeil hoch/runter springt eine Reihe. Lesbar, Farben ok?
 - [ ] **0.2.1.240 Logbuch:** Menü → Logbuch: Station wählen, „QSO loggen“ – steht in
@@ -114,7 +116,6 @@ Ergänzende Ideen von Claude (06.12.):
 - [ ] Weitere Betriebsarten: zuerst **M17** (freier Codec2, keine Firmware-Emulation); FM/SvxReflector
       teils vorhanden (`carendmr/svxreflector`); YSF/D-STAR viel Aufwand (D-STAR: Codec-Frage wie DMR).
 - [ ] Statistik und Diplome: Länder, Sendezeit, QSO-Zahl, Ansage „neues Land!“.
-- [ ] Sprachsteuerung auch für Rufe („Hey Digi, ruf DO4ADK“).
 
 Leitlinie: Barrierefreiheit (Ansagen, Sprachsteuerung), Update aus dem Menü und Bedienung ohne
 Codeplug sind der Vorsprung gegenüber anderen Geräten – bei jeder neuen Funktion mitdenken.
