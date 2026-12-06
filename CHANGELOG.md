@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.2.1.240 – DigiFunk: Logbuch – QSO loggen als ADIF-Datei, per UDP und an QRZ.com
+
+Wunsch 06.12.2026 (Ideensammlung, „ADIF und QRZ für DigiFunk – jetzt umsetzen“).
+
+- **Menü → Logbuch** (neue Seite, `digifunk/logbook.py` Qt-frei, `pages.LogbookPage`): zuletzt
+  gehörte Stationen (je Station eine Zeile mit TG, Alter, „QSO 06.12. 14:03“, „QRZ ✓“).
+  **„QSO loggen“** (mit Rückfrage) markiert die Station als gearbeitet (gleiche Historie wie der
+  Desktop) und gibt das QSO an jedes eingeschaltete Ziel:
+  - **ADIF-Datei** `data/digifunk_qsos.adi` – immer, zum Einlesen in jedes Logbuchprogramm;
+  - **ADIF per UDP** (WSJT-X-Format, wie im Desktop, `adif_udp.py`) – sofort;
+  - **QRZ.com Logbook** (`qrz/logbook.py`) – im Hintergrund, LOGID wird gespeichert, kein Doppel-Upload.
+  **„An QRZ.com senden“** holt einen fehlgeschlagenen oder späteren Upload nach.
+- Geloggt wird nur mit Rufzeichen (Stationen, die nur als DMR-ID bekannt sind, nicht) und mit
+  eigenem Rufzeichen aus der Station.
+- **Logbuch → Logbuch-Einstellungen:** ADIF-UDP ein/aus, UDP-Empfänger (Adresse:Port), QRZ.com
+  ein/aus, QRZ-Schlüssel eingeben (verdeckt, neuer Dialog `dialogs.TextDialog`, braucht Tastatur).
+  Gespeichert in denselben Dateien wie beim Desktop (`config/adif_udp.local.json`,
+  `config/qrz_logbook.local.json`); der Schlüssel erscheint nie in Anzeige oder Protokoll.
+- Desktop-Code unverändert (nur benutzt), Box unverändert.
+- Tests: `tests/test_digifunk_logbuch_021240.py`.
+
 ## 0.2.1.239 – DigiFunk: „Hey Digi“ auch beim Empfang (Echo-Unterdrückung, Absenken), Ton bei „Ich höre“
 
 Wunsch 06.12.2026 („wie im Auto“, Punkt 3 geprüft, „Weg so bauen, kurzer Ton bei Ich höre“).

@@ -331,3 +331,21 @@ je Wort und „Weckwort: Kandidat/nein“, nach dem Weckwort der erkannte Befehl
 Quittung, die DigiFunk zeigen würde (ausgeführt wird nichts). „Hey Digi“ erscheint z. B. als
 „hey d“ oder „handy“ – das ist richtig. Ende mit Strg+C.
 (`--box-voice-test` ist der Test der Box: Er kennt „Hey Digi“ nicht und macht daraus „t g“.)
+
+## 11. Logbuch: ADIF und QRZ.com (ab 0.2.1.240)
+
+Menü → **Logbuch** zeigt die zuletzt gehörten Stationen. Station wählen, **„QSO loggen“**,
+Rückfrage mit „Ja“ bestätigen. Jedes geloggte QSO steht in `~/CarenDMR/data/digifunk_qsos.adi`
+(z. B. per USB-Stick in jedes Logbuchprogramm einlesen). Geloggt wird nur, wenn das Rufzeichen
+der Gegenstation bekannt ist (Kontaktdaten aktuell?).
+
+Unter **Logbuch → Logbuch-Einstellungen** (Eingaben brauchen eine Tastatur):
+
+- **ADIF per UDP:** UDP-Empfänger auf den PC mit dem Logbuchprogramm stellen, z. B.
+  `192.168.1.20:2237`, dann einschalten. Im Logbuchprogramm den WSJT-X-UDP-Empfang auf
+  diesen Port einstellen. UDP meldet nur „gesendet“ – ob es ankam, zeigt das Logbuchprogramm.
+- **QRZ.com:** „QRZ-Schlüssel eingeben“ – den API Access Key aus QRZ.com (Logbook → Settings).
+  Er wird nur in `config/qrz_logbook.local.json` gespeichert. Der Upload läuft im Hintergrund;
+  danach zeigt die Liste „QRZ ✓“. Fehlgeschlagenes mit **„An QRZ.com senden“** nachholen.
+
+Protokoll: `logs/digifunk.log`, Zeile „Logbuch: QSO mit … geloggt (UDP: …, QRZ: …)“.

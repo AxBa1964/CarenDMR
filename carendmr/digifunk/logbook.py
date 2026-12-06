@@ -1,0 +1,275 @@
+"""Logbuch von DigiFunk (Qt-frei): QSO loggen → ADIF-Datei, ADIF-UDP, QRZ.com.
+
+Nutzt die vorhandenen Bausteine des Desktops unverändert:
+``QsoHistoryService`` (Empfangshistorie, „gearbeitet“, QRZ-LOGID),
+``adif_udp`` (WSJT-X-kompatibles UDP) und ``qrz.logbook`` (QRZ.com Logbook API).
+Die Einstellungen liegen in denselben Dateien wie beim Desktop
+(``config/adif_udp.local.json``, ``config/qrz_logbook.local.json``) – der
+QRZ-Schlüssel steht nur dort, nie im Protokoll oder in der Anzeige.
+
+Ein Druck auf „QSO loggen“ markiert die Station als gearbeitet, hängt den
+Datensatz an ``data/digifunk_qsos.adi`` an und schickt ihn an jedes
+eingeschaltete Ziel (UDP sofort, QRZ im Hintergrund).
+"""
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Callable
+
+from carendmr.adif_udp import AdifUdpConfig, AdifUdpError, AdifUdpService, build_adif
+from carendmr.digifunk.menu_services import BackgroundJob
+from carendmr.qrz.logbook import QrzLogbookConfig, QrzLogbookError, QrzLogbookService
+
+_log = logging.getLogger("carendmr.digifunk")
+
+ADIF_FILE = "digifunk_qsos.adi"
+UDP_FILE = "adif_udp.local.json"
+QRZ_FILE = "qrz_logbook.local.json"
+STATION_LIMIT = 30
+
+
+class LogbookError(ValueError):
+    """Klartext für die Anzeige (fehlendes Rufzeichen, falsche Eingabe …)."""
+
+
+@dataclass(frozen=True)
+class LogResult:
+    callsign: str
+    worked_at: str
+    adif_file: Path
+    udp: str = ""            # "" = aus, sonst "gesendet an host:port" oder Fehlertext
+    udp_ok: bool = False
+    qrz_started: bool = False
+    errors: tuple[str, ...] = field(default_factory=tuple)
+
+
+def is_callsign(text: str) -> bool:
+    """Rufzeichen statt bloßer DMR-ID (unbekannte Stationen zeigen nur Ziffern)."""
+    text = str(text or "").strip()
+    return bool(text) and not text.isdigit() and any(c.isalpha() for c in text)
+
+
+def parse_host_port(text: str) -> tuple[str, int]:
+    """„192.168.1.20:2237“ oder „192.168.1.20“ (Port 2237) → (Adresse, Port)."""
+    text = str(text or "").strip()
+    if not text:
+        raise LogbookError("Adresse fehlt.")
+    host, sep, port_text = text.rpartition(":")
+    if not sep:
+        host, port_text = text, "2237"
+    host = host.strip()
+    if not host or " " in host:
+        raise LogbookError("Adresse ist ungültig.")
+    try:
+        port = int(port_text)
+    except ValueError as error:
+        raise LogbookError("Port ist ungültig.") from error
+    if not 1 <= port <= 65535:
+        raise LogbookError("Port muss zwischen 1 und 65535 liegen.")
+    return host, port
+
+
+def adif_header_and_record(adif_text: str) -> tuple[str, str]:
+    header, _sep, record = adif_text.partition("<EOH>")
+    return header + "<EOH>", record
+
+
+class DigiLogbook:
+    """QSOs loggen und an die eingeschalteten Ziele weitergeben."""
+
+    def __init__(self, project_root: Path, history, *,
+                 station_callsign: Callable[[], str] | None = None,
+                 qrz: QrzLogbookService | None = None,
+                 adif_udp: AdifUdpService | None = None,
+                 run_async: Callable[[Callable[[], None]], None] | None = None) -> None:
+        self.root = Path(project_root)
+        self.history = history
+        config = self.root / "config"
+        self.udp_path = config / UDP_FILE
+        self.qrz_path = config / QRZ_FILE
+        self.adif_udp = adif_udp or AdifUdpService(self.udp_path)
+        self.qrz = qrz or QrzLogbookService(self.qrz_path)
+        self._station_callsign = station_callsign or self._load_station_callsign
+        self.job = BackgroundJob(run_async)
+
+    # ------------------------------------------------------------ Angaben
+    @property
+    def adif_path(self) -> Path:
+        return self.root / "data" / ADIF_FILE
+
+    def _load_station_callsign(self) -> str:
+        from carendmr.application.station_settings_service import StationSettingsService
+
+        return StationSettingsService(self.root).station_callsign()
+
+    def station_callsign(self) -> str:
+        try:
+            own = str(self._station_callsign() or "").strip().upper()
+        except Exception as error:
+            raise LogbookError(f"Eigenes Rufzeichen nicht lesbar: {error}") from error
+        if not own:
+            raise LogbookError("Eigenes Rufzeichen fehlt (Menü → System → Ersteinrichtung).")
+        return own
+
+    def stations(self, limit: int = STATION_LIMIT) -> tuple:
+        """Zuletzt gehörte Stationen (je Station eine Zeile, neueste zuerst)."""
+        try:
+            return tuple(self.history.list_station_summaries(limit=limit))
+        except Exception as error:
+            _log.warning("Logbuch: Historie nicht lesbar: %s", error)
+            return ()
+
+    def qrz_logid(self, summary) -> str:
+        if not summary.worked_at or not summary.callsign:
+            return ""
+        try:
+            return self.history.qrz_logid(summary.callsign, summary.worked_at)
+        except Exception:
+            return ""
+
+    # ------------------------------------------------------- Einstellungen
+    def udp_config(self) -> AdifUdpConfig:
+        try:
+            return AdifUdpConfig.load(self.udp_path)
+        except AdifUdpError as error:
+            _log.warning("ADIF-UDP-Einstellungen: %s", error)
+            return AdifUdpConfig()
+
+    def qrz_config(self) -> QrzLogbookConfig:
+        try:
+            return QrzLogbookConfig.load(self.qrz_path)
+        except QrzLogbookError as error:
+            _log.warning("QRZ-Einstellungen: %s", error)
+            return QrzLogbookConfig()
+
+    def udp_enabled(self) -> bool:
+        return self.udp_config().enabled
+
+    def qrz_ready(self) -> bool:
+        cfg = self.qrz_config()
+        return cfg.enabled and bool(cfg.api_key)
+
+    def qrz_has_key(self) -> bool:
+        return bool(self.qrz_config().api_key)
+
+    def set_udp_enabled(self, enabled: bool) -> AdifUdpConfig:
+        cfg = self.udp_config()
+        cfg = AdifUdpConfig(bool(enabled), cfg.host, cfg.port)
+        cfg.save(self.udp_path)
+        return cfg
+
+    def set_udp_target(self, text: str) -> AdifUdpConfig:
+        host, port = parse_host_port(text)
+        cfg = AdifUdpConfig(self.udp_config().enabled, host, port)
+        cfg.save(self.udp_path)
+        return cfg
+
+    def set_qrz_enabled(self, enabled: bool) -> QrzLogbookConfig:
+        cfg = self.qrz_config()
+        if enabled and not cfg.api_key:
+            raise LogbookError("Erst den QRZ-Schlüssel eingeben.")
+        cfg = QrzLogbookConfig(bool(enabled), cfg.api_key)
+        cfg.save(self.qrz_path)
+        return cfg
+
+    def set_qrz_key(self, key: str) -> QrzLogbookConfig:
+        key = str(key or "").strip()
+        if not key:
+            raise LogbookError("Schlüssel fehlt.")
+        if any(c.isspace() for c in key):
+            raise LogbookError("Schlüssel enthält Leerzeichen.")
+        cfg = QrzLogbookConfig(True, key)      # Schlüssel eingegeben → gleich einschalten
+        cfg.save(self.qrz_path)
+        return cfg
+
+    # -------------------------------------------------------------- Loggen
+    def _check(self, summary) -> str:
+        callsign = str(summary.callsign or "").strip().upper()
+        if not is_callsign(callsign):
+            raise LogbookError("Ohne Rufzeichen kann nicht geloggt werden (nur DMR-ID bekannt).")
+        return callsign
+
+    def _adif(self, summary, callsign: str, own: str, qso_at: datetime) -> str:
+        return build_adif(callsign=callsign, station_callsign=own, qso_at=qso_at,
+                          talkgroup=summary.last_talkgroup, timeslot=summary.last_timeslot,
+                          name=summary.name, country=summary.country)
+
+    def _append_file(self, adif_text: str) -> None:
+        header, record = adif_header_and_record(adif_text)
+        path = self.adif_path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        new = not path.exists() or path.stat().st_size == 0
+        with path.open("a", encoding="utf-8", newline="\n") as handle:
+            if new:
+                handle.write("DigiFunk QSOs (CarenDMR)\n" + header + "\n")
+            handle.write(record + "\n")
+
+    def log_qso(self, summary) -> LogResult:
+        """QSO jetzt loggen: gearbeitet markieren, ADIF-Datei, UDP, QRZ (Hintergrund)."""
+        callsign = self._check(summary)
+        own = self.station_callsign()
+        worked_at = self.history.mark_worked(
+            summary.source_id, callsign=callsign, name=summary.name, city=summary.city,
+            state=summary.state, country=summary.country,
+            talkgroup=summary.last_talkgroup, timeslot=summary.last_timeslot,
+        )
+        qso_at = datetime.fromisoformat(worked_at)
+        if qso_at.tzinfo is None:
+            qso_at = qso_at.replace(tzinfo=timezone.utc)
+        errors: list[str] = []
+        adif_text = self._adif(summary, callsign, own, qso_at)
+        try:
+            self._append_file(adif_text)
+        except OSError as error:
+            errors.append(f"ADIF-Datei: {error}")
+        udp, udp_ok = "", False
+        if self.udp_enabled():
+            try:
+                host, port, _size = self.adif_udp.send_qso(
+                    callsign=callsign, station_callsign=own, qso_at=qso_at,
+                    talkgroup=summary.last_talkgroup, timeslot=summary.last_timeslot,
+                    name=summary.name, country=summary.country)
+                udp, udp_ok = f"{host}:{port}", True
+            except AdifUdpError as error:
+                udp = str(error)
+                errors.append(str(error))
+        qrz_started = False
+        if self.qrz_ready():
+            qrz_started = self._start_qrz(summary.source_id, callsign, own, qso_at, worked_at,
+                                          summary.last_talkgroup, summary.last_timeslot)
+        _log.info("Logbuch: QSO mit %s um %s geloggt (UDP: %s, QRZ: %s)", callsign, worked_at,
+                  udp or "aus", "läuft" if qrz_started else "aus")
+        return LogResult(callsign, worked_at, self.adif_path, udp, udp_ok, qrz_started, tuple(errors))
+
+    def send_qrz(self, summary) -> bool:
+        """Gearbeitetes QSO (nachträglich) an QRZ.com; False, wenn schon eine Übertragung läuft."""
+        callsign = self._check(summary)
+        if not summary.worked or not summary.worked_at:
+            raise LogbookError("Erst das QSO loggen.")
+        if not self.qrz_ready():
+            raise LogbookError("QRZ.com ist nicht eingerichtet (Logbuch → Einstellungen).")
+        if self.qrz_logid(summary):
+            raise LogbookError("Dieses QSO ist schon bei QRZ.com.")
+        own = self.station_callsign()
+        qso_at = datetime.fromisoformat(summary.worked_at)
+        if qso_at.tzinfo is None:
+            qso_at = qso_at.replace(tzinfo=timezone.utc)
+        return self._start_qrz(summary.source_id, callsign, own, qso_at, summary.worked_at,
+                               summary.last_talkgroup, summary.last_timeslot)
+
+    def _start_qrz(self, source_id: int, callsign: str, own: str, qso_at: datetime,
+                   worked_at: str, talkgroup: int, timeslot: int) -> bool:
+        def work() -> str:
+            result = self.qrz.insert_dmr_qso(callsign=callsign, station_callsign=own, qso_at=qso_at,
+                                             talkgroup=talkgroup, timeslot=timeslot)
+            self.history.record_qrz_log(source_id, callsign, worked_at, result.logid)
+            return f"{callsign}:{result.logid}"
+
+        return self.job.start("qrz", work)
+
+    def take_result(self):
+        """(Name, Ergebnis, Fehlertext) der QRZ-Übertragung einmal nach Abschluss."""
+        return self.job.take_result()

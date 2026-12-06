@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
     QGridLayout,
     QHBoxLayout,
     QLabel,
+    QLineEdit,
     QPushButton,
     QScrollArea,
     QScroller,
@@ -262,6 +263,49 @@ class ConfirmDialog(FocusDialog):
     @classmethod
     def ask(cls, parent: QWidget | None, language: str, question: str) -> bool:
         return cls(parent, language, question).exec() == QDialog.DialogCode.Accepted
+
+
+class TextDialog(QDialog):
+    """Texteingabe (Adresse, Schlüssel) – braucht eine Tastatur am Gerät (0.2.1.240).
+
+    ``secret`` zeigt nur Punkte; der eingegebene Text steht danach in ``text``.
+    """
+
+    def __init__(self, parent: QWidget | None, language: str, title: str,
+                 value: str = "", *, secret: bool = False, hint: str = "") -> None:
+        super().__init__(parent)
+        self.setModal(True)
+        self.setWindowTitle(title)
+        self.setStyleSheet(STYLE)
+        self.resize(800, 300)
+        layout = QVBoxLayout(self)
+        heading = QLabel(title)
+        heading.setObjectName("title")
+        layout.addWidget(heading)
+        self.edit = QLineEdit(value)
+        self.edit.setAccessibleName(title)
+        if secret:
+            self.edit.setEchoMode(QLineEdit.EchoMode.Password)
+        self.edit.returnPressed.connect(self.accept)
+        layout.addWidget(self.edit)
+        if hint:
+            note = QLabel(hint)
+            note.setObjectName("hint")
+            note.setWordWrap(True)
+            layout.addWidget(note)
+        row = QHBoxLayout()
+        ok = QPushButton(tr("ok", language))
+        ok.clicked.connect(self.accept)
+        cancel = QPushButton(tr("cancel", language))
+        cancel.clicked.connect(self.reject)
+        row.addWidget(ok)
+        row.addWidget(cancel)
+        layout.addLayout(row)
+        self.edit.setFocus()
+
+    @property
+    def text(self) -> str:
+        return self.edit.text().strip()
 
 
 class ChoiceDialog(FocusDialog):

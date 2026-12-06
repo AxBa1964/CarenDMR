@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.239
+# CarenDMR 0.2.1.240
+
+DigiFunk: Neue Menüseite „Logbuch“ – gehörte Station wählen, „QSO loggen“: landet in einer ADIF-Datei und, wenn eingeschaltet, per UDP im Logbuchprogramm und bei QRZ.com. Einstellungen unter Logbuch → Logbuch-Einstellungen.
+
+Aus 0.2.1.239:
 
 DigiFunk: Sprachassistent hört auch während eines Empfangs zu (Echo-Unterdrückung mit livekit, Empfang wird beim Sprechen abgesenkt); kurzer Ton bei „Ich höre …“. Am Pi erneut `bash packaging/install_digifunk.sh --sprache`.
 

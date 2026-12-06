@@ -66,7 +66,7 @@ def contacts_label(state: ContactsState, language: str) -> str:
     return f"{tr('contacts_update', language)} ({detail})"
 
 
-MENU_PAGES = ("favorites", "audio", "keys", "system")
+MENU_PAGES = ("favorites", "audio", "logbook", "keys", "system")
 BROWSE_MENU = "menu"        # Eintrag „Menü“ in der Drehliste der Hauptansicht
 
 
@@ -77,7 +77,7 @@ def _browse_key(entry) -> tuple | str:
 
 
 class MenuDialog(FocusDialog):
-    """Hauptmenü: Seiten Favoriten, Audio, Tasten belegen, System; Sprache, Kontakte."""
+    """Hauptmenü: Seiten Favoriten, Audio, Logbuch, Tasten belegen, System; Sprache, Kontakte."""
 
     def __init__(self, parent: QWidget | None, language: str,
                  contacts: ContactsState | None = None, focus: str = "favorites") -> None:
@@ -437,6 +437,9 @@ class DigiFunkWindow(QMainWindow):
         if key == "audio":
             return pages.AudioPage(self, lang, self.radio, self.radio.audio_controls(),
                                    self.settings.settings.volume_step)
+        if key == "logbook":
+            logbook = self.radio.logbook()
+            return pages.LogbookPage(self, lang, logbook) if logbook is not None else None
         if key == "keys":
             if self.bindings is None:
                 self.bindings = KeyBindings(self.settings.path.parent.parent)

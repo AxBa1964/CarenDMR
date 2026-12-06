@@ -810,3 +810,260 @@ class SettingsPage(Page):
     def done(self, result: int) -> None:
         self._timer.stop()
         super().done(result)
+
+
+# ---------------------------------------------------------------- Logbuch
+def _local_time(stamp: str) -> str:
+    from datetime import datetime
+
+    try:
+        return datetime.fromisoformat(stamp).astimezone().strftime("%d.%m. %H:%M")
+    except (TypeError, ValueError):
+        return ""
+
+
+def station_text(summary, language: str, logid: str = "") -> str:
+    """Eine Zeile der Logbuchliste, z. B. „DO4ADK Anna · TG 262 · vor 3 Min. · QSO 06.12. 14:03 · QRZ“."""
+    from carendmr.digifunk.radio import _age_seconds, format_age
+
+    parts = [f"{summary.callsign or summary.source_id} {summary.name}".strip(),
+             f"TG {summary.last_talkgroup}",
+             format_age(_age_seconds(summary.last_heard_at), language)]
+    if summary.worked and summary.worked_at:
+        parts.append(tr("log.worked", language, time=_local_time(summary.worked_at)))
+    if logid:
+        parts.append("QRZ ✓")
+    return " · ".join(parts)
+
+
+class LogbookPage(Page):
+    """Menü → Logbuch: gehörte Station wählen, „QSO loggen“ (ADIF-Datei, UDP, QRZ.com)."""
+
+    def __init__(self, parent: QWidget | None, language: str, logbook) -> None:
+        super().__init__(parent, language, tr("page.logbook", language))
+        self.logbook = logbook
+        self.selected: int | None = None
+        self.stations: tuple = ()
+        left = QVBoxLayout()
+        self.targets_label = QLabel()
+        self.targets_label.setWordWrap(True)
+        left.addWidget(self.targets_label)
+        self.list_area, self.list_column = make_scroll(left)
+        self.body.addLayout(left, 3)
+        side = QVBoxLayout()
+        self.log_button = QPushButton(tr("log.log", language))
+        self.log_button.clicked.connect(self.log_current)
+        self.qrz_button = QPushButton(tr("log.send_qrz", language))
+        self.qrz_button.clicked.connect(self.send_qrz)
+        self.settings_button = QPushButton(tr("log.settings", language))
+        self.settings_button.clicked.connect(self.open_settings)
+        for widget in (self.log_button, self.qrz_button, self.settings_button):
+            side.addWidget(widget)
+        side.addStretch(1)
+        self.body.addLayout(side, 2)
+        self.list_buttons: list[QPushButton] = []
+        self.rebuild()
+        self._timer = QTimer(self)
+        self._timer.timeout.connect(self.poll)
+        self._timer.start(JOB_POLL_MS)
+
+    def targets_text(self) -> str:
+        lang = self.language
+        targets = [tr("log.target_file", lang)]
+        udp = self.logbook.udp_config()
+        if udp.enabled:
+            targets.append(f"UDP {udp.host}:{udp.port}")
+        if self.logbook.qrz_ready():
+            targets.append("QRZ.com")
+        return tr("log.targets", lang, targets=" · ".join(targets))
+
+    def rebuild(self) -> None:
+        for button in self.list_buttons:
+            button.setParent(None)
+            button.deleteLater()
+        self.list_buttons = []
+        while self.list_column.count():
+            self.list_column.takeAt(0)
+        self.stations = self.logbook.stations()
+        if not self.stations:
+            self.selected = None
+            empty = QLabel(tr("nobody_heard", self.language))
+            self.list_column.addWidget(empty)
+        elif self.selected is None or self.selected >= len(self.stations):
+            self.selected = 0
+        for index, summary in enumerate(self.stations):
+            button = QPushButton(station_text(summary, self.language, self.logbook.qrz_logid(summary)))
+            button.setCheckable(True)
+            button.setChecked(index == self.selected)
+            button.clicked.connect(lambda _=False, i=index: self.mark(i))
+            self.list_column.addWidget(button)
+            self.list_buttons.append(button)
+        self.list_column.addStretch(1)
+        self.targets_label.setText(self.targets_text())
+        self._update_buttons()
+        if self.selected is not None and self.list_buttons:
+            self.list_buttons[self.selected].setFocus()
+            self.list_area.ensureWidgetVisible(self.list_buttons[self.selected])
+        else:
+            self.settings_button.setFocus()
+
+    def mark(self, index: int) -> None:
+        self.selected = index
+        for i, button in enumerate(self.list_buttons):
+            button.setChecked(i == index)
+        self._update_buttons()
+
+    def _current(self):
+        if self.selected is None or not self.stations:
+            self.show_message(tr("log.none_selected", self.language))
+            return None
+        return self.stations[self.selected]
+
+    def _update_buttons(self) -> None:
+        summary = self.stations[self.selected] if self.selected is not None and self.stations else None
+        busy = self.logbook.job.running
+        self.log_button.setEnabled(summary is not None)
+        self.qrz_button.setEnabled(
+            summary is not None and not busy and self.logbook.qrz_ready()
+            and bool(summary.worked) and not self.logbook.qrz_logid(summary))
+
+    def log_current(self) -> None:
+        from carendmr.digifunk.logbook import LogbookError
+
+        summary = self._current()
+        if summary is None:
+            return
+        name = summary.callsign or str(summary.source_id)
+        if not ConfirmDialog.ask(self, self.language, tr("log.confirm", self.language, call=name)):
+            return
+        try:
+            result = self.logbook.log_qso(summary)
+        except LogbookError as error:
+            self.show_message(str(error))
+            return
+        lang = self.language
+        parts = [tr("log.logged", lang, call=result.callsign)]
+        if result.udp_ok:
+            parts.append(tr("log.udp_sent", lang, target=result.udp))
+        if result.qrz_started:
+            parts.append(tr("log.qrz_running", lang))
+        parts.extend(result.errors)
+        self.show_message(" ".join(parts))
+        self.rebuild()
+
+    def send_qrz(self) -> None:
+        from carendmr.digifunk.logbook import LogbookError
+
+        summary = self._current()
+        if summary is None:
+            return
+        try:
+            started = self.logbook.send_qrz(summary)
+        except LogbookError as error:
+            self.show_message(str(error))
+            return
+        self.show_message(tr("log.qrz_running" if started else "log.qrz_busy", self.language))
+        self._update_buttons()
+
+    def poll(self) -> None:
+        done = self.logbook.take_result()
+        if done is not None:
+            _name, result, error = done
+            if error:
+                self.show_message(tr("log.qrz_failed", self.language, error=error))
+            else:
+                call, _sep, logid = str(result).partition(":")
+                self.show_message(tr("log.qrz_ok", self.language, call=call, logid=logid))
+            self.rebuild()
+        else:
+            self._update_buttons()
+
+    def open_settings(self) -> None:
+        page = LogbookSettingsPage(self, self.language, self.logbook)
+        if self.isFullScreen():
+            page.show_fullscreen_like(self)
+        page.exec()             # Zurück führt wieder auf die Seite Logbuch
+        self.rebuild()
+        self.settings_button.setFocus()
+
+    def done(self, result: int) -> None:
+        self._timer.stop()
+        super().done(result)
+
+
+class LogbookSettingsPage(Page):
+    """Logbuch → Einstellungen: ADIF-UDP und QRZ.com (dieselben Dateien wie der Desktop)."""
+
+    def __init__(self, parent: QWidget | None, language: str, logbook) -> None:
+        super().__init__(parent, language, tr("log.settings", language))
+        self.logbook = logbook
+        _area, column = make_scroll(self.body)
+        self.udp_button = QPushButton()
+        self.udp_button.setCheckable(True)
+        self.udp_button.clicked.connect(self.toggle_udp)
+        self.udp_target_button = QPushButton()
+        self.udp_target_button.clicked.connect(self.edit_udp_target)
+        self.qrz_button = QPushButton()
+        self.qrz_button.setCheckable(True)
+        self.qrz_button.clicked.connect(self.toggle_qrz)
+        self.qrz_key_button = QPushButton()
+        self.qrz_key_button.clicked.connect(self.edit_qrz_key)
+        for widget in (self.udp_button, self.udp_target_button, self.qrz_button, self.qrz_key_button):
+            column.addWidget(widget)
+        self.hint = QLabel(tr("log.settings_hint", language, path=str(logbook.adif_path)))
+        self.hint.setObjectName("hint")
+        self.hint.setWordWrap(True)
+        column.addWidget(self.hint)
+        column.addStretch(1)
+        self.update_texts()
+        self.udp_button.setFocus()
+
+    def _run(self, work: Callable[[], object]) -> bool:
+        from carendmr.digifunk.logbook import LogbookError
+
+        try:
+            work()
+        except (LogbookError, OSError) as error:
+            self.show_message(str(error))
+            return False
+        finally:
+            self.update_texts()
+        return True
+
+    def toggle_udp(self) -> None:
+        self._run(lambda: self.logbook.set_udp_enabled(not self.logbook.udp_enabled()))
+
+    def toggle_qrz(self) -> None:
+        self._run(lambda: self.logbook.set_qrz_enabled(not self.logbook.qrz_ready()))
+
+    def _ask_text(self, title: str, value: str = "", *, secret: bool = False, hint: str = "") -> str | None:
+        from carendmr.digifunk.dialogs import TextDialog
+
+        dialog = TextDialog(self, self.language, title, value, secret=secret, hint=hint)
+        if dialog.exec() != TextDialog.DialogCode.Accepted:
+            return None
+        return dialog.text
+
+    def edit_udp_target(self) -> None:
+        cfg = self.logbook.udp_config()
+        text = self._ask_text(tr("log.udp_target_title", self.language), f"{cfg.host}:{cfg.port}",
+                              hint=tr("log.udp_target_hint", self.language))
+        if text is not None and self._run(lambda: self.logbook.set_udp_target(text)):
+            self.show_message(tr("log.saved", self.language))
+
+    def edit_qrz_key(self) -> None:
+        text = self._ask_text(tr("log.qrz_key_title", self.language), secret=True,
+                              hint=tr("log.qrz_key_hint", self.language))
+        if text is not None and self._run(lambda: self.logbook.set_qrz_key(text)):
+            self.show_message(tr("log.saved", self.language))
+
+    def update_texts(self) -> None:
+        lang = self.language
+        udp = self.logbook.udp_config()
+        self.udp_button.setChecked(udp.enabled)
+        self.udp_button.setText(tr("log.udp_on" if udp.enabled else "log.udp_off", lang))
+        self.udp_target_button.setText(tr("log.udp_target", lang, target=f"{udp.host}:{udp.port}"))
+        ready = self.logbook.qrz_ready()
+        self.qrz_button.setChecked(ready)
+        self.qrz_button.setText(tr("log.qrz_on" if ready else "log.qrz_off", lang))
+        self.qrz_key_button.setText(tr("log.qrz_key_set" if self.logbook.qrz_has_key() else "log.qrz_key_missing", lang))

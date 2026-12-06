@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.239. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.240. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -39,6 +39,9 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       („Sprachbefehl“ belegen, Taste V) probieren; Fehlauslösungen und Quittung melden (Pi-Abschnitt 10).
       Pi 06.12. (0.2.1.238): „Hey Digi“ + Befehl gehen auf 9990 und in den Pausen auf TG 91. Offen:
       Quittung per Sprache hörbar? Fehlauslösungen?
+- [ ] **0.2.1.240 Logbuch:** Menü → Logbuch: Station wählen, „QSO loggen“ – steht in
+      `data/digifunk_qsos.adi`? UDP an das Logbuchprogramm im Heimnetz und QRZ.com (Schlüssel unter
+      Logbuch-Einstellungen) ankommen? Pi-Abschnitt 11.
 - [ ] **0.2.1.230 Systeminfo:** WLAN mit Signal, Speicher, Karte, CPU-Temperatur, Laufzeit,
       Pi-Modell, Pi OS stimmen? Zurück → Seite System.
 
@@ -70,8 +73,6 @@ Zurzeit keine.
 
 Ziel: „richtig guter DMR-Client“, später weitere digitale Sprachbetriebsarten. Reihenfolge = Vorschlag.
 
-- [ ] **QSOs als ADIF, per UDP, an QRZ.com** (sehr gut / hoch): im Desktop vorhanden (`adif_udp.py`,
-      `qrz/logbook.py`, Logbuch) – für DigiFunk anbinden.
 - [ ] **Timer für Funkrunden** (sehr gut / hoch): Erinnerung + automatisch auf die TG umschalten, nicht automatisch senden.
 - [ ] **Konfigurationspakete** (sehr gut / hoch): Station, Favoriten, Tasten, Einstellungen als eine Datei
       exportieren/importieren (Sicherung, Zweitgerät, Carens Box) – Passwort nie im Paket.

@@ -119,6 +119,17 @@ def apply_saved_audio(project_root: Path, operation) -> bool:
     return True
 
 
+def make_logbook(core):
+    """Logbuch zum Funkkern (Empfangshistorie des Kerns) oder None."""
+    try:
+        from carendmr.digifunk.logbook import DigiLogbook
+
+        return DigiLogbook(Path(core.project_root), core.receive_service.history)
+    except Exception as error:   # Logbuch darf den Start nie verhindern
+        _log.warning("Logbuch nicht verfügbar: %s", error)
+        return None
+
+
 class DmrBackend:
     """DMR über BrandMeister – dünne Hülle um ``BoxOperation``."""
 
@@ -144,10 +155,12 @@ class DmrBackend:
         self._op = operation
         self._names = names
         self.audio = None
+        self.logbook = None
         if core is not None:
             from carendmr.digifunk.menu_services import AudioControls
 
             self.audio = AudioControls(core, operation)   # Menüseite „Audio“ (0.2.1.221)
+            self.logbook = make_logbook(core)               # Menüseite „Logbuch“ (0.2.1.240)
 
     def connect(self, channel: Channel) -> bool:
         return bool(self._op.connect(channel.talkgroup, channel.timeslot, channel.call_type))
@@ -252,6 +265,10 @@ class DigiFunkRadio:
     def audio_controls(self):
         """Audio-Einstellungen des aktuellen Netzes oder None."""
         return getattr(self.backend, "audio", None)
+
+    def logbook(self):
+        """Logbuch des aktuellen Netzes (``DigiLogbook``) oder None."""
+        return getattr(self.backend, "logbook", None)
 
     # ------------------------------------------------------------ Kanäle
     def favorites(self) -> tuple[Channel, ...]:
