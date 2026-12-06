@@ -39,9 +39,6 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       („Sprachbefehl“ belegen, Taste V) probieren; Fehlauslösungen und Quittung melden (Pi-Abschnitt 10).
       Pi 06.12. (0.2.1.238): „Hey Digi“ + Befehl gehen auf 9990 und in den Pausen auf TG 91. Offen:
       Quittung per Sprache hörbar? Fehlauslösungen?
-- [ ] **0.2.1.239 „Hey Digi“ beim Empfang + Ton:** erneut `bash packaging/install_digifunk.sh --sprache`
-      (livekit). Auf TG 91 während eines Durchgangs „Hey Digi, Lautstärke achtzig“: wird der Empfang
-      leiser, kommt der Befehl? Sonst „Hey Digi“ – Ton – Befehl. Gespräche im Raum lösen etwas aus? (Pi-Abschnitt 10)
 - [ ] **0.2.1.230 Systeminfo:** WLAN mit Signal, Speicher, Karte, CPU-Temperatur, Laufzeit,
       Pi-Modell, Pi OS stimmen? Zurück → Seite System.
 

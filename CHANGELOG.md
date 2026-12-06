@@ -22,6 +22,7 @@ Wunsch 06.12.2026 („wie im Auto“, Punkt 3 geprüft, „Weg so bauen, kurzer 
 - Probe (Testsätze, nachgebildeter Raumhall, laufender Funk, nicht am Pi): 6 von 6 Befehlen
   erkannt; von 6 Gegenproben schaltete keine etwas um (zwei gaben nur den Ton).
 - Tests: `tests/test_digifunk_echo_empfang_021239.py`.
+- **Pi-Test 06.12.2026:** auf TG 91 im Vielbetrieb gelingen etwa 95 % der Versuche – Nutzer sehr zufrieden.
 
 ## 0.2.1.238 – DigiFunk – Quittung hörbar, Weckwort großzügiger
 
