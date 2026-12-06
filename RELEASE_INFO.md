@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.235
+# CarenDMR 0.2.1.236
+
+DigiFunk: Sprachtest „--digifunk-sprachtest“ zeigt Mikrofon-Pegel, gehörte Sätze, Weckwort „Hey Digi“ und erkannte Befehle – zur Fehlersuche am Pi, ohne zu funken.
+
+Aus 0.2.1.235:
 
 DigiFunk: Sprachassistent „Hey Digi“ – Weckwort und Sprechtaste, Befehle für Talkgroup, Favoriten, Lautstärke und AGC, Quittung per Anzeige und/oder Sprache. Einschalten unter Menü → System → Einstellungen; Einrichtung am Pi mit install_digifunk.sh --sprache.
 

@@ -130,6 +130,10 @@ class VoiceAssistant:
         self._wake_thread: threading.Thread | None = None
         self._loaded = False
         self.error = ""
+        # Für den Sprachtest (--digifunk-sprachtest) und das Protokoll:
+        self.on_sentence: Callable[[list[tuple[str, float]], bool, float], None] | None = None
+        self.level_peak = 0.0                    # höchster Pegel seit dem letzten Abholen
+        self._blocked_logged: bool | None = None
 
     # ------------------------------------------------------------- Zustand
     @property
@@ -279,8 +283,14 @@ class VoiceAssistant:
         except Exception as error:
             self._report(error)
             return
+        _log.info("Sprachassistent bereit (Weckwort %s)", "ein" if self.wake_enabled else "aus")
         while not self._closed.is_set() and self.enabled:
-            if not self.wake_enabled or self._blocked() or self._working.is_set():
+            blocked = self._blocked()
+            if blocked != self._blocked_logged:
+                self._blocked_logged = blocked
+                _log.info("Weckwort: %s", "pausiert (Empfang, Senden, Quittung oder Mikrofon-Test)"
+                          if blocked else "hört zu")
+            if not self.wake_enabled or blocked or self._working.is_set():
                 time.sleep(IDLE_POLL)
                 continue
             try:
@@ -337,6 +347,8 @@ class VoiceAssistant:
                         break
                     continue
                 data = np.asarray(block, dtype="float32").reshape(-1)
+                if data.size:
+                    self.level_peak = max(self.level_peak, float(np.max(np.abs(data))))
                 sentence.append(data)
                 kept += data.size
                 while kept - sentence[0].size >= limit:
@@ -344,7 +356,15 @@ class VoiceAssistant:
                 pcm = (np.clip(data, -1.0, 1.0) * 32767.0).astype("<i2").tobytes()
                 if rec.AcceptWaveform(pcm):
                     words = result_words(rec.Result())
-                    if voice.has_wake_word(words):
+                    wake = voice.has_wake_word(words)
+                    if words:
+                        # Nur DEBUG: Gespräche im Raum gehören nicht ins Protokoll.
+                        _log.debug("Gehört: %s (Weckwort: %s)", " ".join(w for w, _ in words),
+                                  "ja" if wake else "nein")
+                    if self.on_sentence is not None:
+                        peak = max((float(np.max(np.abs(b))) for b in sentence if b.size), default=0.0)
+                        self.on_sentence(words, wake, peak)
+                    if wake:
                         _log.info("Weckwort erkannt: %s", " ".join(w for w, _ in words))
                         stop.set()
                         return np.concatenate(sentence)

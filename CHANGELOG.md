@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.1.236 – DigiFunk – Sprachtest
+
+- DigiFunk: neuer **Sprachtest** `python main.py --digifunk-sprachtest` (Wunsch 06.12.2026,
+  Pi-Test: in DigiFunk tat sich beim Sprachassistenten nichts). Prüft genau den Weg von
+  DigiFunk ohne zu funken: Mikrofon der Audio-Seite mit Mikrofon-Pegel, Vosk, Weckwort.
+  Zeigt laufend den Mikrofon-Pegel, jeden gehörten Satz mit Sicherheit je Wort und
+  „Weckwort: JA/nein“, nach dem Weckwort den erkannten Befehl und die Quittung, die DigiFunk
+  zeigen würde (ausgeführt wird nichts). Startet nicht, solange DigiFunk läuft.
+- Hinweis im Test: „Hey Digi“ erscheint als „heidi“ (so schreibt Vosk es ohne festen
+  Wortschatz). `--box-voice-test` kennt „Hey Digi“ nicht und macht daraus „t g“.
+- Protokoll `logs/digifunk.log`: „Sprachassistent bereit“, „Weckwort: hört zu“ bzw.
+  „pausiert (Empfang, Senden, Quittung oder Mikrofon-Test)“. Gehörte Sätze ohne Weckwort
+  nur auf DEBUG, nicht im Protokoll.
+- Neu: `carendmr/digifunk/voice_test.py`; `VoiceAssistant.on_sentence` und `level_peak`.
+- Tests: `tests/test_digifunk_sprachtest_021236.py`.
+
 ## 0.2.1.235 – DigiFunk – Sprachassistent „Hey Digi“
 
 - DigiFunk: **Sprachassistent „Hey Digi“** (Wunsch 06.12.2026, Konzept B9). Neu unter

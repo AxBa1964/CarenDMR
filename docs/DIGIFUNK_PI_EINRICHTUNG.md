@@ -287,4 +287,19 @@ ausgelöst („Hallo Dieter …“, „Digitalfunk macht Spaß“, „Kennst du 
 Mit festem Wortschatz löste dagegen fast jeder Satz aus; darum wird das Weckwort frei
 gesucht und erst der Befehl mit festem Wortschatz erkannt. Am Pi mit echtem Mikrofon und
 Raumgeräuschen prüfen; löst es zu oft aus, Weckwort aus und Sprechtaste nutzen.
-Protokoll: `logs/` (Zeilen „Weckwort erkannt“, „Sprachbefehl: …“).
+Protokoll: `logs/digifunk.log` (Zeilen „Sprachassistent bereit“, „Weckwort: hört zu/pausiert“,
+„Weckwort erkannt“, „Sprachbefehl: …“). Gesprochenes ohne Weckwort kommt nicht ins Protokoll.
+
+**Sprachtest (ab 0.2.1.236):** prüft genau den Weg von DigiFunk, ohne zu funken. DigiFunk
+vorher beenden (das Mikrofon geht nur einmal auf), dann:
+
+```bash
+cd ~/CarenDMR
+.venv/bin/python main.py --digifunk-sprachtest
+```
+
+Angezeigt werden alle paar Sekunden der Mikrofon-Pegel, jeder gehörte Satz mit Sicherheit
+je Wort und „Weckwort: JA/nein“, nach dem Weckwort der erkannte Befehl mit der Quittung,
+die DigiFunk zeigen würde (ausgeführt wird nichts). „Hey Digi“ erscheint als „heidi“ –
+so schreibt Vosk es ohne festen Wortschatz, das ist richtig. Ende mit Strg+C.
+(`--box-voice-test` ist der Test der Box: Er kennt „Hey Digi“ nicht und macht daraus „t g“.)

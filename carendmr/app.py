@@ -44,6 +44,11 @@ def _build_parser() -> argparse.ArgumentParser:
         help="DigiFunk: Bedienfeld am GPIO prüfen (Tasten, Drehregler, LEDs), Ende mit Strg+C",
     )
     parser.add_argument(
+        "--digifunk-sprachtest",
+        action="store_true",
+        help="DigiFunk: Sprachassistent prüfen (Mikrofon, Weckwort „Hey Digi“, Befehle), Ende mit Strg+C",
+    )
+    parser.add_argument(
         "--fenster",
         action="store_true",
         help="mit --digifunk: im Fenster statt im Vollbild (zum Testen am PC)",
@@ -308,6 +313,10 @@ def run(argv: Sequence[str] | None = None) -> int:
             return run_gpio_test()
         finally:
             lock.release()
+    if args.digifunk_sprachtest:
+        from carendmr.digifunk.voice_test import run_voice_test
+
+        return run_voice_test(project_root)
     if args.fenster and not args.digifunk:
         print("--fenster ist nur zusammen mit --digifunk zulässig.", file=sys.stderr)
         return 2
