@@ -364,3 +364,18 @@ Per Sprache (ab 0.2.1.246): **„Hey Digi, ruf Delta Oscar vier Alpha Delta Kilo
 Ziffern einzeln) oder **„… ruf zwei sechs zwei eins zwei drei vier“** (DMR-ID), **„Hey Digi, Rückruf“**
 (zuletzt gehörte Station) und **„Hey Digi, zurück“**. Ohne Rückfrage – gesendet wird erst mit PTT.
 Rufzeichen in der Quittung werden buchstabiert gesprochen.
+
+## 12. Funkrunden (ab 0.2.1.247)
+
+**Favoriten → „Funkrunden …“**: Runde anlegen mit Name, Talkgroup, Zeitschlitz, Wochentagen und
+Uhrzeit. DigiFunk **erinnert** vorher (aus, 5, 10, 15 oder 30 Minuten) und **schaltet zur Uhrzeit auf
+die TG um** (abschaltbar: „nur erinnern“). **Gesendet wird nie automatisch.** Läuft gerade eine
+Sendung, wartet die Umschaltung bis danach; bis 10 Minuten nach Beginn wird noch umgeschaltet.
+Die Taste **„zurück“** (oder „Hey Digi, zurück“) führt zum Kanal vor der Runde. Meldungen erscheinen
+20 Sekunden in der Hauptansicht und werden bei Rückmeldung „Sprache“ auch gesprochen.
+
+Gespeichert in `config/digifunk_runden.local.json`. Uhrzeit des Pi prüfen:
+
+```bash
+timedatectl
+```

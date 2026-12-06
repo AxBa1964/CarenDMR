@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.1.247 – DigiFunk: Timer für Funkrunden
+
+Wunsch 06.12.2026 („Sprachbefehl Rückruf und timer jetzt umsetzen“).
+
+- **Favoriten → „Funkrunden …“**: Runden anlegen, ändern, löschen – Name, Talkgroup, Zeitschlitz,
+  Wochentage, Uhrzeit, Erinnerung (aus/5/10/15/30 Min. vorher), „auf TG umschalten“ ein/aus, aktiv.
+  Die Seite zeigt die nächste Runde.
+- **Erinnerung** und **Umschalten zur Uhrzeit** in der Hauptansicht (Meldung 20 s, bei Rückmeldung
+  „Sprache“ auch gesprochen). **Nie automatisch senden.** Während einer Sendung wird nicht
+  umgeschaltet; bis 10 Minuten nach Beginn wird nachgeholt. Jedes Ereignis nur einmal.
+- Umschalten wie beim Rückruf mit Rückweg: „zurück“ führt zum vorigen Kanal, die Runde wird nicht
+  als „letzter Kanal“ gespeichert.
+- Qt-frei in `digifunk/rounds.py` (`RoundsStore`, `RoundScheduler`), gespeichert in
+  `config/digifunk_runden.local.json` (kaputte Einträge werden übersprungen).
+- Tests: `tests/test_digifunk_funkrunden_021247.py`.
+
 ## 0.2.1.246 – DigiFunk: Rückruf per Sprache
 
 Wunsch 06.12.2026 („Sprachbefehl Rückruf … jetzt umsetzen“).

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.246
+# CarenDMR 0.2.1.247
+
+DigiFunk: Timer für Funkrunden – unter Favoriten → „Funkrunden …“ Runden mit Wochentagen und Uhrzeit anlegen. DigiFunk erinnert vorher und schaltet zur Uhrzeit auf die TG um; gesendet wird nie automatisch, „zurück“ führt zum vorigen Kanal.
+
+Aus 0.2.1.246:
 
 DigiFunk: Rückruf per Sprache – „Hey Digi, ruf Delta Oscar vier Alpha Delta Kilo“, „Hey Digi, Rückruf“ und „Hey Digi, zurück“. Rufzeichen werden in der Quittung buchstabiert gesprochen.
 

@@ -58,10 +58,16 @@ class FavoritesPage(Page):
     """Favoriten wählen, anlegen, löschen, sortieren, TS/Rufart, FAV 1–4."""
 
     def __init__(self, parent: QWidget | None, language: str, editor: FavoritesEditor,
-                 on_select: Callable[[Channel], None]) -> None:
+                 on_select: Callable[[Channel], None],
+                 rounds_page: Callable[[QWidget], "Page"] | None = None) -> None:
         super().__init__(parent, language, tr("page.favorites", language))
         self.editor = editor
         self.on_select = on_select
+        self.rounds_page = rounds_page
+        if rounds_page is not None:                 # Funkrunden (0.2.1.247)
+            self.rounds_button = QPushButton(tr("rnd.open", language))
+            self.rounds_button.clicked.connect(self.open_rounds)
+            self.add_footer_button(self.rounds_button)
         self.editor.seed_defaults()
         self.selected: int | None = 0 if self.editor.favorites() else None
 
@@ -187,6 +193,13 @@ class FavoritesPage(Page):
         if self._current() is not None:
             self._run(lambda: self.editor.toggle_call_type(self.selected))
             self.rebuild()
+
+    def open_rounds(self) -> None:
+        page = self.rounds_page(self)
+        if self.isFullScreen():
+            page.show_fullscreen_like(self)
+        page.exec()             # Zurück führt wieder auf die Seite Favoriten
+        self.rounds_button.setFocus()
 
     def put_on_hotlist(self, slot: int) -> None:
         channel = self._current()
@@ -1224,3 +1237,257 @@ class LogbookSettingsPage(Page):
         self.qrz_button.setChecked(ready)
         self.qrz_button.setText(tr("log.qrz_on" if ready else "log.qrz_off", lang))
         self.qrz_key_button.setText(tr("log.qrz_key_set" if self.logbook.qrz_has_key() else "log.qrz_key_missing", lang))
+
+
+# ------------------------------------------------------------- Funkrunden
+def round_text(item, language: str) -> str:
+    """„Mo, Mi 19:30 · Rundspruch NI“ / „TG 2623 · 5 Min. vorher · umschalten“ (zwei Zeilen)."""
+    from carendmr.digifunk.rounds import days_text
+
+    head = f"{days_text(item.days, language)} {item.start} · {item.label()}"
+    parts = [f"TG {item.talkgroup}"] if item.name else []
+    parts.append(tr("rnd.remind_short", language, minutes=item.remind_minutes) if item.remind_minutes
+                 else tr("rnd.no_remind", language))
+    parts.append(tr("rnd.switch_short" if item.switch else "rnd.no_switch_short", language))
+    if not item.enabled:
+        parts.append(tr("rnd.disabled_short", language))
+    return head + "\n" + " · ".join(parts)
+
+
+class RoundsPage(Page):
+    """Favoriten → Funkrunden: Liste, neu, ändern, löschen (0.2.1.247)."""
+
+    def __init__(self, parent: QWidget | None, language: str, store, scheduler=None) -> None:
+        super().__init__(parent, language, tr("page.rounds", language))
+        self.store = store
+        self.scheduler = scheduler
+        self.selected: int | None = None
+        self.rounds: tuple = ()
+        left = QVBoxLayout()
+        self.next_label = QLabel()
+        self.next_label.setWordWrap(True)
+        left.addWidget(self.next_label)
+        self.list_area, self.list_column = make_scroll(left)
+        self.body.addLayout(left, 3)
+        side = QVBoxLayout()
+        self.new_button = QPushButton(tr("rnd.new", language))
+        self.new_button.clicked.connect(self.add_new)
+        self.edit_button = QPushButton(tr("rnd.edit", language))
+        self.edit_button.clicked.connect(self.edit_current)
+        self.remove_button = QPushButton(tr("rnd.remove", language))
+        self.remove_button.clicked.connect(self.remove_current)
+        for widget in (self.new_button, self.edit_button, self.remove_button):
+            side.addWidget(widget)
+        hint = QLabel(tr("rnd.hint", language))
+        hint.setObjectName("hint")
+        hint.setWordWrap(True)
+        side.addWidget(hint)
+        side.addStretch(1)
+        self.body.addLayout(side, 2)
+        self.list_buttons: list[QPushButton] = []
+        self.rebuild()
+
+    def rebuild(self) -> None:
+        from datetime import datetime
+
+        for button in self.list_buttons:
+            button.setParent(None)
+            button.deleteLater()
+        self.list_buttons = []
+        while self.list_column.count():
+            self.list_column.takeAt(0)
+        self.rounds = self.store.load()
+        if not self.rounds:
+            self.selected = None
+            self.list_column.addWidget(QLabel(tr("rnd.none", self.language)))
+        elif self.selected is None or self.selected >= len(self.rounds):
+            self.selected = 0
+        for index, item in enumerate(self.rounds):
+            button = QPushButton(round_text(item, self.language))
+            button.setCheckable(True)
+            button.setChecked(index == self.selected)
+            button.clicked.connect(lambda _=False, i=index: self.mark(i))
+            self.list_column.addWidget(button)
+            self.list_buttons.append(button)
+        self.list_column.addStretch(1)
+        upcoming = self.scheduler.next_start(datetime.now()) if self.scheduler is not None else None
+        self.next_label.setText(
+            tr("rnd.next", self.language, name=upcoming.round.label(),
+               when=upcoming.at.strftime("%d.%m. %H:%M")) if upcoming else tr("rnd.next_none", self.language))
+        self.edit_button.setEnabled(self.selected is not None)
+        self.remove_button.setEnabled(self.selected is not None)
+        (self.list_buttons[self.selected] if self.selected is not None else self.new_button).setFocus()
+
+    def mark(self, index: int) -> None:
+        self.selected = index
+        for i, button in enumerate(self.list_buttons):
+            button.setChecked(i == index)
+
+    def _edit(self, item) -> None:
+        page = RoundEditPage(self, self.language, self.store, item)
+        if self.isFullScreen():
+            page.show_fullscreen_like(self)
+        if page.exec() == RoundEditPage.DialogCode.Accepted and page.saved is not None:
+            ids = [r.id for r in self.store.load()]
+            self.selected = ids.index(page.saved.id) if page.saved.id in ids else None
+            self.show_message(tr("rnd.saved", self.language, name=page.saved.label()))
+        self.rebuild()
+
+    def add_new(self) -> None:
+        from carendmr.digifunk.rounds import Round
+
+        self._edit(Round())
+
+    def edit_current(self) -> None:
+        if self.selected is not None and self.rounds:
+            self._edit(self.rounds[self.selected])
+
+    def remove_current(self) -> None:
+        if self.selected is None or not self.rounds:
+            return
+        item = self.rounds[self.selected]
+        if ConfirmDialog.ask(self, self.language, tr("rnd.confirm_remove", self.language, name=item.label())):
+            self.store.remove(item.id)
+            self.show_message(tr("rnd.removed", self.language, name=item.label()))
+            self.rebuild()
+
+
+class RoundEditPage(Page):
+    """Eine Funkrunde bearbeiten; „Speichern“ übernimmt, „Zurück“ verwirft."""
+
+    def __init__(self, parent: QWidget | None, language: str, store, item) -> None:
+        super().__init__(parent, language, tr("page.round_edit", language))
+        from carendmr.digifunk.rounds import WEEKDAYS
+
+        self.store = store
+        self.draft = item
+        self.saved = None
+        _area, column = make_scroll(self.body)
+        grid = QGridLayout()
+        self.name_button = QPushButton()
+        self.name_button.clicked.connect(self.edit_name)
+        self.tg_button = QPushButton()
+        self.tg_button.clicked.connect(self.edit_talkgroup)
+        self.ts_button = QPushButton()
+        self.ts_button.clicked.connect(self.toggle_timeslot)
+        self.time_button = QPushButton()
+        self.time_button.clicked.connect(self.edit_time)
+        self.remind_button = QPushButton()
+        self.remind_button.clicked.connect(self.next_remind)
+        self.switch_button = QPushButton()
+        self.switch_button.setCheckable(True)
+        self.switch_button.clicked.connect(self.toggle_switch)
+        self.enabled_button = QPushButton()
+        self.enabled_button.setCheckable(True)
+        self.enabled_button.clicked.connect(self.toggle_enabled)
+        grid.addWidget(self.name_button, 0, 0)
+        grid.addWidget(self.tg_button, 0, 1)
+        grid.addWidget(self.time_button, 1, 0)
+        grid.addWidget(self.ts_button, 1, 1)
+        days = QHBoxLayout()
+        self.day_buttons: list[QPushButton] = []
+        for index, name in enumerate(WEEKDAYS.get(language, WEEKDAYS["de"])):
+            button = QPushButton(name)
+            button.setCheckable(True)
+            button.clicked.connect(lambda _=False, d=index: self.toggle_day(d))
+            days.addWidget(button)
+            self.day_buttons.append(button)
+        grid.addLayout(days, 2, 0, 1, 2)
+        grid.addWidget(self.remind_button, 3, 0)
+        grid.addWidget(self.switch_button, 3, 1)
+        grid.addWidget(self.enabled_button, 4, 0)
+        self.save_button = QPushButton(tr("rnd.save", language))
+        self.save_button.clicked.connect(self.save)
+        grid.addWidget(self.save_button, 4, 1)
+        column.addLayout(grid)
+        column.addStretch(1)
+        self.update_texts()
+        self.name_button.setFocus()
+
+    def _set(self, **changes) -> None:
+        from dataclasses import replace
+
+        self.draft = replace(self.draft, **changes)
+        self.update_texts()
+
+    def _ask_text(self, title: str, value: str = "", hint: str = "") -> str | None:
+        from carendmr.digifunk.dialogs import TextDialog
+
+        dialog = TextDialog(self, self.language, title, value, hint=hint)
+        if dialog.exec() != TextDialog.DialogCode.Accepted:
+            return None
+        return dialog.text
+
+    def _ask_talkgroup(self) -> int | None:
+        pad = NumberPad(self, self.language)
+        pad.setStyleSheet(self.styleSheet())
+        if pad.exec() != NumberPad.DialogCode.Accepted:
+            return None
+        return pad.talkgroup()
+
+    def edit_name(self) -> None:
+        text = self._ask_text(tr("rnd.name_title", self.language), self.draft.name)
+        if text is not None:
+            self._set(name=text[:40])
+
+    def edit_talkgroup(self) -> None:
+        talkgroup = self._ask_talkgroup()
+        if talkgroup:
+            self._set(talkgroup=talkgroup)
+
+    def edit_time(self) -> None:
+        from carendmr.digifunk.rounds import RoundsError, parse_time
+
+        text = self._ask_text(tr("rnd.time_title", self.language), self.draft.start,
+                              hint=tr("rnd.time_hint", self.language))
+        if text is None:
+            return
+        try:
+            self._set(start=parse_time(text).strftime("%H:%M"))
+        except RoundsError as error:
+            self.show_message(str(error))
+
+    def toggle_timeslot(self) -> None:
+        self._set(timeslot=1 if self.draft.timeslot == 2 else 2)
+
+    def toggle_day(self, day: int) -> None:
+        days = set(self.draft.days) ^ {day}
+        self._set(days=tuple(sorted(days)))
+
+    def next_remind(self) -> None:
+        from carendmr.digifunk.rounds import REMIND_CHOICES
+
+        current = self.draft.remind_minutes
+        index = REMIND_CHOICES.index(current) if current in REMIND_CHOICES else 0
+        self._set(remind_minutes=REMIND_CHOICES[(index + 1) % len(REMIND_CHOICES)])
+
+    def toggle_switch(self) -> None:
+        self._set(switch=not self.draft.switch)
+
+    def toggle_enabled(self) -> None:
+        self._set(enabled=not self.draft.enabled)
+
+    def save(self) -> None:
+        from carendmr.digifunk.rounds import RoundsError
+
+        try:
+            self.saved = self.store.put(self.draft)
+        except RoundsError as error:
+            self.show_message(str(error))
+            return
+        self.accept()
+
+    def update_texts(self) -> None:
+        lang, item = self.language, self.draft
+        self.name_button.setText(tr("rnd.name", lang, name=item.name or "–"))
+        self.tg_button.setText(tr("rnd.talkgroup", lang, talkgroup=item.talkgroup or "–"))
+        self.ts_button.setText(f"TS{item.timeslot}")
+        self.time_button.setText(tr("rnd.time", lang, time=item.start))
+        for index, button in enumerate(self.day_buttons):
+            button.setChecked(index in item.days)
+        self.remind_button.setText(tr("rnd.remind", lang, minutes=item.remind_minutes)
+                                   if item.remind_minutes else tr("rnd.no_remind", lang))
+        self.switch_button.setChecked(item.switch)
+        self.switch_button.setText(tr("rnd.switch_on" if item.switch else "rnd.switch_off", lang))
+        self.enabled_button.setChecked(item.enabled)
+        self.enabled_button.setText(tr("rnd.enabled_on" if item.enabled else "rnd.enabled_off", lang))

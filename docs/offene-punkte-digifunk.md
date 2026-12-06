@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.246. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.247. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -49,6 +49,9 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       mit Rufzeichen (z. B. eigenes zweites Gerät) und mit DMR-ID. Kommt der Privatruf an? „zurück“ führt zum vorigen Kanal?
 - [ ] **0.2.1.246 Rückruf per Sprache:** „Hey Digi, ruf Delta Oscar vier Alpha Delta Kilo“ (eigenes Zweitgerät),
       „… Rückruf“, „… zurück“. Versteht Vosk die ICAO-Wörter? Leiden andere Befehle (mehr Fehlerkennungen)?
+- [ ] **0.2.1.247 Funkrunden:** Favoriten → „Funkrunden …“, Testrunde in 7 Minuten mit 5 Min. Erinnerung anlegen.
+      Kommt die Erinnerung, wird zur Uhrzeit umgeschaltet (nicht gesendet), führt „zurück“ zum vorigen Kanal?
+      Pi-Uhrzeit vorher mit `timedatectl` prüfen.
 - [ ] **0.2.1.241 Kachel-Menü:** Menü als 4×2 Kacheln mit Symbolen, Kopfzeile mit Status. Drehen wandert
       Kachel für Kachel, Drücken öffnet; Pfeil hoch/runter springt eine Reihe. Lesbar, Farben ok?
 - [ ] **0.2.1.240 Logbuch:** Menü → Logbuch: Station wählen, „QSO loggen“ – steht in
@@ -85,7 +88,6 @@ Zurzeit keine.
 
 Ziel: „richtig guter DMR-Client“, später weitere digitale Sprachbetriebsarten. Reihenfolge = Vorschlag.
 
-- [ ] **Timer für Funkrunden** (sehr gut / hoch): Erinnerung + automatisch auf die TG umschalten, nicht automatisch senden.
 - [ ] **Konfigurationspakete** (sehr gut / hoch): Station, Favoriten, Tasten, Einstellungen als eine Datei
       exportieren/importieren (Sicherung, Zweitgerät, Carens Box) – Passwort nie im Paket.
 - [ ] **Rufzeichen suchen und melden** (gut / hoch), z. B. DO4ADK: über Last-Heard (`tg_monitor/activity_service.py`).

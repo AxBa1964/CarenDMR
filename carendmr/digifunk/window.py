@@ -43,6 +43,7 @@ from carendmr.version import get_version
 _log = logging.getLogger("carendmr.digifunk")
 
 REFRESH_MS = 200
+ROUNDS_CHECK_SECONDS = 15.0  # Funkrunden: so oft auf fällige Erinnerung/Start prüfen
 PANEL_MS = 40               # Bedienfeld abholen und LEDs blinken lassen
 BROWSE_SECONDS = 5.0        # Drehregler: markierter Favorit wartet so lange auf Drücken
 COMMAND_MESSAGE_SECONDS = 6.0  # „Ich höre …“ so lange zeigen (Befehl dauert höchstens 5 s)
@@ -267,6 +268,10 @@ class DigiFunkWindow(QMainWindow):
         self.tx_warning = TxWarning(self.radio.tx_limit_seconds,
                                     lambda: self.settings.settings.tx_warning_seconds,
                                     tone=self.play_tx_warning)     # Vorwarnung (0.2.1.243)
+        from carendmr.digifunk.rounds import RoundScheduler, RoundsStore
+
+        self.rounds = RoundScheduler(RoundsStore(self.settings.path.parent.parent))   # 0.2.1.247
+        self._rounds_checked = 0.0
         self.voice = None                       # Sprachassistent (attach_voice, 0.2.1.235)
         self.speech = None
         self.setWindowTitle("DigiFunk")
@@ -394,6 +399,45 @@ class DigiFunkWindow(QMainWindow):
         else:
             self.radio.perform(action, volume_step=self.settings.settings.volume_step)
         self.refresh()
+
+    def check_rounds(self, now: datetime | None = None) -> None:
+        """Funkrunden: erinnern und zur Uhrzeit auf die TG umschalten – nie senden (0.2.1.247).
+
+        Beim Senden wird nicht umgeschaltet; das geschieht beim nächsten Prüfen nach dem
+        Durchgang (bis 10 Minuten nach Beginn). Der Rückweg („zurück“) gilt wie beim Rückruf.
+        """
+        lang = self.language
+        try:
+            events = self.rounds.due(now or datetime.now())
+        except Exception as error:
+            _log.warning("Funkrunden nicht prüfbar: %s", error)
+            return
+        for event in events:
+            item = event.round
+            if event.kind == "remind":
+                self.round_notice(tr("rnd.reminder", lang, minutes=item.remind_minutes,
+                                     name=item.label(), talkgroup=item.talkgroup))
+                self.rounds.done(event)
+                continue
+            here = self.radio.channel
+            on_it = here is not None and here.call_type == "group" and here.talkgroup == item.talkgroup
+            if item.switch and not on_it:
+                status = self._last_status
+                if status is not None and status.transmitting:
+                    continue                    # nicht mitten im Senden umschalten
+                self.radio.select(Channel(item.talkgroup, "", item.timeslot, "group"), temporary=True)
+                text = tr("rnd.started", lang, name=item.label(), talkgroup=item.talkgroup)
+            else:
+                text = tr("rnd.starts", lang, name=item.label(), talkgroup=item.talkgroup)
+            _log.info("Funkrunde %s: %s", item.label(), text)
+            self.round_notice(text)
+            self.rounds.done(event)
+
+    def round_notice(self, text: str) -> None:
+        """Funkrunde: immer anzeigen (länger), gesprochen, wenn die Quittung Sprache nutzt."""
+        self.show_message(text, seconds=20.0)
+        if self.speech is not None and self.settings.settings.voice_feedback in ("speech", "both"):
+            self.speech.say(text, self.language)
 
     def return_from_callback(self) -> None:
         """Taste „zurück“ in der Hauptansicht: nach Rückruf zum vorigen Kanal (0.2.1.245)."""
@@ -639,18 +683,21 @@ class DigiFunkWindow(QMainWindow):
         except Exception:
             return None
 
-    def build_page(self, key: str):
+    def build_page(self, key: str, parent=None):
         """Menüseite bauen (getrennt von ``open_page`` für Tests)."""
         from carendmr.digifunk import pages
         from carendmr.digifunk.menu_services import FavoritesEditor, SystemPanel
 
         lang = self.language
+        if key == "rounds":
+            return pages.RoundsPage(parent or self, lang, self.rounds.store, self.rounds)
         if key == "favorites":
             service = self.radio.favorites_service
             if service is None:
                 return None
             editor = FavoritesEditor(service, self.radio.network, self.radio.backend.channel_name)
-            return pages.FavoritesPage(self, lang, editor, self.radio.select)
+            return pages.FavoritesPage(self, lang, editor, self.radio.select,
+                                       rounds_page=lambda parent: self.build_page("rounds", parent))
         if key == "audio":
             return pages.AudioPage(self, lang, self.radio, self.radio.audio_controls(),
                                    self.settings.settings.volume_step)
@@ -933,6 +980,9 @@ class DigiFunkWindow(QMainWindow):
         self.render(status, lang)
         self.handle_voice_events()
         self.poll_logbook()
+        if time.monotonic() - self._rounds_checked >= ROUNDS_CHECK_SECONDS:
+            self._rounds_checked = time.monotonic()
+            self.check_rounds()
         finished = self.contacts.take_finished() if self.contacts is not None else None
         if finished is not None:
             if finished.error:
