@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.229 – DigiFunk – Schieberegler für Lautstärke und Mikrofon
+
+- **Schieberegler für Pegel (Wunsch 06.12.):** Lautstärke und Mikrofon-Verstärkung sind auf der Audio-Seite zusätzlich zu − und + ein Schieberegler auf dem blauen Balken, mit weißem Griff an der Wertstelle. Touch: antippen oder ziehen. Tastatur: Pfeil links/rechts.
+- **Drehregler:** Balken markieren (gelber Rand) → Drücken = Wert ändern (grüner Rand, Drehen stellt in Schritten wie −/+) → Drücken = fertig. Doppelklick oder lang verlässt erst den Ändern-Modus, beim nächsten Mal geht es wie gewohnt zurück.
+- **Hauptansicht:** Der Lautstärke-Balken lässt sich ebenfalls per Touch ziehen. Dasselbe Bedienelement (`LevelSlider`) gilt künftig überall, wo ein Pegel eingestellt wird.
+- Mikrofon-Verstärkung −20 bis +24 dB in 2-dB-Schritten (Grenzen des Sendedienstes). Box unverändert. Tests `tests/test_digifunk_schieberegler_021229.py`.
+
 ## 0.2.1.228 – DigiFunk – „Tasten belegen“ neu, „FAV“ statt „Hotlist“
 
 - **„Tasten belegen“ neu aufgebaut (Wunsch 06.12.):** Die Liste geht über die volle Breite, je Taste eine Zeile: „R1“ | „kurz: FAV 1“ | „lang: –“. Nichts wird mehr abgeschnitten. „Drehrichtung: normal/umgekehrt“ und „Werkseinstellung“ sind klein unten neben „Zurück“.

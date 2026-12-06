@@ -21,7 +21,6 @@ from PySide6.QtWidgets import (
     QHBoxLayout,
     QLabel,
     QMainWindow,
-    QProgressBar,
     QPushButton,
     QVBoxLayout,
     QWidget,
@@ -30,7 +29,7 @@ from PySide6.QtWidgets import (
 from carendmr.digifunk.actions import HOTLIST_ACTIONS, Action
 from carendmr.digifunk.bindings import KeyBindings
 from carendmr.digifunk.contacts import ContactsState, ContactUpdater, format_updated
-from carendmr.digifunk.dialogs import ConfirmDialog, FocusDialog, NumberPad
+from carendmr.digifunk.dialogs import ConfirmDialog, FocusDialog, LevelSlider, NumberPad
 from carendmr.digifunk.i18n import tr
 from carendmr.digifunk.panel import Panel, PanelEvent
 from carendmr.digifunk.radio import VOLUME_MAX, Channel, DigiFunkRadio, RadioStatus, format_age
@@ -220,8 +219,10 @@ class DigiFunkWindow(QMainWindow):
         bottom = QHBoxLayout()
         self.volume_down = QPushButton("−")
         self.volume_down.clicked.connect(lambda: self.trigger(Action.VOLUME_DOWN))
-        self.volume_bar = QProgressBar()
-        self.volume_bar.setRange(0, VOLUME_MAX)
+        self.volume_bar = LevelSlider(0, VOLUME_MAX, self.settings.settings.volume_step,
+                                      self._slide_volume,
+                                      lambda v: f"{tr('volume', self.language)} {v} %")
+        self.volume_bar.setFocusPolicy(Qt.FocusPolicy.NoFocus)   # Hauptansicht: Touch und +/−
         self.volume_up = QPushButton("+")
         self.volume_up.clicked.connect(lambda: self.trigger(Action.VOLUME_UP))
         self.mute_button = QPushButton()
@@ -264,6 +265,11 @@ class DigiFunkWindow(QMainWindow):
         else:
             self.radio.perform(action, volume_step=self.settings.settings.volume_step)
         self.refresh()
+
+    def _slide_volume(self, value: int) -> int:
+        result = self.radio.set_volume(value)
+        self.refresh()
+        return result
 
     def ptt_down(self) -> None:
         if not self.radio.ptt_pressed():
@@ -488,16 +494,24 @@ class DigiFunkWindow(QMainWindow):
             elif event.kind == "button":
                 self.press_button(event.name, event.press)
             return
+        focus = modal.focusWidget()
         if event.kind == "rotate":
+            if isinstance(focus, LevelSlider) and focus.editing:
+                focus.step_by(event.steps)      # Schieberegler im Ändern-Modus: Drehen stellt
+                return
             key = Qt.Key.Key_Down if event.steps > 0 else Qt.Key.Key_Up
             QApplication.sendEvent(modal, QKeyEvent(QEvent.Type.KeyPress, key,
                                                     Qt.KeyboardModifier.NoModifier))
         elif event.kind == "knob":
+            if isinstance(focus, LevelSlider) and focus.editing and event.press in ("long", "double"):
+                focus.set_editing(False)        # erst den Schieberegler verlassen
+                return
             if event.press in ("long", "double"):
                 modal.reject() if isinstance(modal, QDialog) else modal.close()
                 return
-            focus = modal.focusWidget()
-            if isinstance(focus, QAbstractButton):
+            if isinstance(focus, LevelSlider):
+                focus.knob_press()              # Wert ändern ein/aus
+            elif isinstance(focus, QAbstractButton):
                 focus.click()
             else:
                 QApplication.sendEvent(modal, QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_Return,
@@ -627,8 +641,7 @@ class DigiFunkWindow(QMainWindow):
         else:
             self.recent_label.setText(f"{tr('last_heard', lang)}: {tr('nobody_heard', lang)}")
 
-        self.volume_bar.setValue(max(0, min(VOLUME_MAX, status.volume)))
-        self.volume_bar.setFormat(f"{tr('volume', lang)} {status.volume} %")
+        self.volume_bar.set_level(status.volume)
         self.mute_button.setText(tr("mute", lang))
         self.mute_button.setChecked(status.muted)
         self.ptt_button.setText(tr("ptt", lang))

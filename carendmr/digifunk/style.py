@@ -25,4 +25,7 @@ QPushButton#small { font-size: 16px; }
 QScrollArea { border: none; }
 QProgressBar { border: 1px solid #3c434c; border-radius: 6px; min-height: 26px; text-align: center; }
 QProgressBar::chunk { background: #3d6db5; }
+QProgressBar#slider { border: 2px solid #3c434c; border-radius: 8px; min-height: 52px; }
+QProgressBar#slider:focus { border-color: #f0c040; }
+QProgressBar#slider[editing="true"] { border: 3px solid #2ecc71; }
 """ % TOUCH_HEIGHT

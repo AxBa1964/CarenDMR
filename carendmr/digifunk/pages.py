@@ -22,10 +22,19 @@ from PySide6.QtWidgets import (
 
 from carendmr.digifunk.actions import ASSIGNABLE_ACTIONS, label as action_label
 from carendmr.digifunk.bindings import BUTTONS, PRESSES, KeyBindings
-from carendmr.digifunk.dialogs import ChoiceDialog, ConfirmDialog, NumberPad, Page, make_scroll
+from carendmr.digifunk.dialogs import (
+    ChoiceDialog,
+    ConfirmDialog,
+    LevelSlider,
+    NumberPad,
+    Page,
+    make_scroll,
+)
 from carendmr.digifunk.i18n import tr
 from carendmr.digifunk.menu_services import (
     HOTLIST_SLOTS,
+    MIC_GAIN_MAX_DB,
+    MIC_GAIN_MIN_DB,
     MIC_GAIN_STEP_DB,
     AudioControls,
     FavoritesEditor,
@@ -205,8 +214,8 @@ class AudioPage(Page):
         row = QHBoxLayout()
         self.volume_down = QPushButton("−")
         self.volume_down.clicked.connect(lambda: self.change_volume(-self.volume_step))
-        self.volume_bar = QProgressBar()
-        self.volume_bar.setRange(0, VOLUME_MAX)
+        self.volume_bar = LevelSlider(0, VOLUME_MAX, self.volume_step, self.radio.set_volume,
+                                      lambda v: f"{tr('volume', language)} {v} %")
         self.volume_up = QPushButton("+")
         self.volume_up.clicked.connect(lambda: self.change_volume(self.volume_step))
         self.mute_button = QPushButton(tr("mute", language))
@@ -229,7 +238,7 @@ class AudioPage(Page):
             column.addWidget(note)
             column.addStretch(1)
             self.agc_button = self.mic_button = self.speaker_button = None
-            self.gain_label = self.mic_bar = self.mic_test_button = None
+            self.gain_label = self.gain_slider = self.mic_bar = self.mic_test_button = None
         else:
             self.agc_button = QPushButton()
             self.agc_button.setCheckable(True)
@@ -250,14 +259,17 @@ class AudioPage(Page):
             minus.clicked.connect(lambda: self.change_gain(-MIC_GAIN_STEP_DB))
             plus = QPushButton("+")
             plus.clicked.connect(lambda: self.change_gain(MIC_GAIN_STEP_DB))
-            self.gain_label = QLabel()
+            self.gain_slider = LevelSlider(
+                MIC_GAIN_MIN_DB, MIC_GAIN_MAX_DB, int(MIC_GAIN_STEP_DB), self.audio.set_mic_gain_db,
+                lambda v: tr("audio.mic_gain", language, db=f"{v:+d}"))
+            self.gain_label = self.gain_slider
             for button in (minus, plus):
                 button.setMinimumWidth(80)
             self.mic_test_button = QPushButton()
             self.mic_test_button.setMinimumWidth(260)
             self.mic_test_button.clicked.connect(self.toggle_mic_test)
             gain.addWidget(minus)
-            gain.addWidget(self.gain_label, 1)
+            gain.addWidget(self.gain_slider, 1)
             gain.addWidget(plus)
             gain.addWidget(self.mic_test_button)
             column.addLayout(gain)
@@ -344,8 +356,7 @@ class AudioPage(Page):
     def refresh(self) -> None:
         lang = self.language
         status = self.radio.status()
-        self.volume_bar.setValue(max(0, min(VOLUME_MAX, status.volume)))
-        self.volume_bar.setFormat(f"{tr('volume', lang)} {status.volume} %")
+        self.volume_bar.set_level(status.volume)
         self.mute_button.setChecked(status.muted)
         if self.audio is None:
             self.rx_bar.setFormat(tr("audio.rx_level", lang))
@@ -358,7 +369,7 @@ class AudioPage(Page):
         none = tr("audio.none", lang)
         self.mic_button.setText(f"{tr('audio.microphone', lang)}: {self.audio.microphone_name() or none}")
         self.speaker_button.setText(f"{tr('audio.speaker', lang)}: {self.audio.speaker_name() or none}")
-        self.gain_label.setText(tr("audio.mic_gain", lang, db=f"{self.audio.mic_gain_db():+.0f}"))
+        self.gain_slider.set_level(round(self.audio.mic_gain_db()))
         running = self.audio.mic_test_running
         mic = int(self.audio.mic_level)
         self.mic_bar.setValue(mic)

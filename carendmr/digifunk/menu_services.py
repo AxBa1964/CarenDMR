@@ -26,6 +26,8 @@ HOTLIST_SLOTS = 4
 UPDATE_BRANCH = "main"           # DigiFunk folgt main (Pi holt nur per git pull)
 MIC_TEST_SECONDS = 15.0
 MIC_GAIN_STEP_DB = 2.0
+MIC_GAIN_MIN_DB = -20      # Grenzen wie AudioSendService (MIN/MAX_TX_INPUT_GAIN_DB)
+MIC_GAIN_MAX_DB = 24
 
 
 class MenuError(ValueError):
@@ -295,6 +297,10 @@ class AudioControls:
     # Mikrofon
     def mic_gain_db(self) -> float:
         return float(self._audio.tx_input_gain_db)
+
+    def set_mic_gain_db(self, value: float) -> float:
+        """Mikrofon-Verstärkung direkt setzen (Schieberegler)."""
+        return self.change_mic_gain_db(float(value) - self.mic_gain_db())
 
     def change_mic_gain_db(self, delta: float) -> float:
         value = self._audio.set_tx_input_gain_db(self.mic_gain_db() + float(delta))

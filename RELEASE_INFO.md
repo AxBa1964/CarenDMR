@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.228
+# CarenDMR 0.2.1.229
+
+DigiFunk: Lautstärke und Mikrofon-Verstärkung lassen sich per Schieberegler einstellen (Touch ziehen, mit dem Drehregler: Drücken, Drehen, Drücken).
+
+Aus 0.2.1.228:
 
 DigiFunk: „Tasten belegen“ zeigt je Taste eine Zeile (L1, R1 …) über die volle Breite. „Hotlist“ heißt überall „FAV“.
 

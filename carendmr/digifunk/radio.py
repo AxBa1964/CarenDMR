@@ -308,6 +308,10 @@ class DigiFunkRadio:
         value = max(0, min(VOLUME_MAX, backend.volume() + int(delta)))
         return backend.set_volume(value)
 
+    def set_volume(self, percent: int) -> int:
+        """Lautstärke direkt setzen (Schieberegler); hebt Stumm auf wie +/−."""
+        return self.change_volume(int(percent) - self.backend.volume())
+
     def toggle_mute(self) -> bool:
         backend = self.backend
         backend.set_muted(not backend.muted())

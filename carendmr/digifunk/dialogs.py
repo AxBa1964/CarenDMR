@@ -6,10 +6,13 @@ Esc (bzw. lang Drücken) geht zurück.
 """
 from __future__ import annotations
 
+from typing import Callable
+
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QKeyEvent
 from PySide6.QtWidgets import (
     QDialog,
+    QProgressBar,
     QGridLayout,
     QHBoxLayout,
     QLabel,
@@ -81,6 +84,118 @@ class NumberPad(QDialog):
             self.accept()
         else:
             super().keyPressEvent(event)
+
+
+class LevelSlider(QProgressBar):
+    """Pegel als Schieberegler auf dem blauen Balken (Wunsch 06.12.2026).
+
+    Touch: antippen oder ziehen setzt den Wert. Tastatur: Pfeil links/rechts.
+    Drehregler: Balken markiert → Drücken = Wert ändern (Drehen stellt), Drücken = fertig.
+    Im Ändern-Modus wirken auch Pfeil hoch/runter (so schickt der Drehregler das Drehen).
+    ``on_change(wert)`` stellt den Wert ein und gibt den tatsächlich gesetzten zurück.
+    """
+
+    def __init__(self, minimum: int, maximum: int, step: int,
+                 on_change: Callable[[int], object], text: Callable[[int], str] | None = None) -> None:
+        super().__init__()
+        self.setRange(minimum, maximum)
+        self.step = max(1, int(step))
+        self.on_change = on_change
+        self._text = text
+        self.editing = False
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setObjectName("slider")
+        self.setMinimumHeight(48)
+        self.setTextVisible(False)   # Text zeichnet paintEvent neben den Griff
+
+    def set_level(self, value: int) -> None:
+        """Anzeige nachführen (ohne ``on_change``)."""
+        value = max(self.minimum(), min(self.maximum(), int(value)))
+        self.setValue(value)
+        if self._text is not None:
+            self.setFormat(self._text(value) + ("  ◀ ▶" if self.editing else ""))
+
+    def change_to(self, value: int) -> None:
+        value = max(self.minimum(), min(self.maximum(), int(value)))
+        result = self.on_change(value)
+        self.set_level(int(result) if isinstance(result, (int, float)) else value)
+
+    def step_by(self, steps: int) -> None:
+        self.change_to(self.value() + steps * self.step)
+
+    def set_editing(self, editing: bool) -> None:
+        self.editing = editing
+        self.setProperty("editing", editing)
+        self.style().unpolish(self)
+        self.style().polish(self)
+        self.set_level(self.value())
+
+    def knob_press(self) -> None:
+        self.set_editing(not self.editing)
+
+    def value_at(self, x: float) -> int:
+        width = max(1, self.width())
+        share = max(0.0, min(1.0, x / width))
+        raw = self.minimum() + share * (self.maximum() - self.minimum())
+        return int(round(raw / self.step) * self.step) if self.step > 1 else int(round(raw))
+
+    def handle_x(self) -> int:
+        span = max(1, self.maximum() - self.minimum())
+        return round((self.value() - self.minimum()) / span * self.width())
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        """Balken wie bisher, dazu ein Griff an der Wertstelle (zeigt: hier lässt sich ziehen)."""
+        super().paintEvent(event)
+        from PySide6.QtGui import QColor, QPainter
+
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        width = 14
+        x = max(0, min(self.width() - width, self.handle_x() - width // 2))
+        color = "#2ecc71" if self.editing else "#e8eaed"
+        painter.setPen(QColor("#111418"))
+        painter.setBrush(QColor(color))
+        painter.drawRoundedRect(x, 2, width, self.height() - 4, 5, 5)
+        # Text auf die Seite, auf der der Griff nicht steht.
+        painter.setPen(QColor("#e8eaed"))
+        painter.setFont(self.font())
+        margin = 16
+        if self.handle_x() > self.width() / 2:
+            area = self.rect().adjusted(margin, 0, -(self.width() - x) - margin, 0)
+            align = Qt.AlignmentFlag.AlignLeft
+        else:
+            area = self.rect().adjusted(x + width + margin, 0, -margin, 0)
+            align = Qt.AlignmentFlag.AlignRight
+        painter.drawText(area, int(align | Qt.AlignmentFlag.AlignVCenter), self.format())
+        painter.end()
+
+    def mousePressEvent(self, event) -> None:  # noqa: N802
+        self.setFocus()
+        self.change_to(self.value_at(event.position().x()))
+
+    def mouseMoveEvent(self, event) -> None:  # noqa: N802
+        if event.buttons() & Qt.MouseButton.LeftButton:
+            self.change_to(self.value_at(event.position().x()))
+
+    def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
+        key = event.key()
+        if key == Qt.Key.Key_Right or (self.editing and key == Qt.Key.Key_Down):
+            self.step_by(1)
+        elif key == Qt.Key.Key_Left or (self.editing and key == Qt.Key.Key_Up):
+            self.step_by(-1)
+        elif key in (Qt.Key.Key_Return, Qt.Key.Key_Enter, Qt.Key.Key_Space):
+            self.knob_press()
+        elif key == Qt.Key.Key_Escape and self.editing:
+            self.set_editing(False)
+        else:
+            event.ignore()
+            return
+        event.accept()
+
+    def focusOutEvent(self, event) -> None:  # noqa: N802
+        if self.editing:
+            self.set_editing(False)
+        super().focusOutEvent(event)
 
 
 def make_scroll(layout_parent) -> tuple[QScrollArea, QVBoxLayout]:
