@@ -498,6 +498,11 @@ TEXTS: dict[str, dict[str, str]] = {
     "wf.title": {"de": "Wasserfall der letzten {minutes} Minuten", "en": "Waterfall of the last {minutes} minutes"},
     "wf.row": {"de": "{label}: {count} Durchgänge, {percent} % belegt", "en": "{label}: {count} transmissions, {percent} % busy"},
     "wf.now": {"de": "jetzt", "en": "now"},
+    # Rauschunterdrückung beim Senden (Idee 11, 0.2.1.267)
+    "audio.noise_on": {"de": "Sende-Rauschfilter: ein", "en": "TX noise filter: on"},
+    "audio.noise_off": {"de": "Sende-Rauschfilter: aus", "en": "TX noise filter: off"},
+    "audio.noise_hint": {"de": "Wirkt ab dem nächsten Drücken der Sendetaste. Am besten mit dem Papagei (TG 9990) anhören.", "en": "Applies from the next press of the PTT. Best checked with the parrot (TG 9990)."},
+    "audio.noise_missing": {"de": "Rauschfilter nicht verfügbar: Paket livekit fehlt (Installationsskript mit --sprache).", "en": "Noise filter not available: package livekit missing (install script with --sprache)."},
     # Kachel-Menü (0.2.1.241)
     "tile.favorites": {"de": "Favoriten", "en": "Favorites"},
     "tile.audio": {"de": "Audio", "en": "Audio"},

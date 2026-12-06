@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.1.267 – DigiFunk: Rauschunterdrückung beim Senden (Idee 11)
+
+Wunsch 06.12.2026 („11, 12, 13, 17, 18, 19 jetzt umsetzen“).
+
+- Neu `digifunk/tx_noise.py`: WebRTC-Rauschunterdrückung aus `livekit` (schon für die
+  Echo-Unterdrückung im Projekt). Probe hier: Rauschen etwa −12 dB, Stimme etwa −1,5 dB.
+- Der gemeinsame Sendeweg (`application/audio_send_service.py`) bleibt unverändert: DigiFunk hängt
+  sich nur an die Mikrofon-Funktion seines eigenen Audio-Backends und reicht die Blöcke gefiltert
+  weiter (vor Pegel, 16→8 kHz und Codec). Box und Desktop sind nicht betroffen.
+- Menü → Audio → „Sende-Rauschfilter: ein/aus“, Vorgabe **aus**; wirkt ab der nächsten PTT.
+  Die ersten 0,1 s gehen ungefiltert durch (der Sendeweg prüft dort, ob das Mikrofon etwas liefert).
+  Fehlt `livekit` (kommt mit `install_digifunk.sh --sprache`) oder scheitert der Filter, wird
+  ungefiltert gesendet.
+- Tests: `tests/test_digifunk_rauschfilter_021267.py`.
+
 ## 0.2.1.266 – DigiFunk: Wasserfall über die Favoriten (Idee 12)
 
 Wunsch 06.12.2026 („11, 12, 13, 17, 18, 19 jetzt umsetzen“).

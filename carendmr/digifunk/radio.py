@@ -228,6 +228,10 @@ class DmrBackend:
             self.recorder = make_recorder(core, self.rx_hub)  # Funkrunden aufzeichnen (0.2.1.248)
             self.clips = make_clips(core, self.rx_hub)       # Mitschnitte (0.2.1.261)
 
+    def audio_send_service(self):
+        """Sendeweg des Kerns (für die Rauschunterdrückung, 0.2.1.267) oder None."""
+        return getattr(self._core, "audio_send_service", None)
+
     def link_client(self):
         """Offene BrandMeister-Verbindung (für die Ampel, 0.2.1.260) oder None."""
         service = getattr(self._core, "receive_service", None)

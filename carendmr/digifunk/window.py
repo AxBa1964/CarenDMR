@@ -309,6 +309,17 @@ class DigiFunkWindow(QMainWindow):
         self.scanner = Scanner(self.board, self.radio)
         self._board_checked = 0.0
         self.sync_activity_feed()
+        from carendmr.digifunk.tx_noise import TxNoiseFilter
+
+        # Rauschunterdrückung beim Senden (0.2.1.267): nur am Mikrofon des eigenen Backends
+        self.tx_noise = TxNoiseFilter(lambda: self.settings.settings.tx_noise)
+        service_getter = getattr(self.radio.backend, "audio_send_service", None)
+        try:
+            service = service_getter() if callable(service_getter) else None
+            if service is not None:
+                self.tx_noise.install(service)
+        except Exception as error:
+            _log.warning("Rauschunterdrückung nicht eingehängt: %s", error)
         # Rufzeichen beobachten (0.2.1.263): Feed nur, wenn die Liste Einträge hat
         self.callwatch = CallWatch(Watchlist(self.settings.path.parent.parent),
                                    enabled=lambda: self.settings.settings.watch_enabled, hub=self.feed_hub)

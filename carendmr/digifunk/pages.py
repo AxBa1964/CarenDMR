@@ -277,7 +277,11 @@ class AudioPage(Page):
         self.clips_button = QPushButton()          # Mitschnitte (0.2.1.261)
         self.clips_button.clicked.connect(self.open_clips)
         tone.addWidget(self.clips_button, 1)
-        for button in (self.bass_button, self.treble_button):
+        self.noise_button = QPushButton()          # Rauschunterdrückung Senden (0.2.1.267)
+        self.noise_button.setCheckable(True)
+        self.noise_button.clicked.connect(self.toggle_noise)
+        tone.addWidget(self.noise_button, 1)
+        for button in (self.bass_button, self.treble_button, self.noise_button):
             button.setVisible(settings is not None)
         self.clips_button.setVisible(settings is not None and radio.clips() is not None)
 
@@ -352,6 +356,27 @@ class AudioPage(Page):
         self.audio.set_agc_enabled(not self.audio.agc_enabled())
         self.refresh()
 
+    def toggle_noise(self) -> None:
+        from carendmr.digifunk import tx_noise
+
+        if self.settings is None:
+            return
+        if not self.settings.settings.tx_noise and not tx_noise.available():
+            self.show_message(tr("audio.noise_missing", self.language))
+            self.noise_texts()
+            return
+        self.settings.update(tx_noise=not self.settings.settings.tx_noise)
+        self.show_message(tr("audio.noise_hint", self.language))
+        self.noise_texts()
+
+    def noise_texts(self) -> None:
+        button = getattr(self, "noise_button", None)
+        if button is None or self.settings is None:
+            return
+        on = self.settings.settings.tx_noise
+        button.setChecked(on)
+        button.setText(tr("audio.noise_on" if on else "audio.noise_off", self.language))
+
     def next_tone(self, name: str) -> None:
         """Tiefen/Höhen weiterschalten (0, +3, +6, −6, −3 dB); wirkt sofort, gespeichert."""
         from carendmr.digifunk import rx_output
@@ -394,6 +419,7 @@ class AudioPage(Page):
         current = self.settings.settings
         self.bass_button.setText(tr("audio.bass", self.language, db=f"{current.rx_bass_db:+d}"))
         self.treble_button.setText(tr("audio.treble", self.language, db=f"{current.rx_treble_db:+d}"))
+        self.noise_texts()
 
     def change_gain(self, delta: float) -> None:
         self.audio.change_mic_gain_db(delta)

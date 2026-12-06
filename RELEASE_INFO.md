@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.266
+# CarenDMR 0.2.1.267
+
+DigiFunk: Sende-Rauschfilter (Menü → Audio) – WebRTC-Rauschunterdrückung fürs Mikrofon, abschaltbar, Vorgabe aus.
+
+Aus 0.2.1.266:
 
 DigiFunk: Wasserfall – Zeitleiste der Belegung je Favoriten-TG (Favoriten → Aktivität / Scanner → Ansicht: Wasserfall).
 

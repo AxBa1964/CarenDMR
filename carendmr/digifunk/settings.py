@@ -61,6 +61,8 @@ class DigiFunkSettings:
     watch_enabled: bool = True
     # Aktivität/Wasserfall (Idee 12, 0.2.1.266): Feed ständig mitschreiben (Vorgabe aus), Zeitraum in Min.
     activity_always: bool = False
+    # Rauschunterdrückung beim Senden (Idee 11, 0.2.1.267): WebRTC aus livekit, Vorgabe aus
+    tx_noise: bool = False
     waterfall_minutes: int = 30
 
 
@@ -151,6 +153,7 @@ class SettingsStore:
         return DigiFunkSettings(server_auto=raw.get("server_auto") is True,
                                 watch_enabled=raw.get("watch_enabled") is not False,
                                 activity_always=raw.get("activity_always") is True,
+                                tx_noise=raw.get("tx_noise") is True,
                                 waterfall_minutes=raw.get("waterfall_minutes")
                                 if raw.get("waterfall_minutes") in (10, 30, 60) else base.waterfall_minutes,
                                 server_home=home.strip().lower() if isinstance(home, str) else "",

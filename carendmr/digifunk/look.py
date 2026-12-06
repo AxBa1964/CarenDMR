@@ -70,6 +70,7 @@ KEY_ICONS: dict[str, str] = {
     "fav.activity": "signal", "act.go": "group_go", "act.scan_on": "rotate", "act.scan_off": "rotate",
     "wf.view_waterfall": "eq", "wf.view_list": "menu", "wf.range": "clock",
     "wf.always_on": "record", "wf.always_off": "record",
+    "audio.noise_on": "filter", "audio.noise_off": "filter",
     "set.server_on": "server", "set.server_off": "server", "set.server_unsupported": "server",
 }
 DANGER = {"sys.shutdown", "sys.reboot", "quit", "delete", "fav.remove", "pkg.remove", "rnd.remove",
@@ -83,6 +84,7 @@ TOGGLES = {
     "night.on", "night.off", "night.dim_on", "night.dim_off", "clip.on", "clip.off",
     "set.server_on", "set.server_off", "set.server_unsupported", "watch.on", "watch.off",
     "act.scan_on", "act.scan_off", "wf.always_on", "wf.always_off",
+    "audio.noise_on", "audio.noise_off",
 }
 
 
