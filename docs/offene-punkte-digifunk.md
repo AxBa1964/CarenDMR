@@ -100,8 +100,6 @@ Ziel: „richtig guter DMR-Client“, später weitere digitale Sprachbetriebsart
 Ergänzende Ideen von Claude (06.12.):
 
 - [ ] **Zuletzt gehört mit Rückruf** (Privatruf oder auf deren TG) – Favorit.
-- [ ] **Vorwarnton vor dem Sendezeitlimit** – Favorit.
-- [ ] **Kurze Durchgänge (< 1 s) ausblenden** – Favorit.
 - [ ] Mehr zur Station: Entfernung/Richtung aus QRZ-Locator, Land, „schon gearbeitet?“ aus dem Logbuch.
 - [ ] Sperrliste für Rufzeichen/IDs (Störer, Baken).
 - [ ] Nachtbetrieb: Display dimmen, leiser zu fester Uhrzeit.
