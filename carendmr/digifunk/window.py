@@ -261,6 +261,12 @@ class DigiFunkWindow(QMainWindow):
         self._last_status: RadioStatus | None = None
         self._browse: Channel | str | None = None   # mit dem Drehregler markiert (Favorit oder Menü)
         self._browse_until = 0.0
+        from carendmr.digifunk.tx_warning import TxWarning
+
+        self._tx_remaining: float | None = None
+        self.tx_warning = TxWarning(self.radio.tx_limit_seconds,
+                                    lambda: self.settings.settings.tx_warning_seconds,
+                                    tone=self.play_tx_warning)     # Vorwarnung (0.2.1.243)
         self.voice = None                       # Sprachassistent (attach_voice, 0.2.1.235)
         self.speech = None
         self.setWindowTitle("DigiFunk")
@@ -432,13 +438,23 @@ class DigiFunkWindow(QMainWindow):
     def ptt_down(self) -> None:
         if self.voice is not None:
             self.voice.pause()                  # beim Senden nie zuhören
-        if not self.radio.ptt_pressed():
+        if self.radio.ptt_pressed():
+            self.tx_warning.start()
+        else:
             self.show_message(tr("not_ready", self.language))
             if self.panel is not None:
                 self.panel.alert()   # rot blinkt schnell
         self.refresh()
 
+    def play_tx_warning(self) -> None:
+        """Vorwarnton vor dem Sendezeitende (im Hintergrund)."""
+        from carendmr.digifunk.tx_warning import play_warning_tone
+
+        audio = self.radio.audio_controls()
+        play_warning_tone(audio.speaker_index if audio is not None else None)
+
     def ptt_up(self) -> None:
+        self.tx_warning.stop()
         self.radio.ptt_released()
         if self.voice is not None:
             self.voice.resume()
@@ -613,7 +629,7 @@ class DigiFunkWindow(QMainWindow):
                 set_knob_reverse=lambda value: self.settings.update(knob_reverse=value))
         if key == "settings":
             return pages.SettingsPage(self, lang, self.settings, on_change=self.voice_settings_changed,
-                                      voice_state=self.voice_state)
+                                      voice_state=self.voice_state, tx_limit=self.radio.tx_limit_seconds)
         if key == "system":
             if self.system is None:
                 self.system = SystemPanel(self.settings.path.parent.parent)
@@ -627,7 +643,7 @@ class DigiFunkWindow(QMainWindow):
                 on_setup=self.request_setup, autostart=self.autostart,
                 settings_page=lambda parent: pages.SettingsPage(
                     parent, lang, self.settings, on_change=self.voice_settings_changed,
-                    voice_state=self.voice_state))
+                    voice_state=self.voice_state, tx_limit=self.radio.tx_limit_seconds))
         return None
 
     def open_page(self, key: str) -> bool:
@@ -871,6 +887,7 @@ class DigiFunkWindow(QMainWindow):
 
         status = self.radio.status()
         self._last_status = status
+        self._tx_remaining = self.tx_warning.update(status.transmitting)
         lang = self.language
         self.render(status, lang)
         self.handle_voice_events()
@@ -912,7 +929,10 @@ class DigiFunkWindow(QMainWindow):
 
         if status.transmitting:
             self.call_label.setProperty("active", "tx")
-            self.call_label.setText(f"▲ {tr('state.transmitting', lang)}")
+            text = f"▲ {tr('state.transmitting', lang)}"
+            if self._tx_remaining is not None:      # Vorwarnung: Restzeit anzeigen
+                text += " · " + tr("tx.remaining", lang, seconds=int(self._tx_remaining + 0.999))
+            self.call_label.setText(text)
         elif status.current is not None:
             heard = status.current
             details = " · ".join(part for part in (heard.name, heard.city, heard.country) if part)

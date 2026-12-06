@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.242
+# CarenDMR 0.2.1.243
+
+DigiFunk: Kurz vor dem Ende der erlaubten Sendezeit klingt ein leiser Doppelton und die Restzeit wird angezeigt (einstellbar unter Einstellungen, Vorgabe 10 s vorher).
+
+Aus 0.2.1.242:
 
 DigiFunk: „QSO loggen“ lässt sich auf eine Taste legen und per Sprachbefehl („Hey Digi, QSO loggen“) auslösen – geloggt wird die zuletzt gehörte Station. Logbuch-Eingaben jetzt mit Bildschirmtastatur.
 

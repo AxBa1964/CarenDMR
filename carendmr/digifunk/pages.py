@@ -729,11 +729,13 @@ class SettingsPage(Page):
 
     def __init__(self, parent: QWidget | None, language: str, settings, *,
                  on_change: Callable[[], None] | None = None,
-                 voice_state: Callable[[], str] | None = None) -> None:
+                 voice_state: Callable[[], str] | None = None,
+                 tx_limit: Callable[[], int] | None = None) -> None:
         super().__init__(parent, language, tr("page.settings", language))
         self.settings = settings
         self.on_change = on_change
         self.voice_state = voice_state
+        self.tx_limit = tx_limit
         _area, column = make_scroll(self.body)
         self.voice_button = QPushButton()
         self.voice_button.setCheckable(True)
@@ -755,6 +757,13 @@ class SettingsPage(Page):
         self.state_label = QLabel()
         self.state_label.setWordWrap(True)
         column.addWidget(self.state_label)
+        self.tx_warning_button = QPushButton()          # Vorwarnung Sendezeit (0.2.1.243)
+        self.tx_warning_button.clicked.connect(self.next_tx_warning)
+        column.addWidget(self.tx_warning_button)
+        self.tx_limit_label = QLabel()
+        self.tx_limit_label.setObjectName("hint")
+        self.tx_limit_label.setWordWrap(True)
+        column.addWidget(self.tx_limit_label)
         column.addStretch(1)
         self._timer = QTimer(self)
         self._timer.timeout.connect(self.update_texts)
@@ -787,9 +796,28 @@ class SettingsPage(Page):
         index = FEEDBACK_MODES.index(current) if current in FEEDBACK_MODES else -1
         self._changed(voice_feedback=FEEDBACK_MODES[(index + 1) % len(FEEDBACK_MODES)])
 
+    def next_tx_warning(self) -> None:
+        from carendmr.digifunk.tx_warning import WARNING_CHOICES
+
+        current = self.settings.settings.tx_warning_seconds
+        index = WARNING_CHOICES.index(current) if current in WARNING_CHOICES else 0
+        self.settings.update(tx_warning_seconds=WARNING_CHOICES[(index + 1) % len(WARNING_CHOICES)])
+        self.update_texts()
+
     def update_texts(self) -> None:
         current = self.settings.settings
         lang = self.language
+        seconds = current.tx_warning_seconds
+        self.tx_warning_button.setText(tr("set.tx_warning", lang, seconds=seconds) if seconds
+                                       else tr("set.tx_warning_off", lang))
+        limit = 0
+        if self.tx_limit is not None:
+            try:
+                limit = int(self.tx_limit())
+            except Exception:
+                limit = 0
+        self.tx_limit_label.setText(tr("set.tx_limit", lang, seconds=limit) if limit > 0
+                                    else tr("set.tx_unlimited", lang))
         self.voice_button.setChecked(current.voice_enabled)
         self.voice_button.setText(tr("set.voice_on" if current.voice_enabled else "set.voice_off", lang))
         self.wake_button.setChecked(current.voice_wake_word)

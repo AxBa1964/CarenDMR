@@ -225,6 +225,12 @@ TEXTS: dict[str, dict[str, str]] = {
     "log.not_available": {"de": "Logbuch nicht verfügbar.", "en": "Logbook not available."},
     "log.saved": {"de": "Gespeichert.", "en": "Saved."},
     "log.settings_hint": {"de": "Jedes geloggte QSO steht außerdem in {path} – zum Einlesen in jedes Logbuchprogramm.", "en": "Every logged QSO is also written to {path} – for import into any logging program."},
+    # Vorwarnung Sendezeit (0.2.1.243)
+    "tx.remaining": {"de": "noch {seconds} s", "en": "{seconds} s left"},
+    "set.tx_warning": {"de": "Vorwarnung vor Sendezeitende: {seconds} s vorher", "en": "Transmit time warning: {seconds} s before"},
+    "set.tx_warning_off": {"de": "Vorwarnung vor Sendezeitende: aus", "en": "Transmit time warning: off"},
+    "set.tx_limit": {"de": "Sendezeitlimit: {seconds} s (Ton und Restzeit kurz vor dem Ende).", "en": "Transmit time limit: {seconds} s (tone and time left shortly before the end)."},
+    "set.tx_unlimited": {"de": "Sendezeit ist unbegrenzt – keine Vorwarnung.", "en": "Transmit time is unlimited – no warning."},
     # Kachel-Menü (0.2.1.241)
     "tile.favorites": {"de": "Favoriten", "en": "Favorites"},
     "tile.audio": {"de": "Audio", "en": "Audio"},

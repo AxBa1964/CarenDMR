@@ -154,6 +154,7 @@ class DmrBackend:
             names = TalkgroupNames(Path(project_root))
         self._op = operation
         self._names = names
+        self._core = core
         self.audio = None
         self.logbook = None
         if core is not None:
@@ -161,6 +162,11 @@ class DmrBackend:
 
             self.audio = AudioControls(core, operation)   # Menüseite „Audio“ (0.2.1.221)
             self.logbook = make_logbook(core)               # Menüseite „Logbuch“ (0.2.1.240)
+
+    def tx_limit_seconds(self) -> int:
+        """Sendezeitlimit des Funkkerns in Sekunden (0 = unbegrenzt)."""
+        service = getattr(self._core, "audio_send_service", None)
+        return int(getattr(service, "tx_safety_limit_seconds", 0) or 0)
 
     def connect(self, channel: Channel) -> bool:
         return bool(self._op.connect(channel.talkgroup, channel.timeslot, channel.call_type))
@@ -265,6 +271,14 @@ class DigiFunkRadio:
     def audio_controls(self):
         """Audio-Einstellungen des aktuellen Netzes oder None."""
         return getattr(self.backend, "audio", None)
+
+    def tx_limit_seconds(self) -> int:
+        """Sendezeitlimit des aktuellen Netzes (0 = unbegrenzt oder unbekannt)."""
+        getter = getattr(self.backend, "tx_limit_seconds", None)
+        try:
+            return int(getter()) if callable(getter) else 0
+        except Exception:
+            return 0
 
     def logbook(self):
         """Logbuch des aktuellen Netzes (``DigiLogbook``) oder None."""

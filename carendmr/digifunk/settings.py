@@ -35,6 +35,8 @@ class DigiFunkSettings:
     voice_feedback: str = "display"
     # Weckwort auch während eines Empfangs (Echo-Unterdrückung + Absenken, 0.2.1.239)
     voice_echo: bool = True
+    # Vorwarnung vor dem Sendezeitlimit in Sekunden, 0 = aus (0.2.1.243)
+    tx_warning_seconds: int = 10
 
 
 class SettingsStore:
@@ -68,7 +70,15 @@ class SettingsStore:
                 )
             except (TypeError, ValueError):
                 channel = base.last_channel
-        return DigiFunkSettings(language=language, fullscreen=bool(raw.get("fullscreen", True)),
+        from carendmr.digifunk.tx_warning import WARNING_CHOICES
+
+        try:
+            tx_warning = int(raw.get("tx_warning_seconds", base.tx_warning_seconds))
+        except (TypeError, ValueError):
+            tx_warning = base.tx_warning_seconds
+        if tx_warning not in WARNING_CHOICES:
+            tx_warning = base.tx_warning_seconds
+        return DigiFunkSettings(language=language, tx_warning_seconds=tx_warning, fullscreen=bool(raw.get("fullscreen", True)),
                                 volume_step=step, last_channel=channel,
                                 setup_requested=raw.get("setup_requested") is True,
                                 knob_reverse=raw.get("knob_reverse") is True,

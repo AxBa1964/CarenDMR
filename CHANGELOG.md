@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1.243 – DigiFunk: Vorwarnung vor dem Sendezeitende
+
+Wunsch 06.12.2026 (Punkt 2 aus „1–3“).
+
+- Kurz vor dem Sendezeitlimit des Funkkerns (Audio-Einstellung, 0–300 s, Vorgabe 300 s) spielt
+  DigiFunk einmal je Durchgang einen leisen Doppelton (1 kHz) und zeigt im Sendefeld die Restzeit
+  („▲ sendet · noch 8 s“). Neu: `digifunk/tx_warning.py` (Qt-frei).
+- **Einstellungen → „Vorwarnung vor Sendezeitende“:** 10 s (Vorgabe), 20, 30, aus, 5 s; darunter das
+  aktuelle Limit bzw. „unbegrenzt – keine Vorwarnung“. Gespeichert als `tx_warning_seconds`.
+- Der Ton läuft wie die Quittung über den offenen Ausgang oder direkt auf den Lautsprecher; ein Fehler
+  beim Ton stört das Senden nie. Das Mikrofon kann den kurzen Ton mit aufnehmen.
+- Tests: `tests/test_digifunk_sendezeit_021243.py`.
+
 ## 0.2.1.242 – DigiFunk: „QSO loggen“ per Taste und Sprachbefehl
 
 Wunsch 06.12.2026 (Punkt 1 aus „1–3“).
