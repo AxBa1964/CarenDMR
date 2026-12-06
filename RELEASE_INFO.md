@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.226
+# CarenDMR 0.2.1.227
+
+DigiFunk: Der Drehregler erreicht das Menü als eigenen Eintrag der Favoritenliste. „Zurück“ aus einer Menüseite führt ins Menü statt in die Hauptansicht.
+
+Aus 0.2.1.226:
 
 DigiFunk: Drehregler funktioniert jetzt auch im Menü (Doppelklick oder lang = zurück). In der Hauptansicht markiert Drehen einen Favoriten, Drücken verbindet. DigiFunk lässt sich nicht mehr doppelt starten.
 

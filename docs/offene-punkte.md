@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 06.12.2026, Version 0.2.1.226.
+Einzige Quelle für den Projektstand. Stand: 06.12.2026, Version 0.2.1.227.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -139,13 +139,9 @@ CarenFM-Freigabe (Abschnitt 4).
       Papagei + grüne LED ok; Menü per Drehregler war taub (→ 226). Noch: Lernmodus, Tasten 5–7.
 - [ ] **0.2.1.226 Drehregler/Startsperre** (Pi-Test): Drehen markiert, Drücken verbindet; im Menü
       Drehen wandert, kurz wählt, Doppelklick/lang zurück; zweiter Start → „DigiFunk läuft schon“.
-- [ ] **Wunsch 06.12.: Menü per Drehen erreichbar** (entschieden, wartet auf „jetzt umsetzen“) –
-      Hauptansicht: Drehen läuft im Kreis durch „Menü“ und alle Favoriten (Menü → 91 → 9990 →
-      262 → 2623 → Menü …); Drücken auf „Menü“ öffnet es, auf einer TG verbindet. Bisher nur lang/doppelt.
-- [ ] **Fehler 06.12.: „Zurück“ springt aus Menüseiten gleich in die Hauptansicht** (wartet auf
-      „jetzt umsetzen“) – z. B. System → Doppelklick → Hauptansicht statt Menü. Ursache: Menü schließt
-      sich vor dem Öffnen der Seite (`open_menu`). Lösung: nach der Seite Menü wieder zeigen, Fokus auf
-      dem Eintrag. Gilt auch für „Zurück“ per Touch und Esc. Regel: immer genau eine Ebene zurück.
+- [ ] **0.2.1.227 Menü in der Drehliste, Zurück eine Ebene** (Pi-Test): Hauptansicht drehen →
+      Menü → 91 → 9990 → 262 → 2623 → Menü … („Menü“-Knopf gelb umrandet); Drücken auf „Menü“
+      öffnet es. Aus jeder Seite (Zurück, Esc, Doppelklick, lang) zurück ins Menü, Fokus auf der Seite.
 - [ ] **Wunsch 06.12.: „Tasten belegen“ neu aufbauen** (wartet auf „jetzt umsetzen“) – Foto: Liste links
       gequetscht, Texte abgeschnitten („left 1 · lo“), „Drehrichtung“/„Werkseinstellung“ belegen rechts
       über die Hälfte. Neu: Liste über volle Breite, je Taste eine Zeile „R1“ | „kurz: Hotlist 1“ |

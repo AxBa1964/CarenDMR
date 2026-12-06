@@ -9,7 +9,7 @@ QWidget { background: #111418; color: #e8eaed; font-size: 20px; }
 QPushButton { background: #2a2f36; border: 2px solid #3c434c; border-radius: 10px;
               min-height: %dpx; padding: 4px 12px; }
 QPushButton:pressed, QPushButton:checked { background: #3d6db5; }
-QPushButton:focus { border-color: #f0c040; }
+QPushButton:focus, QPushButton[marked="true"] { border-color: #f0c040; }
 QPushButton#ptt { background: #6b1f1f; font-size: 28px; font-weight: bold; min-width: 180px; }
 QPushButton#ptt:pressed { background: #d03030; }
 QLabel#channel { font-size: 30px; font-weight: bold; }

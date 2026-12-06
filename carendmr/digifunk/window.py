@@ -67,13 +67,20 @@ def contacts_label(state: ContactsState, language: str) -> str:
 
 
 MENU_PAGES = ("favorites", "audio", "keys", "system")
+BROWSE_MENU = "menu"        # Eintrag „Menü“ in der Drehliste der Hauptansicht
+
+
+def _browse_key(entry) -> tuple | str:
+    if entry is BROWSE_MENU:
+        return BROWSE_MENU
+    return (entry.talkgroup, entry.timeslot, entry.call_type)
 
 
 class MenuDialog(FocusDialog):
     """Hauptmenü: Seiten Favoriten, Audio, Tasten belegen, System; Sprache, Kontakte."""
 
     def __init__(self, parent: QWidget | None, language: str,
-                 contacts: ContactsState | None = None) -> None:
+                 contacts: ContactsState | None = None, focus: str = "favorites") -> None:
         super().__init__(parent)
         self.setWindowTitle(tr("menu", language))
         self.choice = ""
@@ -96,7 +103,7 @@ class MenuDialog(FocusDialog):
             button.clicked.connect(lambda _=False, k=key: self._choose(k))
             layout.addWidget(button)
             self.buttons[key] = button
-        self.buttons["favorites"].setFocus()
+        (self.buttons.get(focus) or self.buttons["favorites"]).setFocus()
 
     @staticmethod
     def _language_label(language: str) -> str:
@@ -133,11 +140,12 @@ class DigiFunkWindow(QMainWindow):
         self._restart = restart or restart_process
         self.autostart = autostart
         self._restart_requested = False
+        self._closed = False
         self._ptt_keys_down = 0
         self._message_until = 0.0
         self.panel = panel
         self._last_status: RadioStatus | None = None
-        self._browse: Channel | None = None     # mit dem Drehregler markierter Favorit
+        self._browse: Channel | str | None = None   # mit dem Drehregler markiert (Favorit oder Menü)
         self._browse_until = 0.0
         self.setWindowTitle("DigiFunk")
         self.setStyleSheet(STYLE)
@@ -286,20 +294,31 @@ class DigiFunkWindow(QMainWindow):
         self.show_message(tr(key, self.language), seconds=8.0)
 
     def open_menu(self) -> None:
-        state = self.contacts.state() if self.contacts is not None else None
-        menu = MenuDialog(self, self.language, state)
-        menu.setStyleSheet(STYLE)
-        menu.exec()
-        if menu.choice in MENU_PAGES:
-            self.open_page(menu.choice)
-        elif menu.choice == "language":
-            other = LANGUAGES[(LANGUAGES.index(self.language) + 1) % len(LANGUAGES)]
-            self.settings.update(language=other)
-        elif menu.choice == "contacts":
-            self.update_contacts()
-        elif menu.choice == "quit":
-            if ConfirmDialog.ask(self, self.language, tr("sys.confirm_quit", self.language)):
-                self.close()
+        """Menü zeigen. Aus einer Seite führt „Zurück“ wieder hierher (immer genau eine Ebene).
+
+        Zurück aus einer Seite (Knopf, Esc, Drehregler doppelt/lang, Taste „zurück“)
+        öffnet das Menü erneut, mit dem Fokus auf dem Eintrag der Seite. Was eine Seite
+        selbst abschließt (z. B. Favorit wählen), führt in die Hauptansicht.
+        """
+        focus = "favorites"
+        while True:
+            state = self.contacts.state() if self.contacts is not None else None
+            menu = MenuDialog(self, self.language, state, focus=focus)
+            menu.setStyleSheet(STYLE)
+            menu.exec()
+            if menu.choice in MENU_PAGES:
+                if self.open_page(menu.choice) and not self._closed:
+                    focus = menu.choice
+                    continue
+            elif menu.choice == "language":
+                other = LANGUAGES[(LANGUAGES.index(self.language) + 1) % len(LANGUAGES)]
+                self.settings.update(language=other)
+            elif menu.choice == "contacts":
+                self.update_contacts()
+            elif menu.choice == "quit":
+                if ConfirmDialog.ask(self, self.language, tr("sys.confirm_quit", self.language)):
+                    self.close()
+            break
         self.refresh()
 
     def build_page(self, key: str):
@@ -337,14 +356,16 @@ class DigiFunkWindow(QMainWindow):
                                     on_setup=self.request_setup, autostart=self.autostart)
         return None
 
-    def open_page(self, key: str) -> None:
+    def open_page(self, key: str) -> bool:
+        """Seite zeigen; True, wenn sie mit „Zurück“ verlassen wurde (→ Menü)."""
         page = self.build_page(key)
         if page is None:
             self.show_message(tr("not_available", self.language))
-            return
+            return False
         page.show_fullscreen_like(self)
-        page.exec()
+        result = page.exec()
         self.refresh()
+        return result == QDialog.DialogCode.Rejected
 
     def request_setup(self) -> None:
         """Ersteinrichtung beim Neustart zeigen (vor dem Funkkern, 0.2.1.223)."""
@@ -384,44 +405,66 @@ class DigiFunkWindow(QMainWindow):
         except Exception:
             _log.exception("Bedienfeld-Ereignis %s", event)
 
-    def browse(self, steps: int) -> Channel | None:
-        """Drehregler in der Hauptansicht: Favorit nur markieren, Drücken verbindet."""
+    def browse_entries(self) -> list:
+        """Drehliste der Hauptansicht: „Menü“ und alle Favoriten, im Kreis (Wunsch 06.12.)."""
+        return [BROWSE_MENU, *self.radio.favorites()]
+
+    def browse(self, steps: int):
+        """Drehregler in der Hauptansicht: Eintrag nur markieren, Drücken führt ihn aus.
+
+        Die Liste läuft im Kreis: Menü → 91 → 9990 → 262 → 2623 → Menü …
+        Ohne Markierung beginnt das Drehen beim verbundenen Favoriten.
+        """
         import time
 
-        channels = self.radio.favorites()
-        if not channels:
-            return None
-        keys = [(c.talkgroup, c.timeslot, c.call_type) for c in channels]
+        entries = self.browse_entries()
+        keys = [_browse_key(entry) for entry in entries]
         now = time.monotonic()
         base = self._browse if self._browse is not None and now < self._browse_until else self.radio.channel
-        key = (base.talkgroup, base.timeslot, base.call_type) if base is not None else None
-        index = keys.index(key) if key in keys else -1
-        if index < 0 and steps < 0:
-            index = 0
-        self._browse = channels[(index + steps) % len(channels)]
+        key = _browse_key(base) if base is not None else None
+        index = keys.index(key) if key in keys else 0
+        self._browse = entries[(index + steps) % len(entries)]
         self._browse_until = now + BROWSE_SECONDS
-        self.show_message(tr("browse", self.language, channel=self._browse.label()),
-                          seconds=BROWSE_SECONDS)
+        if self._browse is BROWSE_MENU:
+            text = tr("browse_menu", self.language)
+        else:
+            text = tr("browse", self.language, channel=self._browse.label())
+        self.show_message(text, seconds=BROWSE_SECONDS)
+        self._mark_menu_button(self._browse is BROWSE_MENU)
         return self._browse
 
+    def _mark_menu_button(self, marked: bool) -> None:
+        if self.menu_button.property("marked") != marked:
+            self.menu_button.setProperty("marked", marked)
+            self.menu_button.style().unpolish(self.menu_button)
+            self.menu_button.style().polish(self.menu_button)
+
     def confirm_browse(self) -> bool:
-        """Markierten Favoriten verbinden; False, wenn nichts (mehr) markiert ist."""
+        """Markierten Eintrag ausführen (Menü öffnen oder Favorit verbinden).
+
+        False, wenn nichts (mehr) markiert ist.
+        """
         import time
 
-        channel, self._browse = self._browse, None
-        if channel is None or time.monotonic() >= self._browse_until:
+        entry, self._browse = self._browse, None
+        self._mark_menu_button(False)
+        if entry is None or time.monotonic() >= self._browse_until:
             return False
         self.message_label.clear()
         self._message_until = 0.0
-        self.radio.select(channel)
+        if entry is BROWSE_MENU:
+            self.trigger(Action.MENU)
+            return True
+        self.radio.select(entry)
         self.refresh()
         return True
 
     def handle_panel_event(self, event: PanelEvent) -> None:
         """Bedienfeld → dieselben Wege wie Touch und Tastatur.
 
-        Hauptansicht: Drehen markiert einen Favoriten, kurz Drücken verbindet ihn
-        (ohne Markierung: Menü), lang oder doppelt Drücken öffnet das Menü.
+        Hauptansicht: Drehen markiert „Menü“ oder einen Favoriten, kurz Drücken
+        öffnet bzw. verbindet ihn (ohne Markierung: Menü), lang oder doppelt
+        Drücken öffnet das Menü.
         In Menü und Seiten: Drehen wandert wie Pfeil hoch/runter, kurz drückt die
         markierte Schaltfläche, doppelt oder lang geht eine Ebene zurück. PTT gilt immer.
         """
@@ -440,6 +483,7 @@ class DigiFunkWindow(QMainWindow):
                 if event.press == "short" and self.confirm_browse():
                     return
                 self._browse = None
+                self._mark_menu_button(False)
                 self.trigger(Action.MENU)
             elif event.kind == "button":
                 self.press_button(event.name, event.press)
@@ -531,6 +575,8 @@ class DigiFunkWindow(QMainWindow):
             else:
                 self.show_message(tr("contacts_done", lang, count=format_count(finished.count, lang)),
                                   seconds=8.0)
+        if self.menu_button.property("marked") and time.monotonic() >= self._browse_until:
+            self._mark_menu_button(False)      # Markierung „Menü“ abgelaufen
         if self._message_until and time.monotonic() > self._message_until:
             self.message_label.clear()
             self._message_until = 0.0
@@ -588,6 +634,7 @@ class DigiFunkWindow(QMainWindow):
         self.ptt_button.setText(tr("ptt", lang))
 
     def closeEvent(self, event) -> None:  # noqa: N802
+        self._closed = True
         self._timer.stop()
         if self._panel_timer is not None:
             self._panel_timer.stop()

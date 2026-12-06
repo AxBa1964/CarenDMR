@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.227 – DigiFunk – Menü in der Drehliste, Zurück immer eine Ebene
+
+- **Menü in der Drehliste (Wunsch 06.12.):** In der Hauptansicht läuft der Drehregler im Kreis durch „Menü“ und alle Favoriten (Menü → 91 → 9990 → 262 → 2623 → Menü …). Ist „Menü“ markiert, steht „▶ Menü – Drehregler drücken öffnet“ unten und der Menü-Knopf ist gelb umrandet; Drücken öffnet das Menü. Auf einem Favoriten verbindet Drücken wie bisher. Lang oder doppelt drücken öffnet das Menü weiterhin immer.
+- **Fehler behoben: „Zurück“ springt aus Menüseiten in die Hauptansicht.** Zurück geht jetzt immer genau eine Ebene zurück: aus einer Seite (Knopf „Zurück“, Esc, Drehregler doppelt/lang, Taste „zurück“) ins Menü, der Fokus steht auf dem Eintrag der Seite. Schließt eine Seite selbst ab (z. B. „Wählen“ bei den Favoriten), geht es in die Hauptansicht.
+- Box unverändert. Tests `tests/test_digifunk_menu_drehen_021227.py`, `tests/test_digifunk_zurueck_021227.py`.
+
 ## 0.2.1.226 – DigiFunk – Drehregler im Menü, Blättern mit Bestätigen, nur einmal starten
 
 - **Fehler behoben:** War das Menü mit dem Drehregler geöffnet, reagierte der Drehregler darin nicht mehr, nur noch der Touchscreen ging (Pi-Test 06.12.). Der Grund: Das Bedienfeld wurde von einem Zeitgeber abgeholt, der während eines offenen Menüs stillstand. Die Ereignisse laufen jetzt über die Ereignisschleife. Ein Test öffnet dafür ein echtes Menü.

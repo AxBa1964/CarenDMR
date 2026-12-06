@@ -81,6 +81,7 @@ TEXTS: dict[str, dict[str, str]] = {
     "keys.learn": {"de": "Taste drücken, um sie zu finden – dann Drehregler drücken.", "en": "Press a button to find it – then press the knob."},
     "keys.found": {"de": "{slot} – Drehregler drücken zum Belegen", "en": "{slot} – press the knob to assign"},
     "keys.reverse": {"de": "Drehrichtung umkehren: {state}", "en": "Reverse knob direction: {state}"},
+    "browse_menu": {"de": "▶ Menü – Drehregler drücken öffnet", "en": "▶ Menu – press the knob to open"},
     "browse": {"de": "▶ {channel} – Drehregler drücken verbindet", "en": "▶ {channel} – press the knob to connect"},
     "on": {"de": "an", "en": "on"},
     "off": {"de": "aus", "en": "off"},
