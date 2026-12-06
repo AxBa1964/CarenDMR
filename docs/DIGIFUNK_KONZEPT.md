@@ -314,6 +314,10 @@ Hauptansicht, Unterseiten und Dialoge sind graue Knopfraster.
     Neustart, Herunterfahren) zusammen unten. Vorschlag: oben Info/Einstellungen/Ersteinrichtung,
     dann Updates, dann Autostart/Gerätebetrieb (scrollbar); fest unten eine Reihe „Beenden“ mit
     DigiFunk neu starten, Programm beenden, Neustart, Herunterfahren – immer sichtbar, ohne Scrollen.
+  - Hauptansicht: „Zuletzt gehört“ als **eigener, farblich abgesetzter Block** (erkennbar als
+    Verlauf), nur noch **3 Stationen**. Vorschlag: Karte mit Kopf „Zuletzt gehört“ (Uhr-Symbol),
+    je Station eine Zeile: Rufzeichen, Name links, „vor 2 Min.“ rechts; Test: Hauptansicht passt
+    immer in 600 px Höhe.
 
 ### Aufbau
 

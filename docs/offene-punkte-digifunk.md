@@ -76,7 +76,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
-Zurzeit keine.
+- [ ] Hauptansicht unten abgeschnitten (Pi 06.12., PTT/STUMM): mit 5 „Zuletzt gehört“ braucht sie 646 px statt 600.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
