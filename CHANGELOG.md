@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.1.265 – DigiFunk: Aktivität auf den Favoriten und Scanner (Idee 13)
+
+Wunsch 06.12.2026 („11, 12, 13, 17, 18, 19 jetzt umsetzen“), Analyse A13.
+
+- Je Verbindung kommt nur ein Sprachstrom an – mehrere TGs gleichzeitig hören geht nicht. Deshalb
+  nutzt DigiFunk den Last-Heard-Feed: Favoriten → „Aktivität / Scanner …“ zeigt je Gruppen-TG, wer
+  gerade spricht (oder wer zuletzt, wie viele Durchgänge in 60 Min.); „Hinspringen“ wechselt dorthin.
+- Neu `digifunk/scanner.py`: `ActivityBoard` (Durchgänge auf den Favoriten-TGs, letzte Stunde) und
+  `Scanner`: Ist der eigene Kanal ruhig (6 s nach eigenem Betrieb), springt DigiFunk auf einen
+  belegten Favoriten – wie ein Rückruf, nicht als letzter Kanal gemerkt – und nach 8 s Stille zurück.
+  Nie beim Senden, nie während auf dem eigenen Kanal jemand spricht, nicht während eines Rückrufs.
+  Selbst gewählter Kanal wird der neue eigene. Den Anfang eines Durchgangs hört man nicht.
+- Scanner ein/aus auf der Seite und als belegbare Taste „Scanner ein/aus“; Statuszeile „SCAN“.
+- Neu `digifunk/lastheard.py` (`FeedHub`): **eine** Feed-Verbindung für Beobachten, Scanner und
+  Aktivitätsseite; sie läuft nur, solange einer sie braucht. `callwatch.py` nutzt sie mit.
+- Tests: `tests/test_digifunk_scanner_021265.py`.
+
 ## 0.2.1.264 – DigiFunk: Standort an BrandMeister (Idee 19)
 
 Wunsch 06.12.2026 („11, 12, 13, 17, 18, 19 jetzt umsetzen“), Analyse A19.

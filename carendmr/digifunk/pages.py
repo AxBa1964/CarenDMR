@@ -62,11 +62,17 @@ class FavoritesPage(Page):
 
     def __init__(self, parent: QWidget | None, language: str, editor: FavoritesEditor,
                  on_select: Callable[[Channel], None],
-                 packages_page: Callable[[QWidget], "Page"] | None = None) -> None:
+                 packages_page: Callable[[QWidget], "Page"] | None = None,
+                 activity_page: Callable[[QWidget], "Page"] | None = None) -> None:
         super().__init__(parent, language, tr("page.favorites", language))
         self.editor = editor
         self.on_select = on_select
         self.packages_page = packages_page
+        self.activity_page = activity_page
+        if activity_page is not None:               # Aktivität und Scanner (0.2.1.265)
+            self.activity_button = QPushButton(tr("fav.activity", language))
+            self.activity_button.clicked.connect(self.open_activity)
+            self.add_footer_button(self.activity_button)
         if packages_page is not None:               # Kanalpakete und Sicherung (0.2.1.251)
             self.packages_button = QPushButton(tr("pkg.open", language))
             self.packages_button.clicked.connect(self.open_packages)
@@ -207,6 +213,13 @@ class FavoritesPage(Page):
         self.selected = 0 if self.editor.favorites() else None
         self.rebuild()          # ein geladenes Paket hat die Liste geändert
         self.packages_button.setFocus()
+
+    def open_activity(self) -> None:
+        page = self.activity_page(self)
+        if self.isFullScreen():
+            page.show_fullscreen_like(self)
+        page.exec()             # Zurück führt wieder auf die Seite Favoriten
+        self.activity_button.setFocus()
 
     def put_on_hotlist(self, slot: int) -> None:
         channel = self._current()
@@ -1430,6 +1443,121 @@ class BlocklistPage(Page):
             self.blocklist.remove(self.selected)
             self.show_message(tr("blk.removed", self.language, station=entry.label()))
             self.rebuild()
+
+
+class ActivityPage(Page):
+    """Favoriten → Aktivität: wer spricht wo, hinspringen, Scanner ein/aus (Idee 13, 0.2.1.265)."""
+
+    TILE = "favorites"
+
+    def __init__(self, parent: QWidget | None, language: str, board, channels: Callable[[], object], *,
+                 on_select: Callable[[object], None], scanner_enabled: Callable[[], bool],
+                 set_scanner: Callable[[bool], None], feed_state: Callable[[], str]) -> None:
+        super().__init__(parent, language, tr("page.activity", language))
+        self.board = board
+        self.channels_source = channels
+        self.on_select = on_select
+        self.scanner_enabled = scanner_enabled
+        self.set_scanner = set_scanner
+        self.feed_state = feed_state
+        self.channels: list = []
+        self.selected: int | None = None
+        left = QVBoxLayout()
+        self.list_area, self.list_column = make_scroll(left)
+        self.body.addLayout(left, 3)
+        side = QVBoxLayout()
+        self.go_button = QPushButton(tr("act.go", language))
+        self.go_button.clicked.connect(self.go_current)
+        self.scan_button = QPushButton()
+        self.scan_button.setCheckable(True)
+        self.scan_button.clicked.connect(self.toggle_scan)
+        self.state_label = QLabel()
+        self.state_label.setWordWrap(True)
+        hint = QLabel(tr("act.hint", language))
+        hint.setObjectName("hint")
+        hint.setWordWrap(True)
+        for widget in (self.go_button, self.scan_button, self.state_label, hint):
+            side.addWidget(widget)
+        side.addStretch(1)
+        self.body.addLayout(side, 2)
+        self.list_buttons: list[QPushButton] = []
+        self.rebuild()
+        self._timer = QTimer(self)
+        self._timer.timeout.connect(self.update_texts)
+        self._timer.start(1000)
+
+    def row_text(self, channel) -> str:
+        from carendmr.digifunk.radio import format_age
+
+        lang = self.language
+        state = self.board.state(channel.talkgroup)
+        name = channel.name or ""
+        now = self.board.now()
+        if state.active is not None:
+            return tr("act.active", lang, tg=channel.talkgroup, name=name, station=state.active.station,
+                      seconds=int(max(0.0, now - state.active.start)))
+        if state.last is None:
+            return tr("act.never", lang, tg=channel.talkgroup, name=name)
+        return tr("act.quiet", lang, tg=channel.talkgroup, name=name, station=state.last.station,
+                  age=format_age(max(0.0, now - state.last.stop(now)), lang), count=state.count)
+
+    def rebuild(self) -> None:
+        for button in self.list_buttons:
+            button.setParent(None)
+            button.deleteLater()
+        self.list_buttons = []
+        while self.list_column.count():
+            self.list_column.takeAt(0)
+        try:
+            self.channels = [c for c in self.channels_source() if c.call_type == "group"]
+        except Exception:
+            self.channels = []
+        if not self.channels:
+            self.selected = None
+            self.list_column.addWidget(QLabel(tr("act.none", self.language)))
+        elif self.selected is None or self.selected >= len(self.channels):
+            self.selected = 0
+        for index, channel in enumerate(self.channels):
+            button = QPushButton(self.row_text(channel))
+            button.setCheckable(True)
+            button.setChecked(index == self.selected)
+            button.clicked.connect(lambda _=False, i=index: self.mark(i))
+            self.list_column.addWidget(button)
+            self.list_buttons.append(button)
+        self.list_column.addStretch(1)
+        self.update_texts()
+        (self.list_buttons[self.selected] if self.selected is not None else self.scan_button).setFocus()
+
+    def mark(self, index: int) -> None:
+        self.selected = index
+        for i, button in enumerate(self.list_buttons):
+            button.setChecked(i == index)
+
+    def update_texts(self) -> None:
+        lang = self.language
+        for channel, button in zip(self.channels, self.list_buttons):
+            button.setText(self.row_text(channel))
+        on = bool(self.scanner_enabled())
+        self.scan_button.setChecked(on)
+        self.scan_button.setText(tr("act.scan_on" if on else "act.scan_off", lang))
+        self.go_button.setEnabled(self.selected is not None)
+        state = self.feed_state()
+        self.state_label.setText(tr("act.state_on", lang) if state == "on" else tr(f"watch.state.{state}", lang))
+
+    def go_current(self) -> None:
+        if self.selected is None or self.selected >= len(self.channels):
+            return
+        channel = self.channels[self.selected]
+        self.on_select(channel)
+        self.show_message(tr("act.went", self.language, channel=channel.label()))
+
+    def toggle_scan(self) -> None:
+        self.set_scanner(not self.scanner_enabled())
+        self.update_texts()
+
+    def done(self, result: int) -> None:
+        self._timer.stop()
+        super().done(result)
 
 
 class WatchPage(Page):

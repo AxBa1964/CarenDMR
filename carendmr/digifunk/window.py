@@ -297,10 +297,20 @@ class DigiFunkWindow(QMainWindow):
                                lambda value: self.radio.backend.set_volume(value))
         self._night_checked = 0.0
         from carendmr.digifunk.callwatch import CallWatch, Watchlist
+        from carendmr.digifunk.lastheard import FeedHub
 
+        # Ein Last-Heard-Feed für Beobachten, Scanner und Wasserfall (0.2.1.265)
+        self.feed_hub = FeedHub()
+        from carendmr.digifunk.scanner import ActivityBoard, Scanner
+
+        # Aktivität auf den Favoriten und Scanner (0.2.1.265)
+        self.board = ActivityBoard()
+        self.feed_hub.add_listener(self.board.on_activity)
+        self.scanner = Scanner(self.board, self.radio)
+        self._board_checked = 0.0
         # Rufzeichen beobachten (0.2.1.263): Feed nur, wenn die Liste Einträge hat
         self.callwatch = CallWatch(Watchlist(self.settings.path.parent.parent),
-                                   enabled=lambda: self.settings.settings.watch_enabled)
+                                   enabled=lambda: self.settings.settings.watch_enabled, hub=self.feed_hub)
         try:
             self.callwatch.sync()
         except Exception as error:
@@ -499,6 +509,8 @@ class DigiFunkWindow(QMainWindow):
             self.call_back_last()
         elif action is Action.REPLAY:
             self.replay_last()
+        elif action is Action.SCAN:
+            self.set_scanner(not self.scanner.enabled)
         else:
             self.radio.perform(action, volume_step=self.settings.settings.volume_step)
         self.refresh()
@@ -923,7 +935,8 @@ class DigiFunkWindow(QMainWindow):
                 return None
             editor = FavoritesEditor(service, self.radio.network, self.radio.backend.channel_name)
             return pages.FavoritesPage(self, lang, editor, self.radio.select,
-                                       packages_page=lambda parent: self.build_page("packages", parent))
+                                       packages_page=lambda parent: self.build_page("packages", parent),
+                                       activity_page=self.activity_page)
         if key == "audio":
             return pages.AudioPage(self, lang, self.radio, self.radio.audio_controls(),
                                    self.settings.settings.volume_step, settings=self.settings)
@@ -974,6 +987,63 @@ class DigiFunkWindow(QMainWindow):
         """Gehörte Stationen aus dem Logbuch (für „Suchen“ beim Beobachten)."""
         logbook = self.radio.logbook()
         return logbook.stations(limit=2000) if logbook is not None else ()
+
+    def update_board_talkgroups(self, force: bool = False) -> None:
+        """Favoriten-TGs für Aktivität/Scanner (alle 5 s, Favoriten können sich ändern)."""
+        import time
+
+        if not force and time.monotonic() - self._board_checked < 5.0:
+            return
+        self._board_checked = time.monotonic()
+        try:
+            channels = self.radio.favorites()
+        except Exception:
+            channels = ()
+        self.board.set_talkgroups(c.talkgroup for c in channels if c.call_type == "group")
+
+    def set_scanner(self, enabled: bool) -> None:
+        """Scanner ein/aus (Taste „Scanner“, Seite Aktivität); braucht den Feed (0.2.1.265)."""
+        self.update_board_talkgroups(force=True)
+        self.feed_hub.need("scan", enabled)
+        event = self.scanner.set_enabled(enabled)
+        self.show_message(tr("scan.on" if enabled else "scan.off", self.language))
+        if event is not None:
+            self.scan_notice(event)
+
+    def scan_notice(self, event) -> None:
+        from carendmr.digifunk.pages import back_label
+
+        lang = self.language
+        if event.kind == "jump":
+            state = self.board.state(event.channel.talkgroup)
+            station = state.active.station if state.active is not None else ""
+            self.show_message(tr("scan.jump", lang, channel=event.channel.label(), station=station))
+        else:
+            self.show_message(tr("scan.back", lang, channel=back_label(event.channel)))
+
+    def run_scanner(self, status) -> None:
+        if not self.scanner.enabled:
+            return
+        self.update_board_talkgroups()
+        try:
+            event = self.scanner.tick(status)
+        except Exception as error:
+            _log.warning("Scanner: %s", error)
+            return
+        if event is not None:
+            self.scan_notice(event)
+
+    def activity_page(self, parent):
+        """Favoriten → Aktivität / Scanner; der Feed läuft, solange die Seite offen ist."""
+        from carendmr.digifunk import pages
+
+        self.update_board_talkgroups(force=True)
+        self.feed_hub.need("activity", True)
+        page = pages.ActivityPage(parent, self.language, self.board, self.radio.favorites,
+                                  on_select=self.radio.select, scanner_enabled=lambda: self.scanner.enabled,
+                                  set_scanner=self.set_scanner, feed_state=lambda: self.feed_hub.state)
+        page.finished.connect(lambda _result: self.feed_hub.need("activity", False))
+        return page
 
     def report_watch(self) -> None:
         """Meldungen „Station spricht gerade“ der Beobachtungsliste zeigen/sprechen (0.2.1.263)."""
@@ -1271,6 +1341,7 @@ class DigiFunkWindow(QMainWindow):
         self.poll_logbook()
         self.watch_connection()
         self.report_watch()
+        self.run_scanner(status)
         self.update_recording()
         if time.monotonic() - self._rounds_checked >= ROUNDS_CHECK_SECONDS:
             self._rounds_checked = time.monotonic()
@@ -1336,6 +1407,8 @@ class DigiFunkWindow(QMainWindow):
         extra = self.connection.status_text()
         if not extra and self._alternate_host:
             extra = tr("conn.on_alternate", lang, host=self._alternate_host.split(".")[0])
+        if self.scanner.enabled:
+            extra = " · ".join(p for p in (tr("scan.flag", lang), extra) if p)
         self.state_label.setText(
             f"<span style='color:{dot}'>●</span> {status.network.upper()} · {state_text}"
             + (f" · {extra}" if extra else ""))
@@ -1419,7 +1492,7 @@ class DigiFunkWindow(QMainWindow):
         if self.voice is not None:
             self.voice.close()
         self.night.stop()                  # Display wieder hell
-        self.callwatch.stop()
+        self.feed_hub.stop()
         if self.clip_player is not None:
             self.clip_player.stop()
         self._timer.stop()

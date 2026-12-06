@@ -144,7 +144,7 @@ def test_window_reports_and_pages(qt, tmp_path, monkeypatch):  # noqa: F811
     window, _backend, _radio = make_window(tmp_path)
     assert not window.callwatch.running                         # leere Liste → kein Feed
     FakeFeed.made = []
-    window.callwatch._feed_factory = FakeFeed
+    window.feed_hub._factory = FakeFeed
     settings = window.build_page("settings")
     assert settings.watch_button.text() == "Rufzeichen beobachten: 0 Stationen"
     page = pages.WatchPage(settings, "de", window.callwatch, window.settings,

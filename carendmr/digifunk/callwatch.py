@@ -31,6 +31,7 @@ from dataclasses import dataclass
 from typing import Callable
 
 from carendmr.digifunk.blocklist import Blocklist
+from carendmr.digifunk.lastheard import STATES, FeedHub, LastHeardFeed  # noqa: F401
 
 _log = logging.getLogger("carendmr.digifunk")
 
@@ -38,7 +39,6 @@ WATCH_FILE = "digifunk_beobachten.local.json"
 REPEAT_SECONDS = 600.0          # dieselbe Station auf derselben TG frühestens nach 10 Min. wieder
 SEEN_LIMIT = 5000               # so viele Stationen merkt sich „Suchen“ seit dem Start
 HITS_LIMIT = 50
-STATES = ("off", "connecting", "on", "lost", "missing", "error")
 
 
 class Watchlist(Blocklist):
@@ -74,92 +74,19 @@ def _sighting(activity, now: float) -> Sighting:
                     at=start if start > 0 else now)
 
 
-class LastHeardFeed:
-    """Last-Heard-Feed in einem eigenen Thread; meldet jede Aussendung an ``on_activity``."""
-
-    def __init__(self, on_activity: Callable[[object], None], on_state: Callable[[str], None]) -> None:
-        self._on_activity = on_activity
-        self._on_state = on_state
-        self._stop = threading.Event()
-        self._thread: threading.Thread | None = None
-        self._client = None
-
-    def start(self) -> None:
-        if self._thread is not None and self._thread.is_alive():
-            return
-        self._stop.clear()
-        self._thread = threading.Thread(target=self._run, name="digifunk-callwatch", daemon=True)
-        self._thread.start()
-
-    def stop(self) -> None:
-        self._stop.set()
-        client = self._client
-        if client is not None:
-            try:
-                client.disconnect()
-            except Exception:
-                pass
-
-    def _run(self) -> None:
-        from carendmr.tg_monitor.activity_service import (
-            BRANDMEISTER_LASTHEARD_SOCKET_PATH,
-            BRANDMEISTER_LASTHEARD_URL,
-            TalkgroupActivityService,
-        )
-
-        try:
-            import socketio
-        except ImportError:
-            _log.warning("Beobachten: python-socketio fehlt")
-            self._on_state("missing")
-            return
-        client = socketio.Client(reconnection=True, logger=False, engineio_logger=False)
-        self._client = client
-
-        @client.event
-        def connect():
-            client.emit("join", "everything")
-            self._on_state("on")
-
-        @client.event
-        def disconnect(reason=None):
-            if not self._stop.is_set():
-                self._on_state("lost")
-
-        @client.on("mqtt")
-        def on_mqtt(data):
-            activity = TalkgroupActivityService._parse_activity(data)
-            if activity is not None:
-                self._on_activity(activity)
-
-        try:
-            self._on_state("connecting")
-            client.connect(BRANDMEISTER_LASTHEARD_URL, socketio_path=BRANDMEISTER_LASTHEARD_SOCKET_PATH,
-                           wait_timeout=10)
-            client.wait()
-        except Exception as error:
-            _log.warning("Beobachten: Last-Heard-Feed nicht erreichbar: %s", error)
-            if not self._stop.is_set():
-                self._on_state("error")
-        finally:
-            self._client = None
-            if self._stop.is_set():
-                self._on_state("off")
-
-
 class CallWatch:
     """Filtert den Feed auf die Beobachtungsliste; ``take_hits`` holt neue Meldungen ab."""
 
     def __init__(self, watchlist: Watchlist, *, enabled: Callable[[], bool] = lambda: True,
-                 feed_factory: Callable[..., object] | None = None,
+                 hub: FeedHub | None = None, feed_factory: Callable[..., object] | None = None,
                  clock: Callable[[], float] = time.time) -> None:
         self.watchlist = watchlist
         self._enabled = enabled
-        self._feed_factory = feed_factory or LastHeardFeed
+        self.hub = hub if hub is not None else FeedHub(feed_factory)
+        self.hub.add_listener(self.on_activity)
         self._clock = clock
         self._lock = threading.Lock()
-        self._feed = None
-        self.state = "off"
+        self._wanted = False
         self._seen_ids: OrderedDict[int, Sighting] = OrderedDict()
         self._seen_calls: dict[str, int] = {}
         self._reported: dict[tuple[str, int], float] = {}
@@ -168,35 +95,25 @@ class CallWatch:
     # ------------------------------------------------------------ Feed an/aus
     @property
     def running(self) -> bool:
-        return self._feed is not None
+        return self._wanted and self.hub.running
+
+    @property
+    def state(self) -> str:
+        return self.hub.state if self._wanted else "off"
 
     def sync(self) -> bool:
-        """Feed starten oder anhalten, je nach Liste und Einstellung; True = läuft."""
+        """Feed anfordern oder freigeben, je nach Liste und Einstellung; True = läuft für uns."""
         try:
             want = bool(self._enabled()) and len(self.watchlist) > 0
         except Exception:
             want = False
-        if want and self._feed is None:
-            self._feed = self._feed_factory(self.on_activity, self._set_state)
-            self.state = "connecting"
-            self._feed.start()
-        elif not want and self._feed is not None:
-            self.stop()
-        return self._feed is not None
+        self._wanted = want
+        self.hub.need("watch", want)
+        return self.running
 
     def stop(self) -> None:
-        feed, self._feed = self._feed, None
-        if feed is not None:
-            try:
-                feed.stop()
-            except Exception as error:
-                _log.warning("Beobachten: Feed nicht beendet: %s", error)
-        self.state = "off"
-
-    def _set_state(self, state: str) -> None:
-        if self._feed is None and state != "off":
-            return                                  # Nachzügler eines beendeten Feeds
-        self.state = state if state in STATES else "error"
+        self._wanted = False
+        self.hub.need("watch", False)
 
     # ------------------------------------------------------------ Aussendungen
     def on_activity(self, activity) -> None:

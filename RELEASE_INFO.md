@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.264
+# CarenDMR 0.2.1.265
+
+DigiFunk: Aktivität auf den Favoriten und Scanner – zeigt, auf welcher Favoriten-TG gerade jemand spricht, und springt auf Wunsch automatisch hin und zurück.
+
+Aus 0.2.1.264:
 
 DigiFunk: Standort an BrandMeister – eigenen Locator unter Einstellungen eintragen; er geht bei der Anmeldung mit.
 
