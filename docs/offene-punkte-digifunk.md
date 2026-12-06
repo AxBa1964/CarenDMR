@@ -45,9 +45,12 @@ Zurzeit keine.
       (−14 dBFS), danach kommt die Lautstärke obendrauf. Box hat das in 0.2.1.200 schon gelöst.
       Vorschlag: eigene RX-Ausgabe nur für DigiFunk, AGC-Ziel ≈ normale Sprecherlautstärke, Lautstärke
       skaliert das Ziel, weicher Begrenzer; Desktop und Box unverändert. Wartet auf „jetzt umsetzen“.
-- [ ] **Konzept E11, B9 und Ansagen (06.12.):** Gerätebetrieb ohne Pi-Desktop + Tastengriff zum
-      Desktop; Ansagen (Piper); Sprachsteuerung „Hey Digi“ (Idee, Befehle sammeln).
+- [ ] **Konzept E11 (06.12.):** Gerätebetrieb ohne Pi-Desktop + Tastengriff zum Desktop.
       Claude klärt erst den Weg und stellt ihn vor.
+- [ ] **Sprachsteuerung „Hey Digi“ + Ansagen (B9, B6, Weg vorgestellt 06.12.):** Stufe 1 Sprechtaste
+      (Box-Erkennung Vosk, `box/voice/` nur benutzen) + Befehle (z. B. „Lautstärke achtzig“, „AGC ein/aus“,
+      „Talkgroup 91“) + Antwort per Anzeige/Piper; Stufe 2 Weckwort (erst Vosk-Probe, sonst openWakeWord,
+      nie bei Empfang/Senden). Offen beim Nutzer: Mikrofon (Raum oder Handmikro?), Weckwort, Antwort.
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).
 
 ## 4. Tischaufbau und Hardware
