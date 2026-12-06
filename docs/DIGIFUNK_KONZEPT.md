@@ -415,6 +415,9 @@ Recherche 06.12.: Das Digirig-Kabel für die AT-778UV passt laut Forum am RT95 (
 gleich herum zählt. Prüfung mit dem Pi statt Multimeter: nur Adapter 1 → GND und 2 → GPIO25,
 `--digifunk-gpio-test`, PTT am Mikrofon drücken → „Platz 10“ erscheint = Zählung stimmt.
 Adapter 3, 4, 7, 8 dabei nicht anschließen.
+Aderfarben im Stecker des QHM-05 (Foto 06.12., Kontakte oben, Rastnase unten, von links = Pin 1):
+1 braun, 2 blau, 3 weiß, 4 blank/silbern (vermutlich Schirm = MIC GND), 5 grün, 6 gelb,
+7 orange-braun, 8 rot – Farben vom Foto abgelesen, Funktion damit nicht bewiesen.
 
 Stecker: 8-polig modular (RJ45). Belegung laut RT95-Handbuch, Abschnitt „MIC
 Connector Diagram (in the front view of connector)“ (Seite 6 der Mehrsprachen-Anleitung):
