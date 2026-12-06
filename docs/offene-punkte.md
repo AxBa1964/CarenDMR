@@ -119,7 +119,7 @@ CarenFM-Freigabe (Abschnitt 4).
 - [ ] **0.2.1.215–218 DigiFunk-Hauptansicht**: Pi 04.12. ok – Anzeige (auch per SSH gestartet),
       Hotlist 1–4, Sprecher mit Dauer, Empfang laut und klar, **Papagei kommt zurück**.
       Noch: Leertaste als PTT, Ziffernfeld, Sprache umschalten, letzte TG nach Neustart.
-      Nächstes: Tischaufbau (RT95-Pegel messen).
+      Nächstes: Tischaufbau (Plan unten).
 - [ ] **0.2.1.223 DigiFunk Ersteinrichtung + Autostart** (eigene Bildschirmtastatur). **Nutzer am Pi:**
       Menü → System → Ersteinrichtung einmal durchgehen; Autostart einschalten, Pi neu starten –
       startet DigiFunk? (Weg: `~/.config/autostart/digifunk.desktop`, am Pi noch ungeprüft.)
@@ -131,6 +131,14 @@ CarenFM-Freigabe (Abschnitt 4).
       belegen, System mit Update/Neustart/Herunterfahren). **Nutzer: am Pi testen** – `git pull`,
       `--digifunk`, jede Seite einmal; melden: Mikrofon-Test-Spitze, Lautsprecherwahl,
       Neustart/Herunterfahren (braucht `sudo` ohne Kennwort), Update-Suche.
+- [ ] **DigiFunk-Tischaufbau (Schritt 5, Plan 06.12., wartet auf „jetzt umsetzen“)** – Pins wie
+      Konzept F2. a) Bedienfeld `digifunk/panel.py` (Qt-frei, Box-`GpioButtonSource` nur importiert):
+      T1–T6 → R1–R6, T7/T8 → L1/L2, kurz/lang 0,7 s wie Box; Drehgeber drehen/drücken/lang; PTT oben
+      + Mikrofon-PTT (sendet, solange eine gedrückt); Mic UP/DOWN; LEDs grün Empfang, rot Senden,
+      Blinkcodes; ohne Pi Attrappe. b) Prüfwerkzeug `--digifunk-gpio-test` (jede Taste ansagen/anzeigen,
+      LEDs blinken). c) RT95 erst nach Pegelmessung Pin 5/6/8 (Nutzer), dann Mitschreib-Werkzeug UART.
+      **Fragen offen:** UP/DOWN frei belegbar (Vorgabe Favorit ±)? Blinkcodes? Lernmodus „Tasten belegen“
+      mit echter Taste schon jetzt?
 - **0.2.1.220 DigiFunk-Kontakte: Pi-Test ok 04.12.** Schritt in der Ersteinrichtung folgt mit dieser.
 - **Entscheidung 04.12. (ergänzt 03.12.):** Box für Blinde funktioniert vollständig ohne
       Monitor. Ein Monitor ist nur Hilfe für den Betreuer vor Ort (prüfen ohne Rechner):
