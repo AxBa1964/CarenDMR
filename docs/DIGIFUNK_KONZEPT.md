@@ -390,6 +390,22 @@ Entscheidung 04.12.2026 zur Ersteinrichtung: **eigene Bildschirmtastatur** in Di
   Drehgeber + an 3,3 V (Pin 17). Frei gehalten: GPIO2/3 (I2C), 14 (UART-TX),
   18–21 (I2S als Reserve), 26 (Ersatz). RT95-Leitungen erst nach Pegelmessung anschließen.
 
+  Steckbrett-Adapter (rotes „GPIO Extension Board“, Foto 06.12.2026) – Aufdruck je Platz:
+
+  | Platz | Aufdruck | Seite | | Platz | Aufdruck | Seite |
+  |---|---|---|---|---|---|---|
+  | 1 | GPIO17 | links | | 7 | GPIO23 | rechts |
+  | 2 | GPIO27 | links | | 8 | GPIO24 | rechts |
+  | 3 | GPIO22 | links | | 9 (PTT oben) | GPIO04 | links |
+  | 4 | **SPIMOSI** (= GPIO10) | links | | 10 (Mikrofon-PTT) | GPIO25 | rechts |
+  | 5 | **SPIMISO** (= GPIO9) | links | | 11 (UP) | **SPICE0** (= GPIO8) | rechts |
+  | 6 | **SPISCLK** (= GPIO11) | links | | 12 (DOWN) | **SPICE1** (= GPIO7) | rechts |
+  | D CLK / DT / SW | GPIO05 / GPIO06 / GPIO13 | links | | LED grün / rot | GPIO12 / GPIO16 | rechts |
+
+  Drehgeber „+“ an **3V3**, nie an 5V. Die Plätze 10–12 dürfen als Ersatz für die
+  Mikrofontasten jetzt schon angeschlossen werden (nur Schalter gegen GND). SPI muss am
+  Pi ausgeschaltet bleiben, sonst sind GPIO7–11 belegt.
+
 ### Handmikrofon RT95 (Recherche 04.12.2026)
 
 Stecker: 8-polig modular (RJ45). Belegung laut RT95-Handbuch, Abschnitt „MIC
