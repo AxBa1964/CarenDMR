@@ -410,6 +410,11 @@ Entscheidung 04.12.2026 zur Ersteinrichtung: **eigene Bildschirmtastatur** in Di
 
 **Typ laut Nutzer 06.12.2026: QHM-05**, steckt und arbeitet am RT95 des Nutzers – damit gilt
 die Belegung der RT95-Buchse unten auch für diesen Stecker. Pegel (5 V?) trotzdem vorher messen.
+Recherche 06.12.: Das Digirig-Kabel für die AT-778UV passt laut Forum am RT95 (Pin 1 GND,
+2 PTT, 3 MIC) – bestätigt die Tabelle. Offen bleibt nur, ob ein RJ45-Adapter die Nummern 1–8
+gleich herum zählt. Prüfung mit dem Pi statt Multimeter: nur Adapter 1 → GND und 2 → GPIO25,
+`--digifunk-gpio-test`, PTT am Mikrofon drücken → „Platz 10“ erscheint = Zählung stimmt.
+Adapter 3, 4, 7, 8 dabei nicht anschließen.
 
 Stecker: 8-polig modular (RJ45). Belegung laut RT95-Handbuch, Abschnitt „MIC
 Connector Diagram (in the front view of connector)“ (Seite 6 der Mehrsprachen-Anleitung):
