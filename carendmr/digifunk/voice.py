@@ -73,6 +73,41 @@ def has_wake_word(words: list[tuple[str, float]] | list[str]) -> bool:
     return False
 
 
+# Weckwort am Pi (Sprachtest 06.12.2026, Elektret-Mikrofon): Vosk schrieb „Hey Digi“
+# fast nie als „heidi“, sondern als „hey d“, „hey d g“, „hey die g“, „hey digital“,
+# „hey digi“ (unsicher) oder „handy“. Darum großzügig als **Kandidat** erkennen;
+# bestätigt wird erst durch die Befehlserkennung mit festem Wortschatz (0.2.1.237).
+CANDIDATE_FIRST = ("hey", "hei", "hi", "hai")
+CANDIDATE_SECOND = ("d", "de", "di", "die", "digi", "didi", "diggi", "dicki", "dick", "dicke")
+CANDIDATE_SINGLE = ("handy", "heidi")
+NOT_WAKE = ("du", "dir", "dich", "das", "der", "den", "dem", "da", "doch")
+
+
+def wake_candidate(words: list[tuple[str, float]] | list[str]) -> bool:
+    """Klingt der Satz nach „Hey Digi“? Großzügig – bestätigt wird danach.
+
+    „hey“/„hei“/„hi“ + d-Laut („d“, „die g“, „digi“, „digital“) oder „handy“/„heidi“.
+    Nicht: „hey du …“, „hey die Diagnose …“ (nach „die“ ein langes Wort).
+    """
+    items = [w if isinstance(w, str) else str(w[0]) for w in words]
+    if has_wake_word(words):
+        return True
+    for index, word in enumerate(items):
+        if word in CANDIDATE_SINGLE or word.startswith("heidi"):
+            return True
+        if word not in CANDIDATE_FIRST or index + 1 >= len(items):
+            continue
+        nxt = items[index + 1]
+        after = items[index + 2] if index + 2 < len(items) else ""
+        if nxt in NOT_WAKE:
+            continue
+        if nxt == "die" and len(after) > 2:
+            continue                       # „hey, die Diagnose …“
+        if nxt in CANDIDATE_SECOND or nxt.startswith("digi") or nxt.startswith("didi"):
+            return True
+    return False
+
+
 def strip_wake_word(text: str) -> str:
     """„hey digi lautstärke achtzig“ → „lautstärke achtzig“."""
     words = _words(text)
@@ -107,6 +142,8 @@ def parse(text: str, favorites: list[tuple[str, str]] | None = None) -> Command 
         # „Lautstärke acht“ = 80 % (Stufen wie bei der Box); „acht Prozent“ = 8 %.
         percent = value * 10 if value <= 10 and not percent_said else value
         return Command(command.kind, str(max(0, min(VOLUME_MAX, percent))), command.text)
+    if command.kind == box.AGC_TOGGLE:
+        return None     # nur mit „ein“/„aus“: ein Fehlauslöser soll die AGC nicht umschalten
     if command.kind == box.TALKGROUP and len(command.value) == 1:
         return None     # eine einzelne Ziffer ist keine Talkgroup
     return command

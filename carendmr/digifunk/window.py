@@ -339,6 +339,11 @@ class DigiFunkWindow(QMainWindow):
             if event.kind == "error":
                 self.show_message(tr("voice.error", self.language, error=event.text), seconds=8.0)
                 continue
+            if event.kind == "quiet":               # nach „Hey Digi“ nichts verstanden: still
+                if self.message_label.text() == tr("voice.listening", self.language):
+                    self.message_label.clear()
+                    self._message_until = 0.0
+                continue
             try:
                 outcome = execute(event.command, self.radio, self.language)
             except Exception as error:

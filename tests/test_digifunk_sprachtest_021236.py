@@ -44,7 +44,7 @@ def test_run_test_prints_sentences_wake_and_command(monkeypatch):
         [([("heidi", 0.95)], True, 0.3), ([("hallo", 1.0), ("dieter", 1.0)], False, 0.2)])
     assert run_test(assistant, out=lines.append, max_seconds=0.2) == 0
     text = "\n".join(lines)
-    assert "Gehört: „heidi“" in text and "Weckwort: JA" in text and "Weckwort: nein" in text
+    assert "Gehört: „heidi“" in text and "Weckwort: Kandidat" in text and "Weckwort: nein" in text
     assert "Ich höre" in text and "agc_on → Quittung „AGC ein“" in text
     assert "Bereit" in text and "Mikrofon-Pegel" in text
     assert assistant.closed

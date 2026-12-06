@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.1.237 – DigiFunk – Weckwort am Pi
+
+- DigiFunk: **Weckwort „Hey Digi“ am Pi erkannt** (Fehler aus dem Sprachtest 06.12.2026).
+  Mit dem Elektret-Mikrofon schrieb Vosk „Hey Digi“ nie als „heidi“, sondern als „hey d“,
+  „hey d g“, „hey die g“, „hey digital“, „hey digi“ (unsicher) oder „handy“ – 0 von ~10 erkannt.
+- Neu: Jeder Satz mit „hey/hei/hi“ + d-Laut oder „handy“/„heidi“ ist ein **Weckwort-Kandidat**
+  (nicht: „hey du …“, „hey, die Diagnose …“). Bestätigt wird erst durch die Befehlserkennung
+  mit festem Wortschatz: nur ein gültiger Befehl wird ausgeführt; nur „Hey Digi“ → „Ich höre …“;
+  alles andere wird still verworfen. Nach „Ich höre …“ ohne verstandenen Befehl erscheint keine
+  Meldung mehr (die Sprechtaste meldet weiter „Nicht verstanden.“).
+- Sicherheit: „A G C“/„Automatik“ schaltet nur noch mit „ein“ oder „aus“ (kein Umschalten
+  durch einen Fehlauslöser).
+- Probe: alle Pi-Schreibweisen aus dem Sprachtest werden Kandidaten, keiner der gehörten
+  Pi-Sätze ohne Weckwort und keine der 10 Gegenproben; Testsätze weiter 9/9 richtig.
+- Sprachtest zeigt „Weckwort: Kandidat – Bestätigung folgt“ und meldet stilles Verwerfen.
+- Tests: `tests/test_digifunk_weckwort_021237.py`.
+
 ## 0.2.1.236 – DigiFunk – Sprachtest
 
 - DigiFunk: neuer **Sprachtest** `python main.py --digifunk-sprachtest` (Wunsch 06.12.2026,

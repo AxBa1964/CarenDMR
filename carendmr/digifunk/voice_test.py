@@ -8,7 +8,7 @@ Vosk, Weckwort „Hey Digi“, Befehle), ohne DigiFunk und ohne zu funken:
 - nach dem Weckwort der erkannte Befehl und die Quittung, die DigiFunk zeigen würde
   (ausgeführt wird nichts).
 
-„Hey Digi“ schreibt Vosk ohne festen Wortschatz als „heidi“ – das ist richtig so.
+„Hey Digi“ schreibt Vosk ohne festen Wortschatz z. B. als „hey d“ oder „handy“ (0.2.1.237).
 Ende mit Strg+C. DigiFunk muss vorher beendet sein (das Mikrofon geht nur einmal auf).
 """
 from __future__ import annotations
@@ -61,7 +61,7 @@ def run_test(assistant, *, out: Callable[[str], None] = print,
         shown = ", ".join(f"{w} {c:.2f}" for w, c in words)
         out(f"Gehört: „{' '.join(w for w, _ in words)}“  (Pegel {peak:.2f})")
         out(f"   Wörter: {shown}")
-        out(f"   Weckwort: {'JA' if wake else 'nein'}")
+        out(f"   Weckwort: {'Kandidat – Bestätigung folgt' if wake else 'nein'}")
 
     assistant.on_sentence = sentence
     assistant.apply_settings()
@@ -75,6 +75,8 @@ def run_test(assistant, *, out: Callable[[str], None] = print,
             for event in assistant.take_events():
                 if event.kind == "listening":
                     out("   → Ich höre … (jetzt den Befehl sprechen, bis 5 s)")
+                elif event.kind == "quiet":
+                    out("   (nach dem Weckwort nichts verstanden – DigiFunk bliebe still)")
                 elif event.kind == "error":
                     out(f"FEHLER: {event.text}")
                     return 1
@@ -135,7 +137,8 @@ def run_voice_test(project_root: Path, *, out: Callable[[str], None] = print) ->
                                     busy=lambda: False, favorites=lambda: favorites)
         out("Sprachmodell wird geladen … Danach „Hey Digi, Lautstärke achtzig“ o. ä. sagen. "
             "Ende mit Strg+C.")
-        out("Hinweis: „Hey Digi“ erscheint als „heidi“ – das ist richtig so.")
+        out("Hinweis: „Hey Digi“ erscheint z. B. als „hey d“, „hey die g“ oder „handy“ – "
+            "das ist richtig so; bestätigt wird mit der Befehlserkennung.")
         try:
             return run_test(assistant, out=out)
         finally:

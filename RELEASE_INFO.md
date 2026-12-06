@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.236
+# CarenDMR 0.2.1.237
+
+DigiFunk: Weckwort „Hey Digi“ wird am Pi erkannt – Vosk-Schreibweisen wie „hey d“ oder „handy“ gelten als Kandidat, ausgeführt wird erst nach einem erkannten Befehl; Fehlauslöser bleiben still.
+
+Aus 0.2.1.236:
 
 DigiFunk: Sprachtest „--digifunk-sprachtest“ zeigt Mikrofon-Pegel, gehörte Sätze, Weckwort „Hey Digi“ und erkannte Befehle – zur Fehlersuche am Pi, ohne zu funken.
 

@@ -285,10 +285,17 @@ zehnfach: „Lautstärke acht“ = 80 %; „acht Prozent“ = 8 %), „lauter“
 ohne festen Wortschatz als „heidi“ – 9 von 9 Weckwort-Sätzen erkannt, 0 von 10 Gegenproben
 ausgelöst („Hallo Dieter …“, „Digitalfunk macht Spaß“, „Kennst du die Diggi-Sendung?“).
 Mit festem Wortschatz löste dagegen fast jeder Satz aus; darum wird das Weckwort frei
-gesucht und erst der Befehl mit festem Wortschatz erkannt. Am Pi mit echtem Mikrofon und
-Raumgeräuschen prüfen; löst es zu oft aus, Weckwort aus und Sprechtaste nutzen.
+gesucht und erst der Befehl mit festem Wortschatz erkannt.
+
+**Am Pi (Sprachtest 06.12.2026, Elektret-Mikrofon):** „heidi“ kam nie; Vosk schrieb „hey d“,
+„hey d g“, „hey die g“, „hey digital“, „hey digi“ (unsicher) oder „handy“. Seit 0.2.1.237 gilt
+darum jeder Satz mit „hey/hei/hi“ + d-Laut (nicht „hey du …“, „hey, die Diagnose …“) oder
+„handy“ als **Weckwort-Kandidat**. Bestätigt wird er erst durch die Befehlserkennung: Nur ein
+gültiger Befehl wird ausgeführt; nur „Hey Digi“ → „Ich höre …“; sonst bleibt DigiFunk still
+(keine Meldung bei Fehlauslösung). „A G C“ bzw. „Automatik“ nur mit „ein“ oder „aus“.
+Löst es zu oft aus: Weckwort aus und Sprechtaste nutzen.
 Protokoll: `logs/digifunk.log` (Zeilen „Sprachassistent bereit“, „Weckwort: hört zu/pausiert“,
-„Weckwort erkannt“, „Sprachbefehl: …“). Gesprochenes ohne Weckwort kommt nicht ins Protokoll.
+„Weckwort-Kandidat gehört“, „… ohne Befehl verworfen“, „Sprachbefehl: …“). Gesprochenes ohne Weckwort kommt nicht ins Protokoll.
 
 **Sprachtest (ab 0.2.1.236):** prüft genau den Weg von DigiFunk, ohne zu funken. DigiFunk
 vorher beenden (das Mikrofon geht nur einmal auf), dann:
@@ -299,7 +306,7 @@ cd ~/CarenDMR
 ```
 
 Angezeigt werden alle paar Sekunden der Mikrofon-Pegel, jeder gehörte Satz mit Sicherheit
-je Wort und „Weckwort: JA/nein“, nach dem Weckwort der erkannte Befehl mit der Quittung,
-die DigiFunk zeigen würde (ausgeführt wird nichts). „Hey Digi“ erscheint als „heidi“ –
-so schreibt Vosk es ohne festen Wortschatz, das ist richtig. Ende mit Strg+C.
+je Wort und „Weckwort: Kandidat/nein“, nach dem Weckwort der erkannte Befehl mit der
+Quittung, die DigiFunk zeigen würde (ausgeführt wird nichts). „Hey Digi“ erscheint z. B. als
+„hey d“ oder „handy“ – das ist richtig. Ende mit Strg+C.
 (`--box-voice-test` ist der Test der Box: Er kennt „Hey Digi“ nicht und macht daraus „t g“.)

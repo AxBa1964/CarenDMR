@@ -39,13 +39,18 @@ WAKE_STREAM_SECONDS = 60.0  # Mikrofon für das Weckwort je Durchgang so lange o
 WAKE_BUFFER_SECONDS = 8.0   # Audio des laufenden Satzes für die Befehlserkennung
 IDLE_POLL = 0.2
 
+# Ergebnis der Befehlserkennung
+COMMAND = "command"
+WAKE_ONLY = "wake_only"
+NOTHING = "nothing"
+
 # stream(stop, max_seconds, on_block) – wie ``AudioControls.stream_microphone``
 StreamFunc = Callable[[threading.Event, float, Callable[[Any], None]], None]
 
 
 @dataclass(frozen=True)
 class VoiceEvent:
-    kind: str                       # "listening", "command", "error"
+    kind: str                       # "listening", "command", "quiet" (nichts, still), "error"
     command: Command | None = None
     text: str = ""
 
@@ -251,24 +256,31 @@ class VoiceAssistant:
             return None
         return np.concatenate([np.asarray(b, dtype="float32").reshape(-1) for b in blocks])
 
-    def _listen_command(self) -> None:
+    def _listen_command(self, *, quiet: bool = False) -> None:
+        """Befehl aufnehmen und erkennen. ``quiet`` (nach dem Weckwort): Nichts
+        Verstandenes meldet „quiet“ statt „Nicht verstanden“ (keine Störmeldung bei
+        Fehlauslösung, 0.2.1.237)."""
         audio = self._record(SilenceDetector())
         if audio is None:
-            self._emit("command", None, "")
+            self._emit("quiet" if quiet else "command", None, "")
             return
-        self._recognize_command(audio)
+        if self._recognize_command(audio) != COMMAND:
+            self._emit("quiet" if quiet else "command", None, "")
 
-    def _recognize_command(self, audio) -> bool:
-        """Befehl mit festem Wortschatz erkennen und melden. True, wenn einer erkannt wurde."""
+    def _recognize_command(self, audio) -> str:
+        """Befehl mit festem Wortschatz erkennen; ein erkannter Befehl wird gemeldet.
+
+        Rückgabe: ``COMMAND`` (gemeldet), ``WAKE_ONLY`` (nur „Hey Digi“) oder ``NOTHING``.
+        """
         favorites = self._safe_favorites()
         pcm = to_pcm16(audio)
         text = self._engine.recognize(pcm, voice.vocabulary([name for name, _ in favorites]))
         command = voice.parse(text, favorites)
         _log.info("Sprachbefehl: %r → %s", text, command.kind if command else "–")
-        if command is None and not voice.strip_wake_word(text):
-            return False                          # nur das Weckwort
-        self._emit("command", command, text)
-        return True
+        if command is not None:
+            self._emit("command", command, text)
+            return COMMAND
+        return WAKE_ONLY if not voice.strip_wake_word(text) else NOTHING
 
     def _safe_favorites(self) -> list[tuple[str, str]]:
         try:
@@ -303,9 +315,13 @@ class VoiceAssistant:
                 continue
             self._working.set()
             try:
-                if not self._recognize_command(audio):
+                # Weckwort-Kandidat: erst ein Befehl (oder „Hey Digi“ allein) bestätigt ihn.
+                result = self._recognize_command(audio)
+                if result == WAKE_ONLY:
                     self._emit("listening")
-                    self._listen_command()
+                    self._listen_command(quiet=True)
+                elif result == NOTHING:
+                    _log.info("Weckwort-Kandidat ohne Befehl verworfen")
             except Exception as error:
                 self._report(error)
             finally:
@@ -356,7 +372,7 @@ class VoiceAssistant:
                 pcm = (np.clip(data, -1.0, 1.0) * 32767.0).astype("<i2").tobytes()
                 if rec.AcceptWaveform(pcm):
                     words = result_words(rec.Result())
-                    wake = voice.has_wake_word(words)
+                    wake = voice.wake_candidate(words)
                     if words:
                         # Nur DEBUG: Gespräche im Raum gehören nicht ins Protokoll.
                         _log.debug("Gehört: %s (Weckwort: %s)", " ".join(w for w, _ in words),
@@ -365,7 +381,7 @@ class VoiceAssistant:
                         peak = max((float(np.max(np.abs(b))) for b in sentence if b.size), default=0.0)
                         self.on_sentence(words, wake, peak)
                     if wake:
-                        _log.info("Weckwort erkannt: %s", " ".join(w for w, _ in words))
+                        _log.info("Weckwort-Kandidat gehört")
                         stop.set()
                         return np.concatenate(sentence)
                     sentence, kept = [], 0

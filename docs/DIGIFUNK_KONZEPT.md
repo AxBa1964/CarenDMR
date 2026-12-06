@@ -343,7 +343,8 @@ Entscheidung 04.12.2026 zur Ersteinrichtung: **eigene Bildschirmtastatur** in Di
 - ✔ B7 PTT-Taste oben am Gehäuse (eigener GPIO).
 - ✔ B8 Lautstärke über Drehregler, Taste und Touch (eigener Lautstärkeknopf
      vorerst nicht).
-- ✔ B9 **Sprachassistent** (0.2.1.235): Weckwort „Hey Digi“ (Vosk frei, „heidi“) und Taste
+- ✔ B9 **Sprachassistent** (0.2.1.235): Weckwort „Hey Digi“ (Vosk frei, großzügiger Kandidat,
+     bestätigt durch Befehl, 0.2.1.237) und Taste
      „Sprachbefehl“; Befehle mit festem Wortschatz (Box-Auswertung `carendmr/box/voice/` nur
      benutzt); Quittung Anzeige, Sprache (Piper) oder beides; Menü → System → Einstellungen,
      Vorgabe aus. Nie während Empfang/Senden. Einrichtung: `docs/DIGIFUNK_PI_EINRICHTUNG.md`, Abschnitt 10.

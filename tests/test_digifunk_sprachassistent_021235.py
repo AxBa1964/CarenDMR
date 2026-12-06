@@ -115,7 +115,7 @@ def test_execute_volume_talkgroup_fav_agc_mute():
     assert outcome.text.startswith("FAV 1: ") and backend.connected[-1] == radio.hotlist()[0]
     assert voice.execute(voice.parse("a g c ein"), radio).text == "AGC ein"
     assert backend.audio.agc
-    voice.execute(voice.parse("automatik"), radio)               # umschalten
+    voice.execute(voice.parse("automatik aus"), radio)
     assert not backend.audio.agc
     voice.execute(voice.parse("stumm"), radio)
     assert backend.muted()
