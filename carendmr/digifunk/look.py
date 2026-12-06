@@ -62,15 +62,18 @@ KEY_ICONS: dict[str, str] = {
     "set.night": "moon", "set.night_off": "moon", "night.on": "moon", "night.off": "moon",
     "night.start": "clock", "night.end": "clock", "night.volume": "speaker",
     "night.dim_on": "monitor", "night.dim_off": "monitor",
+    "audio.clips": "replay", "clip.play": "replay", "clip.stop": "cancel", "clip.remove": "delete",
+    "clip.on": "record", "clip.off": "record", "clip.days": "calendar", "clip.days_one": "calendar",
 }
-DANGER = {"sys.shutdown", "sys.reboot", "quit", "delete", "fav.remove", "pkg.remove", "rnd.remove"}
-PRIMARY = {"ok", "yes", "fav.select", "log.log", "rnd.save"}
+DANGER = {"sys.shutdown", "sys.reboot", "quit", "delete", "fav.remove", "pkg.remove", "rnd.remove",
+          "clip.remove"}
+PRIMARY = {"ok", "yes", "fav.select", "log.log", "rnd.save", "clip.play"}
 TOGGLES = {
     "autostart.on", "autostart.off", "device.on", "device.off", "audio.agc_on", "audio.agc_off",
     "set.voice_on", "set.voice_off", "set.wake_on", "set.wake_off", "set.echo_on", "set.echo_off",
     "log.udp_on", "log.udp_off", "log.qrz_on", "log.qrz_off", "rnd.switch_on", "rnd.switch_off",
     "rnd.enabled_on", "rnd.enabled_off", "rnd.record", "rnd.record_off",
-    "night.on", "night.off", "night.dim_on", "night.dim_off",
+    "night.on", "night.off", "night.dim_on", "night.dim_off", "clip.on", "clip.off",
 }
 
 

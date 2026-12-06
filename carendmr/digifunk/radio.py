@@ -152,6 +152,20 @@ def make_recorder(core, hub=None):
         return None
 
 
+def make_clips(core, hub):
+    """Mitschnitte je Durchgang (0.2.1.261) an den Empfangsverteiler hängen oder None."""
+    try:
+        from carendmr.digifunk.clips import ClipRecorder
+
+        clips = ClipRecorder(Path(core.project_root), callsign_lookup=hub.callsign_lookup)
+        hub.add_activity_listener(clips.on_activity)
+        hub.add_pcm_listener(clips.on_pcm)
+        return clips
+    except Exception as error:   # Mitschnitte dürfen den Start nie verhindern
+        _log.warning("Mitschnitte nicht verfügbar: %s", error)
+        return None
+
+
 def make_logbook(core):
     """Logbuch zum Funkkern (Empfangshistorie des Kerns) oder None."""
     try:
@@ -195,6 +209,7 @@ class DmrBackend:
         self.audio = None
         self.logbook = None
         self.recorder = None
+        self.clips = None
         from carendmr.digifunk.rx_hub import RxHub
 
         self.rx_hub = RxHub()                               # Empfang verteilen, Sperrliste (0.2.1.257)
@@ -211,6 +226,7 @@ class DmrBackend:
             self.audio = AudioControls(core, operation)   # Menüseite „Audio“ (0.2.1.221)
             self.logbook = make_logbook(core)               # Menüseite „Logbuch“ (0.2.1.240)
             self.recorder = make_recorder(core, self.rx_hub)  # Funkrunden aufzeichnen (0.2.1.248)
+            self.clips = make_clips(core, self.rx_hub)       # Mitschnitte (0.2.1.261)
 
     def link_client(self):
         """Offene BrandMeister-Verbindung (für die Ampel, 0.2.1.260) oder None."""
@@ -379,6 +395,10 @@ class DigiFunkRadio:
     def recorder(self):
         """Aufzeichnung für Funkrunden (``RoundRecorder``) oder None."""
         return getattr(self.backend, "recorder", None)
+
+    def clips(self):
+        """Mitschnitte je Durchgang (``ClipRecorder``) oder None."""
+        return getattr(self.backend, "clips", None)
 
     # ------------------------------------------------------------ Kanäle
     def favorites(self) -> tuple[Channel, ...]:

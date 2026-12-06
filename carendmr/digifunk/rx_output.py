@@ -227,6 +227,11 @@ class DigiFunkPcmOutput(BufferedPcmOutput):
             samples = tone_filter.process(samples)
         super().write(samples)
 
+    def clear_announcement(self) -> None:
+        """Laufende Ansage/Wiedergabe abbrechen (Mitschnitt „Stopp“, 0.2.1.261)."""
+        with self._announce_lock:
+            self._announcement.clear()
+
     def announce(self, samples, src_rate: int) -> float:
         """Ansage (Float −1…1) einmischen; Rückgabe: Dauer in Sekunden."""
         import numpy as np

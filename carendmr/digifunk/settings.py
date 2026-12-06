@@ -50,6 +50,9 @@ class DigiFunkSettings:
     night_volume: int = 30
     night_dim: bool = True
     night_saved_volume: int = 0      # Tag-Lautstärke, solange die Nacht läuft (0 = keine)
+    # Mitschnitte je Durchgang (Idee 6, 0.2.1.261): Ringspeicher mit Löschfrist in Tagen
+    clips_enabled: bool = True
+    clips_days: int = 7
 
 
 class SettingsStore:
@@ -127,7 +130,16 @@ class SettingsStore:
             saved_volume = max(0, min(VOLUME_LIMIT, int(raw.get("night_saved_volume", 0) or 0)))
         except (TypeError, ValueError):
             saved_volume = 0
-        return DigiFunkSettings(night_enabled=raw.get("night_enabled") is True,
+        from carendmr.digifunk.clips import RETENTION_CHOICES
+
+        try:
+            clips_days = int(raw.get("clips_days", base.clips_days))
+        except (TypeError, ValueError):
+            clips_days = base.clips_days
+        if clips_days not in RETENTION_CHOICES:
+            clips_days = base.clips_days
+        return DigiFunkSettings(clips_enabled=raw.get("clips_enabled") is not False, clips_days=clips_days,
+                                night_enabled=raw.get("night_enabled") is True,
                                 night_start=clock("night_start", base.night_start),
                                 night_end=clock("night_end", base.night_end),
                                 night_volume=night_volume, night_dim=raw.get("night_dim") is not False,

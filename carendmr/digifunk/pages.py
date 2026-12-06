@@ -261,8 +261,12 @@ class AudioPage(Page):
         tone.addWidget(self.bass_button, 1)
         tone.addWidget(self.treble_button, 1)
         column.addLayout(tone)
+        self.clips_button = QPushButton()          # Mitschnitte (0.2.1.261)
+        self.clips_button.clicked.connect(self.open_clips)
+        tone.addWidget(self.clips_button, 1)
         for button in (self.bass_button, self.treble_button):
             button.setVisible(settings is not None)
+        self.clips_button.setVisible(settings is not None and radio.clips() is not None)
 
         if audio is None:
             note = QLabel(tr("audio.unavailable", language))
@@ -348,9 +352,32 @@ class AudioPage(Page):
         rx_output.set_tone(updated.rx_bass_db, updated.rx_treble_db)
         self.refresh()
 
+    def open_clips(self) -> None:
+        clips = self.radio.clips()
+        if clips is None or self.settings is None:
+            return
+        page = ClipsPage(self, self.language, clips, self.settings, player=self.player)
+        if self.isFullScreen():
+            page.show_fullscreen_like(self)
+        page.exec()             # Zurück führt wieder auf Audio
+        self.refresh()
+        self.clips_button.setFocus()
+
+    @property
+    def player(self):
+        from carendmr.digifunk.clips import ClipPlayer
+
+        if getattr(self, "_player", None) is None:
+            audio = self.audio
+            self._player = ClipPlayer(audio.speaker_index if audio is not None else None)
+        return self._player
+
     def tone_texts(self) -> None:
         if self.settings is None:
             return
+        clips = self.radio.clips()
+        if clips is not None:
+            self.clips_button.setText(tr("audio.clips", self.language, count=len(clips.clips())))
         current = self.settings.settings
         self.bass_button.setText(tr("audio.bass", self.language, db=f"{current.rx_bass_db:+d}"))
         self.treble_button.setText(tr("audio.treble", self.language, db=f"{current.rx_treble_db:+d}"))
@@ -1017,6 +1044,141 @@ class SettingsPage(Page):
 
     def done(self, result: int) -> None:
         self._timer.stop()
+        super().done(result)
+
+
+def clip_text(clip, language: str) -> str:
+    """„21:30 · DL1ABC · TG 262 · 12 s“ (heute) bzw. mit Datum."""
+    from datetime import date
+
+    when = clip.started.strftime("%H:%M") if clip.started.date() == date.today() \
+        else clip.started.strftime("%d.%m. %H:%M")
+    return f"{when} · {clip.station} · TG {clip.talkgroup} · {clip.seconds:.0f} s"
+
+
+class ClipsPage(Page):
+    """Audio → Mitschnitte: Durchgänge abspielen, löschen, Löschfrist (0.2.1.261)."""
+
+    TILE = "audio"
+    LIST_LIMIT = 60
+
+    def __init__(self, parent: QWidget | None, language: str, clips, settings, *, player=None) -> None:
+        super().__init__(parent, language, tr("page.clips", language))
+        from carendmr.digifunk.clips import ClipPlayer
+
+        self.clips_store = clips
+        self.settings = settings
+        self.player = player or ClipPlayer()
+        self.selected: int | None = None
+        self.clips: list = []
+        left = QVBoxLayout()
+        self.list_area, self.list_column = make_scroll(left)
+        self.body.addLayout(left, 3)
+        side = QVBoxLayout()
+        self.play_button = QPushButton(tr("clip.play", language))
+        self.play_button.clicked.connect(self.play_current)
+        self.stop_button = QPushButton(tr("clip.stop", language))
+        self.stop_button.clicked.connect(self.player.stop)
+        self.remove_button = QPushButton(tr("clip.remove", language))
+        self.remove_button.clicked.connect(self.remove_current)
+        self.enabled_button = QPushButton()
+        self.enabled_button.setCheckable(True)
+        self.enabled_button.clicked.connect(self.toggle_enabled)
+        self.days_button = QPushButton()
+        self.days_button.clicked.connect(self.next_days)
+        for widget in (self.play_button, self.stop_button, self.remove_button, self.enabled_button,
+                       self.days_button):
+            side.addWidget(widget)
+        hint = QLabel(tr("clip.hint", language))
+        hint.setObjectName("hint")
+        hint.setWordWrap(True)
+        side.addWidget(hint)
+        side.addStretch(1)
+        self.body.addLayout(side, 2)
+        self.list_buttons: list[QPushButton] = []
+        self.rebuild()
+
+    def rebuild(self) -> None:
+        for button in self.list_buttons:
+            button.setParent(None)
+            button.deleteLater()
+        self.list_buttons = []
+        while self.list_column.count():
+            self.list_column.takeAt(0)
+        self.clips = self.clips_store.clips()[:self.LIST_LIMIT]
+        if not self.clips:
+            self.selected = None
+            self.list_column.addWidget(QLabel(tr("clip.none", self.language)))
+        elif self.selected is None or self.selected >= len(self.clips):
+            self.selected = 0
+        for index, clip in enumerate(self.clips):
+            button = QPushButton(clip_text(clip, self.language))
+            button.setCheckable(True)
+            button.setChecked(index == self.selected)
+            button.clicked.connect(lambda _=False, i=index: self.mark(i))
+            self.list_column.addWidget(button)
+            self.list_buttons.append(button)
+        self.list_column.addStretch(1)
+        self.update_texts()
+        (self.list_buttons[self.selected] if self.selected is not None else self.enabled_button).setFocus()
+
+    def mark(self, index: int) -> None:
+        self.selected = index
+        for i, button in enumerate(self.list_buttons):
+            button.setChecked(i == index)
+
+    def _current(self):
+        return self.clips[self.selected] if self.selected is not None and self.clips else None
+
+    def play_current(self) -> None:
+        clip = self._current()
+        if clip is None:
+            return
+        try:
+            seconds = self.player.play(clip)
+        except Exception as error:     # kaputte Datei, kein Lautsprecher …
+            self.show_message(tr("clip.failed", self.language, error=str(error)))
+            return
+        self.show_message(tr("clip.playing", self.language, station=clip.station, talkgroup=clip.talkgroup,
+                             time=clip.started.strftime("%H:%M"), seconds=f"{seconds:.0f}"))
+
+    def remove_current(self) -> None:
+        clip = self._current()
+        if clip is None:
+            return
+        if ConfirmDialog.ask(self, self.language, tr("clip.confirm_remove", self.language, station=clip.station,
+                                                     time=clip.started.strftime("%H:%M"))):
+            self.player.stop()
+            self.clips_store.remove(clip)
+            self.show_message(tr("clip.removed", self.language))
+            self.rebuild()
+
+    def toggle_enabled(self) -> None:
+        self.settings.update(clips_enabled=not self.settings.settings.clips_enabled)
+        self.update_texts()
+
+    def next_days(self) -> None:
+        from carendmr.digifunk.clips import RETENTION_CHOICES
+
+        current = self.settings.settings.clips_days
+        index = RETENTION_CHOICES.index(current) if current in RETENTION_CHOICES else -1
+        self.settings.update(clips_days=RETENTION_CHOICES[(index + 1) % len(RETENTION_CHOICES)])
+        self.clips_store.prune()
+        self.rebuild()
+
+    def update_texts(self) -> None:
+        current = self.settings.settings
+        lang = self.language
+        self.enabled_button.setChecked(current.clips_enabled)
+        self.enabled_button.setText(tr("clip.on" if current.clips_enabled else "clip.off", lang))
+        self.days_button.setText(tr("clip.days_one", lang) if current.clips_days == 1
+                                 else tr("clip.days", lang, days=current.clips_days))
+        has = self._current() is not None
+        self.play_button.setEnabled(has)
+        self.remove_button.setEnabled(has)
+
+    def done(self, result: int) -> None:
+        self.player.stop()
         super().done(result)
 
 

@@ -22,3 +22,6 @@ firmware/
 
 # Sprachmodelle (Piper-Stimme, Vosk-Spracherkennung) – zu groß fürs Repository
 voices/
+
+# DigiFunk: Aufnahmen von Funkrunden und Mitschnitte (Stimmen Dritter, nie einchecken)
+Mitschnitte/

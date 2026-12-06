@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.260
+# CarenDMR 0.2.1.261
+
+DigiFunk: Mitschnitte – jeder empfangene Durchgang wird für einige Tage gespeichert; „Nochmal hören“ (auf eine Taste legbar) spielt den letzten ab. Liste, Abspielen und Löschfrist unter Menü → Audio → Mitschnitte.
+
+Aus 0.2.1.260:
 
 DigiFunk: Verbindungsampel in der Statusleiste – grün, gelb oder rot mit Laufzeit zum BrandMeister-Server („42 ms“) und bei Problemen dem Grund (Verlust, Aussetzer, keine Antwort).
 

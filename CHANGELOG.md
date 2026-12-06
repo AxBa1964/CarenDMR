@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.1.261 – DigiFunk: Mitschnitte und „Nochmal hören“ (Idee 6)
+
+Wunsch 06.12.2026 („3 - 9 jetzt umsetzen“).
+
+- Neu `digifunk/clips.py`: Jeder empfangene Durchgang ab 1 s wird als WAV gespeichert
+  (`Mitschnitte/Durchgaenge/20261206_213045_DL1ABC_TG262.wav`, 8 kHz mono). Ringspeicher:
+  älter als die Löschfrist (1, 7 oder 30 Tage, Vorgabe 7) und alles über 300 Dateien wird gelöscht –
+  nach jedem Speichern und beim Start. Geschrieben wird erst am Ende, in einem eigenen Thread.
+- Nicht mitgeschnitten: eigene Durchgänge, gesperrte Stationen (über `RxHub`), Antasten unter 1 s.
+- Neue Tastenfunktion **„Nochmal hören“**: spielt den letzten Durchgang ab (in den offenen
+  Empfang gemischt wie die Quittung, ohne Verbindung direkt am Lautsprecher); nochmal drücken stoppt.
+- Menü → Audio → **„Mitschnitte: n“**: Liste, Abspielen, Stopp, Löschen, „Mitschneiden: ein/aus“,
+  „Aufheben: 7 Tage“. Einstellungen `clips_enabled`, `clips_days` in `config/digifunk.local.json`.
+- `Mitschnitte/` steht jetzt in `.gitignore` (Stimmen Dritter, nie einchecken).
+- Tests: `tests/test_digifunk_mitschnitte_021261.py`.
+
 ## 0.2.1.260 – DigiFunk: Verbindungsanzeige als Ampel (Idee 9)
 
 Wunsch 06.12.2026 („3 - 9 jetzt umsetzen“).

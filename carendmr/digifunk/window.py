@@ -289,6 +289,15 @@ class DigiFunkWindow(QMainWindow):
                                lambda: self.radio.backend.volume(),
                                lambda value: self.radio.backend.set_volume(value))
         self._night_checked = 0.0
+        self.clip_player = None                 # „Nochmal hören“ (0.2.1.261)
+        clips = self.radio.clips()
+        if clips is not None:
+            clips.configure(enabled=lambda: self.settings.settings.clips_enabled,
+                            retention_days=lambda: self.settings.settings.clips_days)
+            try:
+                clips.prune()                   # Löschfrist auch nach längerer Pause
+            except Exception as error:
+                _log.warning("Mitschnitte nicht aufgeräumt: %s", error)
         self.voice = None                       # Sprachassistent (attach_voice, 0.2.1.235)
         self.speech = None
         from carendmr.digifunk import rx_output
@@ -472,6 +481,8 @@ class DigiFunkWindow(QMainWindow):
             self.return_from_callback()   # Hauptansicht: nur der Rückweg nach einem Rückruf
         elif action is Action.CALL_BACK:
             self.call_back_last()
+        elif action is Action.REPLAY:
+            self.replay_last()
         else:
             self.radio.perform(action, volume_step=self.settings.settings.volume_step)
         self.refresh()
@@ -600,6 +611,36 @@ class DigiFunkWindow(QMainWindow):
         channel = self.radio.return_to_previous()
         if channel is not None:
             self.show_message(tr("cb.returned", self.language, channel=back_label(channel)))
+
+    def replay_last(self) -> None:
+        """Taste „Nochmal hören“: letzten Durchgang abspielen; nochmal drücken stoppt (0.2.1.261)."""
+        from carendmr.digifunk.clips import ClipPlayer
+
+        lang = self.language
+        clips = self.radio.clips()
+        if clips is None:
+            self.show_message(tr("clip.unavailable", lang))
+            return
+        if self.clip_player is None:
+            audio = self.radio.audio_controls()
+            self.clip_player = ClipPlayer(audio.speaker_index if audio is not None else None)
+        if self.clip_player.playing:
+            self.clip_player.stop()
+            self.message_label.clear()
+            self._message_until = 0.0
+            return
+        clip = clips.last()
+        if clip is None:
+            self.show_message(tr("clip.none", lang))
+            return
+        try:
+            seconds = self.clip_player.play(clip)
+        except Exception as error:
+            self.show_message(tr("clip.failed", lang, error=str(error)), seconds=6.0)
+            return
+        self.show_message(tr("clip.playing", lang, station=clip.station, talkgroup=clip.talkgroup,
+                             time=clip.started.strftime("%H:%M"), seconds=f"{seconds:.0f}"),
+                          seconds=max(4.0, seconds))
 
     def call_back_last(self) -> None:
         """Taste „Rückruf (privat)“: zuletzt gehörte Station nach Rückfrage privat anrufen."""
@@ -1337,6 +1378,8 @@ class DigiFunkWindow(QMainWindow):
         if self.voice is not None:
             self.voice.close()
         self.night.stop()                  # Display wieder hell
+        if self.clip_player is not None:
+            self.clip_player.stop()
         self._timer.stop()
         if self._panel_timer is not None:
             self._panel_timer.stop()
