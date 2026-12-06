@@ -84,6 +84,11 @@ Zurzeit keine.
 
 - Alle Digitalmodi (Konzept), FM über CarenFM (siehe `docs/offene-punkte.md`, Abschnitt 3).
 
+### Wunsch 06.12.2026: Menü umbauen
+
+- [ ] **Funkrunden als Kachel**, dafür **Sprache (Oberfläche) unter Einstellungen** als Knopf „Sprache …“.
+      Favoriten-Fußknopf „Funkrunden …“ dann entfernen oder behalten (bei Umsetzung klären).
+
 ### Ideensammlung 06.12.2026 (Nutzer, Kurzbewertung Claude: Machbarkeit / Sinn)
 
 Ziel: „richtig guter DMR-Client“, später weitere digitale Sprachbetriebsarten. Reihenfolge = Vorschlag.
