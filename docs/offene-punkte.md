@@ -146,6 +146,10 @@ CarenFM-Freigabe (Abschnitt 4).
       „jetzt umsetzen“) – z. B. System → Doppelklick → Hauptansicht statt Menü. Ursache: Menü schließt
       sich vor dem Öffnen der Seite (`open_menu`). Lösung: nach der Seite Menü wieder zeigen, Fokus auf
       dem Eintrag. Gilt auch für „Zurück“ per Touch und Esc. Regel: immer genau eine Ebene zurück.
+- [ ] **Wunsch 06.12.: „Tasten belegen“ neu aufbauen** (wartet auf „jetzt umsetzen“) – Foto: Liste links
+      gequetscht, Texte abgeschnitten („left 1 · lo“), „Drehrichtung“/„Werkseinstellung“ belegen rechts
+      über die Hälfte. Vorschlag: Liste über volle Breite, je Taste eine Zeile „Taste 1 (rechts 1)“ |
+      „kurz: Hotlist 1“ | „lang: –“; die zwei Knöpfe klein unten neben „Zurück“.
 - [ ] **Handmikrofon QHM-05 zurückgestellt** (06.12., zu fummelig): PTT über Taste 9/10. Stand der
       Messung und nächster Schritt (Pull-up 4,7–10 kΩ nach 3V3): Konzept, „Handmikrofon RT95“.
 - **0.2.1.220 DigiFunk-Kontakte: Pi-Test ok 04.12.** Schritt in der Ersteinrichtung folgt mit dieser.
