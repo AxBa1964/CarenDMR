@@ -65,3 +65,48 @@ Zurzeit keine.
 ## Ideen / später
 
 - Alle Digitalmodi (Konzept), FM über CarenFM (siehe `docs/offene-punkte.md`, Abschnitt 3).
+
+### Ideensammlung 06.12.2026 (Nutzer, Kurzbewertung Claude: Machbarkeit / Sinn)
+
+Ziel: „richtig guter DMR-Client“, später weitere digitale Sprachbetriebsarten. Reihenfolge = Vorschlag.
+
+- [ ] **QSOs als ADIF, per UDP, an QRZ.com** (sehr gut / hoch): im Desktop vorhanden (`adif_udp.py`,
+      `qrz/logbook.py`, Logbuch) – für DigiFunk anbinden.
+- [ ] **Timer für Funkrunden** (sehr gut / hoch): Erinnerung + automatisch auf die TG umschalten, nicht automatisch senden.
+- [ ] **Konfigurationspakete** (sehr gut / hoch): Station, Favoriten, Tasten, Einstellungen als eine Datei
+      exportieren/importieren (Sicherung, Zweitgerät, Carens Box) – Passwort nie im Paket.
+- [ ] **Rufzeichen suchen und melden** (gut / hoch), z. B. DO4ADK: über Last-Heard (`tg_monitor/activity_service.py`).
+      Prüfen: liefert BrandMeister Vergangenes, ist „angemeldet“ ohne Sprechen erkennbar?
+- [ ] **Scanner über Favoriten** (mittel / hoch): eine Verbindung = eine Sprachverbindung; besser Last-Heard
+      zeigt Aktivität → hinspringen. Prüfen: mehrere Abos gleichzeitig bei BrandMeister.
+- [ ] **„Wasserfall“ über Favoriten** (gut / mittel): als Aktivitäts-Zeitleiste je Favoriten-TG (kein HF-Spektrum bei DMR).
+- [ ] **Mitschnitte** (gut / mittel–hoch): v. a. „letzten Durchgang nochmal“; Ringspeicher mit Löschfrist.
+      Weitergabe rechtlich klärt der Nutzer.
+- [ ] **Menü: Icons (Icom-Art) oder Nummernliste (Yaesu-Art)** (gut / mittel–hoch): ein Menübaum, zwei Ansichten;
+      Nummernliste passt zu Drehregler und Ansage.
+- [ ] **Themes „im Stil von“ Icom/Yaesu** (sehr gut / mittel): Farben/Anordnung, keine Logos oder Markennamen.
+- [ ] **Verwaltung über Web-App** (mittel / hoch): eigenes Teilprojekt (Server, Kennwort, nur Heimnetz,
+      keine Zugangsdaten im Browser); passt zu E11.
+
+Ergänzende Ideen von Claude (06.12.):
+
+- [ ] **Zuletzt gehört mit Rückruf** (Privatruf oder auf deren TG) – Favorit.
+- [ ] **Vorwarnton vor dem Sendezeitlimit** – Favorit.
+- [ ] **Kurze Durchgänge (< 1 s) ausblenden** – Favorit.
+- [ ] Mehr zur Station: Entfernung/Richtung aus QRZ-Locator, Land, „schon gearbeitet?“ aus dem Logbuch.
+- [ ] Sperrliste für Rufzeichen/IDs (Störer, Baken).
+- [ ] Nachtbetrieb: Display dimmen, leiser zu fester Uhrzeit.
+- [ ] Rauschunterdrückung beim Senden vor dem Codec (WebRTC aus `livekit`).
+- [ ] Klangregler für den Empfang (Verständlichkeit, kleine Lautsprecher).
+- [ ] Bluetooth-Headset mit PTT-Taste (Zusammenspiel mit den Audio-Wegen prüfen).
+- [ ] Automatischer Serverwechsel bei Ausfall von master2 und zurück.
+- [ ] Verbindungsanzeige: Ping/Latenz/Paketverlust als Ampel.
+- [ ] DMR-SMS senden/empfangen, für Caren vorgelesen (prüfen: geht das über die Homebrew-Verbindung?).
+- [ ] Position/APRS mitsenden (fester Standort; prüfen wie bei SMS).
+- [ ] Weitere Betriebsarten: zuerst **M17** (freier Codec2, keine Firmware-Emulation); FM/SvxReflector
+      teils vorhanden (`carendmr/svxreflector`); YSF/D-STAR viel Aufwand (D-STAR: Codec-Frage wie DMR).
+- [ ] Statistik und Diplome: Länder, Sendezeit, QSO-Zahl, Ansage „neues Land!“.
+- [ ] Sprachsteuerung auch für Rufe („Hey Digi, ruf DO4ADK“).
+
+Leitlinie: Barrierefreiheit (Ansagen, Sprachsteuerung), Update aus dem Menü und Bedienung ohne
+Codeplug sind der Vorsprung gegenüber anderen Geräten – bei jeder neuen Funktion mitdenken.
