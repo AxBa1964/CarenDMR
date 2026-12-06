@@ -57,6 +57,7 @@ class Heard:
     talkgroup: int = 0
     seconds: float = 0.0          # laufend: Dauer; zuletzt gehört: Alter in Sekunden
     duration: float | None = None  # zuletzt gehört: Länge des Durchgangs (None = unbekannt)
+    source_id: int = 0             # DMR-ID (0 = unbekannt), für „schon gearbeitet?“ (0.2.1.249)
 
 
 @dataclass(frozen=True)
@@ -229,6 +230,7 @@ class DmrBackend:
             country=getattr(contact, "country", "") if contact else "",
             talkgroup=int(call.talkgroup),
             seconds=float(getattr(call, "elapsed_seconds", 0.0)),
+            source_id=int(getattr(call, "source_id", 0) or 0),
         )
 
     def recent(self, count: int) -> tuple[Heard, ...]:
@@ -239,6 +241,7 @@ class DmrBackend:
                 name=entry.name, city=entry.city, country=entry.country,
                 talkgroup=int(entry.talkgroup), seconds=_age_seconds(entry.ended_at),
                 duration=float(getattr(entry, "duration_seconds", 0.0) or 0.0),
+                source_id=int(getattr(entry, "source_id", 0) or 0),
             ))
         return tuple(entries)
 

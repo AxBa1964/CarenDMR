@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.1.249 – DigiFunk: mehr zur gehörten Station
+
+Wunsch 06.12.2026 (Ideenliste Nr. 2: „anzeigen, und wenn QRZ-Daten hinterlegt werden müssen, nur das
+anzeigen, was Sinn macht, ggf. Hinweis einblenden“).
+
+- Hauptansicht: zweite Zeile unter dem Empfang – **„✓ gearbeitet <Datum>“** / „noch nicht gearbeitet“
+  (Logbuch, per DMR-ID oder Rufzeichen) und **Entfernung/Richtung** („480 km S (196°)“).
+- Entfernung/Richtung nur mit **QRZ.com-Abfrage** (Benutzer/Passwort, `config/qrz.local.json` wie der
+  Desktop) und **eigenem Standort** (Locator in `config/digifunk_station.local.json`, sonst Koordinaten
+  der Station). Fehlt das, steht dort ein kurzer Hinweis; liefert QRZ.com keinen Standort, entfällt
+  die Angabe ohne Hinweis.
+- Logbuch → Logbuch-Einstellungen: „QRZ-Abfrage einrichten“ (Passwort verdeckt, nie angezeigt) und
+  „Eigener Locator“; Seite zweispaltig.
+- QRZ-Abfragen im Hintergrund, je Rufzeichen gemerkt; ohne Netz erst nach 5 Minuten erneut. Nur-IDs
+  werden nicht abgefragt. Beim Senden keine Zeile.
+- Neu `digifunk/station_info.py` (Qt-frei); `Heard` trägt die DMR-ID.
+- Tests: `tests/test_digifunk_stationsinfo_021249.py`.
+
 ## 0.2.1.248 – DigiFunk: Funkrunden als Kachel und aufzeichnen, Sprache unter Einstellungen
 
 Wunsch 06.12.2026 („Funkrunde als Kachel und Sprache unter Einstellungen“, „entfernen, noch

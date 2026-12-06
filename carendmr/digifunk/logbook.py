@@ -96,6 +96,16 @@ class DigiLogbook:
         self._station_callsign = station_callsign or self._load_station_callsign
         self.job = BackgroundJob(run_async)
         self.min_call_seconds: float = 1.0     # kurze Durchgänge ausblenden (0.2.1.244)
+        self._station_info = None
+
+    @property
+    def station_info(self):
+        """Mehr zur Station: gearbeitet, Entfernung/Richtung (0.2.1.249)."""
+        if self._station_info is None:
+            from carendmr.digifunk.station_info import StationInfo
+
+            self._station_info = StationInfo(self.root, self.history)
+        return self._station_info
 
     # ------------------------------------------------------------ Angaben
     @property
@@ -228,6 +238,8 @@ class DigiLogbook:
             state=summary.state, country=summary.country,
             talkgroup=summary.last_talkgroup, timeslot=summary.last_timeslot,
         )
+        if self._station_info is not None:
+            self._station_info.forget_worked()
         qso_at = datetime.fromisoformat(worked_at)
         if qso_at.tzinfo is None:
             qso_at = qso_at.replace(tzinfo=timezone.utc)

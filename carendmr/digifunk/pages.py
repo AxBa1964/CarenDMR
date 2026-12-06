@@ -1192,8 +1192,16 @@ class LogbookSettingsPage(Page):
         self.qrz_button.clicked.connect(self.toggle_qrz)
         self.qrz_key_button = QPushButton()
         self.qrz_key_button.clicked.connect(self.edit_qrz_key)
-        for widget in (self.udp_button, self.udp_target_button, self.qrz_button, self.qrz_key_button):
-            column.addWidget(widget)
+        # Mehr zur Station (0.2.1.249): QRZ-Abfrage und eigener Locator für Entfernung/Richtung
+        self.lookup_button = QPushButton()
+        self.lookup_button.clicked.connect(self.edit_qrz_lookup)
+        self.locator_button = QPushButton()
+        self.locator_button.clicked.connect(self.edit_locator)
+        grid = QGridLayout()
+        for index, widget in enumerate((self.udp_button, self.udp_target_button, self.qrz_button,
+                                        self.qrz_key_button, self.lookup_button, self.locator_button)):
+            grid.addWidget(widget, index // 2, index % 2)
+        column.addLayout(grid)
         self.hint = QLabel(tr("log.settings_hint", language, path=str(logbook.adif_path)))
         self.hint.setObjectName("hint")
         self.hint.setWordWrap(True)
@@ -1241,8 +1249,51 @@ class LogbookSettingsPage(Page):
         if text is not None and self._run(lambda: self.logbook.set_qrz_key(text)):
             self.show_message(tr("log.saved", self.language))
 
+    def edit_qrz_lookup(self) -> None:
+        from carendmr.digifunk.station_info import StationInfoError
+
+        info = self.logbook.station_info
+        lang = self.language
+        user = self._ask_text(tr("sta.qrz_user_title", lang), info.qrz_user(), hint=tr("sta.qrz_hint", lang))
+        if user is None:
+            return
+        password = self._ask_text(tr("sta.qrz_password_title", lang), secret=True, hint=tr("sta.qrz_hint", lang))
+        if password is None:
+            return
+        try:
+            info.set_qrz_login(user, password)
+        except (StationInfoError, OSError) as error:
+            self.show_message(str(error))
+        else:
+            self.show_message(tr("log.saved", lang))
+        self.update_texts()
+
+    def edit_locator(self) -> None:
+        from carendmr.digifunk.station_info import StationInfoError
+
+        info = self.logbook.station_info
+        text = self._ask_text(tr("sta.locator_title", self.language), info.locator())
+        if text is None:
+            return
+        try:
+            info.set_locator(text)
+        except (StationInfoError, OSError) as error:
+            self.show_message(str(error))
+        else:
+            self.show_message(tr("log.saved", self.language))
+        self.update_texts()
+
     def update_texts(self) -> None:
         lang = self.language
+        info = self.logbook.station_info
+        user = info.qrz_user()
+        self.lookup_button.setText(tr("sta.qrz_set", lang, user=user) if user else tr("sta.qrz_missing", lang))
+        locator = info.locator()
+        if locator:
+            self.locator_button.setText(tr("sta.locator", lang, locator=locator))
+        else:
+            self.locator_button.setText(tr("sta.locator_station" if info.own_position() is not None
+                                           else "sta.locator_missing", lang))
         udp = self.logbook.udp_config()
         self.udp_button.setChecked(udp.enabled)
         self.udp_button.setText(tr("log.udp_on" if udp.enabled else "log.udp_off", lang))

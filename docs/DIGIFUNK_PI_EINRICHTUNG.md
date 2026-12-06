@@ -365,6 +365,19 @@ Ziffern einzeln) oder **„… ruf zwei sechs zwei eins zwei drei vier“** (DMR
 (zuletzt gehörte Station) und **„Hey Digi, zurück“**. Ohne Rückfrage – gesendet wird erst mit PTT.
 Rufzeichen in der Quittung werden buchstabiert gesprochen.
 
+**Mehr zur Station (ab 0.2.1.249):** Unter dem Empfang steht eine zweite Zeile: **„✓ gearbeitet
+03.12.2026“** (aus dem Logbuch, „QSO loggen“) oder **„noch nicht gearbeitet“**, dazu **Entfernung und
+Richtung**, z. B. „480 km S (196°)“. Land, Name und Ort kommen wie bisher aus den Kontaktdaten.
+Entfernung/Richtung braucht zweierlei unter **Logbuch → Logbuch-Einstellungen**:
+
+- **„QRZ-Abfrage einrichten“** – QRZ.com-Benutzername und -Passwort (XML-Abfrage, dieselbe Datei
+  `config/qrz.local.json` wie der Desktop; das Passwort wird nie angezeigt). Das ist **nicht** der
+  API-Schlüssel fürs QRZ-Logbuch.
+- **„Eigener Locator“** – z. B. `JO62QM`; leer lassen, wenn in der Station schon ein Standort steht.
+
+Fehlt eins davon, zeigt die Zeile einen kurzen Hinweis statt der Entfernung. Liefert QRZ.com für eine
+Station keinen Standort (je nach Datensatz und QRZ-Abo), fehlt die Angabe ohne Hinweis.
+
 ## 12. Funkrunden (ab 0.2.1.247)
 
 **Menü → Kachel „Funkrunden“** (bis 0.2.1.247: Favoriten → „Funkrunden …“): Runde anlegen mit Name, Talkgroup, Zeitschlitz, Wochentagen und

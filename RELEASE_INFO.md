@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.248
+# CarenDMR 0.2.1.249
+
+DigiFunk: Unter der empfangenen Station steht jetzt, ob sie schon gearbeitet wurde, und – mit QRZ.com-Abfrage und eigenem Locator – Entfernung und Richtung. Fehlt die Einrichtung, erscheint ein kurzer Hinweis.
+
+Aus 0.2.1.248:
 
 DigiFunk: Funkrunden haben jetzt eine eigene Kachel im Menü und können auf Wunsch aufgezeichnet werden (30 bis 120 Minuten, Ordner Mitschnitte). Die Sprache der Oberfläche steht unter Einstellungen.
 

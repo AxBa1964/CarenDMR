@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.248. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.249. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -56,6 +56,9 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       umschalten und zurück. Testrunde mit „Aufzeichnen: 30 Min.“ auf einer belebten TG: Erscheint
       „● Aufnahme“? Taste „Aufnahme“ beendet sie; WAV in `Mitschnitte/` anhören (Ton sauber, Pausen kurz).
       Auch selbst auf der Runden-TG senden: Ist die eigene Stimme in der WAV, Pegel passend zu den Gegenstationen?
+- [ ] **0.2.1.249 Mehr zur Station:** Beim Empfang zweite Zeile „noch nicht gearbeitet“ + Hinweis; nach QSO loggen
+      „✓ gearbeitet“. Logbuch → Einstellungen: QRZ-Abfrage und Locator eintragen → Entfernung/Richtung plausibel?
+      Liefert QRZ.com mit deinem Abo den Standort?
 - [ ] **0.2.1.241 Kachel-Menü:** Menü als 4×2 Kacheln mit Symbolen, Kopfzeile mit Status. Drehen wandert
       Kachel für Kachel, Drücken öffnet; Pfeil hoch/runter springt eine Reihe. Lesbar, Farben ok?
 - [ ] **0.2.1.240 Logbuch:** Menü → Logbuch: Station wählen, „QSO loggen“ – steht in
@@ -91,14 +94,11 @@ Zurzeit keine.
 ### Ideensammlung 06.12.2026 – Gesamtliste nach Nutzen und Aufwand
 
 Ziel: „richtig guter DMR-Client“, später weitere digitale Sprachbetriebsarten. Reihenfolge =
-Vorschlag (Nutzen hoch und Aufwand klein zuerst). Bewertung Claude: **Nutzen / Aufwand**;
+Vorschlag (Nutzen hoch und Aufwand klein zuerst); Nummern bleiben fest, Erledigtes fällt heraus. Bewertung Claude: **Nutzen / Aufwand**;
 (N) = Idee Nutzer, (C) = Ergänzung Claude.
 
 1. [ ] **Konfigurationspakete** (N) – hoch / mittel: Station, Favoriten, Tasten, Einstellungen als eine
        Datei exportieren/importieren (Sicherung, Zweitgerät, Carens Box) – Passwort nie im Paket.
-2. [ ] **Mehr zur Station** (C) – hoch / mittel: „schon gearbeitet?“ aus dem Logbuch (vorhanden), Land aus
-       den RadioID-Kontakten; Entfernung/Richtung aus dem QRZ-Locator (QRZ-Abfrage liefert `grid`,
-       braucht QRZ-XML-Zugang und den eigenen Locator).
 3. [ ] **Rufzeichen suchen und melden** (N) – hoch / mittel, z. B. DO4ADK: über Last-Heard
        (`tg_monitor/activity_service.py`). Prüfen: liefert BrandMeister Vergangenes, ist „angemeldet“
        ohne Sprechen erkennbar?

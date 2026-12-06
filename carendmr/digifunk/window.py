@@ -329,6 +329,10 @@ class DigiFunkWindow(QMainWindow):
         self.call_label.setObjectName("call")
         self.call_label.setMinimumHeight(90)
         layout.addWidget(self.call_label)
+        self.station_label = QLabel()           # mehr zur Station (0.2.1.249)
+        self.station_label.setObjectName("station")
+        self.station_label.setWordWrap(True)
+        layout.addWidget(self.station_label)
 
         self.recent_label = QLabel()
         self.recent_label.setWordWrap(True)
@@ -1035,6 +1039,20 @@ class DigiFunkWindow(QMainWindow):
             self.message_label.clear()
             self._message_until = 0.0
 
+    def station_text(self, heard, lang: str) -> str:
+        """Zeile unter dem Empfang: gearbeitet, Entfernung/Richtung oder Hinweis (0.2.1.249)."""
+        logbook = self.radio.logbook()
+        info = getattr(logbook, "station_info", None) if logbook is not None else None
+        if info is None:
+            return ""
+        from carendmr.digifunk.station_info import facts_text
+
+        try:
+            return facts_text(info.facts(heard.callsign, heard.source_id), lang)
+        except Exception as error:
+            _log.warning("Stationsinfo nicht möglich: %s", error)
+            return ""
+
     def render(self, status: RadioStatus, lang: str) -> None:
         dot = STATE_DOT.get(status.state, "#888888")
         state_text = tr(f"state.{status.state}", lang) if status.state in (
@@ -1076,15 +1094,18 @@ class DigiFunkWindow(QMainWindow):
             if self._tx_remaining is not None:      # Vorwarnung: Restzeit anzeigen
                 text += " · " + tr("tx.remaining", lang, seconds=int(self._tx_remaining + 0.999))
             self.call_label.setText(text)
+            self.station_label.setText("")
         elif status.current is not None:
             heard = status.current
             details = " · ".join(part for part in (heard.name, heard.city, heard.country) if part)
             self.call_label.setProperty("active", "rx")
             self.call_label.setText(f"▶ {heard.callsign}  {details}   {int(heard.seconds) // 60}:"
                                     f"{int(heard.seconds) % 60:02d}")
+            self.station_label.setText(self.station_text(heard, lang))
         else:
             self.call_label.setProperty("active", "")
             self.call_label.setText("")
+            self.station_label.setText("")
         self.call_label.style().unpolish(self.call_label)
         self.call_label.style().polish(self.call_label)
 
