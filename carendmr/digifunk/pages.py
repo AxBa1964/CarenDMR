@@ -224,11 +224,12 @@ class AudioPage(Page):
     TILE = "audio"
 
     def __init__(self, parent: QWidget | None, language: str, radio, audio: AudioControls | None,
-                 volume_step: int = 10) -> None:
+                 volume_step: int = 10, settings=None) -> None:
         super().__init__(parent, language, tr("page.audio", language))
         self.radio = radio
         self.audio = audio
         self.volume_step = volume_step
+        self.settings = settings
         _area, column = make_scroll(self.body)
 
         row = QHBoxLayout()
@@ -251,6 +252,17 @@ class AudioPage(Page):
         rx_row = QHBoxLayout()
         rx_row.addWidget(self.rx_bar, 1)
         column.addLayout(rx_row)
+
+        tone = QHBoxLayout()                       # Klangregler Empfang (0.2.1.258)
+        self.bass_button = QPushButton()
+        self.bass_button.clicked.connect(lambda: self.next_tone("rx_bass_db"))
+        self.treble_button = QPushButton()
+        self.treble_button.clicked.connect(lambda: self.next_tone("rx_treble_db"))
+        tone.addWidget(self.bass_button, 1)
+        tone.addWidget(self.treble_button, 1)
+        column.addLayout(tone)
+        for button in (self.bass_button, self.treble_button):
+            button.setVisible(settings is not None)
 
         if audio is None:
             note = QLabel(tr("audio.unavailable", language))
@@ -323,6 +335,26 @@ class AudioPage(Page):
         self.audio.set_agc_enabled(not self.audio.agc_enabled())
         self.refresh()
 
+    def next_tone(self, name: str) -> None:
+        """Tiefen/Höhen weiterschalten (0, +3, +6, −6, −3 dB); wirkt sofort, gespeichert."""
+        from carendmr.digifunk import rx_output
+
+        if self.settings is None:
+            return
+        current = getattr(self.settings.settings, name)
+        choices = rx_output.TONE_CHOICES
+        value = choices[(choices.index(current) + 1) % len(choices)] if current in choices else 0
+        updated = self.settings.update(**{name: value})
+        rx_output.set_tone(updated.rx_bass_db, updated.rx_treble_db)
+        self.refresh()
+
+    def tone_texts(self) -> None:
+        if self.settings is None:
+            return
+        current = self.settings.settings
+        self.bass_button.setText(tr("audio.bass", self.language, db=f"{current.rx_bass_db:+d}"))
+        self.treble_button.setText(tr("audio.treble", self.language, db=f"{current.rx_treble_db:+d}"))
+
     def change_gain(self, delta: float) -> None:
         self.audio.change_mic_gain_db(delta)
         self.refresh()
@@ -378,6 +410,7 @@ class AudioPage(Page):
         status = self.radio.status()
         self.volume_bar.set_level(status.volume)
         self.mute_button.setChecked(status.muted)
+        self.tone_texts()
         if self.audio is None:
             self.rx_bar.setFormat(tr("audio.rx_level", lang))
             return

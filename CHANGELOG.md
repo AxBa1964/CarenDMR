@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.1.258 – DigiFunk: Klangregler für den Empfang (Idee 7)
+
+Wunsch 06.12.2026 („3 - 9 jetzt umsetzen“).
+
+- Menü → Audio: **„Tiefen“** und **„Höhen“**, je 0, +3, +6, −6, −3 dB (weiterschalten mit Drücken).
+  Höhen anheben hilft der Verständlichkeit an kleinen Lautsprechern, Tiefen absenken nimmt Dröhnen.
+- Zwei Kuhschwanzfilter (Biquad nach RBJ, Tiefen unter 300 Hz, Höhen über 2 kHz) bei 8 kHz,
+  vor AGC und Lautstärke, mit Filtergedächtnis über die Blockgrenzen (`rx_output.ToneFilter`).
+  Bei 0/0 bleibt der Ton unverändert. Nur die DigiFunk-Ausgabe; Desktop und Box unverändert.
+- Gespeichert in `config/digifunk.local.json` (`rx_bass_db`, `rx_treble_db`), wirkt sofort.
+- Tests: `tests/test_digifunk_klang_021258.py`.
+
 ## 0.2.1.257 – DigiFunk: Sperrliste (Idee 4)
 
 Wunsch 06.12.2026 („3 - 9 jetzt umsetzen“).

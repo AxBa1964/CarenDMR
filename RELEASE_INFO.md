@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.257
+# CarenDMR 0.2.1.258
+
+DigiFunk: Klangregler – unter Menü → Audio Tiefen und Höhen des Empfangs in Stufen von 3 dB anheben oder absenken, z. B. Höhen +3 dB für bessere Verständlichkeit am kleinen Lautsprecher.
+
+Aus 0.2.1.257:
 
 DigiFunk: Sperrliste – Störer, Baken und Stationen mit kaputtem Ton stumm schalten; sie fehlen dann auch in „Zuletzt gehört“, im Logbuch und in Aufnahmen. Sperren im Logbuch („Sperren“) oder unter Einstellungen → Sperrliste.
 

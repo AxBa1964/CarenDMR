@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.257. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.258. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -75,6 +75,8 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 - [ ] **0.2.1.256 Oberfläche:** Hauptansicht ganz sichtbar? System/Einstellungen/Logbuch linksbündig ok? Einzelne Knöpfe anders?
 - [ ] **0.2.1.257 Sperrliste:** Logbuch → Station markieren → „Sperren“; sendet sie wieder: stumm,
       Anzeige „Gesperrte Station sendet“, nicht in „Zuletzt gehört“? Einstellungen → Sperrliste → freigeben.
+- [ ] **0.2.1.258 Klangregler:** Audio → Höhen +3/+6 dB, Tiefen −3/−6 dB: besser verständlich am Lautsprecher?
+      Kein Knacken, keine Verzerrung bei lauten Stationen?
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
@@ -109,8 +111,6 @@ Vorschlag (Nutzen hoch und Aufwand klein zuerst); Nummern bleiben fest, Erledigt
        per Pi-Test prüfen. Voraussetzung Verbindungsüberwachung (0.2.1.250). Analyse A5.
 6. [ ] **Mitschnitte** (N) – hoch / mittel: v. a. „letzten Durchgang nochmal“; Ringspeicher mit Löschfrist.
        Baustein vorhanden (Aufnahme der Funkrunden, 0.2.1.248). Weitergabe rechtlich klärt der Nutzer.
-7. [ ] **Klangregler für den Empfang** (C) – mittel / klein: Höhen/Tiefen für Verständlichkeit an kleinen
-       Lautsprechern; nur DigiFunk-Ausgabe (`digifunk/rx_output.py`).
 8. [ ] **Nachtbetrieb** (C) – mittel / klein: leiser zu fester Uhrzeit; Display dimmen (Weg am Pi-Display prüfen).
 9. [ ] **Verbindungsanzeige als Ampel** (C) – mittel / klein: Ping/Latenz/Paketverlust.
 10. [ ] **Statistik und Diplome** (C) – mittel / mittel: Länder (aus den Kontakten), Sendezeit, QSO-Zahl,

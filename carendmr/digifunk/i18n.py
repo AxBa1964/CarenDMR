@@ -380,6 +380,9 @@ TEXTS: dict[str, dict[str, str]] = {
     "blk.confirm_remove": {"de": "{station} wieder freigeben?", "en": "Unblock {station}?"},
     "blk.station": {"de": "Sperren", "en": "Block"},
     "blk.active": {"de": "⦸ Gesperrte Station sendet – stumm", "en": "⦸ Blocked station transmitting – muted"},
+    # Klangregler (0.2.1.258)
+    "audio.bass": {"de": "Tiefen: {db} dB", "en": "Bass: {db} dB"},
+    "audio.treble": {"de": "Höhen: {db} dB", "en": "Treble: {db} dB"},
     # Kachel-Menü (0.2.1.241)
     "tile.favorites": {"de": "Favoriten", "en": "Favorites"},
     "tile.audio": {"de": "Audio", "en": "Audio"},

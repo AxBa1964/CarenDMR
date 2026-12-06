@@ -39,6 +39,9 @@ class DigiFunkSettings:
     tx_warning_seconds: int = 10
     # Kurze Durchgänge (Antasten) in „Zuletzt gehört“ und Logbuch ausblenden: unter … s, 0 = aus (0.2.1.244)
     min_call_seconds: int = 1
+    # Klangregler für den Empfang in dB (Idee 7, 0.2.1.258)
+    rx_bass_db: int = 0
+    rx_treble_db: int = 0
 
 
 class SettingsStore:
@@ -88,7 +91,17 @@ class SettingsStore:
             min_call = base.min_call_seconds
         if min_call not in MIN_CALL_CHOICES:
             min_call = base.min_call_seconds
+        from carendmr.digifunk.rx_output import TONE_CHOICES
+
+        def tone(name: str) -> int:
+            try:
+                value = int(raw.get(name, 0))
+            except (TypeError, ValueError):
+                return 0
+            return value if value in TONE_CHOICES else 0
+
         return DigiFunkSettings(language=language, tx_warning_seconds=tx_warning,
+                                rx_bass_db=tone("rx_bass_db"), rx_treble_db=tone("rx_treble_db"),
                                 min_call_seconds=min_call, fullscreen=bool(raw.get("fullscreen", True)),
                                 volume_step=step, last_channel=channel,
                                 setup_requested=raw.get("setup_requested") is True,

@@ -107,6 +107,76 @@ def active_output() -> "DigiFunkPcmOutput | None":
         return _active[-1] if _active else None
 
 
+# ------------------------------------------------- Klangregler (Idee 7, 0.2.1.258)
+# Zwei Kuhschwanz-Filter (RBJ-Kochbuch) bei 8 kHz, vor AGC und Lautstärke: Tiefen
+# unter ``BASS_HZ``, Höhen über ``TREBLE_HZ``. Höhen anheben hilft der Verständlichkeit
+# an kleinen Lautsprechern, Tiefen absenken nimmt Dröhnen weg.
+TONE_CHOICES = (0, 3, 6, -6, -3)   # dB, Reihenfolge beim Weiterschalten
+TONE_RATE = 8000
+BASS_HZ = 300.0
+TREBLE_HZ = 2000.0
+_tone = (0, 0)                     # (Tiefen, Höhen) in dB
+
+
+def set_tone(bass_db: int, treble_db: int) -> tuple[int, int]:
+    """Klangregler für alle Empfangsausgänge setzen (wirkt sofort)."""
+    global _tone
+    _tone = (int(bass_db), int(treble_db))
+    return _tone
+
+
+def tone() -> tuple[int, int]:
+    return _tone
+
+
+def shelf_coefficients(kind: str, frequency: float, gain_db: float, rate: int = TONE_RATE):
+    """Biquad-Kuhschwanzfilter (``low``/``high``), Steilheit S = 1 → (b, a) normiert."""
+    a_gain = 10.0 ** (gain_db / 40.0)
+    w0 = 2.0 * math.pi * frequency / rate
+    cos_w, alpha = math.cos(w0), math.sin(w0) / 2.0 * math.sqrt(2.0)
+    root = 2.0 * math.sqrt(a_gain) * alpha
+    ap, am = a_gain + 1.0, a_gain - 1.0
+    if kind == "low":
+        b = (a_gain * (ap - am * cos_w + root), 2 * a_gain * (am - ap * cos_w), a_gain * (ap - am * cos_w - root))
+        a = (ap + am * cos_w + root, -2 * (am + ap * cos_w), ap + am * cos_w - root)
+    else:
+        b = (a_gain * (ap + am * cos_w + root), -2 * a_gain * (am + ap * cos_w), a_gain * (ap + am * cos_w - root))
+        a = (ap - am * cos_w + root, 2 * (am - ap * cos_w), ap - am * cos_w - root)
+    return tuple(x / a[0] for x in b), tuple(x / a[0] for x in a)
+
+
+class ToneFilter:
+    """Filtert 8-kHz-PCM blockweise mit Gedächtnis (keine Knackser an Blockgrenzen)."""
+
+    def __init__(self) -> None:
+        self._setting: tuple[int, int] | None = None
+        self._sos = None
+        self._state = None
+
+    def process(self, samples):
+        setting = _tone
+        if setting == (0, 0):
+            self._setting = setting
+            return samples
+        import numpy as np
+        from scipy.signal import sosfilt
+
+        if setting != self._setting:
+            rows = []
+            for kind, frequency, gain in (("low", BASS_HZ, setting[0]), ("high", TREBLE_HZ, setting[1])):
+                if gain:
+                    b, a = shelf_coefficients(kind, frequency, gain)
+                    rows.append([*b, *a])
+            self._sos = np.asarray(rows, dtype="float64")
+            self._state = np.zeros((len(rows), 2))
+            self._setting = setting
+        data = np.asarray(samples, dtype="float64")
+        if data.size == 0:
+            return samples
+        out, self._state = sosfilt(self._sos, data, zi=self._state)
+        return tuple(int(v) for v in np.clip(np.rint(out), -32768, 32767))
+
+
 LIMITER_KNEE = 0.6 * 32767.0
 LIMITER_CEILING = 0.98 * 32767.0
 
@@ -128,6 +198,7 @@ class DigiFunkPcmOutput(BufferedPcmOutput):
 
     def __init__(self, **kwargs) -> None:
         super().__init__(**kwargs)
+        self._tone_filter = ToneFilter()     # Klangregler (0.2.1.258)
         self._announcement = bytearray()     # PCM16 mono in Geräterate
         self._announce_lock = threading.Lock()
         user_volume = self._volume
@@ -151,6 +222,9 @@ class DigiFunkPcmOutput(BufferedPcmOutput):
     def write(self, samples) -> None:
         if blocked_now():
             return                            # Sperrliste: gesperrte Station bleibt stumm
+        tone_filter = getattr(self, "_tone_filter", None)
+        if tone_filter is not None:
+            samples = tone_filter.process(samples)
         super().write(samples)
 
     def announce(self, samples, src_rate: int) -> float:

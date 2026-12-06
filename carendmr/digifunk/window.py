@@ -279,6 +279,9 @@ class DigiFunkWindow(QMainWindow):
         self._connection_checked = 0.0
         self.voice = None                       # Sprachassistent (attach_voice, 0.2.1.235)
         self.speech = None
+        from carendmr.digifunk import rx_output
+
+        rx_output.set_tone(self.settings.settings.rx_bass_db, self.settings.settings.rx_treble_db)
         self.setWindowTitle("DigiFunk")
         self.setStyleSheet(STYLE)
         self.resize(1024, 600)
@@ -828,7 +831,7 @@ class DigiFunkWindow(QMainWindow):
                                        packages_page=lambda parent: self.build_page("packages", parent))
         if key == "audio":
             return pages.AudioPage(self, lang, self.radio, self.radio.audio_controls(),
-                                   self.settings.settings.volume_step)
+                                   self.settings.settings.volume_step, settings=self.settings)
         if key == "logbook":
             logbook = self.radio.logbook()
             if logbook is None:
