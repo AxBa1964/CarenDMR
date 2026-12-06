@@ -379,6 +379,8 @@ class AudioPage(Page):
 
 # ------------------------------------------------------------ Tasten belegen
 def button_name(button: str, language: str) -> str:
+    if button in ("MU", "MD"):
+        return tr(f"keys.{button}", language)
     side = "keys.left" if button.startswith("L") else "keys.right"
     return tr(side, language, n=button[1:])
 
@@ -386,11 +388,15 @@ def button_name(button: str, language: str) -> str:
 class KeysPage(Page):
     """Jede Taste kurz/lang mit einer Funktion aus dem Katalog belegen."""
 
-    def __init__(self, parent: QWidget | None, language: str, bindings: KeyBindings) -> None:
+    def __init__(self, parent: QWidget | None, language: str, bindings: KeyBindings,
+                 knob_reverse: Callable[[], bool] | None = None,
+                 set_knob_reverse: Callable[[bool], None] | None = None) -> None:
         super().__init__(parent, language, tr("page.keys", language))
         self.bindings = bindings
+        self._knob_reverse = knob_reverse
+        self._set_knob_reverse = set_knob_reverse
         left = QVBoxLayout()
-        hint = QLabel(tr("keys.fixed", language))
+        hint = QLabel(tr("keys.fixed", language) + "\n" + tr("keys.learn", language))
         hint.setWordWrap(True)
         left.addWidget(hint)
         _area, column = make_scroll(left)
@@ -405,6 +411,11 @@ class KeysPage(Page):
                 self.slot_buttons[(button, press)] = widget
             column.addLayout(row)
         column.addStretch(1)
+        self.reverse_button: QPushButton | None = None
+        if knob_reverse is not None and set_knob_reverse is not None:
+            self.reverse_button = QPushButton()
+            self.reverse_button.clicked.connect(self.toggle_reverse)
+            self.body.addWidget(self.reverse_button)
         reset = QPushButton(tr("keys.reset", language))
         reset.clicked.connect(self.reset)
         self.body.addWidget(reset)
@@ -418,6 +429,25 @@ class KeysPage(Page):
         for (button, press), widget in self.slot_buttons.items():
             action = self.bindings.action_for(button, press)
             widget.setText(f"{self.slot_text(button, press)}: {action_label(action, self.language)}")
+        if self.reverse_button is not None and self._knob_reverse is not None:
+            state = tr("on" if self._knob_reverse() else "off", self.language)
+            self.reverse_button.setText(tr("keys.reverse", self.language, state=state))
+
+    def learn(self, button: str, press: str) -> bool:
+        """Lernmodus: gedrückte Taste des Bedienfelds → ihr Platz bekommt den Fokus."""
+        widget = self.slot_buttons.get((button, press))
+        if widget is None:
+            return False
+        widget.setFocus()
+        self._ensure_visible()
+        self.show_message(tr("keys.found", self.language, slot=self.slot_text(button, press)))
+        return True
+
+    def toggle_reverse(self) -> None:
+        if self._knob_reverse is None or self._set_knob_reverse is None:
+            return
+        self._set_knob_reverse(not self._knob_reverse())
+        self.refresh()
 
     def choose(self, button: str, press: str) -> None:
         current = self.bindings.action_for(button, press)

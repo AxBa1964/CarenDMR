@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1.225 – DigiFunk – Bedienfeld am GPIO (Tischaufbau)
+
+- **Neu: `carendmr/digifunk/panel.py`**: 8 Tasten, Drück-Drehregler, PTT oben, Mikrofon-PTT, Mikrofon UP/DOWN und die LEDs grün/rot am GPIO des Pi 5. Die Pins entsprechen dem Konzept F2. Die Tasten laufen über die `GpioButtonSource` der Box, die nur benutzt und nicht geändert wird. Ohne Pi oder ohne gpiozero läuft DigiFunk wie bisher ohne Bedienfeld.
+- **Tasten** kurz/lang (ab 0,7 s, wie an der Box, lang schon beim Halten) lösen die Funktionen aus „Tasten belegen“ aus. **Mikrofon UP/DOWN** sind jetzt auch frei belegbar (Vorgabe: nächster/voriger Favorit).
+- **Drehregler:** In der Hauptansicht blättert Drehen durch die Favoriten, Drücken (kurz oder lang) öffnet das Menü. In Menü und Seiten wandert Drehen wie Pfeil hoch/runter, kurz drücken betätigt die markierte Schaltfläche, lang drücken geht zurück. Die Drehrichtung lässt sich unter „Tasten belegen“ umkehren.
+- **PTT oben und Mikrofon-PTT:** Gesendet wird, solange eine von beiden gedrückt ist. Das gilt auch, wenn gerade ein Menü offen ist.
+- **LEDs:** rot = Senden, grün = Empfang, grün langsam blinkend = Verbindung wird aufgebaut, grün/rot abwechselnd = keine Verbindung, rot schnell blinkend (3 s) = Senden abgelehnt.
+- **Lernmodus** in „Tasten belegen“: Eine gedrückte Taste markiert ihren Platz (kurz oder lang), dann mit dem Drehregler bestätigen.
+- **Prüfwerkzeug `python main.py --digifunk-gpio-test`:** lässt die LEDs nacheinander leuchten und zeigt dann jede Taste mit Platz, Funktion, GPIO und Aufdruck des Steckbrett-Adapters sowie jeden Drehschritt an. Es warnt, wenn SPI eingeschaltet ist (dann gehen GPIO7–11 nicht).
+- Das RT95-Ziffernfeld (serielle Leitung) fehlt bewusst und kommt zum Schluss. Box unverändert. Tests `tests/test_digifunk_panel_021225.py`.
+
 ## 0.2.1.224 – DigiFunk – Einrichtung mit einem Befehl (Installationsskript)
 
 - **Neu: `packaging/install_digifunk.sh`** für einen frischen Pi 5 mit Pi OS 64 Bit (Desktop), als normaler Benutzer: prüft das System, installiert die System-Pakete (`sudo apt`), holt den Quellcode nach `~/CarenDMR` (`git clone` bzw. `git pull --ff-only` auf `main`, nie Überschreiben), richtet `.venv` mit `requirements-digifunk.txt` (Box-Pakete + PySide6) und GPIO-Paketen ein, baut die Codec-Bridge (nur wenn sie fehlt oder mit `--bridge-neu`) und schaltet den Autostart ein. Firmware, Station und Audio übernimmt danach die Ersteinrichtung.

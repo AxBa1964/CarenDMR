@@ -451,6 +451,7 @@ Connector Diagram (in the front view of connector)“ (Seite 6 der Mehrsprachen-
 3. Qt-Hauptansicht mit Touch und Tastatur (gebaut 0.2.1.215, `carendmr/digifunk/`).
 4. Menüseiten (Favoriten, Audio, System, Tasten belegen – gebaut 0.2.1.221), Ersteinrichtung
    und Autostart (gebaut 0.2.1.223), Installationsskript (gebaut 0.2.1.224).
-5. Tischaufbau: Bedienfeld (Drehregler, Tasten, LEDs, Mikrofon-PTT) an GPIO.
+5. Tischaufbau: Bedienfeld (Drehregler, Tasten, LEDs, Mikrofon-PTT) an GPIO (gebaut 0.2.1.225,
+   `carendmr/digifunk/panel.py`, Prüfung `--digifunk-gpio-test`); RT95-Ziffernfeld zum Schluss.
 6. Weitere Netze (FM, YSF) je nach Freigabe.
 7. Gehäuse: Frontplatte, dann Rest.

@@ -39,6 +39,11 @@ def _build_parser() -> argparse.ArgumentParser:
         help="startet DigiFunk (Funkgerät für Sehende, Raspberry Pi 5) im Vollbild",
     )
     parser.add_argument(
+        "--digifunk-gpio-test",
+        action="store_true",
+        help="DigiFunk: Bedienfeld am GPIO prüfen (Tasten, Drehregler, LEDs), Ende mit Strg+C",
+    )
+    parser.add_argument(
         "--fenster",
         action="store_true",
         help="mit --digifunk: im Fenster statt im Vollbild (zum Testen am PC)",
@@ -290,6 +295,9 @@ def run(argv: Sequence[str] | None = None) -> int:
         # Die Exe hat keine Konsole; ohne Angabe öffnet sie das Hauptfenster.
         args.gui = True
 
+    if args.digifunk_gpio_test:
+        from carendmr.digifunk.panel import run_gpio_test
+        return run_gpio_test()
     if args.fenster and not args.digifunk:
         print("--fenster ist nur zusammen mit --digifunk zulässig.", file=sys.stderr)
         return 2

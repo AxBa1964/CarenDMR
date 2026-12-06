@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.224
+# CarenDMR 0.2.1.225
+
+DigiFunk: Bedienfeld am GPIO mit Tasten, Drehregler, PTT oben, Mikrofon-PTT und LEDs. Neues Prüfwerkzeug `python main.py --digifunk-gpio-test`.
+
+Aus 0.2.1.224:
 
 DigiFunk: Einrichtung eines neuen Pi 5 mit einem Befehl (`packaging/install_digifunk.sh`).
 

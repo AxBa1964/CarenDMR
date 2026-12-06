@@ -25,6 +25,8 @@ class DigiFunkSettings:
     last_channel: LastChannel = field(default_factory=LastChannel)
     # Menü → System → „Ersteinrichtung“: beim nächsten Start zeigen (0.2.1.223)
     setup_requested: bool = False
+    # Drehregler: Richtung umkehren, falls rechts herum zurück blättert (0.2.1.225)
+    knob_reverse: bool = False
 
 
 class SettingsStore:
@@ -60,7 +62,8 @@ class SettingsStore:
                 channel = base.last_channel
         return DigiFunkSettings(language=language, fullscreen=bool(raw.get("fullscreen", True)),
                                 volume_step=step, last_channel=channel,
-                                setup_requested=raw.get("setup_requested") is True)
+                                setup_requested=raw.get("setup_requested") is True,
+                                knob_reverse=raw.get("knob_reverse") is True)
 
     def update(self, **changes) -> DigiFunkSettings:
         self.settings = replace(self.settings, **changes)

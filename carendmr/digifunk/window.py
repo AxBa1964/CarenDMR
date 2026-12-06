@@ -2,7 +2,7 @@
 
 Alle Eingaben werden in Aktionen (``actions.Action``) übersetzt; Funk-Aktionen
 führt ``DigiFunkRadio`` aus, Menü und Eingaben macht das Fenster selbst. Das
-Bedienfeld (GPIO) kommt im Tischaufbau dazu und nutzt dieselben Aktionen.
+Bedienfeld (GPIO, ``panel``) nutzt dieselben Aktionen (0.2.1.225).
 """
 from __future__ import annotations
 
@@ -11,9 +11,11 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
-from PySide6.QtCore import Qt, QTimer
+from PySide6.QtCore import QEvent, Qt, QTimer
 from PySide6.QtGui import QKeyEvent
 from PySide6.QtWidgets import (
+    QAbstractButton,
+    QApplication,
     QDialog,
     QGridLayout,
     QHBoxLayout,
@@ -30,6 +32,7 @@ from carendmr.digifunk.bindings import KeyBindings
 from carendmr.digifunk.contacts import ContactsState, ContactUpdater, format_updated
 from carendmr.digifunk.dialogs import ConfirmDialog, FocusDialog, NumberPad
 from carendmr.digifunk.i18n import tr
+from carendmr.digifunk.panel import Panel, PanelEvent
 from carendmr.digifunk.radio import VOLUME_MAX, Channel, DigiFunkRadio, RadioStatus, format_age
 from carendmr.digifunk.settings import LANGUAGES, LastChannel, SettingsStore
 from carendmr.digifunk.style import MAX_TALKGROUP_DIGITS, STYLE, TOUCH_HEIGHT  # noqa: F401
@@ -39,6 +42,7 @@ from carendmr.version import get_version
 _log = logging.getLogger("carendmr.digifunk")
 
 REFRESH_MS = 200
+PANEL_MS = 40               # Bedienfeld abholen und LEDs blinken lassen
 CONTACTS_CHECK_MS = 60 * 60 * 1000   # stündlich prüfen, ob die Kontakte älter als 7 Tage sind
 STATE_DOT = {"connected": "#2ecc71", "transmitting": "#e74c3c", "connecting": "#f0c040",
              "disconnecting": "#f0c040", "error": "#e74c3c"}
@@ -116,7 +120,8 @@ class DigiFunkWindow(QMainWindow):
                  contacts: ContactUpdater | None = None, *,
                  bindings: KeyBindings | None = None, system=None,
                  log_path: Path | None = None,
-                 restart: Callable[[], None] | None = None, autostart=None) -> None:
+                 restart: Callable[[], None] | None = None, autostart=None,
+                 panel: Panel | None = None) -> None:
         super().__init__()
         self.radio = radio
         self.settings = settings
@@ -129,6 +134,8 @@ class DigiFunkWindow(QMainWindow):
         self._restart_requested = False
         self._ptt_keys_down = 0
         self._message_until = 0.0
+        self.panel = panel
+        self._last_status: RadioStatus | None = None
         self.setWindowTitle("DigiFunk")
         self.setStyleSheet(STYLE)
         self.resize(1024, 600)
@@ -136,6 +143,11 @@ class DigiFunkWindow(QMainWindow):
         self._timer = QTimer(self)
         self._timer.timeout.connect(self.refresh)
         self._timer.start(REFRESH_MS)
+        self._panel_timer: QTimer | None = None
+        if panel is not None:
+            self._panel_timer = QTimer(self)
+            self._panel_timer.timeout.connect(self.panel_tick)
+            self._panel_timer.start(PANEL_MS)
         if contacts is not None:
             self._contacts_timer = QTimer(self)
             self._contacts_timer.timeout.connect(self.update_contacts_if_due)
@@ -245,6 +257,8 @@ class DigiFunkWindow(QMainWindow):
     def ptt_down(self) -> None:
         if not self.radio.ptt_pressed():
             self.show_message(tr("not_ready", self.language))
+            if self.panel is not None:
+                self.panel.alert()   # rot blinkt schnell
         self.refresh()
 
     def ptt_up(self) -> None:
@@ -303,7 +317,10 @@ class DigiFunkWindow(QMainWindow):
         if key == "keys":
             if self.bindings is None:
                 self.bindings = KeyBindings(self.settings.path.parent.parent)
-            return pages.KeysPage(self, lang, self.bindings)
+            return pages.KeysPage(
+                self, lang, self.bindings,
+                knob_reverse=lambda: self.settings.settings.knob_reverse,
+                set_knob_reverse=lambda value: self.settings.update(knob_reverse=value))
         if key == "system":
             if self.system is None:
                 self.system = SystemPanel(self.settings.path.parent.parent)
@@ -336,10 +353,75 @@ class DigiFunkWindow(QMainWindow):
         self.close()
 
     def press_button(self, button: str, press: str = "short") -> None:
-        """Taste des Bedienfelds → belegte Funktion (Bedienfeld folgt im Tischaufbau)."""
+        """Taste des Bedienfelds → belegte Funktion."""
         if self.bindings is None:
             self.bindings = KeyBindings(self.settings.path.parent.parent)
         self.trigger(self.bindings.action_for(button, press))
+
+    # ---------------------------------------------------------- Bedienfeld
+    PANEL_ACTIONS_IN_DIALOG = (Action.VOLUME_UP, Action.VOLUME_DOWN, Action.MUTE)
+
+    def panel_tick(self) -> None:
+        if self.panel is None:
+            return
+        self.panel.logic.reverse = self.settings.settings.knob_reverse
+        for event in self.panel.poll():
+            try:
+                self.handle_panel_event(event)
+            except Exception:
+                _log.exception("Bedienfeld-Ereignis %s", event)
+        status = self._last_status
+        if status is not None:
+            self.panel.update_leds(status.state, status.transmitting, status.current is not None)
+
+    def handle_panel_event(self, event: PanelEvent) -> None:
+        """Bedienfeld → dieselben Wege wie Touch und Tastatur.
+
+        Hauptansicht: Drehen blättert Favoriten, Drehregler kurz/lang öffnet das Menü.
+        In Menü und Seiten: Drehen wandert wie Pfeil hoch/runter, kurz drückt die
+        markierte Schaltfläche, lang geht zurück. PTT gilt immer.
+        """
+        _log.info("Bedienfeld: %s %s %s", event.kind, event.name, event.press or event.steps)
+        if event.kind == "ptt":
+            if event.press == "down":
+                self.ptt_down()
+            else:
+                self.ptt_up()
+            return
+        modal = QApplication.activeModalWidget()
+        if modal is None:
+            if event.kind == "rotate":
+                self.trigger(Action.NEXT_FAVORITE if event.steps > 0 else Action.PREVIOUS_FAVORITE)
+            elif event.kind == "knob":
+                self.trigger(Action.MENU)
+            elif event.kind == "button":
+                self.press_button(event.name, event.press)
+            return
+        if event.kind == "rotate":
+            key = Qt.Key.Key_Down if event.steps > 0 else Qt.Key.Key_Up
+            QApplication.sendEvent(modal, QKeyEvent(QEvent.Type.KeyPress, key,
+                                                    Qt.KeyboardModifier.NoModifier))
+        elif event.kind == "knob":
+            if event.press == "long":
+                modal.reject() if isinstance(modal, QDialog) else modal.close()
+                return
+            focus = modal.focusWidget()
+            if isinstance(focus, QAbstractButton):
+                focus.click()
+            else:
+                QApplication.sendEvent(modal, QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_Return,
+                                                        Qt.KeyboardModifier.NoModifier))
+        elif event.kind == "button":
+            learn = getattr(modal, "learn", None)
+            if callable(learn) and learn(event.name, event.press):
+                return   # „Tasten belegen“: Lernmodus
+            if self.bindings is None:
+                self.bindings = KeyBindings(self.settings.path.parent.parent)
+            action = self.bindings.action_for(event.name, event.press)
+            if action is Action.BACK and isinstance(modal, QDialog):
+                modal.reject()
+            elif action in self.PANEL_ACTIONS_IN_DIALOG:
+                self.trigger(action)
 
     def show_message(self, text: str, seconds: float = 4.0) -> None:
         import time
@@ -392,6 +474,7 @@ class DigiFunkWindow(QMainWindow):
         import time
 
         status = self.radio.status()
+        self._last_status = status
         lang = self.language
         self.render(status, lang)
         finished = self.contacts.take_finished() if self.contacts is not None else None
@@ -459,6 +542,11 @@ class DigiFunkWindow(QMainWindow):
 
     def closeEvent(self, event) -> None:  # noqa: N802
         self._timer.stop()
+        if self._panel_timer is not None:
+            self._panel_timer.stop()
+        if self.panel is not None:
+            self.panel.close()
+            self.panel = None
         self.radio.close()
         super().closeEvent(event)
         if self._restart_requested:
@@ -501,8 +589,10 @@ def run_digifunk(project_root: Path, *, windowed: bool = False) -> int:
     run_first_run_if_needed(root, settings, fullscreen=settings.settings.fullscreen and not windowed)
     radio = DigiFunkRadio({"dmr": DmrBackend(root)}, favorites=BoxFavoritesService(root),
                           on_channel_changed=remember_channel(settings))
+    from carendmr.digifunk.panel import open_panel
+
     window = DigiFunkWindow(radio, settings, ContactUpdater(root), bindings=KeyBindings(root),
-                            log_path=log_path)
+                            log_path=log_path, panel=open_panel(reverse=settings.settings.knob_reverse))
     last = settings.settings.last_channel
     if last.talkgroup > 0:
         radio.select(Channel(last.talkgroup, "", last.timeslot, last.call_type))

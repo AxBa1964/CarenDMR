@@ -15,8 +15,9 @@ from carendmr.digifunk.actions import ASSIGNABLE_ACTIONS, Action, parse_action
 
 BINDINGS_FILE = "digifunk_tasten.local.json"
 PRESSES = ("short", "long")
-# Entwurf 04.12.2026: links 2 Tasten, rechts 6 (3 links und 3 rechts vom Regler).
-BUTTONS = ("L1", "L2", "R1", "R2", "R3", "R4", "R5", "R6")
+# Entwurf 04.12.2026: links 2 Tasten, rechts 6 (3 links und 3 rechts vom Regler);
+# dazu UP/DOWN am Handmikrofon (MU/MD, frei belegbar seit 0.2.1.225).
+BUTTONS = ("L1", "L2", "R1", "R2", "R3", "R4", "R5", "R6", "MU", "MD")
 
 DEFAULT_BINDINGS: dict[str, dict[str, Action]] = {
     "L1": {"short": Action.MENU, "long": Action.BACK},
@@ -27,6 +28,8 @@ DEFAULT_BINDINGS: dict[str, dict[str, Action]] = {
     "R4": {"short": Action.HOTLIST_4, "long": Action.NONE},
     "R5": {"short": Action.VOLUME_UP, "long": Action.MUTE},
     "R6": {"short": Action.VOLUME_DOWN, "long": Action.ENTER_TALKGROUP},
+    "MU": {"short": Action.NEXT_FAVORITE, "long": Action.NONE},
+    "MD": {"short": Action.PREVIOUS_FAVORITE, "long": Action.NONE},
 }
 
 _log = logging.getLogger("carendmr.digifunk")
