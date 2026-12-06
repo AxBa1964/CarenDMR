@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.267. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.268. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -84,6 +84,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 - [ ] **0.2.1.265 Scanner:** Favoriten → Aktivität: stimmt die Anzeige mit dem BM-Dashboard? Scanner ein: springt hin, nach Stille zurück, verpasst wie viel vom Anfang? Stört er beim eigenen QSO?
 - [ ] **0.2.1.266 Wasserfall:** Aktivität → Ansicht Wasserfall, Zeitraum umschalten: lesbar auf 1024×600? „Immer mitschreiben“ ein – CPU/Datenmenge über Stunden?
 - [ ] **0.2.1.267 Rauschfilter:** Audio → Sende-Rauschfilter ein; mit Lüfter/Radio im Raum auf TG 9990 sprechen, ein/aus vergleichen: Rauschen weg, Stimme natürlich, Anfang nicht abgeschnitten?
+- [ ] **0.2.1.268 Bluetooth:** Einstellungen → Bluetooth-Headset: Suchen, Verbinden klappt? Headset unter Audio wählbar, Ton (Papagei 9990)? Taste ein → sendet, nochmal → aus?
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
@@ -119,8 +120,6 @@ Vorschlag (Nutzen hoch und Aufwand klein zuerst); Nummern bleiben fest, Erledigt
         passt zu Ansagen.
 17. [ ] **Verwaltung über Web-App** (N) – mittel / hoch: eigenes Teilprojekt (Server, Kennwort, nur Heimnetz,
         keine Zugangsdaten im Browser); passt zu E11.
-18. [ ] **Bluetooth-Headset mit PTT-Taste** (C) – mittel / hoch: Bluetooth am Pi, Tonqualität im
-        Headset-Betrieb und PTT-Taste unklar.
 20. [ ] **Weitere Betriebsarten** (C) – mittel / sehr hoch: zuerst **M17** (freier Codec2, keine
         Firmware-Emulation); FM/SvxReflector teils vorhanden (`carendmr/svxreflector`); YSF/D-STAR viel
         Aufwand (D-STAR: Codec-Frage wie DMR).

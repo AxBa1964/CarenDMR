@@ -309,6 +309,13 @@ class DigiFunkWindow(QMainWindow):
         self.scanner = Scanner(self.board, self.radio)
         self._board_checked = 0.0
         self.sync_activity_feed()
+        from carendmr.digifunk.bluetooth import BluetoothManager, HeadsetPtt
+
+        # Bluetooth-Headset (0.2.1.268): Taste schaltet Senden um
+        self.bluetooth = BluetoothManager()
+        self.headset_ptt = HeadsetPtt(lambda: self.settings.settings.headset_ptt,
+                                      lambda: bool(getattr(self._last_status, "transmitting", False)),
+                                      self.ptt_down, self.ptt_up)
         from carendmr.digifunk.tx_noise import TxNoiseFilter
 
         # Rauschunterdrückung beim Senden (0.2.1.267): nur am Mikrofon des eigenen Backends
@@ -993,7 +1000,8 @@ class DigiFunkWindow(QMainWindow):
                                   blocklist=self.radio.blocklist, backlight=self.night.backlight,
                                   server_switch=self.server_switch, callwatch=self.callwatch,
                                   logbook_stations=self.logbook_stations,
-                                  position=StationPosition(self.settings.path.parent.parent))
+                                  position=StationPosition(self.settings.path.parent.parent),
+                                  bluetooth=self.bluetooth)
 
     def logbook_stations(self):
         """Gehörte Stationen aus dem Logbuch (für „Suchen“ beim Beobachten)."""
@@ -1318,6 +1326,8 @@ class DigiFunkWindow(QMainWindow):
         Qt.Key.Key_Escape: Action.BACK,
     }
 
+    HEADSET_KEYS = (Qt.Key.Key_MediaTogglePlayPause, Qt.Key.Key_MediaPlay, Qt.Key.Key_MediaPause)
+
     def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
         if event.key() == Qt.Key.Key_Q and event.modifiers() & Qt.KeyboardModifier.ControlModifier:
             self.close()  # Strg+Q beendet (0.2.1.216)
@@ -1331,6 +1341,8 @@ class DigiFunkWindow(QMainWindow):
             if not event.isAutoRepeat():
                 self.ptt_down()
             return
+        if event.key() in self.HEADSET_KEYS and not event.isAutoRepeat() and self.headset_ptt.press():
+            return                  # Headset-Taste (Medientaste) schaltet Senden um (0.2.1.268)
         if event.isAutoRepeat() and event.key() not in (Qt.Key.Key_Plus, Qt.Key.Key_Minus):
             return
         action = self.KEY_ACTIONS.get(Qt.Key(event.key()))

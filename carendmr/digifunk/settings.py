@@ -63,6 +63,8 @@ class DigiFunkSettings:
     activity_always: bool = False
     # Rauschunterdrückung beim Senden (Idee 11, 0.2.1.267): WebRTC aus livekit, Vorgabe aus
     tx_noise: bool = False
+    # Bluetooth-Headset (Idee 18, 0.2.1.268): Headset-Taste schaltet Senden um ("toggle") oder "off"
+    headset_ptt: str = "off"
     waterfall_minutes: int = 30
 
 
@@ -154,6 +156,7 @@ class SettingsStore:
                                 watch_enabled=raw.get("watch_enabled") is not False,
                                 activity_always=raw.get("activity_always") is True,
                                 tx_noise=raw.get("tx_noise") is True,
+                                headset_ptt="toggle" if raw.get("headset_ptt") == "toggle" else "off",
                                 waterfall_minutes=raw.get("waterfall_minutes")
                                 if raw.get("waterfall_minutes") in (10, 30, 60) else base.waterfall_minutes,
                                 server_home=home.strip().lower() if isinstance(home, str) else "",

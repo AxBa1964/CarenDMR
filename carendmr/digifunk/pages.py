@@ -914,9 +914,11 @@ class SettingsPage(Page):
                  on_change: Callable[[], None] | None = None,
                  voice_state: Callable[[], str] | None = None,
                  tx_limit: Callable[[], int] | None = None, blocklist=None, backlight=None,
-                 server_switch=None, callwatch=None, logbook_stations=None, position=None) -> None:
+                 server_switch=None, callwatch=None, logbook_stations=None, position=None,
+                 bluetooth=None) -> None:
         super().__init__(parent, language, tr("page.settings", language))
         self.settings = settings
+        self.bluetooth = bluetooth
         self.position = position
         self.callwatch = callwatch
         self.logbook_stations = logbook_stations
@@ -971,6 +973,10 @@ class SettingsPage(Page):
         self.watch_button.clicked.connect(self.open_watch)
         self.watch_button.setVisible(callwatch is not None)
         column.addWidget(self.watch_button)
+        self.bluetooth_button = QPushButton(tr("set.bluetooth", language))   # Headset (0.2.1.268)
+        self.bluetooth_button.clicked.connect(self.open_bluetooth)
+        self.bluetooth_button.setVisible(bluetooth is not None)
+        column.addWidget(self.bluetooth_button)
         self.position_button = QPushButton()            # Standort an BrandMeister (0.2.1.264)
         self.position_button.clicked.connect(self.edit_position)
         self.position_hint = QLabel(tr("set.position_hint", language))
@@ -1072,6 +1078,16 @@ class SettingsPage(Page):
         page.exec()             # Zurück führt wieder auf die Einstellungen
         self.update_texts()
         self.blocklist_button.setFocus()
+
+    def open_bluetooth(self) -> None:
+        if self.bluetooth is None:
+            return
+        page = BluetoothPage(self, self.language, self.bluetooth, self.settings)
+        if self.isFullScreen():
+            page.show_fullscreen_like(self)
+        page.exec()             # Zurück führt wieder auf die Einstellungen
+        self.update_texts()
+        self.bluetooth_button.setFocus()
 
     def edit_position(self) -> None:
         from carendmr.digifunk.dialogs import TextDialog
@@ -1697,6 +1713,162 @@ class ActivityPage(Page):
         if self.on_always is not None:
             self.on_always()
         self.update_texts()
+
+    def done(self, result: int) -> None:
+        self._timer.stop()
+        super().done(result)
+
+
+class BluetoothPage(Page):
+    """Einstellungen → Bluetooth-Headset: suchen, verbinden, trennen, Headset-Taste (Idee 18, 0.2.1.268)."""
+
+    TILE = "settings"
+
+    def __init__(self, parent: QWidget | None, language: str, manager, settings, *,
+                 job=None) -> None:
+        from carendmr.digifunk.menu_services import BackgroundJob
+
+        super().__init__(parent, language, tr("page.bluetooth", language))
+        self.manager = manager
+        self.settings = settings
+        self.job = job or BackgroundJob()
+        self.devices: list = []
+        self.selected: int | None = None
+        left = QVBoxLayout()
+        self.list_area, self.list_column = make_scroll(left)
+        self.body.addLayout(left, 3)
+        side = QVBoxLayout()
+        self.scan_button = QPushButton(tr("bt.scan", language))
+        self.scan_button.clicked.connect(self.scan)
+        self.connect_button = QPushButton(tr("bt.connect", language))
+        self.connect_button.clicked.connect(lambda: self._device_job("connect"))
+        self.disconnect_button = QPushButton(tr("bt.disconnect", language))
+        self.disconnect_button.clicked.connect(lambda: self._device_job("disconnect"))
+        self.remove_button = QPushButton(tr("bt.remove", language))
+        self.remove_button.clicked.connect(self.remove_current)
+        self.ptt_button = QPushButton()
+        self.ptt_button.setCheckable(True)
+        self.ptt_button.clicked.connect(self.toggle_ptt)
+        self.state_label = QLabel()
+        self.state_label.setWordWrap(True)
+        hint = QLabel(tr("bt.hint", language))
+        hint.setObjectName("hint")
+        hint.setWordWrap(True)
+        for widget in (self.scan_button, self.connect_button, self.disconnect_button, self.remove_button,
+                       self.ptt_button, self.state_label, hint):
+            side.addWidget(widget)
+        side.addStretch(1)
+        self.body.addLayout(side, 2)
+        self.list_buttons: list[QPushButton] = []
+        self._timer = QTimer(self)
+        self._timer.timeout.connect(self.poll)
+        self._timer.start(JOB_POLL_MS)
+        self.rebuild()
+        if manager.available():
+            self._start("list", manager.paired, tr("bt.loading", language))
+        else:
+            self.state_label.setText(tr("bt.missing", language))
+
+    def _start(self, name: str, work, text: str) -> None:
+        if self.job.start(name, work):
+            self.state_label.setText(text)
+            self.update_buttons()
+
+    def scan(self) -> None:
+        self._start("scan", self.manager.scan, tr("bt.scanning", self.language))
+
+    def _current(self):
+        if self.selected is None or self.selected >= len(self.devices):
+            return None
+        return self.devices[self.selected]
+
+    def _device_job(self, kind: str) -> None:
+        device = self._current()
+        if device is None:
+            return
+        work = self.manager.connect if kind == "connect" else self.manager.disconnect
+        self._start(kind, lambda: work(device.mac),
+                    tr("bt.connecting" if kind == "connect" else "bt.disconnecting", self.language,
+                       device=device.label()))
+
+    def remove_current(self) -> None:
+        device = self._current()
+        if device is None:
+            return
+        if ConfirmDialog.ask(self, self.language, tr("bt.confirm_remove", self.language, device=device.label())):
+            self._start("remove", lambda: (self.manager.remove(device.mac), self.manager.paired())[1],
+                        tr("bt.removing", self.language, device=device.label()))
+
+    def poll(self) -> None:
+        done = self.job.take_result()
+        if done is None:
+            return
+        name, result, error = done
+        lang = self.language
+        if error:
+            self.state_label.setText(error)
+        elif name in ("list", "scan", "remove"):
+            self.devices = list(result or [])
+            self.selected = 0 if self.devices else None
+            self.state_label.setText(tr("bt.found", lang, count=len(self.devices)) if name == "scan"
+                                     else tr("bt.removed", lang) if name == "remove" else "")
+            self.rebuild()
+        else:
+            for index, device in enumerate(self.devices):
+                if device.mac == result.mac:
+                    self.devices[index] = result
+            self.state_label.setText(tr("bt.connected" if result.connected else "bt.disconnected", lang,
+                                        device=result.label()))
+            self.rebuild()
+        self.update_buttons()
+
+    def device_text(self, device) -> str:
+        lang = self.language
+        state = "bt.state_connected" if device.connected else "bt.state_paired" if device.paired \
+            else "bt.state_new"
+        return f"{device.label()} · {tr(state, lang)}"
+
+    def rebuild(self) -> None:
+        for button in self.list_buttons:
+            button.setParent(None)
+            button.deleteLater()
+        self.list_buttons = []
+        while self.list_column.count():
+            self.list_column.takeAt(0)
+        if not self.devices:
+            self.list_column.addWidget(QLabel(tr("bt.none", self.language)))
+        for index, device in enumerate(self.devices):
+            button = QPushButton(self.device_text(device))
+            button.setCheckable(True)
+            button.setChecked(index == self.selected)
+            button.clicked.connect(lambda _=False, i=index: self.mark(i))
+            self.list_column.addWidget(button)
+            self.list_buttons.append(button)
+        self.list_column.addStretch(1)
+        self.update_buttons()
+
+    def mark(self, index: int) -> None:
+        self.selected = index
+        for i, button in enumerate(self.list_buttons):
+            button.setChecked(i == index)
+        self.update_buttons()
+
+    def update_buttons(self) -> None:
+        busy = self.job.running
+        usable = self.manager.available()
+        device = self._current()
+        self.scan_button.setEnabled(usable and not busy)
+        self.connect_button.setEnabled(device is not None and not busy and not device.connected)
+        self.disconnect_button.setEnabled(device is not None and not busy and device.connected)
+        self.remove_button.setEnabled(device is not None and not busy and device.paired)
+        on = self.settings.settings.headset_ptt == "toggle"
+        self.ptt_button.setChecked(on)
+        self.ptt_button.setText(tr("bt.ptt_toggle" if on else "bt.ptt_off", self.language))
+
+    def toggle_ptt(self) -> None:
+        on = self.settings.settings.headset_ptt == "toggle"
+        self.settings.update(headset_ptt="off" if on else "toggle")
+        self.update_buttons()
 
     def done(self, result: int) -> None:
         self._timer.stop()

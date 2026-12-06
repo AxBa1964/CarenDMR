@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.267
+# CarenDMR 0.2.1.268
+
+DigiFunk: Bluetooth-Headset koppeln und verbinden (Einstellungen), Headset-Taste schaltet Senden ein/aus.
+
+Aus 0.2.1.267:
 
 DigiFunk: Sende-Rauschfilter (Menü → Audio) – WebRTC-Rauschunterdrückung fürs Mikrofon, abschaltbar, Vorgabe aus.
 

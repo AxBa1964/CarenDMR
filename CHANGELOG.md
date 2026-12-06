@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1.268 – DigiFunk: Bluetooth-Headset mit PTT-Taste (Idee 18)
+
+Wunsch 06.12.2026 („11, 12, 13, 17, 18, 19 jetzt umsetzen“).
+
+- Neu `digifunk/bluetooth.py` und Einstellungen → „Bluetooth-Headset …“: suchen (10 s), koppeln,
+  vertrauen und verbinden in einem Schritt, trennen, entfernen – über `bluetoothctl` (BlueZ), ohne
+  neues Paket. Danach Mikrofon und Lautsprecher wie gewohnt unter Audio wählen.
+- Headset-Taste als PTT („Headset-Taste: Senden ein/aus“, Vorgabe aus): Die Taste kommt als
+  Medientaste (Play/Pause) und nur kurz – darum **umschalten**: einmal senden, nochmal aufhören.
+  Das Sendezeitlimit des Funkkerns gilt wie immer. Nur in der Hauptansicht (wie die Leertaste).
+- **Nicht belegt** (Pi-Test): Koppeln ohne Rückfrage am Headset, Headset als Mikrofon/Lautsprecher in
+  der Geräteliste, Tonqualität im Headset-Profil, ob die Taste bei DigiFunk ankommt.
+- Tests: `tests/test_digifunk_bluetooth_021268.py`.
+
 ## 0.2.1.267 – DigiFunk: Rauschunterdrückung beim Senden (Idee 11)
 
 Wunsch 06.12.2026 („11, 12, 13, 17, 18, 19 jetzt umsetzen“).
