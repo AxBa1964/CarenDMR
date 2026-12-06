@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.227
+# CarenDMR 0.2.1.228
+
+DigiFunk: „Tasten belegen“ zeigt je Taste eine Zeile (L1, R1 …) über die volle Breite. „Hotlist“ heißt überall „FAV“.
+
+Aus 0.2.1.227:
 
 DigiFunk: Der Drehregler erreicht das Menü als eigenen Eintrag der Favoritenliste. „Zurück“ aus einer Menüseite führt ins Menü statt in die Hauptansicht.
 

@@ -190,7 +190,7 @@ schreiben dieselbe Datei.
 | Pfeil hoch/runter | Favoriten blättern |
 | Enter | Auswahl bestätigen / verbinden |
 | Esc | zurück |
-| F1–F4 | Hotlist-Platz 1–4 |
+| F1–F4 | FAV 1–4 |
 | + / − | lauter / leiser |
 | Ziffern + Enter | Talkgroup direkt eingeben |
 | N | Netz wechseln |

@@ -45,8 +45,8 @@ PLATE: dict[str, str] = {
 }
 ADAPTER_LABEL: dict[int, str] = {10: "SPIMOSI", 9: "SPIMISO", 11: "SPISCLK", 8: "SPICE0", 7: "SPICE1"}
 FUNCTION_NAME: dict[str, str] = {
-    "R1": "rechts 1", "R2": "rechts 2", "R3": "rechts 3", "R4": "rechts 4",
-    "R5": "rechts 5", "R6": "rechts 6", "L1": "links 1", "L2": "links 2",
+    "R1": "R1", "R2": "R2", "R3": "R3", "R4": "R4",
+    "R5": "R5", "R6": "R6", "L1": "L1", "L2": "L2",
     "MU": "Mikrofon UP", "MD": "Mikrofon DOWN", "PTT_TOP": "PTT oben",
     "PTT_MIC": "PTT Mikrofon", KNOB: "Drehregler-Taste",
 }
@@ -64,7 +64,7 @@ def input_pins() -> dict[str, int]:
 
 
 def describe(name: str) -> str:
-    """„Platz 1 · rechts 1 · GPIO17“ – für Prüfwerkzeug und Protokoll."""
+    """„Platz 1 · R1 · GPIO17“ – für Prüfwerkzeug und Protokoll."""
     pin = input_pins().get(name)
     parts = [f"Platz {PLATE[name]}" if name in PLATE else "", FUNCTION_NAME.get(name, name)]
     if pin is not None:

@@ -40,7 +40,7 @@ def test_every_panel_button_is_assignable():
 
 
 def test_describe_names_plate_and_adapter_label():
-    assert describe("R4") == "Platz 4 · rechts 4 · GPIO10 (Aufdruck SPIMOSI)"
+    assert describe("R4") == "Platz 4 · R4 · GPIO10 (Aufdruck SPIMOSI)"
     assert describe("PTT_MIC") == "Platz 10 · PTT Mikrofon · GPIO25"
     assert describe(KNOB).startswith("Platz D · Drehregler-Taste · GPIO13")
 
@@ -205,7 +205,7 @@ def test_gpio_test_reports_inputs_and_drives_leds():
     text = "\n".join(lines)
     assert "FEHLER: R6 (GPIO11)" in text
     assert "LED grün (Empfang, GPIO12) an" in text
-    assert "gedrückt     Platz 4 · rechts 4 · GPIO10 (Aufdruck SPIMOSI)" in text
+    assert "gedrückt     Platz 4 · R4 · GPIO10 (Aufdruck SPIMOSI)" in text
     assert "Drehregler rechts herum (+1)" in text
     hardware = made[0]
     assert hardware.leds[:3] == [(True, False), (False, True), (False, False)]
@@ -339,7 +339,7 @@ def test_window_panel_in_keys_page_learns_rotates_and_goes_back(qt, tmp_path):
     assert "Mikrofon UP · lang" in page.message_label.text()
     window.handle_panel_event(PanelEvent("rotate", steps=1))
     assert page.focusWidget() is not page.slot_buttons[("MU", "long")]
-    assert page.reverse_button is not None and "aus" in page.reverse_button.text()
+    assert page.reverse_button is not None and "normal" in page.reverse_button.text()
     page.toggle_reverse()
     assert window.settings.settings.knob_reverse
     window.panel_tick()

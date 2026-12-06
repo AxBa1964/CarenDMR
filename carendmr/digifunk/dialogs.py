@@ -206,9 +206,15 @@ class Page(FocusDialog):
         outer.addLayout(head)
         self.body = QHBoxLayout()
         outer.addLayout(self.body, 1)
+        self.footer = QHBoxLayout()
         self.back_button = QPushButton(tr("back", language))
         self.back_button.clicked.connect(self.reject)
-        outer.addWidget(self.back_button)
+        self.footer.addWidget(self.back_button, 1)
+        outer.addLayout(self.footer)
+
+    def add_footer_button(self, button: QPushButton) -> None:
+        """Kleine Zusatzknöpfe unten neben „Zurück“."""
+        self.footer.addWidget(button)
 
     def show_message(self, text: str) -> None:
         self.message_label.setText(text)

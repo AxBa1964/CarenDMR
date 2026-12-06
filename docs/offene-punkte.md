@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 06.12.2026, Version 0.2.1.227.
+Einzige Quelle für den Projektstand. Stand: 06.12.2026, Version 0.2.1.228.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -142,17 +142,13 @@ CarenFM-Freigabe (Abschnitt 4).
 - [ ] **0.2.1.227 Menü in der Drehliste, Zurück eine Ebene** (Pi-Test): Hauptansicht drehen →
       Menü → 91 → 9990 → 262 → 2623 → Menü … („Menü“-Knopf gelb umrandet); Drücken auf „Menü“
       öffnet es. Aus jeder Seite (Zurück, Esc, Doppelklick, lang) zurück ins Menü, Fokus auf der Seite.
-- [ ] **Wunsch 06.12.: „Tasten belegen“ neu aufbauen** (wartet auf „jetzt umsetzen“) – Foto: Liste links
-      gequetscht, Texte abgeschnitten („left 1 · lo“), „Drehrichtung“/„Werkseinstellung“ belegen rechts
-      über die Hälfte. Neu: Liste über volle Breite, je Taste eine Zeile „R1“ | „kurz: Hotlist 1“ |
-      „lang: –“; die zwei Knöpfe klein unten neben „Zurück“. **Namen L1–Lx, R1–Rx** (Nutzer 06.12.),
-      auch im Lernmodus und in Meldungen; Mikrofon UP/DOWN bleiben ausgeschrieben.
+- [ ] **0.2.1.228 „Tasten belegen“ neu, FAV** (Pi-Test): je Taste eine Zeile „R1 | kurz: FAV 1 | lang: –“
+      über die volle Breite, Drehrichtung/Werkseinstellung klein unten; Lernmodus meldet „R2 · lang“.
+      Überall „FAV 1–4“ statt „Hotlist“.
 - [ ] **Wunsch 06.12.: Schieberegler für Pegel** (wartet auf „jetzt umsetzen“) – Audio-Seite: Lautstärke
       und Mikrofon-Verstärkung zusätzlich zu +/− als Schieberegler auf dem blauen Balken (Touch: ziehen).
       Drehregler: Schieberegler markiert → Drücken = Wert ändern (Drehen stellt), Drücken = fertig.
       Gleiches Bedienelement wo immer ein Pegel eingestellt wird.
-- [ ] **Wunsch 06.12.: „Hotlist 1–4“ heißt „FAV 1–4“** (wartet auf „jetzt umsetzen“) – Knöpfe auf der
-      Seite Favoriten; einheitlich auch im Funktionskatalog „Tasten belegen“ und in Meldungen.
 - [ ] **Wünsche 06.12. (Konzept B9, E11, E12, warten auf „jetzt umsetzen“):** Systeminfo-Seite statt
       Zahlen oben in „System“; Gerätebetrieb ohne Pi-Desktop + Tastengriff zum Desktop; Ansagen (Piper)
       und Sprachsteuerung „Hey Digi“ (Idee, Befehle sammeln).

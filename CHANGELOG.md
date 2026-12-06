@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.228 – DigiFunk – „Tasten belegen“ neu, „FAV“ statt „Hotlist“
+
+- **„Tasten belegen“ neu aufgebaut (Wunsch 06.12.):** Die Liste geht über die volle Breite, je Taste eine Zeile: „R1“ | „kurz: FAV 1“ | „lang: –“. Nichts wird mehr abgeschnitten. „Drehrichtung: normal/umgekehrt“ und „Werkseinstellung“ sind klein unten neben „Zurück“.
+- **Tastennamen L1–L2 und R1–R6** (Nutzer 06.12.) auch im Lernmodus, in Meldungen und im Prüfwerkzeug `--digifunk-gpio-test` („Platz 4 · R4 · GPIO10“). Mikrofon UP/DOWN bleiben ausgeschrieben.
+- **„Hotlist“ heißt jetzt „FAV“** (Wunsch 06.12.): Knöpfe „FAV 1–4“ auf der Seite Favoriten, Funktionen „FAV 1–4“ in „Tasten belegen“, Meldung „… liegt auf FAV 1.“ Die gespeicherten Belegungen bleiben gültig.
+- Box unverändert. Tests `tests/test_digifunk_tasten_fav_021228.py`.
+
 ## 0.2.1.227 – DigiFunk – Menü in der Drehliste, Zurück immer eine Ebene
 
 - **Menü in der Drehliste (Wunsch 06.12.):** In der Hauptansicht läuft der Drehregler im Kreis durch „Menü“ und alle Favoriten (Menü → 91 → 9990 → 262 → 2623 → Menü …). Ist „Menü“ markiert, steht „▶ Menü – Drehregler drücken öffnet“ unten und der Menü-Knopf ist gelb umrandet; Drücken öffnet das Menü. Auf einem Favoriten verbindet Drücken wie bisher. Lang oder doppelt drücken öffnet das Menü weiterhin immer.

@@ -392,7 +392,7 @@ def test_keys_page_assigns_and_resets(qt, tmp_path, monkeypatch):
 
     window, _backend, _radio = make_window(tmp_path)
     page = window.build_page("keys")
-    assert "links 1 · kurz: Menü" in page.slot_buttons[("L1", "short")].text()
+    assert page.slot_buttons[("L1", "short")].text() == "kurz: Menü"
 
     class Choice:
         def __init__(self, _parent, _lang, _title, options, current):
@@ -419,7 +419,7 @@ def test_press_button_uses_bindings(qt, tmp_path):
     window.bindings.assign("R2", "long", Action.VOLUME_UP)
     window.press_button("R2", "long")
     assert backend.volume() == 110
-    window.press_button("R3")                               # Hotlist 3 → 262
+    window.press_button("R3")                               # FAV 3 → 262
     assert backend.connected[-1].talkgroup == 262
     window.close()
 

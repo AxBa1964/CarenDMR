@@ -18,6 +18,10 @@ QLabel#call[active="rx"] { background: #1e6b35; }
 QLabel#call[active="tx"] { background: #a02828; }
 QLabel#message { color: #f0c040; }
 QLabel#title { font-size: 26px; font-weight: bold; }
+QLabel#keyname { font-size: 24px; font-weight: bold; }
+QLabel#hint { font-size: 16px; color: #aab0b8; }
+QPushButton#slot { text-align: left; padding-left: 14px; }
+QPushButton#small { font-size: 16px; }
 QScrollArea { border: none; }
 QProgressBar { border: 1px solid #3c434c; border-radius: 6px; min-height: 26px; text-align: center; }
 QProgressBar::chunk { background: #3d6db5; }
