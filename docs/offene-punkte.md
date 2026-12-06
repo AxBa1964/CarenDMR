@@ -139,6 +139,9 @@ CarenFM-Freigabe (Abschnitt 4).
       Papagei + grüne LED ok; Menü per Drehregler war taub (→ 226). Noch: Lernmodus, Tasten 5–7.
 - [ ] **0.2.1.226 Drehregler/Startsperre** (Pi-Test): Drehen markiert, Drücken verbindet; im Menü
       Drehen wandert, kurz wählt, Doppelklick/lang zurück; zweiter Start → „DigiFunk läuft schon“.
+- [ ] **Wunsch 06.12.: Menü per Drehen erreichbar** (entschieden, wartet auf „jetzt umsetzen“) –
+      Hauptansicht: Drehen läuft im Kreis durch „Menü“ und alle Favoriten (Menü → 91 → 9990 →
+      262 → 2623 → Menü …); Drücken auf „Menü“ öffnet es, auf einer TG verbindet. Bisher nur lang/doppelt.
 - [ ] **Handmikrofon QHM-05 zurückgestellt** (06.12., zu fummelig): PTT über Taste 9/10. Stand der
       Messung und nächster Schritt (Pull-up 4,7–10 kΩ nach 3V3): Konzept, „Handmikrofon RT95“.
 - **0.2.1.220 DigiFunk-Kontakte: Pi-Test ok 04.12.** Schritt in der Ersteinrichtung folgt mit dieser.
