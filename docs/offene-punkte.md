@@ -134,6 +134,8 @@ CarenFM-Freigabe (Abschnitt 4).
 - [ ] **0.2.1.225 DigiFunk-Bedienfeld** (Tischaufbau, ohne RT95). **Nutzer am Pi:** `git pull`, dann
       `.venv/bin/python main.py --digifunk-gpio-test` – LEDs, jede Taste 1–12, Drehregler (rechts = +1?)
       melden. Danach `--digifunk`: Drehen blättert, Drücken = Menü, PTT oben/10, LEDs, Lernmodus.
+      Pi 06.12.: Prüfwerkzeug ok für Tasten 1–8, Drehregler-Taste, Drehen (±1), beide LEDs, kein
+      SPI-Fehler. Noch: Platz 9–12 (GPIO4, 25, 8, 7) melden sich nicht – verkabelt?
 - [ ] **RT95 ganz zum Schluss** (06.12.): Pegel Pin 5/6/8 messen, dann Ziffernfeld per UART.
 - **0.2.1.220 DigiFunk-Kontakte: Pi-Test ok 04.12.** Schritt in der Ersteinrichtung folgt mit dieser.
 - **Entscheidung 04.12. (ergänzt 03.12.):** Box für Blinde funktioniert vollständig ohne
