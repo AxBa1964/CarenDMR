@@ -382,7 +382,7 @@ Entscheidung 04.12.2026 zur Ersteinrichtung: **eigene Bildschirmtastatur** in Di
      gleich DigiFunk, der Pi-Desktop ist nie zu sehen. Ein Tastengriff (z. B. vier Tasten lang
      halten) beendet DigiFunk und öffnet den Desktop für Wartung. Weg (Kiosk unter Pi OS) vor dem
      Bau am Pi prüfen; heute startet der Autostart DigiFunk erst nach dem Desktop.
-- ? E12 **Systeminfo als eigene Seite** (Wunsch 06.12.2026): Menü → System zeigt oben keine Zahlen
+- ✔ E12 **Systeminfo als eigene Seite** (Wunsch 06.12.2026, gebaut 0.2.1.230): Menü → System zeigt oben keine Zahlen
      mehr, stattdessen Knopf „Systeminfo“: Version, Gerätename, IP, WLAN, Protokoll, freier
      Speicher (RAM/Karte), Python-/Qt-/Pi-OS-Version, CPU-Temperatur, Laufzeit u. a.
 

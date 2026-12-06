@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.229
+# CarenDMR 0.2.1.230
+
+DigiFunk: Menü → System → Systeminfo zeigt Version, Netz, WLAN, Speicher, Temperatur, Laufzeit und Systemversionen auf einer eigenen Seite.
+
+Aus 0.2.1.229:
 
 DigiFunk: Lautstärke und Mikrofon-Verstärkung lassen sich per Schieberegler einstellen (Touch ziehen, mit dem Drehregler: Drücken, Drehen, Drücken).
 

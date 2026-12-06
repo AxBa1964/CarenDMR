@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.230 – DigiFunk – Systeminfo als eigene Seite
+
+- **Systeminfo als eigene Seite (Konzept E12, Wunsch 06.12.):** Menü → System zeigt oben keine Zahlen mehr, sondern als ersten Knopf „Systeminfo“. Die Seite zeigt Version, Gerätename, IP-Adresse, WLAN mit Signalstärke, freien Arbeitsspeicher, freien Platz auf der Speicherkarte, CPU-Temperatur, Laufzeit von Gerät und DigiFunk, Pi-Modell, Betriebssystem, Python- und Qt-Version, Datenordner und Protokoll. Sie frischt sich alle 2 s auf (WLAN alle 10 s). „Zurück“ führt auf die Seite System.
+- Nicht lesbare Angaben (z. B. am PC) stehen als „unbekannt“ da. WLAN kommt von NetworkManager (`nmcli`), sonst `iwgetid`.
+- Neu: `carendmr/digifunk/system_info.py` (Qt-frei). Box unverändert. Tests `tests/test_digifunk_systeminfo_021230.py`.
+
 ## 0.2.1.229 – DigiFunk – Schieberegler für Lautstärke und Mikrofon
 
 - **Schieberegler für Pegel (Wunsch 06.12.):** Lautstärke und Mikrofon-Verstärkung sind auf der Audio-Seite zusätzlich zu − und + ein Schieberegler auf dem blauen Balken, mit weißem Griff an der Wertstelle. Touch: antippen oder ziehen. Tastatur: Pfeil links/rechts.

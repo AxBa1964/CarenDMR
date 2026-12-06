@@ -40,8 +40,6 @@ from carendmr.digifunk.menu_services import (
     FavoritesEditor,
     MenuError,
     SystemPanel,
-    host_name,
-    ip_address,
 )
 from carendmr.digifunk.radio import VOLUME_MAX, Channel
 
@@ -507,7 +505,7 @@ class KeysPage(Page):
 
 # ----------------------------------------------------------------- System
 class SystemPage(Page):
-    """Version, Gerätename, IP, Update, DigiFunk neu starten, Neustart, Herunterfahren, Beenden."""
+    """Systeminfo, Update, DigiFunk neu starten, Neustart, Herunterfahren, Beenden."""
 
     def __init__(self, parent: QWidget | None, language: str, panel: SystemPanel, *,
                  version: str, log_path: Path | None = None,
@@ -521,17 +519,11 @@ class SystemPage(Page):
         self.version = version
         self.on_quit = on_quit
         self.on_restart = on_restart
+        self.log_path = log_path
         _area, column = make_scroll(self.body)
-        unknown = tr("sys.unknown", language)
-        info = [(tr("sys.version", language), version),
-                (tr("sys.host", language), host_name() or unknown),
-                (tr("sys.ip", language), ip_address() or unknown)]
-        if log_path is not None:
-            info.append((tr("sys.log", language), str(log_path)))
-        self.info_label = QLabel("\n".join(f"{name}: {value}" for name, value in info))
-        self.info_label.setWordWrap(True)
-        column.addWidget(self.info_label)
         grid = QGridLayout()
+        self.info_button = QPushButton(tr("sys.info", language))
+        self.info_button.clicked.connect(self.open_info)
         self.check_button = QPushButton(tr("sys.check", language))
         self.check_button.clicked.connect(self.check_update)
         self.install_button = QPushButton(tr("sys.install", language))
@@ -549,10 +541,13 @@ class SystemPage(Page):
         self.autostart_button = QPushButton()
         self.autostart_button.setCheckable(True)
         self.autostart_button.clicked.connect(self.toggle_autostart)
-        for index, widget in enumerate((self.check_button, self.install_button, restart,
+        for index, widget in enumerate((self.info_button, self.check_button, self.install_button, restart,
                                         quit_button, setup, self.autostart_button,
                                         reboot, shutdown)):
-            grid.addWidget(widget, index // 2, index % 2)
+            if widget is self.info_button:
+                grid.addWidget(widget, 0, 0, 1, 2)     # Systeminfo über die volle Breite
+                continue
+            grid.addWidget(widget, 1 + (index - 1) // 2, (index - 1) % 2)
         column.addLayout(grid)
         column.addStretch(1)
         self._timer = QTimer(self)
@@ -560,7 +555,21 @@ class SystemPage(Page):
         self._timer.start(JOB_POLL_MS)
         self._update_buttons()
         self._update_autostart()
-        self.check_button.setFocus()
+        self.info_button.setFocus()
+
+    def build_info_page(self) -> "SystemInfoPage":
+        from carendmr.digifunk.system_info import SystemInfo
+
+        root = Path(getattr(self.panel, "root", ".") or ".")
+        info = SystemInfo(self.version, root, self.log_path)
+        return SystemInfoPage(self, self.language, info)
+
+    def open_info(self) -> None:
+        page = self.build_info_page()
+        if self.isFullScreen():
+            page.show_fullscreen_like(self)
+        page.exec()             # Zurück führt wieder auf die Seite System
+        self.info_button.setFocus()
 
     def _update_autostart(self) -> None:
         supported = self.autostart is not None and self.autostart.supported
@@ -643,6 +652,55 @@ class SystemPage(Page):
 
     def shutdown(self) -> None:
         self._system("sys.confirm_shutdown", self.panel.shutdown)
+
+    def done(self, result: int) -> None:
+        self._timer.stop()
+        super().done(result)
+
+
+# ------------------------------------------------------------- Systeminfo
+INFO_REFRESH_MS = 2000
+
+
+class SystemInfoPage(Page):
+    """Menü → System → Systeminfo: alle Angaben untereinander, alle 2 s aufgefrischt."""
+
+    def __init__(self, parent: QWidget | None, language: str, info) -> None:
+        super().__init__(parent, language, tr("sys.info", language))
+        self.info = info
+        _area, column = make_scroll(self.body)
+        self.grid = QGridLayout()
+        self.grid.setColumnStretch(1, 1)
+        self.grid.setHorizontalSpacing(24)
+        column.addLayout(self.grid)
+        column.addStretch(1)
+        self.value_labels: dict[str, QLabel] = {}
+        self.refresh()
+        self._timer = QTimer(self)
+        self._timer.timeout.connect(self.refresh)
+        self._timer.start(INFO_REFRESH_MS)
+        self.back_button.setFocus()
+
+    def refresh(self) -> None:
+        try:
+            rows = self.info.rows(self.language)
+        except Exception as error:   # Systeminfo darf DigiFunk nie stören
+            _log.warning("Systeminfo nicht lesbar: %s", error)
+            return
+        for index, (name, value) in enumerate(rows):
+            label = self.value_labels.get(name)
+            if label is None:
+                title = QLabel(name)
+                title.setObjectName("infoname")
+                label = QLabel()
+                label.setWordWrap(True)
+                self.grid.addWidget(title, index, 0)
+                self.grid.addWidget(label, index, 1)
+                self.value_labels[name] = label
+            label.setText(value)
+
+    def text(self) -> str:
+        return "\n".join(f"{name}: {label.text()}" for name, label in self.value_labels.items())
 
     def done(self, result: int) -> None:
         self._timer.stop()

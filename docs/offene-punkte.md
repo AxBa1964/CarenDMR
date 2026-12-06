@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte
 
-Einzige Quelle für den Projektstand. Stand: 06.12.2026, Version 0.2.1.229.
+Einzige Quelle für den Projektstand. Stand: 06.12.2026, Version 0.2.1.230.
 
 Kurz halten: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Hintergrund in `docs/NOTIZEN.md`, ältere Fassungen in Git.
@@ -148,9 +148,11 @@ CarenFM-Freigabe (Abschnitt 4).
 - [ ] **0.2.1.229 Schieberegler** (Pi-Test): Audio-Seite Lautstärke und Mikrofon – Balken mit Griff
       antippen/ziehen; Drehregler: Balken markieren, Drücken (grüner Rand), Drehen stellt, Drücken =
       fertig. Hauptansicht: Lautstärke-Balken per Touch ziehen.
-- [ ] **Wünsche 06.12. (Konzept B9, E11, E12, warten auf „jetzt umsetzen“):** Systeminfo-Seite statt
-      Zahlen oben in „System“; Gerätebetrieb ohne Pi-Desktop + Tastengriff zum Desktop; Ansagen (Piper)
-      und Sprachsteuerung „Hey Digi“ (Idee, Befehle sammeln).
+- [ ] **0.2.1.230 Systeminfo** (Pi-Test): Menü → System → „Systeminfo“ – WLAN mit Signal, Speicher,
+      Karte, CPU-Temperatur, Laufzeit, Pi-Modell, Pi OS stimmen? Zurück → Seite System.
+- [ ] **Wünsche 06.12. (Konzept B9, E11, warten auf „jetzt umsetzen“):** Gerätebetrieb ohne Pi-Desktop
+      + Tastengriff zum Desktop; Ansagen (Piper); Sprachsteuerung „Hey Digi“ (Idee, Befehle sammeln).
+      Claude klärt erst den Weg und stellt ihn vor.
 - [ ] **Handmikrofon QHM-05 zurückgestellt** (06.12., zu fummelig): PTT über Taste 9/10. Stand der
       Messung und nächster Schritt (Pull-up 4,7–10 kΩ nach 3V3): Konzept, „Handmikrofon RT95“.
 - **0.2.1.220 DigiFunk-Kontakte: Pi-Test ok 04.12.** Schritt in der Ersteinrichtung folgt mit dieser.

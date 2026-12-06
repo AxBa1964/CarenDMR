@@ -431,7 +431,7 @@ def test_system_page_update_flow_and_restart(qt, tmp_path, monkeypatch):
     window, _backend, _radio = make_window(tmp_path)
     window._restart = lambda: restarted.append(True)
     page = window.build_page("system")
-    assert "Version" in page.info_label.text()
+    assert "Version" in page.build_info_page().text()
     assert not page.install_button.isEnabled()
     page.check_update()
     page.poll()
