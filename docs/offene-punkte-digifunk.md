@@ -50,10 +50,11 @@ Zurzeit keine.
 
 - [ ] **Konzept E11 (06.12.):** Gerätebetrieb ohne Pi-Desktop + Tastengriff zum Desktop.
       Claude klärt erst den Weg und stellt ihn vor.
-- [ ] **„Hey Digi“ auch während des Empfangs, mit Absenken (Nutzer 06.12., wie im Auto):** Lautsprecher
-      leiser, sobald man spricht, damit der Befehl ankommt. Weg vorgeschlagen: Sprechtaste auch bei
-      Empfang (senkt ab), eigene Stimme am Pegel erkennen + Absenken; später Echo-Unterdrückung (AEC).
-      Wartet auf Entscheidung + „jetzt umsetzen“.
+- [ ] **„Hey Digi“ auch während des Empfangs (Nutzer 06.12., wie im Auto; Punkt 3 geprüft):** Echo-
+      Unterdrückung WebRTC AEC3 aus `livekit` (Apache-2.0, 29 MB, Pi-Paket aarch64) entfernt den Funk
+      fast ganz, frisst beim Gleichzeitig-Sprechen aber viel der eigenen Stimme. Vorschlag: AEC +
+      Absenken, sobald nach AEC Sprache bleibt; Befehl dann sauber. Wartet auf Entscheidung.
+- [ ] **„Ich höre …“ auch hörbar?** (Pi 06.12.: nur Anzeige) – z. B. kurzer Ton oder „Ja?“. Nutzer fragen.
 - [ ] **Sprachassistent, später (06.12.):** Befehle erweitern nach dem Pi-Test; openWakeWord nur,
       falls Vosk am Pi zu oft fehlauslöst (offiziell nur Englisch, Lizenz/Py 3.13/ARM64 vorher prüfen).
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).
