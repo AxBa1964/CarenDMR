@@ -18,6 +18,8 @@ Eine Verbindung trägt je Zeitschlitz nur einen Sprachstrom. Mehrere statische T
 
 ## A16 DMR-SMS
 
+**Entfallen (Nutzer 06.12.2026)** – nicht weiterverfolgen; Analyse nur zum Nachlesen.
+
 Das Homebrew-Format kennt Datenrahmen, MMDVMHost reicht sie durch; BM stellt SMS an den zuletzt genutzten Hotspot zu (mit „TextCapture“ bis 7 Tage, dann Quittung nötig). CarenDMR kennt bisher nur Sprach-Kopf/-Ende (`brandmeister/dmrd.py`). Welches Textformat BM nutzt (Motorola TMS, ETSI/UDT, Hytera), ist nicht belegt. Bibliothek ok-dmrlib (AGPL-3.0, Lizenzfolgen prüfen) kann Datenkopf, Rate 1/2, BPTC, CRC, TMS. Erster Schritt: nur empfangen und Rohdaten mitschreiben. Pi-Test: SMS vom Handfunkgerät an die eigene ID senden, DMRD-Rohdaten aufzeichnen.
 
 ## A19 Position/APRS

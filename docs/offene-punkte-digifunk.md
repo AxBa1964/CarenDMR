@@ -123,8 +123,6 @@ Vorschlag (Nutzen hoch und Aufwand klein zuerst); Nummern bleiben fest, Erledigt
 14. [ ] **Themes „im Stil von“ Icom/Yaesu** (N) – mittel / mittel: Farben/Anordnung, keine Logos oder Markennamen.
 15. [ ] **Menü: Nummernliste (Yaesu-Art)** (N) – gering–mittel / klein: zweite Ansicht neben den Kacheln,
         passt zu Ansagen.
-16. [ ] **DMR-SMS**, für Caren vorgelesen (C) – mittel / hoch, wahrscheinlich machbar; Textformat bei BM
-        unklar. Erst nur empfangen und Rohdaten mitschreiben. Analyse A16.
 17. [ ] **Verwaltung über Web-App** (N) – mittel / hoch: eigenes Teilprojekt (Server, Kennwort, nur Heimnetz,
         keine Zugangsdaten im Browser); passt zu E11.
 18. [ ] **Bluetooth-Headset mit PTT-Taste** (C) – mittel / hoch: Bluetooth am Pi, Tonqualität im
