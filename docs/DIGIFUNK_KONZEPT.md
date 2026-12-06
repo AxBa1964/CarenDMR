@@ -318,6 +318,10 @@ Hauptansicht, Unterseiten und Dialoge sind graue Knopfraster.
     Verlauf), nur noch **3 Stationen**. Vorschlag: Karte mit Kopf „Zuletzt gehört“ (Uhr-Symbol),
     je Station eine Zeile: Rufzeichen, Name links, „vor 2 Min.“ rechts; Test: Hauptansicht passt
     immer in 600 px Höhe.
+  - **Generell (06.12.): Knöpfe mit Symbol linksbündig** – kleiner Abstand zum Rand, Symbol, dann
+    Text; so stehen Symbole und Texte untereinander (aufgeräumter), z. B. Logbuch, System,
+    Einstellungen. Ausnahmen (Vorschlag Claude): Ziffern/Tastatur, −/+, FAV 1–4 und die
+    Fußzeile (Zurück, OK/Abbrechen, Ja/Nein) bleiben mittig.
 
 ### Aufbau
 
