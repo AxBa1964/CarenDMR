@@ -44,7 +44,10 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
-Zurzeit keine.
+- [ ] **Weckwort am Pi nicht erkannt (Sprachtest 06.12.):** echtes Mikrofon liefert statt „heidi“
+      „hey d“, „hey d g“, „hey die g“, „hey digital“, „handy“, „hey digi“ (0,4); 0 von ~10 erkannt.
+      Vorschlag A: Kandidat „hey/hei/hi/handy + d…“ und Bestätigung mit festem Wortschatz; B: Weckwort
+      aus echten deutschen Wörtern; C: openWakeWord. Wartet auf Entscheidung + „jetzt umsetzen“.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
