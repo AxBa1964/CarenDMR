@@ -57,6 +57,7 @@ KEY_ICONS: dict[str, str] = {
     "rnd.remind": "bell", "rnd.no_remind": "bell", "rnd.switch_on": "group_go",
     "rnd.switch_off": "group_go", "rnd.enabled_on": "calendar", "rnd.enabled_off": "calendar",
     "rnd.record": "record", "rnd.record_off": "record",
+    "set.blocklist": "block", "blk.add": "block", "blk.remove": "ok", "blk.station": "block",
 }
 DANGER = {"sys.shutdown", "sys.reboot", "quit", "delete", "fav.remove", "pkg.remove", "rnd.remove"}
 PRIMARY = {"ok", "yes", "fav.select", "log.log", "rnd.save"}

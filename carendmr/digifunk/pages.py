@@ -814,9 +814,10 @@ class SettingsPage(Page):
     def __init__(self, parent: QWidget | None, language: str, settings, *,
                  on_change: Callable[[], None] | None = None,
                  voice_state: Callable[[], str] | None = None,
-                 tx_limit: Callable[[], int] | None = None) -> None:
+                 tx_limit: Callable[[], int] | None = None, blocklist=None) -> None:
         super().__init__(parent, language, tr("page.settings", language))
         self.settings = settings
+        self.blocklist = blocklist
         self.on_change = on_change
         self.voice_state = voice_state
         self.tx_limit = tx_limit
@@ -854,6 +855,10 @@ class SettingsPage(Page):
         self.tx_limit_label.setWordWrap(True)
         column.addWidget(self.tx_limit_label)
         column.addWidget(self.min_call_button)
+        self.blocklist_button = QPushButton()           # Sperrliste (0.2.1.257)
+        self.blocklist_button.clicked.connect(self.open_blocklist)
+        self.blocklist_button.setVisible(blocklist is not None)
+        column.addWidget(self.blocklist_button)
         column.addStretch(1)
         self._timer = QTimer(self)
         self._timer.timeout.connect(self.update_texts)
@@ -917,10 +922,22 @@ class SettingsPage(Page):
         self.settings.update(min_call_seconds=MIN_CALL_CHOICES[(index + 1) % len(MIN_CALL_CHOICES)])
         self.update_texts()
 
+    def open_blocklist(self) -> None:
+        if self.blocklist is None:
+            return
+        page = BlocklistPage(self, self.language, self.blocklist)
+        if self.isFullScreen():
+            page.show_fullscreen_like(self)
+        page.exec()             # Zurück führt wieder auf die Einstellungen
+        self.update_texts()
+        self.blocklist_button.setFocus()
+
     def update_texts(self) -> None:
         current = self.settings.settings
         lang = self.language
         self.language_button.setText(language_label(lang))
+        if self.blocklist is not None:
+            self.blocklist_button.setText(tr("set.blocklist", lang, count=len(self.blocklist)))
         self.min_call_button.setText(tr("set.min_call", lang, seconds=current.min_call_seconds)
                                      if current.min_call_seconds else tr("set.min_call_off", lang))
         seconds = current.tx_warning_seconds
@@ -954,6 +971,99 @@ class SettingsPage(Page):
     def done(self, result: int) -> None:
         self._timer.stop()
         super().done(result)
+
+
+class BlocklistPage(Page):
+    """Einstellungen → Sperrliste: gesperrte Stationen, sperren, freigeben (0.2.1.257)."""
+
+    TILE = "settings"
+
+    def __init__(self, parent: QWidget | None, language: str, blocklist) -> None:
+        super().__init__(parent, language, tr("page.blocklist", language))
+        self.blocklist = blocklist
+        self.selected: int | None = None
+        left = QVBoxLayout()
+        self.list_area, self.list_column = make_scroll(left)
+        self.body.addLayout(left, 3)
+        side = QVBoxLayout()
+        self.add_button = QPushButton(tr("blk.add", language))
+        self.add_button.clicked.connect(self.add_station)
+        self.remove_button = QPushButton(tr("blk.remove", language))
+        self.remove_button.clicked.connect(self.remove_current)
+        side.addWidget(self.add_button)
+        side.addWidget(self.remove_button)
+        hint = QLabel(tr("blk.hint", language))
+        hint.setObjectName("hint")
+        hint.setWordWrap(True)
+        side.addWidget(hint)
+        side.addStretch(1)
+        self.body.addLayout(side, 2)
+        self.list_buttons: list[QPushButton] = []
+        self.rebuild()
+
+    def rebuild(self) -> None:
+        for button in self.list_buttons:
+            button.setParent(None)
+            button.deleteLater()
+        self.list_buttons = []
+        while self.list_column.count():
+            self.list_column.takeAt(0)
+        entries = self.blocklist.entries()
+        if not entries:
+            self.selected = None
+            self.list_column.addWidget(QLabel(tr("blk.none", self.language)))
+        elif self.selected is None or self.selected >= len(entries):
+            self.selected = 0
+        for index, entry in enumerate(entries):
+            button = QPushButton(entry.label())
+            button.setCheckable(True)
+            button.setChecked(index == self.selected)
+            button.clicked.connect(lambda _=False, i=index: self.mark(i))
+            self.list_column.addWidget(button)
+            self.list_buttons.append(button)
+        self.list_column.addStretch(1)
+        self.remove_button.setEnabled(self.selected is not None)
+        (self.list_buttons[self.selected] if self.selected is not None else self.add_button).setFocus()
+
+    def mark(self, index: int) -> None:
+        self.selected = index
+        for i, button in enumerate(self.list_buttons):
+            button.setChecked(i == index)
+
+    def _ask_text(self) -> str | None:
+        from carendmr.digifunk.dialogs import TextDialog
+
+        dialog = TextDialog(self, self.language, tr("blk.enter_title", self.language),
+                            hint=tr("blk.enter_hint", self.language))
+        if dialog.exec() != TextDialog.DialogCode.Accepted:
+            return None
+        return dialog.text
+
+    def add_station(self) -> None:
+        from carendmr.digifunk.blocklist import BlocklistError
+
+        text = self._ask_text()
+        if not text:
+            return
+        try:
+            entry = self.blocklist.add_text(text)
+        except BlocklistError as error:
+            self.show_message(str(error))
+            return
+        self.selected = len(self.blocklist) - 1
+        self.show_message(tr("blk.added", self.language, station=entry.label()))
+        self.rebuild()
+
+    def remove_current(self) -> None:
+        entries = self.blocklist.entries()
+        if self.selected is None or not entries:
+            return
+        entry = entries[self.selected]
+        if ConfirmDialog.ask(self, self.language, tr("blk.confirm_remove", self.language,
+                                                     station=entry.label())):
+            self.blocklist.remove(self.selected)
+            self.show_message(tr("blk.removed", self.language, station=entry.label()))
+            self.rebuild()
 
 
 # ---------------------------------------------------------------- Logbuch
@@ -1016,7 +1126,7 @@ class LogbookPage(Page):
     TILE = "logbook"
 
     def __init__(self, parent: QWidget | None, language: str, logbook, *, radio=None,
-                 notify: Callable[[str], None] | None = None) -> None:
+                 notify: Callable[[str], None] | None = None, blocklist=None) -> None:
         super().__init__(parent, language, tr("page.logbook", language))
         self.logbook = logbook
         self.radio = radio
@@ -1042,17 +1152,22 @@ class LogbookPage(Page):
         self.visit_button.clicked.connect(self.visit_current)
         self.enter_button = QPushButton(tr("cb.enter", language))
         self.enter_button.clicked.connect(self.enter_station)
+        self.block_button = QPushButton(tr("blk.station", language))   # Sperrliste (0.2.1.257)
+        self.block_button.clicked.connect(self.block_current)
+        self.block_button.setVisible(blocklist is not None)
+        self.blocklist = blocklist
         grid = QGridLayout()                       # zweispaltig, passt auf 1024×600
         grid.addWidget(self.log_button, 0, 0, 1, 2)
         grid.addWidget(self.call_button, 1, 0)
         grid.addWidget(self.visit_button, 1, 1)
-        grid.addWidget(self.enter_button, 2, 0, 1, 2)
+        grid.addWidget(self.enter_button, 2, 0)
+        grid.addWidget(self.block_button, 2, 1)
         grid.addWidget(self.qrz_button, 3, 0)
         grid.addWidget(self.settings_button, 3, 1)
         side.addLayout(grid)
         side.addStretch(1)
         order = (self.log_button, self.call_button, self.visit_button, self.enter_button,
-                 self.qrz_button, self.settings_button)
+                 self.block_button, self.qrz_button, self.settings_button)
         for first, second in zip(order, order[1:]):
             QWidget.setTabOrder(first, second)      # Drehregler: von oben nach unten
         self.body.addLayout(side, 2)
@@ -1130,6 +1245,20 @@ class LogbookPage(Page):
         self.visit_button.setEnabled(can_switch and tg > 0 and not (
             here is not None and here.call_type == "group" and here.talkgroup == tg))
         self.enter_button.setEnabled(self.radio is not None)
+        self.block_button.setEnabled(summary is not None)
+
+    def block_current(self) -> None:
+        """Markierte Station auf die Sperrliste (0.2.1.257); sie verschwindet aus der Liste."""
+        summary = self._current()
+        if summary is None or self.blocklist is None:
+            return
+        name = summary.callsign or str(summary.source_id)
+        if not ConfirmDialog.ask(self, self.language, tr("blk.confirm", self.language, station=name)):
+            return
+        callsign = summary.callsign if summary.callsign and not summary.callsign.isdigit() else ""
+        entry = self.blocklist.add(callsign, summary.source_id)
+        self.show_message(tr("blk.added", self.language, station=entry.label()))
+        self.rebuild()
 
     def log_current(self) -> None:
         from carendmr.digifunk.logbook import LogbookError

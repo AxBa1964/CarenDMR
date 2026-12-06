@@ -46,6 +46,23 @@ DUCK_STEP = 0.2                # je Ausgabeblock (20 ms) → weicher Übergang ~
 _duck_until = 0.0
 _duck_factor = 1.0
 _reference_sink: Callable | None = None
+_block_check: Callable[[], bool] | None = None
+
+
+def set_block_check(check: Callable[[], bool] | None) -> None:
+    """``check()`` True = gesperrte Station sendet → nichts ausgeben (Sperrliste, 0.2.1.257)."""
+    global _block_check
+    _block_check = check
+
+
+def blocked_now() -> bool:
+    check = _block_check
+    if check is None:
+        return False
+    try:
+        return bool(check())
+    except Exception:
+        return False
 
 
 def duck(seconds: float) -> None:
@@ -130,6 +147,11 @@ class DigiFunkPcmOutput(BufferedPcmOutput):
         with self._announce_lock:
             self._announcement.clear()
         super().close()
+
+    def write(self, samples) -> None:
+        if blocked_now():
+            return                            # Sperrliste: gesperrte Station bleibt stumm
+        super().write(samples)
 
     def announce(self, samples, src_rate: int) -> float:
         """Ansage (Float −1…1) einmischen; Rückgabe: Dauer in Sekunden."""

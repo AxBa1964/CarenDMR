@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.1.257 – DigiFunk: Sperrliste (Idee 4)
+
+Wunsch 06.12.2026 („3 - 9 jetzt umsetzen“).
+
+- Neu `digifunk/blocklist.py`: gesperrte Rufzeichen und DMR-IDs in
+  `config/digifunk_sperrliste.local.json`. Eingabe „DL1ABC“ oder „2621234“.
+- Sendet eine gesperrte Station, ist ihr Ton **stumm**. Sie fehlt in „Zuletzt gehört“, im Logbuch
+  (auch bei „QSO loggen“ und Rückruf) und in Aufnahmen. Die Hauptansicht zeigt nur „Gesperrte
+  Station sendet – stumm“. Das gilt nur am Gerät; die TG bleibt belegt, man hört Stille.
+- Neu `digifunk/rx_hub.py`: verteilt Durchgangsbeginn und Empfangston des Funkkerns an mehrere
+  Beobachter (Aufzeichnung der Funkrunden, später Mitschnitte). Die Quell-ID kommt vor jedem
+  Sprachrahmen; die Tonausgabe (`rx_output`) schreibt bei gesperrter Station nichts – auch nicht
+  den Rest im Jitterpuffer nach dem Ende. Rufzeichen werden je ID nur einmal nachgeschlagen.
+- Bedienung: Menü → Einstellungen → „Sperrliste: n Stationen“ (sperren, freigeben);
+  Logbuch → markierte Station → „Sperren“.
+- Tests: `tests/test_digifunk_sperrliste_021257.py`.
+
 ## 0.2.1.256 – DigiFunk: Knopf-Blöcke linksbündig, System nach Gruppen, Verlauf als Block
 
 Rückmeldung zum Redesign 06.12.2026 (Pi-Foto: Hauptansicht unten abgeschnitten).

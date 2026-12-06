@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.256
+# CarenDMR 0.2.1.257
+
+DigiFunk: Sperrliste – Störer, Baken und Stationen mit kaputtem Ton stumm schalten; sie fehlen dann auch in „Zuletzt gehört“, im Logbuch und in Aufnahmen. Sperren im Logbuch („Sperren“) oder unter Einstellungen → Sperrliste.
+
+Aus 0.2.1.256:
 
 DigiFunk: Hauptansicht passt wieder ganz aufs Display (PTT und STUMM waren unten abgeschnitten); „Zuletzt gehört“ als eigener Block mit 3 Stationen. Knopf-Blöcke linksbündig mit Symbol, Ein/Aus mit Symbol und Schalter rechts, Seite System nach Gruppen mit fester Leiste zum Beenden.
 

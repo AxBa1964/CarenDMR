@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.256. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.257. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -73,6 +73,8 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 - [ ] **0.2.1.230 Systeminfo:** WLAN mit Signal, Speicher, Karte, CPU-Temperatur, Laufzeit,
       Pi-Modell, Pi OS stimmen? Zurück → Seite System.
 - [ ] **0.2.1.256 Oberfläche:** Hauptansicht ganz sichtbar? System/Einstellungen/Logbuch linksbündig ok? Einzelne Knöpfe anders?
+- [ ] **0.2.1.257 Sperrliste:** Logbuch → Station markieren → „Sperren“; sendet sie wieder: stumm,
+      Anzeige „Gesperrte Station sendet“, nicht in „Zuletzt gehört“? Einstellungen → Sperrliste → freigeben.
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
@@ -103,7 +105,6 @@ Vorschlag (Nutzen hoch und Aufwand klein zuerst); Nummern bleiben fest, Erledigt
 
 3. [ ] **Rufzeichen suchen und melden** (N) – hoch / klein–mittel: live melden über den Last-Heard-Feed ja,
        Vergangenheit nein (nur eigenes Mitschreiben); „angemeldet“ nur für Hotspot/Relais. Analyse A3.
-4. [ ] **Sperrliste** für Rufzeichen/IDs (C) – mittel / klein: Störer, Baken stumm und nicht im Logbuch.
 5. [ ] **Automatischer Serverwechsel** (C) – hoch / mittel: Ausweichen auf master1; Passwort/statische TGs dort
        per Pi-Test prüfen. Voraussetzung Verbindungsüberwachung (0.2.1.250). Analyse A5.
 6. [ ] **Mitschnitte** (N) – hoch / mittel: v. a. „letzten Durchgang nochmal“; Ringspeicher mit Löschfrist.

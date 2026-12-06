@@ -834,7 +834,8 @@ class DigiFunkWindow(QMainWindow):
             if logbook is None:
                 return None
             return pages.LogbookPage(self, lang, logbook, radio=self.radio,
-                                     notify=lambda text: self.show_message(text, seconds=10.0))
+                                     notify=lambda text: self.show_message(text, seconds=10.0),
+                                     blocklist=self.radio.blocklist)
         if key == "keys":
             if self.bindings is None:
                 self.bindings = KeyBindings(self.settings.path.parent.parent)
@@ -843,8 +844,7 @@ class DigiFunkWindow(QMainWindow):
                 knob_reverse=lambda: self.settings.settings.knob_reverse,
                 set_knob_reverse=lambda value: self.settings.update(knob_reverse=value))
         if key == "settings":
-            return pages.SettingsPage(self, lang, self.settings, on_change=self.voice_settings_changed,
-                                      voice_state=self.voice_state, tx_limit=self.radio.tx_limit_seconds)
+            return self.settings_page(self)
         if key == "system":
             if self.system is None:
                 self.system = SystemPanel(self.settings.path.parent.parent)
@@ -857,10 +857,16 @@ class DigiFunkWindow(QMainWindow):
                 on_quit=self.close, on_restart=self.restart_program,
                 on_setup=self.request_setup, autostart=self.autostart,
                 device_mode=self.device_mode_switch(),
-                settings_page=lambda parent: pages.SettingsPage(
-                    parent, lang, self.settings, on_change=self.voice_settings_changed,
-                    voice_state=self.voice_state, tx_limit=self.radio.tx_limit_seconds))
+                settings_page=self.settings_page)
         return None
+
+    def settings_page(self, parent):
+        """Seite Einstellungen – aus dem Menü und aus System (dieselbe Seite)."""
+        from carendmr.digifunk import pages
+
+        return pages.SettingsPage(parent, self.language, self.settings, on_change=self.voice_settings_changed,
+                                  voice_state=self.voice_state, tx_limit=self.radio.tx_limit_seconds,
+                                  blocklist=self.radio.blocklist)
 
     def open_page(self, key: str) -> bool:
         """Seite zeigen; True, wenn sie mit „Zurück“ verlassen wurde (→ Menü)."""
@@ -1225,6 +1231,10 @@ class DigiFunkWindow(QMainWindow):
                 text += " · " + tr("tx.remaining", lang, seconds=int(self._tx_remaining + 0.999))
             self.call_label.setText(text)
             self.station_label.setText("")
+        elif status.blocked:
+            self.call_label.setProperty("active", "")
+            self.call_label.setText(tr("blk.active", lang))
+            self.station_label.setText("")
         elif status.current is not None:
             heard = status.current
             details = " · ".join(part for part in (heard.name, heard.city, heard.country) if part)
@@ -1331,8 +1341,10 @@ def run_digifunk(project_root: Path, *, windowed: bool = False) -> int:
     from carendmr.digifunk.first_run import run_first_run_if_needed
 
     run_first_run_if_needed(root, settings, fullscreen=settings.settings.fullscreen and not windowed)
+    from carendmr.digifunk.blocklist import Blocklist
+
     radio = DigiFunkRadio({"dmr": DmrBackend(root)}, favorites=BoxFavoritesService(root),
-                          on_channel_changed=remember_channel(settings))
+                          on_channel_changed=remember_channel(settings), blocklist=Blocklist(root))
     from carendmr.digifunk.panel import open_panel
 
     window = DigiFunkWindow(radio, settings, ContactUpdater(root), bindings=KeyBindings(root),

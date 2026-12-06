@@ -72,6 +72,7 @@ class RadioStatus:
     recent: tuple[Heard, ...] = field(default_factory=tuple)
     volume: int = 100
     muted: bool = False
+    blocked: bool = False          # gesperrte Station sendet (Sperrliste, 0.2.1.257)
 
 
 class NetworkBackend(Protocol):
@@ -128,17 +129,22 @@ def apply_saved_audio(project_root: Path, operation) -> bool:
     return True
 
 
-def make_recorder(core):
+def make_recorder(core, hub=None):
     """Aufzeichnung für Funkrunden an Empfang und Senden des Kerns hängen (0.2.1.248) oder None.
 
-    DigiFunk nutzt die Desktop-Dienste nicht; die beiden Beobachter des Kerns sind darum frei.
+    DigiFunk nutzt die Desktop-Dienste nicht; die Beobachter des Kerns sind darum frei.
+    Den Empfang verteilt ``RxHub`` (0.2.1.257) – gesperrte Stationen kommen nicht an.
     """
     try:
         from carendmr.digifunk.round_recorder import RoundRecorder
 
         recorder = RoundRecorder(Path(core.project_root))
-        core.receive_service.set_decoded_pcm_callback(
-            lambda _source, talkgroup, _slot, _stream, samples, _errors=0: recorder.add_rx(talkgroup, samples))
+        listener = lambda _source, talkgroup, _slot, _stream, samples, _errors=0: recorder.add_rx(  # noqa: E731
+            talkgroup, samples)
+        if hub is not None:
+            hub.add_pcm_listener(listener)
+        else:
+            core.receive_service.set_decoded_pcm_callback(listener)
         core.audio_send_service.set_tx_pcm_observer(recorder.add_tx)
         return recorder
     except Exception as error:   # Aufzeichnung darf den Start nie verhindern
@@ -189,12 +195,22 @@ class DmrBackend:
         self.audio = None
         self.logbook = None
         self.recorder = None
+        from carendmr.digifunk.rx_hub import RxHub
+
+        self.rx_hub = RxHub()                               # Empfang verteilen, Sperrliste (0.2.1.257)
         if core is not None:
+            from carendmr.digifunk import rx_output
             from carendmr.digifunk.menu_services import AudioControls
 
+            if self.rx_hub.install(core):
+                contacts = getattr(core.receive_service, "contacts", None)
+                if contacts is not None:
+                    self.rx_hub.callsign_lookup = lambda dmr_id: getattr(
+                        contacts.lookup(dmr_id), "callsign", "")
+                rx_output.set_block_check(self.rx_hub.blocked_now)
             self.audio = AudioControls(core, operation)   # Menüseite „Audio“ (0.2.1.221)
             self.logbook = make_logbook(core)               # Menüseite „Logbuch“ (0.2.1.240)
-            self.recorder = make_recorder(core)             # Funkrunden aufzeichnen (0.2.1.248)
+            self.recorder = make_recorder(core, self.rx_hub)  # Funkrunden aufzeichnen (0.2.1.248)
 
     def tx_limit_seconds(self) -> int:
         """Sendezeitlimit des Funkkerns in Sekunden (0 = unbegrenzt)."""
@@ -276,10 +292,19 @@ class DigiFunkRadio:
 
     def __init__(self, backends: dict[str, NetworkBackend], *, favorites=None,
                  on_channel_changed: Callable[[str, Channel], None] | None = None,
-                 run_async: Callable[[Callable[[], None]], None] | None = None) -> None:
+                 run_async: Callable[[Callable[[], None]], None] | None = None,
+                 blocklist=None) -> None:
         if not backends:
             raise ValueError("Mindestens ein Netz nötig.")
         self._backends = dict(backends)
+        self.blocklist = blocklist                # Sperrliste (0.2.1.257) oder None
+        for backend in self._backends.values():
+            hub = getattr(backend, "rx_hub", None)
+            if hub is not None:
+                hub.blocklist = blocklist
+            logbook = getattr(backend, "logbook", None)
+            if logbook is not None and blocklist is not None:
+                logbook.blocked = blocklist.blocked
         self.network = next(iter(self._backends))
         self._favorites = favorites
         self._on_channel_changed = on_channel_changed
@@ -509,6 +534,8 @@ class DigiFunkRadio:
             except Exception:
                 return fallback
 
+        current = safe(backend.current, None)
+        blocked = current is not None and self.is_blocked(current)
         return RadioStatus(
             network=self.network,
             state=state,
@@ -516,7 +543,8 @@ class DigiFunkRadio:
             channel=self.channel,
             channel_name=name,
             transmitting=state == "transmitting",
-            current=safe(backend.current, None),
+            current=None if blocked else current,
+            blocked=blocked,
             recent=safe(lambda: self.recent(recent_count), ()),
             volume=safe(backend.volume, 100),
             muted=safe(backend.muted, False),
@@ -525,10 +553,21 @@ class DigiFunkRadio:
     def recent(self, count: int = 5) -> tuple[Heard, ...]:
         """Zuletzt gehört, ohne Durchgänge kürzer als ``min_call_seconds`` (Kerchunks)."""
         minimum = float(self.min_call_seconds or 0)
-        if minimum <= 0:
+        if minimum <= 0 and not self.blocklist:
             return tuple(self.backend.recent(count))
         entries = self.backend.recent(count * RECENT_OVERFETCH)
-        return tuple(h for h in entries if keep_heard(h, minimum))[:count]
+        return tuple(h for h in entries
+                     if keep_heard(h, minimum) and not self.is_blocked(h))[:count]
+
+    def is_blocked(self, heard: Heard) -> bool:
+        """Station auf der Sperrliste? (ID oder Rufzeichen)"""
+        blocklist = self.blocklist
+        if not blocklist:
+            return False
+        try:
+            return bool(blocklist.blocked(heard.source_id, heard.callsign))
+        except Exception:
+            return False
 
     def close(self) -> None:
         for backend in self._backends.values():
