@@ -157,6 +157,9 @@ CarenFM-Freigabe (Abschnitt 4).
       Gleiches Bedienelement wo immer ein Pegel eingestellt wird.
 - [ ] **Wunsch 06.12.: „Hotlist 1–4“ heißt „FAV 1–4“** (wartet auf „jetzt umsetzen“) – Knöpfe auf der
       Seite Favoriten; einheitlich auch im Funktionskatalog „Tasten belegen“ und in Meldungen.
+- [ ] **Wünsche 06.12. (Konzept B9, E11, E12, warten auf „jetzt umsetzen“):** Systeminfo-Seite statt
+      Zahlen oben in „System“; Gerätebetrieb ohne Pi-Desktop + Tastengriff zum Desktop; Ansagen (Piper)
+      und Sprachsteuerung „Hey Digi“ (Idee, Befehle sammeln).
 - [ ] **Handmikrofon QHM-05 zurückgestellt** (06.12., zu fummelig): PTT über Taste 9/10. Stand der
       Messung und nächster Schritt (Pull-up 4,7–10 kΩ nach 3V3): Konzept, „Handmikrofon RT95“.
 - **0.2.1.220 DigiFunk-Kontakte: Pi-Test ok 04.12.** Schritt in der Ersteinrichtung folgt mit dieser.
