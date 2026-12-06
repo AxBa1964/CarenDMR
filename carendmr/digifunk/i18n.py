@@ -193,7 +193,7 @@ TEXTS: dict[str, dict[str, str]] = {
     "voice.where": {"de": "Verbunden: {channel}", "en": "Connected: {channel}"},
     "voice.no_channel": {"de": "Keine Talkgroup gewählt.", "en": "No talkgroup selected."},
     "voice.error": {"de": "Sprachassistent: {error}", "en": "Voice assistant: {error}"},
-    "voice.help": {"de": "Sprachbefehle: Talkgroup neun eins, Papagei, Favorit eins bis vier, Lautstärke achtzig, lauter, leiser, stumm, Ton an, A G C ein oder aus, wer war das, wo bin ich, abbrechen.", "en": "Voice commands (German): Talkgroup neun eins, Papagei, Favorit eins … vier, Lautstärke achtzig, lauter, leiser, stumm, Ton an, A G C ein/aus, wer war das, wo bin ich, abbrechen."},
+    "voice.help": {"de": "Sprachbefehle: Talkgroup neun eins, Papagei, Favorit eins bis vier, Lautstärke achtzig, lauter, leiser, stumm, Ton an, A G C ein oder aus, wer war das, wo bin ich, QSO loggen, abbrechen.", "en": "Voice commands (German): Talkgroup neun eins, Papagei, Favorit eins … vier, Lautstärke achtzig, lauter, leiser, stumm, Ton an, A G C ein/aus, wer war das, wo bin ich, QSO loggen, abbrechen."},
     # Logbuch (0.2.1.240)
     "page.logbook": {"de": "Logbuch", "en": "Logbook"},
     "log.log": {"de": "QSO loggen", "en": "Log QSO"},
@@ -221,8 +221,10 @@ TEXTS: dict[str, dict[str, str]] = {
     "log.qrz_key_missing": {"de": "QRZ-Schlüssel eingeben", "en": "Enter QRZ key"},
     "log.qrz_key_title": {"de": "QRZ.com API Access Key", "en": "QRZ.com API access key"},
     "log.qrz_key_hint": {"de": "Steht bei QRZ.com unter Logbook → Settings. Wird nur auf dem Gerät gespeichert (config/qrz_logbook.local.json).", "en": "Found on QRZ.com under Logbook → Settings. Stored only on this device (config/qrz_logbook.local.json)."},
+    "log.confirm_last": {"de": "Zuletzt gehört: {call}. QSO jetzt loggen?", "en": "Last heard: {call}. Log QSO now?"},
+    "log.not_available": {"de": "Logbuch nicht verfügbar.", "en": "Logbook not available."},
     "log.saved": {"de": "Gespeichert.", "en": "Saved."},
-    "log.settings_hint": {"de": "Jedes geloggte QSO steht außerdem in {path} – zum Einlesen in jedes Logbuchprogramm. Eingaben brauchen eine Tastatur.", "en": "Every logged QSO is also written to {path} – for import into any logging program. Input needs a keyboard."},
+    "log.settings_hint": {"de": "Jedes geloggte QSO steht außerdem in {path} – zum Einlesen in jedes Logbuchprogramm.", "en": "Every logged QSO is also written to {path} – for import into any logging program."},
     # Kachel-Menü (0.2.1.241)
     "tile.favorites": {"de": "Favoriten", "en": "Favorites"},
     "tile.audio": {"de": "Audio", "en": "Audio"},

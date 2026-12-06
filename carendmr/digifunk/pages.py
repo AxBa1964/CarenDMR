@@ -836,6 +836,26 @@ def station_text(summary, language: str, logid: str = "") -> str:
     return " · ".join(parts)
 
 
+def log_result_text(result, language: str) -> str:
+    """Rückmeldung nach „QSO loggen“ (Seite, Taste, Sprache)."""
+    parts = [tr("log.logged", language, call=result.callsign)]
+    if result.udp_ok:
+        parts.append(tr("log.udp_sent", language, target=result.udp))
+    if result.qrz_started:
+        parts.append(tr("log.qrz_running", language))
+    parts.extend(result.errors)
+    return " ".join(parts)
+
+
+def qrz_result_text(done, language: str) -> str:
+    """Rückmeldung zur QRZ-Übertragung aus ``DigiLogbook.take_result``."""
+    _name, result, error = done
+    if error:
+        return tr("log.qrz_failed", language, error=error)
+    call, _sep, logid = str(result).partition(":")
+    return tr("log.qrz_ok", language, call=call, logid=logid)
+
+
 class LogbookPage(Page):
     """Menü → Logbuch: gehörte Station wählen, „QSO loggen“ (ADIF-Datei, UDP, QRZ.com)."""
 
@@ -941,14 +961,7 @@ class LogbookPage(Page):
         except LogbookError as error:
             self.show_message(str(error))
             return
-        lang = self.language
-        parts = [tr("log.logged", lang, call=result.callsign)]
-        if result.udp_ok:
-            parts.append(tr("log.udp_sent", lang, target=result.udp))
-        if result.qrz_started:
-            parts.append(tr("log.qrz_running", lang))
-        parts.extend(result.errors)
-        self.show_message(" ".join(parts))
+        self.show_message(log_result_text(result, self.language))
         self.rebuild()
 
     def send_qrz(self) -> None:
@@ -968,12 +981,7 @@ class LogbookPage(Page):
     def poll(self) -> None:
         done = self.logbook.take_result()
         if done is not None:
-            _name, result, error = done
-            if error:
-                self.show_message(tr("log.qrz_failed", self.language, error=error))
-            else:
-                call, _sep, logid = str(result).partition(":")
-                self.show_message(tr("log.qrz_ok", self.language, call=call, logid=logid))
+            self.show_message(qrz_result_text(done, self.language))
             self.rebuild()
         else:
             self._update_buttons()

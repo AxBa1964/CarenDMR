@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1.242 – DigiFunk: „QSO loggen“ per Taste und Sprachbefehl
+
+Wunsch 06.12.2026 (Punkt 1 aus „1–3“).
+
+- Neue frei belegbare Funktion **„QSO loggen“** (`Action.LOG_QSO`, Menü → Tasten): loggt die zuletzt
+  gehörte Station nach Rückfrage („Zuletzt gehört: DO4ADK. QSO jetzt loggen?“) – ADIF-Datei, UDP,
+  QRZ.com wie auf der Logbuch-Seite (`DigiLogbook.log_last`).
+- **Sprachbefehl „Hey Digi, QSO loggen“** (auch „… loggen“, „… Logbuch“), ohne Rückfrage, mit Quittung.
+  Schutz gegen Fehlauslöser: dieselbe Station wird innerhalb von 5 Minuten nicht zweimal geloggt.
+- Das Ergebnis der QRZ-Übertragung erscheint auch in der Hauptansicht.
+- **Bildschirmtastatur** im Eingabedialog des Logbuchs (UDP-Empfänger, QRZ-Schlüssel) – keine USB-Tastatur nötig.
+- Tests: `tests/test_digifunk_qso_taste_021242.py`.
+
 ## 0.2.1.241 – DigiFunk: Hauptmenü als Kacheln mit Symbolen
 
 Wunsch 06.12.2026 (Vorbild-Foto eines Marinefunkgeräts; „Weg 2, Belegung passt“).

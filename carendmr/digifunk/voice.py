@@ -42,7 +42,10 @@ COMMAND_PHRASES = (
     "stumm", "empfang an", "ton an",
     "a g c", "automatik", "ein", "an", "aus",
     "hilfe", "abbrechen",
+    "q s o", "loggen", "logbuch",
 )
+LOG_QSO = "log_qso"            # DigiFunk-eigener Befehl „QSO loggen“ (0.2.1.242)
+LOG_WORDS = ("loggen", "logbuch")
 
 VOLUME_MAX = 200
 
@@ -156,6 +159,8 @@ def parse(text: str, favorites: list[tuple[str, str]] | None = None) -> Command 
     words = _digifunk_text(text)
     if not words:
         return None
+    if any(word in words.split() for word in LOG_WORDS):
+        return Command(LOG_QSO, "", text)
     percent_said = "prozent" in words.split()
     command = box.parse_command(" ".join(w for w in words.split() if w != "prozent"), favorites)
     if command is None:
@@ -225,6 +230,17 @@ def execute(command: Command | None, radio, language: str = "de") -> Outcome:
         if channel is None:
             return Outcome(tr("voice.no_channel", language), done=False)
         return Outcome(tr("voice.where", language, channel=channel.label()), done=False)
+    if kind == LOG_QSO:
+        from carendmr.digifunk.logbook import LogbookError
+
+        logbook = radio.logbook()
+        if logbook is None:
+            return Outcome(tr("log.not_available", language), done=False)
+        try:
+            result = logbook.log_last()
+        except LogbookError as error:
+            return Outcome(str(error), done=False)
+        return Outcome(tr("log.logged", language, call=result.callsign))
     if kind == box.WHO:
         status = radio.status()
         heard = status.current or (status.recent[0] if status.recent else None)

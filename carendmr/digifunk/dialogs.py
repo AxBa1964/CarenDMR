@@ -266,7 +266,7 @@ class ConfirmDialog(FocusDialog):
 
 
 class TextDialog(QDialog):
-    """Texteingabe (Adresse, Schlüssel) – braucht eine Tastatur am Gerät (0.2.1.240).
+    """Texteingabe (Adresse, Schlüssel) mit Bildschirmtastatur; USB-Tastatur geht auch.
 
     ``secret`` zeigt nur Punkte; der eingegebene Text steht danach in ``text``.
     """
@@ -277,7 +277,7 @@ class TextDialog(QDialog):
         self.setModal(True)
         self.setWindowTitle(title)
         self.setStyleSheet(STYLE)
-        self.resize(800, 300)
+        self.resize(1024, 600)
         layout = QVBoxLayout(self)
         heading = QLabel(title)
         heading.setObjectName("title")
@@ -293,6 +293,10 @@ class TextDialog(QDialog):
             note.setObjectName("hint")
             note.setWordWrap(True)
             layout.addWidget(note)
+        from carendmr.digifunk.keyboard import ScreenKeyboard
+
+        self.keyboard = ScreenKeyboard(self.edit, language, parent=self)
+        layout.addWidget(self.keyboard, 1)
         row = QHBoxLayout()
         ok = QPushButton(tr("ok", language))
         ok.clicked.connect(self.accept)

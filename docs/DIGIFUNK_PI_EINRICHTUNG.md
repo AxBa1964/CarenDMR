@@ -339,7 +339,10 @@ Rückfrage mit „Ja“ bestätigen. Jedes geloggte QSO steht in `~/CarenDMR/dat
 (z. B. per USB-Stick in jedes Logbuchprogramm einlesen). Geloggt wird nur, wenn das Rufzeichen
 der Gegenstation bekannt ist (Kontaktdaten aktuell?).
 
-Unter **Logbuch → Logbuch-Einstellungen** (Eingaben brauchen eine Tastatur):
+Schneller: eine Taste mit **„QSO loggen“** belegen (Menü → Tasten) oder „Hey Digi, QSO loggen“ sagen
+(ab 0.2.1.242) – das loggt die zuletzt gehörte Station; dieselbe Station wird nicht zweimal in 5 Minuten geloggt.
+
+Unter **Logbuch → Logbuch-Einstellungen** (Eingabe über die Bildschirmtastatur oder eine USB-Tastatur):
 
 - **ADIF per UDP:** UDP-Empfänger auf den PC mit dem Logbuchprogramm stellen, z. B.
   `192.168.1.20:2237`, dann einschalten. Im Logbuchprogramm den WSJT-X-UDP-Empfang auf

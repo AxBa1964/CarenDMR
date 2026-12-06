@@ -29,6 +29,7 @@ ADIF_FILE = "digifunk_qsos.adi"
 UDP_FILE = "adif_udp.local.json"
 QRZ_FILE = "qrz_logbook.local.json"
 STATION_LIMIT = 30
+RELOG_GUARD_SECONDS = 300     # Taste/Sprache: dieselbe Station nicht zweimal in 5 Min.
 
 
 class LogbookError(ValueError):
@@ -243,6 +244,32 @@ class DigiLogbook:
         _log.info("Logbuch: QSO mit %s um %s geloggt (UDP: %s, QRZ: %s)", callsign, worked_at,
                   udp or "aus", "läuft" if qrz_started else "aus")
         return LogResult(callsign, worked_at, self.adif_path, udp, udp_ok, qrz_started, tuple(errors))
+
+    def last_station(self):
+        """Zuletzt gehörte Station (Zusammenfassung) oder None."""
+        stations = self.stations(1)
+        return stations[0] if stations else None
+
+    def log_last(self, *, guard_seconds: float = RELOG_GUARD_SECONDS) -> LogResult:
+        """Taste/Sprachbefehl „QSO loggen“: zuletzt gehörte Station loggen (0.2.1.242).
+
+        Wurde sie gerade erst geloggt (``guard_seconds``), wird nicht doppelt geloggt –
+        ein Fehlauslöser des Sprachassistenten legt so kein zweites QSO an.
+        """
+        summary = self.last_station()
+        if summary is None:
+            raise LogbookError("Noch niemand gehört.")
+        if summary.worked and summary.worked_at:
+            try:
+                then = datetime.fromisoformat(summary.worked_at)
+                if then.tzinfo is None:
+                    then = then.replace(tzinfo=timezone.utc)
+                age = (datetime.now(timezone.utc) - then).total_seconds()
+            except ValueError:
+                age = guard_seconds
+            if age < guard_seconds:
+                raise LogbookError(f"QSO mit {summary.callsign or summary.source_id} ist schon geloggt.")
+        return self.log_qso(summary)
 
     def send_qrz(self, summary) -> bool:
         """Gearbeitetes QSO (nachträglich) an QRZ.com; False, wenn schon eine Übertragung läuft."""

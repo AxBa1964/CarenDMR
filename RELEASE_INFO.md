@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.241
+# CarenDMR 0.2.1.242
+
+DigiFunk: „QSO loggen“ lässt sich auf eine Taste legen und per Sprachbefehl („Hey Digi, QSO loggen“) auslösen – geloggt wird die zuletzt gehörte Station. Logbuch-Eingaben jetzt mit Bildschirmtastatur.
+
+Aus 0.2.1.241:
 
 DigiFunk: Das Menü ist jetzt eine moderne Kachel-Ansicht – acht große Kacheln mit Symbolen (Favoriten, Audio, Logbuch, Tasten, System, Einstellungen, Kontakte, Sprache) und Statuszeile oben.
 

@@ -28,6 +28,7 @@ class Action(str, Enum):
     BACK = "back"
     RECORD = "record"
     VOICE = "voice"
+    LOG_QSO = "log_qso"
 
 
 HOTLIST_ACTIONS = (Action.HOTLIST_1, Action.HOTLIST_2, Action.HOTLIST_3, Action.HOTLIST_4)
@@ -56,6 +57,7 @@ LABELS: dict[Action, dict[str, str]] = {
     Action.BACK: {"de": "zurück", "en": "back"},
     Action.RECORD: {"de": "Aufnahme", "en": "record"},
     Action.VOICE: {"de": "Sprachbefehl", "en": "voice command"},
+    Action.LOG_QSO: {"de": "QSO loggen", "en": "log QSO"},
 }
 
 

@@ -377,6 +377,8 @@ class DigiFunkWindow(QMainWindow):
                 self.radio.switch_network()
         elif action is Action.VOICE:
             self.voice_command()
+        elif action is Action.LOG_QSO:
+            self.log_last_qso()
         elif action in (Action.WHO_WAS_THAT, Action.INFO, Action.RECORD):
             self.show_message(tr("not_available", self.language))
         elif action is Action.BACK:
@@ -384,6 +386,43 @@ class DigiFunkWindow(QMainWindow):
         else:
             self.radio.perform(action, volume_step=self.settings.settings.volume_step)
         self.refresh()
+
+    def log_last_qso(self) -> None:
+        """Taste „QSO loggen“: zuletzt gehörte Station nach Rückfrage loggen (0.2.1.242)."""
+        from carendmr.digifunk.logbook import LogbookError
+        from carendmr.digifunk.pages import log_result_text
+
+        lang = self.language
+        logbook = self.radio.logbook()
+        if logbook is None:
+            self.show_message(tr("log.not_available", lang))
+            return
+        summary = logbook.last_station()
+        if summary is None:
+            self.show_message(tr("nobody_heard", lang))
+            return
+        name = summary.callsign or str(summary.source_id)
+        if not ConfirmDialog.ask(self, lang, tr("log.confirm_last", lang, call=name)):
+            return
+        try:
+            result = logbook.log_last()
+        except LogbookError as error:
+            self.show_message(str(error), seconds=6.0)
+            return
+        self.show_message(log_result_text(result, lang), seconds=6.0)
+
+    def poll_logbook(self) -> None:
+        """QRZ-Ergebnis in der Hauptansicht melden (in der Logbuch-Seite meldet die Seite)."""
+        if QApplication.activeModalWidget() is not None:
+            return
+        logbook = self.radio.logbook()
+        if logbook is None:
+            return
+        done = logbook.take_result()
+        if done is not None:
+            from carendmr.digifunk.pages import qrz_result_text
+
+            self.show_message(qrz_result_text(done, self.language), seconds=6.0)
 
     def _slide_volume(self, value: int) -> int:
         result = self.radio.set_volume(value)
@@ -835,6 +874,7 @@ class DigiFunkWindow(QMainWindow):
         lang = self.language
         self.render(status, lang)
         self.handle_voice_events()
+        self.poll_logbook()
         finished = self.contacts.take_finished() if self.contacts is not None else None
         if finished is not None:
             if finished.error:
