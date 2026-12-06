@@ -63,8 +63,8 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       mit Grund, Statuszeile „neuer Versuch in … s“; wieder verbinden → „Wieder verbunden: …“, Empfang geht?
 - [ ] **0.2.1.251 Pakete:** Paket speichern/laden, Stick einstecken → „Weitergeben …“/„Holen …“ geht; Gerät
       sichern, laden → Neustart, Passwort bleibt; Paket in Carens Box „Sicherung einspielen“ → FAV da, FM bleibt?
-- [ ] **0.2.1.252 Tastengriff zum Desktop:** Pi 06.12.: nach 5 s **keine Rückfrage** – Ursache offen,
-      `logs/digifunk.log` (Zeilen „Bedienfeld“/„Tastengriff“, Version) prüfen. Strg+Alt+D ebenso?
+- [ ] **0.2.1.252 Tastengriff zum Desktop:** Pi 06.12.: keine Rückfrage. Protokoll: seit 14:45 **kein einziges**
+      Bedienfeld-Ereignis (auch kein Drehen) → erst `--digifunk-gpio-test` (R1, R6, Drehregler); Strg+Alt+D prüfen.
 - [ ] **0.2.1.253 Neustart/Herunterfahren:** Pi 06.12. (0.2.1.252): taten nichts. Jetzt mit Grund in der
       Meldung; ggf. Freigabe nach Pi-Anleitung Abschnitt 16.
 - [ ] **0.2.1.241 Kachel-Menü:** Menü als 4×2 Kacheln mit Symbolen, Kopfzeile mit Status. Drehen wandert
@@ -82,7 +82,8 @@ Zurzeit keine.
 ## 3. Wünsche (nach „jetzt umsetzen")
 
 - [ ] **Konzept E11, Teil 2: Gerätebetrieb ohne sichtbaren Desktop** (Weg A; Tastengriff in 0.2.1.252).
-      Pi 06.12.: Sitzung startet `/usr/bin/labwc-pi`, labwc 0.20.2. Noch melden: Inhalt von `labwc-pi`.
+      Befund Pi 06.12.: `labwc-pi` startet `labwc -m` → Benutzerdateien ergänzen nur, Leiste startet immer.
+      **Entscheidung Nutzer offen:** A1 eigene Sitzung „DigiFunk“ (einmalig sudo) oder A2 wie heute.
       Danach: Schalter unter System, Notweg bei Absturz.
 - [ ] **Sprachassistent, später (06.12.):** Befehle erweitern nach dem Pi-Test; openWakeWord nur,
       falls Vosk am Pi zu oft fehlauslöst (offiziell nur Englisch, Lizenz/Py 3.13/ARM64 vorher prüfen).

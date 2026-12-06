@@ -389,7 +389,10 @@ Entscheidung 04.12.2026 zur Ersteinrichtung: **eigene Bildschirmtastatur** in Di
      startet `/etc/xdg/labwc/autostart` (`lwrespawn wf-panel-pi`, `lwrespawn pcmanfm-pi`, `kanshi`,
      `lxsession-xdg-autostart`). labwc liest ohne `--merge-config` nur die erste gefundene
      Datei (`~/.config/labwc` vor `/etc/xdg/labwc`), mit `-m` alle – welcher Fall am Pi gilt,
-     ist noch offen: Sitzung startet `/usr/bin/labwc-pi` (labwc 0.20.2), Inhalt des Skripts prüfen.
+     geklärt: `/usr/bin/labwc-pi` endet mit `exec /usr/bin/labwc -m` (labwc 0.20.2) – Dateien in
+     `~/.config/labwc` ergänzen nur, Leiste und Desktop starten immer. Weg A nur mit Benutzerdateien
+     geht daher nicht; zur Wahl: A1 eigene Sitzung „DigiFunk“ (lightdm `autologin-session`, einmalig
+     sudo) oder A2 Pi-Sitzung wie heute (Desktop beim Start kurz sichtbar).
 - ✔ E12 **Systeminfo als eigene Seite** (Wunsch 06.12.2026, gebaut 0.2.1.230): Menü → System zeigt oben keine Zahlen
      mehr, stattdessen Knopf „Systeminfo“: Version, Gerätename, IP, WLAN, Protokoll, freier
      Speicher (RAM/Karte), Python-/Qt-/Pi-OS-Version, CPU-Temperatur, Laufzeit u. a.
