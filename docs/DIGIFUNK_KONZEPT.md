@@ -191,7 +191,16 @@ Noch offen: Maße der Teile am Gerät messen.
   Treiberabhängigkeit bewusst in Kauf genommen. Mikrofon ebenfalls an der Soundkarte.
 - **Kopfhörer schaltet Lautsprecher ab:** Einbau-Klinkenbuchse mit Schaltkontakt zwischen Soundkarte
   und PAM8302-Eingang (rein in Hardware, keine Software).
-- Offen: LEDs Senden/Empfang (GPIO12/16) sind in Skizze 2 nicht eingezeichnet – bleiben sie?
+- **LEDs bleiben** (06.12.): grün = RX, rot = TX (GPIO12/16), in der Front **oberhalb des Drehreglers**;
+  Platz hinter der Blende neben HDMI/USB-Stecker prüfen.
+- **Beschriftung weiß, bündig eingedruckt** (Mehrfarbdruck wie die Plättchen 1–12, aber ohne
+  aufgesetzte Plättchen, ohne Blindenschrift):
+  - Tasten: Symbole bündig in der eigenen Kappe (Symbole noch festlegen).
+  - Front neben fremden Teilen: z. B. MIC (RJ45), PHONES (Klinke), ON/OFF, RX/TX an den LEDs.
+  - Unter dem Display ein Schriftzug, z. B. „DigiFunk“ oder „DigiFunk · DK7EE“ – Wortlaut und
+    Schriftart noch festlegen. Soll insgesamt hübsch aussehen.
+  - Druck mit der Sichtseite nach unten auf der Platte (glatte Front, Schrift in den ersten Lagen);
+    Mindestgröße der Schrift mit der Prüfschablone testen.
 - GPIO: 10 Tasten (bisher 8) → 2 mehr, freie GPIO z. B. 26, 19/20 (Pin-Bild prüfen); PTT hinten = GPIO4.
 - Maße: alle Teile am Tischaufbau messen (Display-Rahmen und Sichtfeld, Schalter, Buchsen,
   Drehgeber-Achse, Lautsprecher); vorher Prüfschablone drucken.
