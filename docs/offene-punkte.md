@@ -57,7 +57,7 @@ Arbeitsweise mit `main` und Sitzungen: `CLAUDE.md`, Abschnitt „Git".
 
 ## Ideen / später
 
-- Weitere Digitalnetze, Kandidat Nr. 1 YSF/C4FM (`docs/NOTIZEN.md`).
+- Weitere Digitalnetze: zuerst YSF/C4FM, danach M17 (Nutzer-Entscheidung 06.12.2026, `docs/NOTIZEN.md`).
 - Easy-Oberfläche für das Tastenfeld umbauen.
 - Quelltext-Tests schrittweise durch Verhaltenstests ersetzen.
 - Android-Prototyp (`feature/android-arm64-prototype`) an Laufzeit-Firmware anpassen.

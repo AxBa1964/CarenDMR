@@ -70,7 +70,10 @@ Touch über USB. Handbuch: elecrow.com/download/Elecrow_7_Inch_HDMI_Display-C_Us
   Touch-Oberfläche als dritte Oberfläche neben Hauptfenster und Easy; Qt-Vollbild
   ohne Desktop (Pi 4 hat 1 GB RAM). Ein Repo, eigene Variante – kein neues Projekt.
 
-## Weitere Digitalnetze (Analyse 29.11.2026, keine Entscheidung)
+## Weitere Digitalnetze (Analyse 29.11.2026)
+
+Entscheidung Nutzer 06.12.2026: **zuerst YSF/C4FM, danach M17.** Gilt für Box und
+DigiFunk (`docs/offene-punkte.md`, `docs/offene-punkte-digifunk.md` Punkt 20).
 
 - YSF/C4FM-Reflektoren (UDP 42000, nur Rufzeichen): DN-Modus nutzt AMBE+2 wie DMR
   → vorhandene MD380-Bridge reicht; Bridge-Räume oft mit WIRES-X/BM verbunden.

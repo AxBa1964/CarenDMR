@@ -119,9 +119,10 @@ Vorschlag (Nutzen hoch und Aufwand klein zuerst); Nummern bleiben fest, Erledigt
 14. [ ] **Themes „im Stil von“ Icom/Yaesu** (N) – mittel / mittel: Farben/Anordnung, keine Logos oder Markennamen.
 15. [ ] **Menü: Nummernliste (Yaesu-Art)** (N) – gering–mittel / klein: zweite Ansicht neben den Kacheln,
         passt zu Ansagen.
-20. [ ] **Weitere Betriebsarten** (C) – mittel / sehr hoch: zuerst **M17** (freier Codec2, keine
-        Firmware-Emulation); FM/SvxReflector teils vorhanden (`carendmr/svxreflector`); YSF/D-STAR viel
-        Aufwand (D-STAR: Codec-Frage wie DMR).
+20. [ ] **Weitere Betriebsarten** (C) – mittel / hoch: zuerst **YSF/C4FM** (DN-Modus = AMBE+2, die
+        MD380-Bridge reicht; viel Verkehr über Brücken zu WIRES-X/BM), danach **M17** (Codec 2, keine
+        Firmware); FM/SvxReflector teils vorhanden (`carendmr/svxreflector`); D-STAR nur mit DVSI-Stick.
+        Reihenfolge Nutzer-Entscheidung 06.12.2026, Analyse `docs/NOTIZEN.md`.
 
 Ohne Nummer (Aufgabe Nutzer): eigene, schönere Kachel-Symbole – `carendmr/digifunk/icons/<name>.png`
 legen, ersetzt das SVG.
