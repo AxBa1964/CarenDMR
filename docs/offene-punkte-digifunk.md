@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.263. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.264. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -80,6 +80,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 - [ ] **0.2.1.261 Mitschnitte:** Taste mit „Nochmal hören“ belegen: letzter Durchgang sauber? Audio → Mitschnitte → Abspielen/Stopp.
 - [ ] **0.2.1.262 Serverwechsel:** Einstellungen → ein; in `brandmeister.local.json` testweise master1 eintragen: Anmeldung ok, TGs kommen? (Analyse A5)
 - [ ] **0.2.1.263 Beobachten:** Paket nachinstallieren (Installationsskript erneut oder pip `python-socketio[client]`); eigenes Rufzeichen beobachten, Meldung kommt? Last/Datenmenge des Feeds über Stunden (Analyse A3)
+- [ ] **0.2.1.264 Standort:** Einstellungen → Locator eintragen, DigiFunk neu starten; erscheint die Station auf aprs.fi oder im BM-Dashboard mit Standort? (Analyse A19)
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
@@ -123,8 +124,6 @@ Vorschlag (Nutzen hoch und Aufwand klein zuerst); Nummern bleiben fest, Erledigt
         keine Zugangsdaten im Browser); passt zu E11.
 18. [ ] **Bluetooth-Headset mit PTT-Taste** (C) – mittel / hoch: Bluetooth am Pi, Tonqualität im
         Headset-Betrieb und PTT-Taste unklar.
-19. [ ] **Position/APRS** (C) – gering / klein: Standort geht schon bei der Anmeldung mit (Vorgabe 0,0);
-        ob BM daraus APRS macht, ist offen – Pi-Test aprs.fi. Analyse A19.
 20. [ ] **Weitere Betriebsarten** (C) – mittel / sehr hoch: zuerst **M17** (freier Codec2, keine
         Firmware-Emulation); FM/SvxReflector teils vorhanden (`carendmr/svxreflector`); YSF/D-STAR viel
         Aufwand (D-STAR: Codec-Frage wie DMR).

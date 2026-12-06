@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1.264 – DigiFunk: Standort an BrandMeister (Idee 19)
+
+Wunsch 06.12.2026 („11, 12, 13, 17, 18, 19 jetzt umsetzen“), Analyse A19.
+
+- Neu `digifunk/position.py` und Einstellungen → „Standort an BrandMeister“: eigenen Maidenhead-Locator
+  eintragen (4 oder 6 Zeichen). Gespeichert wird wie in der Desktop-Ersteinrichtung: Ortsfeld =
+  Locator, Breite/Länge = Mitte des Locator-Felds (kein genauer Standort). Leer = nicht senden (0,0).
+- Die Werte gehen bei der Anmeldung (RPTC) mit; geändert werden nur `location`, `latitude`,
+  `longitude` in `config/brandmeister.local.json`. Gilt sicher nach dem nächsten Start von DigiFunk.
+- Ohne Logbuch-Locator nutzt „Mehr zur Station“ diese Koordinaten für Entfernung/Richtung (wie bisher).
+- **Nicht belegt**: ob BrandMeister daraus eine APRS-Meldung macht – Pi-Test auf aprs.fi.
+- Tests: `tests/test_digifunk_standort_021264.py`.
+
 ## 0.2.1.263 – DigiFunk: Rufzeichen beobachten, suchen und melden (Idee 3)
 
 Wunsch 06.12.2026 („3 - 9 jetzt umsetzen“), Analyse A3.

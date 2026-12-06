@@ -66,6 +66,7 @@ KEY_ICONS: dict[str, str] = {
     "clip.on": "record", "clip.off": "record", "clip.days": "calendar", "clip.days_one": "calendar",
     "set.watch": "watch", "watch.add": "watch", "watch.station": "watch", "watch.search": "search",
     "watch.remove": "delete", "watch.on": "watch", "watch.off": "watch",
+    "set.position": "pin", "set.position_off": "pin", "set.position_missing": "pin",
     "set.server_on": "server", "set.server_off": "server", "set.server_unsupported": "server",
 }
 DANGER = {"sys.shutdown", "sys.reboot", "quit", "delete", "fav.remove", "pkg.remove", "rnd.remove",

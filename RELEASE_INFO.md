@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.263
+# CarenDMR 0.2.1.264
+
+DigiFunk: Standort an BrandMeister – eigenen Locator unter Einstellungen eintragen; er geht bei der Anmeldung mit.
+
+Aus 0.2.1.263:
 
 DigiFunk: Rufzeichen beobachten (Einstellungen) – spricht eine beobachtete Station irgendwo bei BrandMeister, meldet DigiFunk das; „Suchen“ zeigt, wann sie seit dem Start und im Logbuch gehört wurde.
 

@@ -961,12 +961,14 @@ class DigiFunkWindow(QMainWindow):
     def settings_page(self, parent):
         """Seite Einstellungen – aus dem Menü und aus System (dieselbe Seite)."""
         from carendmr.digifunk import pages
+        from carendmr.digifunk.position import StationPosition
 
         return pages.SettingsPage(parent, self.language, self.settings, on_change=self.voice_settings_changed,
                                   voice_state=self.voice_state, tx_limit=self.radio.tx_limit_seconds,
                                   blocklist=self.radio.blocklist, backlight=self.night.backlight,
                                   server_switch=self.server_switch, callwatch=self.callwatch,
-                                  logbook_stations=self.logbook_stations)
+                                  logbook_stations=self.logbook_stations,
+                                  position=StationPosition(self.settings.path.parent.parent))
 
     def logbook_stations(self):
         """Gehörte Stationen aus dem Logbuch (für „Suchen“ beim Beobachten)."""

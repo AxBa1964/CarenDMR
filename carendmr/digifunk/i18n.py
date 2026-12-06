@@ -462,6 +462,15 @@ TEXTS: dict[str, dict[str, str]] = {
     "watch.state.lost": {"de": "Feed: getrennt – verbinde neu …", "en": "Feed: disconnected – reconnecting …"},
     "watch.state.missing": {"de": "Feed: Paket python-socketio fehlt", "en": "Feed: package python-socketio missing"},
     "watch.state.error": {"de": "Feed: Last Heard nicht erreichbar", "en": "Feed: Last Heard not reachable"},
+    # Standort an BrandMeister (Idee 19, 0.2.1.264)
+    "set.position": {"de": "Standort an BrandMeister: {locator}", "en": "Location sent to BrandMeister: {locator}"},
+    "set.position_off": {"de": "Standort an BrandMeister: aus", "en": "Location sent to BrandMeister: off"},
+    "set.position_missing": {"de": "Standort an BrandMeister: erst Station einrichten", "en": "Location sent to BrandMeister: set up station first"},
+    "set.position_hint": {"de": "Geht bei der Anmeldung mit (Mitte des Locator-Felds, kein genauer Standort). Ob BrandMeister daraus eine APRS-Meldung macht, ist nicht belegt.", "en": "Sent with the login (centre of the locator square, not an exact location). Whether BrandMeister turns it into an APRS report is not confirmed."},
+    "pos.title": {"de": "Eigener Locator für BrandMeister", "en": "Own locator for BrandMeister"},
+    "pos.hint": {"de": "4 oder 6 Zeichen, z. B. JO52FI – leer = Standort nicht senden", "en": "4 or 6 characters, e.g. JO52FI – empty = do not send a location"},
+    "pos.saved": {"de": "Standort {locator} gespeichert – gilt nach dem nächsten Start von DigiFunk.", "en": "Location {locator} saved – applies after the next start of DigiFunk."},
+    "pos.cleared": {"de": "Standort wird nicht mehr gesendet – gilt nach dem nächsten Start von DigiFunk.", "en": "Location is no longer sent – applies after the next start of DigiFunk."},
     # Kachel-Menü (0.2.1.241)
     "tile.favorites": {"de": "Favoriten", "en": "Favorites"},
     "tile.audio": {"de": "Audio", "en": "Audio"},

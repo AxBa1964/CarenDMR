@@ -875,9 +875,10 @@ class SettingsPage(Page):
                  on_change: Callable[[], None] | None = None,
                  voice_state: Callable[[], str] | None = None,
                  tx_limit: Callable[[], int] | None = None, blocklist=None, backlight=None,
-                 server_switch=None, callwatch=None, logbook_stations=None) -> None:
+                 server_switch=None, callwatch=None, logbook_stations=None, position=None) -> None:
         super().__init__(parent, language, tr("page.settings", language))
         self.settings = settings
+        self.position = position
         self.callwatch = callwatch
         self.logbook_stations = logbook_stations
         self.server_switch = server_switch
@@ -931,6 +932,14 @@ class SettingsPage(Page):
         self.watch_button.clicked.connect(self.open_watch)
         self.watch_button.setVisible(callwatch is not None)
         column.addWidget(self.watch_button)
+        self.position_button = QPushButton()            # Standort an BrandMeister (0.2.1.264)
+        self.position_button.clicked.connect(self.edit_position)
+        self.position_hint = QLabel(tr("set.position_hint", language))
+        self.position_hint.setObjectName("hint")
+        self.position_hint.setWordWrap(True)
+        for widget in (self.position_button, self.position_hint):
+            widget.setVisible(position is not None)
+            column.addWidget(widget)
         self.server_button = QPushButton()              # Serverwechsel (0.2.1.262)
         self.server_button.setCheckable(True)
         self.server_button.clicked.connect(self.toggle_server)
@@ -1025,6 +1034,27 @@ class SettingsPage(Page):
         self.update_texts()
         self.blocklist_button.setFocus()
 
+    def edit_position(self) -> None:
+        from carendmr.digifunk.dialogs import TextDialog
+        from carendmr.digifunk.position import PositionError
+
+        if self.position is None:
+            return
+        lang = self.language
+        dialog = TextDialog(self, lang, tr("pos.title", lang), self.position.locator(),
+                            hint=tr("pos.hint", lang))
+        if dialog.exec() != TextDialog.DialogCode.Accepted:
+            return
+        try:
+            result = self.position.set_locator(dialog.text)
+        except (PositionError, OSError) as error:
+            self.show_message(str(error))
+        else:
+            self.show_message(tr("pos.cleared", lang) if result is None
+                              else tr("pos.saved", lang, locator=self.position.locator()))
+        self.update_texts()
+        self.position_button.setFocus()
+
     def open_watch(self) -> None:
         if self.callwatch is None:
             return
@@ -1040,6 +1070,12 @@ class SettingsPage(Page):
         current = self.settings.settings
         lang = self.language
         self.language_button.setText(language_label(lang))
+        if self.position is not None:
+            available = self.position.available
+            locator = self.position.locator() if available else ""
+            self.position_button.setEnabled(available)
+            self.position_button.setText(tr("set.position", lang, locator=locator) if locator else
+                                         tr("set.position_off" if available else "set.position_missing", lang))
         if self.callwatch is not None:
             self.watch_button.setText(tr("set.watch", lang, count=len(self.callwatch.watchlist)))
         if self.blocklist is not None:
