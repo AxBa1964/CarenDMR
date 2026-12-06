@@ -412,3 +412,32 @@ gewählten Kanal. Die Statuszeile zeigt „Fehler · neuer Versuch in … s“. 
 „Wieder verbunden: …“. Protokoll: `logs/digifunk.log` („Verbindung verloren“, „Neu verbinden, Versuch …“).
 
 Test ohne Eingriff am Router: WLAN bzw. Netzwerkkabel für eine Minute trennen, dann wieder verbinden.
+
+## 14. Kanalpakete und Sicherung (ab 0.2.1.251)
+
+**Menü → Favoriten → „Pakete …“.**
+
+- **Als Paket speichern …** – Name eingeben (z. B. „Niedersachsen“, „Urlaub Bayern“). Das Paket enthält
+  DMR-Favoriten, Hotlist (FAV 1–4) und Funkrunden, **keine** persönlichen Daten. So lassen sich mehrere
+  Regionen vorbereiten und mit **Laden** wechseln. Vor jedem Laden legt DigiFunk automatisch
+  „Vorher …“ an – ein versehentliches Laden lässt sich so rückgängig machen.
+- **Gerät sichern** – zusätzlich Station (ohne Passwort), Einstellungen und Tasten. Nur für dieses
+  Gerät bzw. ein Ersatzgerät; nach dem Laden einer Sicherung startet DigiFunk neu. Das vorhandene
+  Passwort bleibt erhalten.
+- Archiv im Datenordner unter `Pakete/`.
+
+**Weitergeben … / Holen …**
+
+- **USB-Stick:** einstecken, er erscheint automatisch unter `/media/<Benutzer>/<Name>`. DigiFunk legt
+  dort den Ordner `CarenDMR-Pakete` an; beim Holen werden auch Dateien direkt im Stick-Hauptordner
+  gefunden. Vor dem Abziehen ein paar Sekunden warten.
+- **Heimnetz:** einen Netzwerkordner muss das System einbinden (z. B. `/mnt/funk`), dann unter
+  „Heimnetz-Ordner einrichten“ den vollständigen Pfad eintragen. Ordner prüfen:
+
+```bash
+ls /media/$USER
+```
+
+**Carens Box:** Ein Paket (nicht die Gerätesicherung) passt in die Box: Web-Verwaltung → System →
+„Sicherung einspielen“, Datei wählen. Übernommen werden nur DMR-Favoriten und Hotlist; FM, Station,
+Audio und Passwort der Box bleiben. Danach „Betrieb neu starten“. Eine Gerätesicherung lehnt die Box ab.

@@ -91,8 +91,12 @@ class RoundsStore:
             raw = json.loads(self.path.read_text(encoding="utf-8"))
         except (OSError, ValueError):
             return ()
+        return self._parse(raw.get("rounds", []) if isinstance(raw, dict) else [])
+
+    @staticmethod
+    def _parse(entries) -> tuple[Round, ...]:
         rounds = []
-        for entry in raw.get("rounds", []) if isinstance(raw, dict) else []:
+        for entry in entries if isinstance(entries, list) else []:
             try:
                 rounds.append(_validated(Round(
                     name=str(entry.get("name", "")), talkgroup=int(entry.get("talkgroup", 0)),
@@ -104,6 +108,12 @@ class RoundsStore:
             except (RoundsError, TypeError, ValueError, AttributeError) as error:
                 _log.warning("Funkrunde übersprungen: %s", error)
         return tuple(sorted(rounds, key=lambda r: (r.start, r.days, r.talkgroup)))
+
+    def replace_all(self, entries) -> tuple[Round, ...]:
+        """Alle Funkrunden ersetzen (Paket laden, 0.2.1.251); ungültige werden übersprungen."""
+        rounds = self._parse(entries)
+        self._save(rounds)
+        return rounds
 
     def _save(self, rounds) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)

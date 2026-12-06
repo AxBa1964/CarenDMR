@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.1.251 – DigiFunk: Kanalpakete und Gerätesicherung (USB, Heimnetz, Carens Box)
+
+Wunsch 06.12.2026 (Ideenliste Nr. 1; „Funkrunden ja, Carens Box ja, beides – jetzt umsetzen“).
+
+- Neu `digifunk/packages.py` (`PackageService`, Qt-frei): **Kanalpaket** = DMR-Favoriten, Hotlist
+  (FAV 1–4) und Funkrunden unter einem Namen, ohne persönliche Daten; **Gerätesicherung** zusätzlich
+  Station (ohne Passwort), `digifunk*.local.json` (Einstellungen, Tasten, Locator). Archiv im
+  Datenordner unter `Pakete/`; vor jedem Laden automatisch „Vorher …“; beim Laden einer Sicherung
+  bleibt das vorhandene Passwort, danach Neustart.
+- Weitergeben/Holen über **USB-Stick** (eingehängt unter `/media`, Ordner `CarenDMR-Pakete`, beim
+  Holen auch der Stick-Hauptordner) und einen **Heimnetz-Ordner** (vom System eingebunden, Pfad in
+  `config/digifunk_pakete.local.json`). Ungültige oder zu große Dateien werden übergangen.
+- **Carens Box:** Pakete tragen das Sicherungsformat der Box (`carendmr_box_backup: 1`) mit nur dem
+  DMR-Teil – „Sicherung einspielen“ übernimmt Favoriten und Hotlist, FM/Station/Audio/Passwort
+  bleiben. Gerätesicherungen lehnt die Box ab. `carendmr/box/` unverändert.
+- Oberfläche: Favoriten → „Pakete …“ (neue Seite „Pakete und Sicherung“). FAV 1–4 auf der
+  Favoriten-Seite in einer Reihe – die Seite passt jetzt auf 600 px (vorher 622 px).
+- Pi-Anleitung Abschnitt 14. Tests: `tests/test_digifunk_pakete_021251.py`.
+
 ## 0.2.1.250 – DigiFunk: Verbindungsüberwachung
 
 Wunsch 06.12.2026 („Verbindungsüberwachung jetzt umsetzen“; Befund aus der Analyse zu Ideenliste Nr. 5).

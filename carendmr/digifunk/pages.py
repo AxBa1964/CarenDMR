@@ -58,10 +58,16 @@ class FavoritesPage(Page):
     """Favoriten wählen, anlegen, löschen, sortieren, TS/Rufart, FAV 1–4."""
 
     def __init__(self, parent: QWidget | None, language: str, editor: FavoritesEditor,
-                 on_select: Callable[[Channel], None]) -> None:
+                 on_select: Callable[[Channel], None],
+                 packages_page: Callable[[QWidget], "Page"] | None = None) -> None:
         super().__init__(parent, language, tr("page.favorites", language))
         self.editor = editor
         self.on_select = on_select
+        self.packages_page = packages_page
+        if packages_page is not None:               # Kanalpakete und Sicherung (0.2.1.251)
+            self.packages_button = QPushButton(tr("pkg.open", language))
+            self.packages_button.clicked.connect(self.open_packages)
+            self.add_footer_button(self.packages_button)
         self.editor.seed_defaults()
         self.selected: int | None = 0 if self.editor.favorites() else None
 
@@ -81,12 +87,14 @@ class FavoritesPage(Page):
         self._side(side, tr("fav.timeslot", language), self.toggle_timeslot, 3, 0)
         self._side(side, tr("fav.call_type", language), self.toggle_call_type, 3, 1)
         self.hotlist_buttons = []
+        hot_row = QHBoxLayout()            # FAV 1–4 in einer Zeile: Seite passt auf 600 px (0.2.1.251)
         for slot in range(1, HOTLIST_SLOTS + 1):
-            button = self._side(side, tr("fav.hotlist", language, n=slot),
-                                lambda _=False, s=slot: self.put_on_hotlist(s),
-                                4 + (slot - 1) // 2, (slot - 1) % 2)
+            button = QPushButton(tr("fav.hotlist", language, n=slot))
+            button.clicked.connect(lambda _=False, s=slot: self.put_on_hotlist(s))
+            hot_row.addWidget(button)
             self.hotlist_buttons.append(button)
-        side.setRowStretch(6, 1)
+        side.addLayout(hot_row, 4, 0, 1, 2)
+        side.setRowStretch(5, 1)
         self.body.addLayout(side, 2)
         self.list_buttons: list[QPushButton] = []
         self.rebuild()
@@ -187,6 +195,15 @@ class FavoritesPage(Page):
         if self._current() is not None:
             self._run(lambda: self.editor.toggle_call_type(self.selected))
             self.rebuild()
+
+    def open_packages(self) -> None:
+        page = self.packages_page(self)
+        if self.isFullScreen():
+            page.show_fullscreen_like(self)
+        page.exec()             # Zurück führt wieder auf die Seite Favoriten
+        self.selected = 0 if self.editor.favorites() else None
+        self.rebuild()          # ein geladenes Paket hat die Liste geändert
+        self.packages_button.setFocus()
 
     def put_on_hotlist(self, slot: int) -> None:
         channel = self._current()
@@ -1572,3 +1589,217 @@ class RoundEditPage(Page):
         self.record_button.setChecked(bool(item.record_minutes))
         self.record_button.setText(tr("rnd.record", lang, minutes=item.record_minutes)
                                    if item.record_minutes else tr("rnd.record_off", lang))
+
+
+# -------------------------------------------------- Pakete und Sicherung
+def package_text(info, language: str) -> str:
+    """Zwei Zeilen: „Niedersachsen“ / „Paket · 12 Favoriten · 2 Funkrunden · 06.12.2026“."""
+    from datetime import datetime
+
+    try:
+        when = datetime.fromisoformat(info.created).strftime("%d.%m.%Y")
+    except ValueError:
+        when = ""
+    parts = [tr("pkg.kind_backup" if info.is_backup else "pkg.kind_package", language),
+             tr("pkg.count", language, favorites=info.favorites, rounds=info.rounds)]
+    if when:
+        parts.append(when)
+    return f"{info.name}\n" + " · ".join(parts)
+
+
+class PackagesPage(Page):
+    """Favoriten → Pakete: Kanalpakete und Gerätesicherung archivieren, laden, weitergeben."""
+
+    def __init__(self, parent: QWidget | None, language: str, service, *,
+                 on_restart: Callable[[], None] | None = None) -> None:
+        super().__init__(parent, language, tr("page.packages", language))
+        self.service = service
+        self.on_restart = on_restart
+        self.selected: int | None = None
+        self.items: tuple = ()
+        left = QVBoxLayout()
+        self.list_area, self.list_column = make_scroll(left)
+        self.body.addLayout(left, 3)
+        side = QGridLayout()
+        self.save_button = self._button(side, "pkg.save", self.save_package, 0, 0)
+        self.backup_button = self._button(side, "pkg.backup", self.save_backup, 0, 1)
+        self.load_button = self._button(side, "pkg.load", self.load_current, 1, 0)
+        self.remove_button = self._button(side, "pkg.remove", self.remove_current, 1, 1)
+        self.export_button = self._button(side, "pkg.export", self.export_current, 2, 0)
+        self.import_button = self._button(side, "pkg.import", self.import_from, 2, 1)
+        self.folder_button = self._button(side, "pkg.folder_missing", self.edit_folder, 3, 0, 2)
+        hint = QLabel(tr("pkg.hint", language))
+        hint.setObjectName("hint")
+        hint.setWordWrap(True)
+        side.addWidget(hint, 4, 0, 1, 2)
+        side.setRowStretch(5, 1)
+        self.body.addLayout(side, 2)
+        self.list_buttons: list[QPushButton] = []
+        self.rebuild()
+
+    def _button(self, grid: QGridLayout, key: str, slot, row: int, column: int, span: int = 1) -> QPushButton:
+        button = QPushButton(tr(key, self.language))
+        button.clicked.connect(slot)
+        grid.addWidget(button, row, column, 1, span)
+        return button
+
+    def rebuild(self) -> None:
+        for button in self.list_buttons:
+            button.setParent(None)
+            button.deleteLater()
+        self.list_buttons = []
+        while self.list_column.count():
+            item = self.list_column.takeAt(0)
+            widget = item.widget() if item is not None else None
+            if widget is not None:
+                widget.setParent(None)
+        self.items = self.service.list()
+        if not self.items:
+            self.selected = None
+            self.list_column.addWidget(QLabel(tr("pkg.none", self.language)))
+        elif self.selected is None or self.selected >= len(self.items):
+            self.selected = 0
+        for index, info in enumerate(self.items):
+            button = QPushButton(package_text(info, self.language))
+            button.setCheckable(True)
+            button.setChecked(index == self.selected)
+            button.clicked.connect(lambda _=False, i=index: self.mark(i))
+            self.list_column.addWidget(button)
+            self.list_buttons.append(button)
+        self.list_column.addStretch(1)
+        has = self.selected is not None
+        for button in (self.load_button, self.remove_button, self.export_button):
+            button.setEnabled(has)
+        folder = self.service.network_folder()
+        self.folder_button.setText(tr("pkg.folder", self.language, folder=folder) if folder
+                                   else tr("pkg.folder_missing", self.language))
+        (self.list_buttons[self.selected] if has else self.save_button).setFocus()
+
+    def mark(self, index: int) -> None:
+        self.selected = index
+        for i, button in enumerate(self.list_buttons):
+            button.setChecked(i == index)
+
+    def _current(self):
+        return self.items[self.selected] if self.selected is not None and self.items else None
+
+    def _run(self, work):
+        from carendmr.digifunk.packages import PackageError
+
+        try:
+            return work()
+        except (PackageError, OSError, ValueError) as error:
+            self.show_message(str(error))
+            return None
+
+    def _ask_text(self, title: str, value: str = "", hint: str = "") -> str | None:
+        from carendmr.digifunk.dialogs import TextDialog
+
+        dialog = TextDialog(self, self.language, title, value, hint=hint)
+        if dialog.exec() != TextDialog.DialogCode.Accepted:
+            return None
+        return dialog.text
+
+    def _choose(self, title: str, options: list[tuple[str, str]]) -> str | None:
+        dialog = ChoiceDialog(self, self.language, title, options)
+        if dialog.exec() != ChoiceDialog.DialogCode.Accepted or not dialog.choice:
+            return None
+        return dialog.choice
+
+    def _select_path(self, path) -> None:
+        paths = [i.path for i in self.service.list()]
+        self.selected = paths.index(path) if path in paths else None
+
+    # ------------------------------------------------------------ Aktionen
+    def save_package(self) -> None:
+        name = self._ask_text(tr("pkg.name_title", self.language), hint=tr("pkg.name_hint", self.language))
+        if name is None:
+            return
+        info = self._run(lambda: self.service.save_package(name))
+        if info is not None:
+            self._select_path(info.path)
+            self.show_message(tr("pkg.saved", self.language, name=info.name))
+        self.rebuild()
+
+    def save_backup(self) -> None:
+        info = self._run(self.service.save_backup)
+        if info is not None:
+            self._select_path(info.path)
+            self.show_message(tr("pkg.backup_saved", self.language, name=info.name))
+        self.rebuild()
+
+    def load_current(self) -> None:
+        info = self._current()
+        if info is None:
+            return
+        lang = self.language
+        question = tr("pkg.confirm_backup" if info.is_backup else "pkg.confirm_load", lang, name=info.name)
+        if not ConfirmDialog.ask(self, lang, question):
+            return
+        done = self._run(lambda: self.service.apply(info))
+        if done is None:
+            return
+        self.selected = None
+        self.rebuild()
+        self.show_message(tr("pkg.loaded", lang, name=info.name, parts=", ".join(done)))
+        if info.is_backup and self.on_restart is not None \
+                and ConfirmDialog.ask(self, lang, tr("pkg.restart", lang)):
+            self.on_restart()
+
+    def remove_current(self) -> None:
+        info = self._current()
+        if info is None or not ConfirmDialog.ask(self, self.language,
+                                                 tr("pkg.confirm_remove", self.language, name=info.name)):
+            return
+        if self._run(lambda: self.service.remove(info) or True) is None:
+            return
+        self.show_message(tr("pkg.removed", self.language, name=info.name))
+        self.rebuild()
+
+    def _target(self, title_key: str):
+        targets = self.service.targets()
+        if not targets:
+            self.show_message(tr("pkg.no_target", self.language))
+            return None
+        choice = self._choose(tr(title_key, self.language), [(str(p), label) for label, p in targets])
+        return None if choice is None else Path(choice)
+
+    def export_current(self) -> None:
+        info = self._current()
+        if info is None:
+            return
+        folder = self._target("pkg.export_title")
+        if folder is None:
+            return
+        target = self._run(lambda: self.service.export(info, folder))
+        if target is not None:
+            self.show_message(tr("pkg.exported", self.language, name=info.name, target=str(target)))
+
+    def import_from(self) -> None:
+        folder = self._target("pkg.import_title")
+        if folder is None:
+            return
+        found = self.service.importable(folder)
+        if not found:
+            self.show_message(tr("pkg.nothing_found", self.language, folder=str(folder)))
+            return
+        choice = self._choose(tr("pkg.import_choose", self.language),
+                              [(str(i.path), package_text(i, self.language).replace("\n", " – "))
+                               for i in found])
+        if choice is None:
+            return
+        info = next(i for i in found if str(i.path) == choice)
+        imported = self._run(lambda: self.service.import_package(info))
+        if imported is not None:
+            self._select_path(imported.path)
+            self.show_message(tr("pkg.imported", self.language, name=imported.name))
+        self.rebuild()
+
+    def edit_folder(self) -> None:
+        text = self._ask_text(tr("pkg.folder_title", self.language), self.service.network_folder(),
+                              hint=tr("pkg.folder_hint", self.language))
+        if text is None:
+            return
+        if self._run(lambda: self.service.set_network_folder(text)) is not None or not text.strip():
+            self.show_message(tr("log.saved", self.language))
+        self.rebuild()

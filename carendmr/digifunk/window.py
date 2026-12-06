@@ -746,12 +746,26 @@ class DigiFunkWindow(QMainWindow):
         except Exception:
             return None
 
+    def package_service(self):
+        """Kanalpakete und Sicherung (0.2.1.251); braucht die gemeinsamen Favoriten."""
+        favorites = self.radio.favorites_service
+        if favorites is None:
+            return None
+        from carendmr.digifunk.packages import PackageService
+
+        return PackageService(self.settings.path.parent.parent, favorites, self.rounds.store)
+
     def build_page(self, key: str, parent=None):
         """Menüseite bauen (getrennt von ``open_page`` für Tests)."""
         from carendmr.digifunk import pages
         from carendmr.digifunk.menu_services import FavoritesEditor, SystemPanel
 
         lang = self.language
+        if key == "packages":
+            service = self.package_service()
+            if service is None:
+                return None
+            return pages.PackagesPage(parent or self, lang, service, on_restart=self.restart_program)
         if key == "rounds":
             return pages.RoundsPage(parent or self, lang, self.rounds.store, self.rounds)
         if key == "favorites":
@@ -759,7 +773,8 @@ class DigiFunkWindow(QMainWindow):
             if service is None:
                 return None
             editor = FavoritesEditor(service, self.radio.network, self.radio.backend.channel_name)
-            return pages.FavoritesPage(self, lang, editor, self.radio.select)
+            return pages.FavoritesPage(self, lang, editor, self.radio.select,
+                                       packages_page=lambda parent: self.build_page("packages", parent))
         if key == "audio":
             return pages.AudioPage(self, lang, self.radio, self.radio.audio_controls(),
                                    self.settings.settings.volume_step)

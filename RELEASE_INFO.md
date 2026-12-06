@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.250
+# CarenDMR 0.2.1.251
+
+DigiFunk: Kanalpakete und Gerätesicherung – Favoriten, FAV 1–4 und Funkrunden als Paket speichern, laden, über USB-Stick oder Heimnetz weitergeben, auch in Carens Box einspielen; Gerätesicherung mit Station (ohne Passwort), Einstellungen und Tasten.
+
+Aus 0.2.1.250:
 
 DigiFunk: Verbindungsüberwachung – reißt die Verbindung zu BrandMeister ab, meldet DigiFunk das mit Grund und verbindet selbst neu; danach „Wieder verbunden“.
 
