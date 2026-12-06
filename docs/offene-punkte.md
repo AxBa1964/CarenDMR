@@ -42,7 +42,6 @@ Arbeitsweise mit `main` und Sitzungen: `CLAUDE.md`, Abschnitt „Git".
 
 ## 4. Desktop-Client und Release (Nutzer)
 
-- [ ] Exe 0.2.1.92 testen: QRZ-Karte, „Nach Updates suchen", Papagei 9990 privat.
 - [ ] `versionen.json` (Schlüssel `carendmr`) auf 0.2.1.92 und hochladen.
 - [ ] Neue `carendmr.html` per FTP hochladen, Download-Knopf prüfen.
 - [ ] **BrandMeister-Testpasswort ändern** (wurde früher im Chat gezeigt).
@@ -59,7 +58,6 @@ Arbeitsweise mit `main` und Sitzungen: `CLAUDE.md`, Abschnitt „Git".
 ## Ideen / später
 
 - Weitere Digitalnetze, Kandidat Nr. 1 YSF/C4FM (`docs/NOTIZEN.md`).
-- Mini-Box auf dem Zero 2 W als Experiment.
 - Easy-Oberfläche für das Tastenfeld umbauen.
 - Quelltext-Tests schrittweise durch Verhaltenstests ersetzen.
 - Android-Prototyp (`feature/android-arm64-prototype`) an Laufzeit-Firmware anpassen.
