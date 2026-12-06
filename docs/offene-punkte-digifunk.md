@@ -31,9 +31,6 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       Drehrichtung/Werkseinstellung klein unten; Lernmodus meldet „R2 · lang“; überall „FAV“.
 - [ ] **0.2.1.229 Schieberegler:** Lautstärke/Mikrofon antippen/ziehen; Drehregler: markieren,
       Drücken (grüner Rand), Drehen stellt, Drücken = fertig.
-- [ ] **0.2.1.233 Drehregler lang = Hauptansicht:** aus Menü, Seite, Auswahlliste, Rückfrage und
-      Schieberegler (grüner Rand) lang drücken → Hauptansicht; Doppelklick nur eine Ebene;
-      Taste „zurück“ eine Ebene; in der Hauptansicht öffnet lang weiter das Menü.
 - [ ] **0.2.1.230 Systeminfo:** WLAN mit Signal, Speicher, Karte, CPU-Temperatur, Laufzeit,
       Pi-Modell, Pi OS stimmen? Zurück → Seite System.
 
@@ -43,6 +40,11 @@ Zurzeit keine.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
+- [ ] **Wunsch 06.12.: AGC an ist viel zu laut – Lautstärke soll auch bei AGC gelten.** Ursache:
+      DigiFunk nutzt die PC-Ausgabe (`audio/pcm_output.py`): AGC hebt jede Station auf ~6500 RMS
+      (−14 dBFS), danach kommt die Lautstärke obendrauf. Box hat das in 0.2.1.200 schon gelöst.
+      Vorschlag: eigene RX-Ausgabe nur für DigiFunk, AGC-Ziel ≈ normale Sprecherlautstärke, Lautstärke
+      skaliert das Ziel, weicher Begrenzer; Desktop und Box unverändert. Wartet auf „jetzt umsetzen“.
 - [ ] **Konzept E11, B9 und Ansagen (06.12.):** Gerätebetrieb ohne Pi-Desktop + Tastengriff zum
       Desktop; Ansagen (Piper); Sprachsteuerung „Hey Digi“ (Idee, Befehle sammeln).
       Claude klärt erst den Weg und stellt ihn vor.
