@@ -75,7 +75,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
-Zurzeit keine.
+- [ ] Hauptansicht: Lautstärke-Regler zeigt „tärke 100 %“ (Text abgeschnitten); Kopfzeile „Pakete und Sicherung“ abgeschnitten.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
