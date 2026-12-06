@@ -489,6 +489,15 @@ TEXTS: dict[str, dict[str, str]] = {
     "scan.on": {"de": "Scanner ein – springt auf belegte Favoriten.", "en": "Scanner on – jumps to busy favorites."},
     "scan.off": {"de": "Scanner aus.", "en": "Scanner off."},
     "scan.flag": {"de": "SCAN", "en": "SCAN"},
+    # Wasserfall (Idee 12, 0.2.1.266)
+    "wf.view_waterfall": {"de": "Ansicht: Wasserfall", "en": "View: waterfall"},
+    "wf.view_list": {"de": "Ansicht: Liste", "en": "View: list"},
+    "wf.range": {"de": "Zeitraum: {minutes} Min.", "en": "Period: {minutes} min"},
+    "wf.always_on": {"de": "Immer mitschreiben: ein", "en": "Always record: on"},
+    "wf.always_off": {"de": "Immer mitschreiben: aus", "en": "Always record: off"},
+    "wf.title": {"de": "Wasserfall der letzten {minutes} Minuten", "en": "Waterfall of the last {minutes} minutes"},
+    "wf.row": {"de": "{label}: {count} Durchgänge, {percent} % belegt", "en": "{label}: {count} transmissions, {percent} % busy"},
+    "wf.now": {"de": "jetzt", "en": "now"},
     # Kachel-Menü (0.2.1.241)
     "tile.favorites": {"de": "Favoriten", "en": "Favorites"},
     "tile.audio": {"de": "Audio", "en": "Audio"},

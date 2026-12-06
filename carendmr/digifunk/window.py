@@ -308,6 +308,7 @@ class DigiFunkWindow(QMainWindow):
         self.feed_hub.add_listener(self.board.on_activity)
         self.scanner = Scanner(self.board, self.radio)
         self._board_checked = 0.0
+        self.sync_activity_feed()
         # Rufzeichen beobachten (0.2.1.263): Feed nur, wenn die Liste Einträge hat
         self.callwatch = CallWatch(Watchlist(self.settings.path.parent.parent),
                                    enabled=lambda: self.settings.settings.watch_enabled, hub=self.feed_hub)
@@ -1022,9 +1023,10 @@ class DigiFunkWindow(QMainWindow):
             self.show_message(tr("scan.back", lang, channel=back_label(event.channel)))
 
     def run_scanner(self, status) -> None:
+        if self.feed_hub.running:
+            self.update_board_talkgroups()      # Favoriten können sich ändern
         if not self.scanner.enabled:
             return
-        self.update_board_talkgroups()
         try:
             event = self.scanner.tick(status)
         except Exception as error:
@@ -1032,6 +1034,13 @@ class DigiFunkWindow(QMainWindow):
             return
         if event is not None:
             self.scan_notice(event)
+
+    def sync_activity_feed(self) -> None:
+        """„Immer mitschreiben“: Feed dauerhaft für den Wasserfall (0.2.1.266, Vorgabe aus)."""
+        on = bool(self.settings.settings.activity_always)
+        if on:
+            self.update_board_talkgroups(force=True)
+        self.feed_hub.need("always", on)
 
     def activity_page(self, parent):
         """Favoriten → Aktivität / Scanner; der Feed läuft, solange die Seite offen ist."""
@@ -1041,7 +1050,8 @@ class DigiFunkWindow(QMainWindow):
         self.feed_hub.need("activity", True)
         page = pages.ActivityPage(parent, self.language, self.board, self.radio.favorites,
                                   on_select=self.radio.select, scanner_enabled=lambda: self.scanner.enabled,
-                                  set_scanner=self.set_scanner, feed_state=lambda: self.feed_hub.state)
+                                  set_scanner=self.set_scanner, feed_state=lambda: self.feed_hub.state,
+                                  settings=self.settings, on_always=self.sync_activity_feed)
         page.finished.connect(lambda _result: self.feed_hub.need("activity", False))
         return page
 

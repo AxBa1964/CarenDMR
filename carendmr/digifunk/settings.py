@@ -59,6 +59,9 @@ class DigiFunkSettings:
     server_home: str = ""
     # Rufzeichen beobachten (Idee 3, 0.2.1.263): Last-Heard-Feed nur bei Einträgen in der Liste
     watch_enabled: bool = True
+    # Aktivität/Wasserfall (Idee 12, 0.2.1.266): Feed ständig mitschreiben (Vorgabe aus), Zeitraum in Min.
+    activity_always: bool = False
+    waterfall_minutes: int = 30
 
 
 class SettingsStore:
@@ -147,6 +150,9 @@ class SettingsStore:
         home = raw.get("server_home")
         return DigiFunkSettings(server_auto=raw.get("server_auto") is True,
                                 watch_enabled=raw.get("watch_enabled") is not False,
+                                activity_always=raw.get("activity_always") is True,
+                                waterfall_minutes=raw.get("waterfall_minutes")
+                                if raw.get("waterfall_minutes") in (10, 30, 60) else base.waterfall_minutes,
                                 server_home=home.strip().lower() if isinstance(home, str) else "",
                                 clips_enabled=raw.get("clips_enabled") is not False, clips_days=clips_days,
                                 night_enabled=raw.get("night_enabled") is True,

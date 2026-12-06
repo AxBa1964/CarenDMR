@@ -1445,6 +1445,72 @@ class BlocklistPage(Page):
             self.rebuild()
 
 
+GOLD_COLOR = "#f0c040"
+
+
+class WaterfallView(QWidget):
+    """Zeitleiste je Favoriten-TG: rechts jetzt, links vor N Minuten (Idee 12, 0.2.1.266).
+
+    Gold = Durchgang, grün = spricht gerade. Für Screenreader steht dieselbe Angabe als
+    Text in der Beschreibung („TG 262 Deutschland: 5 Durchgänge, 12 % belegt“).
+    """
+
+    LABEL_WIDTH = 190
+
+    def __init__(self, language: str) -> None:
+        super().__init__()
+        self.language = language
+        self.rows: list = []
+        self.minutes = 30
+        self.setMinimumHeight(240)
+
+    def set_rows(self, rows, minutes: int) -> None:
+        self.rows = list(rows)
+        self.minutes = int(minutes)
+        self.setAccessibleName(tr("wf.title", self.language, minutes=self.minutes))
+        self.setAccessibleDescription(self.summary())
+        self.update()
+
+    def summary(self) -> str:
+        return "\n".join(tr("wf.row", self.language, label=row.label, count=row.count,
+                             percent=round(row.busy_percent)) for row in self.rows)
+
+    def paintEvent(self, _event) -> None:  # noqa: N802
+        from PySide6.QtCore import QRectF, Qt
+        from PySide6.QtGui import QColor, QPainter
+
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        width, height = self.width(), self.height()
+        axis = 26
+        left = self.LABEL_WIDTH
+        span = max(1, width - left - 8)
+        painter.fillRect(self.rect(), QColor("#12161b"))
+        painter.setPen(QColor("#3a424c"))
+        for step in range(0, self.minutes + 1, 10 if self.minutes > 10 else 2):
+            x = left + span * (1.0 - step / self.minutes)
+            painter.drawLine(int(x), 0, int(x), height - axis)
+            painter.drawText(QRectF(x - 40, height - axis, 80, axis), Qt.AlignmentFlag.AlignCenter,
+                             tr("wf.now", self.language) if step == 0 else f"-{step}")
+        if not self.rows:
+            painter.setPen(QColor("#aab0b8"))
+            painter.drawText(self.rect(), Qt.AlignmentFlag.AlignCenter, tr("act.none", self.language))
+            return
+        row_height = min(48.0, (height - axis) / len(self.rows))
+        for index, row in enumerate(self.rows):
+            top = index * row_height
+            painter.setPen(QColor("#e8eaed"))
+            painter.drawText(QRectF(6, top, left - 12, row_height),
+                             Qt.AlignmentFlag.AlignVCenter | Qt.AlignmentFlag.AlignLeft, row.label)
+            painter.fillRect(QRectF(left, top + row_height * 0.2, span, row_height * 0.6), QColor("#1c232b"))
+            for start, end, active in row.blocks:
+                x0 = left + span * start
+                x1 = max(x0 + 2.0, left + span * end)
+                painter.fillRect(QRectF(x0, top + row_height * 0.2, x1 - x0, row_height * 0.6),
+                                 QColor("#2ecc71" if active else GOLD_COLOR))
+        painter.end()
+
+
 class ActivityPage(Page):
     """Favoriten → Aktivität: wer spricht wo, hinspringen, Scanner ein/aus (Idee 13, 0.2.1.265)."""
 
@@ -1452,8 +1518,11 @@ class ActivityPage(Page):
 
     def __init__(self, parent: QWidget | None, language: str, board, channels: Callable[[], object], *,
                  on_select: Callable[[object], None], scanner_enabled: Callable[[], bool],
-                 set_scanner: Callable[[bool], None], feed_state: Callable[[], str]) -> None:
+                 set_scanner: Callable[[bool], None], feed_state: Callable[[], str],
+                 settings=None, on_always: Callable[[], None] | None = None) -> None:
         super().__init__(parent, language, tr("page.activity", language))
+        self.settings = settings
+        self.on_always = on_always
         self.board = board
         self.channels_source = channels
         self.on_select = on_select
@@ -1464,8 +1533,22 @@ class ActivityPage(Page):
         self.selected: int | None = None
         left = QVBoxLayout()
         self.list_area, self.list_column = make_scroll(left)
+        self.waterfall = WaterfallView(language)          # Wasserfall (Idee 12, 0.2.1.266)
+        self.waterfall.setVisible(False)
+        self.show_waterfall = False
+        left.addWidget(self.waterfall, 1)
         self.body.addLayout(left, 3)
         side = QVBoxLayout()
+        self.view_button = QPushButton()
+        self.view_button.clicked.connect(self.toggle_view)
+        self.range_button = QPushButton()
+        self.range_button.clicked.connect(self.next_range)
+        self.always_button = QPushButton()
+        self.always_button.setCheckable(True)
+        self.always_button.clicked.connect(self.toggle_always)
+        for widget in (self.view_button, self.range_button, self.always_button):
+            widget.setVisible(settings is not None)
+            side.addWidget(widget)
         self.go_button = QPushButton(tr("act.go", language))
         self.go_button.clicked.connect(self.go_current)
         self.scan_button = QPushButton()
@@ -1541,6 +1624,18 @@ class ActivityPage(Page):
         self.scan_button.setChecked(on)
         self.scan_button.setText(tr("act.scan_on" if on else "act.scan_off", lang))
         self.go_button.setEnabled(self.selected is not None)
+        if self.settings is not None:
+            current = self.settings.settings
+            waterfall = self.show_waterfall
+            self.view_button.setText(tr("wf.view_list" if waterfall else "wf.view_waterfall", lang))
+            self.range_button.setText(tr("wf.range", lang, minutes=current.waterfall_minutes))
+            self.always_button.setChecked(current.activity_always)
+            self.always_button.setText(tr("wf.always_on" if current.activity_always else "wf.always_off", lang))
+            if waterfall:
+                from carendmr.digifunk.scanner import waterfall_rows
+
+                self.waterfall.set_rows(waterfall_rows(self.board, self.channels, current.waterfall_minutes),
+                                        current.waterfall_minutes)
         state = self.feed_state()
         self.state_label.setText(tr("act.state_on", lang) if state == "on" else tr(f"watch.state.{state}", lang))
 
@@ -1553,6 +1648,28 @@ class ActivityPage(Page):
 
     def toggle_scan(self) -> None:
         self.set_scanner(not self.scanner_enabled())
+        self.update_texts()
+
+    def toggle_view(self) -> None:
+        """Liste ↔ Wasserfall (Zeitleiste je TG)."""
+        self.show_waterfall = not self.show_waterfall
+        self.list_area.setVisible(not self.show_waterfall)
+        self.waterfall.setVisible(self.show_waterfall)
+        self.update_texts()
+        self.view_button.setFocus()
+
+    def next_range(self) -> None:
+        from carendmr.digifunk.scanner import WATERFALL_MINUTES
+
+        current = self.settings.settings.waterfall_minutes
+        index = WATERFALL_MINUTES.index(current) if current in WATERFALL_MINUTES else 0
+        self.settings.update(waterfall_minutes=WATERFALL_MINUTES[(index + 1) % len(WATERFALL_MINUTES)])
+        self.update_texts()
+
+    def toggle_always(self) -> None:
+        self.settings.update(activity_always=not self.settings.settings.activity_always)
+        if self.on_always is not None:
+            self.on_always()
         self.update_texts()
 
     def done(self, result: int) -> None:

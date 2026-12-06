@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1.266 – DigiFunk: Wasserfall über die Favoriten (Idee 12)
+
+Wunsch 06.12.2026 („11, 12, 13, 17, 18, 19 jetzt umsetzen“).
+
+- Favoriten → „Aktivität / Scanner …“ → „Ansicht: Wasserfall“: je Favoriten-TG eine Zeitleiste
+  (rechts jetzt, links vor 10/30/60 Min.); gold = Durchgang, grün = spricht gerade. DMR hat kein
+  HF-Spektrum – gezeigt wird die Belegung aus dem Last-Heard-Feed.
+- Für Screenreader steht je TG „262 Deutschland: 5 Durchgänge, 12 % belegt“ in der Beschreibung.
+- „Immer mitschreiben“ (Vorgabe **aus**): Feed läuft dauerhaft, damit der Wasserfall beim Öffnen
+  schon die letzte Stunde zeigt; sonst sammelt DigiFunk nur, solange Seite oder Scanner laufen.
+- `scanner.py`: `waterfall_rows` (Qt-frei); Einstellungen `activity_always`, `waterfall_minutes`.
+- Tests: `tests/test_digifunk_wasserfall_021266.py`.
+
 ## 0.2.1.265 – DigiFunk: Aktivität auf den Favoriten und Scanner (Idee 13)
 
 Wunsch 06.12.2026 („11, 12, 13, 17, 18, 19 jetzt umsetzen“), Analyse A13.

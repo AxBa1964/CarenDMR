@@ -1,4 +1,4 @@
-"""Aktivität auf den Favoriten-TGs und Scanner (Qt-frei, Idee 13, 0.2.1.265).
+"""Aktivität auf den Favoriten-TGs, Scanner und Wasserfall (Qt-frei, Ideen 13 und 12).
 
 DMR über BrandMeister trägt je Verbindung nur **einen** Sprachstrom – mehrere TGs
 gleichzeitig hören geht nicht (Analyse A13). Stattdessen zeigt DigiFunk aus dem
@@ -200,3 +200,38 @@ class Scanner:
             self._busy_at = now
             return ScanEvent("jump", channel)
         return None
+
+
+# ---------------------------------------------------------------- Wasserfall (Idee 12, 0.2.1.266)
+WATERFALL_MINUTES = (10, 30, 60)
+
+
+@dataclass(frozen=True)
+class WaterfallRow:
+    talkgroup: int
+    label: str
+    blocks: tuple[tuple[float, float, bool], ...]     # (von, bis) als Anteil 0…1, aktiv?
+    count: int
+    busy_percent: float
+
+
+def waterfall_rows(board: ActivityBoard, channels, minutes: int) -> list[WaterfallRow]:
+    """Zeitleiste je Favoriten-TG: rechts = jetzt, links = vor ``minutes`` Minuten."""
+    now = board.now()
+    width = max(1, int(minutes)) * 60.0
+    left = now - width
+    rows = []
+    for channel in channels:
+        state = board.state(channel.talkgroup)
+        blocks = []
+        busy = 0.0
+        for span in state.spans:
+            end = span.stop(now) if not span.active(now) else now
+            if end < left:
+                continue
+            start = max(span.start, left)
+            busy += max(0.0, end - start)
+            blocks.append(((start - left) / width, (end - left) / width, span.active(now)))
+        rows.append(WaterfallRow(channel.talkgroup, channel.label(), tuple(blocks), len(blocks),
+                                 100.0 * busy / width))
+    return rows

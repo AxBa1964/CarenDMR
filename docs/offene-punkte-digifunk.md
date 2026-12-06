@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.265. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.266. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -82,6 +82,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 - [ ] **0.2.1.263 Beobachten:** Paket nachinstallieren (Installationsskript erneut oder pip `python-socketio[client]`); eigenes Rufzeichen beobachten, Meldung kommt? Last/Datenmenge des Feeds über Stunden (Analyse A3)
 - [ ] **0.2.1.264 Standort:** Einstellungen → Locator eintragen, DigiFunk neu starten; erscheint die Station auf aprs.fi oder im BM-Dashboard mit Standort? (Analyse A19)
 - [ ] **0.2.1.265 Scanner:** Favoriten → Aktivität: stimmt die Anzeige mit dem BM-Dashboard? Scanner ein: springt hin, nach Stille zurück, verpasst wie viel vom Anfang? Stört er beim eigenen QSO?
+- [ ] **0.2.1.266 Wasserfall:** Aktivität → Ansicht Wasserfall, Zeitraum umschalten: lesbar auf 1024×600? „Immer mitschreiben“ ein – CPU/Datenmenge über Stunden?
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
@@ -114,8 +115,6 @@ Vorschlag (Nutzen hoch und Aufwand klein zuerst); Nummern bleiben fest, Erledigt
         Ansage „neues Land!“.
 11. [ ] **Rauschunterdrückung beim Senden** (C) – mittel / mittel: WebRTC-Rauschunterdrückung aus `livekit`
         (für die Echo-Unterdrückung schon im Projekt); Sendeweg ist gemeinsamer Code → vorsichtig, abschaltbar.
-12. [ ] **„Wasserfall“ über Favoriten** (N) – mittel / mittel: Aktivitäts-Zeitleiste je Favoriten-TG
-        (kein HF-Spektrum bei DMR).
 14. [ ] **Themes „im Stil von“ Icom/Yaesu** (N) – mittel / mittel: Farben/Anordnung, keine Logos oder Markennamen.
 15. [ ] **Menü: Nummernliste (Yaesu-Art)** (N) – gering–mittel / klein: zweite Ansicht neben den Kacheln,
         passt zu Ansagen.

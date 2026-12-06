@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.265
+# CarenDMR 0.2.1.266
+
+DigiFunk: Wasserfall – Zeitleiste der Belegung je Favoriten-TG (Favoriten → Aktivität / Scanner → Ansicht: Wasserfall).
+
+Aus 0.2.1.265:
 
 DigiFunk: Aktivität auf den Favoriten und Scanner – zeigt, auf welcher Favoriten-TG gerade jemand spricht, und springt auf Wunsch automatisch hin und zurück.
 
