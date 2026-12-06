@@ -352,3 +352,10 @@ Unter **Logbuch → Logbuch-Einstellungen** (Eingabe über die Bildschirmtastatu
   danach zeigt die Liste „QRZ ✓“. Fehlgeschlagenes mit **„An QRZ.com senden“** nachholen.
 
 Protokoll: `logs/digifunk.log`, Zeile „Logbuch: QSO mit … geloggt (UDP: …, QRZ: …)“.
+
+**Rückruf (ab 0.2.1.245):** In der Logbuch-Liste eine Station markieren, dann **„Privat anrufen“**
+(Privatruf an ihre DMR-ID) oder **„Auf ihre TG …“**. **„Station eingeben …“** nimmt ein Rufzeichen
+(über die Kontaktdaten; mehrere DMR-IDs → Auswahl) oder direkt eine DMR-ID. Gesendet wird erst mit
+PTT. Die Hauptansicht zeigt „☎ DO4ADK“ und „zurück: …“; die Taste **„zurück“** (L1 lang, Esc) führt
+zum vorigen Kanal. Frei belegbar: **„Rückruf (privat)“** ruft die zuletzt gehörte Station.
+Nicht jeder Hotspot der Gegenstation nimmt Privatrufe an.

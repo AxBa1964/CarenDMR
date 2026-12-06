@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.244
+# CarenDMR 0.2.1.245
+
+DigiFunk: Rückruf – im Logbuch eine gehörte Station privat anrufen oder auf ihre TG wechseln, oder eine Station per Rufzeichen/DMR-ID eingeben. Die Taste „zurück“ führt danach zum vorigen Kanal.
+
+Aus 0.2.1.244:
 
 DigiFunk: Kurz angetastete Durchgänge (unter 1 s) werden unter „Zuletzt gehört“ und im Logbuch ausgeblendet (einstellbar unter Einstellungen).
 

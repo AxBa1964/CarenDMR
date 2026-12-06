@@ -897,12 +897,31 @@ def qrz_result_text(done, language: str) -> str:
     return tr("log.qrz_ok", language, call=call, logid=logid)
 
 
-class LogbookPage(Page):
-    """Menü → Logbuch: gehörte Station wählen, „QSO loggen“ (ADIF-Datei, UDP, QRZ.com)."""
+def back_label(channel: Channel | None) -> str:
+    if channel is None:
+        return "–"
+    return channel.label() if channel.call_type == "group" else (channel.name or str(channel.talkgroup))
 
-    def __init__(self, parent: QWidget | None, language: str, logbook) -> None:
+
+def call_private_text(radio, channel: Channel, language: str) -> str:
+    return tr("cb.calling", language, call=channel.name or channel.talkgroup,
+              back=back_label(radio.return_channel))
+
+
+class LogbookPage(Page):
+    """Menü → Logbuch: gehörte Station wählen, „QSO loggen“ (ADIF-Datei, UDP, QRZ.com).
+
+    Rückruf (0.2.1.245): markierte Station privat anrufen oder auf ihre TG wechseln,
+    oder eine Station per Rufzeichen/DMR-ID eingeben. Danach geht es in die
+    Hauptansicht; die Taste „zurück“ führt zum vorigen Kanal.
+    """
+
+    def __init__(self, parent: QWidget | None, language: str, logbook, *, radio=None,
+                 notify: Callable[[str], None] | None = None) -> None:
         super().__init__(parent, language, tr("page.logbook", language))
         self.logbook = logbook
+        self.radio = radio
+        self.notify = notify
         self.selected: int | None = None
         self.stations: tuple = ()
         left = QVBoxLayout()
@@ -918,9 +937,25 @@ class LogbookPage(Page):
         self.qrz_button.clicked.connect(self.send_qrz)
         self.settings_button = QPushButton(tr("log.settings", language))
         self.settings_button.clicked.connect(self.open_settings)
-        for widget in (self.log_button, self.qrz_button, self.settings_button):
-            side.addWidget(widget)
+        self.call_button = QPushButton(tr("cb.private", language))
+        self.call_button.clicked.connect(self.call_current)
+        self.visit_button = QPushButton(tr("cb.talkgroup_none", language))
+        self.visit_button.clicked.connect(self.visit_current)
+        self.enter_button = QPushButton(tr("cb.enter", language))
+        self.enter_button.clicked.connect(self.enter_station)
+        grid = QGridLayout()                       # zweispaltig, passt auf 1024×600
+        grid.addWidget(self.log_button, 0, 0, 1, 2)
+        grid.addWidget(self.call_button, 1, 0)
+        grid.addWidget(self.visit_button, 1, 1)
+        grid.addWidget(self.enter_button, 2, 0, 1, 2)
+        grid.addWidget(self.qrz_button, 3, 0)
+        grid.addWidget(self.settings_button, 3, 1)
+        side.addLayout(grid)
         side.addStretch(1)
+        order = (self.log_button, self.call_button, self.visit_button, self.enter_button,
+                 self.qrz_button, self.settings_button)
+        for first, second in zip(order, order[1:]):
+            QWidget.setTabOrder(first, second)      # Drehregler: von oben nach unten
         self.body.addLayout(side, 2)
         self.list_buttons: list[QPushButton] = []
         self.rebuild()
@@ -987,6 +1022,15 @@ class LogbookPage(Page):
         self.qrz_button.setEnabled(
             summary is not None and not busy and self.logbook.qrz_ready()
             and bool(summary.worked) and not self.logbook.qrz_logid(summary))
+        can_switch = self.radio is not None and summary is not None
+        self.call_button.setEnabled(can_switch and summary.source_id > 0)
+        here = self.radio.channel if self.radio is not None else None
+        tg = summary.last_talkgroup if summary is not None else 0
+        self.visit_button.setText(tr("cb.talkgroup", self.language, talkgroup=tg) if tg
+                                  else tr("cb.talkgroup_none", self.language))
+        self.visit_button.setEnabled(can_switch and tg > 0 and not (
+            here is not None and here.call_type == "group" and here.talkgroup == tg))
+        self.enter_button.setEnabled(self.radio is not None)
 
     def log_current(self) -> None:
         from carendmr.digifunk.logbook import LogbookError
@@ -1004,6 +1048,76 @@ class LogbookPage(Page):
             return
         self.show_message(log_result_text(result, self.language))
         self.rebuild()
+
+    # ----------------------------------------------------------- Rückruf
+    def _switched(self, text: str) -> None:
+        if self.notify is not None:
+            self.notify(text)
+        self.accept()               # in die Hauptansicht: dort wird gerufen
+
+    def _call(self, dmr_id: int, callsign: str, timeslot: int, station: str) -> None:
+        if not ConfirmDialog.ask(self, self.language, tr("cb.confirm", self.language, station=station)):
+            return
+        channel = self.radio.call_private(dmr_id, callsign, timeslot)
+        self._switched(call_private_text(self.radio, channel, self.language))
+
+    def call_current(self) -> None:
+        summary = self._current()
+        if summary is None or self.radio is None:
+            return
+        if summary.source_id <= 0:
+            self.show_message(tr("cb.no_id", self.language))
+            return
+        name = summary.callsign or str(summary.source_id)
+        station = f"{name} {summary.name}".strip() + f" · ID {summary.source_id}"
+        self._call(summary.source_id, summary.callsign, summary.last_timeslot, station)
+
+    def visit_current(self) -> None:
+        summary = self._current()
+        if summary is None or self.radio is None or summary.last_talkgroup <= 0:
+            return
+        self.radio.visit_talkgroup(summary.last_talkgroup, summary.last_timeslot)
+        self._switched(tr("cb.visiting", self.language, talkgroup=summary.last_talkgroup,
+                          back=back_label(self.radio.return_channel)))
+
+    def _ask_station(self) -> str | None:
+        from carendmr.digifunk.dialogs import TextDialog
+
+        dialog = TextDialog(self, self.language, tr("cb.enter_title", self.language),
+                            hint=tr("cb.enter_hint", self.language))
+        if dialog.exec() != TextDialog.DialogCode.Accepted:
+            return None
+        return dialog.text
+
+    def _choose_contact(self, contacts):
+        from carendmr.digifunk.callback import contact_text
+
+        if len(contacts) == 1:
+            return contacts[0]
+        dialog = ChoiceDialog(self, self.language,
+                              tr("cb.choose", self.language, call=contacts[0].callsign),
+                              [(str(c.dmr_id), contact_text(c)) for c in contacts])
+        if dialog.exec() != ChoiceDialog.DialogCode.Accepted or not dialog.choice:
+            return None
+        return next(c for c in contacts if str(c.dmr_id) == dialog.choice)
+
+    def enter_station(self) -> None:
+        """Station per Rufzeichen oder DMR-ID eingeben und privat anrufen."""
+        from carendmr.digifunk.callback import CallbackError, contact_text, find_stations
+
+        if self.radio is None:
+            return
+        text = self._ask_station()
+        if not text:
+            return
+        try:
+            contacts = find_stations(self.logbook.root, text)
+        except CallbackError as error:
+            self.show_message(str(error))
+            return
+        contact = self._choose_contact(contacts)
+        if contact is not None:
+            self._call(contact.dmr_id, contact.callsign, 2, contact_text(contact))
 
     def send_qrz(self) -> None:
         from carendmr.digifunk.logbook import LogbookError

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.1.245 – DigiFunk: Rückruf – Privatruf oder ihre TG, Station wählen oder eingeben
+
+Wunsch 06.12.2026 (Punkt 4, „wobei die Station ausgewählt oder konkret eingegeben werden kann“).
+
+- **Logbuch-Seite:** markierte Station **„Privat anrufen“** (Privatruf an ihre DMR-ID, mit Rückfrage
+  und Hinweis, dass erst mit PTT gesendet wird) oder **„Auf ihre TG …“** (TG, auf der sie zuletzt
+  gehört wurde). **„Station eingeben …“**: Rufzeichen oder DMR-ID über die Bildschirmtastatur;
+  ein Rufzeichen wird über die RadioID-Kontaktdaten aufgelöst, bei mehreren DMR-IDs folgt eine
+  Auswahl; eine unbekannte DMR-ID ist trotzdem rufbar (`digifunk/callback.py`, liest nur).
+- **Rückweg:** Ein Rückruf merkt sich den Kanal davor (`DigiFunkRadio.return_channel`); die Taste
+  „zurück“ (L1 lang, Esc) führt in der Hauptansicht dorthin. Ein Rückruf wird nicht als „letzter
+  Kanal“ für den Neustart gespeichert. Hauptansicht: „☎ DO4ADK“, „ID … · TS2 · privat · zurück: 262 …“.
+- Neue frei belegbare Funktion **„Rückruf (privat)“**: zuletzt gehörte Station nach Rückfrage privat rufen.
+- Logbuch-Knöpfe zweispaltig (passt auf 1024×600), Drehregler wandert von oben nach unten.
+- Tests: `tests/test_digifunk_rueckruf_021245.py`.
+
 ## 0.2.1.244 – DigiFunk: kurze Durchgänge ausblenden
 
 Wunsch 06.12.2026 (Punkt 3 aus „1–3“).

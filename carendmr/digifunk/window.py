@@ -388,10 +388,39 @@ class DigiFunkWindow(QMainWindow):
         elif action in (Action.WHO_WAS_THAT, Action.INFO, Action.RECORD):
             self.show_message(tr("not_available", self.language))
         elif action is Action.BACK:
-            pass  # Hauptansicht ist die oberste Ebene
+            self.return_from_callback()   # Hauptansicht: nur der Rückweg nach einem Rückruf
+        elif action is Action.CALL_BACK:
+            self.call_back_last()
         else:
             self.radio.perform(action, volume_step=self.settings.settings.volume_step)
         self.refresh()
+
+    def return_from_callback(self) -> None:
+        """Taste „zurück“ in der Hauptansicht: nach Rückruf zum vorigen Kanal (0.2.1.245)."""
+        from carendmr.digifunk.pages import back_label
+
+        channel = self.radio.return_to_previous()
+        if channel is not None:
+            self.show_message(tr("cb.returned", self.language, channel=back_label(channel)))
+
+    def call_back_last(self) -> None:
+        """Taste „Rückruf (privat)“: zuletzt gehörte Station nach Rückfrage privat anrufen."""
+        from carendmr.digifunk.pages import call_private_text
+
+        lang = self.language
+        logbook = self.radio.logbook()
+        if logbook is None:
+            self.show_message(tr("log.not_available", lang))
+            return
+        summary = logbook.last_station()
+        if summary is None:
+            self.show_message(tr("nobody_heard", lang))
+            return
+        name = summary.callsign or str(summary.source_id)
+        if not ConfirmDialog.ask(self, lang, tr("cb.confirm_last", lang, station=name)):
+            return
+        channel = self.radio.call_private(summary.source_id, summary.callsign, summary.last_timeslot)
+        self.show_message(call_private_text(self.radio, channel, lang), seconds=10.0)
 
     def apply_call_filter(self) -> None:
         """Einstellung „Kurze Durchgänge ausblenden“ an Funk und Logbuch geben (0.2.1.244)."""
@@ -627,7 +656,10 @@ class DigiFunkWindow(QMainWindow):
                                    self.settings.settings.volume_step)
         if key == "logbook":
             logbook = self.radio.logbook()
-            return pages.LogbookPage(self, lang, logbook) if logbook is not None else None
+            if logbook is None:
+                return None
+            return pages.LogbookPage(self, lang, logbook, radio=self.radio,
+                                     notify=lambda text: self.show_message(text, seconds=10.0))
         if key == "keys":
             if self.bindings is None:
                 self.bindings = KeyBindings(self.settings.path.parent.parent)
@@ -928,8 +960,18 @@ class DigiFunkWindow(QMainWindow):
             self.channel_label.setText("–")
             self.mode_label.setText("")
         else:
-            self.channel_label.setText(f"TG {channel.talkgroup}  {status.channel_name}".rstrip())
-            self.mode_label.setText(f"TS{channel.timeslot} · {tr(channel.call_type, lang)}")
+            mode = f"TS{channel.timeslot} · {tr(channel.call_type, lang)}"
+            if channel.call_type == "private" and channel.name and channel.name != str(channel.talkgroup) \
+                    and channel.talkgroup != 9990:
+                self.channel_label.setText(f"☎ {channel.name}")      # Privatruf (Rückruf)
+                mode = f"ID {channel.talkgroup} · {mode}"
+            else:
+                self.channel_label.setText(f"TG {channel.talkgroup}  {status.channel_name}".rstrip())
+            if self.radio.return_channel is not None:
+                from carendmr.digifunk.pages import back_label
+
+                mode += " · " + tr("cb.back_to", lang, channel=back_label(self.radio.return_channel))
+            self.mode_label.setText(mode)
 
         for index, (button, slot) in enumerate(zip(self.hot_buttons, self.radio.hotlist()), start=1):
             text = f"{index}: {slot.label()}" if slot else f"{index}: {tr('free_slot', lang)}"

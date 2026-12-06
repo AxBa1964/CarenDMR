@@ -260,6 +260,8 @@ class DigiFunkRadio:
         self.channel: Channel | None = None
         self._muted_volume: int | None = None
         self.min_call_seconds: float = 1.0      # kurze Durchgänge ausblenden (Einstellung)
+        # Rückruf (0.2.1.245): Kanal vor dem ersten Rückruf; „zurück“ führt dorthin.
+        self.return_channel: Channel | None = None
 
     @staticmethod
     def _thread(job: Callable[[], None]) -> None:
@@ -319,7 +321,14 @@ class DigiFunkRadio:
             slots[:len(defaults)] = defaults
         return tuple(slots)
 
-    def select(self, channel: Channel) -> None:
+    def select(self, channel: Channel, *, temporary: bool = False) -> None:
+        """Kanal wählen. ``temporary`` (Rückruf): nicht als letzten Kanal merken,
+        Rückweg zum vorigen Kanal behalten; sonst gilt kein Rückweg mehr."""
+        if temporary:
+            if self.return_channel is None and self.channel is not None:
+                self.return_channel = self.channel
+        else:
+            self.return_channel = None
         if not channel.name:
             # Name einmal beim Wählen nachschlagen – nicht bei jeder Anzeige (0.2.1.216).
             try:
@@ -329,7 +338,7 @@ class DigiFunkRadio:
             if name:
                 channel = Channel(channel.talkgroup, name, channel.timeslot, channel.call_type)
         self.channel = channel
-        if self._on_channel_changed is not None:
+        if self._on_channel_changed is not None and not temporary:
             self._on_channel_changed(self.network, channel)
         backend = self.backend
 
@@ -340,6 +349,29 @@ class DigiFunkRadio:
                 _log.warning("Verbinden fehlgeschlagen (%s): %s", channel.talkgroup, error)
 
         self._run_async(job)
+
+    def call_private(self, dmr_id: int, callsign: str = "", timeslot: int = 2) -> Channel:
+        """Rückruf als Privatruf an eine DMR-ID; gesendet wird erst mit PTT."""
+        if int(dmr_id) <= 0:
+            raise ValueError("DMR-ID fehlt.")
+        channel = Channel(int(dmr_id), callsign or str(dmr_id), timeslot if timeslot in (1, 2) else 2,
+                          "private")
+        self.select(channel, temporary=True)
+        return channel
+
+    def visit_talkgroup(self, talkgroup: int, timeslot: int = 2) -> Channel:
+        """Auf die TG einer gehörten Station wechseln – mit Rückweg wie beim Rückruf."""
+        channel = Channel(int(talkgroup), "", timeslot if timeslot in (1, 2) else 2, "group")
+        self.select(channel, temporary=True)
+        return self.channel or channel
+
+    def return_to_previous(self) -> Channel | None:
+        """Zurück zum Kanal vor dem Rückruf; None, wenn es keinen Rückweg gibt."""
+        channel = self.return_channel
+        if channel is None:
+            return None
+        self.select(channel)
+        return channel
 
     def select_talkgroup(self, talkgroup: int) -> None:
         for channel in self.favorites():
