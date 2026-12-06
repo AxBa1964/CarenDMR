@@ -318,10 +318,12 @@ Hauptansicht, Unterseiten und Dialoge sind graue Knopfraster.
     Verlauf), nur noch **3 Stationen**. Vorschlag: Karte mit Kopf „Zuletzt gehört“ (Uhr-Symbol),
     je Station eine Zeile: Rufzeichen, Name links, „vor 2 Min.“ rechts; Test: Hauptansicht passt
     immer in 600 px Höhe.
-  - **Generell (06.12.): Knöpfe mit Symbol linksbündig** – kleiner Abstand zum Rand, Symbol, dann
-    Text; so stehen Symbole und Texte untereinander (aufgeräumter), z. B. Logbuch, System,
-    Einstellungen. Ausnahmen (entschieden 06.12.): Ziffern/Tastatur, −/+, FAV 1–4 und die
-    Fußzeile (Zurück, OK/Abbrechen, Ja/Nein) bleiben mittig.
+  - **Linksbündig nur in Knopf-Blöcken (06.12., präzisiert):** Knöpfe, die als Liste/Block im
+    Seiteninhalt stehen (z. B. System, Logbuch, Einstellungen), linksbündig – kleiner Abstand zum
+    Rand, Symbol, dann Text, Symbole untereinander. **Mittig bleiben** einzelne Knöpfe und
+    Leisten: Fußzeile (Zurück, OK/Abbrechen, Ja/Nein), Menü unten (Programm beenden, Schließen),
+    Hauptansicht (STUMM, PTT, −/+, FAV 1–4), Ziffernfeld, Tastatur. Erst so beginnen, einzelne
+    Knöpfe danach nach Ansicht am Pi anpassen.
 
 ### Aufbau
 
