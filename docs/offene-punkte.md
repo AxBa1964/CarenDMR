@@ -135,7 +135,8 @@ CarenFM-Freigabe (Abschnitt 4).
       `.venv/bin/python main.py --digifunk-gpio-test` – LEDs, jede Taste 1–12, Drehregler (rechts = +1?)
       melden. Danach `--digifunk`: Drehen blättert, Drücken = Menü, PTT oben/10, LEDs, Lernmodus.
       Pi 06.12.: Prüfwerkzeug ok für Tasten 1–8, Drehregler-Taste, Drehen (±1), beide LEDs, kein
-      SPI-Fehler. Noch: Platz 9–12 (GPIO4, 25, 8, 7) melden sich nicht – verkabelt?
+      SPI-Fehler; 9–12 verkabelt. `--digifunk`: Drehen blättert, Senden geht. Noch: Menü per
+      Drehregler, LEDs im Betrieb, Lernmodus.
 - [ ] **Vorschlag 06.12.: DigiFunk nur einmal starten** – Pi-Test 06.12.: per SSH gestartete 225
       lief neben der Autostart-Instanz (224) → Ton belegt („Wiedergabegerät konnte nicht geöffnet
       werden“), Anmeldung ERROR (gleiche Kennung). Sperre beim Start + Hinweis. Wartet auf Freigabe.
