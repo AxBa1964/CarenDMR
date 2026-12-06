@@ -148,6 +148,10 @@ CarenFM-Freigabe (Abschnitt 4).
 - [ ] **0.2.1.229 Schieberegler** (Pi-Test): Audio-Seite Lautstärke und Mikrofon – Balken mit Griff
       antippen/ziehen; Drehregler: Balken markieren, Drücken (grüner Rand), Drehen stellt, Drücken =
       fertig. Hauptansicht: Lautstärke-Balken per Touch ziehen.
+- [ ] **Fehler 06.12.: DigiFunk vergisst AGC nach „DigiFunk neu starten“** (wartet auf „jetzt umsetzen“) –
+      AGC wird gespeichert (`audio_send.local.json`), aber DigiFunk wendet die gespeicherten Werte beim
+      Start nicht an (die Box tut das in `box/keypad/runner.py`); Empfang startet mit AGC aus. Lösung in
+      `digifunk/radio.py` (`DmrBackend`): beim Start AGC und Lautstärke aus `BoxAudioSettings` setzen. Box bleibt unverändert.
 - [ ] **0.2.1.230 Systeminfo** (Pi-Test): Menü → System → „Systeminfo“ – WLAN mit Signal, Speicher,
       Karte, CPU-Temperatur, Laufzeit, Pi-Modell, Pi OS stimmen? Zurück → Seite System.
 - [ ] **Wünsche 06.12. (Konzept B9, E11, warten auf „jetzt umsetzen“):** Gerätebetrieb ohne Pi-Desktop
