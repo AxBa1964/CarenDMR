@@ -393,6 +393,14 @@ class DigiFunkWindow(QMainWindow):
             self.radio.perform(action, volume_step=self.settings.settings.volume_step)
         self.refresh()
 
+    def apply_call_filter(self) -> None:
+        """Einstellung „Kurze Durchgänge ausblenden“ an Funk und Logbuch geben (0.2.1.244)."""
+        seconds = self.settings.settings.min_call_seconds
+        self.radio.min_call_seconds = seconds
+        logbook = self.radio.logbook()
+        if logbook is not None:
+            logbook.min_call_seconds = seconds
+
     def log_last_qso(self) -> None:
         """Taste „QSO loggen“: zuletzt gehörte Station nach Rückfrage loggen (0.2.1.242)."""
         from carendmr.digifunk.logbook import LogbookError
@@ -885,6 +893,7 @@ class DigiFunkWindow(QMainWindow):
     def refresh(self) -> None:
         import time
 
+        self.apply_call_filter()
         status = self.radio.status()
         self._last_status = status
         self._tx_remaining = self.tx_warning.update(status.transmitting)

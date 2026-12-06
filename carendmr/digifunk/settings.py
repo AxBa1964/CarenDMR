@@ -37,6 +37,8 @@ class DigiFunkSettings:
     voice_echo: bool = True
     # Vorwarnung vor dem Sendezeitlimit in Sekunden, 0 = aus (0.2.1.243)
     tx_warning_seconds: int = 10
+    # Kurze Durchgänge (Antasten) in „Zuletzt gehört“ und Logbuch ausblenden: unter … s, 0 = aus (0.2.1.244)
+    min_call_seconds: int = 1
 
 
 class SettingsStore:
@@ -78,7 +80,16 @@ class SettingsStore:
             tx_warning = base.tx_warning_seconds
         if tx_warning not in WARNING_CHOICES:
             tx_warning = base.tx_warning_seconds
-        return DigiFunkSettings(language=language, tx_warning_seconds=tx_warning, fullscreen=bool(raw.get("fullscreen", True)),
+        from carendmr.digifunk.radio import MIN_CALL_CHOICES
+
+        try:
+            min_call = int(raw.get("min_call_seconds", base.min_call_seconds))
+        except (TypeError, ValueError):
+            min_call = base.min_call_seconds
+        if min_call not in MIN_CALL_CHOICES:
+            min_call = base.min_call_seconds
+        return DigiFunkSettings(language=language, tx_warning_seconds=tx_warning,
+                                min_call_seconds=min_call, fullscreen=bool(raw.get("fullscreen", True)),
                                 volume_step=step, last_channel=channel,
                                 setup_requested=raw.get("setup_requested") is True,
                                 knob_reverse=raw.get("knob_reverse") is True,

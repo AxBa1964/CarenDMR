@@ -95,6 +95,7 @@ class DigiLogbook:
         self.qrz = qrz or QrzLogbookService(self.qrz_path)
         self._station_callsign = station_callsign or self._load_station_callsign
         self.job = BackgroundJob(run_async)
+        self.min_call_seconds: float = 1.0     # kurze Durchgänge ausblenden (0.2.1.244)
 
     # ------------------------------------------------------------ Angaben
     @property
@@ -116,12 +117,22 @@ class DigiLogbook:
         return own
 
     def stations(self, limit: int = STATION_LIMIT) -> tuple:
-        """Zuletzt gehörte Stationen (je Station eine Zeile, neueste zuerst)."""
+        """Zuletzt gehörte Stationen (je Station eine Zeile, neueste zuerst).
+
+        Stationen, von denen nur Durchgänge unter ``min_call_seconds`` kamen (kurz
+        angetastet), fehlen – außer sie sind schon als gearbeitet markiert.
+        """
+        minimum = float(self.min_call_seconds or 0)
         try:
-            return tuple(self.history.list_station_summaries(limit=limit))
+            if minimum <= 0:
+                return tuple(self.history.list_station_summaries(limit=limit))
+            summaries = self.history.list_station_summaries(limit=max(limit * 4, 100))
+            real = {entry.source_id for entry in self.history.list_recent(limit=5000)
+                    if entry.duration_seconds >= minimum}
         except Exception as error:
             _log.warning("Logbuch: Historie nicht lesbar: %s", error)
             return ()
+        return tuple(s for s in summaries if s.source_id in real or s.worked)[:limit]
 
     def qrz_logid(self, summary) -> str:
         if not summary.worked_at or not summary.callsign:

@@ -28,6 +28,13 @@ DEFAULT_CHANNELS = (
     (2623, "NI/HB", 2, "group"),
 )
 VOLUME_MAX = 200
+MIN_CALL_CHOICES = (0, 1, 2, 3)   # kurze Durchgänge ausblenden: unter … s, 0 = alle zeigen
+RECENT_OVERFETCH = 6              # so viel mehr holen, wenn kurze Durchgänge ausgeblendet werden
+
+
+def keep_heard(heard: "Heard", min_seconds: float) -> bool:
+    """Durchgang zeigen? Unbekannte Länge wird immer gezeigt (0.2.1.244)."""
+    return min_seconds <= 0 or heard.duration is None or heard.duration >= min_seconds
 
 
 @dataclass(frozen=True)
@@ -49,6 +56,7 @@ class Heard:
     country: str = ""
     talkgroup: int = 0
     seconds: float = 0.0          # laufend: Dauer; zuletzt gehört: Alter in Sekunden
+    duration: float | None = None  # zuletzt gehört: Länge des Durchgangs (None = unbekannt)
 
 
 @dataclass(frozen=True)
@@ -210,6 +218,7 @@ class DmrBackend:
                 callsign=entry.callsign or str(entry.source_id),
                 name=entry.name, city=entry.city, country=entry.country,
                 talkgroup=int(entry.talkgroup), seconds=_age_seconds(entry.ended_at),
+                duration=float(getattr(entry, "duration_seconds", 0.0) or 0.0),
             ))
         return tuple(entries)
 
@@ -250,6 +259,7 @@ class DigiFunkRadio:
         self._run_async = run_async or self._thread
         self.channel: Channel | None = None
         self._muted_volume: int | None = None
+        self.min_call_seconds: float = 1.0      # kurze Durchgänge ausblenden (Einstellung)
 
     @staticmethod
     def _thread(job: Callable[[], None]) -> None:
@@ -437,10 +447,18 @@ class DigiFunkRadio:
             channel_name=name,
             transmitting=state == "transmitting",
             current=safe(backend.current, None),
-            recent=safe(lambda: backend.recent(recent_count), ()),
+            recent=safe(lambda: self.recent(recent_count), ()),
             volume=safe(backend.volume, 100),
             muted=safe(backend.muted, False),
         )
+
+    def recent(self, count: int = 5) -> tuple[Heard, ...]:
+        """Zuletzt gehört, ohne Durchgänge kürzer als ``min_call_seconds`` (Kerchunks)."""
+        minimum = float(self.min_call_seconds or 0)
+        if minimum <= 0:
+            return tuple(self.backend.recent(count))
+        entries = self.backend.recent(count * RECENT_OVERFETCH)
+        return tuple(h for h in entries if keep_heard(h, minimum))[:count]
 
     def close(self) -> None:
         for backend in self._backends.values():

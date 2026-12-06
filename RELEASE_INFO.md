@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.243
+# CarenDMR 0.2.1.244
+
+DigiFunk: Kurz angetastete Durchgänge (unter 1 s) werden unter „Zuletzt gehört“ und im Logbuch ausgeblendet (einstellbar unter Einstellungen).
+
+Aus 0.2.1.243:
 
 DigiFunk: Kurz vor dem Ende der erlaubten Sendezeit klingt ein leiser Doppelton und die Restzeit wird angezeigt (einstellbar unter Einstellungen, Vorgabe 10 s vorher).
 

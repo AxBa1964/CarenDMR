@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1.244 – DigiFunk: kurze Durchgänge ausblenden
+
+Wunsch 06.12.2026 (Punkt 3 aus „1–3“).
+
+- Durchgänge unter 1 s (nur angetastet, „Kerchunks“) erscheinen nicht mehr unter „Zuletzt gehört“
+  und nicht bei „Wer war das?“. Damit die Liste voll bleibt, werden mehr Einträge geholt
+  (`DigiFunkRadio.recent`, `Heard.duration`).
+- **Logbuch:** Stationen, von denen nur kurze Durchgänge kamen, fehlen in der Liste und bei
+  „QSO loggen“ per Taste/Sprache; schon gearbeitete Stationen bleiben sichtbar.
+- **Einstellungen → „Kurze Durchgänge ausblenden“:** unter 1 s (Vorgabe), 2 s, 3 s, aus
+  (`min_call_seconds`). Gespeichert wird weiterhin alles; der Desktop zeigt unverändert jeden Empfang.
+- Tests: `tests/test_digifunk_kurz_021244.py`.
+
 ## 0.2.1.243 – DigiFunk: Vorwarnung vor dem Sendezeitende
 
 Wunsch 06.12.2026 (Punkt 2 aus „1–3“).

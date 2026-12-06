@@ -760,10 +760,13 @@ class SettingsPage(Page):
         self.tx_warning_button = QPushButton()          # Vorwarnung Sendezeit (0.2.1.243)
         self.tx_warning_button.clicked.connect(self.next_tx_warning)
         column.addWidget(self.tx_warning_button)
+        self.min_call_button = QPushButton()            # kurze Durchgänge (0.2.1.244)
+        self.min_call_button.clicked.connect(self.next_min_call)
         self.tx_limit_label = QLabel()
         self.tx_limit_label.setObjectName("hint")
         self.tx_limit_label.setWordWrap(True)
         column.addWidget(self.tx_limit_label)
+        column.addWidget(self.min_call_button)
         column.addStretch(1)
         self._timer = QTimer(self)
         self._timer.timeout.connect(self.update_texts)
@@ -804,9 +807,19 @@ class SettingsPage(Page):
         self.settings.update(tx_warning_seconds=WARNING_CHOICES[(index + 1) % len(WARNING_CHOICES)])
         self.update_texts()
 
+    def next_min_call(self) -> None:
+        from carendmr.digifunk.radio import MIN_CALL_CHOICES
+
+        current = self.settings.settings.min_call_seconds
+        index = MIN_CALL_CHOICES.index(current) if current in MIN_CALL_CHOICES else 0
+        self.settings.update(min_call_seconds=MIN_CALL_CHOICES[(index + 1) % len(MIN_CALL_CHOICES)])
+        self.update_texts()
+
     def update_texts(self) -> None:
         current = self.settings.settings
         lang = self.language
+        self.min_call_button.setText(tr("set.min_call", lang, seconds=current.min_call_seconds)
+                                     if current.min_call_seconds else tr("set.min_call_off", lang))
         seconds = current.tx_warning_seconds
         self.tx_warning_button.setText(tr("set.tx_warning", lang, seconds=seconds) if seconds
                                        else tr("set.tx_warning_off", lang))

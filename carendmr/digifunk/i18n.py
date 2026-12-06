@@ -231,6 +231,8 @@ TEXTS: dict[str, dict[str, str]] = {
     "set.tx_warning_off": {"de": "Vorwarnung vor Sendezeitende: aus", "en": "Transmit time warning: off"},
     "set.tx_limit": {"de": "Sendezeitlimit: {seconds} s (Ton und Restzeit kurz vor dem Ende).", "en": "Transmit time limit: {seconds} s (tone and time left shortly before the end)."},
     "set.tx_unlimited": {"de": "Sendezeit ist unbegrenzt – keine Vorwarnung.", "en": "Transmit time is unlimited – no warning."},
+    "set.min_call": {"de": "Kurze Durchgänge ausblenden: unter {seconds} s", "en": "Hide short transmissions: under {seconds} s"},
+    "set.min_call_off": {"de": "Kurze Durchgänge ausblenden: aus", "en": "Hide short transmissions: off"},
     # Kachel-Menü (0.2.1.241)
     "tile.favorites": {"de": "Favoriten", "en": "Favorites"},
     "tile.audio": {"de": "Audio", "en": "Audio"},
