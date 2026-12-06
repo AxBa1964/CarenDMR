@@ -40,6 +40,9 @@ Zurzeit keine.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
+- [ ] **Wunsch 06.12.: Drehregler lang = ganz zurück in die Hauptansicht** – aus jeder Tiefe (Seite,
+      Auswahlliste, Rückfrage, Menü) alles schließen. Doppelklick bleibt genau eine Ebene zurück.
+      Weg: in `window.handle_panel_event` alle offenen Dialoge schließen, `open_menu` nicht neu öffnen.
 - [ ] **Konzept E11, B9 und Ansagen (06.12.):** Gerätebetrieb ohne Pi-Desktop + Tastengriff zum
       Desktop; Ansagen (Piper); Sprachsteuerung „Hey Digi“ (Idee, Befehle sammeln).
       Claude klärt erst den Weg und stellt ihn vor.
