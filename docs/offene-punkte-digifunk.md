@@ -63,8 +63,8 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       mit Grund, Statuszeile „neuer Versuch in … s“; wieder verbinden → „Wieder verbunden: …“, Empfang geht?
 - [ ] **0.2.1.251 Pakete:** Paket speichern/laden, Stick einstecken → „Weitergeben …“/„Holen …“ geht; Gerät
       sichern, laden → Neustart, Passwort bleibt; Paket in Carens Box „Sicherung einspielen“ → FAV da, FM bleibt?
-- [ ] **0.2.1.252 Tastengriff zum Desktop:** Pi 06.12.: keine Rückfrage. Protokoll: seit 14:45 **kein einziges**
-      Bedienfeld-Ereignis (auch kein Drehen) → erst `--digifunk-gpio-test` (R1, R6, Drehregler); Strg+Alt+D prüfen.
+- [ ] **0.2.1.252 Tastengriff zum Desktop:** R1 + R6 Pi 06.12. ok (Rückfrage, Desktop; vorher Massekabel ab).
+      Offen nur noch: Strg+Alt+D an der USB-Tastatur.
 - [ ] **0.2.1.253 Neustart/Herunterfahren:** Pi 06.12. (0.2.1.252): taten nichts. Jetzt mit Grund in der
       Meldung; ggf. Freigabe nach Pi-Anleitung Abschnitt 16.
 - [ ] **0.2.1.241 Kachel-Menü:** Menü als 4×2 Kacheln mit Symbolen, Kopfzeile mit Status. Drehen wandert
