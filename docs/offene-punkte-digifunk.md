@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.261. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.262. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -78,6 +78,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 - [ ] **0.2.1.259 Nachtbetrieb:** Beginn in 2, Ende in 5 Min.: leiser, dunkler, danach wie vorher? Fehlertext „nicht gedimmt“ melden.
 - [ ] **0.2.1.260 Ampel:** Statusleiste „● 42 ms“ grün? WLAN kurz trennen → gelb/rot mit Grund, danach wieder grün?
 - [ ] **0.2.1.261 Mitschnitte:** Taste mit „Nochmal hören“ belegen: letzter Durchgang sauber? Audio → Mitschnitte → Abspielen/Stopp.
+- [ ] **0.2.1.262 Serverwechsel:** Einstellungen → ein; in `brandmeister.local.json` testweise master1 eintragen: Anmeldung ok, TGs kommen? (Analyse A5)
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
@@ -108,8 +109,6 @@ Vorschlag (Nutzen hoch und Aufwand klein zuerst); Nummern bleiben fest, Erledigt
 
 3. [ ] **Rufzeichen suchen und melden** (N) – hoch / klein–mittel: live melden über den Last-Heard-Feed ja,
        Vergangenheit nein (nur eigenes Mitschreiben); „angemeldet“ nur für Hotspot/Relais. Analyse A3.
-5. [ ] **Automatischer Serverwechsel** (C) – hoch / mittel: Ausweichen auf master1; Passwort/statische TGs dort
-       per Pi-Test prüfen. Voraussetzung Verbindungsüberwachung (0.2.1.250). Analyse A5.
 10. [ ] **Statistik und Diplome** (C) – mittel / mittel: Länder (aus den Kontakten), Sendezeit, QSO-Zahl,
         Ansage „neues Land!“.
 11. [ ] **Rauschunterdrückung beim Senden** (C) – mittel / mittel: WebRTC-Rauschunterdrückung aus `livekit`

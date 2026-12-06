@@ -276,8 +276,15 @@ class DigiFunkWindow(QMainWindow):
         from carendmr.digifunk.connection import ConnectionWatch
 
         # Verbindungsüberwachung: Abriss melden und selbst neu verbinden (0.2.1.250)
-        self.connection = ConnectionWatch(self.radio, language=lambda: self.language)
+        from carendmr.digifunk.server_switch import ServerSwitch
+
+        # Automatischer Serverwechsel (0.2.1.262), nur wenn eingeschaltet
+        self.server_switch = ServerSwitch(self.settings.path.parent.parent, lambda: self.settings.settings,
+                                          self.settings.update)
+        self.connection = ConnectionWatch(self.radio, language=lambda: self.language,
+                                          switcher=self.server_switch)
         self._connection_checked = 0.0
+        self._alternate_host: str | None = None     # Ausweichserver für die Statuszeile
         from carendmr.digifunk.link_quality import LinkQuality
 
         self.link = LinkQuality(self.radio.link_client, statistics=self.radio.receive_statistics)
@@ -595,8 +602,14 @@ class DigiFunkWindow(QMainWindow):
                 self.connection.tick()
             except Exception as error:
                 _log.warning("Verbindungsüberwachung: %s", error)
-        for text in self.connection.take_notices():
+        notices = self.connection.take_notices()
+        for text in notices:
             self.round_notice(text)        # anzeigen, bei Quittung „Sprache“ auch sprechen
+        if notices or force or self._alternate_host is None:
+            try:
+                self._alternate_host = self.server_switch.on_alternate()
+            except Exception:
+                self._alternate_host = ""
 
     def round_notice(self, text: str) -> None:
         """Funkrunde: immer anzeigen (länger), gesprochen, wenn die Quittung Sprache nutzt."""
@@ -942,7 +955,8 @@ class DigiFunkWindow(QMainWindow):
 
         return pages.SettingsPage(parent, self.language, self.settings, on_change=self.voice_settings_changed,
                                   voice_state=self.voice_state, tx_limit=self.radio.tx_limit_seconds,
-                                  blocklist=self.radio.blocklist, backlight=self.night.backlight)
+                                  blocklist=self.radio.blocklist, backlight=self.night.backlight,
+                                  server_switch=self.server_switch)
 
     def open_page(self, key: str) -> bool:
         """Seite zeigen; True, wenn sie mit „Zurück“ verlassen wurde (→ Menü)."""
@@ -1295,6 +1309,8 @@ class DigiFunkWindow(QMainWindow):
         state_text = tr(f"state.{status.state}", lang) if status.state in (
             "disconnected", "connecting", "connected", "transmitting", "error") else status.state
         extra = self.connection.status_text()
+        if not extra and self._alternate_host:
+            extra = tr("conn.on_alternate", lang, host=self._alternate_host.split(".")[0])
         self.state_label.setText(
             f"<span style='color:{dot}'>●</span> {status.network.upper()} · {state_text}"
             + (f" · {extra}" if extra else ""))
@@ -1450,6 +1466,11 @@ def run_digifunk(project_root: Path, *, windowed: bool = False) -> int:
     run_first_run_if_needed(root, settings, fullscreen=settings.settings.fullscreen and not windowed)
     from carendmr.digifunk.blocklist import Blocklist
 
+    from carendmr.digifunk.server_switch import ServerSwitch
+
+    home = ServerSwitch(root, lambda: settings.settings, settings.update).restore_home()
+    if home:
+        _log.info("Start: wieder am eigenen Server %s", home)
     radio = DigiFunkRadio({"dmr": DmrBackend(root)}, favorites=BoxFavoritesService(root),
                           on_channel_changed=remember_channel(settings), blocklist=Blocklist(root))
     from carendmr.digifunk.panel import open_panel

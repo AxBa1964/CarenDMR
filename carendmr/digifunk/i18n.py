@@ -426,6 +426,15 @@ TEXTS: dict[str, dict[str, str]] = {
     "clip.confirm_remove": {"de": "Mitschnitt {station} von {time} Uhr löschen?", "en": "Delete recording {station} from {time}?"},
     "clip.unavailable": {"de": "Mitschnitte sind hier nicht verfügbar.", "en": "Recordings are not available here."},
     "clip.failed": {"de": "Abspielen nicht möglich: {error}", "en": "Cannot play: {error}"},
+    # Serverwechsel (0.2.1.262)
+    "set.server_on": {"de": "Automatischer Serverwechsel: ein", "en": "Automatic server change: on"},
+    "set.server_off": {"de": "Automatischer Serverwechsel: aus", "en": "Automatic server change: off"},
+    "set.server_hint": {"de": "Antwortet der BrandMeister-Server nach einem Abriss auch nach drei Versuchen nicht, weicht DigiFunk auf den anderen deutschen Master aus (master1 ↔ master2). Lehnt der die Anmeldung ab, geht es sofort zurück. Beim nächsten Start gilt wieder der eigene Server.", "en": "If the BrandMeister server does not answer after a drop-out and three retries, DigiFunk switches to the other German master (master1 ↔ master2). If that one rejects the login, it goes straight back. On the next start the own server applies again."},
+    "set.server_unsupported": {"de": "Automatischer Serverwechsel: nur bei master1/master2", "en": "Automatic server change: only with master1/master2"},
+    "conn.switching": {"de": "Server antwortet nicht – versuche {host} …", "en": "Server does not answer – trying {host} …"},
+    "conn.switched": {"de": "Auf Ausweichserver {host} gewechselt.", "en": "Switched to fallback server {host}."},
+    "conn.switch_rejected": {"de": "{host} hat die Anmeldung abgelehnt – zurück zu {home}, kein weiterer Wechsel.", "en": "{host} rejected the login – back to {home}, no further change."},
+    "conn.on_alternate": {"de": "Ausweichserver {host}", "en": "fallback server {host}"},
     # Kachel-Menü (0.2.1.241)
     "tile.favorites": {"de": "Favoriten", "en": "Favorites"},
     "tile.audio": {"de": "Audio", "en": "Audio"},

@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.1.262 – DigiFunk: automatischer Serverwechsel (Idee 5)
+
+Wunsch 06.12.2026 („3 - 9 jetzt umsetzen“), Analyse A5.
+
+- Neu `digifunk/server_switch.py`: Bleibt der BrandMeister-Master nach einem Abriss auch nach drei
+  Neuversuchen (≈ 35 s) stumm, weicht DigiFunk auf den anderen deutschen Master aus
+  (master2 ↔ master1, `brandmeister/masters.py`). Meldungen: „Server antwortet nicht – versuche …“,
+  „Auf Ausweichserver … gewechselt.“; Statuszeile „Ausweichserver master1“.
+- Kein Wechsel bei „Internet nicht erreichbar“, abgelehnter Anmeldung oder fehlender Station und
+  nicht bei eigenem Server (z. B. UDPProvider auf 127.0.0.1).
+- **Nicht belegt**, ob das Hotspot-Kennwort auf beiden Mastern gilt: Lehnt der Ausweichserver ab,
+  geht es sofort zurück und in dieser Sitzung wird nicht mehr gewechselt. Beim nächsten Start gilt
+  wieder der eigene Server. Darum Vorgabe **aus** – Einstellungen → „Automatischer Serverwechsel“.
+- Geändert werden nur Host/Port in `config/brandmeister.local.json` über die vorhandene
+  `BrandMeisterConfigStore`; alle anderen Angaben bleiben. `ConnectionWatch` bekommt den Wechsel als
+  Zusatz (`switcher`), Box-Code unverändert.
+- Tests: `tests/test_digifunk_serverwechsel_021262.py`.
+
 ## 0.2.1.261 – DigiFunk: Mitschnitte und „Nochmal hören“ (Idee 6)
 
 Wunsch 06.12.2026 („3 - 9 jetzt umsetzen“).

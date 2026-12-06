@@ -50,8 +50,11 @@ class ConnectionWatch:
     def __init__(self, radio, *, language: Callable[[], str] = lambda: "de",
                  clock: Callable[[], float] = time.monotonic,
                  retry_delays: tuple[float, ...] = RETRY_DELAYS,
-                 run_async: Callable[[Callable[[], None]], None] | None = None) -> None:
+                 run_async: Callable[[Callable[[], None]], None] | None = None,
+                 switcher=None) -> None:
         self._radio = radio
+        self.switcher = switcher             # automatischer Serverwechsel (0.2.1.262) oder None
+        self._reason = "unknown"
         self._language = language
         self._clock = clock
         self._delays = tuple(retry_delays) or (30.0,)
@@ -118,7 +121,8 @@ class ConnectionWatch:
             self._attempt = 0
             self._next_try = now + self._delays[0]
             lang = self._language()
-            reason = tr(f"conn.reason.{reason_key(message)}", lang)
+            self._reason = reason_key(message)
+            reason = tr(f"conn.reason.{self._reason}", lang)
             _log.warning("Verbindung verloren: %s", message)
             self._notify(tr("conn.lost" if self._ever_connected else "conn.none", lang, reason=reason))
             return
@@ -136,6 +140,8 @@ class ConnectionWatch:
             except Exception as error:
                 _log.warning("Neu verbinden fehlgeschlagen: %s", error)
                 ok = False
+            if not ok:
+                ok = self._try_other_server()
             if ok:
                 self._restored()
             else:
@@ -143,6 +149,47 @@ class ConnectionWatch:
                 self._next_try = self._clock() + delay
         finally:
             self._busy.clear()
+
+    def _last_reason(self) -> str:
+        try:
+            _state, message = self._radio.backend.state()
+        except Exception:
+            return self._reason
+        return reason_key(message) if message else self._reason
+
+    def _try_other_server(self) -> bool:
+        """Nach ``SWITCH_AFTER_ATTEMPTS`` Fehlversuchen auf den anderen Master ausweichen.
+
+        Lehnt der die Anmeldung ab, sofort zurück zum vorigen Server (Kennwort gilt dort nicht).
+        """
+        from carendmr.digifunk.i18n import tr
+        from carendmr.digifunk.server_switch import NO_SWITCH_REASONS, SWITCH_AFTER_ATTEMPTS
+
+        switcher = self.switcher
+        if switcher is None or not switcher.enabled or self._attempt < SWITCH_AFTER_ATTEMPTS:
+            return False
+        reason = self._last_reason()
+        if reason in NO_SWITCH_REASONS:
+            return False
+        before = switcher.current()
+        host = switcher.switch()
+        if host is None:
+            return False
+        lang = self._language()
+        self._notify(tr("conn.switching", lang, host=host))
+        try:
+            ok = bool(self._radio.reconnect())
+        except Exception as error:
+            _log.warning("Ausweichserver %s: %s", host, error)
+            ok = False
+        if ok:
+            self._notify(tr("conn.switched", lang, host=host))
+            return True
+        if self._last_reason() == "rejected":
+            switcher.blocked = True
+            home = switcher.restore_home() or (before[0] if before else "")
+            self._notify(tr("conn.switch_rejected", lang, host=host, home=home))
+        return False
 
     def _restored(self) -> None:
         from carendmr.digifunk.i18n import tr

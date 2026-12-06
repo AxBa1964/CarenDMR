@@ -874,9 +874,11 @@ class SettingsPage(Page):
     def __init__(self, parent: QWidget | None, language: str, settings, *,
                  on_change: Callable[[], None] | None = None,
                  voice_state: Callable[[], str] | None = None,
-                 tx_limit: Callable[[], int] | None = None, blocklist=None, backlight=None) -> None:
+                 tx_limit: Callable[[], int] | None = None, blocklist=None, backlight=None,
+                 server_switch=None) -> None:
         super().__init__(parent, language, tr("page.settings", language))
         self.settings = settings
+        self.server_switch = server_switch
         self.blocklist = blocklist
         self.backlight = backlight
         self.on_change = on_change
@@ -923,6 +925,15 @@ class SettingsPage(Page):
         self.blocklist_button.clicked.connect(self.open_blocklist)
         self.blocklist_button.setVisible(blocklist is not None)
         column.addWidget(self.blocklist_button)
+        self.server_button = QPushButton()              # Serverwechsel (0.2.1.262)
+        self.server_button.setCheckable(True)
+        self.server_button.clicked.connect(self.toggle_server)
+        self.server_hint = QLabel(tr("set.server_hint", language))
+        self.server_hint.setObjectName("hint")
+        self.server_hint.setWordWrap(True)
+        for widget in (self.server_button, self.server_hint):
+            widget.setVisible(server_switch is not None)
+            column.addWidget(widget)
         column.addStretch(1)
         self._timer = QTimer(self)
         self._timer.timeout.connect(self.update_texts)
@@ -986,6 +997,10 @@ class SettingsPage(Page):
         self.settings.update(min_call_seconds=MIN_CALL_CHOICES[(index + 1) % len(MIN_CALL_CHOICES)])
         self.update_texts()
 
+    def toggle_server(self) -> None:
+        self.settings.update(server_auto=not self.settings.settings.server_auto)
+        self.update_texts()
+
     def open_night(self) -> None:
         page = NightPage(self, self.language, self.settings, backlight=self.backlight)
         if self.isFullScreen():
@@ -1012,6 +1027,12 @@ class SettingsPage(Page):
             self.blocklist_button.setText(tr("set.blocklist", lang, count=len(self.blocklist)))
         self.night_button.setText(tr("set.night", lang, start=current.night_start, end=current.night_end)
                                   if current.night_enabled else tr("set.night_off", lang))
+        if self.server_switch is not None:
+            supported = self.server_switch.alternative() is not None or bool(self.server_switch.on_alternate())
+            self.server_button.setEnabled(supported)
+            self.server_button.setChecked(supported and current.server_auto)
+            self.server_button.setText(tr("set.server_unsupported", lang) if not supported else
+                                       tr("set.server_on" if current.server_auto else "set.server_off", lang))
         self.min_call_button.setText(tr("set.min_call", lang, seconds=current.min_call_seconds)
                                      if current.min_call_seconds else tr("set.min_call_off", lang))
         seconds = current.tx_warning_seconds

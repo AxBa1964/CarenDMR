@@ -64,6 +64,7 @@ KEY_ICONS: dict[str, str] = {
     "night.dim_on": "monitor", "night.dim_off": "monitor",
     "audio.clips": "replay", "clip.play": "replay", "clip.stop": "cancel", "clip.remove": "delete",
     "clip.on": "record", "clip.off": "record", "clip.days": "calendar", "clip.days_one": "calendar",
+    "set.server_on": "server", "set.server_off": "server", "set.server_unsupported": "server",
 }
 DANGER = {"sys.shutdown", "sys.reboot", "quit", "delete", "fav.remove", "pkg.remove", "rnd.remove",
           "clip.remove"}
@@ -74,6 +75,7 @@ TOGGLES = {
     "log.udp_on", "log.udp_off", "log.qrz_on", "log.qrz_off", "rnd.switch_on", "rnd.switch_off",
     "rnd.enabled_on", "rnd.enabled_off", "rnd.record", "rnd.record_off",
     "night.on", "night.off", "night.dim_on", "night.dim_off", "clip.on", "clip.off",
+    "set.server_on", "set.server_off", "set.server_unsupported",
 }
 
 

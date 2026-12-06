@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.261
+# CarenDMR 0.2.1.262
+
+DigiFunk: automatischer Serverwechsel (einschaltbar unter Einstellungen) – antwortet der BrandMeister-Server nach einem Abriss nicht mehr, weicht DigiFunk auf den anderen deutschen Master aus; lehnt der die Anmeldung ab, geht es sofort zurück.
+
+Aus 0.2.1.261:
 
 DigiFunk: Mitschnitte – jeder empfangene Durchgang wird für einige Tage gespeichert; „Nochmal hören“ (auf eine Taste legbar) spielt den letzten ab. Liste, Abspielen und Löschfrist unter Menü → Audio → Mitschnitte.
 

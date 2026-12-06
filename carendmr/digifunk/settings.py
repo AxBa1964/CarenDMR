@@ -53,6 +53,10 @@ class DigiFunkSettings:
     # Mitschnitte je Durchgang (Idee 6, 0.2.1.261): Ringspeicher mit Löschfrist in Tagen
     clips_enabled: bool = True
     clips_days: int = 7
+    # Automatischer Serverwechsel (Idee 5, 0.2.1.262): Vorgabe aus, bis der Pi-Test zeigt,
+    # dass das Kennwort auf beiden Mastern gilt. server_home = eigener Server während des Ausweichens.
+    server_auto: bool = False
+    server_home: str = ""
 
 
 class SettingsStore:
@@ -138,7 +142,10 @@ class SettingsStore:
             clips_days = base.clips_days
         if clips_days not in RETENTION_CHOICES:
             clips_days = base.clips_days
-        return DigiFunkSettings(clips_enabled=raw.get("clips_enabled") is not False, clips_days=clips_days,
+        home = raw.get("server_home")
+        return DigiFunkSettings(server_auto=raw.get("server_auto") is True,
+                                server_home=home.strip().lower() if isinstance(home, str) else "",
+                                clips_enabled=raw.get("clips_enabled") is not False, clips_days=clips_days,
                                 night_enabled=raw.get("night_enabled") is True,
                                 night_start=clock("night_start", base.night_start),
                                 night_end=clock("night_end", base.night_end),
