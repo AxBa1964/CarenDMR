@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Callable
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import QSize, Qt
 from PySide6.QtGui import QKeyEvent
 from PySide6.QtWidgets import (
     QDialog,
@@ -25,6 +25,7 @@ from PySide6.QtWidgets import (
 )
 
 from carendmr.digifunk.i18n import tr
+from carendmr.digifunk.look import apply_look, page_header, ui_icon
 from carendmr.digifunk.style import MAX_TALKGROUP_DIGITS, STYLE
 
 
@@ -35,17 +36,23 @@ class NumberPad(QDialog):
         super().__init__(parent)
         self.setWindowTitle(tr("enter_tg", language))
         self.setModal(True)
+        self.language = language
         self.value = first_digit[:MAX_TALKGROUP_DIGITS]
         layout = QVBoxLayout(self)
         self.display = QLabel(self.value or "–")
-        self.display.setObjectName("channel")
+        self.display.setObjectName("display")
         self.display.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        layout.addWidget(QLabel(tr("enter_tg", language)))
+        heading = QLabel(tr("enter_tg", language))
+        heading.setObjectName("title")
+        layout.addWidget(page_header("favorites", heading, icon="keyboard"))
         layout.addWidget(self.display)
         grid = QGridLayout()
         for index, digit in enumerate("123456789"):
             grid.addWidget(self._digit_button(digit), index // 3, index % 3)
         delete = QPushButton(tr("delete", language))
+        delete.setIcon(ui_icon("backspace"))          # löscht eine Ziffer – kein Warnrot
+        delete.setIconSize(QSize(28, 28))
+        delete.setProperty("looked", True)
         delete.clicked.connect(self.delete_digit)
         grid.addWidget(delete, 3, 0)
         grid.addWidget(self._digit_button("0"), 3, 1)
@@ -57,8 +64,13 @@ class NumberPad(QDialog):
         cancel.clicked.connect(self.reject)
         layout.addWidget(cancel)
 
+    def showEvent(self, event) -> None:  # noqa: N802
+        apply_look(self, self.language)
+        super().showEvent(event)
+
     def _digit_button(self, digit: str) -> QPushButton:
         button = QPushButton(digit)
+        button.setObjectName("digit")
         button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         button.clicked.connect(lambda: self.add_digit(digit))
         return button
@@ -85,6 +97,18 @@ class NumberPad(QDialog):
             self.accept()
         else:
             super().keyPressEvent(event)
+
+
+def fit_text(text: str, width: int, measure: Callable[[str], int]) -> str:
+    """Vorne Wörter weglassen, bis der Text passt: „Lautstärke 100 %“ → „100 %“.
+
+    So bleibt im schmalen Regler der Hauptansicht immer der Wert sichtbar
+    (vorher abgeschnitten zu „tärke 100 %“).
+    """
+    words = text.split(" ")
+    while len(words) > 1 and measure(" ".join(words)) > width:
+        words = words[1:]
+    return " ".join(words)
 
 
 class LevelSlider(QProgressBar):
@@ -167,7 +191,8 @@ class LevelSlider(QProgressBar):
         else:
             area = self.rect().adjusted(x + width + margin, 0, -margin, 0)
             align = Qt.AlignmentFlag.AlignRight
-        painter.drawText(area, int(align | Qt.AlignmentFlag.AlignVCenter), self.format())
+        text = fit_text(self.format(), area.width(), painter.fontMetrics().horizontalAdvance)
+        painter.drawText(area, int(align | Qt.AlignmentFlag.AlignVCenter), text)
         painter.end()
 
     def mousePressEvent(self, event) -> None:  # noqa: N802
@@ -217,7 +242,14 @@ def make_scroll(layout_parent) -> tuple[QScrollArea, QVBoxLayout]:
 
 
 class FocusDialog(QDialog):
-    """Pfeil hoch/runter wie Tab; die fokussierte Schaltfläche bleibt sichtbar."""
+    """Pfeil hoch/runter wie Tab; die fokussierte Schaltfläche bleibt sichtbar.
+
+    Beim Zeigen bekommen alle Knöpfe Symbol und Rolle (``look.apply_look``).
+    """
+
+    def showEvent(self, event) -> None:  # noqa: N802
+        apply_look(self, getattr(self, "language", "de"))
+        super().showEvent(event)
 
     def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
         if event.key() == Qt.Key.Key_Down:
@@ -244,12 +276,20 @@ class ConfirmDialog(FocusDialog):
 
     def __init__(self, parent: QWidget | None, language: str, question: str) -> None:
         super().__init__(parent)
+        self.language = language
         self.setModal(True)
         self.setStyleSheet(STYLE)
         layout = QVBoxLayout(self)
+        top = QHBoxLayout()
+        sign = QLabel()
+        sign.setPixmap(ui_icon("question").pixmap(56, 56))
+        sign.setFixedSize(56, 56)
         text = QLabel(question)
+        text.setObjectName("question")
         text.setWordWrap(True)
-        layout.addWidget(text)
+        top.addWidget(sign, 0, Qt.AlignmentFlag.AlignVCenter)
+        top.addWidget(text, 1)
+        layout.addLayout(top)
         row = QHBoxLayout()
         self.yes_button = QPushButton(tr("yes", language))
         self.no_button = QPushButton(tr("no", language))
@@ -278,10 +318,11 @@ class TextDialog(QDialog):
         self.setWindowTitle(title)
         self.setStyleSheet(STYLE)
         self.resize(1024, 600)
+        self.language = language
         layout = QVBoxLayout(self)
         heading = QLabel(title)
         heading.setObjectName("title")
-        layout.addWidget(heading)
+        layout.addWidget(page_header("dialog", heading, icon="keyboard"))
         self.edit = QLineEdit(value)
         self.edit.setAccessibleName(title)
         if secret:
@@ -307,6 +348,10 @@ class TextDialog(QDialog):
         layout.addLayout(row)
         self.edit.setFocus()
 
+    def showEvent(self, event) -> None:  # noqa: N802
+        apply_look(self, self.language)
+        super().showEvent(event)
+
     @property
     def text(self) -> str:
         return self.edit.text().strip()
@@ -321,16 +366,21 @@ class ChoiceDialog(FocusDialog):
         self.setModal(True)
         self.setWindowTitle(title)
         self.setStyleSheet(STYLE)
+        self.language = language
         self.choice = ""
         self.resize(700, 520)
         layout = QVBoxLayout(self)
         heading = QLabel(title)
         heading.setObjectName("title")
-        layout.addWidget(heading)
+        layout.addWidget(page_header("dialog", heading, icon="select"))
         _area, column = make_scroll(layout)
         self.buttons: dict[str, QPushButton] = {}
         for key, label in options:
             button = QPushButton(("✓ " if key == current else "") + label)
+            button.setProperty("looked", True)          # Auswahl, keine Aktion: ohne Symbol
+            if key == current:
+                button.setCheckable(True)
+                button.setChecked(True)
             button.clicked.connect(lambda _=False, k=key: self._choose(k))
             column.addWidget(button)
             self.buttons[key] = button
@@ -347,7 +397,12 @@ class ChoiceDialog(FocusDialog):
 
 
 class Page(FocusDialog):
-    """Menüseite im Vollbild-Format: Titel, Meldung, Inhalt, „Zurück“."""
+    """Menüseite im Vollbild-Format: Kopfzeile (Kachelfarbe + Symbol), Meldung, Inhalt, „Zurück“.
+
+    ``TILE`` nennt die Kachel, deren Farbe und Symbol die Kopfzeile trägt.
+    """
+
+    TILE = ""
 
     def __init__(self, parent: QWidget | None, language: str, title: str) -> None:
         super().__init__(parent)
@@ -358,15 +413,13 @@ class Page(FocusDialog):
         self.resize(1024, 600)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(10, 8, 10, 8)
-        head = QHBoxLayout()
         self.title_label = QLabel(title)
         self.title_label.setObjectName("title")
         self.message_label = QLabel()
         self.message_label.setObjectName("message")
         self.message_label.setWordWrap(True)
-        head.addWidget(self.title_label)
-        head.addWidget(self.message_label, 1)
-        outer.addLayout(head)
+        self.header = page_header(self.TILE, self.title_label, self.message_label)
+        outer.addWidget(self.header)
         self.body = QHBoxLayout()
         outer.addLayout(self.body, 1)
         self.footer = QHBoxLayout()

@@ -22,6 +22,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QMainWindow,
     QPushButton,
+    QFrame,
     QSizePolicy,
     QToolButton,
     QVBoxLayout,
@@ -33,6 +34,7 @@ from carendmr.digifunk.bindings import KeyBindings
 from carendmr.digifunk.contacts import ContactsState, ContactUpdater, format_updated
 from carendmr.digifunk.dialogs import ConfirmDialog, FocusDialog, LevelSlider, NumberPad
 from carendmr.digifunk.i18n import tr
+from carendmr.digifunk.look import apply_look, ui_icon
 from carendmr.digifunk.panel import Panel, PanelEvent
 from carendmr.digifunk.radio import VOLUME_MAX, Channel, DigiFunkRadio, RadioStatus, format_age
 from carendmr.digifunk.settings import LastChannel, SettingsStore
@@ -152,6 +154,7 @@ class MenuDialog(FocusDialog):
                  contacts: ContactsState | None = None, focus: str = "favorites",
                  status: RadioStatus | None = None) -> None:
         super().__init__(parent)
+        self.language = language
         self.setWindowTitle(tr("menu", language))
         self.setStyleSheet(STYLE)
         self.resize(1024, 600)
@@ -304,15 +307,20 @@ class DigiFunkWindow(QMainWindow):
         layout = QVBoxLayout(root)
         layout.setContentsMargins(10, 8, 10, 8)
 
-        top = QHBoxLayout()
+        top_bar = QFrame()                       # Statusleiste wie die Kopfzeile der Seiten
+        top_bar.setObjectName("topbar")
+        top = QHBoxLayout(top_bar)
+        top.setContentsMargins(12, 4, 4, 4)
         self.state_label = QLabel()
         self.clock_label = QLabel()
         self.menu_button = QPushButton()
+        self.menu_button.setProperty("role", "menu")
+        self.menu_button.setMinimumWidth(150)
         self.menu_button.clicked.connect(lambda: self.trigger(Action.MENU))
         top.addWidget(self.state_label, 1)
         top.addWidget(self.clock_label)
         top.addWidget(self.menu_button)
-        layout.addLayout(top)
+        layout.addWidget(top_bar)
 
         channel_row = QHBoxLayout()
         self.channel_label = QLabel()
@@ -326,6 +334,9 @@ class DigiFunkWindow(QMainWindow):
         self.hot_buttons: list[QPushButton] = []
         for index, action in enumerate(HOTLIST_ACTIONS):
             button = QPushButton()
+            button.setObjectName("hot")
+            button.setIcon(ui_icon("star"))
+            button.setIconSize(QSize(24, 24))
             button.clicked.connect(lambda _=False, a=action: self.trigger(a))
             self.hot_buttons.append(button)
             hot_row.addWidget(button)
@@ -341,6 +352,7 @@ class DigiFunkWindow(QMainWindow):
         layout.addWidget(self.station_label)
 
         self.recent_label = QLabel()
+        self.recent_label.setObjectName("recent")
         self.recent_label.setWordWrap(True)
         self.recent_label.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
         layout.addWidget(self.recent_label, 1)
@@ -350,19 +362,27 @@ class DigiFunkWindow(QMainWindow):
         layout.addWidget(self.message_label)
 
         bottom = QHBoxLayout()
-        self.volume_down = QPushButton("−")
+        self.volume_down = QPushButton()
+        self.volume_down.setIcon(ui_icon("minus"))
+        self.volume_down.setIconSize(QSize(26, 26))
+        self.volume_down.setAccessibleName(f"{tr('volume', self.language)} −")
         self.volume_down.clicked.connect(lambda: self.trigger(Action.VOLUME_DOWN))
         self.volume_bar = LevelSlider(0, VOLUME_MAX, self.settings.settings.volume_step,
                                       self._slide_volume,
                                       lambda v: f"{tr('volume', self.language)} {v} %")
         self.volume_bar.setFocusPolicy(Qt.FocusPolicy.NoFocus)   # Hauptansicht: Touch und +/−
-        self.volume_up = QPushButton("+")
+        self.volume_up = QPushButton()
+        self.volume_up.setIcon(ui_icon("plus"))
+        self.volume_up.setIconSize(QSize(26, 26))
+        self.volume_up.setAccessibleName(f"{tr('volume', self.language)} +")
         self.volume_up.clicked.connect(lambda: self.trigger(Action.VOLUME_UP))
         self.mute_button = QPushButton()
         self.mute_button.setCheckable(True)
         self.mute_button.clicked.connect(lambda: self.trigger(Action.MUTE))
         self.ptt_button = QPushButton()
         self.ptt_button.setObjectName("ptt")
+        self.ptt_button.setIcon(ui_icon("ptt"))
+        self.ptt_button.setIconSize(QSize(34, 34))
         self.ptt_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.ptt_button.pressed.connect(self.ptt_down)
         self.ptt_button.released.connect(self.ptt_up)
@@ -376,6 +396,10 @@ class DigiFunkWindow(QMainWindow):
         layout.addLayout(bottom)
 
         self.setCentralWidget(root)
+
+    def showEvent(self, event) -> None:  # noqa: N802
+        apply_look(self, self.language)       # Symbole/Rollen der Knöpfe (look.py)
+        super().showEvent(event)
 
     # ------------------------------------------------------------ Aktionen
     def trigger(self, action: Action) -> None:

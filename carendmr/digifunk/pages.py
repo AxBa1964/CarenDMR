@@ -57,6 +57,8 @@ def channel_text(channel: Channel, language: str) -> str:
 class FavoritesPage(Page):
     """Favoriten wählen, anlegen, löschen, sortieren, TS/Rufart, FAV 1–4."""
 
+    TILE = "favorites"
+
     def __init__(self, parent: QWidget | None, language: str, editor: FavoritesEditor,
                  on_select: Callable[[Channel], None],
                  packages_page: Callable[[QWidget], "Page"] | None = None) -> None:
@@ -217,6 +219,8 @@ class FavoritesPage(Page):
 # ------------------------------------------------------------------ Audio
 class AudioPage(Page):
     """Lautstärke, AGC, Geräte, Mikrofon-Verstärkung und Pegel (Empfang, Mikrofon-Test)."""
+
+    TILE = "audio"
 
     def __init__(self, parent: QWidget | None, language: str, radio, audio: AudioControls | None,
                  volume_step: int = 10) -> None:
@@ -418,6 +422,8 @@ class KeysPage(Page):
     Drehrichtung und Werkseinstellung liegen klein unten neben „Zurück“.
     """
 
+    TILE = "keys"
+
     def __init__(self, parent: QWidget | None, language: str, bindings: KeyBindings,
                  knob_reverse: Callable[[], bool] | None = None,
                  set_knob_reverse: Callable[[bool], None] | None = None) -> None:
@@ -523,6 +529,8 @@ class KeysPage(Page):
 # ----------------------------------------------------------------- System
 class SystemPage(Page):
     """Systeminfo, Update, DigiFunk neu starten, Neustart, Herunterfahren, Beenden."""
+
+    TILE = "system"
 
     def __init__(self, parent: QWidget | None, language: str, panel: SystemPanel, *,
                  version: str, log_path: Path | None = None,
@@ -723,6 +731,8 @@ INFO_REFRESH_MS = 2000
 class SystemInfoPage(Page):
     """Menü → System → Systeminfo: alle Angaben untereinander, alle 2 s aufgefrischt."""
 
+    TILE = "system"
+
     def __init__(self, parent: QWidget | None, language: str, info) -> None:
         super().__init__(parent, language, tr("sys.info", language))
         self.info = info
@@ -779,6 +789,8 @@ class SettingsPage(Page):
     Jede Schaltfläche schaltet weiter und speichert sofort (``settings.update``);
     ``on_change`` meldet die Änderung (Assistent starten/anhalten).
     """
+
+    TILE = "settings"
 
     def __init__(self, parent: QWidget | None, language: str, settings, *,
                  on_change: Callable[[], None] | None = None,
@@ -981,6 +993,8 @@ class LogbookPage(Page):
     oder eine Station per Rufzeichen/DMR-ID eingeben. Danach geht es in die
     Hauptansicht; die Taste „zurück“ führt zum vorigen Kanal.
     """
+
+    TILE = "logbook"
 
     def __init__(self, parent: QWidget | None, language: str, logbook, *, radio=None,
                  notify: Callable[[str], None] | None = None) -> None:
@@ -1223,6 +1237,8 @@ class LogbookPage(Page):
 class LogbookSettingsPage(Page):
     """Logbuch → Einstellungen: ADIF-UDP und QRZ.com (dieselben Dateien wie der Desktop)."""
 
+    TILE = "logbook"
+
     def __init__(self, parent: QWidget | None, language: str, logbook) -> None:
         super().__init__(parent, language, tr("log.settings", language))
         self.logbook = logbook
@@ -1369,6 +1385,8 @@ def round_text(item, language: str) -> str:
 class RoundsPage(Page):
     """Favoriten → Funkrunden: Liste, neu, ändern, löschen (0.2.1.247)."""
 
+    TILE = "rounds"
+
     def __init__(self, parent: QWidget | None, language: str, store, scheduler=None) -> None:
         super().__init__(parent, language, tr("page.rounds", language))
         self.store = store
@@ -1466,6 +1484,8 @@ class RoundsPage(Page):
 
 class RoundEditPage(Page):
     """Eine Funkrunde bearbeiten; „Speichern“ übernimmt, „Zurück“ verwirft."""
+
+    TILE = "rounds"
 
     def __init__(self, parent: QWidget | None, language: str, store, item) -> None:
         super().__init__(parent, language, tr("page.round_edit", language))
@@ -1638,6 +1658,8 @@ def package_text(info, language: str) -> str:
 class PackagesPage(Page):
     """Favoriten → Pakete: Kanalpakete und Gerätesicherung archivieren, laden, weitergeben."""
 
+    TILE = "packages"
+
     def __init__(self, parent: QWidget | None, language: str, service, *,
                  on_restart: Callable[[], None] | None = None) -> None:
         super().__init__(parent, language, tr("page.packages", language))
@@ -1684,7 +1706,9 @@ class PackagesPage(Page):
         self.items = self.service.list()
         if not self.items:
             self.selected = None
-            self.list_column.addWidget(QLabel(tr("pkg.none", self.language)))
+            empty = QLabel(tr("pkg.none", self.language))
+            empty.setWordWrap(True)
+            self.list_column.addWidget(empty)
         elif self.selected is None or self.selected >= len(self.items):
             self.selected = 0
         for index, info in enumerate(self.items):

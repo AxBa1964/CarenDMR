@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.2.1.255 – DigiFunk: Oberfläche aus einem Guss
+
+Wunsch 06.12.2026 („freie Hand zur Umgestaltung aller Seiten“, Konzept „Oberfläche aus einem Guss“).
+
+- Das Kachelmenü ist die Vorlage: Jede Seite trägt **Farbe und Symbol ihrer Kachel** in der
+  Kopfzeile (Favoriten, Audio, Logbuch, Tasten, System, Einstellungen, Funkrunden, Pakete);
+  Dialoge (Ziffernfeld, Auswahl, Texteingabe, Tastatur) eine neutrale Kopfzeile mit Symbol.
+- Neu `digifunk/look.py`: gibt jedem Knopf beim Zeigen ein **kleines Symbol** (62 neue SVGs in
+  `digifunk/icons/ui/`, im Stil der Kachel-Symbole) und eine Rolle – erkannt am Text über die
+  i18n-Schlüssel, also deutsch und englisch. **Rot** = Gefahr (Herunterfahren, Neustart, Beenden,
+  Löschen), **Blau** = Hauptaktion (Wählen, OK, Ja, QSO loggen, Speichern).
+- **Ein/Aus als Schalter** (grün = ein) statt blauer Knopf; ein gewählter Listeneintrag ist jetzt
+  gold hinterlegt (vorher hieß Blau mal „markiert“, mal „ein“). Goldener Fokusrahmen überall,
+  auch auf den Menü-Kacheln.
+- Hauptansicht: Statusleiste, FAV-Knöpfe mit Stern in Favoritenfarbe, Menüknopf in Kachelfarbe,
+  PTT mit Mikrofon, Lautstärke −/+ als Symbole (Ansagename bleibt), „Zuletzt gehört“ als Karte.
+- Hinweistexte größer (18 px), Rückfrage mit großem Text und Fragezeichen.
+- Fehler behoben: Lautstärke-Regler der Hauptansicht zeigte „tärke 100 %“ – zu langer Text
+  verliert jetzt vorne Wörter, der Wert bleibt sichtbar (`fit_text`); leere Paketliste bricht um.
+- Neu `tools/digifunk_bildschirmfotos.py`: Bildschirmfotos aller Seiten (1024×600) ohne Pi.
+- Tests: `tests/test_digifunk_look_021255.py`.
+
 ## 0.2.1.254 – DigiFunk: Gerätebetrieb ohne sichtbaren Desktop (Konzept E11, Teil 2) und Desktop-Symbol
 
 Wunsch 06.12.2026 („A1, jetzt umsetzen und icon auf desktop legen“).

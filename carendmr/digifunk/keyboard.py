@@ -127,10 +127,13 @@ class TextEntryDialog(QDialog):
         self.resize(1024, 600)
         self._uppercase = uppercase
         self._password = password
+        self.language = language
         layout = QVBoxLayout(self)
         heading = QLabel(title)
         heading.setObjectName("title")
-        layout.addWidget(heading)
+        from carendmr.digifunk.look import page_header
+
+        layout.addWidget(page_header("dialog", heading, icon="keyboard"))
         row = QHBoxLayout()
         self.edit = QLineEdit(text)
         self.edit.setMaxLength(max_length)
@@ -164,6 +167,12 @@ class TextEntryDialog(QDialog):
             self.edit.textChanged.connect(self._digits)
         self.edit.returnPressed.connect(self.accept)
         self.edit.setFocus()
+
+    def showEvent(self, event) -> None:  # noqa: N802
+        from carendmr.digifunk.look import apply_look
+
+        apply_look(self, self.language)
+        super().showEvent(event)
 
     def _to_upper(self, text: str) -> None:
         if text != text.upper():

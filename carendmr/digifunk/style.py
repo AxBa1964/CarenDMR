@@ -1,48 +1,112 @@
-"""Gemeinsamer Qt-Stil von DigiFunk (Hauptansicht und Menüseiten)."""
+"""Gemeinsamer Qt-Stil von DigiFunk (Hauptansicht, Menü, Seiten und Dialoge).
+
+„Aus einem Guss“ (Wunsch 06.12.2026, Konzept „Oberfläche aus einem Guss“): Das
+Kachelmenü ist die Vorlage. Jede Seite trägt Farbe und Symbol ihrer Kachel in der
+Kopfzeile, Knöpfe haben kleine Symbole (``look.py``), der goldene Rahmen zeigt
+überall die Auswahl. Bedeutung der Farben:
+
+- Gold: Fokus/markiert (Drehregler, Pfeiltasten) und gewählter Listeneintrag.
+- Grün: eingeschaltet (Schalter) bzw. Empfang. Rot: Gefahr (Herunterfahren,
+  Löschen) bzw. Senden. Blau: Hauptaktion einer Seite (z. B. „Wählen“, „OK“).
+"""
 from __future__ import annotations
 
 TOUCH_HEIGHT = 64          # ca. 10 mm auf dem 7-Zoll-Display
 MAX_TALKGROUP_DIGITS = 8
 
+GOLD = "#f0c040"
+# Kachelfarben (oben, unten) – Menü-Kacheln und Kopfzeilen der Seiten.
+TILE_COLORS: dict[str, tuple[str, str]] = {
+    "favorites": ("#5a4a12", "#2e260a"),
+    "audio": ("#12445a", "#0a2430"),
+    "logbook": ("#1d4d22", "#0e2811"),
+    "keys": ("#5a3612", "#2e1c0a"),
+    "system": ("#163a5c", "#0b1e30"),
+    "settings": ("#46195a", "#240d2e"),
+    "contacts": ("#124d48", "#0a2826"),
+    "rounds": ("#5c2a1a", "#2e150d"),
+    "packages": ("#4d3a14", "#271d0a"),
+    "dialog": ("#2a3340", "#171c23"),
+}
+
+
+def _gradient(top: str, bottom: str) -> str:
+    return f"qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 {top}, stop:1 {bottom})"
+
+
+def _tile_rules() -> str:
+    rules = []
+    for key, (top, bottom) in TILE_COLORS.items():
+        rules.append(f'QToolButton#tile[tile="{key}"] {{ background: {_gradient(top, bottom)}; }}')
+        rules.append(f'QFrame#pagehead[tile="{key}"] {{ background: '
+                     f"qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 {top}, stop:1 {bottom}); }}")
+    return "\n".join(rules)
+
+
 STYLE = """
 QWidget { background: #111418; color: #e8eaed; font-size: 20px; }
-QPushButton { background: #2a2f36; border: 2px solid #3c434c; border-radius: 10px;
-              min-height: %dpx; padding: 4px 12px; }
-QPushButton:pressed, QPushButton:checked { background: #3d6db5; }
-QPushButton:focus, QPushButton[marked="true"] { border-color: #f0c040; }
-QPushButton#ptt { background: #6b1f1f; font-size: 28px; font-weight: bold; min-width: 180px; }
+QPushButton { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #2d333b, stop:1 #23282f);
+              border: 2px solid #3a424c; border-radius: 12px;
+              min-height: %(touch)dpx; padding: 4px 14px; }
+QPushButton:pressed { background: #3a4350; }
+QPushButton:checked { background: #4a3c10; border-color: #8a7020; }
+QPushButton[role="toggle"]:checked { background: #1d4a2a; border-color: #2e7d46; }
+QPushButton[role="toggle"]:checked:disabled { background: #1b1f24; border-color: #2a3038; }
+QPushButton[role="mute"]:checked { background: #6b1f1f; border-color: #a03030; }
+QPushButton[role="danger"] { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #5a1e1e, stop:1 #3e1414);
+                             border-color: #7a2a2a; }
+QPushButton[role="primary"] { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #2f5f9e, stop:1 #234a7c);
+                              border-color: #3d6db5; }
+QPushButton[role="menu"] { background: %(keys)s; border-color: #7a5020; font-weight: bold; }
+QPushButton#hot { background: %(favorites)s; border-color: #6e5a18; }
+QPushButton:focus, QPushButton[marked="true"] { border: 3px solid %(gold)s; }
+QPushButton:disabled { color: #6b737c; background: #1b1f24; border-color: #2a3038; }
+QPushButton#ptt { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #8a2626, stop:1 #5c1818);
+                  border-color: #a03030; font-size: 28px; font-weight: bold; min-width: 200px; }
 QPushButton#ptt:pressed { background: #d03030; }
+QFrame#topbar { background: #1a1f26; border-radius: 12px; }
+QFrame#topbar QLabel { background: transparent; }
 QLabel#channel { font-size: 30px; font-weight: bold; }
-QLabel#call { font-size: 28px; padding: 10px; border-radius: 10px; background: #1b1f24; }
-QLabel#call[active="rx"] { background: #1e6b35; }
-QLabel#call[active="tx"] { background: #a02828; }
-QLabel#message { color: #f0c040; }
-QLabel#title { font-size: 26px; font-weight: bold; }
+QLabel#call { font-size: 28px; padding: 10px 14px; border-radius: 12px; background: #1b1f24;
+              border: 2px solid #2a3038; }
+QLabel#call[active="rx"] { background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #237a3d, stop:1 #17522a);
+                           border-color: #2e9a4e; }
+QLabel#call[active="tx"] { background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #b02c2c, stop:1 #761d1d);
+                           border-color: #d03030; }
+QLabel#recent { background: #171b21; border-radius: 12px; padding: 8px 12px; }
+QLabel#message { color: %(gold)s; background: transparent; }
+QLabel#title { font-size: 26px; font-weight: bold; background: transparent; }
+QFrame#pagehead { border-radius: 12px; min-height: 52px; }
+QFrame#pagehead QLabel { background: transparent; }
+QLabel#display { font-size: 44px; font-weight: bold; }
+QLabel#question { font-size: 26px; }
 QLabel#keyname { font-size: 24px; font-weight: bold; }
 QLabel#infoname { color: #aab0b8; }
-QLabel#hint { font-size: 16px; color: #aab0b8; }
+QLabel#hint { font-size: 18px; color: #b8c0c8; }
 QLabel#station { font-size: 20px; color: #cfd8dc; padding: 0 10px; }
 QPushButton#slot { text-align: left; padding-left: 14px; }
-QPushButton#small { font-size: 16px; }
+QPushButton#small { font-size: 18px; }
 QScrollArea { border: none; }
-QProgressBar { border: 1px solid #3c434c; border-radius: 6px; min-height: 26px; text-align: center; }
-QProgressBar::chunk { background: #3d6db5; }
-QProgressBar#slider { border: 2px solid #3c434c; border-radius: 8px; min-height: 52px; }
-QProgressBar#slider:focus { border-color: #f0c040; }
+QScrollBar:vertical { background: #171b21; width: 12px; border-radius: 6px; }
+QScrollBar::handle:vertical { background: #4a525c; border-radius: 6px; min-height: 40px; }
+QScrollBar::add-line, QScrollBar::sub-line { height: 0; }
+QProgressBar { border: 1px solid #3a424c; border-radius: 8px; min-height: 26px; text-align: center; }
+QProgressBar::chunk { background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #2f6fae, stop:1 #4f9be0);
+                      border-radius: 7px; }
+QProgressBar#slider { border: 2px solid #3a424c; border-radius: 12px; min-height: 52px; }
+QProgressBar#slider:focus { border: 3px solid %(gold)s; }
 QProgressBar#slider[editing="true"] { border: 3px solid #2ecc71; }
+QLineEdit { background: #1b1f24; border: 2px solid #3a424c; border-radius: 10px; padding: 6px 10px;
+            min-height: 44px; }
+QLineEdit:focus { border-color: %(gold)s; }
 QLabel#menutitle { font-size: 34px; font-weight: bold; }
 QLabel#menustatus { font-size: 22px; color: #2ecc71; font-weight: bold; }
 QToolButton#tile { border: 3px solid #3c434c; border-radius: 16px; font-size: 22px; font-weight: bold;
                    padding: 8px; color: #ffffff; min-height: 150px; }
-QToolButton#tile:focus { border: 4px solid #4fc3f7; }
+QToolButton#tile:focus { border: 4px solid %(gold)s; }
 QToolButton#tile:pressed { border: 4px solid #ffffff; }
 QToolButton#tile:disabled { color: #6b737c; }
-QToolButton#tile[tile="favorites"] { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #5a4a12, stop:1 #2e260a); }
-QToolButton#tile[tile="audio"] { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #12445a, stop:1 #0a2430); }
-QToolButton#tile[tile="logbook"] { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #1d4d22, stop:1 #0e2811); }
-QToolButton#tile[tile="keys"] { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #5a3612, stop:1 #2e1c0a); }
-QToolButton#tile[tile="system"] { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #163a5c, stop:1 #0b1e30); }
-QToolButton#tile[tile="settings"] { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #46195a, stop:1 #240d2e); }
-QToolButton#tile[tile="contacts"] { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #124d48, stop:1 #0a2826); }
-QToolButton#tile[tile="rounds"] { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #5c2a1a, stop:1 #2e150d); }
-""" % TOUCH_HEIGHT
+""" % {
+    "touch": TOUCH_HEIGHT, "gold": GOLD,
+    "keys": _gradient(*TILE_COLORS["keys"]), "favorites": _gradient(*TILE_COLORS["favorites"]),
+} + _tile_rules() + "\n"

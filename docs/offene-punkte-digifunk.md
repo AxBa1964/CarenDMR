@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.254. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.255. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -72,16 +72,16 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       Heimnetz und QRZ.com (Schlüssel unter Logbuch-Einstellungen) angekommen? Pi-Abschnitt 11.
 - [ ] **0.2.1.230 Systeminfo:** WLAN mit Signal, Speicher, Karte, CPU-Temperatur, Laufzeit,
       Pi-Modell, Pi OS stimmen? Zurück → Seite System.
+- [ ] **0.2.1.255 Oberfläche aus einem Guss:** alle Seiten durchblättern – Farben/Symbole gefallen? Schrift am Pi lesbar? Etwas abgeschnitten?
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
-- [ ] Hauptansicht: Lautstärke-Regler zeigt „tärke 100 %“ (Text abgeschnitten); Kopfzeile „Pakete und Sicherung“ abgeschnitten.
+Zurzeit keine.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
 - [ ] **Sprachassistent, später (06.12.):** Befehle nach dem Pi-Test erweitern; openWakeWord nur bei vielen Fehlauslösungen.
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).
-- [ ] **Oberfläche aus einem Guss (06.12.):** alle Seiten neu gestalten, Vorgaben entschieden – Konzept „Oberfläche aus einem Guss“.
 
 ## 4. Tischaufbau und Hardware
 

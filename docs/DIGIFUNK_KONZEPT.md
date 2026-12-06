@@ -301,7 +301,7 @@ Hauptansicht, Unterseiten und Dialoge sind graue Knopfraster.
 
 - **Entschieden 06.12.:** Jede Unterseite übernimmt **Farbe und Symbol ihrer Kachel** (Kopfzeile),
   das Menü ist die Vorlage; der goldene Fokusrahmen bleibt überall.
-- **Entschieden 06.12. (freie Hand für Claude):** alle Seiten moderner und farbiger, mit kleinen
+- **Entschieden 06.12. (freie Hand für Claude), umgesetzt 0.2.1.255:** alle Seiten moderner und farbiger, mit kleinen
   Symbolen im Stil der Kachel-Symbole; eigene Warnfarbe für Herunterfahren/Neustart/Löschen;
   Ein/Aus als Schalter statt blauem Knopf (Blau hieß bisher „markiert“ und „ein“); Hinweistexte
   größer; Hauptansicht, Unterseiten und Dialoge im selben Stil. Farbniveau wie das Menü – später
