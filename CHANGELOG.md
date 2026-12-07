@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1.282 – DigiFunk: Lämpchen direkt hinter „verbunden“
+
+Wunsch Pi 07.12.2026: Die Verbindungsampel (● 18 ms) stand weit rechts, abgesetzt vom Zustand.
+
+- Statusleiste: „● DMR · verbunden“ und direkt dahinter „● 18 ms“; der freie Platz liegt jetzt rechts davon,
+  vor Aufnahme-Knopf und Uhr.
+- Beide Texte haben eine Höchstbreite (440 bzw. 230 px) – lange Meldungen werden abgeschnitten und können die
+  Hauptansicht nie verbreitern (wie seit 0.2.1.272).
+- Tests: `tests/test_digifunk_ampel_position_021282.py`.
+
 ## 0.2.1.281 – DigiFunk: Seite Aktivität – Zeilen passen in die Liste
 
 Pi-Foto 07.12.2026: „TG 91 World – ruhig · zuletzt … · 83 in …“ war breiter als die Liste; der gelbe Auswahlrahmen lief

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.281
+# CarenDMR 0.2.1.282
+
+DigiFunk: Lämpchen (● 18 ms) direkt hinter „verbunden“.
+
+Aus 0.2.1.281:
 
 DigiFunk: Seite Aktivität – Zeilen zweizeilig, passen in die Liste.
 

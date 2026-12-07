@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.281. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.282. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -17,6 +17,7 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.venv/bin/python main.py --digifunk`.
 
+- [ ] **0.2.1.282 Lämpchen:** „● 18 ms“ steht direkt hinter „DMR · verbunden“? Bei Verbindungsfehler bleibt die Ansicht ganz?
 - [ ] **0.2.1.281 Aktivität-Zeilen:** Menü → Aktivität: Zeilen zweizeilig, gelber Rahmen ganz sichtbar, nichts unter den Knöpfen?
 - [ ] **0.2.1.280 Aufnahme ohne Hakeln:** roter Knopf, ein QSO mitschneiden, anhören: läuft die Sprache jetzt flüssig?
       Pausen zwischen den Durchgängen kurz (höchstens 1 s)?
@@ -125,8 +126,6 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       **Entschieden 07.12.:** Textdatei daneben im Label-Format von Audacity (Datei → Importieren → Textmarken;
       Axel nutzt Audacity), z. B. „19:31:05 DL1ABC TG 262“. Zusätzlich Marker in der WAV (`cue`) nur, wenn geprüft
       ist, welche Player sie zeigen – nicht geraten.
-- [ ] **Statusleiste (Pi 07.12.):** Verbindungsampel (● 18 ms) direkt hinter „verbunden“ statt nach rechts
-      abgesetzt (`window.py`: Zustandstext nimmt den ganzen Platz, Ampel landet rechts).
 - [ ] **Sprachassistent, später (06.12.):** Befehle nach dem Pi-Test erweitern; openWakeWord nur bei vielen Fehlauslösungen.
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).
 

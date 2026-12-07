@@ -93,6 +93,10 @@ def tg_names_label(state, language: str) -> str:
     return f"{tr('tgnames_update', language)} ({detail})"
 
 
+STATE_MAX_WIDTH = 440          # Statusleiste: Zustandstext höchstens so breit (0.2.1.282)
+LINK_MAX_WIDTH = 230           # Verbindungsampel
+
+
 # Menü in zwei Ebenen wie beim Handy (Wunsch 07.12.2026, 0.2.1.277), je 4×2 Kacheln:
 # Hauptmenü; „Einstellungen“ öffnet die zweite Kachelseite, darunter Listen nach Themen.
 MENU_TILES = ("favorites", "logbook", "rounds", "friends", "watch", "recordings", "activity", "settings")
@@ -430,9 +434,16 @@ class DigiFunkWindow(QMainWindow):
         self.menu_button.clicked.connect(lambda: self.trigger(Action.MENU))
         # 0.2.1.272: Wechselnde Texte dürfen das Fenster nie verbreitern (sonst rutscht die
         # Hauptansicht rechts aus dem Bildschirm und bleibt so) – sie werden abgeschnitten.
-        self.state_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-        top.addWidget(self.state_label, 1)
+        # 0.2.1.282: Lämpchen (● 18 ms) direkt hinter „verbunden“, Platz rechts davon frei (Pi 07.12.).
+        # Beide Texte haben eine Höchstbreite – so wachsen sie nie über den Bildschirm hinaus.
+        self.state_label.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred)
+        self.state_label.setMaximumWidth(STATE_MAX_WIDTH)
+        self.link_label.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred)
+        self.link_label.setMaximumWidth(LINK_MAX_WIDTH)
+        top.addWidget(self.state_label)
+        top.addSpacing(14)
         top.addWidget(self.link_label)
+        top.addStretch(1)
         top.addSpacing(8)
         self.record_button = QPushButton("●")     # Aufnahme-Knopf, nur Symbol (0.2.1.275)
         self.record_button.setObjectName("recbutton")
