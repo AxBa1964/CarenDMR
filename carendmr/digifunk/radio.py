@@ -139,8 +139,11 @@ def make_recorder(core, hub=None):
         from carendmr.digifunk.round_recorder import RoundRecorder
 
         recorder = RoundRecorder(Path(core.project_root))
-        listener = lambda _source, talkgroup, _slot, _stream, samples, _errors=0: recorder.add_rx(  # noqa: E731
-            talkgroup, samples)
+        if hub is not None:     # Rufzeichen für die Textmarken (0.2.1.283); der Hub bekommt es später
+            recorder.callsign_lookup = lambda dmr_id: (hub.callsign_lookup(dmr_id)
+                                                       if hub.callsign_lookup is not None else "")
+        listener = lambda source, talkgroup, _slot, _stream, samples, _errors=0: recorder.add_rx(  # noqa: E731
+            talkgroup, samples, source)
         if hub is not None:
             hub.add_pcm_listener(listener)
         else:

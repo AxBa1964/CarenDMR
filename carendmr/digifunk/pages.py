@@ -1517,8 +1517,11 @@ class RecordingsPage(Page):
         if ConfirmDialog.ask(self, self.language, tr("rec.confirm_remove", self.language,
                                                      name=recording_text(item, self.language))):
             self.player.stop()
+            from carendmr.digifunk.round_recorder import labels_path
+
             try:
                 item.path.unlink()
+                labels_path(item.path).unlink(missing_ok=True)      # Textmarken mit weg (0.2.1.283)
             except OSError as error:
                 self.show_message(str(error))
                 return

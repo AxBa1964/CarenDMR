@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.282
+# CarenDMR 0.2.1.283
+
+DigiFunk: Textmarken für Audacity neben jeder Aufnahme – je Durchgang Uhrzeit, Rufzeichen, TG.
+
+Aus 0.2.1.282:
 
 DigiFunk: Lämpchen (● 18 ms) direkt hinter „verbunden“.
 

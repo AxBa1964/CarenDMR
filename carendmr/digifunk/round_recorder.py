@@ -15,6 +15,11 @@ Freie Aufnahme (Aufnahme-Knopf in der Statusleiste, 0.2.1.275): dieselbe Technik
 ``Aufnahme_<Datum>_<Uhrzeit>.wav``, Empfang aller TGs, eigene Durchgänge immer (nur der
 Sende-Ton, kein offenes Mikrofon) und ohne feste Dauer (Sicherheitsgrenze ``FREE_MAX_HOURS``).
 
+Textmarken (0.2.1.283, Wunsch 07.12.2026): neben jeder Aufnahme eine Textdatei mit gleichem Namen
+(``….txt``) im Format der Audacity-Textmarken – je Durchgang eine Zeile „Start<TAB>Ende<TAB>Text“
+(Sekunden ab Dateianfang), Text z. B. „19:31:05 DL1ABC TG 262“. In Audacity: Datei → Importieren →
+Textmarken … – dann zeigt eine Markenspur, wer wann spricht, und ein Klick springt hin.
+
 Die Aufrufe ``add_rx``/``add_tx`` kommen aus den Audio-Threads, darum die Sperre.
 """
 from __future__ import annotations
@@ -48,10 +53,32 @@ def _safe_name(text: str) -> str:
     return name[:30] or "Runde"
 
 
+LABELS_SUFFIX = ".txt"
+OWN_LABEL = {"de": "eigene Aussendung", "en": "own transmission"}
+
+
+def labels_path(path: Path) -> Path:
+    """Textmarken zur Aufnahme: gleicher Name, Endung .txt."""
+    return Path(path).with_suffix(LABELS_SUFFIX)
+
+
+def labels_text(segments) -> str:
+    """Audacity-Textmarken: „Start<TAB>Ende<TAB>Text“, Sekunden mit 6 Nachkommastellen."""
+    lines = []
+    for start, end, text in segments:
+        clean = " ".join(str(text).split())
+        lines.append(f"{start / SAMPLE_RATE:.6f}\t{end / SAMPLE_RATE:.6f}\t{clean}")
+    return "\n".join(lines) + ("\n" if lines else "")
+
+
 class RoundRecorder:
-    def __init__(self, project_root: Path, *, clock=time.monotonic) -> None:
+    def __init__(self, project_root: Path, *, clock=time.monotonic,
+                 callsign_lookup=None, wallclock=datetime.now) -> None:
         self.output_dir = Path(project_root) / RECORD_DIR
         self._clock = clock
+        self._wallclock = wallclock
+        self.callsign_lookup = callsign_lookup      # DMR-ID → Rufzeichen (für Textmarken)
+        self._segments: list[list] = []             # [Start, Ende (Samples), Text, Sprecher]
         self._lock = threading.Lock()
         self._wave: wave.Wave_write | None = None
         self._path: Path | None = None
@@ -127,6 +154,7 @@ class RoundRecorder:
             self._until = self._started + seconds
             self._written = 0
             self._last_audio = None
+            self._segments = []
         _log.info("Aufzeichnung %s nach %s", label or FREE_PREFIX, path)
         return path
 
@@ -134,6 +162,7 @@ class RoundRecorder:
         """Abschließen; Pfad der Datei oder None (nichts aufgezeichnet)."""
         with self._lock:
             handle, path, written = self._wave, self._path, self._written
+            segments = [(start, end, text) for start, end, text, _who in self._segments]
             self._wave = None
         if handle is None:
             return None
@@ -148,19 +177,38 @@ class RoundRecorder:
                 pass
             _log.info("Funkrunde %s: nichts aufgezeichnet", self._label)
             return None
+        if segments:
+            try:
+                labels_path(path).write_text(labels_text(segments), encoding="utf-8")
+            except OSError as error:            # Aufnahme bleibt, nur ohne Marken
+                _log.warning("Textmarken nicht geschrieben: %s", error)
         _log.info("Funkrunde %s: %.0f s aufgezeichnet in %s", self._label, written / SAMPLE_RATE, path)
         return path
 
     # ------------------------------------------------------------------ Ton
-    def add_rx(self, talkgroup: int, samples) -> None:
+    def add_rx(self, talkgroup: int, samples, source_id: int = 0) -> None:
         if self._talkgroup is None or int(talkgroup or 0) == self._talkgroup:
-            self._append(samples)
+            self._append(samples, ("rx", int(source_id or 0), int(talkgroup or 0)))
 
     def add_tx(self, samples) -> None:
         if self.on_round_channel or self._talkgroup is None:
-            self._append(samples)
+            self._append(samples, ("tx", 0, 0))
 
-    def _append(self, samples) -> None:
+    def _speaker_text(self, who) -> str:
+        kind, source, talkgroup = who
+        stamp = self._wallclock().strftime("%H:%M:%S")
+        if kind == "tx":
+            return f"{stamp} {OWN_LABEL['de']}"
+        call = ""
+        if source and self.callsign_lookup is not None:
+            try:
+                call = str(self.callsign_lookup(source) or "").strip()
+            except Exception:
+                call = ""
+        station = call or (str(source) if source else "?")
+        return f"{stamp} {station} TG {talkgroup}" if talkgroup else f"{stamp} {station}"
+
+    def _append(self, samples, who=("rx", 0, 0)) -> None:
         data = array.array("h", (max(-32768, min(32767, int(v))) for v in samples))
         if not data:
             return
@@ -171,11 +219,17 @@ class RoundRecorder:
             if now >= self._until:
                 return
             pause = array.array("h")
+            new_turn = self._last_audio is None
             if self._last_audio is not None:
                 gap = int((now - self._last_audio) * SAMPLE_RATE) - len(data)
                 if gap > GAP_TOLERANCE:
                     pause = array.array("h", [0]) * min(gap, int(MAX_PAUSE_SECONDS * SAMPLE_RATE))
+                    new_turn = True
             self._last_audio = now
+            start = self._written + len(pause)
+            if new_turn or not self._segments or self._segments[-1][3] != who:
+                self._segments.append([start, start, self._speaker_text(who), who])   # neuer Durchgang
+            self._segments[-1][1] = start + len(data)
             if sys.byteorder != "little":
                 pause.byteswap()
                 data.byteswap()

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1.283 – DigiFunk: Textmarken für Audacity neben jeder Aufnahme
+
+Wunsch 07.12.2026: in großen Aufnahmen zu jedem Durchgang springen können (Nacharbeit am PC mit Audacity).
+
+- Neben jeder Aufnahme (roter Knopf und Funkrunden) liegt eine Textdatei mit gleichem Namen, z. B.
+  `Mitschnitte/Aufnahme_2026-12-07_19-30-12.txt`.
+- Inhalt im Format der Audacity-Textmarken: je Durchgang „Start<TAB>Ende<TAB>Text“ (Sekunden ab Dateianfang),
+  Text „19:31:05 DL1ABC TG 262“ bzw. „19:31:08 eigene Aussendung“; Rufzeichen aus den Kontaktdaten, sonst DMR-ID.
+- Ein neuer Durchgang beginnt nach mindestens 0,5 s Pause oder wenn eine andere Station spricht.
+- In Audacity: WAV öffnen, dann Datei → Importieren → Textmarken … und die `.txt` wählen.
+- Aufnahmen → Löschen entfernt die Textmarken mit. Marken in der WAV selbst: nicht umgesetzt (welche Player sie
+  zeigen, ist ungeprüft).
+- Tests: `tests/test_digifunk_textmarken_021283.py`.
+
 ## 0.2.1.282 – DigiFunk: Lämpchen direkt hinter „verbunden“
 
 Wunsch Pi 07.12.2026: Die Verbindungsampel (● 18 ms) stand weit rechts, abgesetzt vom Zustand.
