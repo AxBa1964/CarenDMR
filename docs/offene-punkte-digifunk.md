@@ -103,7 +103,7 @@ Zurzeit keine.
       läuft, Stopp-Symbol blinkt → Stopp speichert (Datum/Uhrzeit, kurz „gespeichert“) → wieder roter Punkt. Gegenstationen + eigene
       Durchgänge (nur TX-Ton, kein Raummikrofon) – dieselbe gekapselte Aufzeichnung wie die Funkrunden, nichts doppelt.
 - [ ] **Menü in zwei Ebenen (07.12., entschieden):** Meine Gruppen, Logbuch, Runden, Funkfreunde, Ausguck, Einstellungen;
-      Einstellungen → Kachelseite Klang, Sprachhilfe, Anzeige, Updates, Einrichtung, Funkbetrieb, System; darunter Listen.
+      Einstellungen → Kachelseite Klang, Sprachhilfe, Anzeige, Updates, Einrichtung, Funkbetrieb, Tasten, System.
       Zuordnung: Konzept, „Menü in zwei Ebenen“.
 - [ ] **Kachel „Kontakte“ → „Funkfreunde“ (07.12.):** heute lädt sie nur die Kontaktliste neu (→ künftig unter System).
       Neu: eigene Freundesliste (z. B. DO4ADK = Andreas; Name aus Kontaktliste, QRZ.com prüfen), je Freund „melden,

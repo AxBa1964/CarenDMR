@@ -334,7 +334,7 @@ Namen = Vorschläge Claude, vom Nutzer bestätigt (07.12.).
 **Ebene 1 – Hauptmenü (3×2):** Meine Gruppen (bisher Favoriten) · Logbuch · Runden (bisher Funkrunden) ·
 Funkfreunde (neu, bisher Kachel „Kontakte“) · Ausguck (Rufzeichen beobachten) · Einstellungen.
 
-**Ebene 2 – Einstellungen (7 Kacheln, 4×2):**
+**Ebene 2 – Einstellungen (8 Kacheln, 4×2):**
 
 | Kachel | Inhalt (heute wo) |
 |---|---|
@@ -342,8 +342,9 @@ Funkfreunde (neu, bisher Kachel „Kontakte“) · Ausguck (Rufzeichen beobachte
 | Sprachhilfe | Sprachassistent, Weckwort, Echo, Quittung (Einstellungen) |
 | Anzeige | Sprache der Oberfläche, Nachtbetrieb/Helligkeit (Einstellungen); später Themes, Menü als Nummernliste |
 | Updates | Nach Updates suchen, Installieren, Systeminfo (System) |
-| Einrichtung | Ersteinrichtung/Station, Standort, Serverwechsel, Web-Verwaltung + Passwort, Tasten belegen, Pakete und Sicherung, Kontaktliste aktualisieren (bisher Kachel „Kontakte“) |
+| Einrichtung | Ersteinrichtung/Station, Standort, Serverwechsel, Web-Verwaltung + Passwort, Pakete und Sicherung, Kontaktliste aktualisieren (bisher Kachel „Kontakte“) |
 | Funkbetrieb | Sendezeit-Vorwarnung, kurze Durchgänge, Sperrliste (Einstellungen) |
+| Tasten | Tasten belegen (eigene Kachel, 07.12.) |
 | System | Autostart, Gerätebetrieb, DigiFunk neu starten, Programm beenden, Neustart, Herunterfahren (System) |
 
 Logbuch-Einstellungen (QRZ) bleiben im Logbuch, Runden-Einstellungen in den Runden.
