@@ -210,7 +210,8 @@ Noch offen: Maße der Teile am Gerät messen.
   Drehgeber-Achse, Lautsprecher); vorher Prüfschablone drucken.
 - **Bilder ablegen:** Skizzen und Fotos des Nutzers zum Gehäuse kommen als Datei nach
   `hardware/digifunk/` (Name mit Datum). Abgelegt: `frontblende_skizze_2026-12-06.jpg`,
-  `display_masse_skizze_2026-12-07.jpg`, `display_anschluesse_2026-12-07.jpg`
+  `display_masse_skizze_2026-12-07.jpg`, `display_anschluesse_2026-12-07.jpg`,
+  `lautsprecher_*_2026-12-07.jpg`
   (Handskizze zu Entwurf 2, am 07.12. erneut geschickt) und
   `display_elecrow_rueckseite_2026-12-07.jpg` (Rückseite Rev3.3, Anschlüsse).
 - **Display-Maße, gemessen vom Nutzer 07.12.** (Skizze `display_masse_skizze_2026-12-07.jpg`;
@@ -232,7 +233,15 @@ Noch offen: Maße der Teile am Gerät messen.
   - Folge für die Front: rechts neben dem Display Platz für HDMI-Stecker + Kabelbogen (ca. 40–50 mm)
     und Micro-USB lassen; Drehgeber/LEDs/Tasten dürfen dort hinten nicht im Weg sein. Winkel-
     stecker oder flaches HDMI-Kabel (FPC) prüfen.
-  - Noch offen: Lage des Glases zu den Löchern (mittig?); Länge HDMI-Stecker.
+  - **Glas sitzt mittig zu den 4 Löchern** (Nutzer 07.12.). Noch offen: Länge HDMI-Stecker.
+- **Lautsprecher, gemessen vom Nutzer 07.12.** (Fotos `lautsprecher_*_2026-12-07.jpg`):
+  - 69,5 × 31 mm, 17,8 mm tief; Membran oval, sitzt vorn auf einer flachen Platte (Flansch).
+  - 4 Löcher Ø 3,8 mm. Außenkante–Außenkante: Längsseite 62,3 mm, Schmalseite 27,5 oder 27,8 mm
+    (**nachmessen**). → Mitte–Mitte 58,5 × 23,7 (bzw. 24,0) mm (gerechnet; „Innenkante“ ist
+    ausgeschlossen, das ergäbe mehr als die Breite von 31 mm).
+  - Hinten ist das Gehäuse an den 4 Löchern ausgespart („Nase“): Schrauben gehen von hinten durch
+    den Flansch in Dome an der Frontblende, Membran zeigt aufs Lochgitter. Kabel unten hinten.
+  - Noch offen: Größe des Ovals (für das Gitter), Dicke des Flanschs.
   - Von vorn gesehen sitzen HDMI und die zwei Micro-USB (Touch, Power) oben rechts.
 - Stil-Vorbild (07.12.): Mobilfunkgerät mit Display links, Tasten/Regler/Lautsprecher rechts,
   Klappbügel – nur die Form, keine fremden Logos oder Namen.
