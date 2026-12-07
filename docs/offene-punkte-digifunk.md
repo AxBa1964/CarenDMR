@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.298. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.299. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -17,6 +17,9 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.venv/bin/python main.py --digifunk`.
 
+- [ ] **0.2.1.299 Automatik und Netz:** Hauskanal wieder einschalten (Spektrum-TGs), ins YSF-Netz wechseln. Spricht
+      jemand auf dem Hauskanal: Meldung „… du bist im Netz YSF. Hinwechseln?“, DigiFunk bleibt im YSF-Netz?
+      „Hinwechseln“ führt ins DMR-Netz, „zurück“ wieder zu YSF? Im DMR-Netz springt der Hauskanal wie bisher?
 - [ ] **0.2.1.298 Netz am Bildschirm:** Statuszeile „● DMR · verbunden“ oben links antippen → Frage „Ins Netz YSF
       wechseln?“ → Ja wechselt, Nein bleibt. Mikrofon UP lang: Werksbelegung „Netz“ – bei dir gilt deine gespeicherte
       Belegung; ggf. unter Menü → Einstellungen → Tasten „Mikrofon UP lang“ = „Netz wechseln“ zuweisen.
@@ -148,12 +151,6 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **Automatik wechselt nie selbst das Netz (07.12.):** Pi 07.12.: Im YSF-Netz sprang der TG-Wächter (Hauskanal
-      Nordharz) bei Betrieb dort ins DMR-Netz, obwohl Axel gerade YSF hörte (Hauskanal vorerst ausgeschaltet).
-      Regel: Hauskanal, Funkrunde, Scanner und andere Automatik wechseln das Netz nie selbst. Ist man in einem
-      anderen Netz, kommt stattdessen eine Meldung mit Angebot („Hauskanal TG 26538 Nordharz aktiv: DL1ABC –
-      ins DMR-Netz wechseln?“), auch gesprochen, wenn die Ansage eingeschaltet ist. Im selben Netz bleibt alles
-      wie bisher.
 - [ ] **YSF-Favorit: Suche in der Weltliste (07.12.):** Beim Hinzufügen eines YSF-Favoriten in der
       Reflektorliste (`config/ysf_hosts.local.txt`, ca. 1750 Einträge, Land vorn im Namen wie „GB-“, „US-“,
       „XX-“) nach Land, Name oder Beschreibung suchen und übernehmen, statt die Nummer kennen zu müssen.

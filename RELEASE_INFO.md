@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.298
+# CarenDMR 0.2.1.299
+
+DigiFunk: Automatik (Hauskanal, Funkrunde) wechselt nie selbst das Netz – meldet und bietet „Hinwechseln“ an.
+
+Aus 0.2.1.298:
 
 DigiFunk: Netz am Bildschirm wechseln – Statuszeile antippen; Mikrofon UP lang = Netz.
 

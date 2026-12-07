@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1.299 – DigiFunk: Automatik wechselt nie selbst das Netz
+
+Pi 07.12.2026: Im YSF-Netz sprang der TG-Wächter (Hauskanal Nordharz) bei Betrieb dort ins DMR-Netz, obwohl Axel
+gerade YSF hörte. Regel jetzt: Automatik wechselt nie selbst das Netz.
+
+- TG-Wächter, Hauskanal: Ist man in einem anderen Netz, gibt es statt des Sprungs die Meldung „Hauskanal TG …:
+  DL1ABC spricht – im DMR-Netz, du bist im Netz YSF. Hinwechseln?“ (gesprochen, wenn die Ansage an ist) mit dem
+  Knopf „Hinwechseln“. Der Wechsel führt dann ins DMR-Netz, „zurück“ wieder ins YSF-Netz.
+- Der Wächter vergleicht im YSF-Netz nicht mehr die Reflektornummer mit DMR-TGs.
+- Funkrunde mit „umschalten“: im anderen Netz nur Meldung „… beginnt jetzt auf TG … im DMR-Netz – du bist im Netz
+  YSF. Hinwechseln?“ mit Knopf; keine Aufnahme (die würde sonst das YSF-Netz aufnehmen).
+- Scanner und Ausweichserver laufen schon seit 0.2.1.290 nur im DMR-Netz. Im DMR-Netz bleibt alles wie bisher.
+- Tests: `tests/test_digifunk_automatik_netz_021299.py`.
+
 ## 0.2.1.298 – DigiFunk: Netz am Bildschirm wechseln
 
 Wunsch 07.12.2026: Bisher ging der Netzwechsel nur mit Taste N (Tastatur) oder einer selbst belegten Taste.

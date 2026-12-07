@@ -682,6 +682,15 @@ class DigiFunkWindow(QMainWindow):
                 continue
             here = self.radio.channel
             on_it = here is not None and here.call_type == "group" and here.talkgroup == item.talkgroup
+            other_net = self.radio.network != "dmr"
+            if item.switch and not on_it and other_net:
+                # Automatik wechselt nie selbst das Netz (0.2.1.299): melden und anbieten, keine Aufnahme
+                self.round_notice(tr("rnd.starts_other_net", lang, name=item.label(), talkgroup=item.talkgroup,
+                                     network=self.radio.network.upper()))
+                self.offer_talkgroup(item.talkgroup)
+                _log.info("Funkrunde %s: anderes Netz (%s), nur angeboten", item.label(), self.radio.network)
+                self.rounds.done(event)
+                continue
             if item.switch and not on_it:
                 status = self._last_status
                 if status is not None and status.transmitting:
@@ -1363,6 +1372,8 @@ class DigiFunkWindow(QMainWindow):
             return
         channel = status.channel
         own = channel.talkgroup if channel is not None and channel.call_type == "group" else None
+        if self.radio.network != "dmr":
+            own = None                       # YSF-Reflektornummer ist keine DMR-TG (0.2.1.299)
         busy = bool(status.transmitting or status.current is not None)
         try:
             events = self.tg_guard.check(self.board, current.spectrum_alerts, current.spectrum_home, own, busy)
@@ -1379,14 +1390,20 @@ class DigiFunkWindow(QMainWindow):
         except Exception:
             name = ""
         tgname = f" {name}" if name else ""
-        if event.kind == "jump":
+        offer = event.kind == "alert"
+        if event.kind == "jump" and self.radio.network != "dmr":
+            # Automatik wechselt nie selbst das Netz (0.2.1.299): melden und anbieten
+            text = tr("guard.jump_other_net", lang, tg=event.talkgroup, tgname=tgname, station=event.station,
+                      network=self.radio.network.upper())
+            offer = True
+        elif event.kind == "jump":
             self._auto_switch = True                             # automatisch (0.2.1.288)
             self.radio.visit_talkgroup(event.talkgroup)          # bleibt dort, „zurück“ von Hand
             text = tr("guard.jump", lang, tg=event.talkgroup, tgname=tgname, station=event.station)
         else:
             text = tr("guard.alert", lang, tg=event.talkgroup, tgname=tgname, station=event.station)
         self.show_message(text, seconds=20.0)                    # löscht ein altes Angebot …
-        if event.kind == "alert":
+        if offer:
             self.offer_talkgroup(event.talkgroup)                # … darum erst danach anbieten
         if self.speech is not None and self.settings.settings.spectrum_alert_speech:
             try:

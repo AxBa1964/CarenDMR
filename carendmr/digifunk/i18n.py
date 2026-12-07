@@ -374,6 +374,9 @@ TEXTS: dict[str, dict[str, str]] = {
     "rnd.reminder": {"de": "In {minutes} Minuten: {name} auf TG {talkgroup}.", "en": "In {minutes} minutes: {name} on TG {talkgroup}."},
     "rnd.started": {"de": "{name} beginnt – auf TG {talkgroup} umgeschaltet. Zurück mit „zurück“.", "en": "{name} starts – switched to TG {talkgroup}. Back with “back”."},
     "rnd.starts": {"de": "{name} beginnt jetzt auf TG {talkgroup}.", "en": "{name} starts now on TG {talkgroup}."},
+    # Automatik wechselt nie selbst das Netz (0.2.1.299)
+    "rnd.starts_other_net": {"de": "{name} beginnt jetzt auf TG {talkgroup} im DMR-Netz – du bist im Netz {network}. Hinwechseln?",
+                             "en": "{name} starts now on TG {talkgroup} in the DMR network – you are on {network}. Switch?"},
     "rnd.record": {"de": "Aufzeichnen: {minutes} Min.", "en": "Record: {minutes} min"},
     "rnd.record_off": {"de": "Aufzeichnen: aus", "en": "Record: off"},
     "rnd.record_short": {"de": "Aufnahme {minutes} Min.", "en": "record {minutes} min"},
@@ -383,6 +386,8 @@ TEXTS: dict[str, dict[str, str]] = {
     "tab.recent": {"de": "Reiter 1: Zuletzt gehört", "en": "Tab 1: last heard"},
     "tab.spectrum": {"de": "Reiter 2: Spektrum – Betrieb auf den TGs", "en": "Tab 2: spectrum – traffic on the TGs"},
     "guard.alert": {"de": "Auf TG {tg}{tgname} spricht {station}.", "en": "{station} is talking on TG {tg}{tgname}."},
+    "guard.jump_other_net": {"de": "Hauskanal TG {tg}{tgname}: {station} spricht – im DMR-Netz, du bist im Netz {network}. Hinwechseln?",
+                             "en": "Home channel TG {tg}{tgname}: {station} is talking – in the DMR network, you are on {network}. Switch?"},
     "guard.jump": {"de": "Hauskanal TG {tg}{tgname}: {station} spricht – gewechselt.", "en": "Home channel TG {tg}{tgname}: {station} is talking – switched."},
     "guard.alert_on": {"de": "TG melden: ein", "en": "Notify TG: on"},
     "guard.alert_off": {"de": "TG melden: aus", "en": "Notify TG: off"},
