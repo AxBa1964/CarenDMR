@@ -136,6 +136,11 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 YSF-Ton (0.2.1.289), YSF-Netz (0.2.1.290) und Senden (0.2.1.291) gebaut – Pi-Tests oben. Offen: YSF Direct zu
 BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
 
+- [ ] **Desktop-Tastatur erscheint zusätzlich (07.12.):** Bei Eingabefeldern (z. B. Funkfreunde → Rufzeichen
+      oder DMR-ID) blendet der Pi-Desktop seine helle Bildschirmtastatur über die dunkle DigiFunk-Tastatur ein.
+      Ursache: Das Eingabefeld meldet dem Desktop Texteingabe. Lösung: in `digifunk/keyboard.py` und
+      `digifunk/dialogs.py` am Feld `Qt.WA_InputMethodEnabled` aus – nur noch die DigiFunk-Tastatur, USB-Tastatur
+      geht weiter, Desktop-Tastatur bleibt außerhalb von DigiFunk (WLAN) erhalten.
 - [ ] **YSF-Favoriten zeigen DMR-Felder (07.12.):** Menü → Favoriten im YSF-Netz bietet Zeitschlitz und
       Gruppe/Privat an, „Neu +“ fragt nach einer Talkgruppe – der DMR-Editor wird mitbenutzt (0.2.1.290). Im
       YSF-Netz: keine Zeitschlitz-/Rufart-Felder, Beschriftung „Reflektor“ statt „Talkgruppe“. Zusammen mit dem
