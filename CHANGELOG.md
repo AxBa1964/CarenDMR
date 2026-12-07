@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1.284 – DigiFunk: Knopf „Spektrum-TGs …“ mit Symbol
+
+Wunsch Pi 07.12.2026: Der Knopf ging unten neben „Zurück“ unter.
+
+- „Spektrum-TGs …“ (Menü → Aktivität) trägt jetzt das Balken-Symbol des Spektrums; die Knöpfe der Seite
+  „TGs fürs Spektrum“ (hinzufügen, entfernen, wie Meine Gruppen) haben ebenfalls Symbole.
+- Neu `carendmr/digifunk/icons/ui/spectrum.svg`.
+- Tests: `tests/test_digifunk_spektrum_knopf_021284.py`.
+
 ## 0.2.1.283 – DigiFunk: Textmarken für Audacity neben jeder Aufnahme
 
 Wunsch 07.12.2026: in großen Aufnahmen zu jedem Durchgang springen können (Nacharbeit am PC mit Audacity).

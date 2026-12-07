@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.283
+# CarenDMR 0.2.1.284
+
+DigiFunk: Knopf „Spektrum-TGs …“ mit Balken-Symbol.
+
+Aus 0.2.1.283:
 
 DigiFunk: Textmarken für Audacity neben jeder Aufnahme – je Durchgang Uhrzeit, Rufzeichen, TG.
 

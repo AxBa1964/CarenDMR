@@ -76,6 +76,8 @@ KEY_ICONS: dict[str, str] = {
     "bt.remove": "delete", "bt.ptt_toggle": "ptt", "bt.ptt_off": "ptt",
     "set.web_on": "globe", "set.web_off": "globe", "set.web_password": "key",
     "set.server_on": "server", "set.server_off": "server", "set.server_unsupported": "server",
+    # Spektrum (0.2.1.278/284): Knopf auf Aktivität mit Balken-Symbol, damit er auffällt
+    "spec.list": "spectrum", "spec.add": "add", "spec.remove": "delete", "spec.reset": "reset",
 }
 DANGER = {"sys.shutdown", "sys.reboot", "quit", "delete", "fav.remove", "pkg.remove", "rnd.remove",
           "clip.remove"}
