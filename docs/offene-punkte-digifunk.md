@@ -142,6 +142,10 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte/Spektrum, VW-Empfang
 - [ ] **Netz am Bildschirm wechseln (07.12.):** Bisher nur Taste N (Tastatur) oder eine selbst belegte Taste
       (Einstellungen → Tasten). Vorschlag: Statuszeile „DMR · verbunden“ antippen = Netz wechseln, dazu
       Werksbelegung „Mikrofon UP lang“ = Netz. Wenn kein YSF eingerichtet ist: Hinweis, wo das Rufzeichen fehlt.
+- [ ] **YSF-Favorit: Suche in der Weltliste (07.12.):** Beim Hinzufügen eines YSF-Favoriten in der
+      Reflektorliste (`config/ysf_hosts.local.txt`, ca. 1750 Einträge, Land vorn im Namen wie „GB-“, „US-“,
+      „XX-“) nach Land, Name oder Beschreibung suchen und übernehmen, statt die Nummer kennen zu müssen.
+      Die Liste enthält keine Aktivität (Teilnehmerzahl überall 0); Auslandsreflektor noch ungetestet.
 - [ ] **Sprachassistent, später (06.12.):** Befehle nach dem Pi-Test erweitern; openWakeWord nur bei vielen Fehlauslösungen.
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).
 
