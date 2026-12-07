@@ -99,8 +99,8 @@ Zurzeit keine.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **Aufnahme-Knopf in der Statusleiste (07.12.):** nur Symbol (roter Punkt) zwischen Ampel und Uhr; während der
-      Aufnahme blinkendes Stopp-Symbol; Stopp speichert unter Datum/Uhrzeit. Aufzeichnung der Funkrunden mitbenutzen.
+- [ ] **Aufnahme-Knopf in der Statusleiste (07.12.):** nur Symbol, zwischen Ampel und Uhr: roter Punkt (ruhig) → Aufnahme
+      läuft, Stopp-Symbol blinkt → Stopp speichert (Datum/Uhrzeit, kurz „gespeichert“) → wieder roter Punkt. Runden-Aufzeichnung nutzen.
 - [ ] **Menü ohne „Programm beenden“ (07.12.):** Knopf weg, „Schließen“ → „Zurück“; Beenden bleibt unter System.
 - [ ] **Kachel „Kontakte“ → „Funkbetrieb“, Symbol Funkmast (07.12.):** Inhalt klären – lädt heute nur Kontakte.
 - [ ] **Menü ordnen (07.12., Idee):** Audio, Tasten, System, Einstellungen unter einem Bereich zusammenfassen?
