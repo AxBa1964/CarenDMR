@@ -80,8 +80,6 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       Offen nur: CPU-Temperatur nach Stunden (Systeminfo).
 - [ ] **0.2.1.264 Standort:** Einstellungen → Locator eintragen, DigiFunk neu starten; erscheint die Station auf aprs.fi oder im BM-Dashboard mit Standort? (Analyse A19)
 - [ ] **0.2.1.265 Scanner:** Favoriten → Aktivität: stimmt die Anzeige mit dem BM-Dashboard? Scanner ein: springt hin, nach Stille zurück, verpasst wie viel vom Anfang? Stört er beim eigenen QSO?
-- [ ] **0.2.1.266 Wasserfall:** Favoriten → Aktivität / Scanner → Ansicht Wasserfall, Zeitraum umschalten: lesbar auf 1024×600?
-      Last: Feed läuft durch Beobachten schon dauernd, Pi 07.12. unauffällig (siehe 0.2.1.263).
 - [ ] **0.2.1.267 Rauschfilter:** Audio → Sende-Rauschfilter ein; mit Lüfter/Radio im Raum auf TG 9990 sprechen, ein/aus vergleichen: Rauschen weg, Stimme natürlich, Anfang nicht abgeschnitten?
 - [ ] **0.2.1.268 Bluetooth:** Einstellungen → Bluetooth-Headset: Suchen, Verbinden klappt? Headset unter Audio wählbar, Ton (Papagei 9990)? Taste ein → sendet, nochmal → aus?
 - [ ] **0.2.1.273 Beobachten:** Meldung zeigt „Hinwechseln: TG …“ → wechselt, „zurück“ führt zurück?
@@ -106,7 +104,7 @@ Zurzeit keine.
       System (je 4×2). Zuordnung: Konzept.
 - [ ] **Hauptansicht: Reiter „Zuletzt gehört“ / „Spektrum“ (07.12.):** Reiter 1/2 senkrecht links am unteren Block;
       Spektrum = ein Balken je TG der neuen Liste „Aktivität“ (Vorgabe: Favoriten), Nummer hochkant; hebt nur
-      Durchgänge über 3 s hervor; Antippen wechselt hin. Konzept, „Spektrum in der Hauptansicht“. Vorher Pi-Test 0.2.1.266 (CPU).
+      Durchgänge über 3 s hervor, nur Ist-Zustand; Antippen → Rückfrage → wechselt. Konzept, „Spektrum in der Hauptansicht“.
 - [ ] **Kachel „Kontakte“ → „Funkfreunde“ (07.12.):** heute lädt sie nur die Kontaktliste neu (→ künftig unter System).
       Neu: eigene Freundesliste (z. B. DO4ADK = Andreas; Name aus Kontaktliste, QRZ.com prüfen), je Freund „melden,
       wenn online“. Technik wie Beobachten, aber getrennte Liste (Beobachten = Diplome/Sonderstationen).

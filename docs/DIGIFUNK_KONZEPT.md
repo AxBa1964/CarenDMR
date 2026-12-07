@@ -369,13 +369,14 @@ DMR hat kein HF-Spektrum; gezeigt wird die Belegung der TGs aus dem BrandMeister
 - **Reiter** senkrecht am linken Rand des unteren Blocks (1 = Zuletzt gehört, 2 = Spektrum, später mehr);
   oben fehlt der Platz. Umschalten per Tippen, Taste oder Drehregler; die Wahl bleibt gespeichert.
 - **Balken** von links nach rechts je TG, Nummer hochkant im Balken (bis 8 Ziffern, DMR-ID 24 Bit),
-  bei ca. 40 px Breite passen rund 20 TGs. Höhe = Belegung der letzten Minuten (wie Wasserfall-%),
-  Farbe: grau = ruhig, gold = war Betrieb, grün (pulsierend) = läuft gerade.
+  bei ca. 40 px Breite passen rund 20 TGs. **Nur Ist-Zustand, keine Vergangenheit (entschieden 07.12.):**
+  ruhig = niedriger grauer Balken; läuft gerade ein Durchgang = Balken hoch und grün (pulsierend),
+  klingt nach Ende in wenigen Sekunden ab. Verlauf bleibt Sache des Wasserfalls (Kachel „Aktivität“).
 - **Nur echte QSOs:** Durchgänge unter 3 s zählen nicht (wie „kurze Durchgänge“ 0.2.1.244).
 - **TG-Liste:** neue eigene Liste „Aktivität“, Vorgabe = Favoriten; bearbeiten unter Kachel „Aktivität“.
-- **Entschieden 07.12.:** Balken antippen = auf die TG wechseln („Hinwechseln“ wie Beobachten); Screenreader-Text
-  je Balken „TG 262: läuft gerade, 12 % belegt“.
-- Last: Der Feed muss dafür dauernd laufen („Immer mitschreiben“) – erst Pi-Test 0.2.1.266 (CPU/Daten).
+- **Entschieden 07.12.:** Balken antippen → Rückfrage „Auf TG 262 wechseln?“ (Ja/Nein) → wechselt wie
+  „Hinwechseln“ (zurück zum vorigen Kanal möglich). Screenreader-Text je Balken „TG 262: läuft gerade“ / „ruhig“.
+- Last: Feed läuft dauernd (wie Beobachten); Pi 07.12. unauffällig, RAM und Karte reichen.
 
 ### Aufbau
 
