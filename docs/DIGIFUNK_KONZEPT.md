@@ -210,7 +210,7 @@ Noch offen: Maße der Teile am Gerät messen.
   Drehgeber-Achse, Lautsprecher); vorher Prüfschablone drucken.
 - **Bilder ablegen:** Skizzen und Fotos des Nutzers zum Gehäuse kommen als Datei nach
   `hardware/digifunk/` (Name mit Datum). Abgelegt: `frontblende_skizze_2026-12-06.jpg`,
-  `display_masse_skizze_2026-12-07.jpg`
+  `display_masse_skizze_2026-12-07.jpg`, `display_anschluesse_2026-12-07.jpg`
   (Handskizze zu Entwurf 2, am 07.12. erneut geschickt) und
   `display_elecrow_rueckseite_2026-12-07.jpg` (Rückseite Rev3.3, Anschlüsse).
 - **Display-Maße, gemessen vom Nutzer 07.12.** (Skizze `display_masse_skizze_2026-12-07.jpg`;
@@ -223,8 +223,16 @@ Noch offen: Maße der Teile am Gerät messen.
   - Schwarzer Rand auf dem Glas (von vorn, Gebrauchslage): links 4, rechts 7, oben 4, unten 9 mm →
     **Sichtbereich 154 × 87 mm** (gerechnet; passt zu üblichen 7"-Panels mit ca. 154,2 × 85,9 mm
     aktiver Fläche). Ausschnitt in der Blende nicht mittig zum Glas.
-  - Noch offen: Lage des Glases zur Platine/zu den Löchern (mittig?); Platinenbreite; Lage
-    HDMI/Micro-USB und HDMI-Steckerlänge.
+  - **Anschlüsse** (Foto `display_anschluesse_2026-12-07.jpg`): auf der Platinen-Rückseite an der
+    rechten Schmalseite (von vorn gesehen), Stecker zeigen **seitlich nach rechts** ins Gehäuse.
+    Von der oberen Ecke (Laschenloch) abwärts: HDMI (normale Größe, Pi 5 braucht Micro-HDMI→HDMI),
+    Micro-USB „Touch“, Micro-USB „Touch“ (Strom), Schiebeschalter „Backlight“ (einmal auf ON).
+    Lage aus dem Foto geschätzt (±2 mm, vor dem Gehäuse mit dem Messschieber prüfen), Mitte ab
+    Mitte oberes Laschenloch: HDMI ca. 16, USB ca. 34 und 48, Schalter ca. 58 mm.
+  - Folge für die Front: rechts neben dem Display Platz für HDMI-Stecker + Kabelbogen (ca. 40–50 mm)
+    und Micro-USB lassen; Drehgeber/LEDs/Tasten dürfen dort hinten nicht im Weg sein. Winkel-
+    stecker oder flaches HDMI-Kabel (FPC) prüfen.
+  - Noch offen: Lage des Glases zu den Löchern (mittig?); Länge HDMI-Stecker.
   - Von vorn gesehen sitzen HDMI und die zwei Micro-USB (Touch, Power) oben rechts.
 - Stil-Vorbild (07.12.): Mobilfunkgerät mit Display links, Tasten/Regler/Lautsprecher rechts,
   Klappbügel – nur die Form, keine fremden Logos oder Namen.
