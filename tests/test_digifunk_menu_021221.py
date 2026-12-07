@@ -444,6 +444,7 @@ def test_system_page_update_flow_and_restart(qt, tmp_path, monkeypatch):
     page.poll()
     assert "0.2.1.222" in page.message_label.text()
     assert page.install_button.isEnabled()
+    monkeypatch.setattr(pages.ConfirmDialog, "ask", classmethod(lambda cls, *a: False))   # 0.2.1.285: Nein
     page.install_update()
     page.poll()
     assert "neu starten" in page.message_label.text()

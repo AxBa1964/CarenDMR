@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.284. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.285. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -17,6 +17,8 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.venv/bin/python main.py --digifunk`.
 
+- [ ] **0.2.1.285 Neustart nach Update:** beim nächsten Update: Rückfrage „jetzt neu starten?“ kommt; Ja startet neu?
+      (Bei Nein: Knopf „DigiFunk neu starten“ unten auf der Seite Updates.)
 - [ ] **0.2.1.284 Spektrum-Knopf:** Menü → Aktivität: „Spektrum-TGs …“ mit Balken-Symbol, fällt auf?
 - [ ] **0.2.1.283 Textmarken:** Aufnahme mit mehreren Stationen; `Mitschnitte/Aufnahme_….txt` mit der WAV auf den PC,
       in Audacity Datei → Importieren → Textmarken: je Durchgang eine Marke mit Uhrzeit, Rufzeichen, TG an der richtigen Stelle?
@@ -131,10 +133,6 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       bleiben** (kein Zurück nach Stille, „zurück“ von Hand). Nur echte Durchgänge melden, kein Antasten (1–2 s);
       Schwelle wie Spektrum 3 s – ob 2 s besser ist, fragt Claude nach. Baut auf Spektrum (0.2.1.278),
       Funkfreunde-Meldung (0.2.1.276) und Scanner (0.2.1.265) auf.
-- [ ] **Nach Update gleich neu starten (Pi 07.12.):** Einstellungen → Updates → Installieren meldet nur „Bitte DigiFunk
-      neu starten“; der Knopf dafür steht seit 0.2.1.277 unter Einstellungen → System. Vorschlag: nach erfolgreicher
-      Installation Rückfrage „Update installiert. DigiFunk jetzt neu starten?“ (Ja/Nein, `SystemPage.poll`); bei Nein
-      bleibt der Knopf „DigiFunk neu starten“ auf der Seite Updates sichtbar.
 - [ ] **Sprachassistent, später (06.12.):** Befehle nach dem Pi-Test erweitern; openWakeWord nur bei vielen Fehlauslösungen.
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).
 

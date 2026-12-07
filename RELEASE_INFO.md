@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.284
+# CarenDMR 0.2.1.285
+
+DigiFunk: nach dem Update gleich neu starten – Rückfrage auf der Seite Updates.
+
+Aus 0.2.1.284:
 
 DigiFunk: Knopf „Spektrum-TGs …“ mit Balken-Symbol.
 

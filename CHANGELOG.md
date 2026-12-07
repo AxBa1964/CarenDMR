@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1.285 – DigiFunk: nach dem Update gleich neu starten
+
+Wunsch Pi 07.12.2026: Nach „Installieren“ hieß es nur „Bitte DigiFunk neu starten“; der Knopf dafür steht seit
+0.2.1.277 unter Einstellungen → System.
+
+- Nach erfolgreicher Installation fragt die Seite Updates: „Update installiert. DigiFunk jetzt neu starten?“
+  Ja → DigiFunk startet sofort neu.
+- Nein → der Knopf „DigiFunk neu starten“ erscheint unten auf der Seite Updates (mit Rückfrage wie bisher).
+- Tests: `tests/test_digifunk_update_neustart_021285.py`; Test 0.2.1.221 angepasst.
+
 ## 0.2.1.284 – DigiFunk: Knopf „Spektrum-TGs …“ mit Symbol
 
 Wunsch Pi 07.12.2026: Der Knopf ging unten neben „Zurück“ unter.

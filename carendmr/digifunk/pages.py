@@ -754,6 +754,11 @@ class SystemPage(Page):
         else:
             bar.setParent(self)
             bar.hide()
+        # Nach dem Installieren: Neustart gleich hier (Wunsch Pi 07.12.2026, 0.2.1.285)
+        self.update_restart_button = QPushButton(tr("sys.restart_app", language))
+        self.update_restart_button.clicked.connect(self.restart_app)
+        self.update_restart_button.setVisible(False)
+        self.add_footer_button(self.update_restart_button)
         self._timer = QTimer(self)
         self._timer.timeout.connect(self.poll)
         self._timer.start(JOB_POLL_MS)
@@ -887,10 +892,22 @@ class SystemPage(Page):
                     self.show_message(tr("sys.current", lang, version=result.installed))
             elif name == "install":
                 self.show_message(tr("sys.installed", lang, text=str(result)))
+                self.offer_restart()
         self._update_buttons()
 
     def _confirm(self, key: str) -> bool:
         return ConfirmDialog.ask(self, self.language, tr(key, self.language))
+
+    def offer_restart(self) -> None:
+        """Update installiert: gleich fragen; bei Nein bleibt „DigiFunk neu starten“ auf der Seite."""
+        if self.on_restart is None:
+            return
+        self.update_restart_button.setVisible(True)
+        if self._confirm("sys.confirm_update_restart"):
+            self.accept()
+            self.on_restart()
+        else:
+            self.update_restart_button.setFocus()
 
     def restart_app(self) -> None:
         if self.on_restart is not None and self._confirm("sys.confirm_restart"):

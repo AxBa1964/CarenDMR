@@ -137,6 +137,7 @@ TEXTS: dict[str, dict[str, str]] = {
     "sys.confirm_quit": {"de": "DigiFunk beenden?", "en": "Quit DigiFunk?"},
     "sys.confirm_desktop": {"de": "Zum Desktop wechseln? DigiFunk wird dazu beendet.",
                             "en": "Switch to the desktop? DigiFunk will be closed."},
+    "sys.confirm_update_restart": {"de": "Update installiert. DigiFunk jetzt neu starten?", "en": "Update installed. Restart DigiFunk now?"},
     "sys.confirm_restart": {"de": "DigiFunk jetzt neu starten?", "en": "Restart DigiFunk now?"},
     # Ersteinrichtung, Bildschirmtastatur, Autostart (0.2.1.223)
     "kbd.space": {"de": "Leerzeichen", "en": "Space"},
