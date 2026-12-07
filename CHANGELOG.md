@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.1.287 – DigiFunk: Spektrum-Wechsel ohne Rückfrage einstellbar; TG-Wechsel hebt Stumm auf
+
+Wünsche 07.12.2026 („jetzt umsetzen“).
+
+- **Spektrum:** Auf der Seite „Spektrum-TGs …“ neuer Schalter „Wechsel: nach Rückfrage / sofort“. Vorgabe bleibt
+  die Rückfrage (Schutz vor Versehen); „sofort“ wechselt beim Antippen eines Balkens ohne Frage.
+- **Stumm:** Ein bewusster TG-Wechsel (FAV, Ziffernfeld, Spektrum, Hinwechseln, „zurück“, Seiten, Sprachbefehl, Web)
+  hebt Stumm auf – Meldung „Stumm aufgehoben – neue TG.“
+- Automatische Wechsel (Hauskanal des TG-Wächters, Scanner, Funkrunde) lassen Stumm, wie es ist, geben aber einen
+  kurzen Piep (entschieden 07.12.).
+- Einstellung `spectrum_confirm`. Tests: `tests/test_digifunk_wechsel_stumm_021287.py`.
+
 ## 0.2.1.286 – DigiFunk: TG-Wächter – wichtige TGs melden, Hauskanal
 
 Wunsch 07.12.2026: bei wichtigen TGs (z. B. Nordharz, Funkfreunde aus der Region) Bescheid bekommen, ohne aufs Display

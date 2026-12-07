@@ -677,6 +677,7 @@ class DigiFunkWindow(QMainWindow):
                 status = self._last_status
                 if status is not None and status.transmitting:
                     continue                    # nicht mitten im Senden umschalten
+                self._auto_switch = True          # Funkrunde: automatisch (0.2.1.288)
                 self.radio.select(Channel(item.talkgroup, "", item.timeslot, "group"), temporary=True)
                 text = tr("rnd.started", lang, name=item.label(), talkgroup=item.talkgroup)
             else:
@@ -1027,6 +1028,41 @@ class DigiFunkWindow(QMainWindow):
             return
         self.speech.say(announce_text(channel, self.language), self.language)
 
+    def unmute_on_channel_change(self) -> None:
+        """TG-Wechsel und Stumm (Wunsch 07.12.2026, 0.2.1.288).
+
+        Ein bewusster Wechsel (FAV, Ziffernfeld, Spektrum, Hinwechseln, „zurück“, Seiten, Sprache,
+        Web) hebt Stumm auf – wer wechselt, will hören. Ein automatischer Wechsel (Hauskanal,
+        Scanner, Funkrunde) lässt Stumm, piept aber kurz, damit man aufmerksam wird.
+        """
+        key = channel_key(self.radio.channel)
+        previous = getattr(self, "_mute_channel", None)
+        self._mute_channel = key
+        automatic, self._auto_switch = getattr(self, "_auto_switch", False), False
+        if previous is None or key is None or key == previous:
+            return
+        try:
+            muted = self.radio.backend.muted()
+        except Exception:
+            return
+        if not muted:
+            return
+        if automatic:
+            self.beep()
+        else:
+            self.radio.backend.set_muted(False)
+            self.show_message(tr("mute.lifted", self.language))
+
+    def beep(self) -> None:
+        """Kurzer Hinweiston im Hintergrund (blockiert die Anzeige nicht)."""
+        speech = self.speech
+        beep = getattr(speech, "beep", None) if speech is not None else None
+        if beep is None:
+            return
+        import threading
+
+        threading.Thread(target=beep, name="digifunk-beep", daemon=True).start()
+
     def voice_settings_changed(self) -> None:
         if self.voice is not None:
             self.voice.apply_settings()
@@ -1300,6 +1336,7 @@ class DigiFunkWindow(QMainWindow):
             name = ""
         tgname = f" {name}" if name else ""
         if event.kind == "jump":
+            self._auto_switch = True                             # automatisch (0.2.1.288)
             self.radio.visit_talkgroup(event.talkgroup)          # bleibt dort, „zurück“ von Hand
             text = tr("guard.jump", lang, tg=event.talkgroup, tgname=tgname, station=event.station)
         else:
@@ -1359,8 +1396,9 @@ class DigiFunkWindow(QMainWindow):
         if current is not None and current.call_type == "group" and current.talkgroup == talkgroup:
             self.show_message(tr("spec.here", lang, tg=talkgroup))
             return
-        if not ConfirmDialog.ask(self, lang, tr("spec.confirm", lang, tg=talkgroup)):
-            return
+        if self.settings.settings.spectrum_confirm and \
+                not ConfirmDialog.ask(self, lang, tr("spec.confirm", lang, tg=talkgroup)):
+            return                                   # Rückfrage abschaltbar (0.2.1.287)
         self.radio.visit_talkgroup(talkgroup)
         back = self.radio.return_channel
         self.show_message(tr("cb.visiting", lang, talkgroup=talkgroup, back=back_label(back))
@@ -1397,6 +1435,7 @@ class DigiFunkWindow(QMainWindow):
             _log.warning("Scanner: %s", error)
             return
         if event is not None:
+            self._auto_switch = True              # Scanner: automatisch (0.2.1.288)
             self.scan_notice(event)
 
     # ------------------------------------------------------ Web-Verwaltung (0.2.1.269)
@@ -1833,6 +1872,7 @@ class DigiFunkWindow(QMainWindow):
         self.render(status, lang)
         self.handle_voice_events()
         self.announce_channel_change()
+        self.unmute_on_channel_change()
         self.poll_logbook()
         self.watch_connection()
         self.report_watch()

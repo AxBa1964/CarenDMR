@@ -80,6 +80,7 @@ KEY_ICONS: dict[str, str] = {
     "spec.list": "spectrum", "spec.add": "add", "spec.remove": "delete", "spec.reset": "reset",
     "guard.alert_on": "bell", "guard.alert_off": "bell", "guard.home_on": "group_go", "guard.home_off": "group_go",
     "guard.speech_on": "voice", "guard.speech_off": "voice",
+    "spec.confirm_on": "question", "spec.confirm_off": "question",
 }
 DANGER = {"sys.shutdown", "sys.reboot", "quit", "delete", "fav.remove", "pkg.remove", "rnd.remove",
           "clip.remove"}
@@ -95,6 +96,7 @@ TOGGLES = {
     "audio.noise_on", "audio.noise_off", "bt.ptt_toggle", "bt.ptt_off",
     "set.web_on", "set.web_off",
     "guard.alert_on", "guard.alert_off", "guard.home_on", "guard.home_off", "guard.speech_on", "guard.speech_off",
+    "spec.confirm_on", "spec.confirm_off",
 }
 
 

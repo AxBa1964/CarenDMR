@@ -76,6 +76,7 @@ class DigiFunkSettings:
     spectrum_alerts: tuple[int, ...] = ()
     spectrum_home: int = 0
     spectrum_alert_speech: bool = True
+    spectrum_confirm: bool = True          # Balken antippen: erst fragen (0.2.1.287)
 
 
 class SettingsStore:
@@ -169,6 +170,7 @@ class SettingsStore:
                                 spectrum_alerts=parse_talkgroups(raw.get("spectrum_alerts")),
                                 spectrum_home=(parse_talkgroups([raw.get("spectrum_home")]) or (0,))[0],
                                 spectrum_alert_speech=raw.get("spectrum_alert_speech") is not False,
+                                spectrum_confirm=raw.get("spectrum_confirm") is not False,
                                 server_auto=raw.get("server_auto") is True,
                                 watch_enabled=raw.get("watch_enabled") is not False,
                                 activity_always=raw.get("activity_always") is True,

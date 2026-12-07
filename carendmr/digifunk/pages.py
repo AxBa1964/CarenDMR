@@ -1966,11 +1966,14 @@ class SpectrumListPage(Page):
         self.speech_button = QPushButton()
         self.speech_button.setCheckable(True)
         self.speech_button.clicked.connect(self.toggle_speech)
+        self.confirm_button = QPushButton()       # Balken antippen: Rückfrage oder sofort (0.2.1.287)
+        self.confirm_button.setCheckable(True)
+        self.confirm_button.clicked.connect(self.toggle_confirm)
         guard_hint = QLabel(tr("guard.hint", language))
         guard_hint.setObjectName("hint")
         guard_hint.setWordWrap(True)
-        for widget in (self.alert_button, self.home_button, self.speech_button, self.add_button,
-                       self.remove_button, self.reset_button, guard_hint, hint):
+        for widget in (self.alert_button, self.home_button, self.speech_button, self.confirm_button,
+                       self.add_button, self.remove_button, self.reset_button, guard_hint, hint):
             side.addWidget(widget)
         side.addStretch(1)
         self.body.addLayout(side_outer, 2)
@@ -2052,6 +2055,9 @@ class SpectrumListPage(Page):
         speech = current.spectrum_alert_speech
         self.speech_button.setText(tr("guard.speech_on" if speech else "guard.speech_off", lang))
         self.speech_button.setChecked(speech)
+        confirm = current.spectrum_confirm
+        self.confirm_button.setText(tr("spec.confirm_on" if confirm else "spec.confirm_off", lang))
+        self.confirm_button.setChecked(confirm)
         for index, button in enumerate(self.list_buttons):
             talkgroups = self.talkgroups()
             if index < len(talkgroups):
@@ -2075,6 +2081,10 @@ class SpectrumListPage(Page):
             return
         home = 0 if self.settings.settings.spectrum_home == tg else tg      # nur einer
         self.settings.update(spectrum_home=home)
+        self.update_guard_buttons()
+
+    def toggle_confirm(self) -> None:
+        self.settings.update(spectrum_confirm=not self.settings.settings.spectrum_confirm)
         self.update_guard_buttons()
 
     def toggle_speech(self) -> None:

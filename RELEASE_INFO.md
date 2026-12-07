@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.286
+# CarenDMR 0.2.1.287
+
+DigiFunk: Spektrum-Wechsel ohne Rückfrage einstellbar; bewusster TG-Wechsel hebt Stumm auf, automatischer piept.
+
+Aus 0.2.1.286:
 
 DigiFunk: TG-Wächter – wichtige TGs melden (auch gesprochen), Hauskanal mit automatischem Wechsel.
 
