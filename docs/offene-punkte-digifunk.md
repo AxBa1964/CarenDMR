@@ -101,7 +101,11 @@ Zurzeit keine.
 
 - [ ] **Menü ohne „Programm beenden“ (07.12.):** Knopf unten links weg; „Schließen“ heißt „Zurück“ wie auf
       den Seiten. Beenden bleibt unter System (`window.py` MenuDialog); Notausgang R1 + R6 zum Desktop.
-- [ ] **Kachel „Kontakte“ umbenennen (07.12.):** Vorschlag Nutzer „Funkbetrieb“; Rückfrage offen, s. Chat.
+- [ ] **Kachel „Kontakte“ (07.12.):** Nutzer: „Funkbetrieb“ mit Antennen-/Funkmast-Symbol. Kachel lädt heute nur
+      die Kontaktliste – Inhalt von „Funkbetrieb“ klären (Rückfrage im Chat).
+- [ ] **Menü ordnen (07.12., Idee):** Audio, Tasten, System, Einstellungen unter einem Bereich zusammenfassen?
+- [ ] **TG-Wechsel ansagen (07.12.):** nach „Hinwechseln“ (und wählbar bei jedem Wechsel) „TG 26486 …“
+      sprechen; heute spricht nur der Sprachassistent seine Quittung.
 - [ ] **Sprachassistent, später (06.12.):** Befehle nach dem Pi-Test erweitern; openWakeWord nur bei vielen Fehlauslösungen.
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).
 
