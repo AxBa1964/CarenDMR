@@ -99,12 +99,12 @@ Zurzeit keine.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **Menü ohne „Programm beenden“ (07.12.):** Knopf unten links weg; „Schließen“ heißt „Zurück“ wie auf
-      den Seiten. Beenden bleibt unter System (`window.py` MenuDialog); Notausgang R1 + R6 zum Desktop.
+- [ ] **Aufnahme-Knopf in der Statusleiste (07.12.):** nur Symbol (roter Punkt) zwischen Ampel und Uhr; während der
+      Aufnahme blinkendes Stopp-Symbol; Stopp speichert unter Datum/Uhrzeit. Aufzeichnung der Funkrunden mitbenutzen.
+- [ ] **Menü ohne „Programm beenden“ (07.12.):** Knopf weg, „Schließen“ → „Zurück“; Beenden bleibt unter System.
 - [ ] **Kachel „Kontakte“ → „Funkbetrieb“, Symbol Funkmast (07.12.):** Inhalt klären – lädt heute nur Kontakte.
 - [ ] **Menü ordnen (07.12., Idee):** Audio, Tasten, System, Einstellungen unter einem Bereich zusammenfassen?
-- [ ] **TG-Wechsel ansagen (07.12.):** bei jedem Wechsel (Favorit, „TG …“, „Hinwechseln“) „TG 26486 …“ sprechen,
-      gesteuert über „Quittung“: Anzeige = still, Sprache/beides = Ansage (kein eigener Schalter).
+- [ ] **TG-Wechsel ansagen (07.12.):** jeder Wechsel „TG 26486 …“; nur bei „Quittung: Sprache/beides“, kein neuer Schalter.
 - [ ] **Sprachassistent, später (06.12.):** Befehle nach dem Pi-Test erweitern; openWakeWord nur bei vielen Fehlauslösungen.
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).
 
