@@ -208,6 +208,16 @@ Noch offen: Maße der Teile am Gerät messen.
 - GPIO: 10 Tasten (bisher 8) → 2 mehr, freie GPIO z. B. 26, 19/20 (Pin-Bild prüfen); PTT hinten = GPIO4.
 - Maße: alle Teile am Tischaufbau messen (Display-Rahmen und Sichtfeld, Schalter, Buchsen,
   Drehgeber-Achse, Lautsprecher); vorher Prüfschablone drucken.
+- **Bilder ablegen:** Skizzen und Fotos des Nutzers zum Gehäuse kommen als Datei nach
+  `hardware/digifunk/` (Name mit Datum). Das Bild der Skizze vom 06.12. wurde damals nicht
+  gespeichert, nur die Beschreibung oben – bei Gelegenheit erneut schicken und ablegen.
+  Abgelegt: `display_elecrow_rueckseite_2026-12-07.jpg` (Rückseite Rev3.3, Anschlüsse).
+- **Display-Maße (Stand 07.12.):** Keine Maßzeichnung von Elecrow gefunden. Handbuch nennt nur
+  „Item Dimensions 165 × 133 mm“, 248 g (ob mit Laschen: unklar). Glas, Sichtbereich, Lochbild der
+  4 Laschen, Tiefe, Lage von HDMI/USB und HDMI-Steckerlänge **am Gerät messen**, dann Prüfschablone.
+  Von vorn gesehen sitzen HDMI und die zwei Micro-USB (Touch, Power) oben rechts.
+- Stil-Vorbild (07.12.): Mobilfunkgerät mit Display links, Tasten/Regler/Lautsprecher rechts,
+  Klappbügel – nur die Form, keine fremden Logos oder Namen.
 
 ### Frei belegbare Tasten (Wunsch 04.12.2026, **entschieden 04.12.**)
 
