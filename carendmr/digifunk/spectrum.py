@@ -28,8 +28,15 @@ class SpectrumBar:
     level: float            # 0 … 1 (Höhe)
     active: bool            # läuft gerade ein Durchgang (≥ MIN_SECONDS)
     station: str = ""
+    kind: str = "tg"        # "tg" (DMR), "room" (YSF-Raum/DG-ID), "reflector" (YSF ohne Raumdaten)
+    name: str = ""
+    age_seconds: float | None = None      # YSF: seit dem letzten Durchgang (Dashboard)
 
     def describe(self, language: str = "de") -> str:
+        if self.kind != "tg":
+            from carendmr.digifunk.ysf_spectrum import describe_bar
+
+            return describe_bar(self, language)
         if self.active:
             who = f" ({self.station})" if self.station else ""
             return (f"TG {self.talkgroup}: läuft gerade{who}" if language == "de"

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.293
+# CarenDMR 0.2.1.294
+
+DigiFunk: YSF-Spektrum – Balken je Raum (DG-ID) mit Betrieb, Daten aus dem Dashboard von YSF 26200.
+
+Aus 0.2.1.293:
 
 mbelib-Empfangsdecoder: eigener Rauschgenerator pro Decoder – gleiche Eingaben ergeben gleiche PCM, Test nicht mehr von der Reihenfolge abhängig.
 

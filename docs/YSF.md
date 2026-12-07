@@ -89,7 +89,24 @@ cd C:\ABDevelop\CarenDMR
 - Senden (ab 0.2.1.291): PTT sendet im DN-Modus an den verbundenen Reflektor – Mikrofon und
   MD380-Encoder wie bei DMR, Rahmen wie MMDVM_CM DMR2YSF (`carendmr/ysf/transmit.py`). DG-ID im
   Rahmenkopf = erste DG-ID aus `options`, sonst 0. Die Konsole `--ysf-listen` sendet weiterhin nichts.
-- Logbuch, Aufnahme, Mitschnitte und Spektrum noch nur für DMR.
+- Spektrum (ab 0.2.1.294): im YSF-Netz ein Balken je Raum (DG-ID) – eigene Räume aus `options` und Räume mit
+  Betrieb in den letzten 15 Minuten; grün = spricht gerade, gelb = kürzlich, grau = ruhig. Daten aus dem
+  Dashboard von 26200 (`api/data.php?view=dashboard`, öffentlich beschrieben in `docs/API.md` auf dem Server,
+  pYSFReflector3 + Dashboard von DC9VQ, GPLv3), Abruf nur bei sichtbarem Spektrum und Verbindung mit 26200,
+  alle 30 s, Kennung „CarenDMR/<Version>“, bei Fehlern seltener (bis 5 Min.). Andere Reflektoren: ein Balken
+  für den Reflektor. Balken antippen sagt den Stand an; Raum wechseln kommt später.
+- Logbuch, Aufnahme und Mitschnitte noch nur für DMR.
+
+## Prüfschritt DG-ID – Ergebnis (Pi, 07.12.2026)
+
+- Weitergeleitete Rahmen tragen im FICH immer **DG-ID 0** (16 Durchgänge, 0×16) – der Raum ist so nicht zu
+  erkennen.
+- Es kommt **ein Gespräch gleichzeitig** an: DM2VL auf 76 (12:32:09) kam nicht, während auf 79 Betrieb war.
+- pYSFReflector3 (Quelltext IU5JAE): mit `prefix=1` schreibt der Reflektor den Raum vor das Rufzeichen in die
+  Funkdaten („79/DC6LP“, Kopf CSD1 und Sprachrahmen FN 1); ob 26200 das nutzt, ist offen (Prüfschritt 2).
+- Das YSF-Protokoll kennt keine Raumliste (Statusabfrage `YSFS`: Nummer, Name, Beschreibung, Zahl aller
+  Verbundenen). Raumlisten nur über die Dashboards: 26200 `api/data.php` (`reflector.pdgid_list`, `rooms`),
+  YCS262 Seite `roomlist.html` (Nummer, Name, Sprache).
 
 ## Nächste Schritte
 

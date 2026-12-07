@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.2.1.294 – DigiFunk: YSF-Spektrum je Raum (Dashboard von YSF 26200)
+
+Auftrag 07.12.2026 („jetzt umsetzen“): Prüfschritt DG-ID ergab DG-ID 0 in allen weitergeleiteten Rahmen und nur
+ein Gespräch gleichzeitig – ein Raum-Spektrum geht nicht aus dem eigenen Empfang. Das Dashboard von 26200 hat eine
+öffentlich beschriebene JSON-Schnittstelle; Nutzer-Entscheidung: nutzen, schonend abfragen, Betreiber informieren.
+
+- Neu `carendmr/ysf/dashboard.py` (Qt-frei): `parse_dashboard` liest `api/data.php?view=dashboard` – Räume mit
+  Namen, erlaubte DG-IDs (`pdgid_list`), Standard- und lokaler Raum, Aktivität je Raum (spricht gerade = Status
+  „TX“, sonst Zeit seit Ende aus `pdate_time` + Dauer in `ptime`, nur letzte 15 Minuten), letzter Raum je
+  Rufzeichen. `DashboardWatcher`: Abruf im Hintergrund höchstens alle 30 s, bei Fehlern doppelter Abstand bis
+  5 Min.; Kennung „CarenDMR/<Version>“. Bekannte Dashboards: nur 26200.
+- Neu `carendmr/digifunk/ysf_spectrum.py`: Balken je Raum – eigene Räume aus `options` plus Räume mit Betrieb;
+  grün = spricht gerade (Dashboard oder selbst gehörter Sprecher, dessen Raum das Dashboard kennt), gelb klingt
+  in 15 Min. ab, grau = ruhig. „Spricht gerade“ aus dem Dashboard nur bei Abruf jünger als 40 s; Abruf älter
+  als 3 Min. gilt als nicht verfügbar. Ohne Dashboard ein Balken für den ganzen Reflektor.
+- `SpectrumBar` mit `kind`/`name`/`age_seconds`; Ansage „Raum 79 DL-Nordwest: zuletzt DC6LP vor 3 Min.“
+  (Screenreader-Beschreibung und Antippen). DMR-Balken unverändert.
+- Fenster: im YSF-Netz zeigt Reiter 2 das YSF-Spektrum; Dashboard nur bei sichtbarem Spektrum und bestehender
+  Verbindung mit 26200 abgefragt. Antippen eines Raums sagt den Stand an (Raum wechseln kommt später).
+- `YsfBackend.connected_reflector` (Nummer und Optionen der Verbindung).
+- Doku: `docs/YSF.md` (Spektrum, Ergebnis Prüfschritt DG-ID), offene Punkte (Pi-Test, Wünsche Prüfschritt 2,
+  Räume je Favorit, Info-Mail an den Betreiber).
+- Tests: `tests/test_ysf_spektrum_021294.py`.
+
 ## 0.2.1.293 – mbelib-Empfangsdecoder: eigener Rauschgenerator pro Decoder
 
 Auftrag 07.12.2026: `test_three_upstream_silence_vectors_have_deterministic_pcm` schlug in der vollen Testsuite

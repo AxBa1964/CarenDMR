@@ -1401,13 +1401,60 @@ class DigiFunkWindow(QMainWindow):
             button.setToolTip(name)
             button.setAccessibleName(name)
         if index == 1:
+            if self.radio.network == "ysf":
+                self.spectrum_view.set_bars(self.ysf_spectrum_bars(), lang)
+                return
             self.update_board_talkgroups()
             self.spectrum_view.set_bars(spectrum_bars(self.board, self.spectrum_talkgroups()), lang)
+
+    # ------------------------------------------------------ YSF-Spektrum (0.2.1.294)
+    @property
+    def ysf_dashboard(self):
+        watcher = getattr(self, "_ysf_dashboard", None)
+        if watcher is None:
+            from carendmr.ysf.dashboard import DashboardWatcher
+
+            watcher = self._ysf_dashboard = DashboardWatcher()
+        return watcher
+
+    def ysf_spectrum_bars(self) -> list:
+        """Räume des verbundenen Reflektors; Dashboard nur abfragen, solange das Spektrum sichtbar ist."""
+        from carendmr.digifunk.ysf_spectrum import ysf_spectrum_bars
+        from carendmr.ysf.dashboard import dashboard_for
+
+        backend = self.radio.backend
+        link = getattr(backend, "connected_reflector", None)
+        channel = self.radio.channel
+        if link is None:
+            number = int(channel.talkgroup) if channel is not None else 0
+            return [] if not number else ysf_spectrum_bars(None, reflector=number)
+        number, options = link
+        try:
+            current = backend.current()
+        except Exception:
+            current = None
+        talker = current.callsign if current is not None else None
+        base = dashboard_for(number)
+        snapshot = elapsed = None
+        if base is not None:
+            watcher = self.ysf_dashboard
+            watcher.poll(base)
+            snapshot = watcher.snapshot(base)
+            elapsed = watcher.age()
+            if snapshot is not None and elapsed is not None and elapsed > 180:
+                snapshot = None                      # zu alt: lieber ehrlich „ohne Räume“
+        return ysf_spectrum_bars(snapshot, reflector=number, options=options, talker=talker,
+                                 elapsed=elapsed or 0.0)
 
     def ask_spectrum_switch(self, talkgroup: int) -> None:
         """Balken angetippt: nachfragen, dann hinwechseln wie bei „Hinwechseln“ (Rückweg „zurück“)."""
         from carendmr.digifunk.pages import back_label
 
+        if self.radio.network == "ysf":              # Raum wählen kommt später: Stand ansagen
+            bar = next((b for b in self.spectrum_view.bars if b.talkgroup == talkgroup), None)
+            if bar is not None:
+                self.show_message(bar.describe(self.language))
+            return
         current = self.radio.channel
         lang = self.language
         if current is not None and current.call_type == "group" and current.talkgroup == talkgroup:

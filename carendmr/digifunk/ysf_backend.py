@@ -265,6 +265,14 @@ class YsfBackend:
                            duration=duration) for call, number, ended, duration in items)
 
     # ------------------------------------------------------------- Rest
+    @property
+    def connected_reflector(self) -> tuple[int, str] | None:
+        """(Reflektornummer, Optionen) der bestehenden Verbindung, sonst None (Spektrum, 0.2.1.294)."""
+        with self._lock:
+            if self._receiver is None or self._config is None or self._channel is None:
+                return None
+            return int(self._channel.talkgroup), str(self._config.options or "")
+
     def state(self) -> tuple[str, str]:
         with self._lock:
             if self._state[0] == "connected" and self._tx_thread is not None:

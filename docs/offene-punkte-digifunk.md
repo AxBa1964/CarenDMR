@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.293. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.294. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -17,17 +17,16 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.venv/bin/python main.py --digifunk`.
 
-- [ ] **0.2.1.292 Prüfschritt DG-ID:** DigiFunk beenden, `--ysf-listen` an 26200 mit `"options": "63;76;79"`
-      ca. 10 Minuten laufen lassen, daneben ysf-deutschland.de Last Heard. Melden: (1) Stimmt die DG-ID je Durchgang
-      mit dem Raum auf der Webseite? Kommt immer 0? (2) Wenn auf der Webseite zwei Räume gleichzeitig „TX“ zeigen:
-      welcher kommt an, gibt es „DG-ID wechselt“? (3) Zusammenfassung am Ende (Strg+C) mitschicken.
-      Entscheidet, ob das YSF-Spektrum je Raum geht (Konzept „Mehrere Netze“).
+- [ ] **0.2.1.294 YSF-Spektrum:** im YSF-Netz mit 26200 verbunden, Reiter 2 (Spektrum): Balken je Raum – deine
+      Räume aus `options` (63, 76, 79) und alle Räume mit Betrieb in den letzten 15 Minuten, Nummer hochkant.
+      Grün = spricht gerade, gelb = kürzlich (klingt in 15 Min. ab), grau = ruhig. Stimmt das mit ysf-deutschland.de
+      überein (bis zu 30 s Verzug)? Balken antippen → Meldung „Raum 79 DL-Nordwest: zuletzt DC6LP vor 3 Min.“?
+      Hörst du selbst jemanden, wird sein Raum sofort grün? Bei Verbindung mit 26201: ein Balken „YSF 26201“.
 - [ ] **0.2.1.291 YSF senden:** im YSF-Netz an 26200 (DG-ID 63) kurz sprechen, z. B. „Test DK7EE“. Im Dashboard
       ysf-deutschland.de erscheint DK7EE mit Raum 63? Ton sauber (mit dem FT-991A oder einem Hörer prüfen)? Echo:
       DG-ID 99 (`options` "99") – kommt die eigene Stimme zurück?
 - [ ] **0.2.1.290 YSF in DigiFunk:** Taste „Netz“ → „Netz: YSF“, FAV 1 = 26200 DE-Deutschland, oben „YSF · verbunden“?
       Ton auf der Unitek, „spricht“/„zuletzt gehört“ mit Rufzeichen? Zurück mit „Netz“ → DMR geht wieder (Ton frei)?
-      Spektrum-Balken antippen während YSF → wechselt ins DMR-Netz, „zurück“ wieder zu YSF?
 - [ ] **0.2.1.288 Hauskanal-Kennzeichen:** Spektrum-TGs: Hauskanal mit Haus vorn und grünem Rand, „melden“ mit Glocke – beim Blättern gut zu sehen?
 - [ ] **0.2.1.287 Wechsel/Stumm:** Spektrum-TGs: „Wechsel: sofort“ → Balken antippen wechselt ohne Frage?
       Stumm, dann FAV oder Spektrum → Ton wieder da? Stumm + Hauskanal-Sprung → bleibt stumm, kurzer Piep?
@@ -146,6 +145,15 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte/Spektrum, VW-Empfang
       Reflektorliste (`config/ysf_hosts.local.txt`, ca. 1750 Einträge, Land vorn im Namen wie „GB-“, „US-“,
       „XX-“) nach Land, Name oder Beschreibung suchen und übernehmen, statt die Nummer kennen zu müssen.
       Die Liste enthält keine Aktivität (Teilnehmerzahl überall 0); Auslandsreflektor noch ungetestet.
+- [ ] **YSF – Prüfschritt 2: Raum aus den Funkdaten (07.12.):** pYSFReflector3 schreibt mit `prefix=1` den Raum
+      vor das Rufzeichen in Kopf und Sprachrahmen („79/DC6LP“). `--ysf-listen` soll diese Funkdaten mit ausgeben.
+      Klappt das, kennt DigiFunk den Raum jedes gehörten Durchgangs auch ohne Dashboard.
+- [ ] **YSF – Räume je Favorit und Raum wählen (07.12.):** Favorit = Reflektor plus Räume (DG-IDs) mit Namen;
+      „Räume abrufen“ beim Anlegen (26200: `reflector.pdgid_list` und `rooms` aus dem Dashboard, einmalig;
+      YCS262: Seite `roomlist.html` mit Sprache); Senderaum per Liste oder Spektrum-Balken wählen. Achtung:
+      Senden mit neuer DG-ID schaltet den Raum um, das erste Drücken geht laut pYSFReflector3 nicht ins Netz.
+- [ ] **Nutzer: Info-Mail an sysop@ysf-deutschland.de** (Text im Chat 07.12.): DigiFunk fragt `api/data.php` nur bei
+      sichtbarem Spektrum und Verbindung mit 26200 ab, alle 30 s, Kennung „CarenDMR/<Version>“.
 - [ ] **Sprachassistent, später (06.12.):** Befehle nach dem Pi-Test erweitern; openWakeWord nur bei vielen Fehlauslösungen.
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).
 
