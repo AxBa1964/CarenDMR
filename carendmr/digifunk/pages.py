@@ -11,6 +11,7 @@ from typing import Callable
 
 from PySide6.QtCore import QTimer
 from PySide6.QtWidgets import (
+    QDialog,
     QFrame,
     QGridLayout,
     QHBoxLayout,
@@ -1887,6 +1888,115 @@ class WaterfallView(QWidget):
         painter.end()
 
 
+class SpectrumListPage(Page):
+    """Aktivität → Spektrum-TGs: welche TGs das Spektrum der Hauptansicht zeigt (0.2.1.278)."""
+
+    TILE = "activity"
+
+    def __init__(self, parent: QWidget | None, language: str, settings,
+                 channels: Callable[[], object]) -> None:
+        super().__init__(parent, language, tr("page.spectrum", language))
+        self.settings = settings
+        self.channels_source = channels
+        self.selected: int | None = None
+        left = QVBoxLayout()
+        self.list_area, self.list_column = make_scroll(left)
+        self.source_label = QLabel()
+        self.source_label.setObjectName("hint")
+        left.addWidget(self.source_label)
+        self.body.addLayout(left, 3)
+        side = QVBoxLayout()
+        self.add_button = QPushButton(tr("spec.add", language))
+        self.add_button.clicked.connect(self.add_talkgroup)
+        self.remove_button = QPushButton(tr("spec.remove", language))
+        self.remove_button.clicked.connect(self.remove_current)
+        self.reset_button = QPushButton(tr("spec.reset", language))
+        self.reset_button.clicked.connect(self.reset)
+        hint = QLabel(tr("spec.hint", language))
+        hint.setObjectName("hint")
+        hint.setWordWrap(True)
+        for widget in (self.add_button, self.remove_button, self.reset_button, hint):
+            side.addWidget(widget)
+        side.addStretch(1)
+        self.body.addLayout(side, 2)
+        self.list_buttons: list[QPushButton] = []
+        self.rebuild()
+
+    def talkgroups(self) -> tuple[int, ...]:
+        from carendmr.digifunk.spectrum import spectrum_talkgroups
+
+        try:
+            channels = self.channels_source() or ()
+        except Exception:
+            channels = ()
+        return spectrum_talkgroups(self.settings.settings.spectrum_talkgroups, channels)
+
+    def rebuild(self) -> None:
+        for button in self.list_buttons:
+            button.setParent(None)
+            button.deleteLater()
+        self.list_buttons = []
+        while self.list_column.count():
+            self.list_column.takeAt(0)
+        talkgroups = self.talkgroups()
+        if self.selected is not None and self.selected >= len(talkgroups):
+            self.selected = len(talkgroups) - 1 if talkgroups else None
+        for index, tg in enumerate(talkgroups):
+            button = QPushButton(f"TG {tg}")
+            button.setCheckable(True)
+            button.setChecked(index == self.selected)
+            button.clicked.connect(lambda _=False, i=index: self.mark(i))
+            self.list_column.addWidget(button)
+            self.list_buttons.append(button)
+        self.list_column.addStretch(1)
+        own = bool(self.settings.settings.spectrum_talkgroups)
+        self.source_label.setText("" if own else tr("spec.using_favorites", self.language))
+        self.remove_button.setEnabled(self.selected is not None)
+        self.reset_button.setEnabled(own)
+
+    def mark(self, index: int) -> None:
+        self.selected = index
+        for i, button in enumerate(self.list_buttons):
+            button.setChecked(i == index)
+        self.remove_button.setEnabled(True)
+
+    def _store(self, talkgroups) -> None:
+        from carendmr.digifunk.spectrum import parse_talkgroups
+
+        self.settings.update(spectrum_talkgroups=parse_talkgroups(list(talkgroups)))
+        self.rebuild()
+
+    def add_talkgroup(self) -> None:
+        from carendmr.digifunk.dialogs import NumberPad
+        from carendmr.digifunk.spectrum import MAX_TALKGROUPS
+
+        current = list(self.talkgroups())
+        if len(current) >= MAX_TALKGROUPS:
+            self.show_message(tr("spec.full", self.language))
+            return
+        pad = NumberPad(self, self.language)
+        if pad.exec() != QDialog.DialogCode.Accepted or pad.talkgroup() is None:
+            return
+        tg = pad.talkgroup()
+        if tg not in current:
+            current.append(tg)
+        self.selected = current.index(tg)
+        self._store(current)
+
+    def remove_current(self) -> None:
+        current = list(self.talkgroups())
+        if self.selected is None or self.selected >= len(current):
+            return
+        del current[self.selected]
+        if not current:                     # leer hieße „wie Meine Gruppen“ – das ist „Zurücksetzen“
+            return
+        self._store(current)
+
+    def reset(self) -> None:
+        self.selected = None
+        self._store(())
+
+
 class ActivityPage(Page):
     """Favoriten → Aktivität: wer spricht wo, hinspringen, Scanner ein/aus (Idee 13, 0.2.1.265)."""
 
@@ -1914,7 +2024,8 @@ class ActivityPage(Page):
         self.show_waterfall = False
         left.addWidget(self.waterfall, 1)
         self.body.addLayout(left, 3)
-        side = QVBoxLayout()
+        side_outer = QVBoxLayout()           # rechte Spalte schiebbar: passt sonst nicht in 600 px
+        self.side_area, side = make_scroll(side_outer)
         self.view_button = QPushButton()
         self.view_button.clicked.connect(self.toggle_view)
         self.range_button = QPushButton()
@@ -1938,12 +2049,23 @@ class ActivityPage(Page):
         for widget in (self.go_button, self.scan_button, self.state_label, hint):
             side.addWidget(widget)
         side.addStretch(1)
-        self.body.addLayout(side, 2)
+        self.body.addLayout(side_outer, 2)
+        if settings is not None:                     # TGs fürs Spektrum der Hauptansicht (0.2.1.278)
+            self.spectrum_button = QPushButton(tr("spec.list", language))
+            self.spectrum_button.clicked.connect(self.open_spectrum_list)
+            self.add_footer_button(self.spectrum_button)
         self.list_buttons: list[QPushButton] = []
         self.rebuild()
         self._timer = QTimer(self)
         self._timer.timeout.connect(self.update_texts)
         self._timer.start(1000)
+
+    def open_spectrum_list(self) -> None:
+        page = SpectrumListPage(self, self.language, self.settings, self.channels_source)
+        if self.isFullScreen():
+            page.show_fullscreen_like(self)
+        page.exec()             # Zurück führt wieder auf Aktivität
+        self.spectrum_button.setFocus()
 
     def row_text(self, channel) -> str:
         from carendmr.digifunk.radio import format_age

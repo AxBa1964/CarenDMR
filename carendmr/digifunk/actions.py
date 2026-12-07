@@ -32,6 +32,7 @@ class Action(str, Enum):
     CALL_BACK = "call_back"
     REPLAY = "replay"
     SCAN = "scan"
+    MAIN_TAB = "main_tab"
 
 
 HOTLIST_ACTIONS = (Action.HOTLIST_1, Action.HOTLIST_2, Action.HOTLIST_3, Action.HOTLIST_4)
@@ -64,6 +65,7 @@ LABELS: dict[Action, dict[str, str]] = {
     Action.CALL_BACK: {"de": "Rückruf (privat)", "en": "call back (private)"},
     Action.REPLAY: {"de": "Nochmal hören", "en": "play again"},
     Action.SCAN: {"de": "Scanner ein/aus", "en": "scanner on/off"},
+    Action.MAIN_TAB: {"de": "Zuletzt gehört / Spektrum", "en": "recent / spectrum"},
 }
 
 

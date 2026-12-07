@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.277
+# CarenDMR 0.2.1.278
+
+DigiFunk: Spektrum in der Hauptansicht – Reiter „Zuletzt gehört“/„Spektrum“, Balken je TG, Antippen wechselt nach Rückfrage.
+
+Aus 0.2.1.277:
 
 DigiFunk: Menü in zwei Ebenen wie beim Handy – Hauptmenü mit Ausguck, Aufnahmen, Aktivität; Einstellungen als eigene Kachelseite.
 

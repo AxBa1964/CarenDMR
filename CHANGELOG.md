@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.1.278 – DigiFunk: Spektrum in der Hauptansicht
+
+Wunsch 07.12.2026 („jetzt umsetzen“); Konzept `docs/DIGIFUNK_KONZEPT.md`, „Spektrum in der Hauptansicht“.
+
+- **Reiter links am unteren Block:** 1 „Zuletzt gehört“ (wie bisher), 2 „Spektrum“. Umschalten per Tippen oder
+  per belegbarer Taste „Zuletzt gehört / Spektrum“ (Einstellungen → Tasten); die Wahl bleibt gespeichert.
+- **Spektrum:** je TG ein Balken, Nummer hochkant. Nur Ist-Zustand aus dem BrandMeister-Last-Heard-Feed:
+  ruhig = niedriger grauer Balken; Durchgang länger als 3 s = voller grüner Balken (pulsiert), danach klingt er
+  in 4 s ab (gold). Durchgänge unter 3 s zählen nicht. Der Feed läuft nur, solange das Spektrum sichtbar ist.
+- **Antippen** eines Balkens → Rückfrage „Auf TG … wechseln?“ → wechselt wie „Hinwechseln“ (Rückweg „zurück“).
+  Schon auf der TG → Hinweis statt Rückfrage.
+- **TG-Liste:** Menü → Aktivität → „Spektrum-TGs …“: TG hinzufügen (Ziffernfeld), entfernen, „Wie Meine Gruppen“.
+  Leer = Gruppen-TGs aus Meine Gruppen; höchstens 24 TGs.
+- Seite Aktivität: rechte Spalte schiebbar (passte vorher knapp nicht in 600 px Höhe).
+- Neu: `carendmr/digifunk/spectrum.py` (Qt-frei), `carendmr/digifunk/spectrum_view.py`;
+  Einstellungen `main_tab`, `spectrum_talkgroups`.
+- Tests: `tests/test_digifunk_spektrum_021278.py`.
+
 ## 0.2.1.277 – DigiFunk: Menü in zwei Ebenen wie beim Handy
 
 Wünsche 07.12.2026 („jetzt umsetzen“); Namen vom Nutzer bestätigt.

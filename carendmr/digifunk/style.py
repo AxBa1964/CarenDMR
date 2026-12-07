@@ -76,6 +76,8 @@ QPushButton#ptt { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #8a
 QPushButton#ptt:pressed { background: #d03030; }
 QFrame#topbar { background: #1a1f26; border-radius: 12px; }
 QFrame#topbar QLabel { background: transparent; }
+QToolButton#maintab { background: #1a1f26; border: 2px solid #2c3540; border-radius: 10px; padding: 0px; }
+QToolButton#maintab:checked { background: #22303d; border-color: #f0c040; }
 QPushButton#recbutton { min-height: 0px; padding: 0px; font-size: 24px; border-radius: 20px;
     background: #2a2f36; border: 2px solid #4a4f56; color: #e53935; }
 QPushButton#recbutton[rec="on"] { color: #ffffff; background: #c62828; border-color: #ff6f60; }

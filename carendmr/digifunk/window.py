@@ -24,6 +24,7 @@ from PySide6.QtWidgets import (
     QPushButton,
     QFrame,
     QSizePolicy,
+    QStackedWidget,
     QToolButton,
     QVBoxLayout,
     QWidget,
@@ -45,6 +46,7 @@ from carendmr.version import get_version
 _log = logging.getLogger("carendmr.digifunk")
 
 REFRESH_MS = 200
+MAIN_TAB_WIDTH = 44         # Reiter links am unteren Block der Hauptansicht (0.2.1.278)
 REC_BUTTON_SIZE = 40        # Aufnahme-Knopf in der Statusleiste (0.2.1.275)
 REC_BLINK_SECONDS = 0.6
 RECENT_ROWS = 3             # „Zuletzt gehört“ in der Hauptansicht (Wunsch 06.12.: passt in 600 px)
@@ -311,6 +313,7 @@ class DigiFunkWindow(QMainWindow):
         self.scanner = Scanner(self.board, self.radio)
         self._board_checked = 0.0
         self.sync_activity_feed()
+        self.feed_hub.need("spectrum", self.settings.settings.main_tab == "spectrum")   # 0.2.1.278
         from carendmr.digifunk.bluetooth import BluetoothManager, HeadsetPtt
 
         # Bluetooth-Headset (0.2.1.268): Taste schaltet Senden um
@@ -483,7 +486,38 @@ class DigiFunkWindow(QMainWindow):
             self.recent_rows.append((name, age))
         history_layout.setColumnStretch(0, 1)
         history_layout.setRowStretch(RECENT_ROWS + 1, 1)
-        layout.addWidget(history, 1)
+        # 0.2.1.278: Reiter links am unteren Block – 1 „Zuletzt gehört“, 2 „Spektrum“ (Wunsch 07.12.)
+        from carendmr.digifunk.spectrum_view import SpectrumView
+
+        spectrum_frame = QFrame()
+        spectrum_frame.setObjectName("history")
+        spectrum_layout = QVBoxLayout(spectrum_frame)
+        spectrum_layout.setContentsMargins(6, 4, 6, 4)
+        self.spectrum_view = SpectrumView(self.ask_spectrum_switch, self.language)
+        spectrum_layout.addWidget(self.spectrum_view)
+        self.lower_stack = QStackedWidget()
+        self.lower_stack.addWidget(history)
+        self.lower_stack.addWidget(spectrum_frame)
+        tabs = QVBoxLayout()
+        tabs.setSpacing(6)
+        self.tab_buttons: dict[str, QToolButton] = {}
+        for key, icon in (("recent", ui_icon("clock")), ("spectrum", tile_icon("activity"))):
+            button = QToolButton()
+            button.setObjectName("maintab")
+            button.setIcon(icon)
+            button.setIconSize(QSize(26, 26))
+            button.setCheckable(True)
+            button.setFixedWidth(MAIN_TAB_WIDTH)
+            button.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Expanding)
+            button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            button.clicked.connect(lambda _=False, k=key: self.set_main_tab(k))
+            tabs.addWidget(button, 1)
+            self.tab_buttons[key] = button
+        lower = QHBoxLayout()
+        lower.setSpacing(6)
+        lower.addLayout(tabs)
+        lower.addWidget(self.lower_stack, 1)
+        layout.addLayout(lower, 1)
 
         self.message_label = QLabel()
         self.message_label.setObjectName("message")
@@ -567,6 +601,8 @@ class DigiFunkWindow(QMainWindow):
             self.voice_command()
         elif action is Action.LOG_QSO:
             self.log_last_qso()
+        elif action is Action.MAIN_TAB:      # Reiter unten umschalten (0.2.1.278)
+            self.set_main_tab("recent" if self.settings.settings.main_tab == "spectrum" else "spectrum")
         elif action is Action.RECORD:
             self.toggle_recording()          # Knopf/Taste: Aufnahme an, laufende (auch Runde) beenden
         elif action in (Action.WHO_WAS_THAT, Action.INFO):
@@ -1161,7 +1197,62 @@ class DigiFunkWindow(QMainWindow):
             channels = self.radio.favorites()
         except Exception:
             channels = ()
-        self.board.set_talkgroups(c.talkgroup for c in channels if c.call_type == "group")
+        talkgroups = {c.talkgroup for c in channels if c.call_type == "group"}
+        talkgroups.update(self.spectrum_talkgroups(channels))          # Spektrum (0.2.1.278)
+        self.board.set_talkgroups(talkgroups)
+
+    # ------------------------------------------------------ Spektrum (0.2.1.278)
+    def spectrum_talkgroups(self, channels=None) -> tuple[int, ...]:
+        from carendmr.digifunk.spectrum import spectrum_talkgroups
+
+        if channels is None:
+            try:
+                channels = self.radio.favorites()
+            except Exception:
+                channels = ()
+        return spectrum_talkgroups(self.settings.settings.spectrum_talkgroups, channels)
+
+    def set_main_tab(self, tab: str) -> None:
+        """Reiter des unteren Blocks wählen; das Spektrum braucht den Feed, solange es sichtbar ist."""
+        tab = "spectrum" if tab == "spectrum" else "recent"
+        if self.settings.settings.main_tab != tab:
+            self.settings.update(main_tab=tab)
+        if tab == "spectrum":
+            self.update_board_talkgroups(force=True)
+        self.feed_hub.need("spectrum", tab == "spectrum")
+        self.render_lower(self.language)
+
+    def render_lower(self, lang: str) -> None:
+        from carendmr.digifunk.spectrum import spectrum_bars
+
+        tab = self.settings.settings.main_tab
+        index = 1 if tab == "spectrum" else 0
+        if self.lower_stack.currentIndex() != index:
+            self.lower_stack.setCurrentIndex(index)
+        for key, button in self.tab_buttons.items():
+            button.setChecked(key == tab)
+            name = tr(f"tab.{key}", lang)
+            button.setToolTip(name)
+            button.setAccessibleName(name)
+        if index == 1:
+            self.update_board_talkgroups()
+            self.spectrum_view.set_bars(spectrum_bars(self.board, self.spectrum_talkgroups()), lang)
+
+    def ask_spectrum_switch(self, talkgroup: int) -> None:
+        """Balken angetippt: nachfragen, dann hinwechseln wie bei „Hinwechseln“ (Rückweg „zurück“)."""
+        from carendmr.digifunk.pages import back_label
+
+        current = self.radio.channel
+        lang = self.language
+        if current is not None and current.call_type == "group" and current.talkgroup == talkgroup:
+            self.show_message(tr("spec.here", lang, tg=talkgroup))
+            return
+        if not ConfirmDialog.ask(self, lang, tr("spec.confirm", lang, tg=talkgroup)):
+            return
+        self.radio.visit_talkgroup(talkgroup)
+        back = self.radio.return_channel
+        self.show_message(tr("cb.visiting", lang, talkgroup=talkgroup, back=back_label(back))
+                          if back is not None else f"TG {talkgroup}")
 
     def set_scanner(self, enabled: bool) -> None:
         """Scanner ein/aus (Taste „Scanner“, Seite Aktivität); braucht den Feed (0.2.1.265)."""
@@ -1792,6 +1883,8 @@ class DigiFunkWindow(QMainWindow):
             name.setText(" ".join(part for part in (heard.callsign, heard.name, heard.city) if part)
                          if heard else "")
             age.setText(format_age(heard.seconds, lang) if heard else "")
+
+        self.render_lower(lang)
 
         self.volume_bar.set_level(status.volume)
         self.mute_button.setText(tr("mute", lang))

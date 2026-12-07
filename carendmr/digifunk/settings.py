@@ -68,6 +68,10 @@ class DigiFunkSettings:
     # Web-Verwaltung im Heimnetz (Idee 17, 0.2.1.269), Vorgabe aus; Kennwort am Gerät
     web_enabled: bool = False
     waterfall_minutes: int = 30
+    # Hauptansicht (0.2.1.278): unterer Block „recent“ (Zuletzt gehört) oder „spectrum“;
+    # TGs des Spektrums, leer = Favoriten
+    main_tab: str = "recent"
+    spectrum_talkgroups: tuple[int, ...] = ()
 
 
 class SettingsStore:
@@ -154,7 +158,11 @@ class SettingsStore:
         if clips_days not in RETENTION_CHOICES:
             clips_days = base.clips_days
         home = raw.get("server_home")
-        return DigiFunkSettings(server_auto=raw.get("server_auto") is True,
+        from carendmr.digifunk.spectrum import parse_talkgroups
+
+        return DigiFunkSettings(main_tab="spectrum" if raw.get("main_tab") == "spectrum" else "recent",
+                                spectrum_talkgroups=parse_talkgroups(raw.get("spectrum_talkgroups")),
+                                server_auto=raw.get("server_auto") is True,
                                 watch_enabled=raw.get("watch_enabled") is not False,
                                 activity_always=raw.get("activity_always") is True,
                                 tx_noise=raw.get("tx_noise") is True,
