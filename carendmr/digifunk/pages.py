@@ -1420,7 +1420,8 @@ class NightPage(Page):
         from carendmr.digifunk.rounds import RoundsError, parse_time
 
         dialog = TextDialog(self, self.language, tr(title_key, self.language),
-                            getattr(self.settings.settings, name), hint=tr("rnd.time_hint", self.language))
+                            getattr(self.settings.settings, name), hint=tr("rnd.time_hint", self.language),
+                            clock=True)
         if dialog.exec() != TextDialog.DialogCode.Accepted:
             return
         try:
@@ -1510,7 +1511,7 @@ class BlocklistPage(Page):
         from carendmr.digifunk.dialogs import TextDialog
 
         dialog = TextDialog(self, self.language, tr("blk.enter_title", self.language),
-                            hint=tr("blk.enter_hint", self.language))
+                            hint=tr("blk.enter_hint", self.language), callsign=True)
         if dialog.exec() != TextDialog.DialogCode.Accepted:
             return None
         return dialog.text
@@ -2056,7 +2057,7 @@ class WatchPage(Page):
         from carendmr.digifunk.dialogs import TextDialog
 
         dialog = TextDialog(self, self.language, tr(title_key, self.language),
-                            hint=tr("blk.enter_hint", self.language))
+                            hint=tr("blk.enter_hint", self.language), callsign=True)
         if dialog.exec() != TextDialog.DialogCode.Accepted:
             return None
         return dialog.text
@@ -2396,7 +2397,7 @@ class LogbookPage(Page):
         from carendmr.digifunk.dialogs import TextDialog
 
         dialog = TextDialog(self, self.language, tr("cb.enter_title", self.language),
-                            hint=tr("cb.enter_hint", self.language))
+                            hint=tr("cb.enter_hint", self.language), callsign=True)
         if dialog.exec() != TextDialog.DialogCode.Accepted:
             return None
         return dialog.text
@@ -2521,10 +2522,12 @@ class LogbookSettingsPage(Page):
     def toggle_qrz(self) -> None:
         self._run(lambda: self.logbook.set_qrz_enabled(not self.logbook.qrz_ready()))
 
-    def _ask_text(self, title: str, value: str = "", *, secret: bool = False, hint: str = "") -> str | None:
+    def _ask_text(self, title: str, value: str = "", *, secret: bool = False, hint: str = "",
+                  callsign: bool = False) -> str | None:
         from carendmr.digifunk.dialogs import TextDialog
 
-        dialog = TextDialog(self, self.language, title, value, secret=secret, hint=hint)
+        dialog = TextDialog(self, self.language, title, value, secret=secret, hint=hint,
+                            callsign=callsign)
         if dialog.exec() != TextDialog.DialogCode.Accepted:
             return None
         return dialog.text
@@ -2547,7 +2550,8 @@ class LogbookSettingsPage(Page):
 
         info = self.logbook.station_info
         lang = self.language
-        user = self._ask_text(tr("sta.qrz_user_title", lang), info.qrz_user(), hint=tr("sta.qrz_hint", lang))
+        user = self._ask_text(tr("sta.qrz_user_title", lang), info.qrz_user(), hint=tr("sta.qrz_hint", lang),
+                              callsign=True)
         if user is None:
             return
         password = self._ask_text(tr("sta.qrz_password_title", lang), secret=True, hint=tr("sta.qrz_hint", lang))
@@ -2778,10 +2782,10 @@ class RoundEditPage(Page):
         self.draft = replace(self.draft, **changes)
         self.update_texts()
 
-    def _ask_text(self, title: str, value: str = "", hint: str = "") -> str | None:
+    def _ask_text(self, title: str, value: str = "", hint: str = "", *, clock: bool = False) -> str | None:
         from carendmr.digifunk.dialogs import TextDialog
 
-        dialog = TextDialog(self, self.language, title, value, hint=hint)
+        dialog = TextDialog(self, self.language, title, value, hint=hint, clock=clock)
         if dialog.exec() != TextDialog.DialogCode.Accepted:
             return None
         return dialog.text
@@ -2807,7 +2811,7 @@ class RoundEditPage(Page):
         from carendmr.digifunk.rounds import RoundsError, parse_time
 
         text = self._ask_text(tr("rnd.time_title", self.language), self.draft.start,
-                              hint=tr("rnd.time_hint", self.language))
+                              hint=tr("rnd.time_hint", self.language), clock=True)
         if text is None:
             return
         try:

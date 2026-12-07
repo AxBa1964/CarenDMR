@@ -341,7 +341,7 @@ TEXTS: dict[str, dict[str, str]] = {
     "rnd.talkgroup": {"de": "Talkgroup: {talkgroup}", "en": "Talkgroup: {talkgroup}"},
     "rnd.time": {"de": "Uhrzeit: {time}", "en": "Time: {time}"},
     "rnd.time_title": {"de": "Uhrzeit (Ortszeit)", "en": "Time (local)"},
-    "rnd.time_hint": {"de": "z. B. 19:30 oder 1930", "en": "e.g. 19:30 or 1930"},
+    "rnd.time_hint": {"de": "Nur Ziffern: 1930 für 19:30 Uhr", "en": "Digits only: 1930 for 19:30"},
     "rnd.remind": {"de": "Erinnerung: {minutes} Min. vorher", "en": "Reminder: {minutes} min before"},
     "rnd.no_remind": {"de": "ohne Erinnerung", "en": "no reminder"},
     "rnd.remind_short": {"de": "{minutes} Min. vorher", "en": "{minutes} min before"},

@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.1.271 – DigiFunk: Rufzeichen nur groß, Uhrzeit mit Maske
+
+Wünsche 07.12.2026 („jetzt umsetzen“).
+
+- Gerät: Rufzeichen-Eingaben schreiben sofort groß, auch mit USB-Tastatur; die Bildschirmtastatur
+  zeigt nur Großbuchstaben, die Umschalttaste ist aus. Gilt für Sperren, Beobachten, Suchen,
+  Rückruf („Station eingeben“) und den QRZ.com-Benutzernamen (Ersteinrichtung war schon groß).
+- Gerät: Uhrzeit (Funkrunden, Nachtbetrieb) mit Maske „__:__“ und reinem Ziffernfeld; „1900“
+  ergibt „19:00“, Buchstaben gehen nicht. Die alte Uhrzeit ist markiert und wird beim Tippen ersetzt.
+- `TextDialog` hat dafür `callsign=True` und `clock=True`; `ScreenKeyboard` hat `caps`.
+- Web-Verwaltung (ohne JavaScript): Rufzeichenfelder werden beim Tippen groß angezeigt, das Handy
+  schlägt Großbuchstaben vor, gespeichert wird groß; Prüfmuster lässt nur Buchstaben, Ziffern, „/“
+  und „-“ zu. TG-Felder zeigen am Handy das Ziffernfeld und lassen nur Ziffern absenden.
+- Tests: `tests/test_digifunk_eingaben_021271.py`.
+
 ## 0.2.1.270 – YSF/C4FM: anmelden und empfangen (DN-Modus)
 
 Wunsch 06.12.2026 („YSF jetzt umsetzen“), Reihenfolge „zuerst YSF, danach M17“.

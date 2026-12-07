@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.270
+# CarenDMR 0.2.1.271
+
+DigiFunk: Rufzeichen werden immer groß geschrieben; Uhrzeiten mit Maske „19:00“ und Ziffernfeld – am Gerät und in der Web-Verwaltung.
+
+Aus 0.2.1.270:
 
 YSF/C4FM: an einem YSF-Reflektor anmelden und DN-Sprache hören (`main.py --ysf-listen`, nur Empfang).
 

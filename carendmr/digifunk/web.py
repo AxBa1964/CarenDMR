@@ -54,6 +54,27 @@ SWITCHES = (                                  # (Einstellung, Beschriftung) – 
 )
 
 
+def _masked_field(name: str, label: str, *, kind: str, hint: str = "") -> str:
+    """Eingabefeld mit fester Form (0.2.1.271), ohne JavaScript.
+
+    ``callsign``: wird beim Tippen groß angezeigt (CSS), das Handy schlägt Großbuchstaben
+    vor, gespeichert wird groß. ``talkgroup``: Handy zeigt das Ziffernfeld, der Browser
+    lässt nur Ziffern absenden.
+    """
+    if kind == "callsign":
+        attrs = ('maxlength="10" pattern="[A-Za-z0-9\\/\\-]{3,10}" autocapitalize="characters" '
+                 'autocomplete="off" autocorrect="off" spellcheck="false" '
+                 'style="text-transform: uppercase" '
+                 'title="Rufzeichen (z. B. DO4ADK) oder DMR-ID, nur Buchstaben und Ziffern"')
+    elif kind == "talkgroup":
+        attrs = 'maxlength="7" pattern="[0-9]{1,7}" inputmode="numeric" title="Nur Ziffern, z. B. 262"'
+    else:
+        raise ValueError(kind)
+    hint_html = f' <span class="hint">{escape(hint)}</span>' if hint else ""
+    return (f'<label for="{escape(name)}">{escape(label)}{hint_html}</label>\n'
+            f'<input type="text" id="{escape(name)}" name="{escape(name)}" value="" required {attrs}>')
+
+
 class WebAuth(AdminAuth):
     """Kennwort der DigiFunk-Web-Verwaltung (eigene Datei, gleiches Verfahren wie die Box)."""
 
@@ -238,7 +259,7 @@ class DigiFunkWebApp:
         status = self.bridge.call(self.bridge.status)
         items = "".join(f"<dt>{escape(k)}</dt><dd>{escape(str(v))}</dd>" for k, v in status.items())
         body = (error_box(error) + ok_box(message) + f"<dl>{items}</dl>\n<h2>TG wählen</h2>\n"
-                + _form("/", csrf, _field("talkgroup", "TG-Nummer", inputmode="numeric", required=True),
+                + _form("/", csrf, _masked_field("talkgroup", "TG-Nummer", kind="talkgroup"),
                         "Wählen"))
         return Response(page("Übersicht", body))
 
@@ -270,8 +291,8 @@ class DigiFunkWebApp:
         body = (error_box(error) + ok_box(message) + "<ul>\n" + "\n".join(rows) + "\n</ul>\n"
                 + "<h2>Neuer Favorit</h2>\n"
                 + _form("/favoriten", csrf, '<input type="hidden" name="action" value="add">'
-                        + _field("talkgroup", "TG-Nummer", inputmode="numeric", required=True,
-                                 hint="9990 wird automatisch Privatruf"), "Hinzufügen")
+                        + _masked_field("talkgroup", "TG-Nummer", kind="talkgroup",
+                                        hint="9990 wird automatisch Privatruf"), "Hinzufügen")
                 + "<p class=\"hint\">Sortieren und FAV 1–4 am Gerät (Favoriten).</p>")
         return Response(page("Favoriten", body))
 
@@ -307,7 +328,7 @@ class DigiFunkWebApp:
             parts.append("<ul>\n" + "\n".join(rows) + "\n</ul>" if rows else "<p>Leer.</p>")
             parts.append(_form("/listen", csrf, f'<input type="hidden" name="list" value="{key}">'
                                '<input type="hidden" name="action" value="add">'
-                               + _field(f"station_{key}", "Rufzeichen oder DMR-ID", required=True)
+                               + _masked_field(f"station_{key}", "Rufzeichen oder DMR-ID", kind="callsign")
                                .replace(f'name="station_{key}"', 'name="station"'), "Eintragen"))
         parts.append('<p class="hint">Sperrliste: nur an diesem Gerät stumm. Beobachten: Meldung, '
                      "sobald die Station irgendwo bei BrandMeister spricht.</p>")

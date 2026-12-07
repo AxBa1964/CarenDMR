@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.270. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.271. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -85,6 +85,8 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 - [ ] **0.2.1.266 Wasserfall:** Aktivität → Ansicht Wasserfall, Zeitraum umschalten: lesbar auf 1024×600? „Immer mitschreiben“ ein – CPU/Datenmenge über Stunden?
 - [ ] **0.2.1.267 Rauschfilter:** Audio → Sende-Rauschfilter ein; mit Lüfter/Radio im Raum auf TG 9990 sprechen, ein/aus vergleichen: Rauschen weg, Stimme natürlich, Anfang nicht abgeschnitten?
 - [ ] **0.2.1.268 Bluetooth:** Einstellungen → Bluetooth-Headset: Suchen, Verbinden klappt? Headset unter Audio wählbar, Ton (Papagei 9990)? Taste ein → sendet, nochmal → aus?
+- [ ] **0.2.1.271 Eingaben:** Beobachten/Sperren/Rückruf: tippt „do4adk“ als „DO4ADK“? Funkrunde/Nachtbetrieb:
+      Uhrzeit „__:__“, nur Ziffern, „1900“ → 19:00? Web: Rufzeichen groß, TG-Feld am Handy mit Ziffernfeld?
 - [ ] **0.2.1.269 Web-Verwaltung:** Pi 07.12.: Verbindung und Kennwort ok. Offen: TG wählen, Favorit anlegen – kommt am Gerät an? `.local`-Name geht?
 
 ## 2. Fehler (nach „jetzt umsetzen")
@@ -95,10 +97,6 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **Rufzeichen nur in Großbuchstaben (07.12.):** am Gerät **und in der Web-Verwaltung** überall, wo ein
-      Rufzeichen eingegeben wird (auch Suchfelder, Logbuch, Beobachten, Sperren), automatisch groß, ohne Umschalttaste.
-- [ ] **Eingabemasken (07.12.):** am Gerät **und im Web** Felder mit festem Format (z. B. Uhrzeit der Funkrunden
-      als „19:00“) mit Maske; Bildschirmtastatur zeigt dort nur Ziffern (heute auch A, B, C … – „19 ABC“ geht).
 - [ ] **FAV-Knöpfe ohne Nummer (07.12.):** „91 World“ statt „1: 91 World“ – die Lage zeigt die Nummer.
 - [ ] **TG eingeben per Knopf (07.12.):** in der Hauptansicht ein Knopf „TG …“ → Ziffernfeld → wechseln
       (heute nur per Ziffer an der Tastatur, `window.py` NumberPad).

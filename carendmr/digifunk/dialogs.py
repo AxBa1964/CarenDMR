@@ -305,14 +305,28 @@ class ConfirmDialog(FocusDialog):
         return cls(parent, language, question).exec() == QDialog.DialogCode.Accepted
 
 
+TIME_MASK = "99:99;_"
+
+
+def to_upper_keep_cursor(edit: QLineEdit, text: str) -> None:
+    """Schreibt Kleinbuchstaben sofort groß; der Cursor bleibt stehen."""
+    if text != text.upper():
+        position = edit.cursorPosition()
+        edit.setText(text.upper())
+        edit.setCursorPosition(position)
+
+
 class TextDialog(QDialog):
     """Texteingabe (Adresse, Schlüssel) mit Bildschirmtastatur; USB-Tastatur geht auch.
 
     ``secret`` zeigt nur Punkte; der eingegebene Text steht danach in ``text``.
+    ``callsign`` (0.2.1.271): nur Großbuchstaben, ohne Umschalttaste.
+    ``clock`` (0.2.1.271): Uhrzeit mit Maske „__:__“, Tastatur nur mit Ziffern.
     """
 
     def __init__(self, parent: QWidget | None, language: str, title: str,
-                 value: str = "", *, secret: bool = False, hint: str = "") -> None:
+                 value: str = "", *, secret: bool = False, hint: str = "",
+                 callsign: bool = False, clock: bool = False) -> None:
         super().__init__(parent)
         self.setModal(True)
         self.setWindowTitle(title)
@@ -323,8 +337,17 @@ class TextDialog(QDialog):
         heading = QLabel(title)
         heading.setObjectName("title")
         layout.addWidget(page_header("dialog", heading, icon="keyboard"))
-        self.edit = QLineEdit(value)
+        self.clock = clock
+        self.edit = QLineEdit()
         self.edit.setAccessibleName(title)
+        if clock:
+            self.edit.setInputMask(TIME_MASK)
+            self.edit.setText(value.replace(":", "") if value else "")
+            self.edit.setCursorPosition(0)
+        else:
+            self.edit.setText(value.upper() if callsign else value)
+        if callsign:
+            self.edit.textChanged.connect(lambda text: to_upper_keep_cursor(self.edit, text))
         if secret:
             self.edit.setEchoMode(QLineEdit.EchoMode.Password)
         self.edit.returnPressed.connect(self.accept)
@@ -336,7 +359,8 @@ class TextDialog(QDialog):
             layout.addWidget(note)
         from carendmr.digifunk.keyboard import ScreenKeyboard
 
-        self.keyboard = ScreenKeyboard(self.edit, language, parent=self)
+        self.keyboard = ScreenKeyboard(self.edit, language, digits_only=clock, caps=callsign,
+                                       parent=self)
         layout.addWidget(self.keyboard, 1)
         row = QHBoxLayout()
         ok = QPushButton(tr("ok", language))
@@ -347,6 +371,8 @@ class TextDialog(QDialog):
         row.addWidget(cancel)
         layout.addLayout(row)
         self.edit.setFocus()
+        if clock:
+            self.edit.selectAll()   # „1900“ tippen ersetzt die alte Uhrzeit
 
     def showEvent(self, event) -> None:  # noqa: N802
         apply_look(self, self.language)
@@ -354,7 +380,10 @@ class TextDialog(QDialog):
 
     @property
     def text(self) -> str:
-        return self.edit.text().strip()
+        text = self.edit.text().strip()
+        if self.clock:
+            return text if len(text) == 5 else text.replace(":", "")
+        return text
 
 
 class ChoiceDialog(FocusDialog):

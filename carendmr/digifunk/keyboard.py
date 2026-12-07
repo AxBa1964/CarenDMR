@@ -36,11 +36,13 @@ class ScreenKeyboard(QWidget):
     """Tasten schreiben in ein ``QLineEdit``; die Tasten selbst nehmen keinen Fokus."""
 
     def __init__(self, target: QLineEdit, language: str = "de", *, digits_only: bool = False,
-                 parent: QWidget | None = None) -> None:
+                 caps: bool = False, parent: QWidget | None = None) -> None:
         super().__init__(parent)
         self.target = target
         self.language = language if language in LETTER_ROWS else "de"
         self.digits_only = digits_only
+        # 0.2.1.271: Rufzeichen – Buchstaben immer groß, Umschalttaste entfällt.
+        self.caps = caps
         self.shift = False
         self.symbols = False
         self.grid = QGridLayout(self)
@@ -71,7 +73,7 @@ class ScreenKeyboard(QWidget):
         width = max(len(row) for row in rows)
         for r, row in enumerate(rows):
             for c, char in enumerate(row):
-                text = char.upper() if self.shift and not self.symbols else char
+                text = char.upper() if (self.shift or self.caps) and not self.symbols else char
                 button = self._button(text, lambda _=False, t=text: self.type_text(t))
                 self.grid.addWidget(button, r, c)
                 self.keys[text] = button
@@ -85,7 +87,8 @@ class ScreenKeyboard(QWidget):
             return
         shift = self._button(SHIFT, self.toggle_shift)
         shift.setCheckable(True)
-        shift.setChecked(self.shift)
+        shift.setChecked(self.shift or self.caps)
+        shift.setEnabled(not self.caps)
         mode = self._button("abc" if self.symbols else "?123", self.toggle_symbols)
         space = self._button(tr("kbd.space", self.language), lambda: self.type_text(" "))
         back = self._button(BACKSPACE, self.backspace)
