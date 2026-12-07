@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1.298 – DigiFunk: Netz am Bildschirm wechseln
+
+Wunsch 07.12.2026: Bisher ging der Netzwechsel nur mit Taste N (Tastatur) oder einer selbst belegten Taste.
+
+- Statuszeile „● DMR · verbunden“ antippen → Rückfrage „Ins Netz YSF wechseln?“ → wechselt wie die Taste „Netz“
+  (erster Hotlist-Kanal im neuen Netz). Die Rückfrage schützt vor versehentlichem Antippen, das sonst die
+  Verbindung trennt; Tasten wechseln weiter ohne Frage. Hinweis „Antippen: Netz wechseln“ als Tooltip und
+  Beschreibung für den Screenreader.
+- Werksbelegung: Mikrofon UP lang = „Netz wechseln“ (bestehende `digifunk_tasten.local.json` bleibt, wie sie ist –
+  dort unter Menü → Einstellungen → Tasten zuweisen).
+- Ist nur DMR eingerichtet: Meldung „Nur DMR eingerichtet – YSF braucht ein Rufzeichen (Menü → System →
+  Ersteinrichtung oder ysf.local.json).“
+- Tests: `tests/test_digifunk_netz_bildschirm_021298.py`.
+
 ## 0.2.1.297 – DigiFunk: nur noch die eigene Bildschirmtastatur
 
 Pi 07.12.2026: Bei Eingabefeldern (z. B. Funkfreunde → Rufzeichen oder DMR-ID) blendete der Pi-Desktop seine helle

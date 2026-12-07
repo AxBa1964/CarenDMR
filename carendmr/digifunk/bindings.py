@@ -28,7 +28,7 @@ DEFAULT_BINDINGS: dict[str, dict[str, Action]] = {
     "R4": {"short": Action.HOTLIST_4, "long": Action.NONE},
     "R5": {"short": Action.VOLUME_UP, "long": Action.MUTE},
     "R6": {"short": Action.VOLUME_DOWN, "long": Action.ENTER_TALKGROUP},
-    "MU": {"short": Action.NEXT_FAVORITE, "long": Action.NONE},
+    "MU": {"short": Action.NEXT_FAVORITE, "long": Action.NETWORK},     # lang = Netz (0.2.1.298)
     "MD": {"short": Action.PREVIOUS_FAVORITE, "long": Action.NONE},
 }
 

@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.297. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.298. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -17,6 +17,9 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.venv/bin/python main.py --digifunk`.
 
+- [ ] **0.2.1.298 Netz am Bildschirm:** Statuszeile „● DMR · verbunden“ oben links antippen → Frage „Ins Netz YSF
+      wechseln?“ → Ja wechselt, Nein bleibt. Mikrofon UP lang: Werksbelegung „Netz“ – bei dir gilt deine gespeicherte
+      Belegung; ggf. unter Menü → Einstellungen → Tasten „Mikrofon UP lang“ = „Netz wechseln“ zuweisen.
 - [ ] **0.2.1.297 Tastatur:** Menü → Funkfreunde → Hinzufügen (und Kennwort-/Logbuch-Eingaben): nur noch die dunkle
       DigiFunk-Tastatur, die helle Desktop-Tastatur bleibt weg? USB-Tastatur tippt trotzdem?
 - [ ] **0.2.1.294 YSF-Spektrum:** im YSF-Netz mit 26200 verbunden, Reiter 2 (Spektrum): Balken je Raum – deine
@@ -151,9 +154,6 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       anderen Netz, kommt stattdessen eine Meldung mit Angebot („Hauskanal TG 26538 Nordharz aktiv: DL1ABC –
       ins DMR-Netz wechseln?“), auch gesprochen, wenn die Ansage eingeschaltet ist. Im selben Netz bleibt alles
       wie bisher.
-- [ ] **Netz am Bildschirm wechseln (07.12.):** Bisher nur Taste N (Tastatur) oder eine selbst belegte Taste
-      (Einstellungen → Tasten). Vorschlag: Statuszeile „DMR · verbunden“ antippen = Netz wechseln, dazu
-      Werksbelegung „Mikrofon UP lang“ = Netz. Wenn kein YSF eingerichtet ist: Hinweis, wo das Rufzeichen fehlt.
 - [ ] **YSF-Favorit: Suche in der Weltliste (07.12.):** Beim Hinzufügen eines YSF-Favoriten in der
       Reflektorliste (`config/ysf_hosts.local.txt`, ca. 1750 Einträge, Land vorn im Namen wie „GB-“, „US-“,
       „XX-“) nach Land, Name oder Beschreibung suchen und übernehmen, statt die Nummer kennen zu müssen.

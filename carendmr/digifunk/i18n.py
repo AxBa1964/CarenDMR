@@ -29,6 +29,11 @@ TEXTS: dict[str, dict[str, str]] = {
     "not_available": {"de": "Kommt in einem späteren Schritt.", "en": "Coming in a later step."},
     "network_only_dmr": {"de": "Zurzeit nur DMR verfügbar.", "en": "Only DMR available for now."},
     "network_switched": {"de": "Netz: {network}", "en": "Network: {network}"},
+    # Netz am Bildschirm wechseln (0.2.1.298)
+    "network_only_dmr": {"de": "Nur DMR eingerichtet – YSF braucht ein Rufzeichen (Menü → System → Ersteinrichtung oder ysf.local.json).",
+                         "en": "Only DMR is set up – YSF needs a callsign (Menu → System → First-time setup or ysf.local.json)."},
+    "network_confirm": {"de": "Ins Netz {network} wechseln?", "en": "Switch to the {network} network?"},
+    "network_tap_hint": {"de": "Antippen: Netz wechseln", "en": "Tap: change network"},
     "free_slot": {"de": "frei", "en": "empty"},
     "contacts_update": {"de": "Kontakte aktualisieren", "en": "Update contacts"},
     "contacts_none": {"de": "noch keine", "en": "none yet"},

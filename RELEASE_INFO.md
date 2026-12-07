@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.297
+# CarenDMR 0.2.1.298
+
+DigiFunk: Netz am Bildschirm wechseln – Statuszeile antippen; Mikrofon UP lang = Netz.
+
+Aus 0.2.1.297:
 
 DigiFunk: nur noch die eigene Bildschirmtastatur – die Desktop-Tastatur erscheint nicht mehr zusätzlich.
 

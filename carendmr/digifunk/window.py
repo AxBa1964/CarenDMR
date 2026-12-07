@@ -445,6 +445,10 @@ class DigiFunkWindow(QMainWindow):
         self.state_label.setMaximumWidth(STATE_MAX_WIDTH)
         self.link_label.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred)
         self.link_label.setMaximumWidth(LINK_MAX_WIDTH)
+        # Statuszeile antippen = Netz wechseln (0.2.1.298)
+        self.state_label.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.state_label.setToolTip(tr("network_tap_hint", self.language))
+        self.state_label.mousePressEvent = lambda event: self.status_tapped()   # noqa: E731
         top.addWidget(self.state_label)
         top.addSpacing(14)
         top.addWidget(self.link_label)
@@ -916,6 +920,9 @@ class DigiFunkWindow(QMainWindow):
 
     def change_network(self) -> str:
         """Taste „Netz“ (0.2.1.290): nächstes Netz, gleich den ersten Hotlist-Kanal dort wählen."""
+        if len(self.radio.networks) < 2:             # nur DMR: sagen, was fehlt (0.2.1.298)
+            self.show_message(tr("network_only_dmr", self.language), seconds=8.0)
+            return self.radio.network
         network = self.radio.switch_network()
         first = next((slot for slot in self.radio.hotlist() if slot is not None), None)
         if first is not None:
@@ -923,6 +930,26 @@ class DigiFunkWindow(QMainWindow):
         self.show_message(tr("network_switched", self.language, network=network.upper()))
         self.refresh()
         return network
+
+    def next_network_name(self) -> str:
+        names = self.radio.networks
+        if len(names) < 2:
+            return self.radio.network
+        return names[(names.index(self.radio.network) + 1) % len(names)]
+
+    def status_tapped(self) -> None:
+        """Statuszeile „DMR · verbunden“ angetippt: nach Rückfrage Netz wechseln (0.2.1.298).
+
+        Rückfrage, weil ein versehentliches Antippen sonst die Verbindung trennt; die
+        Tasten (N, „Netz wechseln“) wechseln weiter ohne Frage.
+        """
+        if len(self.radio.networks) < 2:
+            self.change_network()
+            return
+        target = self.next_network_name().upper()
+        if not ConfirmDialog.ask(self, self.language, tr("network_confirm", self.language, network=target)):
+            return
+        self.change_network()
 
     def ptt_down(self) -> None:
         if self.voice is not None:
@@ -2045,6 +2072,10 @@ class DigiFunkWindow(QMainWindow):
         self.state_label.setText(
             f"<span style='color:{dot}'>●</span> {status.network.upper()} · {state_text}"
             + (f" · {extra}" if extra else ""))
+        hint = tr("network_tap_hint", lang)
+        if self.state_label.toolTip() != hint:          # Sprache gewechselt
+            self.state_label.setToolTip(hint)
+            self.state_label.setAccessibleDescription(hint)
         self.render_link(status, lang)
         self.render_record_button()
         self.clock_label.setText(datetime.now().strftime("%H:%M"))
