@@ -248,12 +248,16 @@ Noch offen: Maße der Teile am Gerät messen.
   - Platine 34,2 breit × 27 tief × 1,5 mm; 4 Löcher Ø 3 mm.
   - Lochabstand Breite Außenkante–Außenkante 31 → **Mitte–Mitte 28 mm** (Innenkante unmöglich: 34 > 34,2).
   - Lochabstand Tiefe „Rand zu Rand“ 14; vordere Platinenkante bis Lochrand 3,5 → erstes Loch Mitte
-    5,0 mm hinter der Vorderkante. Außenkante gemeint → Mitte–Mitte 11 mm (Foto spricht dafür);
-    Innenkante → 17 mm. **Nachfragen/prüfen.**
+    5,0 mm hinter der Vorderkante. Außenkante bestätigt (07.12.) → **Mitte–Mitte 11 mm**, zweites
+    Loch Mitte 16,0 mm hinter der Vorderkante.
   - Buchsengehäuse 16 breit × 13 hoch, steht oben auf der Platine; Tiefe inkl. Dupont-Stecker 40 mm ab
     Vorderkante. Rastnase unten (zur Platine hin).
   - Einbau: Platine **waagrecht** hinter der Front (Buchse zeigt nach vorn) → Konsole/Steg an der
     Frontblende mit 4 Domen, Schrauben senkrecht; Ausschnitt in der Front 16 × 13 mm + Spiel.
+- **Tasten, LEDs, Drehgeber:** dieselben Teile wie die Labor-Tastenplatte (bestätigt 07.12.), Maße aus
+  `hardware/labor/cad/README.md`: Gateron-Ausschnitt 14,0, Tasche 15,5 → 1,5 stark (Klipse);
+  LED 5 mm in Ø 5,2 (Bund Ø 5,8); Drehgeber EC11, Hals M7 in Ø 7,5, Tasche 20 × 20 → 1,5 stark.
+- **Noch messen:** 2 Schalter links, Kopfhörer-Klinkenbuchse (mit Schaltkontakt), Ein/Aus-Taster.
   - Von vorn gesehen sitzen HDMI und die zwei Micro-USB (Touch, Power) oben rechts.
 - Stil-Vorbild (07.12.): Mobilfunkgerät mit Display links, Tasten/Regler/Lautsprecher rechts,
   Klappbügel – nur die Form, keine fremden Logos oder Namen.
