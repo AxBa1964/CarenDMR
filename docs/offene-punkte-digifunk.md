@@ -17,9 +17,6 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.venv/bin/python main.py --digifunk`.
 
-- [ ] **0.2.1.296 V/D-Modus 1:** `--ysf-listen` an 26200 (oder DigiFunk im YSF-Netz): Stationen wie DL8BAG
-      (Raum 79, über DB0DBN), die bisher „V/D-Modus 1 – kann CarenDMR noch nicht abspielen“ hatten, sind jetzt
-      zu hören? Ton sauber, ohne Knacken oder Roboterstimme? Zusammenfassung: „davon V/D-Modus 1“ > 0.
 - [ ] **0.2.1.294 YSF-Spektrum:** im YSF-Netz mit 26200 verbunden, Reiter 2 (Spektrum): Balken je Raum – deine
       Räume aus `options` (63, 76, 79) und alle Räume mit Betrieb in den letzten 15 Minuten, Nummer hochkant.
       Grün = spricht gerade, gelb = kürzlich (klingt in 15 Min. ab), grau = ruhig. Stimmt das mit ysf-deutschland.de
