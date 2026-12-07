@@ -390,6 +390,9 @@ class DigiFunkWindow(QMainWindow):
         self.menu_button.setProperty("role", "menu")
         self.menu_button.setMinimumWidth(150)
         self.menu_button.clicked.connect(lambda: self.trigger(Action.MENU))
+        # 0.2.1.272: Wechselnde Texte dürfen das Fenster nie verbreitern (sonst rutscht die
+        # Hauptansicht rechts aus dem Bildschirm und bleibt so) – sie werden abgeschnitten.
+        self.state_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         top.addWidget(self.state_label, 1)
         top.addWidget(self.link_label)
         top.addSpacing(16)
@@ -401,6 +404,9 @@ class DigiFunkWindow(QMainWindow):
         self.channel_label = QLabel()
         self.channel_label.setObjectName("channel")
         self.mode_label = QLabel()
+        self.mode_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+        for label in (self.channel_label, self.mode_label):
+            label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         channel_row.addWidget(self.channel_label, 1)
         channel_row.addWidget(self.mode_label)
         layout.addLayout(channel_row)
@@ -413,8 +419,10 @@ class DigiFunkWindow(QMainWindow):
             button.setIcon(ui_icon("star"))
             button.setIconSize(QSize(24, 24))
             button.clicked.connect(lambda _=False, a=action: self.trigger(a))
+            # gleich breit, lange Namen werden gekürzt statt das Fenster zu verbreitern
+            button.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
             self.hot_buttons.append(button)
-            hot_row.addWidget(button)
+            hot_row.addWidget(button, 1)
         layout.addLayout(hot_row)
 
         self.call_label = QLabel()
@@ -459,6 +467,7 @@ class DigiFunkWindow(QMainWindow):
 
         self.message_label = QLabel()
         self.message_label.setObjectName("message")
+        self.message_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         layout.addWidget(self.message_label)
 
         bottom = QHBoxLayout()
@@ -479,6 +488,11 @@ class DigiFunkWindow(QMainWindow):
         self.mute_button = QPushButton()
         self.mute_button.setCheckable(True)
         self.mute_button.clicked.connect(lambda: self.trigger(Action.MUTE))
+        self.tg_button = QPushButton()           # 0.2.1.272: TG-Nummer eingeben und wechseln
+        self.tg_button.setIcon(ui_icon("keyboard"))
+        self.tg_button.setIconSize(QSize(26, 26))
+        self.tg_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.tg_button.clicked.connect(lambda: self.trigger(Action.ENTER_TALKGROUP))
         self.ptt_button = QPushButton()
         self.ptt_button.setObjectName("ptt")
         self.ptt_button.setIcon(ui_icon("ptt"))
@@ -486,10 +500,11 @@ class DigiFunkWindow(QMainWindow):
         self.ptt_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.ptt_button.pressed.connect(self.ptt_down)
         self.ptt_button.released.connect(self.ptt_up)
-        self.volume_bar.setMinimumWidth(300)
+        self.volume_bar.setMinimumWidth(240)   # 0.2.1.272: Platz für „TG …“, Text kürzt fit_text
         for button in (self.volume_down, self.volume_up):
             button.setMinimumWidth(80)
-        for widget in (self.volume_down, self.volume_bar, self.volume_up, self.mute_button):
+        for widget in (self.volume_down, self.volume_bar, self.volume_up, self.mute_button,
+                       self.tg_button):
             bottom.addWidget(widget)
         bottom.addStretch(1)
         bottom.addWidget(self.ptt_button)
@@ -1548,8 +1563,10 @@ class DigiFunkWindow(QMainWindow):
             self.mode_label.setText(mode)
 
         for index, (button, slot) in enumerate(zip(self.hot_buttons, self.radio.hotlist()), start=1):
-            text = f"{index}: {slot.label()}" if slot else f"{index}: {tr('free_slot', lang)}"
+            # 0.2.1.272: ohne „1:“ – die Lage des Knopfs zeigt die Nummer; Ansage behält sie.
+            text = slot.label() if slot else tr("free_slot", lang)
             button.setText(text)
+            button.setAccessibleName(f"FAV {index}: {text}")
             button.setEnabled(slot is not None)
 
         if status.transmitting:
@@ -1588,6 +1605,8 @@ class DigiFunkWindow(QMainWindow):
 
         self.volume_bar.set_level(status.volume)
         self.mute_button.setText(tr("mute", lang))
+        self.tg_button.setText(tr("tg_button", lang))
+        self.tg_button.setAccessibleName(tr("enter_tg", lang))
         self.mute_button.setChecked(status.muted)
         self.ptt_button.setText(tr("ptt", lang))
 

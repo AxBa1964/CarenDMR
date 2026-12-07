@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.271
+# CarenDMR 0.2.1.272
+
+DigiFunk: Hauptansicht rutscht nicht mehr rechts aus dem Bildschirm; Favoriten-Knöpfe ohne Nummer; neuer Knopf „TG …“ zum Eingeben einer Talkgroup.
+
+Aus 0.2.1.271:
 
 DigiFunk: Rufzeichen werden immer groß geschrieben; Uhrzeiten mit Maske „19:00“ und Ziffernfeld – am Gerät und in der Web-Verwaltung.
 

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1.272 – DigiFunk: Hauptansicht bleibt im Bildschirm, FAV ohne Nummer, Knopf „TG …“
+
+Fehler und Wünsche 07.12.2026 („jetzt umsetzen“).
+
+- **Fehler behoben:** Eine lange Meldung unten (z. B. „… spricht gerade auf TG …“ vom Beobachten)
+  machte das Fenster breiter als den Bildschirm (nachgestellt: 1024 → 1187 px); danach schrumpfte es
+  nicht zurück – Menüknopf, FAV 4, „gerade“ und PTT waren rechts abgeschnitten. Meldung, Statuszeile,
+  Kanal-/Moduszeile und FAV-Knöpfe werden jetzt gekürzt statt das Fenster zu verbreitern.
+- FAV-Knöpfe ohne „1:“ – „91 World“ statt „1: 91 World“; der Screenreader-Name sagt weiter „FAV 1: …“.
+  Die Seite Favoriten behält die Nummern.
+- Neuer Knopf „TG …“ unten neben STUMM: öffnet das Ziffernfeld, TG-Nummer eingeben, wechseln
+  (bisher nur mit einer Ziffer an der Tastatur). Lautstärkeregler dafür etwas schmaler (240 px).
+- Tests: `tests/test_digifunk_hauptansicht_021272.py`; `test_digifunk_window.py` erwartet „9990 Papagei“.
+
 ## 0.2.1.271 – DigiFunk: Rufzeichen nur groß, Uhrzeit mit Maske
 
 Wünsche 07.12.2026 („jetzt umsetzen“).

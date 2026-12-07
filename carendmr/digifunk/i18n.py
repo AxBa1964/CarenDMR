@@ -18,6 +18,7 @@ TEXTS: dict[str, dict[str, str]] = {
     "minutes_ago": {"de": "vor {n} Min.", "en": "{n} min ago"},
     "just_now": {"de": "gerade eben", "en": "just now"},
     "enter_tg": {"de": "Talkgroup eingeben", "en": "Enter talkgroup"},
+    "tg_button": {"de": "TG …", "en": "TG …"},
     "ok": {"de": "OK", "en": "OK"},
     "cancel": {"de": "Abbrechen", "en": "Cancel"},
     "delete": {"de": "Löschen", "en": "Delete"},
