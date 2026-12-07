@@ -168,6 +168,11 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
         und es wird nichts automatisch gesendet. Nur wenn nicht: kurze Kennungs-Aussendung (Kopf mit Rufzeichen,
         ~0,5 s Stille) – hören die anderen im Raum dann als kurzes Antasten.
       - Sprecherzeile nennt immer den Raum; fehlt er in den Funkdaten, „Raum ?“.
+- [ ] **Recherche DE-Reflektoren mit Räumen (07.12.):** Von ~95 DE-Einträgen der Weltliste haben nur 26200
+      (pYSFReflector3, 54 erlaubte Räume, 26 mit Namen) eine Raum-Schnittstelle. Viele DE-Reflektoren sind dort Räume
+      (37 Nordsee, 41 Köln-Aachen, 42 Chaoswelle, 57 Siegerland, 66 HessenFM, 67 N-Schwarzwald, 78 Ramses …; 26268
+      „Static DGID 63“). Ungeprüft: 26201 YCS262 (Xreflector.net, keine Raumliste gefunden), 26203 DL-Test (keine
+      Antwort), PEGASUS 74154 (Startseite des Servers meldet „gehackt“ – nicht abfragen).
 - [ ] **YSF-Räume, Rest (nach 0.2.1.302):** Raumliste für YCS262 (Seite `roomlist.html`, Format noch nicht
       geprüft – bisher Nummer eintippen).
 - [ ] **Nutzer: Info-Mail an sysop@ysf-deutschland.de** (Text im Chat 07.12.): DigiFunk fragt `api/data.php` nur bei
