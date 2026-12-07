@@ -113,7 +113,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
-**Reihenfolge (Axel 07.12.):** zuerst alle DigiFunk-Punkte (Fehler und Wünsche unten), danach YSF
+**Reihenfolge (Axel 07.12.):** DigiFunk-Punkte erledigt (0.2.1.279–284); als Nächstes YSF
 (Konsolen-Ton, dann Konzept „Mehrere Netze“, Schritte a–d).
 
 - [ ] **YSF-Konsole: kein Ton am Pi (07.12.):** `--ysf-listen` bricht ab „Standard-Wiedergabegerät konnte nicht
