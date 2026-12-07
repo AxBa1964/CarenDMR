@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.1.286 – DigiFunk: TG-Wächter – wichtige TGs melden, Hauskanal
+
+Wunsch 07.12.2026: bei wichtigen TGs (z. B. Nordharz, Funkfreunde aus der Region) Bescheid bekommen, ohne aufs Display
+zu schauen; ein Hauskanal, auf den DigiFunk von selbst wechselt.
+
+- Menü → Aktivität → „Spektrum-TGs …“: je TG „Melden: ein/aus“ und „Hauskanal: ja/nein“ (nur einer), dazu
+  „Meldung sprechen: ein/aus“ (Vorgabe ein). Markierte TGs stehen in der Liste mit „· melden“ / „· Hauskanal“.
+- **Melden:** spricht dort jemand länger als 3 s (Antasten zählt nicht), kommt „Auf TG 26538 Nordharz spricht
+  DL1ABC.“ – angezeigt, auf Wunsch gesprochen, mit „Hinwechseln“; je TG höchstens alle 10 Min., je Durchgang einmal.
+- **Hauskanal:** dort ≥ 3 s Betrieb → DigiFunk wechselt hin („Hauskanal TG …: DL1ABC spricht – gewechselt.“), aber nur,
+  wenn auf dem eigenen Kanal Ruhe ist und nicht gesendet wird (sonst nur Meldung). Es **bleibt** dort; „zurück“ führt
+  von Hand zurück (entschieden 07.12.).
+- Der Feed läuft, solange etwas markiert ist. Entfernte TGs verlieren ihre Markierung.
+- Neu `carendmr/digifunk/tg_guard.py` (Qt-frei); Einstellungen `spectrum_alerts`, `spectrum_home`,
+  `spectrum_alert_speech`. Seite „TGs fürs Spektrum“: rechte Spalte schiebbar.
+- Tests: `tests/test_digifunk_tg_waechter_021286.py`.
+
 ## 0.2.1.285 – DigiFunk: nach dem Update gleich neu starten
 
 Wunsch Pi 07.12.2026: Nach „Installieren“ hieß es nur „Bitte DigiFunk neu starten“; der Knopf dafür steht seit

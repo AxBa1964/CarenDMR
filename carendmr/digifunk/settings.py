@@ -72,6 +72,10 @@ class DigiFunkSettings:
     # TGs des Spektrums, leer = Favoriten
     main_tab: str = "recent"
     spectrum_talkgroups: tuple[int, ...] = ()
+    # TG-Wächter (0.2.1.286): TGs melden, Hauskanal (eine TG, dorthin springen), Meldung sprechen
+    spectrum_alerts: tuple[int, ...] = ()
+    spectrum_home: int = 0
+    spectrum_alert_speech: bool = True
 
 
 class SettingsStore:
@@ -162,6 +166,9 @@ class SettingsStore:
 
         return DigiFunkSettings(main_tab="spectrum" if raw.get("main_tab") == "spectrum" else "recent",
                                 spectrum_talkgroups=parse_talkgroups(raw.get("spectrum_talkgroups")),
+                                spectrum_alerts=parse_talkgroups(raw.get("spectrum_alerts")),
+                                spectrum_home=(parse_talkgroups([raw.get("spectrum_home")]) or (0,))[0],
+                                spectrum_alert_speech=raw.get("spectrum_alert_speech") is not False,
                                 server_auto=raw.get("server_auto") is True,
                                 watch_enabled=raw.get("watch_enabled") is not False,
                                 activity_always=raw.get("activity_always") is True,

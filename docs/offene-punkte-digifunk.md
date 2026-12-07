@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.285. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.286. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -17,6 +17,8 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.venv/bin/python main.py --digifunk`.
 
+- [ ] **0.2.1.286 TG-Wächter:** Spektrum-TGs: Nordharz „melden“, eine TG „Hauskanal“. Spricht dort jemand > 3 s:
+      Meldung (und Sprache)? Hauskanal: wechselt hin, wenn eigener Kanal ruhig, und bleibt? „zurück“ geht zurück?
 - [ ] **0.2.1.285 Neustart nach Update:** beim nächsten Update: Rückfrage „jetzt neu starten?“ kommt; Ja startet neu?
       (Bei Nein: Knopf „DigiFunk neu starten“ unten auf der Seite Updates.)
 - [ ] **0.2.1.284 Spektrum-Knopf:** Menü → Aktivität: „Spektrum-TGs …“ mit Balken-Symbol, fällt auf?
@@ -125,14 +127,12 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **TG-Wächter: wichtige TGs melden und hinspringen (07.12.):** einzelne Spektrum-TGs (z. B. Nordharz) als
-      „melden“ markieren → bei Durchgang > 3 s Meldung **mit Sprache** (abschaltbar), z. B. „Auf TG 26538 Nordharz
-      spricht DL1ABC“, mit „Hinwechseln“; je TG höchstens alle 10 Min. Stufe 2 „automatisch hinspringen“ – gegen
-      Hin- und Herspringen nur **eine** Sprung-TG (Entwurf Claude) und nur, wenn der eigene Kanal ruhig ist und nicht
-      gesendet wird. **Entschieden (Axel 07.12.):** genau eine Sprung-TG („Hauskanal“); nach dem Sprung **dort
-      bleiben** (kein Zurück nach Stille, „zurück“ von Hand). Nur echte Durchgänge melden, kein Antasten (1–2 s);
-      Schwelle wie Spektrum 3 s – ob 2 s besser ist, fragt Claude nach. Baut auf Spektrum (0.2.1.278),
-      Funkfreunde-Meldung (0.2.1.276) und Scanner (0.2.1.265) auf.
+- [ ] **TG-Wechsel hebt Stumm auf (07.12.):** wer bewusst die TG wechselt (FAV, Ziffernfeld, Spektrum antippen,
+      Hinwechseln, „zurück“), will hören – Stumm danach automatisch aus. Vorschlag Claude: automatische Wechsel
+      (Hauskanal-Sprung, Scanner, Funkrunde) lassen Stumm, wie es ist – Axel fragen.
+- [ ] **Spektrum: Wechsel ohne Rückfrage einstellbar (07.12.):** Antippen eines Balkens fragt „Auf TG … wechseln?“ –
+      gut gegen Versehen, bei geübter Bedienung lästig. Einstellung auf der Seite „Spektrum-TGs …“:
+      „Wechsel: nach Rückfrage / sofort“ (Vorgabe: nach Rückfrage).
 - [ ] **Sprachassistent, später (06.12.):** Befehle nach dem Pi-Test erweitern; openWakeWord nur bei vielen Fehlauslösungen.
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).
 

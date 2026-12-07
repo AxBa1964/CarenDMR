@@ -1945,7 +1945,8 @@ class SpectrumListPage(Page):
         self.source_label.setObjectName("hint")
         left.addWidget(self.source_label)
         self.body.addLayout(left, 3)
-        side = QVBoxLayout()
+        side_outer = QVBoxLayout()           # schiebbar: Knöpfe des TG-Wächters dazu (0.2.1.286)
+        self.side_area, side = make_scroll(side_outer)
         self.add_button = QPushButton(tr("spec.add", language))
         self.add_button.clicked.connect(self.add_talkgroup)
         self.remove_button = QPushButton(tr("spec.remove", language))
@@ -1955,10 +1956,24 @@ class SpectrumListPage(Page):
         hint = QLabel(tr("spec.hint", language))
         hint.setObjectName("hint")
         hint.setWordWrap(True)
-        for widget in (self.add_button, self.remove_button, self.reset_button, hint):
+        # TG-Wächter (0.2.1.286): gewählte TG melden / als Hauskanal; Meldung sprechen
+        self.alert_button = QPushButton()
+        self.alert_button.setCheckable(True)
+        self.alert_button.clicked.connect(self.toggle_alert)
+        self.home_button = QPushButton()
+        self.home_button.setCheckable(True)
+        self.home_button.clicked.connect(self.toggle_home)
+        self.speech_button = QPushButton()
+        self.speech_button.setCheckable(True)
+        self.speech_button.clicked.connect(self.toggle_speech)
+        guard_hint = QLabel(tr("guard.hint", language))
+        guard_hint.setObjectName("hint")
+        guard_hint.setWordWrap(True)
+        for widget in (self.alert_button, self.home_button, self.speech_button, self.add_button,
+                       self.remove_button, self.reset_button, guard_hint, hint):
             side.addWidget(widget)
         side.addStretch(1)
-        self.body.addLayout(side, 2)
+        self.body.addLayout(side_outer, 2)
         self.list_buttons: list[QPushButton] = []
         self.rebuild()
 
@@ -1982,7 +1997,7 @@ class SpectrumListPage(Page):
         if self.selected is not None and self.selected >= len(talkgroups):
             self.selected = len(talkgroups) - 1 if talkgroups else None
         for index, tg in enumerate(talkgroups):
-            button = QPushButton(f"TG {tg} {self.name_of(tg)}".rstrip())
+            button = QPushButton(self.row_text(tg))
             button.setCheckable(True)
             button.setChecked(index == self.selected)
             button.clicked.connect(lambda _=False, i=index: self.mark(i))
@@ -1993,6 +2008,7 @@ class SpectrumListPage(Page):
         self.source_label.setText("" if own else tr("spec.using_favorites", self.language))
         self.remove_button.setEnabled(self.selected is not None)
         self.reset_button.setEnabled(own)
+        self.update_guard_buttons()
 
     def name_of(self, talkgroup: int) -> str:
         """Name aus Meine Gruppen, sonst aus der TG-Liste (0.2.1.279)."""
@@ -2007,16 +2023,79 @@ class SpectrumListPage(Page):
         except Exception:
             return ""
 
+    def row_text(self, talkgroup: int) -> str:
+        current = self.settings.settings
+        marks = [tr("guard.mark_home", self.language)] if talkgroup == current.spectrum_home else []
+        if talkgroup in current.spectrum_alerts:
+            marks.append(tr("guard.mark_alert", self.language))
+        text = f"TG {talkgroup} {self.name_of(talkgroup)}".rstrip()
+        return f"{text} · {', '.join(marks)}" if marks else text
+
+    def selected_talkgroup(self) -> int | None:
+        talkgroups = self.talkgroups()
+        if self.selected is None or not 0 <= self.selected < len(talkgroups):
+            return None
+        return talkgroups[self.selected]
+
+    def update_guard_buttons(self) -> None:
+        current = self.settings.settings
+        lang = self.language
+        tg = self.selected_talkgroup()
+        alert = tg is not None and tg in current.spectrum_alerts
+        home = tg is not None and tg == current.spectrum_home
+        self.alert_button.setText(tr("guard.alert_on" if alert else "guard.alert_off", lang))
+        self.alert_button.setChecked(alert)
+        self.alert_button.setEnabled(tg is not None)
+        self.home_button.setText(tr("guard.home_on" if home else "guard.home_off", lang))
+        self.home_button.setChecked(home)
+        self.home_button.setEnabled(tg is not None)
+        speech = current.spectrum_alert_speech
+        self.speech_button.setText(tr("guard.speech_on" if speech else "guard.speech_off", lang))
+        self.speech_button.setChecked(speech)
+        for index, button in enumerate(self.list_buttons):
+            talkgroups = self.talkgroups()
+            if index < len(talkgroups):
+                button.setText(self.row_text(talkgroups[index]))
+
+    def toggle_alert(self) -> None:
+        tg = self.selected_talkgroup()
+        if tg is None:
+            return
+        alerts = list(self.settings.settings.spectrum_alerts)
+        if tg in alerts:
+            alerts.remove(tg)
+        else:
+            alerts.append(tg)
+        self.settings.update(spectrum_alerts=tuple(alerts))
+        self.update_guard_buttons()
+
+    def toggle_home(self) -> None:
+        tg = self.selected_talkgroup()
+        if tg is None:
+            return
+        home = 0 if self.settings.settings.spectrum_home == tg else tg      # nur einer
+        self.settings.update(spectrum_home=home)
+        self.update_guard_buttons()
+
+    def toggle_speech(self) -> None:
+        self.settings.update(spectrum_alert_speech=not self.settings.settings.spectrum_alert_speech)
+        self.update_guard_buttons()
+
     def mark(self, index: int) -> None:
         self.selected = index
         for i, button in enumerate(self.list_buttons):
             button.setChecked(i == index)
         self.remove_button.setEnabled(True)
+        self.update_guard_buttons()
 
     def _store(self, talkgroups) -> None:
         from carendmr.digifunk.spectrum import parse_talkgroups
 
         self.settings.update(spectrum_talkgroups=parse_talkgroups(list(talkgroups)))
+        kept = set(self.talkgroups())             # Markierungen entfernter TGs mit weg (0.2.1.286)
+        current = self.settings.settings
+        self.settings.update(spectrum_alerts=tuple(tg for tg in current.spectrum_alerts if tg in kept),
+                             spectrum_home=current.spectrum_home if current.spectrum_home in kept else 0)
         self.rebuild()
 
     def add_talkgroup(self) -> None:

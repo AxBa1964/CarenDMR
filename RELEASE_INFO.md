@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.285
+# CarenDMR 0.2.1.286
+
+DigiFunk: TG-Wächter – wichtige TGs melden (auch gesprochen), Hauskanal mit automatischem Wechsel.
+
+Aus 0.2.1.285:
 
 DigiFunk: nach dem Update gleich neu starten – Rückfrage auf der Seite Updates.
 

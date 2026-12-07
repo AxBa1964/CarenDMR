@@ -1257,7 +1257,61 @@ class DigiFunkWindow(QMainWindow):
             channels = ()
         talkgroups = {c.talkgroup for c in channels if c.call_type == "group"}
         talkgroups.update(self.spectrum_talkgroups(channels))          # Spektrum (0.2.1.278)
+        current = self.settings.settings
+        talkgroups.update(self.tg_guard.watched(current.spectrum_alerts, current.spectrum_home))   # 0.2.1.286
         self.board.set_talkgroups(talkgroups)
+
+    # ------------------------------------------------------ TG-Wächter (0.2.1.286)
+    @property
+    def tg_guard(self):
+        guard = getattr(self, "_tg_guard", None)
+        if guard is None:
+            from carendmr.digifunk.tg_guard import TalkgroupGuard
+
+            guard = self._tg_guard = TalkgroupGuard()
+        return guard
+
+    def run_guard(self, status) -> None:
+        """Markierte TGs melden, auf den Hauskanal springen; Feed nur, solange etwas markiert ist."""
+        current = self.settings.settings
+        want = bool(self.tg_guard.watched(current.spectrum_alerts, current.spectrum_home))
+        if want != getattr(self, "_guard_wanted", False):
+            self._guard_wanted = want
+            self.update_board_talkgroups(force=True)
+            self.feed_hub.need("guard", want)
+        if not want:
+            return
+        channel = status.channel
+        own = channel.talkgroup if channel is not None and channel.call_type == "group" else None
+        busy = bool(status.transmitting or status.current is not None)
+        try:
+            events = self.tg_guard.check(self.board, current.spectrum_alerts, current.spectrum_home, own, busy)
+        except Exception as error:
+            _log.warning("TG-Wächter: %s", error)
+            return
+        for event in events:
+            self.guard_notice(event)
+
+    def guard_notice(self, event) -> None:
+        lang = self.language
+        try:
+            name = self.radio.backend.channel_name(event.talkgroup)
+        except Exception:
+            name = ""
+        tgname = f" {name}" if name else ""
+        if event.kind == "jump":
+            self.radio.visit_talkgroup(event.talkgroup)          # bleibt dort, „zurück“ von Hand
+            text = tr("guard.jump", lang, tg=event.talkgroup, tgname=tgname, station=event.station)
+        else:
+            text = tr("guard.alert", lang, tg=event.talkgroup, tgname=tgname, station=event.station)
+        self.show_message(text, seconds=20.0)                    # löscht ein altes Angebot …
+        if event.kind == "alert":
+            self.offer_talkgroup(event.talkgroup)                # … darum erst danach anbieten
+        if self.speech is not None and self.settings.settings.spectrum_alert_speech:
+            try:
+                self.speech.say(text, lang)
+            except Exception as error:
+                _log.warning("Ansage TG-Wächter: %s", error)
 
     # ------------------------------------------------------ Spektrum (0.2.1.278)
     def spectrum_talkgroups(self, channels=None) -> tuple[int, ...]:
@@ -1782,6 +1836,7 @@ class DigiFunkWindow(QMainWindow):
         self.poll_logbook()
         self.watch_connection()
         self.report_watch()
+        self.run_guard(status)
         self.web_bridge.run_pending()
         self.run_scanner(status)
         self.update_recording()
