@@ -104,6 +104,12 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
+- [ ] **TG-Name fehlt bei Nummerneingabe/Hinwechseln/Spektrum (Pi 07.12.):** Favorit zeigt „TG 91 World“, manuell
+      eingegebene TG nur „TG 91“. Ursache: DigiFunk liest die BM-TG-Liste (`box/talkgroup_names.py`,
+      `config/bm_talkgroups.local.json`) nur aus dem Speicher (`cached`), lädt sie aber nie (das macht nur die Box);
+      `visit_talkgroup` setzt gar keinen Namen. Lösung: Liste beim Start im Hintergrund laden (wöchentlich, wie Box),
+      ohne Internet `config/talkgroups.json` (1832 TGs, liegt bei); Name bei Eingabe, Hinwechseln, Spektrum-Liste,
+      Aktivität. Aktualisieren unter Einstellungen → Einrichtung (wie Kontakte).
 - [ ] **YSF-Konsole: kein Ton am Pi (07.12.):** `--ysf-listen` bricht ab „Standard-Wiedergabegerät konnte nicht
       geöffnet werden“ (ALSA, Sample-Format). Ursache: `ysf/listen.py` öffnet das Standardgerät mit 8 kHz; DMR nutzt
       das gewählte Gerät (`config/audio.local.json`, Unitek) mit dessen eigener Rate (`create_pcm_output`). Lösung:
