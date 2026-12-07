@@ -965,11 +965,24 @@ class DigiFunkWindow(QMainWindow):
             self.voice.pause()                  # beim Senden nie zuhören
         if self.radio.ptt_pressed():
             self.tx_warning.start()
+            self.ysf_room_notice()
         else:
             self.show_message(tr("not_ready", self.language))
             if self.panel is not None:
                 self.panel.alert()   # rot blinkt schnell
         self.refresh()
+
+    def ysf_room_notice(self) -> None:
+        """YSF: einmal je Programmlauf beim ersten Senden in einen Raum anzeigen, dass das erste
+        Drücken eventuell nur den Raum umschaltet (pYSFReflector3, Konzept „Mehrere Netze“, 0.2.1.302).
+        Nur Anzeige – eine Sprachansage ginge jetzt mit ins Mikrofon."""
+        channel = self.radio.channel
+        if self.radio.network != "ysf" or channel is None or getattr(channel, "room", None) is None:
+            return
+        if getattr(self, "_ysf_room_notice_shown", False):
+            return
+        self._ysf_room_notice_shown = True
+        self.show_message(tr("ysf.room_first_ptt", self.language), seconds=10.0)
 
     def play_tx_warning(self) -> None:
         """Vorwarnton vor dem Sendezeitende (im Hintergrund)."""
@@ -1254,7 +1267,8 @@ class DigiFunkWindow(QMainWindow):
             editor = FavoritesEditor(service, self.radio.network, self.radio.backend.channel_name,
                                      defaults=self.radio.default_channels())
             # 0.2.1.277: Aktivität ist eine eigene Kachel, Pakete stehen unter Einstellungen → System
-            return pages.FavoritesPage(self, lang, editor, self.radio.select)
+            return pages.FavoritesPage(self, lang, editor, self.radio.select,
+                                       ysf_help=self.ysf_favorite_help() if self.radio.network == "ysf" else None)
         if key in ("audio", "sound"):
             return pages.AudioPage(self, lang, self.radio, self.radio.audio_controls(),
                                    self.settings.settings.volume_step, settings=self.settings,
@@ -1451,6 +1465,23 @@ class DigiFunkWindow(QMainWindow):
             self.update_board_talkgroups()
             self.spectrum_view.set_bars(spectrum_bars(self.board, self.spectrum_talkgroups()), lang)
 
+    # ------------------------------------------------------ YSF-Favoriten (0.2.1.302)
+    @property
+    def ysf_room_book(self):
+        book = getattr(self, "_ysf_room_book", None)
+        if book is None:
+            from carendmr.ysf.rooms import YsfRoomBook
+
+            book = self._ysf_room_book = YsfRoomBook(self.settings.path.parent.parent)
+        return book
+
+    def ysf_favorite_help(self):
+        """Weltliste und Raumliste für „Neu …“/„Räume …“ auf der Favoritenseite."""
+        from carendmr.digifunk.net_favorites import YsfFavoriteHelp
+
+        backend = self.radio.backend
+        return YsfFavoriteHelp(getattr(backend, "hosts", None), self.ysf_room_book)
+
     # ------------------------------------------------------ YSF-Spektrum (0.2.1.294)
     @property
     def ysf_dashboard(self):
@@ -1488,6 +1519,12 @@ class DigiFunkWindow(QMainWindow):
             elapsed = watcher.age()
             if snapshot is not None and elapsed is not None and elapsed > 180:
                 snapshot = None                      # zu alt: lieber ehrlich „ohne Räume“
+            if snapshot is not None:                 # Raumliste für die Favoriten mitnehmen (0.2.1.302)
+                try:
+                    if not self.ysf_room_book.cached(number):
+                        self.ysf_room_book.remember(number, snapshot)
+                except Exception as error:
+                    _log.warning("YSF-Raumliste nicht übernommen: %s", error)
         return ysf_spectrum_bars(snapshot, reflector=number, options=options, talker=talker,
                                  elapsed=elapsed or 0.0, talker_room=talker_room)
 
@@ -2037,7 +2074,16 @@ class DigiFunkWindow(QMainWindow):
         base = dashboard_for(link[0]) if link else None
         watcher = getattr(self, "_ysf_dashboard", None)          # nur, wenn schon abgerufen
         snapshot = watcher.snapshot(base) if watcher is not None and base else None
-        return snapshot.room_name(room) if snapshot is not None else ""
+        name = snapshot.room_name(room) if snapshot is not None else ""
+        if name:
+            return name
+        channel = self.radio.channel                              # Name aus dem Favoriten (0.2.1.302)
+        if channel is not None and getattr(channel, "room", None) == room and channel.room_name:
+            return channel.room_name
+        book = getattr(self, "_ysf_room_book", None)
+        if book is not None and link:
+            return next((r.name for r in book.cached(link[0]) if r.dgid == room), "")
+        return ""
 
     def station_text(self, heard, lang: str) -> str:
         """Zeile unter dem Empfang: gearbeitet, Entfernung/Richtung oder Hinweis (0.2.1.249)."""
@@ -2124,8 +2170,17 @@ class DigiFunkWindow(QMainWindow):
             self.channel_label.setText("–")
             self.mode_label.setText("")
         elif status.network == "ysf":            # Reflektor: kein Zeitschlitz, keine Rufart
-            self.channel_label.setText(f"{channel_prefix('ysf', channel.talkgroup)}  {status.channel_name}".rstrip())
-            self.mode_label.setText("C4FM · DN")
+            if getattr(channel, "room", None) is not None:     # „YSF 26200 · Raum 76 Hessen/RLP“ (0.2.1.302)
+                from carendmr.digifunk.pages import ysf_room_text
+
+                room_name = channel.room_name or self.ysf_room_name(channel.room)
+                self.channel_label.setText(f"{channel_prefix('ysf', channel.talkgroup)} · "
+                                           f"{ysf_room_text(channel.room, room_name, lang)}")
+                self.mode_label.setText(" · ".join(p for p in (status.channel_name, "C4FM · DN") if p))
+            else:
+                self.channel_label.setText(
+                    f"{channel_prefix('ysf', channel.talkgroup)}  {status.channel_name}".rstrip())
+                self.mode_label.setText("C4FM · DN")
         else:
             mode = f"TS{channel.timeslot} · {tr(channel.call_type, lang)}"
             if channel.call_type == "private" and channel.name and channel.name != str(channel.talkgroup) \
@@ -2240,10 +2295,10 @@ def attach_voice_assistant(window: DigiFunkWindow, root: Path) -> None:
 
 
 def channel_key(channel) -> tuple | None:
-    """Kanal ohne Namen vergleichen (der Name kommt beim Wählen nach)."""
+    """Kanal ohne Namen vergleichen (der Name kommt beim Wählen nach); YSF mit Senderaum."""
     if channel is None:
         return None
-    return (channel.talkgroup, channel.timeslot, channel.call_type)
+    return (channel.talkgroup, channel.timeslot, channel.call_type, getattr(channel, "room", None))
 
 
 def announce_text(channel, language: str) -> str:
@@ -2252,10 +2307,19 @@ def announce_text(channel, language: str) -> str:
     return tr(key, language, channel=channel.label())
 
 
+def last_channel_to_select(radio, last) -> Channel:
+    """Letzten Kanal wiederherstellen; YSF: den Favoriten mit demselben Raum (Mithör-Räume, Name)."""
+    wanted = Channel(last.talkgroup, "", last.timeslot, last.call_type, room=getattr(last, "room", None))
+    for channel in radio.favorites():
+        if channel.key() == wanted.key():
+            return channel
+    return wanted
+
+
 def remember_channel(settings: SettingsStore):
     def save(network: str, channel: Channel) -> None:
         settings.update(last_channel=LastChannel(network, channel.talkgroup, channel.timeslot,
-                                                 channel.call_type))
+                                                 channel.call_type, getattr(channel, "room", None)))
     return save
 
 
@@ -2325,7 +2389,7 @@ def run_digifunk(project_root: Path, *, windowed: bool = False) -> int:
     last = settings.settings.last_channel
     radio.use_network(last.network)              # zuletzt benutztes Netz (0.2.1.290)
     if last.talkgroup > 0 and last.network == radio.network:
-        radio.select(Channel(last.talkgroup, "", last.timeslot, last.call_type))
+        radio.select(last_channel_to_select(radio, last))
     else:
         first = next((slot for slot in radio.hotlist() if slot is not None), None)
         if first is not None:

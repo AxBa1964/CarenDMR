@@ -32,9 +32,11 @@ from carendmr.digifunk.style import MAX_TALKGROUP_DIGITS, STYLE
 class NumberPad(QDialog):
     """Ziffernfeld für die Talkgroup-Eingabe (Touch, Tastatur, später Mikrofon)."""
 
-    def __init__(self, parent: QWidget | None, language: str, first_digit: str = "") -> None:
+    def __init__(self, parent: QWidget | None, language: str, first_digit: str = "",
+                 title: str | None = None) -> None:
         super().__init__(parent)
-        self.setWindowTitle(tr("enter_tg", language))
+        title = title or tr("enter_tg", language)      # YSF: „Reflektor“/„Raum“ (0.2.1.302)
+        self.setWindowTitle(title)
         self.setModal(True)
         self.language = language
         self.value = first_digit[:MAX_TALKGROUP_DIGITS]
@@ -42,7 +44,7 @@ class NumberPad(QDialog):
         self.display = QLabel(self.value or "–")
         self.display.setObjectName("display")
         self.display.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        heading = QLabel(tr("enter_tg", language))
+        heading = QLabel(title)
         heading.setObjectName("title")
         layout.addWidget(page_header("favorites", heading, icon="keyboard"))
         layout.addWidget(self.display)
@@ -86,6 +88,10 @@ class NumberPad(QDialog):
 
     def talkgroup(self) -> int | None:
         return int(self.value) if self.value.isdigit() and int(self.value) > 0 else None
+
+    def number(self) -> int | None:
+        """Eingegebene Zahl, auch 0 (YSF-Raum 0); None ohne Eingabe."""
+        return int(self.value) if self.value.isdigit() else None
 
     def keyPressEvent(self, event: QKeyEvent) -> None:  # noqa: N802
         text = event.text()
@@ -425,6 +431,62 @@ class ChoiceDialog(FocusDialog):
     def _choose(self, key: str) -> None:
         self.choice = key
         self.accept()
+
+
+class CheckListDialog(FocusDialog):
+    """Mehrfachauswahl aus großen Schaltflächen (antippen = an/aus, ✓), dann „Fertig“ (0.2.1.302)."""
+
+    def __init__(self, parent: QWidget | None, language: str, title: str,
+                 options: list[tuple[str, str]], checked=(), hint: str = "") -> None:
+        super().__init__(parent)
+        self.setModal(True)
+        self.setWindowTitle(title)
+        self.setStyleSheet(STYLE)
+        self.language = language
+        self.labels = dict(options)
+        self.chosen: list[str] = [key for key, _label in options if key in set(checked)]
+        self.resize(700, 520)
+        layout = QVBoxLayout(self)
+        heading = QLabel(title)
+        heading.setObjectName("title")
+        layout.addWidget(page_header("dialog", heading, icon="select"))
+        if hint:
+            note = QLabel(hint)
+            note.setWordWrap(True)
+            layout.addWidget(note)
+        _area, column = make_scroll(layout)
+        self.buttons: dict[str, QPushButton] = {}
+        for key, _label in options:
+            button = QPushButton()
+            button.setCheckable(True)
+            button.setProperty("looked", True)
+            button.clicked.connect(lambda _=False, k=key: self.toggle(k))
+            column.addWidget(button)
+            self.buttons[key] = button
+        column.addStretch(1)
+        row = QHBoxLayout()
+        cancel = QPushButton(tr("cancel", language))
+        cancel.clicked.connect(self.reject)
+        done = QPushButton(tr("done", language))
+        done.clicked.connect(self.accept)
+        row.addWidget(cancel)
+        row.addWidget(done)
+        layout.addLayout(row)
+        self._refresh()
+        next(iter(self.buttons.values()), done).setFocus()
+
+    def toggle(self, key: str) -> None:
+        if key in self.chosen:
+            self.chosen.remove(key)
+        else:
+            self.chosen.append(key)
+        self._refresh()
+
+    def _refresh(self) -> None:
+        for key, button in self.buttons.items():
+            on = key in self.chosen
+            button.setChecked(on)
+            button.setText(("✓ " if on else "   ") + self.labels[key])
 
 
 class Page(FocusDialog):

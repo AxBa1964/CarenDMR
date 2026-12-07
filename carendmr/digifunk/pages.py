@@ -27,6 +27,7 @@ from PySide6.QtWidgets import (
 from carendmr.digifunk.actions import ASSIGNABLE_ACTIONS, label as action_label
 from carendmr.digifunk.bindings import BUTTONS, PRESSES, KeyBindings
 from carendmr.digifunk.dialogs import (
+    CheckListDialog,
     ChoiceDialog,
     ConfirmDialog,
     LevelSlider,
@@ -53,8 +54,32 @@ LEVEL_REFRESH_MS = 100
 JOB_POLL_MS = 300
 
 
-def channel_text(channel: Channel, language: str) -> str:
+def channel_text(channel: Channel, language: str, network: str = "dmr") -> str:
+    if network == "ysf":
+        return ysf_channel_text(channel, language)
     return f"{channel.label()} · TS{channel.timeslot} · {tr(channel.call_type, language)}"
+
+
+def ysf_room_text(room: int, name: str, language: str) -> str:
+    text = tr("ysf.fav.room", language, room=room)
+    return f"{text} {name}".strip() if name else text
+
+
+def ysf_channel_text(channel: Channel, language: str) -> str:
+    """„26200 DE-Deutschland – Raum 76 Hessen/RLP (hört auch 63, 79)“ (0.2.1.302)."""
+    base = f"{int(channel.talkgroup):05d} {channel.name}".strip()
+    if channel.room is None:
+        return base
+    text = f"{base} – {ysf_room_text(channel.room, channel.room_name, language)}"
+    if channel.listen:
+        text += " (" + tr("ysf.fav.also", language, rooms=", ".join(str(r) for r in channel.listen)) + ")"
+    return text
+
+
+def ysf_short_label(channel: Channel, language: str) -> str:
+    """Kurz für die FAV-Zeile: „26200 R76“."""
+    base = f"{int(channel.talkgroup):05d}"
+    return base if channel.room is None else f"{base} R{channel.room}"
 
 
 # --------------------------------------------------------------- Favoriten
@@ -66,9 +91,12 @@ class FavoritesPage(Page):
     def __init__(self, parent: QWidget | None, language: str, editor: FavoritesEditor,
                  on_select: Callable[[Channel], None],
                  packages_page: Callable[[QWidget], "Page"] | None = None,
-                 activity_page: Callable[[QWidget], "Page"] | None = None) -> None:
+                 activity_page: Callable[[QWidget], "Page"] | None = None,
+                 ysf_help=None) -> None:
         super().__init__(parent, language, tr("page.favorites", language))
         self.editor = editor
+        self.ysf = getattr(editor, "network", "dmr") == "ysf"
+        self.ysf_help = ysf_help                    # Suche und Raumliste (0.2.1.302)
         self.on_select = on_select
         self.packages_page = packages_page
         self.activity_page = activity_page
@@ -96,8 +124,11 @@ class FavoritesPage(Page):
         self.remove_button = self._side(side, tr("fav.remove", language), self.remove_current, 1, 1)
         self._side(side, tr("fav.up", language), lambda: self.move_current(-1), 2, 0)
         self._side(side, tr("fav.down", language), lambda: self.move_current(1), 2, 1)
-        self._side(side, tr("fav.timeslot", language), self.toggle_timeslot, 3, 0)
-        self._side(side, tr("fav.call_type", language), self.toggle_call_type, 3, 1)
+        if self.ysf:                       # YSF: kein Zeitschlitz, keine Rufart – Räume (0.2.1.302)
+            self.rooms_button = self._side(side, tr("fav.rooms", language), self.edit_rooms, 3, 0, 2)
+        else:
+            self._side(side, tr("fav.timeslot", language), self.toggle_timeslot, 3, 0)
+            self._side(side, tr("fav.call_type", language), self.toggle_call_type, 3, 1)
         self.hotlist_buttons = []
         hot_row = QHBoxLayout()            # FAV 1–4 in einer Zeile: Seite passt auf 600 px (0.2.1.251)
         for slot in range(1, HOTLIST_SLOTS + 1):
@@ -131,15 +162,19 @@ class FavoritesPage(Page):
         elif not favorites:
             self.selected = None
         for index, channel in enumerate(favorites):
-            button = QPushButton(channel_text(channel, self.language))
+            button = QPushButton(channel_text(channel, self.language, self.editor.network))
             button.setCheckable(True)
             button.setChecked(index == self.selected)
             button.clicked.connect(lambda _=False, i=index: self.mark(i))
             self.list_column.addWidget(button)
             self.list_buttons.append(button)
         self.list_column.addStretch(1)
-        hot = [f"{slot}: {entry.label() if entry else tr('free_slot', self.language)}"
-               for slot, entry in enumerate(self.editor.hotlist(), start=1)]
+        def hot_label(entry) -> str:
+            if entry is None:
+                return tr("free_slot", self.language)
+            return ysf_short_label(entry, self.language) if self.ysf else entry.label()
+
+        hot = [f"{slot}: {hot_label(entry)}" for slot, entry in enumerate(self.editor.hotlist(), start=1)]
         self.hotlist_label.setText(f"{tr('fav.hotlist_line', self.language)} – " + " · ".join(hot))
         if self.selected is not None:
             self.list_buttons[self.selected].setFocus()
@@ -171,6 +206,9 @@ class FavoritesPage(Page):
             self.accept()
 
     def add_new(self) -> None:
+        if self.ysf:
+            self.add_new_ysf()
+            return
         pad = NumberPad(self, self.language)
         pad.setStyleSheet(self.styleSheet())
         if pad.exec() != NumberPad.DialogCode.Accepted or pad.talkgroup() is None:
@@ -196,6 +234,116 @@ class FavoritesPage(Page):
         if self._current() is None:
             return
         self.selected = self.editor.move(self.selected, delta)
+        self.rebuild()
+
+    # ------------------------------------------------- YSF (0.2.1.302)
+    def _dialog(self, dialog):
+        if isinstance(dialog, NumberPad):            # wie beim DMR-„Neu …“; Auswahllisten haben ihr STYLE
+            dialog.setStyleSheet(self.styleSheet())
+        return dialog
+
+    def ask_reflector(self) -> tuple[int, str] | None:
+        """Reflektor wählen: Nummer eintippen oder in der Weltliste suchen → (Nummer, Name)."""
+        lang = self.language
+        how = self._dialog(ChoiceDialog(self, lang, tr("ysf.new.title", lang), [
+            ("search", tr("ysf.new.search", lang)), ("number", tr("ysf.new.number", lang))]))
+        if how.exec() != ChoiceDialog.DialogCode.Accepted:
+            return None
+        if how.choice == "number":
+            pad = self._dialog(NumberPad(self, lang, title=tr("ysf.enter_reflector", lang)))
+            if pad.exec() != NumberPad.DialogCode.Accepted or pad.talkgroup() is None:
+                return None
+            return pad.talkgroup(), ""
+        from carendmr.digifunk.keyboard import TextEntryDialog
+
+        text = TextEntryDialog.ask(self, lang, tr("ysf.search.title", lang), max_length=40)
+        if not text:
+            return None
+        help_ = self.ysf_help
+        hits = help_.search(text) if help_ is not None else ()
+        if not hits:
+            count = help_.count() if help_ is not None else 0
+            self.show_message(tr("ysf.search.none", lang, text=text, count=count))
+            return None
+        if len(hits) >= help_.SEARCH_LIMIT:
+            self.show_message(tr("ysf.search.more", lang, count=len(hits)))
+        options = [(str(h.number), f"{h.number:05d} {h.name} – {h.description}".rstrip(" –"))
+                   for h in hits]
+        pick = self._dialog(ChoiceDialog(self, lang, tr("ysf.search.results", lang, count=len(hits)), options))
+        if pick.exec() != ChoiceDialog.DialogCode.Accepted or not pick.choice:
+            return None
+        host = next(h for h in hits if str(h.number) == pick.choice)
+        return host.number, host.name
+
+    def ask_rooms(self, number: int, name: str, current: Channel | None = None):
+        """Senderaum und Mithör-Räume wählen → (Raum, Raumname, Mithör) oder None (abgebrochen)."""
+        lang = self.language
+        rooms = tuple(self.ysf_help.rooms(number)) if self.ysf_help is not None else ()
+        title = tr("ysf.room.title", lang, name=f"{number:05d} {name}".strip())
+        options = [(str(r.dgid), ysf_room_text(r.dgid, r.name, lang)) for r in rooms]
+        options += [("type", tr("ysf.room.type", lang)), ("none", tr("ysf.room.none", lang))]
+        if not rooms:
+            self.show_message(tr("ysf.room.no_list", lang))
+        now = "none" if current is None or current.room is None else str(current.room)
+        pick = self._dialog(ChoiceDialog(self, lang, title, options, current=now))
+        if pick.exec() != ChoiceDialog.DialogCode.Accepted or not pick.choice:
+            return None
+        if pick.choice == "none":
+            return None, "", ()
+        if pick.choice == "type":
+            pad = self._dialog(NumberPad(self, lang, title=tr("ysf.room.enter", lang)))
+            if pad.exec() != NumberPad.DialogCode.Accepted or pad.number() is None:
+                return None
+            room = pad.number()
+            if not 0 <= room <= 99:
+                self.show_message(tr("ysf.room.invalid", lang))
+                return None
+        else:
+            room = int(pick.choice)
+        room_name = next((r.name for r in rooms if r.dgid == room), "")
+        others = [(str(r.dgid), ysf_room_text(r.dgid, r.name, lang)) for r in rooms if r.dgid != room]
+        listen: tuple[int, ...] = ()
+        if current is not None and current.room == room:
+            listen = tuple(current.listen)
+        if others:
+            checks = self._dialog(CheckListDialog(self, lang, tr("ysf.listen.title", lang), others,
+                                                  checked=[str(r) for r in listen],
+                                                  hint=tr("ysf.listen.hint", lang, room=room)))
+            if checks.exec() != CheckListDialog.DialogCode.Accepted:
+                return None
+            listen = tuple(sorted(int(key) for key in checks.chosen))
+        return room, room_name, listen
+
+    def add_new_ysf(self) -> None:
+        picked = self.ask_reflector()
+        if picked is None:
+            return
+        number, name = picked
+        if not name and self.ysf_help is not None:
+            name = self.ysf_help.reflector_name(number)
+        rooms = self.ask_rooms(number, name)
+        if rooms is None:
+            return
+        room, room_name, listen = rooms
+        result: list[Channel] = []
+        if self._run(lambda: result.append(self.editor.add(number, name=name, room=room,
+                                                           room_name=room_name, listen=listen))):
+            self.selected = len(self.editor.favorites()) - 1
+            self.show_message(tr("fav.added", self.language, name=ysf_channel_text(result[0], self.language)))
+        self.rebuild()
+
+    def edit_rooms(self) -> None:
+        channel = self._current()
+        if channel is None:
+            return
+        rooms = self.ask_rooms(int(channel.talkgroup), channel.name, channel)
+        if rooms is None:
+            return
+        room, room_name, listen = rooms
+        result: list[Channel] = []
+        if self._run(lambda: result.append(self.editor.set_rooms(self.selected, room, room_name, listen))):
+            self.show_message(tr("ysf.rooms.saved", self.language,
+                                 name=ysf_channel_text(result[0], self.language)))
         self.rebuild()
 
     def toggle_timeslot(self) -> None:

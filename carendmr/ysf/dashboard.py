@@ -16,7 +16,8 @@ von DC9VQ, GPLv3) hat dagegen eine öffentlich beschriebene JSON-Schnittstelle
 Rücksicht auf den Betreiber (Nutzer-Entscheidung 07.12.2026): Abruf nur, solange
 DigiFunk mit dem Reflektor verbunden ist und das Spektrum zeigt, alle 30 s, mit
 Kennung „CarenDMR/<Version>“; bei Fehlern seltener (bis 5 Min.), Funkbetrieb
-unberührt.
+unberührt. Die Raumliste für die Favoriten wird einmal abgerufen und gespeichert
+(``ysf/rooms.py``, 0.2.1.302).
 """
 from __future__ import annotations
 

@@ -1,5 +1,30 @@
 # Changelog
 
+## 0.2.1.302 – DigiFunk: YSF-Favoriten mit Räumen, Suche in der Weltliste
+
+Schritt 3 (Axel 07.12.2026): Fehler „YSF-Favoriten zeigen DMR-Felder“, Wünsche „Räume je Favorit und Raum wählen“
+und „Suche in der Weltliste“ (Konzept „Mehrere Netze“).
+
+- Favoritenseite im YSF-Netz: kein Zeitschlitz, keine Gruppe/Privat, dafür „Räume …“. Zeile
+  „26200 DE-Deutschland – Raum 76 Hessen/RLP (hört auch 63, 79)“, FAV-Zeile „26200 R76“.
+- „Neu …“: „In der Weltliste suchen …“ (Land wie „GB“, Name, Beschreibung oder Nummer; alle Wörter müssen passen,
+  Landeskennung zuerst, höchstens 60 Treffer) oder „Nummer eingeben …“ (Ziffernfeld „Reflektornummer“). Danach
+  Senderaum wählen – Liste mit Namen aus dem Dashboard (26200), „Raumnummer eintippen …“ oder „Ohne Raum“ –
+  und Mithör-Räume ankreuzen (neuer `CheckListDialog`).
+- Ein YSF-Favorit trägt Senderaum (DG-ID, dorthin geht PTT), Raumnamen und Mithör-Räume
+  (`digifunk_ysf_favorites.local.json`, alte Einträge ohne Raum bleiben gültig). Derselbe Reflektor darf mit anderem
+  Senderaum mehrmals vorkommen – FAV 1/2/3 = 26200 Raum 63/76/79, Raumwechsel per Taste wie TG-Wechsel.
+- Verbinden: Senderaum und Mithör-Räume gehen als Optionen an den Reflektor („76;63;79“) und ersetzen `options` aus
+  `ysf.local.json`; PTT sendet mit der DG-ID des Senderaums; das Spektrum zeigt diese Räume. Ohne Raum wie bisher.
+- Kopfzeile „YSF 26200 · Raum 76 Hessen/RLP“, darunter Reflektorname · C4FM · DN. Letzter Kanal merkt den Raum.
+- Beim ersten Senden mit Raum je Programmlauf der Hinweis, dass das erste Drücken eventuell nur den Raum umschaltet
+  (nur Anzeige – eine Ansage ginge ins Mikrofon). Ob das bei 26200 so ist, klärt der Pi-Test.
+- Raumliste (`carendmr/ysf/rooms.py`): einmal aus dem Dashboard abgerufen (höchstens 6 s), gespeichert in
+  `config/ysf_rooms.local.json`, erneuert nach 30 Tagen; hat das Spektrum das Dashboard schon geladen, wird diese
+  Antwort übernommen.
+- DMR-Favoriten und Box unverändert (`carendmr/box/` nicht geändert).
+- Tests: `tests/test_digifunk_ysf_raeume_021302.py`.
+
 ## 0.2.1.301 – DigiFunk: weiße Desktop-Tastatur bleibt jetzt wirklich weg
 
 Pi 07.12.2026 (nach 0.2.1.297): Menü → Funkfreunde, „Hinzufügen“ und „Ändern“ – die weiße Tastatur des Desktops kam

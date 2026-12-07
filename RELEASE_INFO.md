@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.301
+# CarenDMR 0.2.1.302
+
+DigiFunk: YSF-Favoriten mit Senderaum und Mithör-Räumen, Suche in der Weltliste – kein Zeitschlitz mehr im YSF-Netz.
+
+Aus 0.2.1.301:
 
 DigiFunk: weiße Desktop-Tastatur bleibt jetzt wirklich weg (Funkfreunde, alle Texteingaben).
 

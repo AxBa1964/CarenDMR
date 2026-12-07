@@ -17,6 +17,15 @@ class LastChannel:
     talkgroup: int = 0
     timeslot: int = 2
     call_type: str = "group"
+    room: int | None = None        # YSF-Senderaum (0.2.1.302)
+
+
+def _room(value) -> int | None:
+    try:
+        room = int(value)
+    except (TypeError, ValueError):
+        return None
+    return room if 0 <= room <= 99 else None
 
 
 @dataclass(frozen=True)
@@ -107,6 +116,7 @@ class SettingsStore:
                     talkgroup=max(0, int(last.get("talkgroup", 0))),
                     timeslot=int(last.get("timeslot", 2)) if int(last.get("timeslot", 2)) in (1, 2) else 2,
                     call_type="private" if last.get("call_type") == "private" else "group",
+                    room=_room(last.get("room")),
                 )
             except (TypeError, ValueError):
                 channel = base.last_channel

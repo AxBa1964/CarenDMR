@@ -118,6 +118,36 @@ class YsfHostBook:
         host = self.lookup(number)
         return host.name if host is not None else ""
 
+    def search(self, text: str, limit: int = 60) -> tuple[YsfHost, ...]:
+        """Weltliste durchsuchen (0.2.1.302): Nummer, Land („GB“, „DE-“), Name oder Beschreibung.
+
+        Alle Suchwörter müssen vorkommen (Groß/klein egal). Vorn stehen genaue Nummern,
+        dann Treffer am Namensanfang (Landeskennung), dann der Rest – je nach Nummer.
+        """
+        words = [w for w in str(text).replace(";", " ").casefold().split() if w]
+        if not words:
+            return ()
+        with self._lock:
+            hosts = dict(self._loaded())
+        for fallback in FALLBACK_HOSTS:
+            hosts.setdefault(fallback.number, fallback)
+        found = []
+        for host in hosts.values():
+            name = host.name.casefold()
+            haystack = f"{host.number:05d} {name} {host.description.casefold()}"
+            if not all(word in haystack for word in words):
+                continue
+            first = words[0]
+            if first.isdigit() and f"{host.number:05d}".startswith(first.zfill(5) if len(first) == 5 else first):
+                rank = 0
+            elif name.startswith(first.rstrip("-")):
+                rank = 1
+            else:
+                rank = 2
+            found.append((rank, host.number, host))
+        found.sort(key=lambda item: (item[0], item[1]))
+        return tuple(host for _rank, _number, host in found[:max(1, int(limit))])
+
     def count(self) -> int:
         with self._lock:
             return len(self._loaded())

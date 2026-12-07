@@ -11,7 +11,7 @@ from __future__ import annotations
 
 import logging
 import threading
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
 from pathlib import Path
 from typing import Callable, Protocol
@@ -43,9 +43,29 @@ class Channel:
     name: str = ""
     timeslot: int = 2
     call_type: str = "group"
+    # YSF (0.2.1.302): Senderaum (DG-ID, dorthin geht PTT), sein Name und Mithör-Räume
+    room: int | None = None
+    room_name: str = ""
+    listen: tuple[int, ...] = ()
 
     def label(self) -> str:
         return f"{self.talkgroup} {self.name}".strip()
+
+    def key(self) -> tuple:
+        """Kanal ohne Namen vergleichen; bei YSF gehört der Senderaum dazu."""
+        return (self.talkgroup, self.timeslot, self.call_type, self.room)
+
+    def renamed(self, name: str) -> "Channel":
+        return replace(self, name=name)
+
+
+def channel_from(item) -> Channel:
+    """Favorit/Hotlist-Eintrag (Box- oder YSF-Format) → ``Channel`` mit Räumen."""
+    room = getattr(item, "room", None)
+    return Channel(int(item.talkgroup), item.name, int(item.timeslot or 0) or 2, item.call_type or "group",
+                   room=int(room) if room is not None else None,
+                   room_name=str(getattr(item, "room_name", "") or ""),
+                   listen=tuple(int(r) for r in (getattr(item, "listen", ()) or ())))
 
 
 @dataclass(frozen=True)
@@ -424,8 +444,7 @@ class DigiFunkRadio:
         channels = ()
         if self._favorites is not None:
             try:
-                channels = tuple(Channel(c.talkgroup, c.name, c.timeslot, c.call_type)
-                                 for c in self._favorites.favorites(self.network))
+                channels = tuple(channel_from(c) for c in self._favorites.favorites(self.network))
             except Exception as error:
                 _log.warning("Favoriten nicht lesbar: %s", error)
         return channels or tuple(Channel(*item) for item in self.default_channels())
@@ -440,7 +459,7 @@ class DigiFunkRadio:
             try:
                 for index, item in enumerate(self._favorites.hotlist(self.network)[:4]):
                     if item is not None:
-                        slots[index] = Channel(item.talkgroup, item.name, item.timeslot, item.call_type)
+                        slots[index] = channel_from(item)
             except Exception as error:
                 _log.warning("Hotliste nicht lesbar: %s", error)
         if not any(slots):
@@ -471,7 +490,7 @@ class DigiFunkRadio:
             except Exception:
                 name = ""
             if name:
-                channel = Channel(channel.talkgroup, name, channel.timeslot, channel.call_type)
+                channel = channel.renamed(name)
         self.channel = channel
         if self._on_channel_changed is not None and not temporary:
             self._on_channel_changed(self.network, channel)
@@ -511,7 +530,7 @@ class DigiFunkRadio:
         except Exception:
             name = ""
         if name and self.channel is channel:
-            self.channel = Channel(channel.talkgroup, name, channel.timeslot, channel.call_type)
+            self.channel = channel.renamed(name)
 
     def visit_talkgroup(self, talkgroup: int, timeslot: int = 2) -> Channel:
         """Auf die TG einer gehörten Station wechseln – mit Rückweg wie beim Rückruf."""
@@ -536,9 +555,9 @@ class DigiFunkRadio:
 
     def step_favorite(self, delta: int) -> None:
         channels = self.favorites()
-        keys = [(c.talkgroup, c.timeslot, c.call_type) for c in channels]
+        keys = [c.key() for c in channels]
         current = self.channel
-        key = (current.talkgroup, current.timeslot, current.call_type) if current else None
+        key = current.key() if current else None
         index = keys.index(key) if key in keys else -1
         self.select(channels[(index + delta) % len(channels)])
 

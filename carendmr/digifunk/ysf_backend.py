@@ -10,6 +10,9 @@ Rufart haben bei YSF keine Bedeutung. Empfang und Senden im DN-Modus (Senden ab
 - Rufzeichen aus ``config/ysf.local.json``, sonst das eigene Rufzeichen der Station.
 - DG-IDs (``options`` in ``ysf.local.json``) gelten nur für den dort eingetragenen
   Reflektor (gleiche Adresse und Port), z. B. YSF 26200 „DE-Deutschland“ mit „63“.
+- Ab 0.2.1.302 bringt der Favorit seine Räume mit: Senderaum zuerst, dann die
+  Mithör-Räume („76;63;79“). Das ersetzt ``options`` aus ``ysf.local.json``; PTT
+  sendet mit der DG-ID des Senderaums. Favoriten ohne Raum verhalten sich wie bisher.
 """
 from __future__ import annotations
 
@@ -117,7 +120,25 @@ class YsfBackend:
         audio = core.audio_send_service
         return audio.start_live_capture(stop, max_duration_seconds=audio.effective_tx_capture_limit_seconds)
 
-    def _config_for(self, number: int):
+    @staticmethod
+    def channel_options(channel: Channel | None) -> str | None:
+        """Räume des Favoriten als YSFO-Optionen („76;63;79“), None = keine eigenen Räume."""
+        room = getattr(channel, "room", None)
+        if room is None:
+            return None
+        rooms = [int(room)] + [int(r) for r in getattr(channel, "listen", ()) or () if int(r) != int(room)]
+        return ";".join(str(r) for r in dict.fromkeys(rooms))
+
+    def _config_for(self, number: int, channel: Channel | None = None):
+        from dataclasses import replace
+
+        config = self._config_without_rooms(number)
+        options = self.channel_options(channel)
+        if config is None or options is None:
+            return config
+        return replace(config, options=options)
+
+    def _config_without_rooms(self, number: int):
         from carendmr.ysf.config import YsfConfig
 
         host = self.hosts.lookup(number) if self.hosts is not None else None
@@ -143,7 +164,7 @@ class YsfBackend:
 
         self.disconnect()
         number = int(channel.talkgroup)
-        config = self._config_for(number)
+        config = self._config_for(number, channel)
         with self._lock:
             self._generation += 1
             generation = self._generation

@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
-Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.301. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 07.12.2026,
+Version 0.2.1.302. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -13,15 +13,18 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 - Code nur in `carendmr/digifunk/`; `carendmr/box/` wird nur benutzt, nicht geändert.
 - Vorgehen: Software → Tischaufbau (Labor-Tastenplatte, läuft) → Gehäuse.
 
-**Nächste Umsetzung = „Schritt 3: YSF-Favoriten“ (Axel 07.12.):** gemeinsam umsetzen, wenn Axel „Jetzt umsetzen,
-Schritt 3“ schreibt – (1) Fehler „YSF-Favoriten zeigen DMR-Felder“ (Abschnitt 2), (2) Wunsch „YSF – Räume je
-Favorit und Raum wählen“ und (3) Wunsch „YSF-Favorit: Suche in der Weltliste“ (beide Abschnitt 3). Schritt 1
-(Tastatur, Netz am Bildschirm, Automatik) und Schritt 2 (Raum beim Sprecher) sind erledigt (0.2.1.297–301).
-
 ## 1. Pi-Tests (Nutzer)
 
 Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.venv/bin/python main.py --digifunk`.
 
+- [ ] **0.2.1.302 YSF-Favoriten mit Räumen:** im YSF-Netz Menü → Meine Gruppen: kein Zeitschlitz und keine
+      Gruppe/Privat mehr, dafür „Räume …“. „Neu …“ → „In der Weltliste suchen …“ → „GB“ eintippen: Liste mit
+      GB-Reflektoren? Einen wählen → Senderaum → anlegen. Dann 26200 dreimal anlegen (Raum 63, 76, 79; bei 63
+      Mithör-Räume 76 und 79 ankreuzen) und auf FAV 1–3 legen. Liste zeigt „26200 DE-Deutschland – Raum 63
+      Deutschland (hört auch 76, 79)“? Kopfzeile „YSF 26200 · Raum 76 Hessen/RLP“? FAV 1 → 2 wechselt den Raum,
+      PTT kommt im Dashboard ysf-deutschland.de im richtigen Raum an? Beim ersten Senden erscheint der Hinweis
+      „erstes Drücken schaltet eventuell nur den Raum um“ – stimmt das bei 26200, oder geht schon das erste
+      Drücken durch? Nach Neustart derselbe Raum wieder aktiv?
 - [ ] **0.2.1.301 Tastatur (statt 0.2.1.297):** Menü → Funkfreunde → „Hinzufügen“ und „Ändern“ (auch Kennwort-/
       Logbuch-Eingaben): nur noch die dunkle DigiFunk-Tastatur, die weiße Desktop-Tastatur bleibt weg? USB-Tastatur
       tippt trotzdem?
@@ -147,39 +150,19 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
-**Reihenfolge (Axel 07.12.):** DigiFunk-Punkte erledigt (0.2.1.279–284); als Nächstes YSF
-(Konsolen-Ton, dann Konzept „Mehrere Netze“, Schritte a–d).
+**Reihenfolge (Axel 07.12.):** DigiFunk-Punkte erledigt (0.2.1.279–284); YSF nach Konzept „Mehrere Netze“
+(a–d) gebaut, YSF-Favoriten mit Räumen 0.2.1.302.
 
 YSF-Ton (0.2.1.289), YSF-Netz (0.2.1.290) und Senden (0.2.1.291) gebaut – Pi-Tests oben. Offen: YSF Direct zu
 BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
 
-- [ ] **[Schritt 3] YSF-Favoriten zeigen DMR-Felder (07.12.):** Menü → Favoriten im YSF-Netz bietet Zeitschlitz und
-      Gruppe/Privat an, „Neu +“ fragt nach einer Talkgruppe – der DMR-Editor wird mitbenutzt (0.2.1.290). Im
-      YSF-Netz: keine Zeitschlitz-/Rufart-Felder, Beschriftung „Reflektor“ statt „Talkgruppe“. Zusammen mit dem
-      Wunsch „Räume je Favorit“ lösen.
-
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **[Schritt 3] YSF-Favorit: Suche in der Weltliste (07.12.):** Beim Hinzufügen eines YSF-Favoriten in der
-      Reflektorliste (`config/ysf_hosts.local.txt`, ca. 1750 Einträge, Land vorn im Namen wie „GB-“, „US-“,
-      „XX-“) nach Land, Name oder Beschreibung suchen und übernehmen, statt die Nummer kennen zu müssen.
-      Die Liste enthält keine Aktivität (Teilnehmerzahl überall 0); Auslandsreflektor noch ungetestet.
-- [ ] **[Schritt 3] YSF – Räume je Favorit und Raum wählen (07.12.):** Ein YSF-Favorit = Reflektor + **Senderaum** (DG-ID,
-      dorthin geht PTT) + optionale **Mithör-Räume** (ersetzen `options` in `ysf.local.json`, das nur für einen
-      Reflektor gilt). Listenzeile: „26200 DE-Deutschland – Raum 76 Hessen/RLP (hört auch 63, 79)“.
-      - Derselbe Reflektor darf mehrmals vorkommen, mit anderem Senderaum: FAV 1 = 26200 Raum 63, FAV 2 = 26200
-        Raum 76, FAV 3 = 26200 Raum 79, FAV 4 = 26201 Raum 13 WW englisch → Raumwechsel per Taste wie TG-Wechsel.
-      - Favoritenseite im YSF-Netz: hoch/runter, „Räume …“, Löschen. „Neu +“: (1) Reflektor eingeben oder in der
-        Weltliste suchen, (2) Senderaum wählen – 26200: Raumliste mit Namen einmalig aus dem Dashboard
-        (`reflector.pdgid_list`, `rooms`), YCS262: Seite `roomlist.html` (mit Sprache), sonst Nummer eintippen
-        oder ohne Raum, (3) Mithör-Räume anhaken.
-      - Kopfzeile: „YSF 26200 · Raum 76 Hessen/RLP“.
-      - Raumwechsel: Senden mit neuer DG-ID schaltet den Raum um, das erste Drücken geht laut pYSFReflector3 nicht
-        ins Netz (beobachtet bei DL8BAG, 0,4 s in Raum 63) → einmal ansagen „Erstes Drücken schaltet nur den Raum
-        um.“; Verhalten von 26200 im Test prüfen.
-      - Später: Senderaum per Spektrum-Balken wählen.
+- [ ] **YSF-Räume, Rest (nach 0.2.1.302):** Raumliste für YCS262 (Seite `roomlist.html`, Format noch nicht
+      geprüft – bisher Nummer eintippen); Senderaum per Spektrum-Balken wählen.
 - [ ] **Nutzer: Info-Mail an sysop@ysf-deutschland.de** (Text im Chat 07.12.): DigiFunk fragt `api/data.php` nur bei
-      sichtbarem Spektrum und Verbindung mit 26200 ab, alle 30 s, Kennung „CarenDMR/<Version>“.
+      sichtbarem Spektrum und Verbindung mit 26200 ab, alle 30 s, Kennung „CarenDMR/<Version>“; dazu seit 0.2.1.302
+      einmal für die Raumliste beim Anlegen eines Favoriten (gespeichert, danach höchstens alle 30 Tage).
 - [ ] **Sprachassistent, später (06.12.):** Befehle nach dem Pi-Test erweitern; openWakeWord nur bei vielen Fehlauslösungen.
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).
 

@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 from carendmr.application.channel_rules import required_call_type
-from carendmr.digifunk.radio import DEFAULT_CHANNELS, Channel
+from carendmr.digifunk.radio import DEFAULT_CHANNELS, Channel, channel_from
 
 _log = logging.getLogger("carendmr.digifunk")
 
@@ -46,13 +46,17 @@ class FavoritesEditor:
         self._defaults = tuple(defaults) if defaults else DEFAULT_CHANNELS   # je Netz (0.2.1.290)
 
     def _box_channel(self, channel: Channel):
+        if self.network == "ysf":                    # mit Senderaum und Mithör-Räumen (0.2.1.302)
+            from carendmr.digifunk.net_favorites import YsfChannel
+
+            return YsfChannel.of(channel)
         from carendmr.box.favorites import BoxChannel
 
         return BoxChannel(int(channel.talkgroup), channel.name, int(channel.timeslot), channel.call_type)
 
     @staticmethod
     def _channel(item) -> Channel:
-        return Channel(int(item.talkgroup), item.name, int(item.timeslot), item.call_type)
+        return channel_from(item)
 
     def favorites(self) -> tuple[Channel, ...]:
         return tuple(self._channel(item) for item in self._service.favorites(self.network))
@@ -81,10 +85,16 @@ class FavoritesEditor:
         return MenuError(str(error))
 
     def add(self, talkgroup: int, timeslot: int = 2, call_type: str = "group",
-            name: str = "") -> Channel:
-        """Neuer Favorit; 9990 (Papagei) wird automatisch Privatruf."""
+            name: str = "", *, room: int | None = None, room_name: str = "",
+            listen: tuple[int, ...] = ()) -> Channel:
+        """Neuer Favorit; 9990 (Papagei) wird automatisch Privatruf.
+
+        YSF (0.2.1.302): ``talkgroup`` ist die Reflektornummer, dazu Senderaum (DG-ID)
+        und Mithör-Räume; derselbe Reflektor darf mit anderem Senderaum mehrmals vorkommen.
+        """
         talkgroup = int(talkgroup)
-        call_type, _notice = required_call_type(talkgroup, call_type)
+        if self.network != "ysf":
+            call_type, _notice = required_call_type(talkgroup, call_type)
         if not name and self._name_lookup is not None:
             try:
                 name = self._name_lookup(talkgroup) or ""
@@ -92,7 +102,8 @@ class FavoritesEditor:
                 name = ""
         try:
             item = self._service.add_favorite(
-                self.network, self._box_channel(Channel(talkgroup, name, timeslot, call_type)))
+                self.network, self._box_channel(Channel(talkgroup, name, timeslot, call_type, room=room,
+                                                        room_name=room_name, listen=tuple(listen))))
         except ValueError as error:
             raise self._error(error) from error
         return self._channel(item)
@@ -108,6 +119,15 @@ class FavoritesEditor:
             if entry == old:
                 self._service.assign_hotlist(self.network, slot, index)
         return self._channel(item)
+
+    def set_rooms(self, index: int, room: int | None, room_name: str = "",
+                  listen: tuple[int, ...] = ()) -> Channel:
+        """YSF: Senderaum und Mithör-Räume eines Favoriten ändern (None = ohne Raum)."""
+        from dataclasses import replace
+
+        channel = self.favorites()[index]
+        return self._update(index, replace(channel, room=room, room_name=room_name if room is not None else "",
+                                           listen=tuple(listen) if room is not None else ()))
 
     def toggle_timeslot(self, index: int) -> Channel:
         channel = self.favorites()[index]
