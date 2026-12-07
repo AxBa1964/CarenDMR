@@ -325,28 +325,28 @@ Hauptansicht, Unterseiten und Dialoge sind graue Knopfraster.
     Hauptansicht (STUMM, PTT, −/+, FAV 1–4), Ziffernfeld, Tastatur. Erst so beginnen, einzelne
     Knöpfe danach nach Ansicht am Pi anpassen.
 
-### Menü in zwei Ebenen wie beim Handy (Wunsch 07.12.2026, Zuordnung = Vorschlag Claude)
+### Menü in zwei Ebenen wie beim Handy (Wunsch 07.12.2026, entschieden 07.12.)
 
 Ebene 1 Hauptmenü, Ebene 2 Kachelseite „Einstellungen“, ab Ebene 3 Listen nach Themen gruppiert wie
 heute. Kein „Programm beenden“ im Menü (bleibt unter System bzw. R1+R6 lang), „Schließen“ → „Zurück“.
-Kacheln im Raster 3×2. Namen: Vorschlag in Klammern, Nutzer entscheidet.
+Namen = Vorschläge Claude, vom Nutzer bestätigt (07.12.).
 
-**Ebene 1 – Hauptmenü:** Favoriten („Meine Gruppen“) · Logbuch · Funkrunden („Runden“) · Freunde
-(„Funkfreunde“) · Rufzeichen beobachten („Ausguck“) · Einstellungen.
+**Ebene 1 – Hauptmenü (3×2):** Meine Gruppen (bisher Favoriten) · Logbuch · Runden (bisher Funkrunden) ·
+Funkfreunde (neu, bisher Kachel „Kontakte“) · Ausguck (Rufzeichen beobachten) · Einstellungen.
 
-**Ebene 2 – Einstellungen** (Beispielnamen des Nutzers, Vorschlag in Klammern):
+**Ebene 2 – Einstellungen (7 Kacheln, 4×2):**
 
 | Kachel | Inhalt (heute wo) |
 |---|---|
-| Audio („Klang“) | Lautstärke, Bass/Höhen, AGC, Mikrofon-Verstärkung und -Test, Rauschunterdrückung, Geräte, Mitschnitte (Audio); Bluetooth-Headset (Einstellungen) |
-| Assistenten („Sprachhilfe“) | Sprachassistent, Weckwort, Echo, Quittung (Einstellungen) |
-| Layout („Anzeige“) | Sprache der Oberfläche, Nachtbetrieb/Helligkeit (Einstellungen); später Themes, Menü als Nummernliste |
+| Klang | Lautstärke, Bass/Höhen, AGC, Mikrofon-Verstärkung und -Test, Rauschunterdrückung, Geräte, Mitschnitte (Audio); Bluetooth-Headset (Einstellungen) |
+| Sprachhilfe | Sprachassistent, Weckwort, Echo, Quittung (Einstellungen) |
+| Anzeige | Sprache der Oberfläche, Nachtbetrieb/Helligkeit (Einstellungen); später Themes, Menü als Nummernliste |
 | Updates | Nach Updates suchen, Installieren, Systeminfo (System) |
 | Einrichtung | Ersteinrichtung/Station, Standort, Serverwechsel, Web-Verwaltung + Passwort, Tasten belegen, Pakete und Sicherung, Kontaktliste aktualisieren (bisher Kachel „Kontakte“) |
-| Sonstiges („Funkbetrieb“) | Sendezeit-Vorwarnung, kurze Durchgänge, Sperrliste (Einstellungen); Autostart, Gerätebetrieb, DigiFunk neu starten, Programm beenden, Neustart, Herunterfahren (System) |
+| Funkbetrieb | Sendezeit-Vorwarnung, kurze Durchgänge, Sperrliste (Einstellungen) |
+| System | Autostart, Gerätebetrieb, DigiFunk neu starten, Programm beenden, Neustart, Herunterfahren (System) |
 
-Offen: Namen; ob „Sonstiges“ besser in „Funkbetrieb“ und „System“ geteilt wird (dann 7 Kacheln);
-Logbuch-Einstellungen (QRZ) bleiben im Logbuch, Funkrunden-Einstellungen in den Runden.
+Logbuch-Einstellungen (QRZ) bleiben im Logbuch, Runden-Einstellungen in den Runden.
 
 ### Aufbau
 
