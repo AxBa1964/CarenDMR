@@ -91,6 +91,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 - [ ] **Hauptansicht rutscht rechts raus (Pi 07.12., Foto):** nach mehrmals Menü → zurück (wann genau, noch
       unklar) sind Menüknopf, FAV 4, „gerade“ und PTT rechts abgeschnitten. Zu Test 0.2.1.256.
+- [ ] **Seite Beobachten:** Hinweistext oben und unten abgeschnitten, überlappt „Feed: …“ (Pi 07.12., Foto).
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
@@ -101,7 +102,8 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 - [ ] **FAV-Knöpfe ohne Nummer (07.12.):** „91 World“ statt „1: 91 World“ – die Lage zeigt die Nummer.
 - [ ] **TG eingeben per Knopf (07.12.):** in der Hauptansicht ein Knopf „TG …“ → Ziffernfeld → wechseln
       (heute nur per Ziffer an der Tastatur, `window.py` NumberPad).
-- [ ] **Beobachten: Wechsel anbieten (07.12.):** Meldung „Station spricht auf TG …“ mit Knopf „Hinwechseln“.
+- [ ] **Beobachten (07.12.):** Meldung „Station spricht auf TG …“ mit Knopf „Hinwechseln“; Eintrag der
+      Liste ändern können (heute nur löschen und neu anlegen).
 - [ ] **Kachel „Kontakte“ umbenennen (07.12.):** Vorschlag Nutzer „Funkbetrieb“; Rückfrage offen, s. Chat.
 - [ ] **Sprachassistent, später (06.12.):** Befehle nach dem Pi-Test erweitern; openWakeWord nur bei vielen Fehlauslösungen.
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).
