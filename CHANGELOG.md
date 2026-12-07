@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1.292 – YSF: Prüfschritt DG-ID (Konsole)
+
+Auftrag 07.12.2026 („Jetzt umsetzen, Prüfschritt DG-ID“): Vor dem Spektrum je Raum klären, ob ein Multi-Stream-
+Reflektor (YSF 26200) im empfangenen Rahmen mitschickt, aus welchem Raum er kommt, und was bei gleichzeitigen
+Gesprächen in mehreren Räumen ankommt.
+
+- `--ysf-listen` sagt je Durchgang die DG-ID aus dem Rahmenkopf (FICH) und das Gateway, mit Uhrzeit zum Vergleich
+  mit dem Last Heard im Dashboard: „11:57:36  DC6LP spricht (DG-ID 79, über DB0OFL).“ Wechselt die DG-ID mitten im
+  Durchgang: „DC6LP: DG-ID wechselt auf 76.“
+- Startzeile nennt die angemeldeten DG-IDs; Zusammenfassung am Ende: Durchgänge je DG-ID, Anzahl Wechsel.
+- In DigiFunk stehen dieselben Zeilen im Protokoll (`YSF: …`).
+- Tests: `tests/test_ysf_dgid_pruefung_021292.py`; Ansagetexte in `tests/test_ysf_021270.py` angepasst.
+
 ## 0.2.1.291 – DigiFunk: YSF senden (DN-Modus)
 
 Auftrag 07.12.2026 („Senden bei YSF umsetzen“), Konzept „Mehrere Netze“ Schritt d.

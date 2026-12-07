@@ -33,6 +33,9 @@ class YsfListenStats:
     unsupported_frames: int = 0
     talkers: list[str] = field(default_factory=list)
     disconnect_reason: str = ""
+    # Prüfschritt DG-ID (0.2.1.292): Durchgänge je DG-ID aus dem FICH, Wechsel mitten im Durchgang
+    dgids: dict[int, int] = field(default_factory=dict)
+    dgid_changes: int = 0
 
 
 def _fmt_seconds(value: float) -> str:
@@ -60,6 +63,7 @@ class YsfReceiver:
         self._talker_since = 0.0
         self._last_frame = 0.0
         self._last_dt: int | None = None
+        self._dgid: int | None = None
         self._unsupported_said = False
         self._on_talker_start = on_talker_start   # DigiFunk: Anzeige „spricht“ (0.2.1.290)
         self._on_talker_end = on_talker_end
@@ -68,6 +72,11 @@ class YsfReceiver:
     @property
     def talker(self) -> str | None:
         return self._talker
+
+    @property
+    def dgid(self) -> int | None:
+        """DG-ID des laufenden Durchgangs (aus dem FICH) oder None."""
+        return self._dgid
 
     def start(self) -> Linked:
         linked = self._client.connect()
@@ -118,7 +127,11 @@ class YsfReceiver:
         if fich.fi == p.FI_TEST:
             return
         if self._talker is None and fich.fi != p.FI_TERMINATOR and not packet.end_of_transmission:
-            self._start_talker(talker, now)
+            self._start_talker(talker, now, fich.dgid, packet.gateway)
+        elif self._talker is not None and fich.fi != p.FI_TERMINATOR and fich.dgid != self._dgid:
+            self.stats.dgid_changes += 1
+            self._dgid = fich.dgid
+            self._say(f"{self._talker}: DG-ID wechselt auf {fich.dgid}.")
         self._last_frame = now
         if fich.fi == p.FI_COMMUNICATIONS and self._talker is not None:
             self._last_dt = fich.dt
@@ -133,14 +146,17 @@ class YsfReceiver:
         if fich.fi == p.FI_TERMINATOR or packet.end_of_transmission:
             self._end_talker()
 
-    def _start_talker(self, talker: str, now: float) -> None:
+    def _start_talker(self, talker: str, now: float, dgid: int = 0, gateway: str = "") -> None:
         self._talker = talker
         self._talker_since = now
         self._last_dt = None
+        self._dgid = dgid
         self._unsupported_said = False
         self.stats.talker_starts += 1
         self.stats.talkers.append(talker)
-        self._say(f"{talker} spricht.")
+        self.stats.dgids[dgid] = self.stats.dgids.get(dgid, 0) + 1
+        via = f", über {gateway}" if gateway and gateway != talker else ""
+        self._say(f"{talker} spricht (DG-ID {dgid}{via}).")
         if self._on_talker_start is not None:
             self._on_talker_start(talker)
 
@@ -150,6 +166,7 @@ class YsfReceiver:
         duration = max(0.0, self._last_frame - self._talker_since)
         self._say(f"{self._talker} fertig nach {_fmt_seconds(duration)} Sekunden.")
         talker, self._talker = self._talker, None
+        self._dgid = None
         if self._on_talker_end is not None:
             self._on_talker_end(talker, duration)
 
@@ -188,6 +205,16 @@ class YsfReceiver:
             self._decoder.close()
 
 
+def format_dgids(counts: dict[int, int]) -> str:
+    """{76: 3, 79: 1} → „76×3, 79×1“; leer → „–“."""
+    return ", ".join(f"{dgid}×{n}" for dgid, n in sorted(counts.items())) or "–"
+
+
+def _say_with_time(text: str) -> None:
+    """Konsole mit Uhrzeit – zum Vergleich mit dem Last Heard im Dashboard (0.2.1.292)."""
+    print(f"{time.strftime('%H:%M:%S')}  {text}", flush=True)
+
+
 def run_ysf_listen(project_root: Path, *, seconds: float | None = None) -> int:
     """Konsolen-Ablauf. Rückgabe 0 = Verbindung ohne Fehler beendet."""
     from carendmr.audio.pcm_output import PcmOutputError
@@ -207,8 +234,9 @@ def run_ysf_listen(project_root: Path, *, seconds: float | None = None) -> int:
 
     # Gewähltes Gerät mit dessen eigener Rate wie bei DMR (Fehler 07.12.2026, Pi/ALSA)
     output = create_selected_pcm_output(project_root, sample_rate=SAMPLE_RATE)
-    receiver = YsfReceiver(config, decoder=decoder, output=output)
-    print(f"Verbinde mit {config.display_name} ({config.host}:{config.port}) als {config.callsign} …")
+    receiver = YsfReceiver(config, decoder=decoder, output=output, say=_say_with_time)
+    options = f", DG-IDs {config.options}" if config.options else ", ohne DG-IDs"
+    print(f"Verbinde mit {config.display_name} ({config.host}:{config.port}) als {config.callsign}{options} …")
     print("Nur Empfang – es wird nichts gesendet. Ende mit Strg+C.")
     try:
         receiver.start()
@@ -240,4 +268,6 @@ def run_ysf_listen(project_root: Path, *, seconds: float | None = None) -> int:
     print(f"FICH-Fehler          : {stats.fich_errors}")
     print(f"Dekodierfehler       : {stats.decode_errors}")
     print(f"VW/andere Rahmen     : {stats.unsupported_frames}")
+    print(f"DG-IDs (Durchgänge)  : {format_dgids(stats.dgids)}")
+    print(f"DG-ID-Wechsel        : {stats.dgid_changes}")
     return 0 if not stats.disconnect_reason else 1

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.291
+# CarenDMR 0.2.1.292
+
+YSF: Prüfschritt DG-ID – die Konsole nennt je Durchgang Raum (DG-ID), Gateway und Uhrzeit.
+
+Aus 0.2.1.291:
 
 DigiFunk: YSF senden – PTT im YSF-Netz sendet im DN-Modus (Mikrofon und Encoder wie DMR).
 

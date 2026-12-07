@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.291. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.292. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -17,6 +17,11 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.venv/bin/python main.py --digifunk`.
 
+- [ ] **0.2.1.292 Prüfschritt DG-ID:** DigiFunk beenden, `--ysf-listen` an 26200 mit `"options": "63;76;79"`
+      ca. 10 Minuten laufen lassen, daneben ysf-deutschland.de Last Heard. Melden: (1) Stimmt die DG-ID je Durchgang
+      mit dem Raum auf der Webseite? Kommt immer 0? (2) Wenn auf der Webseite zwei Räume gleichzeitig „TX“ zeigen:
+      welcher kommt an, gibt es „DG-ID wechselt“? (3) Zusammenfassung am Ende (Strg+C) mitschicken.
+      Entscheidet, ob das YSF-Spektrum je Raum geht (Konzept „Mehrere Netze“).
 - [ ] **0.2.1.291 YSF senden:** im YSF-Netz an 26200 (DG-ID 63) kurz sprechen, z. B. „Test DK7EE“. Im Dashboard
       ysf-deutschland.de erscheint DK7EE mit Raum 63? Ton sauber (mit dem FT-991A oder einem Hörer prüfen)? Echo:
       DG-ID 99 (`options` "99") – kommt die eigene Stimme zurück?

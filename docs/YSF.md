@@ -73,6 +73,8 @@ cd C:\ABDevelop\CarenDMR
 ```
 
 - Begrenzte Dauer: `--duration 300` (1–3600 s). Ende sonst mit Strg+C.
+- Ab 0.2.1.292 mit Uhrzeit und Raum: „11:57:36  DC6LP spricht (DG-ID 79, über DB0OFL).“ – die DG-ID kommt aus
+  dem Rahmenkopf (FICH). Am Ende: Durchgänge je DG-ID.
 - Ausgabe: „Verbunden mit …“, „DL1XYZ spricht.“, „DL1XYZ fertig nach 4,2 Sekunden.“,
   am Ende eine Zusammenfassung (DN-Rahmen, FICH-Fehler, VW-Rahmen).
 - Voraussetzung: Sprach-Codec eingerichtet (wie für DMR).

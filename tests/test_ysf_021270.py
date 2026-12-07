@@ -221,7 +221,7 @@ def test_durchgang_wird_angesagt_und_abgespielt() -> None:
     receiver.handle(_packet(p.FI_COMMUNICATIONS, words=words))
     receiver.handle(_packet(p.FI_COMMUNICATIONS, words=words))
     receiver.handle(_packet(p.FI_TERMINATOR, eot=True))
-    assert said[0] == "DL1XYZ spricht."
+    assert said[0] == "DL1XYZ spricht (DG-ID 0, über DB0ABC)."
     assert said[-1].startswith("DL1XYZ fertig nach ")
     assert decoder.words == list(words) * 2
     assert len(output.samples) == 2 * 5 * 160
@@ -233,7 +233,7 @@ def test_vw_wird_einmal_angesagt_und_nicht_dekodiert() -> None:
     receiver, decoder, output, said = _receiver()
     for _ in range(3):
         receiver.handle(_packet(p.FI_COMMUNICATIONS, dt=p.DT_VOICE_FR_MODE))
-    assert said == ["DL1XYZ spricht.",
+    assert said == ["DL1XYZ spricht (DG-ID 0, über DB0ABC).",
                     "DL1XYZ sendet im Modus VW – das kann CarenDMR noch nicht abspielen."]
     assert decoder.words == [] and output.samples == []
     assert receiver.stats.unsupported_frames == 3
@@ -243,9 +243,9 @@ def test_neuer_sprecher_beendet_den_alten() -> None:
     receiver, _, _, said = _receiver()
     receiver.handle(_packet(p.FI_COMMUNICATIONS, source="DL1AAA"))
     receiver.handle(_packet(p.FI_COMMUNICATIONS, source="DL2BBB"))
-    assert said[0] == "DL1AAA spricht."
+    assert said[0] == "DL1AAA spricht (DG-ID 0, über DB0ABC)."
     assert said[1].startswith("DL1AAA fertig nach ")
-    assert said[2] == "DL2BBB spricht."
+    assert said[2] == "DL2BBB spricht (DG-ID 0, über DB0ABC)."
 
 
 def test_ohne_endekennung_endet_der_durchgang_nach_zeit() -> None:
