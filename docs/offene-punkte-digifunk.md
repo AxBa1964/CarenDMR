@@ -157,22 +157,20 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **YSF vereinfachen: ein Raum = hören und senden (Axel 07.12., Entwurf, noch nicht entschieden):**
-      Mithör-Räume bringen im QSO nichts – der Reflektor schickt nur einen Sprecher gleichzeitig (Rest geht verloren),
-      PTT geht in einen anderen Raum als den gehörten. Den Überblick liefert der Wasserfall (Dashboard) ohne Tonverlust.
-      - Favorit = Reflektor + **ein Raum**; Mithör-Räume aus der Bedienung nehmen (gespeicherte bleiben unbeachtet).
-      - Wasserfall: eigener Raum markiert, andere Räume mit Betrieb; Antippen → „In Raum 76 wechseln?“ → wechselt,
-        „zurück“ führt zum vorigen Raum. Offen: nur vorübergehend oder im Favoriten speichern?
-      - Recherche andere Software (07.12.): DL-Nordwest (pYSFReflector3): Raum = TX-DG-ID am Gerät, „kurzer PTT-Druck
-        wechselt nur die DG-ID, ohne Aussendung ins Netz“; Mithören mehrerer Räume „derzeit nicht möglich“; nach
-        15 Min. zurück zum persönlichen Raum (Optionen beim Verbinden). openSPOT4: eine globale DGID-Liste, Umschalten
-        per DTMF/Gruppenruf 4000+DG-ID. DroidStar: Reflektor-Auswahlliste mit Suchfeld, kein DG-ID-Feld.
-        → Auto-PTT beim Wechsel ist der übliche Weg und geht laut DL-Nordwest nicht ins Netz.
-      - **Automatisch PTT beim Wechsel (Axels Idee):** erst prüfen, ob es nötig ist. Pi-Test: Favorit nur mit Raum 76
-        wählen – hört man sofort Raum 76, und geht das erste PTT im Dashboard durch? Dann reicht die Anmeldung (YSFO)
-        und es wird nichts automatisch gesendet. Nur wenn nicht: kurze Kennungs-Aussendung (Kopf mit Rufzeichen,
-        ~0,5 s Stille) – hören die anderen im Raum dann als kurzes Antasten.
-      - Sprecherzeile nennt immer den Raum; fehlt er in den Funkdaten, „Raum ?“.
+- [ ] **YSF abschließen: Favorit = Reflektor + höchstens ein Raum (Axel 07.12., Plan steht, wartet auf „jetzt umsetzen“):**
+      Ein Raum zum Hören und Senden wie am Yaesu-Gerät (Recherche: DL-Nordwest, openSPOT4, DroidStar; Mithören mehrerer
+      Räume bringt nichts – nur ein Sprecher gleichzeitig, PTT ginge in einen anderen Raum).
+      - **Zurückbauen (aus 0.2.1.302):** Mithör-Räume (Ankreuz-Dialog `CheckListDialog`, Feld `listen` in Kanal und
+        Favorit, Zeile „hört auch …“); gespeicherte `listen` beim Laden ignorieren. Hinweis „erstes Drücken schaltet
+        eventuell nur um“ entfällt (Auto-PTT).
+      - **Favorit anlegen:** 26200 → Raumliste mit Namen, Vorgabe Raum 63 (Standardraum); andere Reflektoren →
+        Vorgabe „Ohne Raum“, Nummer eintippen möglich. Suche in der Weltliste bleibt.
+      - **Wasserfall:** eigener Raum markiert (wie Hauskanal); Raum antippen → „In Raum 76 wechseln?“ → wechselt
+        (vorübergehend mit „zurück“ oder im Favoriten speichern – **Entscheidung Axel offen**, Empfehlung vorübergehend).
+      - **Auto-PTT beim Raumwechsel:** nach der Anmeldung mit dem neuen Raum kurz senden (Kopf + Ende, keine Sprache),
+        damit der Reflektor umschaltet; laut DL-Nordwest geht das nicht ins Netz. Pi-Test: Dashboard prüfen.
+      - **Sprecherzeile:** immer Raum nennen, fehlt er in den Funkdaten „Raum ?“.
+      - Ohne Service (alle außer 26200): ein Balken, grün aus dem eigenen Empfang – bleibt so.
 - [ ] **Recherche DE-Reflektoren mit Räumen (07.12.):** Von ~95 DE-Einträgen der Weltliste haben nur 26200
       (pYSFReflector3, 54 erlaubte Räume, 26 mit Namen) eine Raum-Schnittstelle. Viele DE-Reflektoren sind dort Räume
       (37 Nordsee, 41 Köln-Aachen, 42 Chaoswelle, 57 Siegerland, 66 HessenFM, 67 N-Schwarzwald, 78 Ramses …; 26268
