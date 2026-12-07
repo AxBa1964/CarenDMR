@@ -104,6 +104,9 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
+- [ ] **Aktivität: lange Zeilen abgeschnitten (Pi-Foto 07.12., 0.2.1.278):** „TG 91 World – ruhig · zuletzt … gerade
+      eben · 83 in …“ ist breiter als die Liste; der gelbe Auswahlrahmen läuft rechts unter die Knöpfe und ist
+      abgeschnitten (`ActivityPage.rebuild`: Knopf so breit wie sein Text). Zeile umbrechen oder kürzen.
 - [ ] **Aufnahme klingt hakelig (Pi 07.12., 0.2.1.275):** vermutlich die Aufnahme selbst, nicht die Gegenstation:
       `round_recorder._append` misst Lücken nach der Uhrzeit; kommen Netzpakete (je 60 ms Ton) verspätet, fügt es
       Stille ein (Toleranz nur 20 ms), Pakete im Pulk holen nichts auf → kleine Lücken mitten im Satz. Vorschlag:
@@ -111,10 +114,12 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
+- [ ] **Aktivität: Knopf „Spektrum-TGs …“ auffälliger (07.12.):** geht unten neben „Zurück“ unter; Symbol dazu
+      (Balken wie Kachel Aktivität), wichtige Funktion.
 - [ ] **Sprungmarken je Durchgang in großen Aufnahmen (07.12.):** beim Anhören am PC zu jedem Durchgang springen.
-      Vorschlag: Marker in der WAV selbst (`cue`-Abschnitt, Name „DL1ABC TG 262“) **und** eine Textdatei daneben
-      (`…wav.txt`, Label-Format von Audacity: Datei → Importieren → Textmarken). Vor dem Umsetzen prüfen, welche
-      Player die WAV-Marker wirklich zeigen (Audacity, VLC, Windows-Player) – nicht geraten.
+      **Entschieden 07.12.:** Textdatei daneben im Label-Format von Audacity (Datei → Importieren → Textmarken;
+      Axel nutzt Audacity), z. B. „19:31:05 DL1ABC TG 262“. Zusätzlich Marker in der WAV (`cue`) nur, wenn geprüft
+      ist, welche Player sie zeigen – nicht geraten.
 - [ ] **Statusleiste (Pi 07.12.):** Verbindungsampel (● 18 ms) direkt hinter „verbunden“ statt nach rechts
       abgesetzt (`window.py`: Zustandstext nimmt den ganzen Platz, Ampel landet rechts).
 - [ ] **Sprachassistent, später (06.12.):** Befehle nach dem Pi-Test erweitern; openWakeWord nur bei vielen Fehlauslösungen.
