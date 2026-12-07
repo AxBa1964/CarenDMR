@@ -85,12 +85,11 @@ class FavoritesEditor:
         return MenuError(str(error))
 
     def add(self, talkgroup: int, timeslot: int = 2, call_type: str = "group",
-            name: str = "", *, room: int | None = None, room_name: str = "",
-            listen: tuple[int, ...] = ()) -> Channel:
+            name: str = "", *, room: int | None = None, room_name: str = "") -> Channel:
         """Neuer Favorit; 9990 (Papagei) wird automatisch Privatruf.
 
-        YSF (0.2.1.302): ``talkgroup`` ist die Reflektornummer, dazu Senderaum (DG-ID)
-        und Mithör-Räume; derselbe Reflektor darf mit anderem Senderaum mehrmals vorkommen.
+        YSF (0.2.1.302/303): ``talkgroup`` ist die Reflektornummer, dazu höchstens ein Raum
+        (DG-ID); derselbe Reflektor darf mit anderem Raum mehrmals vorkommen.
         """
         talkgroup = int(talkgroup)
         if self.network != "ysf":
@@ -103,7 +102,7 @@ class FavoritesEditor:
         try:
             item = self._service.add_favorite(
                 self.network, self._box_channel(Channel(talkgroup, name, timeslot, call_type, room=room,
-                                                        room_name=room_name, listen=tuple(listen))))
+                                                        room_name=room_name)))
         except ValueError as error:
             raise self._error(error) from error
         return self._channel(item)
@@ -120,14 +119,12 @@ class FavoritesEditor:
                 self._service.assign_hotlist(self.network, slot, index)
         return self._channel(item)
 
-    def set_rooms(self, index: int, room: int | None, room_name: str = "",
-                  listen: tuple[int, ...] = ()) -> Channel:
-        """YSF: Senderaum und Mithör-Räume eines Favoriten ändern (None = ohne Raum)."""
+    def set_room(self, index: int, room: int | None, room_name: str = "") -> Channel:
+        """YSF: Raum eines Favoriten ändern (None = ohne Raum)."""
         from dataclasses import replace
 
         channel = self.favorites()[index]
-        return self._update(index, replace(channel, room=room, room_name=room_name if room is not None else "",
-                                           listen=tuple(listen) if room is not None else ()))
+        return self._update(index, replace(channel, room=room, room_name=room_name if room is not None else ""))
 
     def toggle_timeslot(self, index: int) -> Channel:
         channel = self.favorites()[index]

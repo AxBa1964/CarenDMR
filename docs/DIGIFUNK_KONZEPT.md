@@ -439,8 +439,10 @@ Baustein, `NetworkBackend` in `radio.py`).
 - **Stand 07.12.2026:** (a) 0.2.1.289, (b)+(c) 0.2.1.290, (d) Senden 0.2.1.291 (YSF Direct offen; YSF-Favoriten in eigener Datei, weil die
   Box-Favoriten unverändert bleiben). Spektrum bei YSF ab 0.2.1.294: Balken je Raum aus dem Dashboard von 26200
   (der eigene Empfang trägt DG-ID 0 und nur ein Gespräch gleichzeitig – Prüfschritt 07.12.); andere Reflektoren
-  ein Balken. Raum aus den Funkdaten 0.2.1.300; Räume je Favorit (Senderaum + Mithör-Räume), Raum wählen und
-  senden, Suche in der Weltliste 0.2.1.302. Offen: Raumliste YCS262, Senderaum per Spektrum-Balken.
+  ein Balken. Raum aus den Funkdaten 0.2.1.300; Favorit = Reflektor + ein Raum, Suche in der Weltliste
+  0.2.1.302; ab 0.2.1.303 ein Raum zum Hören und Senden wie am Yaesu-Gerät (Mithören mehrerer Räume bringt nichts:
+  nur ein Sprecher gleichzeitig), Raum im Wasserfall antippen = vorübergehend wechseln, kurzes Umschalten (Kopf +
+  Ende ohne Sprache). Offen: Raumliste YCS262.
 - **Empfehlung Reihenfolge:** (a) YSF-Ton am Pi reparieren und am echten Reflektor testen,
   (b) `Channel.network` + Namen/Favoriten je Netz, (c) YSF als Netz in DigiFunk (Taste 3),
   (d) Senden; YSF Direct zu BrandMeister prüfen – damit gälten TG-Nummern, Namen und Spektrum wie bei DMR.

@@ -5,10 +5,11 @@ unverändert (Konzept „Nichts kaputt machen“). YSF-Favoriten liegen darum in
 eigenen Datei ``config/digifunk_ysf_favorites.local.json`` – mit demselben Baustein,
 dort im FM-Abschnitt (Reflektornummer statt TG, kein Zeitschlitz, keine Rufart).
 
-Ab 0.2.1.302 trägt ein YSF-Favorit auch seinen **Senderaum** (DG-ID, dorthin geht
-PTT, mit Namen) und **Mithör-Räume**. Derselbe Reflektor darf darum mehrmals in der
-Liste stehen – mit anderem Senderaum (FAV 1 = 26200 Raum 63, FAV 2 = 26200 Raum 76).
-Alte Einträge ohne Raum bleiben gültig.
+Ab 0.2.1.302 trägt ein YSF-Favorit auch seinen **Raum** (DG-ID, mit Namen) – ab
+0.2.1.303 genau einen, zum Hören und Senden wie am Yaesu-Gerät (Mithör-Räume
+entfallen; ein gespeichertes ``listen`` wird beim Laden ignoriert). Derselbe
+Reflektor darf mehrmals in der Liste stehen – mit anderem Raum (FAV 1 = 26200 Raum
+63, FAV 2 = 26200 Raum 76). Alte Einträge ohne Raum bleiben gültig.
 """
 from __future__ import annotations
 
@@ -20,31 +21,16 @@ from carendmr.box.favorites import HOTLIST_SLOTS, NETWORKS, BoxFavoritesError, B
 YSF_FAVORITES_FILE = "digifunk_ysf_favorites.local.json"
 _YSF_SECTION = "fm"            # Abschnitt ohne Zeitschlitz/Rufart
 MAX_ROOM = 99
-MAX_LISTEN_ROOMS = 10          # YSFO-Optionen haben 36 Zeichen: „76;63;79;…“ passt sicher
-
-
-def clean_rooms(rooms, *, without: int | None = None) -> tuple[int, ...]:
-    """Mithör-Räume: Zahlen 0–99, ohne Doppelte und ohne den Senderaum, sortiert."""
-    result = []
-    for room in rooms or ():
-        try:
-            number = int(room)
-        except (TypeError, ValueError):
-            continue
-        if 0 <= number <= MAX_ROOM and number != without and number not in result:
-            result.append(number)
-    return tuple(sorted(result)[:MAX_LISTEN_ROOMS])
 
 
 @dataclass(frozen=True)
 class YsfChannel:
-    """YSF-Favorit: Reflektor (``talkgroup``), Name, Senderaum und Mithör-Räume."""
+    """YSF-Favorit: Reflektor (``talkgroup``), Name, Raum (DG-ID) und Raumname."""
 
     talkgroup: int
     name: str = ""
     room: int | None = None
     room_name: str = ""
-    listen: tuple[int, ...] = ()
     timeslot: int = 0          # wie BoxChannel im FM-Abschnitt (keine Bedeutung bei YSF)
     call_type: str = ""
 
@@ -57,9 +43,8 @@ class YsfChannel:
             room = int(room)
             if not 0 <= room <= MAX_ROOM:
                 raise BoxFavoritesError("Der Raum muss zwischen 0 und 99 liegen.")
-        listen = clean_rooms(self.listen, without=room) if room is not None else ()
         name = self.room_name.strip() if room is not None else ""
-        return YsfChannel(number, self.name.strip(), room, name, listen)
+        return YsfChannel(number, self.name.strip(), room, name)
 
     def key(self, network: str = _YSF_SECTION) -> tuple:
         return (int(self.talkgroup), self.room)
@@ -74,8 +59,6 @@ class YsfChannel:
             data["room"] = self.room
             if self.room_name:
                 data["room_name"] = self.room_name
-            if self.listen:
-                data["listen"] = list(self.listen)
         return data
 
     @classmethod
@@ -83,19 +66,15 @@ class YsfChannel:
         talkgroup = item.get("talkgroup", item.get("target"))
         if talkgroup is None:
             raise KeyError("talkgroup")
-        room = item.get("room")
-        listen = item.get("listen") or ()
-        if not isinstance(listen, (list, tuple)):
-            listen = ()
+        room = item.get("room")                      # „listen“ (Mithör-Räume, 0.2.1.302) wird ignoriert
         return cls(int(talkgroup), str(item.get("name") or ""),
-                   None if room is None else int(room), str(item.get("room_name") or ""),
-                   tuple(listen))
+                   None if room is None else int(room), str(item.get("room_name") or ""))
 
     @classmethod
     def of(cls, channel) -> "YsfChannel":
         """Aus einem ``Channel`` (oder BoxChannel) der Oberfläche."""
         return cls(int(channel.talkgroup), str(channel.name or ""), getattr(channel, "room", None),
-                   str(getattr(channel, "room_name", "") or ""), tuple(getattr(channel, "listen", ()) or ()))
+                   str(getattr(channel, "room_name", "") or ""))
 
 
 class _YsfStore(BoxFavoritesService):
@@ -235,3 +214,12 @@ class YsfFavoriteHelp:
             return self.room_book.rooms(int(number))
         except Exception:
             return ()
+
+    def default_room(self, number: int) -> int | None:
+        """Standardraum des Reflektors laut Dashboard (26200: 63), sonst None (0.2.1.303)."""
+        if self.room_book is None:
+            return None
+        try:
+            return self.room_book.default_room(int(number))
+        except Exception:
+            return None

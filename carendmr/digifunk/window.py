@@ -965,24 +965,11 @@ class DigiFunkWindow(QMainWindow):
             self.voice.pause()                  # beim Senden nie zuhören
         if self.radio.ptt_pressed():
             self.tx_warning.start()
-            self.ysf_room_notice()
         else:
             self.show_message(tr("not_ready", self.language))
             if self.panel is not None:
                 self.panel.alert()   # rot blinkt schnell
         self.refresh()
-
-    def ysf_room_notice(self) -> None:
-        """YSF: einmal je Programmlauf beim ersten Senden in einen Raum anzeigen, dass das erste
-        Drücken eventuell nur den Raum umschaltet (pYSFReflector3, Konzept „Mehrere Netze“, 0.2.1.302).
-        Nur Anzeige – eine Sprachansage ginge jetzt mit ins Mikrofon."""
-        channel = self.radio.channel
-        if self.radio.network != "ysf" or channel is None or getattr(channel, "room", None) is None:
-            return
-        if getattr(self, "_ysf_room_notice_shown", False):
-            return
-        self._ysf_room_notice_shown = True
-        self.show_message(tr("ysf.room_first_ptt", self.language), seconds=10.0)
 
     def play_tx_warning(self) -> None:
         """Vorwarnton vor dem Sendezeitende (im Hintergrund)."""
@@ -1526,16 +1513,15 @@ class DigiFunkWindow(QMainWindow):
                 except Exception as error:
                     _log.warning("YSF-Raumliste nicht übernommen: %s", error)
         return ysf_spectrum_bars(snapshot, reflector=number, options=options, talker=talker,
-                                 elapsed=elapsed or 0.0, talker_room=talker_room)
+                                 elapsed=elapsed or 0.0, talker_room=talker_room,
+                                 own_room=getattr(channel, "room", None) if channel is not None else None)
 
     def ask_spectrum_switch(self, talkgroup: int) -> None:
         """Balken angetippt: nachfragen, dann hinwechseln wie bei „Hinwechseln“ (Rückweg „zurück“)."""
         from carendmr.digifunk.pages import back_label
 
-        if self.radio.network == "ysf":              # Raum wählen kommt später: Stand ansagen
-            bar = next((b for b in self.spectrum_view.bars if b.talkgroup == talkgroup), None)
-            if bar is not None:
-                self.show_message(bar.describe(self.language))
+        if self.radio.network == "ysf":              # Raum antippen = hinwechseln (0.2.1.303)
+            self.ask_room_switch(talkgroup)
             return
         current = self.radio.channel
         lang = self.language
@@ -1549,6 +1535,30 @@ class DigiFunkWindow(QMainWindow):
         back = self.radio.return_channel
         self.show_message(tr("cb.visiting", lang, talkgroup=talkgroup, back=back_label(back))
                           if back is not None else f"TG {talkgroup}")
+
+    def ask_room_switch(self, room: int) -> None:
+        """YSF: Raum im Wasserfall angetippt → nachfragen → vorübergehend hinwechseln (Rückweg „zurück“).
+
+        Reflektor ohne Raumdaten (ein Balken): nur den Stand ansagen."""
+        from carendmr.digifunk.pages import ysf_room_text
+
+        lang = self.language
+        bar = next((b for b in self.spectrum_view.bars if b.talkgroup == room), None)
+        if bar is None:
+            return
+        if bar.kind != "room":
+            self.show_message(bar.describe(lang))
+            return
+        current = self.radio.channel
+        text = ysf_room_text(room, bar.name, lang)
+        if current is not None and current.room == room:
+            self.show_message(tr("ysf.room.here", lang, room=text))
+            return
+        if self.settings.settings.spectrum_confirm and \
+                not ConfirmDialog.ask(self, lang, tr("ysf.room.confirm", lang, room=text)):
+            return                                   # Rückfrage abschaltbar wie bei DMR
+        self.radio.visit_room(room, bar.name)
+        self.show_message(tr("ysf.room.switched", lang, room=text))
 
     def set_scanner(self, enabled: bool) -> None:
         """Scanner ein/aus (Taste „Scanner“, Seite Aktivität); braucht den Feed (0.2.1.265)."""
@@ -2059,7 +2069,11 @@ class DigiFunkWindow(QMainWindow):
     def room_text(self, heard, lang: str, *, short: bool = False) -> str:
         """YSF: „Raum 76 Hessen/RLP“ (Name aus dem Dashboard, wenn bekannt), sonst leer (0.2.1.300)."""
         room = getattr(heard, "room", None)
-        if room is None:
+        if room is None:                     # Reflektor mit Räumen, Raum nicht in den Funkdaten (0.2.1.303)
+            channel = self.radio.channel
+            if self.radio.network == "ysf" and getattr(channel, "room", None) is not None:
+                text = tr("ysf.room.unknown", lang)
+                return f"({text})" if short else text
             return ""
         text = tr("ysf_room", lang, room=room)
         if short:

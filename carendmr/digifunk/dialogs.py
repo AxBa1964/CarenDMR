@@ -433,62 +433,6 @@ class ChoiceDialog(FocusDialog):
         self.accept()
 
 
-class CheckListDialog(FocusDialog):
-    """Mehrfachauswahl aus großen Schaltflächen (antippen = an/aus, ✓), dann „Fertig“ (0.2.1.302)."""
-
-    def __init__(self, parent: QWidget | None, language: str, title: str,
-                 options: list[tuple[str, str]], checked=(), hint: str = "") -> None:
-        super().__init__(parent)
-        self.setModal(True)
-        self.setWindowTitle(title)
-        self.setStyleSheet(STYLE)
-        self.language = language
-        self.labels = dict(options)
-        self.chosen: list[str] = [key for key, _label in options if key in set(checked)]
-        self.resize(700, 520)
-        layout = QVBoxLayout(self)
-        heading = QLabel(title)
-        heading.setObjectName("title")
-        layout.addWidget(page_header("dialog", heading, icon="select"))
-        if hint:
-            note = QLabel(hint)
-            note.setWordWrap(True)
-            layout.addWidget(note)
-        _area, column = make_scroll(layout)
-        self.buttons: dict[str, QPushButton] = {}
-        for key, _label in options:
-            button = QPushButton()
-            button.setCheckable(True)
-            button.setProperty("looked", True)
-            button.clicked.connect(lambda _=False, k=key: self.toggle(k))
-            column.addWidget(button)
-            self.buttons[key] = button
-        column.addStretch(1)
-        row = QHBoxLayout()
-        cancel = QPushButton(tr("cancel", language))
-        cancel.clicked.connect(self.reject)
-        done = QPushButton(tr("done", language))
-        done.clicked.connect(self.accept)
-        row.addWidget(cancel)
-        row.addWidget(done)
-        layout.addLayout(row)
-        self._refresh()
-        next(iter(self.buttons.values()), done).setFocus()
-
-    def toggle(self, key: str) -> None:
-        if key in self.chosen:
-            self.chosen.remove(key)
-        else:
-            self.chosen.append(key)
-        self._refresh()
-
-    def _refresh(self) -> None:
-        for key, button in self.buttons.items():
-            on = key in self.chosen
-            button.setChecked(on)
-            button.setText(("✓ " if on else "   ") + self.labels[key])
-
-
 class Page(FocusDialog):
     """Menüseite im Vollbild-Format: Kopfzeile (Kachelfarbe + Symbol), Meldung, Inhalt, „Zurück“.
 

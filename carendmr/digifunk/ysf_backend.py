@@ -10,9 +10,13 @@ Rufart haben bei YSF keine Bedeutung. Empfang und Senden im DN-Modus (Senden ab
 - Rufzeichen aus ``config/ysf.local.json``, sonst das eigene Rufzeichen der Station.
 - DG-IDs (``options`` in ``ysf.local.json``) gelten nur für den dort eingetragenen
   Reflektor (gleiche Adresse und Port), z. B. YSF 26200 „DE-Deutschland“ mit „63“.
-- Ab 0.2.1.302 bringt der Favorit seine Räume mit: Senderaum zuerst, dann die
-  Mithör-Räume („76;63;79“). Das ersetzt ``options`` aus ``ysf.local.json``; PTT
-  sendet mit der DG-ID des Senderaums. Favoriten ohne Raum verhalten sich wie bisher.
+- Ab 0.2.1.302 bringt der Favorit seinen Raum mit (ab 0.2.1.303 genau einen, zum Hören
+  und Senden). Er ersetzt ``options`` aus ``ysf.local.json``; PTT sendet mit seiner
+  DG-ID. Favoriten ohne Raum verhalten sich wie bisher.
+- Raumwechsel (0.2.1.303): Nach der Anmeldung in einem anderen Raum als zuletzt sendet
+  DigiFunk einmal kurz Kopf und Ende ohne Sprache – wie der kurze PTT-Druck am
+  Yaesu-Gerät, der bei pYSFReflector3 nur den Raum umschaltet und nicht ins Netz geht
+  (Anleitung DL-Nordwest). Danach geht das nächste PTT gleich in den neuen Raum.
 """
 from __future__ import annotations
 
@@ -29,6 +33,7 @@ _log = logging.getLogger("carendmr.digifunk")
 
 DEFAULT_YSF_CHANNELS = ((26200, "DE-Deutschland", 2, "group"),)
 RECENT_KEEP = 60
+ROOM_KICK_GAP = 0.1            # Sekunden zwischen Kopf und Ende beim Raumumschalten
 
 
 class YsfBackend:
@@ -80,6 +85,9 @@ class YsfBackend:
         self._tx_thread: threading.Thread | None = None
         self.last_tx_frames = 0
         self.last_tx_error = ""
+        self._kicked: dict[int, int] = {}     # Reflektor → Raum, in den zuletzt umgeschaltet wurde
+        self.room_kicks = 0
+        self._sleep = time.sleep
 
     @staticmethod
     def _thread(job: Callable[[], None]) -> None:
@@ -122,12 +130,9 @@ class YsfBackend:
 
     @staticmethod
     def channel_options(channel: Channel | None) -> str | None:
-        """Räume des Favoriten als YSFO-Optionen („76;63;79“), None = keine eigenen Räume."""
+        """Raum des Favoriten als YSFO-Option („76“), None = kein eigener Raum."""
         room = getattr(channel, "room", None)
-        if room is None:
-            return None
-        rooms = [int(room)] + [int(r) for r in getattr(channel, "listen", ()) or () if int(r) != int(room)]
-        return ";".join(str(r) for r in dict.fromkeys(rooms))
+        return None if room is None else str(int(room))
 
     def _config_for(self, number: int, channel: Channel | None = None):
         from dataclasses import replace
@@ -217,6 +222,26 @@ class YsfBackend:
         _log.info("YSF verbunden: %s (%s:%s) als %s", config.display_name, config.host,
                   config.port, self.callsign)
         self._start_thread(lambda: self._pump(receiver, generation))
+        self._switch_room(receiver, number, getattr(channel, "room", None))
+        return True
+
+    def _switch_room(self, receiver, number: int, room: int | None) -> bool:
+        """Anderer Raum als zuletzt: einmal Kopf + Ende ohne Sprache senden (Raum umschalten)."""
+        from carendmr.ysf.transmit import YsfFrameBuilder
+
+        if room is None or self._kicked.get(number) == int(room):
+            return False
+        builder = YsfFrameBuilder(self.callsign, dgid=int(room))
+        try:
+            receiver.send(builder.header())
+            self._sleep(ROOM_KICK_GAP)
+            receiver.send(builder.terminator())
+        except Exception as error:          # Umschalten darf das Verbinden nie scheitern lassen
+            _log.warning("YSF-Raum %s nicht umgeschaltet: %s", room, error)
+            return False
+        self._kicked[number] = int(room)
+        self.room_kicks += 1
+        _log.info("YSF: Raum %s an %05d umgeschaltet (kurz Kopf und Ende, keine Sprache)", room, number)
         return True
 
     def _pump(self, receiver, generation: int) -> None:

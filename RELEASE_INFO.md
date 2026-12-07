@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.302
+# CarenDMR 0.2.1.303
+
+DigiFunk: YSF wie am Funkgerät – ein Raum zum Hören und Senden, Raum im Wasserfall antippen = wechseln (mit „zurück“).
+
+Aus 0.2.1.302:
 
 DigiFunk: YSF-Favoriten mit Senderaum und Mithör-Räumen, Suche in der Weltliste – kein Zeitschlitz mehr im YSF-Netz.
 

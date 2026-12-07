@@ -1,4 +1,4 @@
-"""0.2.1.302: DigiFunk – YSF-Favoriten mit Senderaum und Mithör-Räumen, Suche in der Weltliste."""
+"""0.2.1.302: DigiFunk – YSF-Favoriten mit Raum, Suche in der Weltliste (Mithör-Räume entfallen ab 0.2.1.303)."""
 from __future__ import annotations
 
 import json
@@ -13,7 +13,6 @@ from carendmr.digifunk.net_favorites import (
     NetworkFavorites,
     YsfChannel,
     YsfFavoriteHelp,
-    clean_rooms,
 )
 from carendmr.digifunk.radio import Channel, DigiFunkRadio, channel_from
 from carendmr.digifunk.ysf_backend import YsfBackend
@@ -42,17 +41,17 @@ def _favorites(tmp_path: Path) -> NetworkFavorites:
 def test_derselbe_reflektor_mit_anderem_raum(tmp_path: Path) -> None:
     favorites = _favorites(tmp_path)
     editor = FavoritesEditor(favorites, "ysf")
-    editor.add(26200, name="DE-Deutschland", room=63, room_name="Deutschland", listen=(79, 63, 76))
+    editor.add(26200, name="DE-Deutschland", room=63, room_name="Deutschland")
     editor.add(26200, name="DE-Deutschland", room=76, room_name="Hessen/RLP")
     editor.add(26200, name="DE-Deutschland")                         # ohne Raum: wie bisher
     with pytest.raises(ValueError, match="mit diesem Raum"):
         editor.add(26200, room=76)
     first, second, third = editor.favorites()
-    assert (first.room, first.room_name, first.listen) == (63, "Deutschland", (76, 79))   # ohne Senderaum
-    assert (second.room, second.listen, third.room) == (76, (), None)
+    assert (first.room, first.room_name) == (63, "Deutschland")
+    assert (second.room, third.room) == (76, None)
     saved = json.loads((tmp_path / "config" / YSF_FAVORITES_FILE).read_text(encoding="utf-8"))
     assert saved["fm"]["favorites"][0] == {"talkgroup": 26200, "name": "DE-Deutschland", "room": 63,
-                                           "room_name": "Deutschland", "listen": [76, 79]}
+                                           "room_name": "Deutschland"}
     assert saved["fm"]["favorites"][2] == {"talkgroup": 26200, "name": "DE-Deutschland"}
     again = FavoritesEditor(_favorites(tmp_path), "ysf").favorites()
     assert again == editor.favorites()
@@ -66,7 +65,7 @@ def test_alte_datei_ohne_raum_bleibt_gueltig(tmp_path: Path) -> None:
                     encoding="utf-8")
     radio = DigiFunkRadio({"ysf": object()}, favorites=_favorites(tmp_path), run_async=lambda job: None)
     (channel,) = radio.favorites()
-    assert (channel.talkgroup, channel.room, channel.listen) == (26237, None, ())
+    assert (channel.talkgroup, channel.room) == (26237, None)
     assert radio.hotlist()[0] == channel
 
 
@@ -74,11 +73,11 @@ def test_hotliste_und_raeume_aendern(tmp_path: Path) -> None:
     editor = FavoritesEditor(_favorites(tmp_path), "ysf")
     editor.add(26200, name="DE-Deutschland", room=63)
     editor.put_on_hotlist(1, 0)
-    changed = editor.set_rooms(0, 79, "DL-Nordwest", (63, 96))
-    assert (changed.room, changed.room_name, changed.listen) == (79, "DL-Nordwest", (63, 96))
+    changed = editor.set_room(0, 79, "DL-Nordwest")
+    assert (changed.room, changed.room_name) == (79, "DL-Nordwest")
     assert editor.hotlist()[0] == changed                              # FAV 1 zieht mit
-    assert editor.set_rooms(0, None, "egal", (1,)).room is None
-    assert editor.favorites()[0].listen == () and editor.favorites()[0].room_name == ""
+    assert editor.set_room(0, None, "egal").room is None
+    assert editor.favorites()[0].room_name == ""
 
 
 def test_dmr_favoriten_unveraendert(tmp_path: Path) -> None:
@@ -89,7 +88,6 @@ def test_dmr_favoriten_unveraendert(tmp_path: Path) -> None:
 
 
 def test_raeume_pruefen() -> None:
-    assert clean_rooms([79, "63", 63, 76, 200, "x"], without=76) == (63, 79)
     with pytest.raises(BoxFavoritesError):
         YsfChannel(26200, room=100).normalized()
     with pytest.raises(BoxFavoritesError):
@@ -129,10 +127,10 @@ def test_raeume_des_favoriten_gehen_zum_reflektor(tmp_path: Path) -> None:
 
     local = YsfConfig(callsign="DK7EE", host="85.215.138.68", port=42000, options="63")
     backend = _backend(tmp_path, local=local, threads=[])
-    backend.connect(Channel(26200, room=76, listen=(63, 79)))
+    backend.connect(Channel(26200, room=76))
     config = FakeReceiver.instances[-1].config
-    assert config.options == "76;63;79" and home_dgid(config.options) == 76    # PTT in Raum 76
-    assert backend.connected_reflector == (26200, "76;63;79")               # Spektrum zeigt diese Räume
+    assert config.options == "76" and home_dgid(config.options) == 76       # PTT in Raum 76
+    assert backend.connected_reflector == (26200, "76")
     backend.connect(Channel(26200))                                         # ohne Raum: ysf.local.json
     assert FakeReceiver.instances[-1].config.options == "63"
     backend.connect(Channel(26237, room=13))                                # fremder Reflektor mit Raum
@@ -198,15 +196,15 @@ def test_letzter_kanal_merkt_den_raum(tmp_path: Path) -> None:
     from carendmr.digifunk.window import channel_key, last_channel_to_select, remember_channel
 
     store = SettingsStore(tmp_path)
-    remember_channel(store)("ysf", Channel(26200, "DE-Deutschland", room=76, listen=(63,)))
+    remember_channel(store)("ysf", Channel(26200, "DE-Deutschland", room=76))
     last = SettingsStore(tmp_path).settings.last_channel
     assert (last.network, last.talkgroup, last.room) == ("ysf", 26200, 76)
     editor = FavoritesEditor(_favorites(tmp_path), "ysf")
     editor.add(26200, name="DE-Deutschland", room=63)
-    editor.add(26200, name="DE-Deutschland", room=76, room_name="Hessen/RLP", listen=(63,))
+    editor.add(26200, name="DE-Deutschland", room=76, room_name="Hessen/RLP")
     radio = DigiFunkRadio({"ysf": object()}, favorites=editor._service, run_async=lambda job: None)
     picked = last_channel_to_select(radio, last)
-    assert (picked.room, picked.room_name, picked.listen) == (76, "Hessen/RLP", (63,))
+    assert (picked.room, picked.room_name) == (76, "Hessen/RLP")
     assert channel_key(Channel(26200, room=63)) != channel_key(Channel(26200, room=76))
     remember_channel(store)("dmr", Channel(91, "World"))
     assert SettingsStore(tmp_path).settings.last_channel.room is None
@@ -220,18 +218,18 @@ def test_favoritenseite_im_ysf_netz(qt, tmp_path: Path) -> None:  # noqa: F811
     from carendmr.digifunk.pages import FavoritesPage, ysf_channel_text
 
     editor = FavoritesEditor(_favorites(tmp_path), "ysf", defaults=((26200, "DE-Deutschland", 2, "group"),))
-    editor.add(26200, name="DE-Deutschland", room=76, room_name="Hessen/RLP", listen=(63, 79))
+    editor.add(26200, name="DE-Deutschland", room=76, room_name="Hessen/RLP")
     editor.put_on_hotlist(1, 0)
     page = FavoritesPage(None, "de", editor, lambda channel: None)
     texts = [b.text() for b in page.findChildren(QPushButton)]
-    assert "Räume …" in texts and "Zeitschlitz" not in texts and "Gruppe/Privat" not in texts
-    assert "26200 DE-Deutschland – Raum 76 Hessen/RLP (hört auch 63, 79)" in texts
+    assert "Raum …" in texts and "Zeitschlitz" not in texts and "Gruppe/Privat" not in texts
+    assert "26200 DE-Deutschland – Raum 76 Hessen/RLP" in texts
     assert "1: 26200 R76" in page.hotlist_label.text()
     assert ysf_channel_text(Channel(26200, "DE-Deutschland"), "de") == "26200 DE-Deutschland"
     page.reject()
     dmr = FavoritesPage(None, "de", FavoritesEditor(_favorites(tmp_path), "dmr"), lambda channel: None)
     texts = [b.text() for b in dmr.findChildren(QPushButton)]
-    assert "Zeitschlitz" in texts and "Räume …" not in texts
+    assert "Zeitschlitz" in texts and "Raum …" not in texts
     dmr.reject()
 
 
@@ -249,20 +247,11 @@ def test_raeume_waehlen_auf_der_seite(qt, tmp_path: Path, monkeypatch) -> None: 
         dialog.choice = "76"
         return pages.ChoiceDialog.DialogCode.Accepted
 
-    def check_exec(dialog):
-        seen["listen"] = list(dialog.buttons)
-        dialog.toggle("63")
-        dialog.toggle("79")
-        return pages.CheckListDialog.DialogCode.Accepted
-
     monkeypatch.setattr(pages.ChoiceDialog, "exec", choice_exec)
-    monkeypatch.setattr(pages.CheckListDialog, "exec", check_exec)
     page.selected = 0
-    page.edit_rooms()
+    page.edit_room()
     assert seen["rooms"][:2] == ["21", "63"] and seen["rooms"][-2:] == ["type", "none"]
-    assert "76" not in seen["listen"] and "63" in seen["listen"]             # Senderaum nicht doppelt
-    channel = editor.favorites()[0]
-    assert (channel.room, channel.listen) == (76, (63, 79))
+    assert editor.favorites()[0].room == 76
     page.reject()
 
 
@@ -287,32 +276,6 @@ def test_suchen_und_hinzufuegen(qt, tmp_path: Path, monkeypatch) -> None:  # noq
     assert seeded.talkgroup == 26200
     assert (added.talkgroup, added.name, added.room) == (23500, "GB-London", None)
     page.reject()
-
-
-def test_check_list_dialog(qt) -> None:  # noqa: F811
-    from carendmr.digifunk.dialogs import CheckListDialog
-
-    dialog = CheckListDialog(None, "de", "Mithör-Räume", [("63", "Raum 63"), ("79", "Raum 79")], checked=["79"])
-    assert dialog.buttons["79"].text().startswith("✓") and not dialog.buttons["63"].isChecked()
-    dialog.buttons["63"].click()
-    dialog.buttons["79"].click()
-    assert dialog.chosen == ["63"]
-    dialog.reject()
-
-
-def test_hinweis_erstes_druecken_nur_einmal(qt, tmp_path: Path) -> None:  # noqa: F811
-    from tests.test_digifunk_menu_021221 import make_window
-
-    window, _backend, radio = make_window(tmp_path)
-    window.radio.network = "ysf"
-    radio.channel = Channel(26200, "DE-Deutschland", room=76)
-    window.ysf_room_notice()
-    assert "erste Drücken" in window.message_label.text()
-    window.message_label.clear()
-    window.ysf_room_notice()
-    assert window.message_label.text() == ""
-    radio.network = "dmr"
-    window.close()
 
 
 def test_kopfzeile_zeigt_den_raum(qt, tmp_path: Path) -> None:  # noqa: F811

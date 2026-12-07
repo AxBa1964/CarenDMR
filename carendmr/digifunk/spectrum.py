@@ -31,6 +31,7 @@ class SpectrumBar:
     kind: str = "tg"        # "tg" (DMR), "room" (YSF-Raum/DG-ID), "reflector" (YSF ohne Raumdaten)
     name: str = ""
     age_seconds: float | None = None      # YSF: seit dem letzten Durchgang (Dashboard)
+    own: bool = False                     # YSF: dein Raum (hier hörst und sprichst du, 0.2.1.303)
 
     def describe(self, language: str = "de") -> str:
         if self.kind != "tg":

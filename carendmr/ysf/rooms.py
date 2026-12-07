@@ -78,6 +78,15 @@ class YsfRoomBook:
                 rooms.append(Room(dgid, name))
         return tuple(rooms)
 
+    def default_room(self, number: int) -> int | None:
+        """Gespeicherter Standardraum des Reflektors (aus dem Dashboard), sonst None."""
+        entry = self._read().get(str(int(number)))
+        try:
+            room = int(entry["default"])
+        except (TypeError, KeyError, ValueError):
+            return None
+        return room if 0 <= room <= 99 else None
+
     def _age(self, number: int) -> float | None:
         entry = self._read().get(str(int(number)))
         try:
@@ -92,8 +101,11 @@ class YsfRoomBook:
             return ()
         with self._lock:
             data = dict(self._read())
-            data[str(int(number))] = {"fetched": self._clock(),
-                                      "rooms": [[room.dgid, room.name] for room in rooms]}
+            entry = {"fetched": self._clock(), "rooms": [[room.dgid, room.name] for room in rooms]}
+            default = int(getattr(snapshot, "default_dgid", 0) or 0)
+            # Standardraum (``pdgid_def``, 26200: 63); None = Dashboard nennt keinen (0.2.1.303)
+            entry["default"] = default if default in {room.dgid for room in rooms} else None
+            data[str(int(number))] = entry
             self._write(data)
         return rooms
 
@@ -105,7 +117,9 @@ class YsfRoomBook:
         """
         cached = self.cached(number)
         age = self._age(number)
-        if cached and (not refresh_if_old or (age is not None and age < MAX_AGE_SECONDS)):
+        entry = self._read().get(str(int(number)))
+        complete = isinstance(entry, dict) and "default" in entry     # Listen aus 0.2.1.302: einmal nachladen
+        if cached and (not refresh_if_old or (complete and age is not None and age < MAX_AGE_SECONDS)):
             return cached
         base = dashboard_for(number)
         if base is None:

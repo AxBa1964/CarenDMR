@@ -98,7 +98,8 @@ cd C:\ABDevelop\CarenDMR
   Dashboard von 26200 (`api/data.php?view=dashboard`, öffentlich beschrieben in `docs/API.md` auf dem Server,
   pYSFReflector3 + Dashboard von DC9VQ, GPLv3), Abruf nur bei sichtbarem Spektrum und Verbindung mit 26200,
   alle 30 s, Kennung „CarenDMR/<Version>“, bei Fehlern seltener (bis 5 Min.). Andere Reflektoren: ein Balken
-  für den Reflektor. Balken antippen sagt den Stand an; Raum wechseln kommt später.
+  für den Reflektor. Raum antippen wechselt vorübergehend dorthin (0.2.1.303, „zurück“ führt zurück);
+  ein Reflektor-Balken sagt nur den Stand an.
 - Logbuch, Aufnahme und Mitschnitte noch nur für DMR.
 
 ## Prüfschritt DG-ID – Ergebnis (Pi, 07.12.2026)

@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.2.1.303 – DigiFunk: YSF wie am Funkgerät – ein Raum, Raumwechsel im Wasserfall
+
+Axel 07.12.2026 nach dem Pi-Test von 0.2.1.302: Mithör-Räume bringen nichts – der Reflektor schickt nur einen Sprecher
+gleichzeitig (der Rest geht verloren), und PTT ginge in einen anderen Raum als den gehörten. Recherche (DL-Nordwest
+zu pYSFReflector3, openSPOT4, DroidStar, Yaesu): überall ein Raum zum Hören und Senden. Entscheidung: Variante a –
+Wechsel im Wasserfall vorübergehend, mit „zurück“.
+
+- Zurückgebaut: Mithör-Räume (Ankreuz-Dialog `CheckListDialog`, Feld `listen` in Kanal und Favorit, Zeile „hört auch …“);
+  gespeicherte Mithör-Räume werden beim Laden ignoriert. Der Hinweis „erstes Drücken schaltet eventuell nur um“ entfällt.
+- Favorit = Reflektor + höchstens ein Raum, Knopf „Raum …“. Beim Anlegen ist bei 26200 der Standardraum des
+  Reflektors vorausgewählt (Dashboard `pdgid_def`, 63 Deutschland), bei anderen Reflektoren „Ohne Raum“. Die
+  gespeicherte Raumliste aus 0.2.1.302 wird dafür einmal nachgeladen.
+- Wasserfall im YSF-Netz: dein Raum mit blauem Rahmen („dein Raum“ auch für den Screenreader). Anderen Raum antippen →
+  „In Raum 76 DL-Hessen/RLP wechseln?“ (abschaltbar wie bei DMR) → wechselt vorübergehend, der Favorit bleibt;
+  „zurück“ führt in den vorigen Raum. Ein Reflektor-Balken (ohne Raumdaten) sagt weiter nur den Stand an.
+- Raum umschalten: Meldet sich DigiFunk in einem anderen Raum an als zuletzt, sendet es einmal Kopf und Ende ohne
+  Sprache mit der neuen DG-ID – wie der kurze PTT-Druck am Yaesu-Gerät, der laut DL-Nordwest nur umschaltet und nicht
+  ins Netz geht. Danach soll das erste PTT gleich durchgehen. Fehler beim Umschalten stören die Verbindung nicht.
+- Sprecherzeile: Bei einem Reflektor mit Raum steht „Raum ?“, wenn der Raum nicht in den Funkdaten steht.
+- „zurück: …“ nennt bei YSF den Raum („26200 DE-Deutschland (Raum 63)“).
+- Tests: `tests/test_digifunk_ysf_ein_raum_021303.py`; `tests/test_digifunk_ysf_raeume_021302.py` angepasst.
+
 ## 0.2.1.302 – DigiFunk: YSF-Favoriten mit Räumen, Suche in der Weltliste
 
 Schritt 3 (Axel 07.12.2026): Fehler „YSF-Favoriten zeigen DMR-Felder“, Wünsche „Räume je Favorit und Raum wählen“

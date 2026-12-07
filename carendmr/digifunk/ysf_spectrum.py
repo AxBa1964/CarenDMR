@@ -46,6 +46,8 @@ def describe_bar(bar: SpectrumBar, language: str = "de") -> str:
     else:
         head = (f"Raum {bar.talkgroup}" if de else f"Room {bar.talkgroup}") + \
             (f" {bar.name}" if bar.name else "")
+    if bar.own:
+        head += " (dein Raum)" if de else " (your room)"
     if bar.active:
         who = f" ({bar.station})" if bar.station else ""
         return f"{head}: läuft gerade{who}" if de else f"{head}: active now{who}"
@@ -57,7 +59,7 @@ def describe_bar(bar: SpectrumBar, language: str = "de") -> str:
 
 def ysf_spectrum_bars(snapshot: DashboardSnapshot | None, *, reflector: int, options: str = "",
                       talker: str | None = None, elapsed: float = 0.0,
-                      talker_room: int | None = None) -> list[SpectrumBar]:
+                      talker_room: int | None = None, own_room: int | None = None) -> list[SpectrumBar]:
     """Balken für das YSF-Spektrum.
 
     ``talker`` = wen DigiFunk gerade selbst hört; ``elapsed`` = Alter des Abrufs in
@@ -66,6 +68,17 @@ def ysf_spectrum_bars(snapshot: DashboardSnapshot | None, *, reflector: int, opt
     gehörten Sprechers aus den Funkdaten („76/DC6PZ“, 0.2.1.300) – sofort und genauer als
     der letzte Raum laut Dashboard.
     """
+    bars = _bars(snapshot, reflector=reflector, options=options, talker=talker, elapsed=elapsed,
+                 talker_room=talker_room)
+    if own_room is None:
+        return bars
+    from dataclasses import replace
+
+    return [replace(bar, own=True) if bar.kind == "room" and bar.talkgroup == own_room else bar for bar in bars]
+
+
+def _bars(snapshot: DashboardSnapshot | None, *, reflector: int, options: str, talker: str | None,
+          elapsed: float, talker_room: int | None) -> list[SpectrumBar]:
     elapsed = max(0.0, float(elapsed or 0.0))
     talker = (talker or "").strip().upper() or None
     if snapshot is None:

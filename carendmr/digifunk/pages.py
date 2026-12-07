@@ -27,7 +27,6 @@ from PySide6.QtWidgets import (
 from carendmr.digifunk.actions import ASSIGNABLE_ACTIONS, label as action_label
 from carendmr.digifunk.bindings import BUTTONS, PRESSES, KeyBindings
 from carendmr.digifunk.dialogs import (
-    CheckListDialog,
     ChoiceDialog,
     ConfirmDialog,
     LevelSlider,
@@ -66,14 +65,11 @@ def ysf_room_text(room: int, name: str, language: str) -> str:
 
 
 def ysf_channel_text(channel: Channel, language: str) -> str:
-    """„26200 DE-Deutschland – Raum 76 Hessen/RLP (hört auch 63, 79)“ (0.2.1.302)."""
+    """„26200 DE-Deutschland – Raum 76 Hessen/RLP“ (0.2.1.302, ein Raum ab 0.2.1.303)."""
     base = f"{int(channel.talkgroup):05d} {channel.name}".strip()
     if channel.room is None:
         return base
-    text = f"{base} – {ysf_room_text(channel.room, channel.room_name, language)}"
-    if channel.listen:
-        text += " (" + tr("ysf.fav.also", language, rooms=", ".join(str(r) for r in channel.listen)) + ")"
-    return text
+    return f"{base} – {ysf_room_text(channel.room, channel.room_name, language)}"
 
 
 def ysf_short_label(channel: Channel, language: str) -> str:
@@ -125,7 +121,7 @@ class FavoritesPage(Page):
         self._side(side, tr("fav.up", language), lambda: self.move_current(-1), 2, 0)
         self._side(side, tr("fav.down", language), lambda: self.move_current(1), 2, 1)
         if self.ysf:                       # YSF: kein Zeitschlitz, keine Rufart – Räume (0.2.1.302)
-            self.rooms_button = self._side(side, tr("fav.rooms", language), self.edit_rooms, 3, 0, 2)
+            self.rooms_button = self._side(side, tr("fav.room", language), self.edit_room, 3, 0, 2)
         else:
             self._side(side, tr("fav.timeslot", language), self.toggle_timeslot, 3, 0)
             self._side(side, tr("fav.call_type", language), self.toggle_call_type, 3, 1)
@@ -275,21 +271,29 @@ class FavoritesPage(Page):
         host = next(h for h in hits if str(h.number) == pick.choice)
         return host.number, host.name
 
-    def ask_rooms(self, number: int, name: str, current: Channel | None = None):
-        """Senderaum und Mithör-Räume wählen → (Raum, Raumname, Mithör) oder None (abgebrochen)."""
+    def ask_room(self, number: int, name: str, current: Channel | None = None):
+        """Raum wählen (zum Hören und Senden) → (Raum, Raumname) oder None (abgebrochen).
+
+        Vorauswahl: der bisherige Raum; bei einem neuen Favoriten der Standardraum des
+        Reflektors laut Dashboard (26200: 63), sonst „Ohne Raum“ (0.2.1.303)."""
         lang = self.language
-        rooms = tuple(self.ysf_help.rooms(number)) if self.ysf_help is not None else ()
+        help_ = self.ysf_help
+        rooms = tuple(help_.rooms(number)) if help_ is not None else ()
         title = tr("ysf.room.title", lang, name=f"{number:05d} {name}".strip())
         options = [(str(r.dgid), ysf_room_text(r.dgid, r.name, lang)) for r in rooms]
         options += [("type", tr("ysf.room.type", lang)), ("none", tr("ysf.room.none", lang))]
         if not rooms:
             self.show_message(tr("ysf.room.no_list", lang))
-        now = "none" if current is None or current.room is None else str(current.room)
+        if current is not None:
+            now = "none" if current.room is None else str(current.room)
+        else:
+            default = help_.default_room(number) if help_ is not None and rooms else None
+            now = str(default) if default is not None else "none"
         pick = self._dialog(ChoiceDialog(self, lang, title, options, current=now))
         if pick.exec() != ChoiceDialog.DialogCode.Accepted or not pick.choice:
             return None
         if pick.choice == "none":
-            return None, "", ()
+            return None, ""
         if pick.choice == "type":
             pad = self._dialog(NumberPad(self, lang, title=tr("ysf.room.enter", lang)))
             if pad.exec() != NumberPad.DialogCode.Accepted or pad.number() is None:
@@ -300,19 +304,7 @@ class FavoritesPage(Page):
                 return None
         else:
             room = int(pick.choice)
-        room_name = next((r.name for r in rooms if r.dgid == room), "")
-        others = [(str(r.dgid), ysf_room_text(r.dgid, r.name, lang)) for r in rooms if r.dgid != room]
-        listen: tuple[int, ...] = ()
-        if current is not None and current.room == room:
-            listen = tuple(current.listen)
-        if others:
-            checks = self._dialog(CheckListDialog(self, lang, tr("ysf.listen.title", lang), others,
-                                                  checked=[str(r) for r in listen],
-                                                  hint=tr("ysf.listen.hint", lang, room=room)))
-            if checks.exec() != CheckListDialog.DialogCode.Accepted:
-                return None
-            listen = tuple(sorted(int(key) for key in checks.chosen))
-        return room, room_name, listen
+        return room, next((r.name for r in rooms if r.dgid == room), "")
 
     def add_new_ysf(self) -> None:
         picked = self.ask_reflector()
@@ -321,27 +313,27 @@ class FavoritesPage(Page):
         number, name = picked
         if not name and self.ysf_help is not None:
             name = self.ysf_help.reflector_name(number)
-        rooms = self.ask_rooms(number, name)
-        if rooms is None:
+        picked_room = self.ask_room(number, name)
+        if picked_room is None:
             return
-        room, room_name, listen = rooms
+        room, room_name = picked_room
         result: list[Channel] = []
         if self._run(lambda: result.append(self.editor.add(number, name=name, room=room,
-                                                           room_name=room_name, listen=listen))):
+                                                           room_name=room_name))):
             self.selected = len(self.editor.favorites()) - 1
             self.show_message(tr("fav.added", self.language, name=ysf_channel_text(result[0], self.language)))
         self.rebuild()
 
-    def edit_rooms(self) -> None:
+    def edit_room(self) -> None:
         channel = self._current()
         if channel is None:
             return
-        rooms = self.ask_rooms(int(channel.talkgroup), channel.name, channel)
-        if rooms is None:
+        picked = self.ask_room(int(channel.talkgroup), channel.name, channel)
+        if picked is None:
             return
-        room, room_name, listen = rooms
+        room, room_name = picked
         result: list[Channel] = []
-        if self._run(lambda: result.append(self.editor.set_rooms(self.selected, room, room_name, listen))):
+        if self._run(lambda: result.append(self.editor.set_room(self.selected, room, room_name))):
             self.show_message(tr("ysf.rooms.saved", self.language,
                                  name=ysf_channel_text(result[0], self.language)))
         self.rebuild()

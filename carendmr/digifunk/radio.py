@@ -43,10 +43,9 @@ class Channel:
     name: str = ""
     timeslot: int = 2
     call_type: str = "group"
-    # YSF (0.2.1.302): Senderaum (DG-ID, dorthin geht PTT), sein Name und Mithör-Räume
+    # YSF: Raum (DG-ID) zum Hören und Senden und sein Name (0.2.1.302, ein Raum ab 0.2.1.303)
     room: int | None = None
     room_name: str = ""
-    listen: tuple[int, ...] = ()
 
     def label(self) -> str:
         return f"{self.talkgroup} {self.name}".strip()
@@ -60,12 +59,11 @@ class Channel:
 
 
 def channel_from(item) -> Channel:
-    """Favorit/Hotlist-Eintrag (Box- oder YSF-Format) → ``Channel`` mit Räumen."""
+    """Favorit/Hotlist-Eintrag (Box- oder YSF-Format) → ``Channel`` mit Raum."""
     room = getattr(item, "room", None)
     return Channel(int(item.talkgroup), item.name, int(item.timeslot or 0) or 2, item.call_type or "group",
                    room=int(room) if room is not None else None,
-                   room_name=str(getattr(item, "room_name", "") or ""),
-                   listen=tuple(int(r) for r in (getattr(item, "listen", ()) or ())))
+                   room_name=str(getattr(item, "room_name", "") or ""))
 
 
 @dataclass(frozen=True)
@@ -538,6 +536,16 @@ class DigiFunkRadio:
         self.select(channel, temporary=True, network="dmr")     # TGs kommen aus DMR-Quellen
         return self.channel or channel
 
+    def visit_room(self, room: int, room_name: str = "") -> Channel | None:
+        """YSF: im selben Reflektor in einen anderen Raum wechseln – vorübergehend, mit Rückweg
+        „zurück“; der Favorit bleibt unverändert (Wasserfall antippen, Axel 07.12., 0.2.1.303)."""
+        current = self.channel
+        if current is None:
+            return None
+        channel = replace(current, room=int(room), room_name=room_name)
+        self.select(channel, temporary=True)
+        return channel
+
     def return_to_previous(self) -> Channel | None:
         """Zurück zum Kanal vor dem Rückruf; None, wenn es keinen Rückweg gibt."""
         channel = self.return_channel
@@ -707,6 +715,8 @@ def back_label(channel: Channel | None) -> str:
     """Kanal für „zurück: …“ – Gruppe mit Name, Privatruf mit Rufzeichen."""
     if channel is None:
         return "–"
+    if getattr(channel, "room", None) is not None:          # YSF: „26200 DE-Deutschland (Raum 63)“
+        return f"{channel.label()} (Raum {channel.room})"
     return channel.label() if channel.call_type == "group" else (channel.name or str(channel.talkgroup))
 
 

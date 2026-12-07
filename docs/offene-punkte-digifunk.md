@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 07.12.2026,
-Version 0.2.1.302. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.303. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -17,14 +17,15 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.venv/bin/python main.py --digifunk`.
 
-- [ ] **0.2.1.302 YSF-Favoriten mit Räumen:** im YSF-Netz Menü → Meine Gruppen: kein Zeitschlitz und keine
-      Gruppe/Privat mehr, dafür „Räume …“. „Neu …“ → „In der Weltliste suchen …“ → „GB“ eintippen: Liste mit
-      GB-Reflektoren? Einen wählen → Senderaum → anlegen. Dann 26200 dreimal anlegen (Raum 63, 76, 79; bei 63
-      Mithör-Räume 76 und 79 ankreuzen) und auf FAV 1–3 legen. Liste zeigt „26200 DE-Deutschland – Raum 63
-      Deutschland (hört auch 76, 79)“? Kopfzeile „YSF 26200 · Raum 76 Hessen/RLP“? FAV 1 → 2 wechselt den Raum,
-      PTT kommt im Dashboard ysf-deutschland.de im richtigen Raum an? Beim ersten Senden erscheint der Hinweis
-      „erstes Drücken schaltet eventuell nur den Raum um“ – stimmt das bei 26200, oder geht schon das erste
-      Drücken durch? Nach Neustart derselbe Raum wieder aktiv?
+- [ ] **0.2.1.303 YSF wie am Funkgerät (statt 0.2.1.302):** im YSF-Netz Menü → Meine Gruppen: kein Zeitschlitz,
+      keine Gruppe/Privat, Knopf „Raum …“, kein Ankreuzen von Mithör-Räumen mehr. „Neu …“ → „In der Weltliste
+      suchen …“ → „GB“: Liste mit GB-Reflektoren? 26200 neu anlegen: Raum 63 Deutschland vorausgewählt? Einen
+      anderen Reflektor anlegen: „Ohne Raum“ vorausgewählt? Kopfzeile „YSF 26200 · Raum 63 Deutschland“?
+      **Raumwechsel:** Im Wasserfall hat dein Raum einen blauen Rahmen. Anderen Raum antippen → „In Raum 76 …
+      wechseln?“ → Ja: Kopfzeile Raum 76, du hörst Raum 76? Im Dashboard ysf-deutschland.de: erscheint beim Wechsel
+      eine kurze Aussendung von DK7EE (sollte nicht – nur Umschalten)? Danach PTT: geht das **erste** Drücken gleich
+      in Raum 76 durch? „zurück“ führt in Raum 63? Spricht jemand, ohne dass der Raum bekannt ist: „Raum ?“.
+      Nach Neustart derselbe Raum wieder aktiv?
 - [ ] **0.2.1.301 Tastatur (statt 0.2.1.297):** Menü → Funkfreunde → „Hinzufügen“ und „Ändern“ (auch Kennwort-/
       Logbuch-Eingaben): nur noch die dunkle DigiFunk-Tastatur, die weiße Desktop-Tastatur bleibt weg? USB-Tastatur
       tippt trotzdem?
@@ -150,27 +151,13 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 ## 2. Fehler (nach „jetzt umsetzen")
 
 **Reihenfolge (Axel 07.12.):** DigiFunk-Punkte erledigt (0.2.1.279–284); YSF nach Konzept „Mehrere Netze“
-(a–d) gebaut, YSF-Favoriten mit Räumen 0.2.1.302.
+(a–d) gebaut, YSF-Favoriten mit einem Raum und Raumwechsel im Wasserfall 0.2.1.302–303.
 
 YSF-Ton (0.2.1.289), YSF-Netz (0.2.1.290) und Senden (0.2.1.291) gebaut – Pi-Tests oben. Offen: YSF Direct zu
 BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **YSF abschließen: Favorit = Reflektor + höchstens ein Raum (Axel 07.12., Plan steht, wartet auf „jetzt umsetzen“):**
-      Ein Raum zum Hören und Senden wie am Yaesu-Gerät (Recherche: DL-Nordwest, openSPOT4, DroidStar; Mithören mehrerer
-      Räume bringt nichts – nur ein Sprecher gleichzeitig, PTT ginge in einen anderen Raum).
-      - **Zurückbauen (aus 0.2.1.302):** Mithör-Räume (Ankreuz-Dialog `CheckListDialog`, Feld `listen` in Kanal und
-        Favorit, Zeile „hört auch …“); gespeicherte `listen` beim Laden ignorieren. Hinweis „erstes Drücken schaltet
-        eventuell nur um“ entfällt (Auto-PTT).
-      - **Favorit anlegen:** 26200 → Raumliste mit Namen, Vorgabe Raum 63 (Standardraum); andere Reflektoren →
-        Vorgabe „Ohne Raum“, Nummer eintippen möglich. Suche in der Weltliste bleibt.
-      - **Wasserfall:** eigener Raum markiert (wie Hauskanal); Raum antippen → „In Raum 76 wechseln?“ → wechselt
-        (vorübergehend mit „zurück“ oder im Favoriten speichern – **Entscheidung Axel offen**, Empfehlung vorübergehend).
-      - **Auto-PTT beim Raumwechsel:** nach der Anmeldung mit dem neuen Raum kurz senden (Kopf + Ende, keine Sprache),
-        damit der Reflektor umschaltet; laut DL-Nordwest geht das nicht ins Netz. Pi-Test: Dashboard prüfen.
-      - **Sprecherzeile:** immer Raum nennen, fehlt er in den Funkdaten „Raum ?“.
-      - Ohne Service (alle außer 26200): ein Balken, grün aus dem eigenen Empfang – bleibt so.
 - [ ] **Recherche DE-Reflektoren mit Räumen (07.12.):** Von ~95 DE-Einträgen der Weltliste haben nur 26200
       (pYSFReflector3, 54 erlaubte Räume, 26 mit Namen) eine Raum-Schnittstelle. Viele DE-Reflektoren sind dort Räume
       (37 Nordsee, 41 Köln-Aachen, 42 Chaoswelle, 57 Siegerland, 66 HessenFM, 67 N-Schwarzwald, 78 Ramses …; 26268

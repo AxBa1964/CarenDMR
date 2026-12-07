@@ -10,7 +10,7 @@ import time
 from typing import Callable
 
 from PySide6.QtCore import QRectF, Qt
-from PySide6.QtGui import QColor, QFont, QPainter
+from PySide6.QtGui import QColor, QFont, QPainter, QPen
 from PySide6.QtWidgets import QSizePolicy, QWidget
 
 from carendmr.digifunk.spectrum import SpectrumBar
@@ -22,6 +22,7 @@ QUIET_TEXT = QColor("#9aa7b4")
 ACTIVE = QColor("#2e9e4f")
 ACTIVE_BRIGHT = QColor("#5fdc7f")
 DECAY = QColor("#c9a227")
+OWN = QColor("#4fc3f7")            # Rahmen um den eigenen YSF-Raum
 PULSE_SECONDS = 1.2
 
 
@@ -91,6 +92,11 @@ class SpectrumView(QWidget):
                 color = QUIET
             painter.setBrush(color)
             painter.drawRoundedRect(filled, 6, 6)
+            if bar.own:                                             # YSF: dein Raum (0.2.1.303)
+                pen = QPen(OWN, 3)
+                painter.setPen(pen)
+                painter.setBrush(Qt.BrushStyle.NoBrush)
+                painter.drawRoundedRect(rect.adjusted(1.5, 1.5, -1.5, -1.5), 6, 6)
             # Nummer hochkant, von unten nach oben lesbar
             text = str(bar.talkgroup)
             size = max(9, min(16, int(rect.width() * 0.45)))
