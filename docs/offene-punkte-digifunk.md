@@ -179,7 +179,7 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       Schritt (Pull-up 4,7–10 kΩ nach 3V3): Konzept, „Handmikrofon RT95“. RT95-Ziffernfeld zum Schluss.
 - [ ] **Gehäuse mit Display** (nach Tischaufbau): Frontblende Skizze 06.12. – Konzept „Gehäuse-Entwurf 2“.
       Maße gemessen 07.12.; **Prüfschablonen drucken und melden** (0.2.1.304, `hardware/digifunk/cad/README.md`).
-      Offen: Ein/Aus Ø 12 ist ein Taster (J2)? Wandstärke für Klinke/Taster (3 oder 2 mm) aus der Schablone.
+      Ein/Aus = Gateron wie die anderen (07.12.), Loch Ø 12 entfällt. Offen: Wandstärke Klinke (3 oder 2 mm).
 
 ## Ideen / später
 

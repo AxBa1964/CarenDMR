@@ -259,12 +259,15 @@ Noch offen: Maße der Teile am Gerät messen.
   LED 5 mm in Ø 5,2 (Bund Ø 5,8); Drehgeber EC11, Hals M7 in Ø 7,5, Tasche 20 × 20 → 1,5 stark.
 - **Weitere Teile (Nutzer 07.12.):**
   - Kopfhörer-Klinkenbuchse (mit Schaltkontakt): Loch **Ø 7 mm**.
-  - Ein/Aus-Taster (an Pi-5-J2, muss ein Taster sein, kein Rastschalter): Loch **Ø 12 mm**.
+  - Ein/Aus (an Pi-5-J2): **ein Gateron wie die anderen Tasten** (Taster, Nutzer 07.12. nach 0.2.1.304;
+    der Gedanke an einen Kippschalter ist verworfen) → **11 Gateron**, das Loch Ø 12 entfällt.
   - Die 2 Schalter links sind **Gateron wie rechts**, versenkt und bündig mit der Blende → 10 Gateron.
   - Drehgeber rechts mit **selbst gedrucktem Knopf Ø 35 mm**.
   - Alle Gateron-Kappen mit Symbol **weiß, bündig eingedruckt**.
   - Noch offen: Gewindelänge von Klinke und Taster (bestimmt die Wandstärke an diesen Stellen).
 - **Prüfschablonen (0.2.1.304):** `hardware/digifunk/cad/` – Display-Rahmen, Teile-Platte, Tastenträger, 2 Kappen.
+  Die Teile-Platte ist nur eine Sammlung der Sitze zum Prüfen (kompakt angeordnet), nicht die Anordnung der
+  Front. Die Löcher Ø 12 darauf sind seit der Entscheidung Ein/Aus = Gateron überflüssig.
   - Von vorn gesehen sitzen HDMI und die zwei Micro-USB (Touch, Power) oben rechts.
 - Stil-Vorbild (07.12.): Mobilfunkgerät mit Display links, Tasten/Regler/Lautsprecher rechts,
   Klappbügel – nur die Form, keine fremden Logos oder Namen.
