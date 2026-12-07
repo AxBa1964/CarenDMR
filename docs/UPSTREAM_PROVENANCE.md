@@ -153,6 +153,11 @@ Dokumentation ist keine Rechtsberatung.
   - MMDVM_CM (github.com/juribeparada/MMDVM_CM) `YSF2DMR/ModeConv.cpp`
     (Jonathan Naylor G4KLX, Mathias Weyland HB9FRV, Andy Uribe CA6JAU):
     Verschachtelung und Weißung des VCH, Bitlagen der DMR-AMBE-Codewörter.
+- V/D-Modus 1 (ab 0.2.1.296): Lage von Sprache und Datenkanal nachgelesen in G4KLX MMDVMHost
+  (github.com/g4klx/MMDVMHost, `YSFPayload.cpp` `processVDMode1Audio`/`processVDMode1Data`,
+  `AMBEFEC.cpp` `regenerateYSFDN`). MMDVMHost steht unter **GPL-2.0-only**; übernommen wurden
+  nur Fakten zum Rahmenaufbau (Byte-Lagen), kein Quelltext. Die Umsetzung in `protocol.py`
+  (`extract_vd1_voice`, `read_vd1_data`) ist eigenständig.
 - Golay- und PRNG-Tabellen werden berechnet statt übernommen; Tests vergleichen
   Stichproben und die Stille-Rahmen (`YSF_SILENCE`/`DMR_SILENCE`) mit Upstream.
 - Abweichung: Die dreifach wiederholten Bits im VCH werden per Mehrheitsentscheid

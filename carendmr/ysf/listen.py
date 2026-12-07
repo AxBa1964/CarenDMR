@@ -41,6 +41,10 @@ class YsfListenStats:
     radio_rooms: dict[int, int] = field(default_factory=dict)   # Durchgänge je Raum aus den Funkdaten
     radio_without_room: int = 0          # Funkdaten lesbar, aber ohne Raum davor
     radio_unreadable: int = 0            # Durchgänge ganz ohne lesbare Funkdaten
+    vd1_frames: int = 0                  # davon im V/D-Modus 1 (0.2.1.296)
+
+
+_PLAYABLE = (p.DT_VD_MODE2, p.DT_VD_MODE1)    # DN: V/D 2 und (ab 0.2.1.296) V/D 1
 
 
 _ROOM_PREFIX = re.compile(r"^\s*(\d{1,3})\s*/\s*(\S+)")
@@ -146,7 +150,7 @@ class YsfReceiver:
         fich = p.decode_fich(packet.frame)
         if fich is None:
             self.stats.fich_errors += 1
-            if self._talker is not None and self._last_dt == p.DT_VD_MODE2:
+            if self._talker is not None and self._last_dt in _PLAYABLE:
                 self._conceal(p.VOICE_BLOCKS_PER_FRAME)
                 self._last_frame = now
             if packet.end_of_transmission:
@@ -165,8 +169,8 @@ class YsfReceiver:
             self._read_radio_source(packet.frame, fich)
         if fich.fi == p.FI_COMMUNICATIONS and self._talker is not None:
             self._last_dt = fich.dt
-            if fich.dt == p.DT_VD_MODE2:
-                self._play(packet.frame)
+            if fich.dt in _PLAYABLE:
+                self._play(packet.frame, fich.dt)
             else:
                 self.stats.unsupported_frames += 1
                 if not self._unsupported_said:
@@ -185,6 +189,9 @@ class YsfReceiver:
                 raw = data[0][10:20] if data is not None else None
             elif fich.fi == p.FI_COMMUNICATIONS and fich.dt == p.DT_VD_MODE2 and fich.fn == 1:
                 raw = p.read_vd2_data(frame)
+            elif fich.fi == p.FI_COMMUNICATIONS and fich.dt == p.DT_VD_MODE1 and fich.fn == 0:
+                data = p.read_vd1_data(frame)            # FN 0: Ziel + Absender
+                raw = data[10:20] if data is not None else None
         except Exception:
             raw = None
         if not raw:
@@ -235,11 +242,16 @@ class YsfReceiver:
         if self._talker is not None and self._clock() - self._last_frame >= TALKER_TIMEOUT_SECONDS:
             self._end_talker()
 
-    def _play(self, frame: bytes) -> None:
+    def _play(self, frame: bytes, dt: int = p.DT_VD_MODE2) -> None:
         from carendmr.vocoder.base import VocoderDecodeError
 
         self.stats.voice_frames += 1
-        for codeword in p.extract_dn_voice(frame):
+        if dt == p.DT_VD_MODE1:
+            self.stats.vd1_frames += 1
+            codewords = p.extract_vd1_voice(frame)
+        else:
+            codewords = p.extract_dn_voice(frame)
+        for codeword in codewords:
             try:
                 pcm = self._decoder.decode(codeword)
             except VocoderDecodeError:
@@ -325,6 +337,7 @@ def run_ysf_listen(project_root: Path, *, seconds: float | None = None) -> int:
     print("-" * 40)
     print(f"Sprechende Stationen : {stats.talker_starts}")
     print(f"DN-Sprachrahmen      : {stats.voice_frames}")
+    print(f"davon V/D-Modus 1    : {stats.vd1_frames}")
     print(f"Verschleierte Blöcke : {stats.concealed_blocks}")
     print(f"FICH-Fehler          : {stats.fich_errors}")
     print(f"Dekodierfehler       : {stats.decode_errors}")

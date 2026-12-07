@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.295. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.296. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -17,6 +17,9 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.venv/bin/python main.py --digifunk`.
 
+- [ ] **0.2.1.296 V/D-Modus 1:** `--ysf-listen` an 26200 (oder DigiFunk im YSF-Netz): Stationen wie DL8BAG
+      (Raum 79, über DB0DBN), die bisher „V/D-Modus 1 – kann CarenDMR noch nicht abspielen“ hatten, sind jetzt
+      zu hören? Ton sauber, ohne Knacken oder Roboterstimme? Zusammenfassung: „davon V/D-Modus 1“ > 0.
 - [ ] **0.2.1.295 Prüfschritt 2 (Raum aus den Funkdaten):** DigiFunk beenden, `--ysf-listen` an 26200 mit
       `"options": "63;76;79"` ca. 10 Minuten laufen lassen. Je Durchgang kommt eine Zeile wie
       „DC6LP: Funkdaten „79/DC6LP“ – Raum 79.“ oder „… – ohne Raum.“ Stimmt der Raum mit ysf-deutschland.de?

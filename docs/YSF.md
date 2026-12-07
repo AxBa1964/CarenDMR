@@ -16,8 +16,11 @@ Entscheidung „zuerst YSF, danach M17“: Nutzer 06.12.2026 (`docs/NOTIZEN.md`)
   DMR um (Golay + Verwürfelung) und dekodiert mit **derselben MD380-Bridge** wie bei
   BrandMeister – kein neuer Codec. Die drei Wiederholungen je Bit werden per
   Mehrheitsentscheid ausgewertet.
-- **VW** (Vollrate, IMBE) und V/D-Modus 1 werden erkannt und einmal angesagt, aber
-  noch nicht abgespielt. Viele Reflektoren mit Brücke zu DMR/WIRES-X senden DN.
+- **V/D-Modus 1** (ab 0.2.1.296): je Teilrahmen 9 Byte Datenkanal, dann 9 Byte Sprache
+  schon im 72-Bit-DMR-Format (MMDVMHost `processVDMode1Audio` → `regenerateYSFDN` mit den
+  DMR-Tabellen) – geht ohne Umrechnung in denselben Decoder. Datenkanal FN 0 = Ziel + Absender
+  (wie CSD1 im Kopf). Pi 07.12.2026: DL8BAG über DB0DBN sendet so.
+- **VW** (Vollrate, IMBE) wird erkannt und einmal angesagt, aber noch nicht abgespielt. Viele Reflektoren mit Brücke zu DMR/WIRES-X senden DN.
 - Quellen (GPLv2+, in Python neu umgesetzt): G4KLX YSFClients (`YSFNetwork.cpp`,
   `YSFFICH.cpp`, `YSFConvolution.cpp`, `Golay24128.cpp`, `CRC.cpp`) und MMDVM_CM
   `YSF2DMR/ModeConv.cpp`. Details: `docs/UPSTREAM_PROVENANCE.md`.

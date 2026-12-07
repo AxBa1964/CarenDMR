@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.295
+# CarenDMR 0.2.1.296
+
+YSF: V/D-Modus 1 wird abgespielt (z. B. DL8BAG über DB0DBN).
+
+Aus 0.2.1.295:
 
 YSF: Prüfschritt 2 – die Konsole liest den Raum aus den Funkdaten („79/DC6LP“).
 

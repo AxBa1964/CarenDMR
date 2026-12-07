@@ -400,23 +400,65 @@ def write_header_data(frame: bytearray, csd1: bytes, csd2: bytes) -> None:
             frame[start:start + 9] = block[i * 9:(i + 1) * 9]
 
 
+def _read_csd(frame: bytes, half: int) -> bytes | None:
+    """20 Byte Daten aus den 9-Byte-Hälften der Teilrahmen (Kopf: 0 und 9; V/D 1: 0)."""
+    block = bytearray(45)
+    for i in range(5):
+        start = _PAYLOAD_START + i * 18 + half
+        block[i * 9:(i + 1) * 9] = frame[start:start + 9]
+    pairs = [(read_bit(block, n), read_bit(block, n + 1)) for n in _INTERLEAVE_9_20]
+    bits = viterbi_decode(pairs, 176)
+    raw = bytearray(23)
+    for i, bit in enumerate(bits[:176]):
+        write_bit(raw, i, bit)
+    if not check_crc_ccitt16(bytes(raw[:22])):
+        return None
+    return bytes(b ^ w for b, w in zip(raw[:20], _DATA_WHITENING))
+
+
 def read_header_data(frame: bytes) -> tuple[bytes, bytes] | None:
     """Gegenstück zu ``write_header_data`` (Tests, Anzeige); None bei CRC-Fehler."""
-    result = []
-    for half in (0, 9):
-        block = bytearray(45)
+    csd1, csd2 = _read_csd(frame, 0), _read_csd(frame, 9)
+    if csd1 is None or csd2 is None:
+        return None
+    return csd1, csd2
+
+
+# --- V/D-Modus 1 (0.2.1.296, wie MMDVMHost ``processVDMode1Data/Audio``) --------------
+# Je Teilrahmen (18 Byte): 9 Byte Datenkanal, dann 9 Byte Sprache im DMR-AMBE-Format
+# (MMDVMHost prüft sie mit ``regenerateYSFDN`` = DMR-Tabellen A/B/C) – ohne Umrechnung
+# in den Decoder. Datenkanal codiert wie CSD1 im Kopf (20 Byte, CRC, Faltung 9×20).
+
+def extract_vd1_voice(frame: bytes) -> tuple[bytes, ...]:
+    """Ein Sprachrahmen im V/D-Modus 1 → 5 DMR-AMBE-Codewörter (je 9 Byte, je 20 ms)."""
+    if len(frame) != FRAME_LENGTH:
+        raise YsfProtocolError("Ein YSF-Rahmen hat 120 Byte.")
+    return tuple(bytes(frame[_PAYLOAD_START + i * 18 + 9:_PAYLOAD_START + i * 18 + 18])
+                 for i in range(VOICE_BLOCKS_PER_FRAME))
+
+
+def read_vd1_data(frame: bytes) -> bytes | None:
+    """20 Byte Datenkanal eines V/D-1-Rahmens (FN 0: Ziel + Absender); None bei CRC-Fehler."""
+    return _read_csd(frame, 0)
+
+
+def build_vd1_frame(fich: Fich, ambe_dmr: tuple[bytes, ...], data20: bytes | None = None) -> bytes:
+    """V/D-1-Rahmen aus 5 DMR-Codewörtern (Tests); ``data20`` optional in den Datenkanal."""
+    if len(ambe_dmr) != VOICE_BLOCKS_PER_FRAME or any(len(w) != 9 for w in ambe_dmr):
+        raise YsfProtocolError("Ein V/D-1-Rahmen trägt genau 5 Sprachblöcke zu 9 Byte.")
+    frame = bytearray(SYNC_BYTES + encode_fich(fich) + bytes(90))
+    if data20 is not None:
+        if len(data20) != 20:
+            raise YsfProtocolError("V/D-1-Datenkanal: genau 20 Byte.")
+        raw = add_crc_ccitt16(bytes(b ^ w for b, w in zip(data20, _DATA_WHITENING))) + b"\x00"
+        block = _coded_block(raw, 180, _INTERLEAVE_9_20, 45)
         for i in range(5):
-            start = _PAYLOAD_START + i * 18 + half
-            block[i * 9:(i + 1) * 9] = frame[start:start + 9]
-        pairs = [(read_bit(block, n), read_bit(block, n + 1)) for n in _INTERLEAVE_9_20]
-        bits = viterbi_decode(pairs, 176)
-        raw = bytearray(23)
-        for i, bit in enumerate(bits[:176]):
-            write_bit(raw, i, bit)
-        if not check_crc_ccitt16(bytes(raw[:22])):
-            return None
-        result.append(bytes(b ^ w for b, w in zip(raw[:20], _DATA_WHITENING)))
-    return result[0], result[1]
+            start = _PAYLOAD_START + i * 18
+            frame[start:start + 9] = block[i * 9:(i + 1) * 9]
+    for i, word in enumerate(ambe_dmr):
+        start = _PAYLOAD_START + i * 18 + 9
+        frame[start:start + 9] = word
+    return bytes(frame)
 
 
 def read_vd2_data(frame: bytes) -> bytes | None:

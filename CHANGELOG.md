@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.1.296 – YSF: V/D-Modus 1 abspielen
+
+Auftrag 07.12.2026 („Jetzt umsetzen, V/D-Modus 1“): Pi-Test Prüfschritt 2 – DL8BAG (Raum 79, über DB0DBN)
+sendet im V/D-Modus 1 und war nicht zu hören („kann CarenDMR noch nicht abspielen“).
+
+- Analyse MMDVMHost (G4KLX, GPLv2): `CYSFPayload::processVDMode1Audio` korrigiert je Teilrahmen 9 Byte ab
+  Byte 9 mit `regenerateYSFDN`, das die DMR-Tabellen A/B/C nutzt – die Sprache liegt also schon im
+  72-Bit-DMR-AMBE-Format vor. `processVDMode1Data`: 9 Byte Datenkanal je Teilrahmen, codiert wie CSD1 im Kopf.
+- `ysf/protocol.py`: `extract_vd1_voice` (5 × 9 Byte, ohne Umrechnung), `read_vd1_data` (20 Byte, CRC),
+  `build_vd1_frame` (Tests); `read_header_data` nutzt gemeinsames `_read_csd`.
+- `YsfReceiver`: spielt V/D 1 wie V/D 2 ab (Konsole und DigiFunk), FICH-Fehler werden auch dort verschleiert;
+  Raum aus den Funkdaten auch aus V/D-1-Rahmen FN 0 (Absender). Meldung „nicht abspielen“ nur noch für Daten
+  und VW. Zusammenfassung: „davon V/D-Modus 1“.
+- Senden bleibt im V/D-Modus 2.
+- Doku: `docs/YSF.md`, offene Punkte (Pi-Test). Tests: `tests/test_ysf_vd1_021296.py`.
+
 ## 0.2.1.295 – YSF: Prüfschritt 2 – Raum aus den Funkdaten (Konsole)
 
 Auftrag 07.12.2026 („Jetzt umsetzen, Prüfschritt 2“): Der FICH trägt bei 26200 immer DG-ID 0. pYSFReflector3
