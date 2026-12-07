@@ -93,6 +93,9 @@ Zurzeit keine.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
+- [ ] **Rufzeichen nur in Großbuchstaben (07.12.):** überall, wo ein Rufzeichen eingegeben wird (auch
+      Suchfelder, Logbuch, Beobachten, Sperren), automatisch groß schreiben, ohne Umschalttaste.
+- [ ] **Funkrunden: Uhrzeit mit Maske (07.12.):** Eingabe als „19:00“, nur Ziffern; heute geht z. B. „19 ABC“.
 - [ ] **Sprachassistent, später (06.12.):** Befehle nach dem Pi-Test erweitern; openWakeWord nur bei vielen Fehlauslösungen.
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).
 
