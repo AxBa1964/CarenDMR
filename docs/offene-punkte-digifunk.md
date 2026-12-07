@@ -129,6 +129,9 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
+- [ ] **Spektrum-TGs: Hauskanal auf einen Blick (Pi 07.12.):** bisher nur „· Hauskanal“ hinten am Text (bei langen
+      Namen ggf. abgeschnitten) – man schaut auf den Schalter rechts. Vorschlag: Symbol vorn (Haus für Hauskanal,
+      Glocke für „melden“) und Hauskanal-Zeile farbig (grüner Rand), wie im Spektrum.
 - [ ] **Sprachassistent, später (06.12.):** Befehle nach dem Pi-Test erweitern; openWakeWord nur bei vielen Fehlauslösungen.
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).
 
