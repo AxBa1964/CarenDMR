@@ -148,6 +148,12 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
+- [ ] **Automatik wechselt nie selbst das Netz (07.12.):** Pi 07.12.: Im YSF-Netz sprang der TG-Wächter (Hauskanal
+      Nordharz) bei Betrieb dort ins DMR-Netz, obwohl Axel gerade YSF hörte (Hauskanal vorerst ausgeschaltet).
+      Regel: Hauskanal, Funkrunde, Scanner und andere Automatik wechseln das Netz nie selbst. Ist man in einem
+      anderen Netz, kommt stattdessen eine Meldung mit Angebot („Hauskanal TG 26538 Nordharz aktiv: DL1ABC –
+      ins DMR-Netz wechseln?“), auch gesprochen, wenn die Ansage eingeschaltet ist. Im selben Netz bleibt alles
+      wie bisher.
 - [ ] **Netz am Bildschirm wechseln (07.12.):** Bisher nur Taste N (Tastatur) oder eine selbst belegte Taste
       (Einstellungen → Tasten). Vorschlag: Statuszeile „DMR · verbunden“ antippen = Netz wechseln, dazu
       Werksbelegung „Mikrofon UP lang“ = Netz. Wenn kein YSF eingerichtet ist: Hinweis, wo das Rufzeichen fehlt.
