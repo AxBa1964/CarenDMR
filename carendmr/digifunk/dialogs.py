@@ -338,7 +338,9 @@ class TextDialog(QDialog):
         heading.setObjectName("title")
         layout.addWidget(page_header("dialog", heading, icon="keyboard"))
         self.clock = clock
-        self.edit = QLineEdit()
+        from carendmr.digifunk.keyboard import TouchLineEdit
+
+        self.edit = TouchLineEdit()          # ohne Desktop-Tastatur (0.2.1.297)
         self.edit.setAccessibleName(title)
         if clock:
             self.edit.setInputMask(TIME_MASK)

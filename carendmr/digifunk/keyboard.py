@@ -32,6 +32,32 @@ SHIFT = "⇧"
 BACKSPACE = "⌫"
 
 
+class TouchLineEdit(QLineEdit):
+    """Eingabefeld für die DigiFunk-Tastatur – ohne Bildschirmtastatur des Desktops (0.2.1.297).
+
+    Ein normales Feld meldet dem Desktop „hier wird Text eingegeben“ (Eingabemethode);
+    der Pi-Desktop blendet dann seine eigene Tastatur über die von DigiFunk. Ohne
+    ``WA_InputMethodEnabled`` bleibt sie weg; eine USB-Tastatur geht weiter (normale
+    Tastenereignisse). Qt schaltet das Merkmal bei ``setEchoMode`` wieder ein – darum
+    hier nach jedem Umschalten und bei jedem Fokus erneut aus.
+    """
+
+    def __init__(self, *args, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self._no_desktop_keyboard()
+
+    def _no_desktop_keyboard(self) -> None:
+        self.setAttribute(Qt.WidgetAttribute.WA_InputMethodEnabled, False)
+
+    def setEchoMode(self, mode) -> None:  # noqa: N802
+        super().setEchoMode(mode)
+        self._no_desktop_keyboard()
+
+    def focusInEvent(self, event) -> None:  # noqa: N802
+        self._no_desktop_keyboard()
+        super().focusInEvent(event)
+
+
 class ScreenKeyboard(QWidget):
     """Tasten schreiben in ein ``QLineEdit``; die Tasten selbst nehmen keinen Fokus."""
 
@@ -138,7 +164,7 @@ class TextEntryDialog(QDialog):
 
         layout.addWidget(page_header("dialog", heading, icon="keyboard"))
         row = QHBoxLayout()
-        self.edit = QLineEdit(text)
+        self.edit = TouchLineEdit(text)
         self.edit.setMaxLength(max_length)
         self.edit.setMinimumHeight(56)
         self.edit.setStyleSheet("font-size: 26px; padding: 4px;")

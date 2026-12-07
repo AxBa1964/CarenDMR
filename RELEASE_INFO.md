@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.296
+# CarenDMR 0.2.1.297
+
+DigiFunk: nur noch die eigene Bildschirmtastatur – die Desktop-Tastatur erscheint nicht mehr zusätzlich.
+
+Aus 0.2.1.296:
 
 YSF: V/D-Modus 1 wird abgespielt (z. B. DL8BAG über DB0DBN).
 

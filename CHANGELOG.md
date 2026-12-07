@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1.297 – DigiFunk: nur noch die eigene Bildschirmtastatur
+
+Pi 07.12.2026: Bei Eingabefeldern (z. B. Funkfreunde → Rufzeichen oder DMR-ID) blendete der Pi-Desktop seine helle
+Bildschirmtastatur über die dunkle DigiFunk-Tastatur ein.
+
+- Ursache: Ein Qt-Eingabefeld meldet dem Desktop Texteingabe (Eingabemethode); der Desktop zeigt dann seine
+  Tastatur.
+- Neu `TouchLineEdit` (`digifunk/keyboard.py`): Feld ohne `WA_InputMethodEnabled`; auch nach `setEchoMode`
+  (Kennwort zeigen/verbergen) und bei jedem Fokus wieder aus, weil Qt es dort neu setzt. Genutzt im
+  Tastatur-Dialog (`keyboard.py`) und im Texteingabe-Dialog (`dialogs.py`) – das sind alle Eingabefelder von
+  DigiFunk.
+- USB-Tastatur tippt weiter; die Desktop-Tastatur bleibt außerhalb von DigiFunk (z. B. WLAN) erhalten.
+- Tests: `tests/test_digifunk_tastatur_021297.py`.
+
 ## 0.2.1.296 – YSF: V/D-Modus 1 abspielen
 
 Auftrag 07.12.2026 („Jetzt umsetzen, V/D-Modus 1“): Pi-Test Prüfschritt 2 – DL8BAG (Raum 79, über DB0DBN)

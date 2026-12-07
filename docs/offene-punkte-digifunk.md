@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.296. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.297. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -17,6 +17,8 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.venv/bin/python main.py --digifunk`.
 
+- [ ] **0.2.1.297 Tastatur:** Menü → Funkfreunde → Hinzufügen (und Kennwort-/Logbuch-Eingaben): nur noch die dunkle
+      DigiFunk-Tastatur, die helle Desktop-Tastatur bleibt weg? USB-Tastatur tippt trotzdem?
 - [ ] **0.2.1.294 YSF-Spektrum:** im YSF-Netz mit 26200 verbunden, Reiter 2 (Spektrum): Balken je Raum – deine
       Räume aus `options` (63, 76, 79) und alle Räume mit Betrieb in den letzten 15 Minuten, Nummer hochkant.
       Grün = spricht gerade, gelb = kürzlich (klingt in 15 Min. ab), grau = ruhig. Stimmt das mit ysf-deutschland.de
@@ -136,11 +138,6 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 YSF-Ton (0.2.1.289), YSF-Netz (0.2.1.290) und Senden (0.2.1.291) gebaut – Pi-Tests oben. Offen: YSF Direct zu
 BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
 
-- [ ] **Desktop-Tastatur erscheint zusätzlich (07.12.):** Bei Eingabefeldern (z. B. Funkfreunde → Rufzeichen
-      oder DMR-ID) blendet der Pi-Desktop seine helle Bildschirmtastatur über die dunkle DigiFunk-Tastatur ein.
-      Ursache: Das Eingabefeld meldet dem Desktop Texteingabe. Lösung: in `digifunk/keyboard.py` und
-      `digifunk/dialogs.py` am Feld `Qt.WA_InputMethodEnabled` aus – nur noch die DigiFunk-Tastatur, USB-Tastatur
-      geht weiter, Desktop-Tastatur bleibt außerhalb von DigiFunk (WLAN) erhalten.
 - [ ] **YSF-Favoriten zeigen DMR-Felder (07.12.):** Menü → Favoriten im YSF-Netz bietet Zeitschlitz und
       Gruppe/Privat an, „Neu +“ fragt nach einer Talkgruppe – der DMR-Editor wird mitbenutzt (0.2.1.290). Im
       YSF-Netz: keine Zeitschlitz-/Rufart-Felder, Beschriftung „Reflektor“ statt „Talkgruppe“. Zusammen mit dem
