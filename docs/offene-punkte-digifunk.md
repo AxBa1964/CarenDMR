@@ -85,7 +85,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 - [ ] **0.2.1.266 Wasserfall:** Aktivität → Ansicht Wasserfall, Zeitraum umschalten: lesbar auf 1024×600? „Immer mitschreiben“ ein – CPU/Datenmenge über Stunden?
 - [ ] **0.2.1.267 Rauschfilter:** Audio → Sende-Rauschfilter ein; mit Lüfter/Radio im Raum auf TG 9990 sprechen, ein/aus vergleichen: Rauschen weg, Stimme natürlich, Anfang nicht abgeschnitten?
 - [ ] **0.2.1.268 Bluetooth:** Einstellungen → Bluetooth-Headset: Suchen, Verbinden klappt? Headset unter Audio wählbar, Ton (Papagei 9990)? Taste ein → sendet, nochmal → aus?
-- [ ] **0.2.1.269 Web-Verwaltung:** Einstellungen → ein, Kennwort festlegen; vom Handy die angezeigte Adresse öffnen: Anmelden, TG wählen, Favorit anlegen – kommt am Gerät an? `.local`-Name geht?
+- [ ] **0.2.1.269 Web-Verwaltung:** Pi 07.12.: Verbindung und Kennwort ok. Offen: TG wählen, Favorit anlegen – kommt am Gerät an? `.local`-Name geht?
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
@@ -93,9 +93,10 @@ Zurzeit keine.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **Rufzeichen nur in Großbuchstaben (07.12.):** überall, wo ein Rufzeichen eingegeben wird (auch
-      Suchfelder, Logbuch, Beobachten, Sperren), automatisch groß schreiben, ohne Umschalttaste.
-- [ ] **Funkrunden: Uhrzeit mit Maske (07.12.):** Eingabe als „19:00“, nur Ziffern; heute geht z. B. „19 ABC“.
+- [ ] **Rufzeichen nur in Großbuchstaben (07.12.):** am Gerät **und in der Web-Verwaltung** überall, wo ein
+      Rufzeichen eingegeben wird (auch Suchfelder, Logbuch, Beobachten, Sperren), automatisch groß, ohne Umschalttaste.
+- [ ] **Eingabemasken (07.12.):** am Gerät **und im Web** Felder mit festem Format (z. B. Uhrzeit der Funkrunden
+      als „19:00“) mit Maske, nur gültige Zeichen zulassen; heute geht z. B. „19 ABC“.
 - [ ] **Sprachassistent, später (06.12.):** Befehle nach dem Pi-Test erweitern; openWakeWord nur bei vielen Fehlauslösungen.
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).
 
