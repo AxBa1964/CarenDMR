@@ -102,9 +102,9 @@ Zurzeit keine.
 - [ ] **Aufnahme-Knopf in der Statusleiste (07.12.):** nur Symbol, zwischen Ampel und Uhr: roter Punkt (ruhig) → Aufnahme
       läuft, Stopp-Symbol blinkt → Stopp speichert (Datum/Uhrzeit, kurz „gespeichert“) → wieder roter Punkt. Gegenstationen + eigene
       Durchgänge (nur TX-Ton, kein Raummikrofon) – dieselbe gekapselte Aufzeichnung wie die Funkrunden, nichts doppelt.
-- [ ] **Menü in zwei Ebenen (07.12., entschieden):** Meine Gruppen, Logbuch, Runden, Funkfreunde, Ausguck, Einstellungen;
-      Einstellungen → Kachelseite Klang, Sprachhilfe, Anzeige, Updates, Einrichtung, Funkbetrieb, Tasten, System.
-      Zuordnung: Konzept, „Menü in zwei Ebenen“.
+- [ ] **Menü in zwei Ebenen (07.12., entschieden):** Meine Gruppen, Logbuch, Runden, Funkfreunde, Ausguck,
+      Aufnahmen, Aktivität, Einstellungen → Klang, Sprachhilfe, Anzeige, Updates, Einrichtung, Funkbetrieb, Tasten,
+      System (je 4×2). Zuordnung: Konzept.
 - [ ] **Kachel „Kontakte“ → „Funkfreunde“ (07.12.):** heute lädt sie nur die Kontaktliste neu (→ künftig unter System).
       Neu: eigene Freundesliste (z. B. DO4ADK = Andreas; Name aus Kontaktliste, QRZ.com prüfen), je Freund „melden,
       wenn online“. Technik wie Beobachten, aber getrennte Liste (Beobachten = Diplome/Sonderstationen).

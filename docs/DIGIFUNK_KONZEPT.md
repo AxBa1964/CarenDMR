@@ -331,14 +331,16 @@ Ebene 1 Hauptmenü, Ebene 2 Kachelseite „Einstellungen“, ab Ebene 3 Listen n
 heute. Kein „Programm beenden“ im Menü (bleibt unter System bzw. R1+R6 lang), „Schließen“ → „Zurück“.
 Namen = Vorschläge Claude, vom Nutzer bestätigt (07.12.).
 
-**Ebene 1 – Hauptmenü (3×2):** Meine Gruppen (bisher Favoriten) · Logbuch · Runden (bisher Funkrunden) ·
-Funkfreunde (neu, bisher Kachel „Kontakte“) · Ausguck (Rufzeichen beobachten) · Einstellungen.
+**Ebene 1 – Hauptmenü (8 Kacheln, 4×2):** Meine Gruppen (bisher Favoriten) · Logbuch · Runden (bisher
+Funkrunden) · Funkfreunde (neu, bisher Kachel „Kontakte“) · Ausguck (Rufzeichen beobachten) · Aufnahmen
+(Mitschnitte + Aufnahme-Knopf, bisher unter Audio) · Aktivität (Aktivität/Scanner, bisher unter Favoriten) ·
+Einstellungen.
 
 **Ebene 2 – Einstellungen (8 Kacheln, 4×2):**
 
 | Kachel | Inhalt (heute wo) |
 |---|---|
-| Klang | Lautstärke, Bass/Höhen, AGC, Mikrofon-Verstärkung und -Test, Rauschunterdrückung, Geräte, Mitschnitte (Audio); Bluetooth-Headset (Einstellungen) |
+| Klang | Lautstärke, Bass/Höhen, AGC, Mikrofon-Verstärkung und -Test, Rauschunterdrückung, Geräte (Audio); Bluetooth-Headset (Einstellungen) |
 | Sprachhilfe | Sprachassistent, Weckwort, Echo, Quittung (Einstellungen) |
 | Anzeige | Sprache der Oberfläche, Nachtbetrieb/Helligkeit (Einstellungen); später Themes, Menü als Nummernliste |
 | Updates | Nach Updates suchen, Installieren, Systeminfo (System) |
