@@ -268,6 +268,10 @@ Noch offen: Maße der Teile am Gerät messen.
 - **Prüfschablonen (0.2.1.304):** `hardware/digifunk/cad/` – Display-Rahmen, Teile-Platte, Tastenträger, 2 Kappen.
   Die Teile-Platte ist nur eine Sammlung der Sitze zum Prüfen (kompakt angeordnet), nicht die Anordnung der
   Front. Die Löcher Ø 12 darauf sind seit der Entscheidung Ein/Aus = Gateron überflüssig.
+- **Ansichtsmodell (07.12.):** `hardware/digifunk/cad/gehaeuse_vorschau.py` → `vorschau_gehaeuse_*.png`.
+  Blende 318 × 140 (passt quer auf die H2S, 340), Tiefe 120 angenommen; links Ein/Aus, 2 Tasten, PHONES, MIC;
+  Display; rechts RX/TX, Drehknopf Ø 35, Lautsprechergitter, 2 × 4 Tasten; Schriftzug „DigiFunk · DK7EE“.
+  Offen: Gehäusetiefe (Pi 5, Soundkarte, PAM8302, Kabel), Bügel oder Füße, Tastensymbole, Wortlaut.
   - Von vorn gesehen sitzen HDMI und die zwei Micro-USB (Touch, Power) oben rechts.
 - Stil-Vorbild (07.12.): Mobilfunkgerät mit Display links, Tasten/Regler/Lautsprecher rechts,
   Klappbügel – nur die Form, keine fremden Logos oder Namen.
