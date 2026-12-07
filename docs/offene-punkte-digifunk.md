@@ -163,6 +163,11 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       - Favorit = Reflektor + **ein Raum**; Mithör-Räume aus der Bedienung nehmen (gespeicherte bleiben unbeachtet).
       - Wasserfall: eigener Raum markiert, andere Räume mit Betrieb; Antippen → „In Raum 76 wechseln?“ → wechselt,
         „zurück“ führt zum vorigen Raum. Offen: nur vorübergehend oder im Favoriten speichern?
+      - Recherche andere Software (07.12.): DL-Nordwest (pYSFReflector3): Raum = TX-DG-ID am Gerät, „kurzer PTT-Druck
+        wechselt nur die DG-ID, ohne Aussendung ins Netz“; Mithören mehrerer Räume „derzeit nicht möglich“; nach
+        15 Min. zurück zum persönlichen Raum (Optionen beim Verbinden). openSPOT4: eine globale DGID-Liste, Umschalten
+        per DTMF/Gruppenruf 4000+DG-ID. DroidStar: Reflektor-Auswahlliste mit Suchfeld, kein DG-ID-Feld.
+        → Auto-PTT beim Wechsel ist der übliche Weg und geht laut DL-Nordwest nicht ins Netz.
       - **Automatisch PTT beim Wechsel (Axels Idee):** erst prüfen, ob es nötig ist. Pi-Test: Favorit nur mit Raum 76
         wählen – hört man sofort Raum 76, und geht das erste PTT im Dashboard durch? Dann reicht die Anmeldung (YSFO)
         und es wird nichts automatisch gesendet. Nur wenn nicht: kurze Kennungs-Aussendung (Kopf mit Rufzeichen,
