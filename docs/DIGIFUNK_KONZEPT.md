@@ -379,6 +379,70 @@ DMR hat kein HF-Spektrum; gezeigt wird die Belegung der TGs aus dem BrandMeister
   „Hinwechseln“ (zurück zum vorigen Kanal möglich). Screenreader-Text je Balken „TG 262: läuft gerade“ / „ruhig“.
 - Last: Feed läuft dauernd (wie Beobachten); Pi 07.12. unauffällig, RAM und Karte reichen.
 
+### Mehrere Netze: Kanäle, Namen, Favoriten, Spektrum (Frage 07.12.2026, Entwurf Claude, noch nicht entschieden)
+
+Frage Axel: TG 91 gilt nur für DMR – wie heißen „Räume“ bei YSF/C4FM, woher kommen die Namen, und wie
+bleiben Spektrum, Aktivität usw. in jedem Netz nutzbar? Grundlage ist A4 (Netz als austauschbarer
+Baustein, `NetworkBackend` in `radio.py`).
+
+**Wie YSF/C4FM adressiert (Recherche 07.12.2026):**
+
+- C4FM ist die Sendeart; im Internet gibt es dafür mehrere getrennte Systeme:
+  - **YSF-Reflektor:** klassisch genau ein Raum je Reflektor; man verbindet sich mit einem Reflektor
+    (5-stellige Nummer, Name, Adresse, Port). Liste: Pi-Star `YSF_Hosts.txt` (täglich aus dvref.com).
+    Neuere YSF-Software kennt DG-ID; wie sie das nutzt, ist nicht beschrieben.
+  - **YCS** (OE1KBC): statt Räumen **DG-ID-Gruppen 0–99** je Server, „wie eine statische TG bei DMR“; viele
+    Gruppen sind mit BrandMeister-/DMR+-TGs verbunden. Die Zuordnung Gruppe ↔ TG legt jeder Server selbst fest.
+  - **FCS:** bis 99 nummerierte Räume je Server (`FCS00nnn`).
+  - **WIRES-X:** Yaesus eigenes Netz, nur mit Yaesu-Knoten – für DigiFunk nicht erreichbar.
+  - **BrandMeister „YSF Direct“:** YSF-Gerät meldet sich mit Rufzeichen und Selfcare-Kennwort direkt bei
+    BrandMeister an (`YSFL`/`YSFK`) und wählt die **TG-Nummer** (`YSFO … group=91`). Dort gelten also
+    dieselben TG-Nummern und -Namen wie bei DMR.
+- Dieselbe Runde ist oft über mehrere Wege erreichbar (verbrückt, z. B. „YSF262 BM263“, YCS-Gruppe ↔ BM-TG).
+
+**Antworten auf die offenen Fragen:**
+
+1. **DG-ID-Belegung:** Es gibt keine einheitliche Belegung. Bei YCS legt jeder Server fest, welche DG-ID
+   zu welcher TG gehört; beim klassischen YSF-Reflektor gibt es nur den einen Raum. Folge für DigiFunk:
+   ein YSF-Kanal ist **Reflektor (+ DG-ID, falls benutzt)**; Name aus der Reflektorliste, DG-ID-Namen
+   trägt man selbst im Favoriten ein. Eine zentrale DG-ID-Liste wird nicht gesucht.
+2. **Netzweiter YSF-Aktivitätsfeed:** Einen Feed wie den Last-Heard von BrandMeister (alle Aussendungen
+   weltweit, live) gibt es nach heutiger Recherche **nicht**:
+   - Reflektor-Dashboards (meist DG9VH) zeigen nur den eigenen Reflektor, per Websocket, ohne beschriebene
+     Schnittstelle.
+   - ysflive.com hört selbst als YSF-Client mit, Rufzeichen-Aktivität nur für US-Reflektoren, keine API.
+   - FreeSTAR (`api.freestar.network/v2/lastheard?mode=ysf`) liefert JSON, aber nur fürs eigene Netz und
+     höchstens 60 Abrufe pro Stunde – nicht live genug fürs Spektrum.
+   Folge: **Spektrum/Aktivität für reine YSF-Reflektoren nur für den verbundenen Reflektor** (ein Balken,
+   bei YCS je DG-ID, soweit sie im Datenstrom steht – am echten Reflektor prüfen). Kein Scanner über
+   fremde Reflektoren.
+3. **Verbrückte Räume:** Läuft YSF über BrandMeister (YSF Direct) oder ist der Raum mit einer BM-TG
+   verbrückt, zeigt das **DMR-Spektrum** die Aktivität schon an – ohne Zusatzaufwand. Ob Aussendungen,
+   die per YSF Direct kommen, im BM-Last-Heard-Feed erscheinen, ist **nicht belegt** (Wiki sagt dazu
+   nichts) – am Pi mit eigener Aussendung prüfen, sobald YSF senden kann.
+
+**Entwurf für DigiFunk:**
+
+- **Kanal kennt sein Netz:** `Channel` bekommt `network` („dmr“, „ysf“, „fm“); bei YSF statt TG-Nummer der
+  Reflektor (Nummer, Adresse, Port) und optional die DG-ID. „91“ bei DMR und „26201“ bei YSF sind
+  verschiedene Kanäle.
+- **Namensliste je Netz:** DMR = BrandMeister-TG-Liste (wöchentlich, Ersatz `config/talkgroups.json`);
+  YSF = Reflektorliste `YSF_Hosts.txt` (wöchentlich, im Datenordner gespeichert). Der Kanalname kommt
+  immer aus der Liste des eigenen Netzes (`channel_name` des Netz-Bausteins).
+- **Favoriten je Netz:** Taste 3 (Netz) wechselt auch die Favoritenliste; Spektrum-TGs ebenso je Netz.
+- **Netzunabhängig, ohne Umbau:** Aufnahme, Einzeldurchgänge, Logbuch, TG-Ansage („Reflektor …“),
+  Lämpchen, Rufzeichen-Anzeige, Funkfreunde/Ausguck (Treffer nur, wo eine Quelle meldet: DMR-Feed bzw.
+  verbundener Reflektor).
+- **Spektrum:** Die Anzeige bleibt gleich; die Daten kommen über eine Quelle je Netz (DMR: BM-Feed wie
+  heute; YSF: verbundener Reflektor). Fehlt eine Quelle, zeigt der Reiter „Für dieses Netz keine
+  Aktivitätsdaten“ statt leerer Balken.
+- **Empfehlung Reihenfolge:** (a) YSF-Ton am Pi reparieren und am echten Reflektor testen,
+  (b) `Channel.network` + Namen/Favoriten je Netz, (c) YSF als Netz in DigiFunk (Taste 3),
+  (d) Senden; YSF Direct zu BrandMeister prüfen – damit gälten TG-Nummern, Namen und Spektrum wie bei DMR.
+
+Quellen (07.12.2026): BrandMeister-Wiki „YSF Direct“; n6jet.com „YSF, YCS, FCS reflectors“; ysflive.com
+(About/Owners); freestar.network/services; Pi-Star `YSF_Hosts.txt`. YCS-Wiki war nicht erreichbar.
+
 ### Aufbau
 
 ```text

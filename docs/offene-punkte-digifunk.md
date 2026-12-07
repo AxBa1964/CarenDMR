@@ -157,7 +157,7 @@ Bewertung **Nutzen / Aufwand**; (N) = Nutzer, (C) = Claude. Analysen: `docs/DIGI
 15. [ ] **Menü: Nummernliste (Yaesu-Art)** (N) – gering–mittel / klein: zweite Ansicht neben den Kacheln,
         passt zu Ansagen.
 20. [ ] **Weitere Betriebsarten** (C) – mittel / hoch: **YSF/C4FM** Empfang (DN) seit 0.2.1.270 in
-        `carendmr/ysf` (Konsole, `docs/YSF.md`), Einbau in DigiFunk offen; danach **M17** (Codec 2);
+        `carendmr/ysf` (Konsole, `docs/YSF.md`), Einbau in DigiFunk offen (Plan: Konzept „Mehrere Netze“); danach **M17** (Codec 2);
         FM teils vorhanden (`carendmr/svxreflector`); D-STAR nur mit DVSI-Stick (Entscheidung 06.12.2026).
 
 Ohne Nummer (Aufgabe Nutzer): eigene Kachel-Symbole als `carendmr/digifunk/icons/<name>.png` (ersetzt SVG).
