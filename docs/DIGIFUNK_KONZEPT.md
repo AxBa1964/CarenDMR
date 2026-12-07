@@ -344,10 +344,10 @@ Einstellungen.
 | Sprachhilfe | Sprachassistent, Weckwort, Echo, Quittung (Einstellungen) |
 | Anzeige | Sprache der Oberfläche, Nachtbetrieb/Helligkeit (Einstellungen); später Themes, Menü als Nummernliste |
 | Updates | Nach Updates suchen, Installieren, Systeminfo (System) |
-| Einrichtung | Ersteinrichtung/Station, Standort, Serverwechsel, Web-Verwaltung + Passwort, Pakete und Sicherung, Kontaktliste aktualisieren (bisher Kachel „Kontakte“) |
+| Einrichtung | Ersteinrichtung/Station, Standort, Serverwechsel, Web-Verwaltung + Passwort, Kontaktliste aktualisieren (bisher Kachel „Kontakte“) |
 | Funkbetrieb | Sendezeit-Vorwarnung, kurze Durchgänge, Sperrliste (Einstellungen) |
 | Tasten | Tasten belegen (eigene Kachel, 07.12.) |
-| System | Autostart, Gerätebetrieb, DigiFunk neu starten, Programm beenden, Neustart, Herunterfahren (System) |
+| System | Pakete und Sicherung (bisher unter Favoriten, 07.12.), Autostart, Gerätebetrieb, DigiFunk neu starten, Programm beenden, Neustart, Herunterfahren (System) |
 
 Logbuch-Einstellungen (QRZ) bleiben im Logbuch, Runden-Einstellungen in den Runden.
 
