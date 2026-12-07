@@ -17,15 +17,13 @@ Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht i
 
 Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.venv/bin/python main.py --digifunk`.
 
-- [ ] **0.2.1.215–218 Hauptansicht, Rest:** Leertaste als PTT, Ziffernfeld, Sprache umschalten,
-      letzte TG nach Neustart.
+- [ ] **0.2.1.215–218 Hauptansicht, Rest:** Leertaste als PTT, Ziffernfeld, Sprache umschalten, letzte TG nach Neustart.
 - [ ] **0.2.1.221 Menüseiten:** Mikrofon-Test-Spitze, Lautsprecherwahl (Update: Pi 06.12. ok; Neustart → 0.2.1.253).
 - [ ] **0.2.1.223 Ersteinrichtung + Autostart:** Menü → System → Ersteinrichtung einmal durchgehen;
       Autostart ein, Pi neu starten – startet DigiFunk? (`~/.config/autostart/digifunk.desktop`)
 - [ ] **0.2.1.224 Installationsskript:** am Pi einmal `bash packaging/install_digifunk.sh` – Ausgabe melden.
 - [ ] **0.2.1.225 Bedienfeld, Rest:** Lernmodus, Tasten 5–7.
-- [ ] **0.2.1.226 Drehregler/Startsperre:** im Menü Drehen wandert, kurz wählt, Doppelklick
-      zurück; zweiter Start → „DigiFunk läuft schon“.
+- [ ] **0.2.1.226 Drehregler/Startsperre:** Menü: Drehen wandert, kurz wählt, Doppelklick zurück; zweiter Start → „läuft schon“.
 - [ ] **0.2.1.228 „Tasten belegen“, FAV:** je Taste eine Zeile „R1 | kurz: FAV 1 | lang: –“,
       Drehrichtung/Werkseinstellung klein unten; Lernmodus meldet „R2 · lang“; überall „FAV“.
 - [ ] **0.2.1.229 Schieberegler:** Lautstärke/Mikrofon antippen/ziehen; Drehregler: markieren,
@@ -70,8 +68,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       Kachel für Kachel, Drücken öffnet; Pfeil hoch/runter springt eine Reihe. Lesbar, Farben ok?
 - [ ] **0.2.1.240 Logbuch:** „QSO loggen“ → steht in `data/digifunk_qsos.adi`? UDP ans Logbuchprogramm im
       Heimnetz und QRZ.com (Schlüssel unter Logbuch-Einstellungen) angekommen? Pi-Abschnitt 11.
-- [ ] **0.2.1.230 Systeminfo:** WLAN mit Signal, Speicher, Karte, CPU-Temperatur, Laufzeit,
-      Pi-Modell, Pi OS stimmen? Zurück → Seite System.
+- [ ] **0.2.1.230 Systeminfo:** WLAN/Signal, Speicher, Karte, CPU-Temperatur, Laufzeit, Pi-Modell, Pi OS stimmen?
 - [ ] **0.2.1.256 Oberfläche:** Hauptansicht ganz sichtbar? System/Einstellungen/Logbuch linksbündig ok? Einzelne Knöpfe anders?
 - [ ] **0.2.1.257 Sperrliste:** Logbuch → „Sperren“: Station stumm, „Gesperrte Station sendet“, nicht in „Zuletzt gehört“?
 - [ ] **0.2.1.258 Klangregler:** Audio → Höhen/Tiefen: besser verständlich, kein Knacken, keine Verzerrung?
@@ -105,6 +102,9 @@ Zurzeit keine.
 - [ ] **Menü in zwei Ebenen (07.12., entschieden):** Meine Gruppen, Logbuch, Runden, Funkfreunde, Ausguck,
       Aufnahmen, Aktivität, Einstellungen → Klang, Sprachhilfe, Anzeige, Updates, Einrichtung, Funkbetrieb, Tasten,
       System (je 4×2). Zuordnung: Konzept.
+- [ ] **Hauptansicht: Reiter „Zuletzt gehört“ / „Spektrum“ (07.12.):** Reiter 1/2 senkrecht links am unteren Block;
+      Spektrum = ein Balken je TG der neuen Liste „Aktivität“ (Vorgabe: Favoriten), Nummer hochkant; hebt nur
+      Durchgänge über 3 s hervor. Entwurf: Konzept, „Spektrum in der Hauptansicht“. Vorher Pi-Test 0.2.1.266 (CPU).
 - [ ] **Kachel „Kontakte“ → „Funkfreunde“ (07.12.):** heute lädt sie nur die Kontaktliste neu (→ künftig unter System).
       Neu: eigene Freundesliste (z. B. DO4ADK = Andreas; Name aus Kontaktliste, QRZ.com prüfen), je Freund „melden,
       wenn online“. Technik wie Beobachten, aber getrennte Liste (Beobachten = Diplome/Sonderstationen).

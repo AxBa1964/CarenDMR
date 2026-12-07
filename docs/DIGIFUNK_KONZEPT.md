@@ -351,6 +351,32 @@ Einstellungen.
 
 Logbuch-Einstellungen (QRZ) bleiben im Logbuch, Runden-Einstellungen in den Runden.
 
+### Spektrum in der Hauptansicht (Wunsch 07.12.2026, Entwurf Claude – noch nicht entschieden)
+
+DMR hat kein HF-Spektrum; gezeigt wird die Belegung der TGs aus dem BrandMeister-Last-Heard-Feed
+(dieselben Daten wie Aktivität/Scanner und Wasserfall seit 0.2.1.265/266).
+
+```text
+┌──┬──────────────────────────────────────────────────────────────┐
+│1 │ Zuletzt gehört … (wie heute, 3 Zeilen)   ← Reiter 1          │
+├──┤                                                              │
+│2 │  ▮   ▮▮  ▮       ▮▮▮   ▮      ← Reiter 2: Spektrum            │
+└──┴──────────────────────────────────────────────────────────────┘
+     9  2  2  2       2     ...   TG-Nummer hochkant (von unten nach oben gelesen)
+     1  6  6  6       6
+```
+
+- **Reiter** senkrecht am linken Rand des unteren Blocks (1 = Zuletzt gehört, 2 = Spektrum, später mehr);
+  oben fehlt der Platz. Umschalten per Tippen, Taste oder Drehregler; die Wahl bleibt gespeichert.
+- **Balken** von links nach rechts je TG, Nummer hochkant im Balken (bis 8 Ziffern, DMR-ID 24 Bit),
+  bei ca. 40 px Breite passen rund 20 TGs. Höhe = Belegung der letzten Minuten (wie Wasserfall-%),
+  Farbe: grau = ruhig, gold = war Betrieb, grün (pulsierend) = läuft gerade.
+- **Nur echte QSOs:** Durchgänge unter 3 s zählen nicht (wie „kurze Durchgänge“ 0.2.1.244).
+- **TG-Liste:** neue eigene Liste „Aktivität“, Vorgabe = Favoriten; bearbeiten unter Kachel „Aktivität“.
+- Vorschlag: Balken antippen = auf die TG wechseln („Hinwechseln“ wie Beobachten); Screenreader-Text
+  je Balken „TG 262: läuft gerade, 12 % belegt“.
+- Last: Der Feed muss dafür dauernd laufen („Immer mitschreiben“) – erst Pi-Test 0.2.1.266 (CPU/Daten).
+
 ### Aufbau
 
 ```text
