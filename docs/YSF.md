@@ -110,6 +110,9 @@ cd C:\ABDevelop\CarenDMR
 - **Prüfschritt 2 (ab 0.2.1.295):** `--ysf-listen` liest den Absender aus den Funkdaten (Kopf, sonst
   Sprachrahmen FN 1) und sagt einmal je Durchgang „DC6LP: Funkdaten „79/DC6LP“ – Raum 79.“ bzw. „– ohne Raum.“;
   Zusammenfassung: „Raum aus Funkdaten“, „Funkdaten ohne Raum“, „Funkdaten unlesbar“.
+  **Pi-Test 07.12.2026 (13:38–13:45): bestanden** – 9 von 9 Durchgängen mit Raum („76/DJ9FBA“, „79/ON4LFE“),
+  auch über BM2622 und XLX421; Räume 76 und 79 kamen beide an (nacheinander). FICH-DG-ID: 0×6, 79×3 (nur
+  DL8BAG über DB0DBN schickt sie mit) – unzuverlässig, die Funkdaten sind der Weg. 26200 hat also `prefix=1`.
 - Das YSF-Protokoll kennt keine Raumliste (Statusabfrage `YSFS`: Nummer, Name, Beschreibung, Zahl aller
   Verbundenen). Raumlisten nur über die Dashboards: 26200 `api/data.php` (`reflector.pdgid_list`, `rooms`),
   YCS262 Seite `roomlist.html` (Nummer, Name, Sprache).
