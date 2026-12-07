@@ -10,6 +10,10 @@ Zeichnet ab Beginn einer Funkrunde für die eingestellte Dauer auf, als WAV
   zwischen den Durchgängen werden auf ``MAX_PAUSE_SECONDS`` gekürzt.
 - Ohne jeden Ton wird keine Datei behalten.
 
+Freie Aufnahme (Aufnahme-Knopf in der Statusleiste, 0.2.1.275): dieselbe Technik, aber
+``Aufnahme_<Datum>_<Uhrzeit>.wav``, Empfang aller TGs, eigene Durchgänge immer (nur der
+Sende-Ton, kein offenes Mikrofon) und ohne feste Dauer (Sicherheitsgrenze ``FREE_MAX_HOURS``).
+
 Die Aufrufe ``add_rx``/``add_tx`` kommen aus den Audio-Threads, darum die Sperre.
 """
 from __future__ import annotations
@@ -30,6 +34,8 @@ SAMPLE_RATE = 8000
 RECORD_DIR = "Mitschnitte"
 MAX_PAUSE_SECONDS = 1.0
 GAP_TOLERANCE = 160          # 20 ms – kleiner Jitter der Audioblöcke ist keine Pause
+FREE_MAX_HOURS = 4           # freie Aufnahme endet spätestens nach 4 Stunden (Speicherkarte)
+FREE_PREFIX = "Aufnahme"
 
 
 def _safe_name(text: str) -> str:
@@ -44,7 +50,7 @@ class RoundRecorder:
         self._lock = threading.Lock()
         self._wave: wave.Wave_write | None = None
         self._path: Path | None = None
-        self._talkgroup = 0
+        self._talkgroup: int | None = 0     # None = freie Aufnahme (alle TGs)
         self._label = ""
         self._started = 0.0
         self._until = 0.0
@@ -59,8 +65,13 @@ class RoundRecorder:
             return self._wave is not None
 
     @property
-    def talkgroup(self) -> int:
+    def talkgroup(self) -> int | None:
         return self._talkgroup
+
+    @property
+    def free(self) -> bool:
+        """Freie Aufnahme (Knopf) statt Funkrunde."""
+        return self._talkgroup is None
 
     @property
     def label(self) -> str:
@@ -80,14 +91,23 @@ class RoundRecorder:
 
     # ------------------------------------------------------------ Steuerung
     def start(self, label: str, talkgroup: int, minutes: int, *, now: datetime | None = None) -> Path:
-        """Aufzeichnung beginnen; eine laufende wird vorher abgeschlossen."""
-        self.stop()
+        """Funkrunde aufzeichnen; eine laufende Aufzeichnung wird vorher abgeschlossen."""
         stamp = (now or datetime.now()).strftime("%Y-%m-%d_%H-%M")
+        return self._open(f"Funkrunde_{stamp}_{_safe_name(label)}", label, int(talkgroup),
+                          max(1, int(minutes)) * 60)
+
+    def start_free(self, *, now: datetime | None = None) -> Path:
+        """Freie Aufnahme (Knopf): Datei nach Datum und Uhrzeit, ohne Rufzeichen."""
+        stamp = (now or datetime.now()).strftime("%Y-%m-%d_%H-%M-%S")
+        return self._open(f"{FREE_PREFIX}_{stamp}", "", None, FREE_MAX_HOURS * 3600)
+
+    def _open(self, stem: str, label: str, talkgroup: int | None, seconds: float) -> Path:
+        self.stop()
         self.output_dir.mkdir(parents=True, exist_ok=True)
-        path = self.output_dir / f"Funkrunde_{stamp}_{_safe_name(label)}.wav"
+        path = self.output_dir / f"{stem}.wav"
         suffix = 2
         while path.exists():
-            path = self.output_dir / f"Funkrunde_{stamp}_{_safe_name(label)}_{suffix}.wav"
+            path = self.output_dir / f"{stem}_{suffix}.wav"
             suffix += 1
         handle = wave.open(str(path), "wb")
         handle.setnchannels(1)
@@ -96,13 +116,13 @@ class RoundRecorder:
         with self._lock:
             self._wave = handle
             self._path = path
-            self._talkgroup = int(talkgroup)
+            self._talkgroup = talkgroup
             self._label = label
             self._started = self._clock()
-            self._until = self._started + max(1, int(minutes)) * 60
+            self._until = self._started + seconds
             self._written = 0
             self._last_audio = None
-        _log.info("Funkrunde %s: Aufzeichnung nach %s", label, path)
+        _log.info("Aufzeichnung %s nach %s", label or FREE_PREFIX, path)
         return path
 
     def stop(self) -> Path | None:
@@ -128,11 +148,11 @@ class RoundRecorder:
 
     # ------------------------------------------------------------------ Ton
     def add_rx(self, talkgroup: int, samples) -> None:
-        if int(talkgroup or 0) == self._talkgroup:
+        if self._talkgroup is None or int(talkgroup or 0) == self._talkgroup:
             self._append(samples)
 
     def add_tx(self, samples) -> None:
-        if self.on_round_channel:
+        if self.on_round_channel or self._talkgroup is None:
             self._append(samples)
 
     def _append(self, samples) -> None:

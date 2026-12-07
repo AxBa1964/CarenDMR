@@ -45,6 +45,8 @@ from carendmr.version import get_version
 _log = logging.getLogger("carendmr.digifunk")
 
 REFRESH_MS = 200
+REC_BUTTON_SIZE = 40        # Aufnahme-Knopf in der Statusleiste (0.2.1.275)
+REC_BLINK_SECONDS = 0.6
 RECENT_ROWS = 3             # „Zuletzt gehört“ in der Hauptansicht (Wunsch 06.12.: passt in 600 px)
 ROUNDS_CHECK_SECONDS = 15.0  # Funkrunden: so oft auf fällige Erinnerung/Start prüfen
 NIGHT_CHECK_SECONDS = 20.0   # Nachtbetrieb: so oft auf Beginn/Ende prüfen
@@ -399,7 +401,14 @@ class DigiFunkWindow(QMainWindow):
         self.state_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         top.addWidget(self.state_label, 1)
         top.addWidget(self.link_label)
-        top.addSpacing(16)
+        top.addSpacing(8)
+        self.record_button = QPushButton("●")     # Aufnahme-Knopf, nur Symbol (0.2.1.275)
+        self.record_button.setObjectName("recbutton")
+        self.record_button.setFixedSize(REC_BUTTON_SIZE, REC_BUTTON_SIZE)
+        self.record_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.record_button.clicked.connect(lambda: self.trigger(Action.RECORD))
+        top.addWidget(self.record_button)
+        top.addSpacing(8)
         top.addWidget(self.clock_label)
         top.addWidget(self.menu_button)
         layout.addWidget(top_bar)
@@ -551,9 +560,9 @@ class DigiFunkWindow(QMainWindow):
             self.voice_command()
         elif action is Action.LOG_QSO:
             self.log_last_qso()
-        elif action is Action.RECORD and self._recording() is not None:
-            self.stop_round_recording()      # laufende Aufzeichnung einer Funkrunde beenden
-        elif action in (Action.WHO_WAS_THAT, Action.INFO, Action.RECORD):
+        elif action is Action.RECORD:
+            self.toggle_recording()          # Knopf/Taste: Aufnahme an, laufende (auch Runde) beenden
+        elif action in (Action.WHO_WAS_THAT, Action.INFO):
             self.show_message(tr("not_available", self.language))
         elif action is Action.BACK:
             self.return_from_callback()   # Hauptansicht: nur der Rückweg nach einem Rückruf
@@ -622,14 +631,33 @@ class DigiFunkWindow(QMainWindow):
         self.update_recording()
         return tr("rnd.rec_started", lang, minutes=item.record_minutes)
 
+    def toggle_recording(self) -> None:
+        """Aufnahme-Knopf (Wunsch 07.12., 0.2.1.275): roter Punkt startet, Stopp speichert."""
+        if self._recording() is not None:
+            self.stop_round_recording()
+            return
+        recorder = self.radio.recorder()
+        if recorder is None:
+            self.show_message(tr("rnd.rec_unavailable", self.language))
+            return
+        try:
+            recorder.start_free()
+        except OSError as error:
+            _log.warning("Aufnahme nicht möglich: %s", error)
+            self.show_message(tr("rnd.rec_failed", self.language, error=str(error)), seconds=8.0)
+            return
+        self.update_recording()
+        self.show_message(tr("rec.started", self.language), seconds=3.0)
+        self.render_record_button()
+
     def update_recording(self) -> None:
         """Eigene Durchgänge nur auf der TG der Runde; nach Ablauf der Zeit abschließen."""
         recorder = self.radio.recorder()
         if recorder is None or not recorder.active:
             return
         here = self.radio.channel
-        recorder.on_round_channel = bool(here is not None and here.call_type == "group"
-                                         and here.talkgroup == recorder.talkgroup)
+        recorder.on_round_channel = bool(getattr(recorder, "free", False) or (
+            here is not None and here.call_type == "group" and here.talkgroup == recorder.talkgroup))
         if recorder.expired():
             self.stop_round_recording()
 
@@ -638,12 +666,18 @@ class DigiFunkWindow(QMainWindow):
         if recorder is None or not recorder.active:
             return
         label = recorder.label
+        free = getattr(recorder, "free", False)
         try:
             path = recorder.stop()
         except OSError as error:
             _log.warning("Aufzeichnung nicht abgeschlossen: %s", error)
             path = None
         lang = self.language
+        self.render_record_button()
+        if free:                             # Knopf: kurz „gespeichert“, ohne Ansage
+            self.show_message(tr("rec.saved", lang, file=path.name) if path is not None
+                              else tr("rec.empty", lang), seconds=4.0)
+            return
         self.round_notice(tr("rnd.rec_saved", lang, name=label, file=f"{path.parent.name}/{path.name}")
                           if path is not None else tr("rnd.rec_empty", lang, name=label))
 
@@ -1593,6 +1627,27 @@ class DigiFunkWindow(QMainWindow):
         self.link_label.setText(f"<span style='color:{report.color}'>●</span> {text}")
         self.link_label.setAccessibleName(f"{tr('link.label', lang)}: {text}")
 
+    def render_record_button(self) -> None:
+        """Ruhig: roter Punkt. Aufnahme läuft: Stopp-Symbol blinkt (Takt ``REC_BLINK_SECONDS``)."""
+        import time
+
+        recording = self._recording() is not None
+        lang = self.language
+        if recording:
+            bright = int(time.monotonic() / REC_BLINK_SECONDS) % 2 == 0
+            text, state = "■", ("on" if bright else "dim")
+            name = tr("rec.stop", lang)
+        else:
+            text, state, name = "●", "idle", tr("rec.start", lang)
+        if self.record_button.text() != text:
+            self.record_button.setText(text)
+        if self.record_button.property("rec") != state:
+            self.record_button.setProperty("rec", state)
+            self.record_button.style().unpolish(self.record_button)
+            self.record_button.style().polish(self.record_button)
+        self.record_button.setAccessibleName(name)
+        self.record_button.setToolTip(name)
+
     def render(self, status: RadioStatus, lang: str) -> None:
         dot = STATE_DOT.get(status.state, "#888888")
         state_text = tr(f"state.{status.state}", lang) if status.state in (
@@ -1606,6 +1661,7 @@ class DigiFunkWindow(QMainWindow):
             f"<span style='color:{dot}'>●</span> {status.network.upper()} · {state_text}"
             + (f" · {extra}" if extra else ""))
         self.render_link(status, lang)
+        self.render_record_button()
         self.clock_label.setText(datetime.now().strftime("%H:%M"))
         self.menu_button.setText(tr("menu", lang))
 
@@ -1626,7 +1682,7 @@ class DigiFunkWindow(QMainWindow):
 
                 mode += " · " + tr("cb.back_to", lang, channel=back_label(self.radio.return_channel))
             recorder = self._recording()
-            if recorder is not None:
+            if recorder is not None and not getattr(recorder, "free", False):
                 mode += " · " + tr("rnd.rec_running", lang, minutes=max(1, -(-int(recorder.remaining_seconds()) // 60)))
             self.mode_label.setText(mode)
 

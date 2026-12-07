@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.1.275 – DigiFunk: Aufnahme-Knopf in der Statusleiste
+
+Wunsch 07.12.2026 („jetzt umsetzen“).
+
+- Neuer runder Knopf zwischen Verbindungsampel und Uhr, nur Symbol: **roter Punkt** (ruhig) startet
+  eine Aufnahme, währenddessen **blinkt ein Stopp-Symbol**; Stopp speichert sofort und meldet kurz
+  „Aufnahme gespeichert (Aufnahme_2026-12-07_19-05-30.wav)“, danach wieder der rote Punkt.
+- Datei `Mitschnitte/Aufnahme_<Datum>_<Uhrzeit>.wav` (ohne Rufzeichen). Aufgenommen wird alles, was
+  zu hören ist, und die eigenen Durchgänge – nur der Sende-Ton, nie das offene Mikrofon im Raum.
+  Ohne Ton keine Datei; Sicherheitsgrenze 4 Stunden.
+- Dieselbe gekapselte Technik wie die Aufzeichnung der Funkrunden (`round_recorder.py`,
+  `start_free`), nichts doppelt. Der Knopf beendet auch eine laufende Runden-Aufzeichnung.
+- Die frei belegbare Taste „Aufnahme“ macht dasselbe wie der Knopf (bisher: „kommt später“).
+- Tests: `tests/test_digifunk_aufnahme_021275.py`; `test_digifunk_rundenaufnahme_021248.py` angepasst.
+
 ## 0.2.1.274 – DigiFunk: TG-Wechsel ansagen
 
 Wunsch 07.12.2026 („jetzt umsetzen“).

@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.274. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.275. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -82,6 +82,8 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 - [ ] **0.2.1.265 Scanner:** Favoriten → Aktivität: stimmt die Anzeige mit dem BM-Dashboard? Scanner ein: springt hin, nach Stille zurück, verpasst wie viel vom Anfang? Stört er beim eigenen QSO?
 - [ ] **0.2.1.267 Rauschfilter:** Audio → Sende-Rauschfilter ein; mit Lüfter/Radio im Raum auf TG 9990 sprechen, ein/aus vergleichen: Rauschen weg, Stimme natürlich, Anfang nicht abgeschnitten?
 - [ ] **0.2.1.268 Bluetooth:** Einstellungen → Bluetooth-Headset: Suchen, Verbinden klappt? Headset unter Audio wählbar, Ton (Papagei 9990)? Taste ein → sendet, nochmal → aus?
+- [ ] **0.2.1.275 Aufnahme-Knopf:** roter Punkt → Stopp blinkt → Stopp: „gespeichert“? Datei in `Mitschnitte/` anhören:
+      Gegenstation und eigene Durchgänge drin, kein Raumgeräusch zwischen den Durchgängen?
 - [ ] **0.2.1.274 TG-Ansage:** Einstellungen → Quittung „Sprache“; TG wechseln (FAV, Ziffernfeld, Hinwechseln) → hörst du
       „TG … Name“? Bei „Anzeige“ still? Stört die Ansage beim Empfang?
 - [ ] **0.2.1.273 Beobachten:** Meldung zeigt „Hinwechseln: TG …“ → wechselt, „zurück“ führt zurück?
@@ -98,9 +100,6 @@ Zurzeit keine.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **Aufnahme-Knopf in der Statusleiste (07.12.):** nur Symbol, zwischen Ampel und Uhr: roter Punkt (ruhig) → Aufnahme
-      läuft, Stopp-Symbol blinkt → Stopp speichert (Datum/Uhrzeit, kurz „gespeichert“) → wieder roter Punkt. Gegenstationen + eigene
-      Durchgänge (nur TX-Ton, kein Raummikrofon) – dieselbe gekapselte Aufzeichnung wie die Funkrunden, nichts doppelt.
 - [ ] **Menü in zwei Ebenen (07.12., entschieden):** Meine Gruppen, Logbuch, Runden, Funkfreunde, Ausguck,
       Aufnahmen, Aktivität, Einstellungen → Klang, Sprachhilfe, Anzeige, Updates, Einrichtung, Funkbetrieb, Tasten,
       System (je 4×2). Zuordnung: Konzept.

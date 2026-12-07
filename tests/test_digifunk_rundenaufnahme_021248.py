@@ -114,8 +114,10 @@ def test_window_records_round_and_saves(qt, tmp_path):  # noqa: F811
 
 def test_record_key_stops_early_and_close_finishes(qt, tmp_path):  # noqa: F811
     window, backend, _radio, _clock = window_with_recorder(tmp_path)
-    window.trigger(Action.RECORD)
-    assert window.message_label.text() == "Kommt in einem späteren Schritt."   # ohne Aufnahme wie bisher
+    window.trigger(Action.RECORD)                    # seit 0.2.1.275: freie Aufnahme an …
+    assert window.message_label.text() == "Aufnahme läuft …"
+    window.trigger(Action.RECORD)                    # … und wieder aus
+    assert window.message_label.text() == "Aufnahme beendet – nichts zu hören, keine Datei."
     window.check_rounds(at(19, 30))
     window.trigger(Action.RECORD)
     assert not backend.recorder.active

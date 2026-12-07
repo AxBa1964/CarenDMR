@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.274
+# CarenDMR 0.2.1.275
+
+DigiFunk: Aufnahme-Knopf in der Statusleiste – roter Punkt startet, blinkendes Stopp speichert.
+
+Aus 0.2.1.274:
 
 DigiFunk: Jeder TG-Wechsel wird angesagt, wenn die Quittung auf Sprache steht.
 
