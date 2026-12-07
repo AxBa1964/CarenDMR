@@ -220,8 +220,11 @@ Noch offen: Maße der Teile am Gerät messen.
   - Lochabstand waagrecht: Innenkante–Innenkante 153,8 mm → **Mitte–Mitte 156,6 mm** (gerechnet).
   - Lochabstand senkrecht: Außenkante–Außenkante 117,8 mm → **Mitte–Mitte 115,0 mm** (gerechnet,
     passt zur Notiz „115“ auf der Skizze).
-  - Noch offen: Sichtbereich und Rand zur Glaskante; Lage des Glases zur Platine/zu den Löchern
-    (mittig?); Platinenbreite; Lage HDMI/Micro-USB und HDMI-Steckerlänge.
+  - Schwarzer Rand auf dem Glas (von vorn, Gebrauchslage): links 4, rechts 7, oben 4, unten 9 mm →
+    **Sichtbereich 154 × 87 mm** (gerechnet; passt zu üblichen 7"-Panels mit ca. 154,2 × 85,9 mm
+    aktiver Fläche). Ausschnitt in der Blende nicht mittig zum Glas.
+  - Noch offen: Lage des Glases zur Platine/zu den Löchern (mittig?); Platinenbreite; Lage
+    HDMI/Micro-USB und HDMI-Steckerlänge.
   - Von vorn gesehen sitzen HDMI und die zwei Micro-USB (Touch, Power) oben rechts.
 - Stil-Vorbild (07.12.): Mobilfunkgerät mit Display links, Tasten/Regler/Lautsprecher rechts,
   Klappbügel – nur die Form, keine fremden Logos oder Namen.
