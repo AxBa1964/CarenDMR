@@ -99,6 +99,8 @@ Zurzeit keine.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
+- [ ] **Menü ohne „Programm beenden“ (07.12.):** Knopf unten links weg; „Schließen“ heißt „Zurück“ wie auf
+      den Seiten. Beenden bleibt unter System (`window.py` MenuDialog); Notausgang R1 + R6 zum Desktop.
 - [ ] **Kachel „Kontakte“ umbenennen (07.12.):** Vorschlag Nutzer „Funkbetrieb“; Rückfrage offen, s. Chat.
 - [ ] **Sprachassistent, später (06.12.):** Befehle nach dem Pi-Test erweitern; openWakeWord nur bei vielen Fehlauslösungen.
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).
