@@ -40,6 +40,15 @@ notepad config\ysf.local.json
   oder `"63;37"` – erste = Heimat-DG-ID, weitere = mithören. Leer lassen bei klassischen Reflektoren.
   CarenDMR sendet sie nach jeder Abfrage als `YSFO` (wie YSFGateway).
 - Ton: wie bei DMR auf dem gewählten Gerät (`config/audio.local.json`), sonst Standardgerät (0.2.1.289).
+- **Pi-Test 07.12.2026 (0.2.1.289): Empfang mit Ton geht** – YSF 26200 mit `"options": "63;76;79"`, DG5NFY
+  auf DG-ID 76 gehört. Erfahrungen dabei:
+  - Ohne `options` setzt ein Multi-Stream-/YCS-Server einen in seine Vorgabe-Gruppe (YCS262 = 26201: DG-ID 62,
+    im Dashboard „Repeater Online“ gesehen). Man hört **nur die eingetragenen DG-IDs** – Aktivität in anderen
+    Gruppen (dort z. B. 79 DL-Nordwest) kommt nicht an.
+  - Die Konsole und DigiFunk können nicht gleichzeitig laufen: DigiFunk belegt die Soundkarte, die Konsole
+    meldet dann „Wiedergabegerät konnte nicht geöffnet werden“.
+  - Dashboards: 26200 https://ysf-deutschland.de (Last Heard, Repeater/Hotspots), 26201
+    https://ycs262.xreflector.net (REPEATER, ACTIVITY, DG-ID-LIST).
 
 Beispiel **YSF 26200 „DE-Deutschland“** (ysf-deutschland.de, Multi-Stream). Adresse laut Pi-Star
 `YSF_Hosts.txt` vom 07.12.2026: `85.215.138.68`, Port `42000`. DG-IDs laut `ysf-deutschland.de/dgid.php`
