@@ -76,10 +76,12 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 - [ ] **0.2.1.260 Ampel:** Statusleiste „● 42 ms“ grün? WLAN kurz trennen → gelb/rot mit Grund, danach wieder grün?
 - [ ] **0.2.1.261 Mitschnitte:** Taste mit „Nochmal hören“ belegen: letzter Durchgang sauber? Audio → Mitschnitte → Abspielen/Stopp.
 - [ ] **0.2.1.262 Serverwechsel:** Einstellungen → ein; in `brandmeister.local.json` testweise master1 eintragen: Anmeldung ok, TGs kommen? (Analyse A5)
-- [ ] **0.2.1.263 Beobachten:** Pi 07.12.: Meldung kommt. Offen: Last/Datenmenge des Feeds über Stunden (Analyse A3)
+- [ ] **0.2.1.263 Beobachten:** Pi 07.12.: Meldung kommt; Feed läuft dauernd ohne Haken, RAM 6,8 von 8 GB frei, Karte 47 von 58 GB frei.
+      Offen nur: CPU-Temperatur nach Stunden (Systeminfo).
 - [ ] **0.2.1.264 Standort:** Einstellungen → Locator eintragen, DigiFunk neu starten; erscheint die Station auf aprs.fi oder im BM-Dashboard mit Standort? (Analyse A19)
 - [ ] **0.2.1.265 Scanner:** Favoriten → Aktivität: stimmt die Anzeige mit dem BM-Dashboard? Scanner ein: springt hin, nach Stille zurück, verpasst wie viel vom Anfang? Stört er beim eigenen QSO?
-- [ ] **0.2.1.266 Wasserfall:** Aktivität → Ansicht Wasserfall, Zeitraum umschalten: lesbar auf 1024×600? „Immer mitschreiben“ ein – CPU/Datenmenge über Stunden?
+- [ ] **0.2.1.266 Wasserfall:** Favoriten → Aktivität / Scanner → Ansicht Wasserfall, Zeitraum umschalten: lesbar auf 1024×600?
+      Last: Feed läuft durch Beobachten schon dauernd, Pi 07.12. unauffällig (siehe 0.2.1.263).
 - [ ] **0.2.1.267 Rauschfilter:** Audio → Sende-Rauschfilter ein; mit Lüfter/Radio im Raum auf TG 9990 sprechen, ein/aus vergleichen: Rauschen weg, Stimme natürlich, Anfang nicht abgeschnitten?
 - [ ] **0.2.1.268 Bluetooth:** Einstellungen → Bluetooth-Headset: Suchen, Verbinden klappt? Headset unter Audio wählbar, Ton (Papagei 9990)? Taste ein → sendet, nochmal → aus?
 - [ ] **0.2.1.273 Beobachten:** Meldung zeigt „Hinwechseln: TG …“ → wechselt, „zurück“ führt zurück?
