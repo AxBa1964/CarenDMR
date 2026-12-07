@@ -102,9 +102,12 @@ Zurzeit keine.
 - [ ] **Aufnahme-Knopf in der Statusleiste (07.12.):** nur Symbol, zwischen Ampel und Uhr: roter Punkt (ruhig) → Aufnahme
       läuft, Stopp-Symbol blinkt → Stopp speichert (Datum/Uhrzeit, kurz „gespeichert“) → wieder roter Punkt. Gegenstationen + eigene
       Durchgänge (nur TX-Ton, kein Raummikrofon) – dieselbe gekapselte Aufzeichnung wie die Funkrunden, nichts doppelt.
-- [ ] **Menü ohne „Programm beenden“ (07.12.):** Knopf weg, „Schließen“ → „Zurück“; Beenden bleibt unter System.
-- [ ] **Kachel „Kontakte“ → „Funkbetrieb“, Symbol Funkmast (07.12.):** Inhalt klären – lädt heute nur Kontakte.
-- [ ] **Menü ordnen (07.12., Idee):** Audio, Tasten, System, Einstellungen unter einem Bereich zusammenfassen?
+- [ ] **Menü neu ordnen (07.12.):** wie beim Handy – Hauptkacheln Favoriten, Logbuch, Funkrunden, Freunde, Einstellungen;
+      „Einstellungen“ öffnet zweite Kachelseite (Audio, System, Einstellungen, Tasten?), Prinzip durchziehen. Ohne
+      „Programm beenden“, „Schließen“ → „Zurück“. Offen: Tasten wohin, Belegung der freien Kacheln.
+- [ ] **Kachel „Kontakte“ → „Freunde“ (07.12.):** heute lädt sie nur die Kontaktliste neu (→ künftig unter System).
+      Neu: eigene Freundesliste (z. B. DO4ADK = Andreas; Name aus Kontaktliste, QRZ.com prüfen), je Freund „melden,
+      wenn online“. Technik wie Beobachten, aber getrennte Liste (Beobachten = Diplome/Sonderstationen).
 - [ ] **TG-Wechsel ansagen (07.12.):** jeder Wechsel „TG 26486 …“; nur bei „Quittung: Sprache/beides“, kein neuer Schalter.
 - [ ] **Sprachassistent, später (06.12.):** Befehle nach dem Pi-Test erweitern; openWakeWord nur bei vielen Fehlauslösungen.
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).
@@ -123,9 +126,8 @@ Zurzeit keine.
 
 ### Ideensammlung 06.12.2026 – Gesamtliste nach Nutzen und Aufwand
 
-Ziel: „richtig guter DMR-Client“, später weitere digitale Sprachbetriebsarten. Reihenfolge =
-Vorschlag (Nutzen hoch und Aufwand klein zuerst); Nummern bleiben fest, Erledigtes fällt heraus. Bewertung Claude: **Nutzen / Aufwand**;
-(N) = Idee Nutzer, (C) = Ergänzung Claude. Analysen A…: `docs/DIGIFUNK_IDEEN_ANALYSE.md`.
+Ziel: „richtig guter DMR-Client“. Reihenfolge = Nutzen hoch/Aufwand klein zuerst; Nummern fest, Erledigtes fällt heraus.
+Bewertung **Nutzen / Aufwand**; (N) = Nutzer, (C) = Claude. Analysen: `docs/DIGIFUNK_IDEEN_ANALYSE.md`.
 
 10. [ ] **Statistik und Diplome** (C) – mittel / mittel: Länder (Kontakte), Sendezeit, QSO-Zahl, „neues Land!“.
 14. [ ] **Themes „im Stil von“ Icom/Yaesu** (N) – mittel / mittel: Farben/Anordnung, keine Logos oder Markennamen.
@@ -135,11 +137,9 @@ Vorschlag (Nutzen hoch und Aufwand klein zuerst); Nummern bleiben fest, Erledigt
         `carendmr/ysf` (Konsole, `docs/YSF.md`), Einbau in DigiFunk offen; danach **M17** (Codec 2);
         FM teils vorhanden (`carendmr/svxreflector`); D-STAR nur mit DVSI-Stick (Entscheidung 06.12.2026).
 
-Ohne Nummer (Aufgabe Nutzer): eigene, schönere Kachel-Symbole – `carendmr/digifunk/icons/<name>.png`
-legen, ersetzt das SVG.
+Ohne Nummer (Aufgabe Nutzer): eigene Kachel-Symbole als `carendmr/digifunk/icons/<name>.png` (ersetzt SVG).
 
-Leitlinie: Barrierefreiheit (Ansagen, Sprachsteuerung), Update aus dem Menü und Bedienung ohne
-Codeplug sind der Vorsprung gegenüber anderen Geräten – bei jeder neuen Funktion mitdenken.
+Leitlinie: Barrierefreiheit, Update aus dem Menü und Bedienung ohne Codeplug sind der Vorsprung – immer mitdenken.
 
 ## Zurückgestellt (nur auf ausdrückliche Nachfrage)
 
