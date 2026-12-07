@@ -351,7 +351,7 @@ Einstellungen.
 
 Logbuch-Einstellungen (QRZ) bleiben im Logbuch, Runden-Einstellungen in den Runden.
 
-### Spektrum in der Hauptansicht (Wunsch 07.12.2026, Entwurf Claude – noch nicht entschieden)
+### Spektrum in der Hauptansicht (Wunsch 07.12.2026, Entwurf Claude, vom Nutzer bestätigt)
 
 DMR hat kein HF-Spektrum; gezeigt wird die Belegung der TGs aus dem BrandMeister-Last-Heard-Feed
 (dieselben Daten wie Aktivität/Scanner und Wasserfall seit 0.2.1.265/266).
@@ -373,7 +373,7 @@ DMR hat kein HF-Spektrum; gezeigt wird die Belegung der TGs aus dem BrandMeister
   Farbe: grau = ruhig, gold = war Betrieb, grün (pulsierend) = läuft gerade.
 - **Nur echte QSOs:** Durchgänge unter 3 s zählen nicht (wie „kurze Durchgänge“ 0.2.1.244).
 - **TG-Liste:** neue eigene Liste „Aktivität“, Vorgabe = Favoriten; bearbeiten unter Kachel „Aktivität“.
-- Vorschlag: Balken antippen = auf die TG wechseln („Hinwechseln“ wie Beobachten); Screenreader-Text
+- **Entschieden 07.12.:** Balken antippen = auf die TG wechseln („Hinwechseln“ wie Beobachten); Screenreader-Text
   je Balken „TG 262: läuft gerade, 12 % belegt“.
 - Last: Der Feed muss dafür dauernd laufen („Immer mitschreiben“) – erst Pi-Test 0.2.1.266 (CPU/Daten).
 

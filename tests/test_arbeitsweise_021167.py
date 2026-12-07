@@ -19,4 +19,4 @@ def test_offene_punkte_bleiben_kurz() -> None:
 
 def test_digifunk_punkte_bleiben_kurz() -> None:
     lines = (ROOT / "docs" / "offene-punkte-digifunk.md").read_text(encoding="utf-8").splitlines()
-    assert len(lines) <= 150, len(lines)
+    assert len(lines) <= 250, len(lines)   # 150 → 250 (Nutzer 07.12.2026: keine technische Grenze)

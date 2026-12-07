@@ -3,7 +3,7 @@
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
 Version 0.2.1.273. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
-Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
+Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
 `docs/DIGIFUNK_PI_EINRICHTUNG.md`, Entscheidungen in `docs/DECISIONS.md` (ADR-0021).
 
@@ -104,7 +104,7 @@ Zurzeit keine.
       System (je 4×2). Zuordnung: Konzept.
 - [ ] **Hauptansicht: Reiter „Zuletzt gehört“ / „Spektrum“ (07.12.):** Reiter 1/2 senkrecht links am unteren Block;
       Spektrum = ein Balken je TG der neuen Liste „Aktivität“ (Vorgabe: Favoriten), Nummer hochkant; hebt nur
-      Durchgänge über 3 s hervor. Entwurf: Konzept, „Spektrum in der Hauptansicht“. Vorher Pi-Test 0.2.1.266 (CPU).
+      Durchgänge über 3 s hervor; Antippen wechselt hin. Konzept, „Spektrum in der Hauptansicht“. Vorher Pi-Test 0.2.1.266 (CPU).
 - [ ] **Kachel „Kontakte“ → „Funkfreunde“ (07.12.):** heute lädt sie nur die Kontaktliste neu (→ künftig unter System).
       Neu: eigene Freundesliste (z. B. DO4ADK = Andreas; Name aus Kontaktliste, QRZ.com prüfen), je Freund „melden,
       wenn online“. Technik wie Beobachten, aber getrennte Liste (Beobachten = Diplome/Sonderstationen).
