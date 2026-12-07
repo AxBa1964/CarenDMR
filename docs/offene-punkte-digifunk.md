@@ -100,7 +100,8 @@ Zurzeit keine.
 ## 3. Wünsche (nach „jetzt umsetzen")
 
 - [ ] **Aufnahme-Knopf in der Statusleiste (07.12.):** nur Symbol, zwischen Ampel und Uhr: roter Punkt (ruhig) → Aufnahme
-      läuft, Stopp-Symbol blinkt → Stopp speichert (Datum/Uhrzeit, kurz „gespeichert“) → wieder roter Punkt. Runden-Aufzeichnung nutzen.
+      läuft, Stopp-Symbol blinkt → Stopp speichert (Datum/Uhrzeit, kurz „gespeichert“) → wieder roter Punkt. Gegenstationen + eigene
+      Durchgänge (nur TX-Ton, kein Raummikrofon) – dieselbe gekapselte Aufzeichnung wie die Funkrunden, nichts doppelt.
 - [ ] **Menü ohne „Programm beenden“ (07.12.):** Knopf weg, „Schließen“ → „Zurück“; Beenden bleibt unter System.
 - [ ] **Kachel „Kontakte“ → „Funkbetrieb“, Symbol Funkmast (07.12.):** Inhalt klären – lädt heute nur Kontakte.
 - [ ] **Menü ordnen (07.12., Idee):** Audio, Tasten, System, Einstellungen unter einem Bereich zusammenfassen?
@@ -126,8 +127,7 @@ Ziel: „richtig guter DMR-Client“, später weitere digitale Sprachbetriebsart
 Vorschlag (Nutzen hoch und Aufwand klein zuerst); Nummern bleiben fest, Erledigtes fällt heraus. Bewertung Claude: **Nutzen / Aufwand**;
 (N) = Idee Nutzer, (C) = Ergänzung Claude. Analysen A…: `docs/DIGIFUNK_IDEEN_ANALYSE.md`.
 
-10. [ ] **Statistik und Diplome** (C) – mittel / mittel: Länder (aus den Kontakten), Sendezeit, QSO-Zahl,
-        Ansage „neues Land!“.
+10. [ ] **Statistik und Diplome** (C) – mittel / mittel: Länder (Kontakte), Sendezeit, QSO-Zahl, „neues Land!“.
 14. [ ] **Themes „im Stil von“ Icom/Yaesu** (N) – mittel / mittel: Farben/Anordnung, keine Logos oder Markennamen.
 15. [ ] **Menü: Nummernliste (Yaesu-Art)** (N) – gering–mittel / klein: zweite Ansicht neben den Kacheln,
         passt zu Ansagen.
