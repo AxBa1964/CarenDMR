@@ -104,10 +104,15 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
-Zurzeit keine.
+- [ ] **Aufnahme klingt hakelig (Pi 07.12., 0.2.1.275):** vermutlich die Aufnahme selbst, nicht die Gegenstation:
+      `round_recorder._append` misst Lücken nach der Uhrzeit; kommen Netzpakete (je 60 ms Ton) verspätet, fügt es
+      Stille ein (Toleranz nur 20 ms), Pakete im Pulk holen nichts auf → kleine Lücken mitten im Satz. Vorschlag:
+      Stille nur zwischen Durchgängen (Lücke ≥ 0,5 s), innerhalb eines Durchgangs lückenlos aneinanderhängen.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
+- [ ] **Statusleiste (Pi 07.12.):** Verbindungsampel (● 18 ms) direkt hinter „verbunden“ statt nach rechts
+      abgesetzt (`window.py`: Zustandstext nimmt den ganzen Platz, Ampel landet rechts).
 - [ ] **Sprachassistent, später (06.12.):** Befehle nach dem Pi-Test erweitern; openWakeWord nur bei vielen Fehlauslösungen.
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).
 
