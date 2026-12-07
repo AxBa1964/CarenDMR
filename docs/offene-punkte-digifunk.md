@@ -98,7 +98,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 - [ ] **Rufzeichen nur in Großbuchstaben (07.12.):** am Gerät **und in der Web-Verwaltung** überall, wo ein
       Rufzeichen eingegeben wird (auch Suchfelder, Logbuch, Beobachten, Sperren), automatisch groß, ohne Umschalttaste.
 - [ ] **Eingabemasken (07.12.):** am Gerät **und im Web** Felder mit festem Format (z. B. Uhrzeit der Funkrunden
-      als „19:00“) mit Maske, nur gültige Zeichen zulassen; heute geht z. B. „19 ABC“.
+      als „19:00“) mit Maske; Bildschirmtastatur zeigt dort nur Ziffern (heute auch A, B, C … – „19 ABC“ geht).
 - [ ] **FAV-Knöpfe ohne Nummer (07.12.):** „91 World“ statt „1: 91 World“ – die Lage zeigt die Nummer.
 - [ ] **TG eingeben per Knopf (07.12.):** in der Hauptansicht ein Knopf „TG …“ → Ziffernfeld → wechseln
       (heute nur per Ziffer an der Tastatur, `window.py` NumberPad).
