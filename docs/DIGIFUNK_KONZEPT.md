@@ -325,7 +325,7 @@ Hauptansicht, Unterseiten und Dialoge sind graue Knopfraster.
     Hauptansicht (STUMM, PTT, −/+, FAV 1–4), Ziffernfeld, Tastatur. Erst so beginnen, einzelne
     Knöpfe danach nach Ansicht am Pi anpassen.
 
-### Menü in zwei Ebenen wie beim Handy (Wunsch 07.12.2026, entschieden 07.12.)
+### Menü in zwei Ebenen wie beim Handy (Wunsch 07.12.2026, entschieden 07.12., umgesetzt 0.2.1.277)
 
 Ebene 1 Hauptmenü, Ebene 2 Kachelseite „Einstellungen“, ab Ebene 3 Listen nach Themen gruppiert wie
 heute. Kein „Programm beenden“ im Menü (bleibt unter System bzw. R1+R6 lang), „Schließen“ → „Zurück“.

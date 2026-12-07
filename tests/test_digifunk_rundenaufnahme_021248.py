@@ -163,7 +163,7 @@ def test_favorites_page_without_rounds_button(qt, tmp_path):  # noqa: F811
     favorites = window.build_page("favorites")
     assert not hasattr(favorites, "rounds_button")
     page = window.build_page("rounds")
-    assert page.windowTitle() == "Funkrunden"
+    assert page.windowTitle() == "Runden"                 # Name seit 0.2.1.277
     window.close()
 
 

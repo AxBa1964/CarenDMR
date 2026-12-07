@@ -1,5 +1,29 @@
 # Changelog
 
+## 0.2.1.277 – DigiFunk: Menü in zwei Ebenen wie beim Handy
+
+Wünsche 07.12.2026 („jetzt umsetzen“); Namen vom Nutzer bestätigt.
+
+- **Hauptmenü (4×2):** Meine Gruppen (Favoriten) · Logbuch · Runden · Funkfreunde · **Ausguck**
+  (Rufzeichen beobachten, bisher unter Einstellungen) · **Aufnahmen** (neu) · **Aktivität** (Aktivität/Scanner,
+  bisher unter Favoriten) · **Einstellungen**.
+- **Einstellungen** öffnet eine zweite Kachelseite (4×2): Klang · Sprachhilfe · Anzeige · Updates · Einrichtung ·
+  Funkbetrieb · Tasten · System. Darunter die Listen wie bisher, je Kachel nur ihr Thema:
+  - Klang: Lautstärke, Tiefen/Höhen, AGC, Mikrofon, Rauschfilter, Geräte, Bluetooth-Headset.
+  - Sprachhilfe: Sprachassistent, Weckwort, Echo, Quittung. Anzeige: Sprache, Nachtbetrieb.
+  - Updates: Systeminfo, nach Updates suchen, installieren.
+  - Einrichtung: Ersteinrichtung, Kontakte aktualisieren, Standort, Serverwechsel, Web-Verwaltung.
+  - Funkbetrieb: Sendezeit-Vorwarnung, kurze Durchgänge, Sperrliste.
+  - System: Pakete und Sicherung (bisher unter Favoriten), Autostart, Gerätebetrieb, Beenden-Leiste.
+- Menü ohne „Programm beenden“ (steht unter Einstellungen → System, R1 + R6 lang bleibt); „Schließen“ heißt
+  „Zurück“ wie auf allen Seiten. Zurück aus einer Seite führt eine Ebene hoch, mit dem Fokus auf der Kachel.
+- **Aufnahmen:** Aufnahmen vom roten Knopf und von Funkrunden (`Mitschnitte/`) abspielen, stoppen, löschen;
+  „Einzelne Durchgänge …“ öffnet die bisherigen Mitschnitte („Nochmal hören“).
+- Neue Kachelsymbole (Fernglas, Aufnahme, Balken, Funkmast …); jede Seite trägt Farbe und Symbol ihrer Kachel.
+  Hinweistexte nennen die neuen Wege (z. B. „Menü → Einstellungen → Einrichtung“).
+- Tests: `tests/test_digifunk_menue_ebenen_021277.py`; Menü-, Kachel-, Zurück-, System-, Pakete- und
+  Scanner-Tests auf die neue Aufteilung umgestellt.
+
 ## 0.2.1.276 – DigiFunk: Funkfreunde statt Kachel „Kontakte“
 
 Wunsch 07.12.2026 („jetzt umsetzen“).

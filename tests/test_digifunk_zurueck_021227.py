@@ -11,7 +11,8 @@ class FakeMenu:
     script: list[str] = []
     focus_seen: list[str] = []
 
-    def __init__(self, _parent, _language, _contacts=None, focus="favorites", status=None):
+    def __init__(self, _parent, _language, _contacts=None, focus="favorites", status=None,
+                 tiles=(), title_key="menu"):
         FakeMenu.focus_seen.append(focus)
         self.choice = ""
 
@@ -40,9 +41,20 @@ def run_menu(monkeypatch, window, script, page_results):
 
 def test_back_from_page_returns_to_menu_with_focus(qt, tmp_path, monkeypatch):  # noqa: F811
     window, _backend, _panel, _hw = make_panel_window(tmp_path)
-    opened = run_menu(monkeypatch, window, ["system", "audio", "close"], [True, True])
-    assert opened == ["system", "audio"]
-    assert FakeMenu.focus_seen == ["favorites", "system", "audio"]   # Fokus auf dem Eintrag
+    opened = run_menu(monkeypatch, window, ["logbook", "rounds", "close"], [True, True])
+    assert opened == ["logbook", "rounds"]
+    assert FakeMenu.focus_seen == ["favorites", "logbook", "rounds"]   # Fokus auf dem Eintrag
+    window.close()
+
+
+def test_settings_tiles_are_second_level(qt, tmp_path, monkeypatch):  # noqa: F811
+    """0.2.1.277: Einstellungen → Kachelseite; Zurück aus einer Seite → Einstellungen, dann Hauptmenü."""
+    window, _backend, _panel, _hw = make_panel_window(tmp_path)
+    opened = run_menu(monkeypatch, window, ["settings", "system", "sound", "close", "close"], [True, True])
+    assert opened == ["system", "sound"]
+    assert FakeMenu.focus_seen == ["favorites", "sound", "system", "sound", "settings"]
+    opened = run_menu(monkeypatch, window, ["settings", "keys"], [False])      # Seite schließt ab
+    assert opened == ["keys"] and FakeMenu.focus_seen == ["favorites", "sound"]
     window.close()
 
 
@@ -61,7 +73,7 @@ def test_closing_window_from_page_does_not_reopen_menu(qt, tmp_path, monkeypatch
         window.close()
         return True
 
-    FakeMenu.script = ["system", "audio"]
+    FakeMenu.script = ["logbook", "rounds"]
     FakeMenu.focus_seen = []
     monkeypatch.setattr(window_module, "MenuDialog", FakeMenu)
     monkeypatch.setattr(window, "open_page", page_closes_window)
@@ -96,9 +108,9 @@ def test_open_page_reports_back(qt, tmp_path, monkeypatch):  # noqa: F811
 
 
 def test_menu_dialog_focus_entry(qt):  # noqa: F811
-    menu = window_module.MenuDialog(None, "de", focus="system")
-    assert menu.focusWidget() in (None, menu.buttons["system"])
+    menu = window_module.MenuDialog(None, "de", focus="watch")
+    assert menu.focusWidget() in (None, menu.buttons["watch"])
     menu.show()
     qt.processEvents()
-    assert menu.focusWidget() is menu.buttons["system"]
+    assert menu.focusWidget() is menu.buttons["watch"]
     menu.reject()

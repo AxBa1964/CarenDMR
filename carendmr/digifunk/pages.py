@@ -237,8 +237,12 @@ class AudioPage(Page):
     TILE = "audio"
 
     def __init__(self, parent: QWidget | None, language: str, radio, audio: AudioControls | None,
-                 volume_step: int = 10, settings=None) -> None:
-        super().__init__(parent, language, tr("page.audio", language))
+                 volume_step: int = 10, settings=None, *, bluetooth=None, sound_tile: bool = False) -> None:
+        # 0.2.1.277: als Kachel „Klang“ (Einstellungen) mit Bluetooth-Headset; die Mitschnitte
+        # stehen dann unter der Kachel „Aufnahmen“ im Hauptmenü.
+        super().__init__(parent, language, tr("tile.sound" if sound_tile else "page.audio", language),
+                         tile="sound" if sound_tile else None)
+        self.bluetooth = bluetooth
         self.radio = radio
         self.audio = audio
         self.volume_step = volume_step
@@ -283,7 +287,11 @@ class AudioPage(Page):
         tone.addWidget(self.noise_button, 1)
         for button in (self.bass_button, self.treble_button, self.noise_button):
             button.setVisible(settings is not None)
-        self.clips_button.setVisible(settings is not None and radio.clips() is not None)
+        self.clips_button.setVisible(settings is not None and radio.clips() is not None and not sound_tile)
+        self.bluetooth_button = QPushButton(tr("set.bluetooth", language))   # Headset (0.2.1.268)
+        self.bluetooth_button.clicked.connect(self.open_bluetooth)
+        self.bluetooth_button.setVisible(bluetooth is not None and settings is not None)
+        column.addWidget(self.bluetooth_button)        # eigene Zeile, sonst abgeschnitten
 
         if audio is None:
             note = QLabel(tr("audio.unavailable", language))
@@ -389,6 +397,16 @@ class AudioPage(Page):
         updated = self.settings.update(**{name: value})
         rx_output.set_tone(updated.rx_bass_db, updated.rx_treble_db)
         self.refresh()
+
+    def open_bluetooth(self) -> None:
+        if self.bluetooth is None or self.settings is None:
+            return
+        page = BluetoothPage(self, self.language, self.bluetooth, self.settings)
+        if self.isFullScreen():
+            page.show_fullscreen_like(self)
+        page.exec()             # Zurück führt wieder auf Klang
+        self.refresh()
+        self.bluetooth_button.setFocus()
 
     def open_clips(self) -> None:
         clips = self.radio.clips()
@@ -639,8 +657,14 @@ class SystemPage(Page):
                  on_setup: Callable[[], None] | None = None, autostart=None,
                  settings_page: Callable[[QWidget], "Page"] | None = None,
                  device_mode=None, on_contacts: Callable[[], None] | None = None,
-                 contacts_text: Callable[[], str] | None = None) -> None:
-        super().__init__(parent, language, tr("page.system", language))
+                 contacts_text: Callable[[], str] | None = None, section: str = "",
+                 packages_page: Callable[[QWidget], "Page"] | None = None) -> None:
+        # 0.2.1.277: ``section`` „updates“ (Systeminfo, Updates) oder „system“ (Pakete und
+        # Sicherung, Start, Beenden) für die Kacheln unter Einstellungen; leer = alles.
+        self.section = section
+        super().__init__(parent, language, tr(f"tile.{section}" if section else "page.system", language),
+                         tile=section or None)
+        self.packages_page = packages_page
         self.on_contacts = on_contacts
         self.contacts_text = contacts_text
         self.device_mode = device_mode
@@ -685,11 +709,26 @@ class SystemPage(Page):
         self.device_button.clicked.connect(self.toggle_device_mode)
         # Nach Gruppen (Wunsch 06.12.): Gerät, Updates, Start – darunter fest die Leiste
         # „Beenden“ mit allen Knöpfen, die DigiFunk oder den Pi beenden (immer sichtbar).
-        groups = (
-            ("sys.group.device", (self.info_button, self.settings_button, setup)),
-            ("sys.group.updates", (self.check_button, self.install_button, self.contacts_button)),
-            ("sys.group.start", (self.autostart_button, self.device_button)),
-        )
+        self.packages_button = QPushButton(tr("page.packages", language))     # bisher unter Favoriten
+        self.packages_button.clicked.connect(self.open_packages)
+        self.packages_button.setVisible(packages_page is not None)
+        if section == "updates":
+            groups = (("sys.group.info", (self.info_button,)),
+                      ("sys.group.updates", (self.check_button, self.install_button)))
+        elif section == "system":
+            groups = (("sys.group.backup", (self.packages_button,)),
+                      ("sys.group.start", (self.autostart_button, self.device_button)))
+        else:
+            groups = (
+                ("sys.group.device", (self.info_button, self.settings_button, setup)),
+                ("sys.group.updates", (self.check_button, self.install_button, self.contacts_button)),
+                ("sys.group.start", (self.autostart_button, self.device_button)),
+            )
+        for widget in (self.settings_button, setup, self.contacts_button, self.packages_button,
+                       self.info_button, self.check_button, self.install_button,
+                       self.autostart_button, self.device_button):
+            if not any(widget in widgets for _title, widgets in groups):
+                widget.setVisible(False)
         # Je Gruppe eine Zeile (6 Spalten: 3 Knöpfe je 2, 2 Knöpfe je 3) – passt ohne Scrollen.
         for row, (title, widgets) in enumerate(groups):
             heading = QLabel(tr(title, language))
@@ -708,19 +747,36 @@ class SystemPage(Page):
         power.setContentsMargins(0, 0, 0, 0)
         for widget in (restart, quit_button, reboot, shutdown):
             power.addWidget(widget, 1)
-        self.add_bottom_bar(bar)
+        if section != "updates":            # „Beenden“-Leiste: System (und ganze Seite)
+            self.add_bottom_bar(bar)
+        else:
+            bar.setParent(self)
+            bar.hide()
         self._timer = QTimer(self)
         self._timer.timeout.connect(self.poll)
         self._timer.start(JOB_POLL_MS)
         self._update_buttons()
         self._update_autostart()
         self._update_contacts_text()
-        self.info_button.setFocus()
+        (self.packages_button if section == "system" and packages_page is not None
+         else self.autostart_button if section == "system" else self.info_button).setFocus()
 
     def update_contacts(self) -> None:
         if self.on_contacts is not None:
             self.on_contacts()
         self._update_contacts_text()
+
+    def open_packages(self) -> None:
+        if self.packages_page is None:
+            return
+        page = self.packages_page(self)
+        if page is None:
+            self.show_message(tr("not_available", self.language))
+            return
+        if self.isFullScreen():
+            page.show_fullscreen_like(self)
+        page.exec()             # Zurück führt wieder auf System
+        self.packages_button.setFocus()
 
     def _update_contacts_text(self) -> None:
         if self.contacts_text is not None:
@@ -936,8 +992,18 @@ class SettingsPage(Page):
                  voice_state: Callable[[], str] | None = None,
                  tx_limit: Callable[[], int] | None = None, blocklist=None, backlight=None,
                  server_switch=None, callwatch=None, logbook_stations=None, position=None,
-                 bluetooth=None, web=None) -> None:
-        super().__init__(parent, language, tr("page.settings", language))
+                 bluetooth=None, web=None, section: str = "",
+                 on_setup: Callable[[], None] | None = None,
+                 on_contacts: Callable[[], None] | None = None,
+                 contacts_text: Callable[[], str] | None = None) -> None:
+        # 0.2.1.277: ``section`` zeigt nur die Einträge einer Einstellungs-Kachel
+        # (Sprachhilfe, Anzeige, Einrichtung, Funkbetrieb); leer = alles (wie bisher).
+        self.section = section
+        super().__init__(parent, language, tr(f"tile.{section}" if section else "page.settings", language),
+                         tile=section or None)
+        self.on_setup = on_setup
+        self.on_contacts = on_contacts
+        self.contacts_text = contacts_text
         self.settings = settings
         self.web = web
         self.bluetooth = bluetooth
@@ -1027,12 +1093,69 @@ class SettingsPage(Page):
         for widget in (self.server_button, self.server_hint):
             widget.setVisible(server_switch is not None)
             column.addWidget(widget)
+        # Ersteinrichtung und Kontakte (bisher System bzw. Kachel „Kontakte“) – Kachel Einrichtung
+        self.setup_button = QPushButton(tr("sys.setup", language))
+        self.setup_button.clicked.connect(self.start_setup)
+        self.contacts_button = QPushButton(tr("contacts_update", language))
+        self.contacts_button.clicked.connect(self.update_contacts)
+        self.contacts_button.setEnabled(on_contacts is not None)
+        for widget in (self.setup_button, self.contacts_button):
+            widget.setVisible(bool(section))
+            column.addWidget(widget)
         column.addStretch(1)
+        self._hidden: set[int] = set()
+        self._apply_section(column)
         self._timer = QTimer(self)
         self._timer.timeout.connect(self.update_texts)
         self._timer.start(JOB_POLL_MS)
         self.update_texts()
-        self.language_button.setFocus()
+        self._first_visible().setFocus()
+
+    SECTIONS = {
+        "assist": ("voice_button", "wake_button", "echo_button", "feedback_button", "voice_hint", "state_label"),
+        "display": ("language_button", "night_button"),
+        "setup": ("setup_button", "contacts_button", "position_button", "position_hint", "server_button",
+                  "server_hint", "web_button", "web_password_button", "web_label"),
+        "operation": ("tx_warning_button", "tx_limit_label", "min_call_button", "blocklist_button"),
+    }
+    ALL_WIDGETS = ("language_button", "voice_button", "wake_button", "echo_button", "feedback_button",
+                   "voice_hint", "state_label", "tx_warning_button", "tx_limit_label", "min_call_button",
+                   "night_button", "blocklist_button", "watch_button", "web_button", "web_password_button",
+                   "web_label", "bluetooth_button", "position_button", "position_hint", "server_button",
+                   "server_hint", "setup_button", "contacts_button")
+
+    def _apply_section(self, column) -> None:
+        """Einträge einer Kachel in deren Reihenfolge zeigen, alle anderen verbergen."""
+        if not self.section:
+            return
+        shown = self.SECTIONS.get(self.section, ())
+        for name in self.ALL_WIDGETS:
+            widget = getattr(self, name)
+            if name not in shown:
+                widget.setVisible(False)
+                self._hidden.add(id(widget))
+            column.removeWidget(widget)
+        for index, name in enumerate(shown):
+            column.insertWidget(index, getattr(self, name))
+
+    def _first_visible(self) -> QWidget:
+        names = self.SECTIONS.get(self.section, ()) if self.section else ("language_button",)
+        for name in names:
+            widget = getattr(self, name)
+            if isinstance(widget, QPushButton) and id(widget) not in self._hidden and not widget.isHidden():
+                return widget
+        return self.back_button
+
+    def start_setup(self) -> None:
+        if self.on_setup is not None and ConfirmDialog.ask(self, self.language,
+                                                           tr("sys.confirm_setup", self.language)):
+            self.on_setup()
+
+    def update_contacts(self) -> None:
+        if self.on_contacts is not None:
+            self.on_contacts()
+            self.show_message(tr("contacts_running", self.language))
+        self.update_texts()
 
     def _changed(self, **changes) -> None:
         self.settings.update(**changes)
@@ -1051,7 +1174,7 @@ class SettingsPage(Page):
             if self.language in LANGUAGES else LANGUAGES[0]
         self.settings.update(language=other)
         self.language = other
-        title = tr("page.settings", other)
+        title = tr(f"tile.{self.section}" if self.section else "page.settings", other)
         self.setWindowTitle(title)
         self.title_label.setText(title)
         self.back_button.setText(tr("back", other))
@@ -1193,12 +1316,17 @@ class SettingsPage(Page):
     def update_texts(self) -> None:
         current = self.settings.settings
         lang = self.language
+        if self.contacts_text is not None:
+            text = self.contacts_text()
+            if self.contacts_button.text() != text:
+                self.contacts_button.setText(text)
         self.language_button.setText(language_label(lang))
         if self.web is not None:
             running = self.web.running()
             self.web_button.setChecked(running)
             self.web_button.setText(tr("set.web_on" if running else "set.web_off", lang))
-            self.web_password_button.setVisible(self.web.configured())
+            self.web_password_button.setVisible(self.web.configured()
+                                                and id(self.web_password_button) not in self._hidden)
             self.web_label.setText(tr("set.web_hint", lang, address=" · ".join(self.web.addresses()))
                                    if running else tr("set.web_hint_off", lang))
         if self.position is not None:
@@ -1263,10 +1391,139 @@ def clip_text(clip, language: str) -> str:
     return f"{when} · {clip.station} · TG {clip.talkgroup} · {clip.seconds:.0f} s"
 
 
-class ClipsPage(Page):
-    """Audio → Mitschnitte: Durchgänge abspielen, löschen, Löschfrist (0.2.1.261)."""
+def recording_text(item, language: str) -> str:
+    """„07.12. 19:05 · Aufnahme · 12 Min.“ bzw. „… · Funkrunde Abendrunde · 45 s“."""
+    seconds = item.seconds
+    length = f"{seconds / 60:.0f} Min." if seconds >= 120 else f"{seconds:.0f} s"
+    return f"{item.started.strftime('%d.%m. %H:%M')} · {item.title} · {length}"
 
-    TILE = "audio"
+
+class RecordingsPage(Page):
+    """Menü → Aufnahmen: Aufnahmen (Knopf, Funkrunden) abspielen und löschen (0.2.1.277).
+
+    Die einzelnen Durchgänge (Mitschnitte, „Nochmal hören“) über „Einzelne Durchgänge …“.
+    """
+
+    TILE = "recordings"
+    LIST_LIMIT = 60
+
+    def __init__(self, parent: QWidget | None, language: str, project_root: Path, *,
+                 clips=None, settings=None, player=None) -> None:
+        super().__init__(parent, language, tr("page.recordings", language))
+        from carendmr.digifunk.clips import ClipPlayer
+
+        self.project_root = Path(project_root)
+        self.clips_store = clips
+        self.settings = settings
+        self.player = player or ClipPlayer()
+        self.selected: int | None = None
+        self.items: list = []
+        left = QVBoxLayout()
+        self.list_area, self.list_column = make_scroll(left)
+        self.body.addLayout(left, 3)
+        side = QVBoxLayout()
+        self.play_button = QPushButton(tr("clip.play", language))
+        self.play_button.clicked.connect(self.play_current)
+        self.stop_button = QPushButton(tr("clip.stop", language))
+        self.stop_button.clicked.connect(self.player.stop)
+        self.remove_button = QPushButton(tr("clip.remove", language))
+        self.remove_button.clicked.connect(self.remove_current)
+        self.clips_button = QPushButton(tr("rec.clips", language))
+        self.clips_button.clicked.connect(self.open_clips)
+        self.clips_button.setVisible(clips is not None and settings is not None)
+        for widget in (self.play_button, self.stop_button, self.remove_button, self.clips_button):
+            side.addWidget(widget)
+        hint = QLabel(tr("rec.hint", language))
+        hint.setObjectName("hint")
+        hint.setWordWrap(True)
+        side.addWidget(hint)
+        side.addStretch(1)
+        self.body.addLayout(side, 2)
+        self.list_buttons: list[QPushButton] = []
+        self.rebuild()
+
+    def rebuild(self) -> None:
+        from carendmr.digifunk.round_recorder import list_recordings
+
+        for button in self.list_buttons:
+            button.setParent(None)
+            button.deleteLater()
+        self.list_buttons = []
+        while self.list_column.count():
+            self.list_column.takeAt(0)
+        self.items = list_recordings(self.project_root)[:self.LIST_LIMIT]
+        if not self.items:
+            self.selected = None
+            self.list_column.addWidget(QLabel(tr("rec.none", self.language)))
+        elif self.selected is None or self.selected >= len(self.items):
+            self.selected = 0
+        for index, item in enumerate(self.items):
+            button = QPushButton(recording_text(item, self.language))
+            button.setCheckable(True)
+            button.setChecked(index == self.selected)
+            button.clicked.connect(lambda _=False, i=index: self.mark(i))
+            self.list_column.addWidget(button)
+            self.list_buttons.append(button)
+        self.list_column.addStretch(1)
+        has = self._current() is not None
+        self.play_button.setEnabled(has)
+        self.remove_button.setEnabled(has)
+        (self.list_buttons[self.selected] if self.selected is not None else self.back_button).setFocus()
+
+    def mark(self, index: int) -> None:
+        self.selected = index
+        for i, button in enumerate(self.list_buttons):
+            button.setChecked(i == index)
+
+    def _current(self):
+        return self.items[self.selected] if self.selected is not None and self.items else None
+
+    def play_current(self) -> None:
+        from carendmr.digifunk.clips import Clip
+
+        item = self._current()
+        if item is None:
+            return
+        try:
+            seconds = self.player.play(Clip(item.path, item.started, item.title, 0))
+        except Exception as error:
+            self.show_message(tr("clip.failed", self.language, error=str(error)))
+            return
+        self.show_message(tr("rec.playing", self.language, title=item.title, seconds=f"{seconds:.0f}"))
+
+    def remove_current(self) -> None:
+        item = self._current()
+        if item is None:
+            return
+        if ConfirmDialog.ask(self, self.language, tr("rec.confirm_remove", self.language,
+                                                     name=recording_text(item, self.language))):
+            self.player.stop()
+            try:
+                item.path.unlink()
+            except OSError as error:
+                self.show_message(str(error))
+                return
+            self.show_message(tr("clip.removed", self.language))
+            self.rebuild()
+
+    def open_clips(self) -> None:
+        if self.clips_store is None or self.settings is None:
+            return
+        page = ClipsPage(self, self.language, self.clips_store, self.settings, player=self.player)
+        if self.isFullScreen():
+            page.show_fullscreen_like(self)
+        page.exec()             # Zurück führt wieder auf Aufnahmen
+        self.clips_button.setFocus()
+
+    def done(self, result: int) -> None:
+        self.player.stop()
+        super().done(result)
+
+
+class ClipsPage(Page):
+    """Aufnahmen → Einzelne Durchgänge: abspielen, löschen, Löschfrist (0.2.1.261)."""
+
+    TILE = "recordings"
     LIST_LIMIT = 60
 
     def __init__(self, parent: QWidget | None, language: str, clips, settings, *, player=None) -> None:
@@ -1633,7 +1890,7 @@ class WaterfallView(QWidget):
 class ActivityPage(Page):
     """Favoriten → Aktivität: wer spricht wo, hinspringen, Scanner ein/aus (Idee 13, 0.2.1.265)."""
 
-    TILE = "favorites"
+    TILE = "activity"
 
     def __init__(self, parent: QWidget | None, language: str, board, channels: Callable[[], object], *,
                  on_select: Callable[[object], None], scanner_enabled: Callable[[], bool],
@@ -1953,9 +2210,9 @@ class BluetoothPage(Page):
 
 
 class WatchPage(Page):
-    """Einstellungen → Rufzeichen beobachten: Liste, melden ein/aus, suchen (Idee 3, 0.2.1.263)."""
+    """Menü → Ausguck (bis 0.2.1.276 unter Einstellungen): Rufzeichen beobachten (Idee 3, 0.2.1.263)."""
 
-    TILE = "settings"
+    TILE = "watch"
 
     def __init__(self, parent: QWidget | None, language: str, callwatch, settings, *,
                  logbook_stations: Callable[[], object] | None = None) -> None:

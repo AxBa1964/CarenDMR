@@ -184,8 +184,8 @@ def test_window_page_and_scan_key(qt, tmp_path):  # noqa: F811
     window.feed_hub._factory = lambda on_activity, on_state: SimpleNamespace(
         start=lambda: on_state("on"), stop=lambda: None)
     favorites = window.build_page("favorites")
-    assert favorites is None or favorites.activity_button.text() == "Aktivität / Scanner …"
-    page = window.activity_page(window)
+    assert favorites is None or not hasattr(favorites, "activity_button")   # eigene Kachel (0.2.1.277)
+    page = window.build_page("activity")
     assert "activity" in window.feed_hub.demand and page.state_label.text() == "Feed: verbunden"
     group = [c for c in window.radio.favorites() if c.call_type == "group"]
     assert len(page.list_buttons) == len(group)

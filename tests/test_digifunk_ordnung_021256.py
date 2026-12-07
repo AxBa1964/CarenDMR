@@ -42,9 +42,14 @@ def test_system_page_groups_and_power_bar(qt, tmp_path):
     from tests.test_digifunk_menu_021221 import make_window
 
     window, _backend, _radio = make_window(tmp_path)
+    updates = window.build_page("updates")                   # 0.2.1.277: eigene Kachel, ohne Beenden-Leiste
+    assert [label.text() for label in updates.findChildren(QLabel, "section")] == [
+        tr("sys.group.info"), tr("sys.group.updates")]
+    assert updates.findChild(QFrame, "powerbar").isHidden()
+    updates.close()
     page = window.build_page("system")
     sections = [label.text() for label in page.findChildren(QLabel, "section")]
-    assert sections == [tr("sys.group.device"), tr("sys.group.updates"), tr("sys.group.start")]
+    assert sections == [tr("sys.group.backup"), tr("sys.group.start")]
     bar = page.findChild(QFrame, "powerbar")
     texts = [b.text() for b in bar.findChildren(QPushButton)]
     assert texts == [tr("sys.restart_app"), tr("quit"), tr("sys.reboot"), tr("sys.shutdown")]

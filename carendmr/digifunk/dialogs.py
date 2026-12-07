@@ -433,9 +433,11 @@ class Page(FocusDialog):
 
     TILE = ""
 
-    def __init__(self, parent: QWidget | None, language: str, title: str) -> None:
+    def __init__(self, parent: QWidget | None, language: str, title: str, *, tile: str | None = None) -> None:
         super().__init__(parent)
         self.language = language
+        if tile:                    # Unterseite einer Einstellungs-Kachel (0.2.1.277): deren Farbe/Symbol
+            self.TILE = tile
         self.setModal(True)
         self.setWindowTitle(title)
         self.setStyleSheet(STYLE)

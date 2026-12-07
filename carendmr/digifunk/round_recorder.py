@@ -25,6 +25,7 @@ import sys
 import threading
 import time
 import wave
+from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
 
@@ -180,3 +181,49 @@ class RoundRecorder:
             except (OSError, ValueError) as error:     # z. B. Karte voll: Aufzeichnung endet
                 _log.warning("Aufzeichnung abgebrochen: %s", error)
                 self._until = now
+
+
+# ---------------------------------------------------------------- Aufnahmen auflisten (0.2.1.277)
+_RECORDING = re.compile(r"^(Aufnahme|Funkrunde)_(\d{4}-\d{2}-\d{2})_(\d{2}-\d{2}(?:-\d{2})?)(?:_(.+?))?\.wav$")
+
+
+@dataclass(frozen=True)
+class Recording:
+    path: Path
+    started: datetime
+    title: str            # „Aufnahme“ bzw. „Funkrunde Abendrunde“
+
+    @property
+    def seconds(self) -> float:
+        try:
+            with wave.open(str(self.path), "rb") as handle:
+                return handle.getnframes() / float(handle.getframerate() or SAMPLE_RATE)
+        except (OSError, wave.Error, EOFError):
+            return 0.0
+
+
+def parse_recording(path: Path) -> Recording | None:
+    match = _RECORDING.match(path.name)
+    if match is None:
+        return None
+    kind, day, clock, rest = match.groups()
+    fmt = "%Y-%m-%d %H-%M-%S" if clock.count("-") == 2 else "%Y-%m-%d %H-%M"
+    try:
+        started = datetime.strptime(f"{day} {clock}", fmt)
+    except ValueError:
+        return None
+    title = kind
+    if kind == "Funkrunde" and rest:
+        name = re.sub(r"_\d+$", "", rest).replace("_", " ")     # „_2“ = zweite Datei derselben Minute
+        title = f"{kind} {name}"
+    return Recording(path, started, title)
+
+
+def list_recordings(project_root: Path) -> list[Recording]:
+    """Aufnahmen (Knopf) und Funkrunden-Aufzeichnungen in ``Mitschnitte/``, neueste zuerst."""
+    folder = Path(project_root) / RECORD_DIR
+    try:
+        found = [parse_recording(p) for p in folder.glob("*.wav")]
+    except OSError:
+        return []
+    return sorted((r for r in found if r is not None), key=lambda r: (r.started, r.path.name), reverse=True)

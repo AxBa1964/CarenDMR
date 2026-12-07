@@ -92,7 +92,7 @@ def test_long_in_main_view_still_opens_menu(qt, tmp_path, monkeypatch):  # noqa:
 
 
 def test_long_unwinds_real_nested_menu(qt, tmp_path):  # noqa: F811
-    """Echt geschachtelt: Menü (exec) → Tasten belegen (exec) → Auswahl (exec), dann lang."""
+    """Echt geschachtelt: Menü → Einstellungen (0.2.1.277) → Tasten belegen → Auswahl, dann lang."""
     from PySide6.QtCore import QTimer
     from PySide6.QtWidgets import QApplication
 
@@ -104,8 +104,14 @@ def test_long_unwinds_real_nested_menu(qt, tmp_path):  # noqa: F811
         seen.append(type(menu).__name__)
         if menu is None:
             return
+        menu.buttons["settings"].click()             # zweite Kachelseite öffnen
+
+    def step_settings():
+        menu = QApplication.activeModalWidget()
+        seen.append(type(menu).__name__)
+        if menu is None:
+            return
         menu.buttons["keys"].click()                 # Seite öffnen
-        # (läuft weiter in step_page über den Zeitgeber unten)
 
     def step_page():
         page = QApplication.activeModalWidget()
@@ -123,12 +129,13 @@ def test_long_unwinds_real_nested_menu(qt, tmp_path):  # noqa: F811
             QApplication.activeModalWidget().reject()
 
     QTimer.singleShot(100, step_menu)
-    QTimer.singleShot(300, step_page)
-    QTimer.singleShot(500, step_choice)
+    QTimer.singleShot(250, step_settings)
+    QTimer.singleShot(450, step_page)
+    QTimer.singleShot(650, step_choice)
     QTimer.singleShot(3000, emergency)
     window.open_menu()                               # kehrt erst nach „lang“ zurück
     if "NoneType" in seen:
         pytest.skip("Qt-Plattform meldet kein modales Fenster")
-    assert seen == ["MenuDialog", "KeysPage", "ChoiceDialog"]
+    assert seen == ["MenuDialog", "MenuDialog", "KeysPage", "ChoiceDialog"]
     assert QApplication.activeModalWidget() is None
     window.close()

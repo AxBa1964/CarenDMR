@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.276
+# CarenDMR 0.2.1.277
+
+DigiFunk: Menü in zwei Ebenen wie beim Handy – Hauptmenü mit Ausguck, Aufnahmen, Aktivität; Einstellungen als eigene Kachelseite.
+
+Aus 0.2.1.276:
 
 DigiFunk: Funkfreunde – eigene Freundesliste mit Meldung, wenn ein Freund online ist; Kontakte aktualisieren unter System.
 

@@ -303,12 +303,16 @@ def test_menu_offers_all_pages(qt, tmp_path):
 
     from PySide6.QtWidgets import QAbstractButton
 
+    from carendmr.digifunk.window import SETTINGS_TILES
+
     menu = MenuDialog(None, "de")
     texts = [b.text() for b in menu.findChildren(QAbstractButton)]
-    for text in ("Favoriten", "Audio", "Tasten", "System", "Programm beenden"):
+    for text in ("Meine Gruppen", "Logbuch", "Einstellungen", "Zurück"):
         assert text in texts
-    assert menu.buttons["keys"].accessibleName() == "Tasten belegen"   # ausführlich für Ansage
-    english = [b.text() for b in MenuDialog(None, "en").findChildren(QAbstractButton)]
+    assert "Programm beenden" not in texts                              # Wunsch 07.12. (0.2.1.277)
+    sub = MenuDialog(None, "de", tiles=SETTINGS_TILES, title_key="tile.settings")
+    assert sub.buttons["keys"].accessibleName() == "Tasten: Tasten des Bedienfelds belegen"   # für Ansage
+    english = [b.text() for b in MenuDialog(None, "en", tiles=SETTINGS_TILES).findChildren(QAbstractButton)]
     assert "Buttons" in english
 
 

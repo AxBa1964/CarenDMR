@@ -163,8 +163,9 @@ def test_page_save_load_and_export(qt, tmp_path, monkeypatch):  # noqa: F811
     from carendmr.digifunk import pages
 
     window, _backend, radio = make_window(tmp_path)
-    favorites_page = window.build_page("favorites")
-    assert favorites_page.packages_button.text() == "Pakete …"
+    system = window.build_page("system")                 # 0.2.1.277: Einstellungen → System
+    assert system.packages_button.text() == "Pakete und Sicherung" and not system.packages_button.isHidden()
+    assert not hasattr(window.build_page("favorites"), "packages_button")
     page = window.build_page("packages")
     assert page.windowTitle() == "Pakete und Sicherung" and not page.load_button.isEnabled()
     monkeypatch.setattr(page, "_ask_text", lambda *a, **k: "Heimat")
@@ -181,7 +182,7 @@ def test_page_save_load_and_export(qt, tmp_path, monkeypatch):  # noqa: F811
     assert page.message_label.text() == "Kein USB-Stick gefunden und kein Heimnetz-Ordner eingerichtet." \
         or "kopiert nach" in page.message_label.text()
     page.reject()
-    favorites_page.reject()
+    system.reject()
     window.close()
 
 

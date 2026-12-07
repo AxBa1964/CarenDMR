@@ -125,7 +125,7 @@ class DigiLogbook:
         except Exception as error:
             raise LogbookError(f"Eigenes Rufzeichen nicht lesbar: {error}") from error
         if not own:
-            raise LogbookError("Eigenes Rufzeichen fehlt (Menü → System → Ersteinrichtung).")
+            raise LogbookError("Eigenes Rufzeichen fehlt (Menü → Einstellungen → Einrichtung).")
         return own
 
     def stations(self, limit: int = STATION_LIMIT) -> tuple:

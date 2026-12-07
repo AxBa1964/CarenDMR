@@ -75,10 +75,11 @@ def contacts_label(state: ContactsState, language: str) -> str:
     return f"{tr('contacts_update', language)} ({detail})"
 
 
-MENU_PAGES = ("favorites", "audio", "logbook", "keys", "system", "settings", "rounds", "friends")
-# 4×2 Kacheln (0.2.1.241); „Funkrunden“ statt „Sprache“, die liegt unter Einstellungen (0.2.1.248)
-# 0.2.1.276: „Kontakte“ → „Funkfreunde“; Kontakte aktualisieren steht unter System
-MENU_TILES = ("favorites", "audio", "logbook", "keys", "system", "settings", "friends", "rounds")
+# Menü in zwei Ebenen wie beim Handy (Wunsch 07.12.2026, 0.2.1.277), je 4×2 Kacheln:
+# Hauptmenü; „Einstellungen“ öffnet die zweite Kachelseite, darunter Listen nach Themen.
+MENU_TILES = ("favorites", "logbook", "rounds", "friends", "watch", "recordings", "activity", "settings")
+SETTINGS_TILES = ("sound", "assist", "display", "updates", "setup", "operation", "keys", "system")
+MENU_PAGES = tuple(k for k in MENU_TILES if k != "settings") + SETTINGS_TILES
 TILE_COLUMNS = 4
 TILE_ICON_PX = 88
 ICON_DIR = Path(__file__).resolve().parent / "icons"
@@ -147,27 +148,29 @@ class MenuTile(QToolButton):
 
 
 class MenuDialog(FocusDialog):
-    """Hauptmenü als Kacheln (Wunsch 06.12.2026, Vorbild Marinefunkgerät).
+    """Menü als Kacheln (Wunsch 06.12.2026, Vorbild Marinefunkgerät), seit 0.2.1.277 zwei Ebenen.
 
-    Kopfzeile „MENÜ“ mit Status, 4×2 Kacheln (Favoriten, Audio, Logbuch, Tasten,
-    System, Einstellungen, Kontakte, Sprache), die Auswahl leuchtet. Drehen bzw.
-    Pfeiltasten wandern durch die Kacheln, Drücken/Enter öffnet. Unten die
-    ausführliche Beschreibung der markierten Kachel, „Programm beenden“ und „Schließen“.
+    Kopfzeile „MENÜ“ (bzw. „EINSTELLUNGEN“) mit Status, 4×2 Kacheln, die Auswahl
+    leuchtet. Drehen bzw. Pfeiltasten wandern durch die Kacheln, Drücken/Enter öffnet.
+    Unten die ausführliche Beschreibung der markierten Kachel und „Zurück“ – kein
+    „Programm beenden“ mehr (steht unter Einstellungen → System; R1 + R6 lang).
     """
 
     def __init__(self, parent: QWidget | None, language: str,
-                 contacts: ContactsState | None = None, focus: str = "favorites",
-                 status: RadioStatus | None = None) -> None:
+                 contacts: ContactsState | None = None, focus: str = "",
+                 status: RadioStatus | None = None, tiles: tuple[str, ...] = MENU_TILES,
+                 title_key: str = "menu") -> None:
         super().__init__(parent)
         self.language = language
-        self.setWindowTitle(tr("menu", language))
+        self.tiles = tuple(tiles)
+        self.setWindowTitle(tr(title_key, language))
         self.setStyleSheet(STYLE)
         self.resize(1024, 600)
         self.choice = ""
         layout = QVBoxLayout(self)
         layout.setContentsMargins(14, 10, 14, 10)
         head = QHBoxLayout()
-        title = QLabel(tr("menu", language).upper())
+        title = QLabel(tr(title_key, language).upper())
         title.setObjectName("menutitle")
         self.status_label = QLabel(menu_status_text(status, language))
         self.status_label.setObjectName("menustatus")
@@ -177,19 +180,13 @@ class MenuDialog(FocusDialog):
         head.addStretch(1)
         head.addWidget(self.status_label)
         layout.addLayout(head)
-        details = {
-            "contacts": contacts_label(contacts, language) if contacts is not None
-            else tr("contacts_update", language),
-        }
         grid = QGridLayout()
         grid.setSpacing(14)
         self.buttons: dict[str, QAbstractButton] = {}
-        for index, key in enumerate(MENU_TILES):
-            tile = MenuTile(key, tr(f"tile.{key}", language), details.get(key, tr(f"page.{key}", language)),
+        for index, key in enumerate(self.tiles):
+            tile = MenuTile(key, tr(f"tile.{key}", language), tr(f"tile_detail.{key}", language),
                             self._show_detail)
             tile.clicked.connect(lambda _=False, k=key: self._choose(k))
-            if key == "contacts" and contacts is None:
-                tile.setEnabled(False)
             grid.addWidget(tile, index // TILE_COLUMNS, index % TILE_COLUMNS)
             self.buttons[key] = tile
         layout.addLayout(grid, 1)
@@ -197,15 +194,14 @@ class MenuDialog(FocusDialog):
         self.detail_label.setObjectName("hint")
         layout.addWidget(self.detail_label)
         row = QHBoxLayout()
-        for key, label in (("quit", tr("quit", language)), ("close", tr("close", language))):
-            button = QPushButton(label)
-            button.clicked.connect(lambda _=False, k=key: self._choose(k))
-            row.addWidget(button, 1 if key == "close" else 0)
-            self.buttons[key] = button
+        back = QPushButton(tr("back", language))          # wie auf allen Seiten (Wunsch 07.12.)
+        back.clicked.connect(lambda: self._choose("close"))
+        row.addWidget(back, 1)
+        self.buttons["close"] = back
         layout.addLayout(row)
         start = self.buttons.get(focus)
         if start is None or not start.isEnabled():
-            start = self.buttons["favorites"]
+            start = self.buttons[self.tiles[0]]
         start.setFocus()
         self._show_detail(getattr(start, "detail", ""))
 
@@ -221,9 +217,9 @@ class MenuDialog(FocusDialog):
         focus = self.focusWidget()
         if key in (Qt.Key.Key_Up, Qt.Key.Key_Down) and isinstance(focus, MenuTile) \
                 and event.spontaneous():
-            index = MENU_TILES.index(focus.key) + (TILE_COLUMNS if key == Qt.Key.Key_Down else -TILE_COLUMNS)
-            if 0 <= index < len(MENU_TILES) and self.buttons[MENU_TILES[index]].isEnabled():
-                self.buttons[MENU_TILES[index]].setFocus()
+            index = self.tiles.index(focus.key) + (TILE_COLUMNS if key == Qt.Key.Key_Down else -TILE_COLUMNS)
+            if 0 <= index < len(self.tiles) and self.buttons[self.tiles[index]].isEnabled():
+                self.buttons[self.tiles[index]].setFocus()
                 return
         super().keyPressEvent(event)
 
@@ -998,28 +994,44 @@ class DigiFunkWindow(QMainWindow):
         Zurück aus einer Seite (Knopf, Esc, Drehregler doppelt, Taste „zurück“)
         öffnet das Menü erneut, mit dem Fokus auf dem Eintrag der Seite. Was eine Seite
         selbst abschließt (z. B. Favorit wählen), und Drehregler lang führen in die
-        Hauptansicht.
+        Hauptansicht. „Einstellungen“ öffnet die zweite Kachelseite (0.2.1.277); Zurück
+        von dort führt ins Hauptmenü.
         """
-        focus = "favorites"
+        focus = MENU_TILES[0]
         self._go_home = False
-        while True:
-            state = self.contacts.state() if self.contacts is not None else None
-            menu = MenuDialog(self, self.language, state, focus=focus, status=self._menu_status())
-            menu.setStyleSheet(STYLE)
-            if self.isFullScreen():
-                menu.setWindowState(Qt.WindowState.WindowFullScreen)
-            menu.exec()
-            if menu.choice in MENU_PAGES:
-                if self.open_page(menu.choice) and not self._closed and not self._go_home:
-                    focus = menu.choice
+        while not self._closed and not self._go_home:
+            choice = self._show_tiles(MENU_TILES, "menu", focus)
+            if choice == "settings":
+                if self.open_settings_menu():
+                    focus = choice
                     continue
-            elif menu.choice == "contacts":
-                self.update_contacts()
-            elif menu.choice == "quit":
-                if ConfirmDialog.ask(self, self.language, tr("sys.confirm_quit", self.language)):
-                    self.close()
+            elif choice in MENU_PAGES:
+                if self.open_page(choice) and not self._closed and not self._go_home:
+                    focus = choice
+                    continue
             break
         self.refresh()
+
+    def open_settings_menu(self) -> bool:
+        """Zweite Kachelseite „Einstellungen“; True = mit „Zurück“ verlassen (→ Hauptmenü)."""
+        focus = SETTINGS_TILES[0]
+        while not self._closed and not self._go_home:
+            choice = self._show_tiles(SETTINGS_TILES, "tile.settings", focus)
+            if choice not in SETTINGS_TILES:
+                return choice == "close"
+            if not (self.open_page(choice) and not self._closed and not self._go_home):
+                return False
+            focus = choice
+        return False
+
+    def _show_tiles(self, tiles: tuple[str, ...], title_key: str, focus: str) -> str:
+        menu = MenuDialog(self, self.language, focus=focus, status=self._menu_status(),
+                          tiles=tiles, title_key=title_key)
+        menu.setStyleSheet(STYLE)
+        if self.isFullScreen():
+            menu.setWindowState(Qt.WindowState.WindowFullScreen)
+        menu.exec()
+        return menu.choice
 
     def _menu_status(self) -> RadioStatus | None:
         if self._last_status is not None:
@@ -1060,12 +1072,23 @@ class DigiFunkWindow(QMainWindow):
             if service is None:
                 return None
             editor = FavoritesEditor(service, self.radio.network, self.radio.backend.channel_name)
-            return pages.FavoritesPage(self, lang, editor, self.radio.select,
-                                       packages_page=lambda parent: self.build_page("packages", parent),
-                                       activity_page=self.activity_page)
-        if key == "audio":
+            # 0.2.1.277: Aktivität ist eine eigene Kachel, Pakete stehen unter Einstellungen → System
+            return pages.FavoritesPage(self, lang, editor, self.radio.select)
+        if key in ("audio", "sound"):
             return pages.AudioPage(self, lang, self.radio, self.radio.audio_controls(),
-                                   self.settings.settings.volume_step, settings=self.settings)
+                                   self.settings.settings.volume_step, settings=self.settings,
+                                   bluetooth=self.bluetooth if key == "sound" else None,
+                                   sound_tile=key == "sound")
+        if key == "watch":
+            return pages.WatchPage(self, lang, self.callwatch, self.settings,
+                                   logbook_stations=self.logbook_stations)
+        if key == "recordings":
+            return pages.RecordingsPage(self, lang, self.settings.path.parent.parent, clips=self.radio.clips(),
+                                        settings=self.settings, player=self._recordings_player())
+        if key == "activity":
+            return self.activity_page(self)
+        if key in ("assist", "display", "setup", "operation"):
+            return self.settings_page(self, section=key)
         if key == "logbook":
             logbook = self.radio.logbook()
             if logbook is None:
@@ -1082,7 +1105,7 @@ class DigiFunkWindow(QMainWindow):
                 set_knob_reverse=lambda value: self.settings.update(knob_reverse=value))
         if key == "settings":
             return self.settings_page(self)
-        if key == "system":
+        if key in ("system", "updates"):
             if self.system is None:
                 self.system = SystemPanel(self.settings.path.parent.parent)
             if self.autostart is None:
@@ -1096,11 +1119,18 @@ class DigiFunkWindow(QMainWindow):
                 device_mode=self.device_mode_switch(),
                 settings_page=self.settings_page,
                 on_contacts=self.update_contacts if self.contacts is not None else None,
-                contacts_text=self.contacts_text)
+                contacts_text=self.contacts_text, section=key,
+                packages_page=lambda page: self.build_page("packages", page))
         return None
 
-    def settings_page(self, parent):
-        """Seite Einstellungen – aus dem Menü und aus System (dieselbe Seite)."""
+    def _recordings_player(self):
+        from carendmr.digifunk.clips import ClipPlayer
+
+        audio = self.radio.audio_controls()
+        return ClipPlayer(audio.speaker_index if audio is not None else None)
+
+    def settings_page(self, parent, section: str = ""):
+        """Seite Einstellungen; ``section`` = eine Kachel unter Einstellungen (0.2.1.277)."""
         from carendmr.digifunk import pages
         from carendmr.digifunk.position import StationPosition
 
@@ -1110,7 +1140,10 @@ class DigiFunkWindow(QMainWindow):
                                   server_switch=self.server_switch, callwatch=self.callwatch,
                                   logbook_stations=self.logbook_stations,
                                   position=StationPosition(self.settings.path.parent.parent),
-                                  bluetooth=self.bluetooth, web=self.web_control())
+                                  bluetooth=self.bluetooth, web=self.web_control(), section=section,
+                                  on_setup=self.request_setup,
+                                  on_contacts=self.update_contacts if self.contacts is not None else None,
+                                  contacts_text=self.contacts_text)
 
     def logbook_stations(self):
         """Gehörte Stationen aus dem Logbuch (für „Suchen“ beim Beobachten)."""
