@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1.279 – DigiFunk: TG-Namen auch bei eingetippter TG, Hinwechseln und Spektrum
+
+Pi-Rückmeldung 07.12.2026: Favoriten zeigten „TG 91 World“, eine eingetippte TG nur „TG 91“.
+
+- Ursache: DigiFunk las die BrandMeister-TG-Liste (`config/bm_talkgroups.local.json`) nur, geladen hat sie bisher
+  allein Carens Box – auf dem Pi fehlte sie.
+- Neu `carendmr/digifunk/tg_names.py` (`TalkgroupBook`, Qt-frei): lädt die Liste beim Start im Hintergrund, wenn sie
+  fehlt oder älter als 7 Tage ist (Quelle `api.brandmeister.network/v2/talkgroup`, Format wie die Box; Box-Code
+  unverändert). Ohne Internet gilt die mitgelieferte `config/talkgroups.json`.
+- Name bei Nummerneingabe, „Hinwechseln“ (auch Antippen im Spektrum) und in der Liste „Spektrum-TGs …“; kommt die
+  Liste erst nach dem Wechsel an, wird der Name der aktuellen TG nachgetragen.
+- Einstellungen → Einrichtung: „TG-Liste aktualisieren (Anzahl · Datum)“ wie bei den Kontakten.
+- Tests: `tests/test_digifunk_tg_namen_021279.py`.
+
 ## 0.2.1.278 – DigiFunk: Spektrum in der Hauptansicht
 
 Wunsch 07.12.2026 („jetzt umsetzen“); Konzept `docs/DIGIFUNK_KONZEPT.md`, „Spektrum in der Hauptansicht“.

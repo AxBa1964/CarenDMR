@@ -140,7 +140,8 @@ def test_list_page_edits_spectrum_talkgroups(qt, tmp_path, monkeypatch):  # noqa
     assert activity.spectrum_button.text() == "Spektrum-TGs …"
     page = pages.SpectrumListPage(activity, "de", window.settings, radio.favorites)
     favs = window.spectrum_talkgroups()
-    assert [b.text() for b in page.list_buttons] == [f"TG {tg}" for tg in favs]
+    assert [b.text().split()[:2] for b in page.list_buttons] == [["TG", str(tg)] for tg in favs]
+    assert page.list_buttons[0].text() == "TG 91 World"            # Name seit 0.2.1.279
     assert page.source_label.text() == "Zurzeit: die TGs aus Meine Gruppen."
     assert not page.reset_button.isEnabled() and not page.remove_button.isEnabled()
 

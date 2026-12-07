@@ -34,6 +34,12 @@ TEXTS: dict[str, dict[str, str]] = {
     "contacts_running": {"de": "Kontaktdaten werden geladen …", "en": "Loading contact data …"},
     "contacts_busy": {"de": "Kontaktdaten werden schon geladen.", "en": "Contact data is already loading."},
     "contacts_done": {"de": "Kontaktdaten geladen: {count} Einträge.", "en": "Contact data loaded: {count} entries."},
+    "tgnames_update": {"de": "TG-Liste aktualisieren", "en": "Update TG list"},
+    "tgnames_builtin": {"de": "mitgeliefert", "en": "built-in"},
+    "tgnames_running": {"de": "TG-Liste wird geladen …", "en": "Loading TG list …"},
+    "tgnames_busy": {"de": "TG-Liste wird schon geladen.", "en": "TG list is already loading."},
+    "tgnames_done": {"de": "TG-Liste geladen: {count} Talkgroups.", "en": "TG list loaded: {count} talkgroups."},
+    "tgnames_failed": {"de": "TG-Liste nicht geladen: {error}", "en": "TG list not loaded: {error}"},
     "contacts_failed": {"de": "Kontaktdaten nicht geladen: {error}", "en": "Contact data not loaded: {error}"},
     # Menüseiten (0.2.1.221)
     "back": {"de": "Zurück", "en": "Back"},

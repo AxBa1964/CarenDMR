@@ -200,9 +200,9 @@ class DmrBackend:
 
             install_rx_output(core)        # AGC passend zur Lautstärke (0.2.1.234)
         if names is None:
-            from carendmr.box.talkgroup_names import TalkgroupNames
+            from carendmr.digifunk.tg_names import TalkgroupBook
 
-            names = TalkgroupNames(Path(project_root))
+            names = TalkgroupBook(Path(project_root))      # lädt selbst (0.2.1.279)
         self._op = operation
         self._names = names
         self._core = core
@@ -309,6 +309,11 @@ class DmrBackend:
 
     def set_muted(self, muted: bool) -> None:
         self._op.set_receive_muted(muted)
+
+    @property
+    def names(self):
+        """TG-Namensliste (``TalkgroupBook``) – Laden und Knopf unter Einrichtung (0.2.1.279)."""
+        return self._names
 
     def channel_name(self, talkgroup: int) -> str:
         try:
@@ -473,6 +478,18 @@ class DigiFunkRadio:
                           "private")
         self.select(channel, temporary=True)
         return channel
+
+    def refresh_channel_name(self) -> None:
+        """Nach dem Laden der TG-Liste: fehlenden Namen der aktuellen TG nachtragen (0.2.1.279)."""
+        channel = self.channel
+        if channel is None or channel.name or channel.call_type != "group":
+            return
+        try:
+            name = self.backend.channel_name(channel.talkgroup)
+        except Exception:
+            name = ""
+        if name and self.channel is channel:
+            self.channel = Channel(channel.talkgroup, name, channel.timeslot, channel.call_type)
 
     def visit_talkgroup(self, talkgroup: int, timeslot: int = 2) -> Channel:
         """Auf die TG einer gehörten Station wechseln – mit Rückweg wie beim Rückruf."""

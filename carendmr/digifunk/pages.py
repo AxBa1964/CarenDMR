@@ -996,7 +996,9 @@ class SettingsPage(Page):
                  bluetooth=None, web=None, section: str = "",
                  on_setup: Callable[[], None] | None = None,
                  on_contacts: Callable[[], None] | None = None,
-                 contacts_text: Callable[[], str] | None = None) -> None:
+                 contacts_text: Callable[[], str] | None = None,
+                 on_tg_names: Callable[[], None] | None = None,
+                 tg_names_text: Callable[[], str] | None = None) -> None:
         # 0.2.1.277: ``section`` zeigt nur die Einträge einer Einstellungs-Kachel
         # (Sprachhilfe, Anzeige, Einrichtung, Funkbetrieb); leer = alles (wie bisher).
         self.section = section
@@ -1005,6 +1007,8 @@ class SettingsPage(Page):
         self.on_setup = on_setup
         self.on_contacts = on_contacts
         self.contacts_text = contacts_text
+        self.on_tg_names = on_tg_names
+        self.tg_names_text = tg_names_text
         self.settings = settings
         self.web = web
         self.bluetooth = bluetooth
@@ -1100,7 +1104,10 @@ class SettingsPage(Page):
         self.contacts_button = QPushButton(tr("contacts_update", language))
         self.contacts_button.clicked.connect(self.update_contacts)
         self.contacts_button.setEnabled(on_contacts is not None)
-        for widget in (self.setup_button, self.contacts_button):
+        self.tg_names_button = QPushButton(tr("tgnames_update", language))     # 0.2.1.279
+        self.tg_names_button.clicked.connect(self.update_tg_names)
+        self.tg_names_button.setEnabled(on_tg_names is not None)
+        for widget in (self.setup_button, self.contacts_button, self.tg_names_button):
             widget.setVisible(bool(section))
             column.addWidget(widget)
         column.addStretch(1)
@@ -1115,7 +1122,7 @@ class SettingsPage(Page):
     SECTIONS = {
         "assist": ("voice_button", "wake_button", "echo_button", "feedback_button", "voice_hint", "state_label"),
         "display": ("language_button", "night_button"),
-        "setup": ("setup_button", "contacts_button", "position_button", "position_hint", "server_button",
+        "setup": ("setup_button", "contacts_button", "tg_names_button", "position_button", "position_hint", "server_button",
                   "server_hint", "web_button", "web_password_button", "web_label"),
         "operation": ("tx_warning_button", "tx_limit_label", "min_call_button", "blocklist_button"),
     }
@@ -1156,6 +1163,12 @@ class SettingsPage(Page):
         if self.on_contacts is not None:
             self.on_contacts()
             self.show_message(tr("contacts_running", self.language))
+        self.update_texts()
+
+    def update_tg_names(self) -> None:
+        if self.on_tg_names is not None:
+            self.on_tg_names()
+            self.show_message(tr("tgnames_running", self.language))
         self.update_texts()
 
     def _changed(self, **changes) -> None:
@@ -1321,6 +1334,10 @@ class SettingsPage(Page):
             text = self.contacts_text()
             if self.contacts_button.text() != text:
                 self.contacts_button.setText(text)
+        if self.tg_names_text is not None:
+            text = self.tg_names_text()
+            if self.tg_names_button.text() != text:
+                self.tg_names_button.setText(text)
         self.language_button.setText(language_label(lang))
         if self.web is not None:
             running = self.web.running()
@@ -1894,10 +1911,12 @@ class SpectrumListPage(Page):
     TILE = "activity"
 
     def __init__(self, parent: QWidget | None, language: str, settings,
-                 channels: Callable[[], object]) -> None:
+                 channels: Callable[[], object], *,
+                 channel_name: Callable[[int], str] | None = None) -> None:
         super().__init__(parent, language, tr("page.spectrum", language))
         self.settings = settings
         self.channels_source = channels
+        self.channel_name = channel_name
         self.selected: int | None = None
         left = QVBoxLayout()
         self.list_area, self.list_column = make_scroll(left)
@@ -1942,7 +1961,7 @@ class SpectrumListPage(Page):
         if self.selected is not None and self.selected >= len(talkgroups):
             self.selected = len(talkgroups) - 1 if talkgroups else None
         for index, tg in enumerate(talkgroups):
-            button = QPushButton(f"TG {tg}")
+            button = QPushButton(f"TG {tg} {self.name_of(tg)}".rstrip())
             button.setCheckable(True)
             button.setChecked(index == self.selected)
             button.clicked.connect(lambda _=False, i=index: self.mark(i))
@@ -1953,6 +1972,19 @@ class SpectrumListPage(Page):
         self.source_label.setText("" if own else tr("spec.using_favorites", self.language))
         self.remove_button.setEnabled(self.selected is not None)
         self.reset_button.setEnabled(own)
+
+    def name_of(self, talkgroup: int) -> str:
+        """Name aus Meine Gruppen, sonst aus der TG-Liste (0.2.1.279)."""
+        try:
+            for channel in self.channels_source() or ():
+                if channel.talkgroup == talkgroup and channel.call_type == "group" and channel.name:
+                    return channel.name
+        except Exception:
+            pass
+        try:
+            return self.channel_name(talkgroup) if self.channel_name is not None else ""
+        except Exception:
+            return ""
 
     def mark(self, index: int) -> None:
         self.selected = index
@@ -2005,10 +2037,12 @@ class ActivityPage(Page):
     def __init__(self, parent: QWidget | None, language: str, board, channels: Callable[[], object], *,
                  on_select: Callable[[object], None], scanner_enabled: Callable[[], bool],
                  set_scanner: Callable[[bool], None], feed_state: Callable[[], str],
-                 settings=None, on_always: Callable[[], None] | None = None) -> None:
+                 settings=None, on_always: Callable[[], None] | None = None,
+                 channel_name: Callable[[int], str] | None = None) -> None:
         super().__init__(parent, language, tr("page.activity", language))
         self.settings = settings
         self.on_always = on_always
+        self.channel_name = channel_name
         self.board = board
         self.channels_source = channels
         self.on_select = on_select
@@ -2061,7 +2095,8 @@ class ActivityPage(Page):
         self._timer.start(1000)
 
     def open_spectrum_list(self) -> None:
-        page = SpectrumListPage(self, self.language, self.settings, self.channels_source)
+        page = SpectrumListPage(self, self.language, self.settings, self.channels_source,
+                                channel_name=self.channel_name)
         if self.isFullScreen():
             page.show_fullscreen_like(self)
         page.exec()             # Zurück führt wieder auf Aktivität

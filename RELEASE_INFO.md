@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.278
+# CarenDMR 0.2.1.279
+
+DigiFunk: TG-Namen auch bei eingetippter TG, Hinwechseln und Spektrum – BM-TG-Liste wird selbst geladen.
+
+Aus 0.2.1.278:
 
 DigiFunk: Spektrum in der Hauptansicht – Reiter „Zuletzt gehört“/„Spektrum“, Balken je TG, Antippen wechselt nach Rückfrage.
 

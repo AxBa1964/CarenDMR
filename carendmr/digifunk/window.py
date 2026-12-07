@@ -77,6 +77,22 @@ def contacts_label(state: ContactsState, language: str) -> str:
     return f"{tr('contacts_update', language)} ({detail})"
 
 
+def tg_names_label(state, language: str) -> str:
+    """Knopf unter Einrichtung, z. B. „TG-Liste aktualisieren (1.832 · 07.12.2026)“ (0.2.1.279)."""
+    from datetime import datetime
+
+    if state.running:
+        detail = tr("tgnames_running", language).rstrip(" …")
+    elif state.loaded:
+        stamp = datetime.fromtimestamp(state.updated_at).strftime("%d.%m.%Y")
+        detail = f"{format_count(state.count, language)} · {stamp}"
+    elif state.count:
+        detail = f"{format_count(state.count, language)} · {tr('tgnames_builtin', language)}"
+    else:
+        detail = tr("contacts_none", language)
+    return f"{tr('tgnames_update', language)} ({detail})"
+
+
 # Menü in zwei Ebenen wie beim Handy (Wunsch 07.12.2026, 0.2.1.277), je 4×2 Kacheln:
 # Hauptmenü; „Einstellungen“ öffnet die zweite Kachelseite, darunter Listen nach Themen.
 MENU_TILES = ("favorites", "logbook", "rounds", "friends", "watch", "recordings", "activity", "settings")
@@ -377,6 +393,12 @@ class DigiFunkWindow(QMainWindow):
             self._panel_timer = QTimer(self)
             self._panel_timer.timeout.connect(self.panel_tick)
             self._panel_timer.start(PANEL_MS)
+        self._tg_names_manual = False
+        if self.tg_names is not None:
+            try:
+                self.tg_names.start_if_due()      # BM-TG-Liste im Hintergrund (0.2.1.279)
+            except Exception as error:
+                _log.warning("TG-Liste: %s", error)
         if contacts is not None:
             self._contacts_timer = QTimer(self)
             self._contacts_timer.timeout.connect(self.update_contacts_if_due)
@@ -1018,6 +1040,29 @@ class DigiFunkWindow(QMainWindow):
         except Exception:
             return tr("contacts_update", self.language)
 
+    @property
+    def tg_names(self):
+        """Namensliste des Netzes (``TalkgroupBook``) oder None (Test-Netze)."""
+        names = getattr(self.radio.backend, "names", None)
+        return names if hasattr(names, "start_if_due") else None
+
+    def tg_names_text(self) -> str:
+        names = self.tg_names
+        if names is None:
+            return tr("tgnames_update", self.language)
+        try:
+            return tg_names_label(names.state(), self.language)
+        except Exception:
+            return tr("tgnames_update", self.language)
+
+    def update_tg_names(self) -> None:
+        names = self.tg_names
+        if names is None:
+            return
+        self._tg_names_manual = True
+        key = "tgnames_running" if names.start() else "tgnames_busy"
+        self.show_message(tr(key, self.language), seconds=8.0)
+
     def update_contacts(self) -> None:
         if self.contacts is None:
             return
@@ -1179,7 +1224,9 @@ class DigiFunkWindow(QMainWindow):
                                   bluetooth=self.bluetooth, web=self.web_control(), section=section,
                                   on_setup=self.request_setup,
                                   on_contacts=self.update_contacts if self.contacts is not None else None,
-                                  contacts_text=self.contacts_text)
+                                  contacts_text=self.contacts_text,
+                                  on_tg_names=self.update_tg_names if self.tg_names is not None else None,
+                                  tg_names_text=self.tg_names_text)
 
     def logbook_stations(self):
         """Gehörte Stationen aus dem Logbuch (für „Suchen“ beim Beobachten)."""
@@ -1378,7 +1425,8 @@ class DigiFunkWindow(QMainWindow):
         page = pages.ActivityPage(parent, self.language, self.board, self.radio.favorites,
                                   on_select=self.radio.select, scanner_enabled=lambda: self.scanner.enabled,
                                   set_scanner=self.set_scanner, feed_state=lambda: self.feed_hub.state,
-                                  settings=self.settings, on_always=self.sync_activity_feed)
+                                  settings=self.settings, on_always=self.sync_activity_feed,
+                                  channel_name=self.radio.backend.channel_name)
         page.finished.connect(lambda _result: self.feed_hub.need("activity", False))
         return page
 
@@ -1732,6 +1780,15 @@ class DigiFunkWindow(QMainWindow):
         if time.monotonic() - self._night_checked >= NIGHT_CHECK_SECONDS:
             self._night_checked = time.monotonic()
             self.check_night()
+        names = self.tg_names
+        done = names.take_finished() if names is not None else None
+        if done is not None:                  # beim Start still, „aktualisieren“ meldet sich
+            manual, self._tg_names_manual = self._tg_names_manual, False
+            self.radio.refresh_channel_name()
+            if manual:
+                self.show_message(tr("tgnames_failed", lang, error=done.error) if done.error
+                                  else tr("tgnames_done", lang, count=format_count(done.count, lang)),
+                                  seconds=10.0 if done.error else 6.0)
         finished = self.contacts.take_finished() if self.contacts is not None else None
         if finished is not None:
             if finished.error:

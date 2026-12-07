@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.278. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.279. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -17,6 +17,8 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.venv/bin/python main.py --digifunk`.
 
+- [ ] **0.2.1.279 TG-Namen:** TG eintippen (z. B. 2358) → „TG 2358 London“? Spektrum-Balken antippen → Name da?
+      Einstellungen → Einrichtung: „TG-Liste aktualisieren (… · Datum)“ zeigt Anzahl und heutiges Datum?
 - [ ] **0.2.1.215–218 Hauptansicht, Rest:** Leertaste als PTT, Ziffernfeld, Sprache umschalten, letzte TG nach Neustart.
 - [ ] **0.2.1.221 Menüseiten:** Mikrofon-Test-Spitze, Lautsprecherwahl (Update: Pi 06.12. ok; Neustart → 0.2.1.253).
 - [ ] **0.2.1.223 Ersteinrichtung + Autostart:** Menü → System → Ersteinrichtung einmal durchgehen;
@@ -107,12 +109,6 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 **Reihenfolge (Axel 07.12.):** zuerst alle DigiFunk-Punkte (Fehler und Wünsche unten), danach YSF
 (Konsolen-Ton, dann Konzept „Mehrere Netze“, Schritte a–d).
 
-- [ ] **TG-Name fehlt bei Nummerneingabe/Hinwechseln/Spektrum (Pi 07.12.):** Favorit zeigt „TG 91 World“, manuell
-      eingegebene TG nur „TG 91“. Ursache: DigiFunk liest die BM-TG-Liste (`box/talkgroup_names.py`,
-      `config/bm_talkgroups.local.json`) nur aus dem Speicher (`cached`), lädt sie aber nie (das macht nur die Box);
-      `visit_talkgroup` setzt gar keinen Namen. Lösung: Liste beim Start im Hintergrund laden (wöchentlich, wie Box),
-      ohne Internet `config/talkgroups.json` (1832 TGs, liegt bei); Name bei Eingabe, Hinwechseln, Spektrum-Liste,
-      Aktivität. Aktualisieren unter Einstellungen → Einrichtung (wie Kontakte).
 - [ ] **YSF-Konsole: kein Ton am Pi (07.12.):** `--ysf-listen` bricht ab „Standard-Wiedergabegerät konnte nicht
       geöffnet werden“ (ALSA, Sample-Format). Ursache: `ysf/listen.py` öffnet das Standardgerät mit 8 kHz; DMR nutzt
       das gewählte Gerät (`config/audio.local.json`, Unitek) mit dessen eigener Rate (`create_pcm_output`). Lösung:
