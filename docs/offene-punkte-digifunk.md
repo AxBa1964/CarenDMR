@@ -13,6 +13,11 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 - Code nur in `carendmr/digifunk/`; `carendmr/box/` wird nur benutzt, nicht geändert.
 - Vorgehen: Software → Tischaufbau (Labor-Tastenplatte, läuft) → Gehäuse.
 
+**Nächste Umsetzung = „Schritt 3: YSF-Favoriten“ (Axel 07.12.):** gemeinsam umsetzen, wenn Axel „Jetzt umsetzen,
+Schritt 3“ schreibt – (1) Fehler „YSF-Favoriten zeigen DMR-Felder“ (Abschnitt 2), (2) Wunsch „YSF – Räume je
+Favorit und Raum wählen“ und (3) Wunsch „YSF-Favorit: Suche in der Weltliste“ (beide Abschnitt 3). Schritt 1
+(Tastatur, Netz am Bildschirm, Automatik) und Schritt 2 (Raum beim Sprecher) sind erledigt (0.2.1.297–301).
+
 ## 1. Pi-Tests (Nutzer)
 
 Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.venv/bin/python main.py --digifunk`.
@@ -148,18 +153,18 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 YSF-Ton (0.2.1.289), YSF-Netz (0.2.1.290) und Senden (0.2.1.291) gebaut – Pi-Tests oben. Offen: YSF Direct zu
 BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
 
-- [ ] **YSF-Favoriten zeigen DMR-Felder (07.12.):** Menü → Favoriten im YSF-Netz bietet Zeitschlitz und
+- [ ] **[Schritt 3] YSF-Favoriten zeigen DMR-Felder (07.12.):** Menü → Favoriten im YSF-Netz bietet Zeitschlitz und
       Gruppe/Privat an, „Neu +“ fragt nach einer Talkgruppe – der DMR-Editor wird mitbenutzt (0.2.1.290). Im
       YSF-Netz: keine Zeitschlitz-/Rufart-Felder, Beschriftung „Reflektor“ statt „Talkgruppe“. Zusammen mit dem
       Wunsch „Räume je Favorit“ lösen.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **YSF-Favorit: Suche in der Weltliste (07.12.):** Beim Hinzufügen eines YSF-Favoriten in der
+- [ ] **[Schritt 3] YSF-Favorit: Suche in der Weltliste (07.12.):** Beim Hinzufügen eines YSF-Favoriten in der
       Reflektorliste (`config/ysf_hosts.local.txt`, ca. 1750 Einträge, Land vorn im Namen wie „GB-“, „US-“,
       „XX-“) nach Land, Name oder Beschreibung suchen und übernehmen, statt die Nummer kennen zu müssen.
       Die Liste enthält keine Aktivität (Teilnehmerzahl überall 0); Auslandsreflektor noch ungetestet.
-- [ ] **YSF – Räume je Favorit und Raum wählen (07.12.):** Ein YSF-Favorit = Reflektor + **Senderaum** (DG-ID,
+- [ ] **[Schritt 3] YSF – Räume je Favorit und Raum wählen (07.12.):** Ein YSF-Favorit = Reflektor + **Senderaum** (DG-ID,
       dorthin geht PTT) + optionale **Mithör-Räume** (ersetzen `options` in `ysf.local.json`, das nur für einen
       Reflektor gilt). Listenzeile: „26200 DE-Deutschland – Raum 76 Hessen/RLP (hört auch 63, 79)“.
       - Derselbe Reflektor darf mehrmals vorkommen, mit anderem Senderaum: FAV 1 = 26200 Raum 63, FAV 2 = 26200
