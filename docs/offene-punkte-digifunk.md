@@ -104,6 +104,10 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
+- [ ] **YSF-Konsole: kein Ton am Pi (07.12.):** `--ysf-listen` bricht ab „Standard-Wiedergabegerät konnte nicht
+      geöffnet werden“ (ALSA, Sample-Format). Ursache: `ysf/listen.py` öffnet das Standardgerät mit 8 kHz; DMR nutzt
+      das gewählte Gerät (`config/audio.local.json`, Unitek) mit dessen eigener Rate (`create_pcm_output`). Lösung:
+      YSF genauso; `svxreflector/listen.py` (FM-Konsole) hat dieselbe Stelle.
 - [ ] **Aktivität: lange Zeilen abgeschnitten (Pi-Foto 07.12., 0.2.1.278):** „TG 91 World – ruhig · zuletzt … gerade
       eben · 83 in …“ ist breiter als die Liste; der gelbe Auswahlrahmen läuft rechts unter die Knöpfe und ist
       abgeschnitten (`ActivityPage.rebuild`: Knopf so breit wie sein Text). Zeile umbrechen oder kürzen.
