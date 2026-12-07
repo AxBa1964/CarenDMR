@@ -157,20 +157,17 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **YSF-Bedienung verständlicher (Axel 07.12.):** Senden/Echo gehen, aber „die Bedienung ist noch nicht ganz
-      einleuchtend“ – was genau unklar ist, klärt Axel noch. Die drei Punkte darunter gehören dazu.
-- [ ] **YSF-Spektrum: Raum antippen = hinwechseln (Axel 07.12., nach Pi-Test 0.2.1.302):** Auf 26200 blinkt Raum 76,
-      Antippen zeigt nur „Raum 76: läuft gerade“ – Axel erwartet den Wechsel in den Raum. Vorschlag: Rückfrage „In Raum
-      76 wechseln?“ (abschaltbar wie bei DMR) → Ja: Favorit mit Raum 76, sonst vorübergehend Raum 76 mit denselben
-      Mithör-Räumen; „zurück“ führt in den vorigen Raum.
-      Axel 07.12.: Mithör-Raum antippen → „In Raum 79 sprechen?“ → Senderaum und Mithör-Raum tauschen (bisheriger
-      Senderaum wird Mithör-Raum, man hört dieselben Räume weiter). Offen: nur vorübergehend oder im Favoriten speichern?
-- [ ] **YSF-Spektrum: zeigen, was man hört (Axel 07.12.):** Das Spektrum zeigt die eigenen Räume **und** alle Räume
-      mit Betrieb in den letzten 15 Min. – man sieht nicht, welche davon man hört. Vorschlag: Senderaum markiert
-      wie der Hauskanal, Mithör-Räume mit Ohr-Symbol, fremde Räume gestrichelt/blass „hörst du nicht“.
-- [ ] **YSF: Raum des Gehörten immer nennen (Axel 07.12.):** „Ich höre einen Raum und weiß nicht, welcher“ –
-      Sprecherzeile „▶ DC6PZ Raum 76 …“ (0.2.1.300) zeigt den Raum nur, wenn er in den Funkdaten steht. Prüfen, ob
-      er bei Axels Empfang fehlte; dann „Raum ?“ statt nichts, ggf. Raum aus dem Dashboard nachtragen.
+- [ ] **YSF vereinfachen: ein Raum = hören und senden (Axel 07.12., Entwurf, noch nicht entschieden):**
+      Mithör-Räume bringen im QSO nichts – der Reflektor schickt nur einen Sprecher gleichzeitig (Rest geht verloren),
+      PTT geht in einen anderen Raum als den gehörten. Den Überblick liefert der Wasserfall (Dashboard) ohne Tonverlust.
+      - Favorit = Reflektor + **ein Raum**; Mithör-Räume aus der Bedienung nehmen (gespeicherte bleiben unbeachtet).
+      - Wasserfall: eigener Raum markiert, andere Räume mit Betrieb; Antippen → „In Raum 76 wechseln?“ → wechselt,
+        „zurück“ führt zum vorigen Raum. Offen: nur vorübergehend oder im Favoriten speichern?
+      - **Automatisch PTT beim Wechsel (Axels Idee):** erst prüfen, ob es nötig ist. Pi-Test: Favorit nur mit Raum 76
+        wählen – hört man sofort Raum 76, und geht das erste PTT im Dashboard durch? Dann reicht die Anmeldung (YSFO)
+        und es wird nichts automatisch gesendet. Nur wenn nicht: kurze Kennungs-Aussendung (Kopf mit Rufzeichen,
+        ~0,5 s Stille) – hören die anderen im Raum dann als kurzes Antasten.
+      - Sprecherzeile nennt immer den Raum; fehlt er in den Funkdaten, „Raum ?“.
 - [ ] **YSF-Räume, Rest (nach 0.2.1.302):** Raumliste für YCS262 (Seite `roomlist.html`, Format noch nicht
       geprüft – bisher Nummer eintippen).
 - [ ] **Nutzer: Info-Mail an sysop@ysf-deutschland.de** (Text im Chat 07.12.): DigiFunk fragt `api/data.php` nur bei
