@@ -123,6 +123,10 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
+- [ ] **Nach Update gleich neu starten (Pi 07.12.):** Einstellungen → Updates → Installieren meldet nur „Bitte DigiFunk
+      neu starten“; der Knopf dafür steht seit 0.2.1.277 unter Einstellungen → System. Vorschlag: nach erfolgreicher
+      Installation Rückfrage „Update installiert. DigiFunk jetzt neu starten?“ (Ja/Nein, `SystemPage.poll`); bei Nein
+      bleibt der Knopf „DigiFunk neu starten“ auf der Seite Updates sichtbar.
 - [ ] **Sprachassistent, später (06.12.):** Befehle nach dem Pi-Test erweitern; openWakeWord nur bei vielen Fehlauslösungen.
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).
 
