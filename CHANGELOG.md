@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1.280 – DigiFunk: Aufnahme ohne Hakeln
+
+Pi-Rückmeldung 07.12.2026: Aufnahmen vom roten Knopf klangen hakelig.
+
+- Ursache: Die Aufnahme maß Lücken nach der Uhrzeit und fügte schon ab 20 ms Stille ein. Netzpakete (je 60 ms Ton)
+  kommen aber mal später, mal im Pulk – die eingefügte Stille holte der nächste Pulk nie auf, also kleine Lücken
+  mitten im Satz. Der Lautsprecher hat einen Puffer und war nicht betroffen.
+- Jetzt: Stille erst ab 0,5 s Lücke (zwischen Durchgängen, weiter höchstens 1 s); innerhalb eines Durchgangs wird
+  lückenlos angehängt. Gilt für freie Aufnahmen und Funkrunden.
+- Tests: `tests/test_digifunk_aufnahme_jitter_021280.py`.
+
 ## 0.2.1.279 – DigiFunk: TG-Namen auch bei eingetippter TG, Hinwechseln und Spektrum
 
 Pi-Rückmeldung 07.12.2026: Favoriten zeigten „TG 91 World“, eine eingetippte TG nur „TG 91“.

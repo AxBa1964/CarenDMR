@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.279
+# CarenDMR 0.2.1.280
+
+DigiFunk: Aufnahme ohne Hakeln – Stille nur noch zwischen Durchgängen, nicht bei Netz-Jitter.
+
+Aus 0.2.1.279:
 
 DigiFunk: TG-Namen auch bei eingetippter TG, Hinwechseln und Spektrum – BM-TG-Liste wird selbst geladen.
 

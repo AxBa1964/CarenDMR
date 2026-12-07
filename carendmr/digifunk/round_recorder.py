@@ -7,7 +7,8 @@ Zeichnet ab Beginn einer Funkrunde für die eingestellte Dauer auf, als WAV
 - **Eigene Durchgänge** nur, solange DigiFunk auf der TG der Runde steht
   (``on_round_channel``, setzt das Fenster).
 - Die Datei wird fortlaufend geschrieben, nicht im Speicher gesammelt; lange Pausen
-  zwischen den Durchgängen werden auf ``MAX_PAUSE_SECONDS`` gekürzt.
+  zwischen den Durchgängen werden auf ``MAX_PAUSE_SECONDS`` gekürzt. Innerhalb eines
+  Durchgangs wird lückenlos angehängt (Lücken unter ``GAP_TOLERANCE`` = Netz-Jitter).
 - Ohne jeden Ton wird keine Datei behalten.
 
 Freie Aufnahme (Aufnahme-Knopf in der Statusleiste, 0.2.1.275): dieselbe Technik, aber
@@ -34,7 +35,10 @@ _log = logging.getLogger("carendmr.digifunk")
 SAMPLE_RATE = 8000
 RECORD_DIR = "Mitschnitte"
 MAX_PAUSE_SECONDS = 1.0
-GAP_TOLERANCE = 160          # 20 ms – kleiner Jitter der Audioblöcke ist keine Pause
+# 0.2.1.280: Stille erst ab 0,5 s Lücke – kürzere Lücken sind Netz-Jitter mitten im Durchgang
+# (Pakete à 60 ms kommen mal später, mal im Pulk). Bisher galten schon 20 ms als Pause: die
+# eingefügte Stille holte der nächste Pulk nie auf → hakelige Aufnahme (Pi 07.12.2026).
+GAP_TOLERANCE = SAMPLE_RATE // 2
 FREE_MAX_HOURS = 4           # freie Aufnahme endet spätestens nach 4 Stunden (Speicherkarte)
 FREE_PREFIX = "Aufnahme"
 

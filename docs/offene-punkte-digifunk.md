@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.279. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.280. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -17,6 +17,8 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.venv/bin/python main.py --digifunk`.
 
+- [ ] **0.2.1.280 Aufnahme ohne Hakeln:** roter Knopf, ein QSO mitschneiden, anhören: läuft die Sprache jetzt flüssig?
+      Pausen zwischen den Durchgängen kurz (höchstens 1 s)?
 - [ ] **0.2.1.279 TG-Namen:** TG eintippen (z. B. 2358) → „TG 2358 London“? Spektrum-Balken antippen → Name da?
       Einstellungen → Einrichtung: „TG-Liste aktualisieren (… · Datum)“ zeigt Anzahl und heutiges Datum?
 - [ ] **0.2.1.215–218 Hauptansicht, Rest:** Leertaste als PTT, Ziffernfeld, Sprache umschalten, letzte TG nach Neustart.
@@ -116,10 +118,6 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 - [ ] **Aktivität: lange Zeilen abgeschnitten (Pi-Foto 07.12., 0.2.1.278):** „TG 91 World – ruhig · zuletzt … gerade
       eben · 83 in …“ ist breiter als die Liste; der gelbe Auswahlrahmen läuft rechts unter die Knöpfe und ist
       abgeschnitten (`ActivityPage.rebuild`: Knopf so breit wie sein Text). Zeile umbrechen oder kürzen.
-- [ ] **Aufnahme klingt hakelig (Pi 07.12., 0.2.1.275):** vermutlich die Aufnahme selbst, nicht die Gegenstation:
-      `round_recorder._append` misst Lücken nach der Uhrzeit; kommen Netzpakete (je 60 ms Ton) verspätet, fügt es
-      Stille ein (Toleranz nur 20 ms), Pakete im Pulk holen nichts auf → kleine Lücken mitten im Satz. Vorschlag:
-      Stille nur zwischen Durchgängen (Lücke ≥ 0,5 s), innerhalb eines Durchgangs lückenlos aneinanderhängen.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
