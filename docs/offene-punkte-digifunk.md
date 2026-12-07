@@ -135,6 +135,9 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte/Spektrum, VW-Empfang
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
+- [ ] **Netz am Bildschirm wechseln (07.12.):** Bisher nur Taste N (Tastatur) oder eine selbst belegte Taste
+      (Einstellungen → Tasten). Vorschlag: Statuszeile „DMR · verbunden“ antippen = Netz wechseln, dazu
+      Werksbelegung „Mikrofon UP lang“ = Netz. Wenn kein YSF eingerichtet ist: Hinweis, wo das Rufzeichen fehlt.
 - [ ] **Sprachassistent, später (06.12.):** Befehle nach dem Pi-Test erweitern; openWakeWord nur bei vielen Fehlauslösungen.
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).
 
