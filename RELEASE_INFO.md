@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.280
+# CarenDMR 0.2.1.281
+
+DigiFunk: Seite Aktivität – Zeilen zweizeilig, passen in die Liste.
+
+Aus 0.2.1.280:
 
 DigiFunk: Aufnahme ohne Hakeln – Stille nur noch zwischen Durchgängen, nicht bei Netz-Jitter.
 

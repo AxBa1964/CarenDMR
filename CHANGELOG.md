@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1.281 – DigiFunk: Seite Aktivität – Zeilen passen in die Liste
+
+Pi-Foto 07.12.2026: „TG 91 World – ruhig · zuletzt … · 83 in …“ war breiter als die Liste; der gelbe Auswahlrahmen lief
+rechts unter die Knöpfe und war abgeschnitten.
+
+- Jede Zeile zweizeilig: oben „TG 91 World“, darunter der Zustand („ruhig · zuletzt … · 83 in 60 Min.“).
+- Die Knöpfe werden nie breiter als die Liste (vorher so breit wie ihr Text).
+- Tests: `tests/test_digifunk_aktivitaet_zeilen_021281.py`.
+
 ## 0.2.1.280 – DigiFunk: Aufnahme ohne Hakeln
 
 Pi-Rückmeldung 07.12.2026: Aufnahmen vom roten Knopf klangen hakelig.

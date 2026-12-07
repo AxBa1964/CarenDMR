@@ -18,6 +18,7 @@ from PySide6.QtWidgets import (
     QLabel,
     QProgressBar,
     QPushButton,
+    QSizePolicy,
     QVBoxLayout,
     QWidget,
 )
@@ -2103,6 +2104,10 @@ class ActivityPage(Page):
         self.spectrum_button.setFocus()
 
     def row_text(self, channel) -> str:
+        """Zwei Zeilen: „TG 91 World“ / Zustand – passt in die Liste, auch mit langen Namen (0.2.1.281)."""
+        return self._row_line(channel).replace(" – ", "\n", 1)
+
+    def _row_line(self, channel) -> str:
         from carendmr.digifunk.radio import format_age
 
         lang = self.language
@@ -2135,6 +2140,8 @@ class ActivityPage(Page):
             self.selected = 0
         for index, channel in enumerate(self.channels):
             button = QPushButton(self.row_text(channel))
+            # nie breiter als die Liste (sonst lief der Rahmen unter die Knöpfe rechts, Pi 07.12.)
+            button.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
             button.setCheckable(True)
             button.setChecked(index == self.selected)
             button.clicked.connect(lambda _=False, i=index: self.mark(i))

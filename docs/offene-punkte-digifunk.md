@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.280. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.281. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -17,6 +17,7 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.venv/bin/python main.py --digifunk`.
 
+- [ ] **0.2.1.281 Aktivität-Zeilen:** Menü → Aktivität: Zeilen zweizeilig, gelber Rahmen ganz sichtbar, nichts unter den Knöpfen?
 - [ ] **0.2.1.280 Aufnahme ohne Hakeln:** roter Knopf, ein QSO mitschneiden, anhören: läuft die Sprache jetzt flüssig?
       Pausen zwischen den Durchgängen kurz (höchstens 1 s)?
 - [ ] **0.2.1.279 TG-Namen:** TG eintippen (z. B. 2358) → „TG 2358 London“? Spektrum-Balken antippen → Name da?
@@ -115,9 +116,6 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       geöffnet werden“ (ALSA, Sample-Format). Ursache: `ysf/listen.py` öffnet das Standardgerät mit 8 kHz; DMR nutzt
       das gewählte Gerät (`config/audio.local.json`, Unitek) mit dessen eigener Rate (`create_pcm_output`). Lösung:
       YSF genauso; `svxreflector/listen.py` (FM-Konsole) hat dieselbe Stelle.
-- [ ] **Aktivität: lange Zeilen abgeschnitten (Pi-Foto 07.12., 0.2.1.278):** „TG 91 World – ruhig · zuletzt … gerade
-      eben · 83 in …“ ist breiter als die Liste; der gelbe Auswahlrahmen läuft rechts unter die Knöpfe und ist
-      abgeschnitten (`ActivityPage.rebuild`: Knopf so breit wie sein Text). Zeile umbrechen oder kürzen.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
