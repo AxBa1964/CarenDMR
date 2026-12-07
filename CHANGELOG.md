@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.1.295 – YSF: Prüfschritt 2 – Raum aus den Funkdaten (Konsole)
+
+Auftrag 07.12.2026 („Jetzt umsetzen, Prüfschritt 2“): Der FICH trägt bei 26200 immer DG-ID 0. pYSFReflector3
+schreibt mit `prefix=1` den Raum vor das Rufzeichen in die Funkdaten („79/DC6LP“: Kopf CSD1, Sprachrahmen FN 1,
+Quelltext IU5JAE). Prüfen, ob 26200 das tut.
+
+- `YsfReceiver` liest je Durchgang einmal den Absender aus den Funkdaten – aus dem Kopf (CSD1, Zeichen 11–20),
+  sonst aus dem DN-Sprachrahmen FN 1 – und sagt „DC6LP: Funkdaten „79/DC6LP“ – Raum 79.“ bzw. „– ohne Raum.“
+- `room_prefix()` („79/DC6LP“ → 79, „DC6LP“), Eigenschaft `radio_room` des laufenden Durchgangs (für DigiFunk
+  später).
+- Zusammenfassung von `--ysf-listen`: „Raum aus Funkdaten“ (Durchgänge je Raum), „Funkdaten ohne Raum“,
+  „Funkdaten unlesbar“.
+- Doku: `docs/YSF.md`, offene Punkte (Pi-Test).
+- Tests: `tests/test_ysf_pruefschritt2_021295.py`.
+
 ## 0.2.1.294 – DigiFunk: YSF-Spektrum je Raum (Dashboard von YSF 26200)
 
 Auftrag 07.12.2026 („jetzt umsetzen“): Prüfschritt DG-ID ergab DG-ID 0 in allen weitergeleiteten Rahmen und nur

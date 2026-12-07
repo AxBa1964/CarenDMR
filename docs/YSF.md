@@ -103,7 +103,10 @@ cd C:\ABDevelop\CarenDMR
   erkennen.
 - Es kommt **ein Gespräch gleichzeitig** an: DM2VL auf 76 (12:32:09) kam nicht, während auf 79 Betrieb war.
 - pYSFReflector3 (Quelltext IU5JAE): mit `prefix=1` schreibt der Reflektor den Raum vor das Rufzeichen in die
-  Funkdaten („79/DC6LP“, Kopf CSD1 und Sprachrahmen FN 1); ob 26200 das nutzt, ist offen (Prüfschritt 2).
+  Funkdaten („79/DC6LP“, Kopf CSD1 und Sprachrahmen FN 1); ob 26200 das nutzt, ist offen.
+- **Prüfschritt 2 (ab 0.2.1.295):** `--ysf-listen` liest den Absender aus den Funkdaten (Kopf, sonst
+  Sprachrahmen FN 1) und sagt einmal je Durchgang „DC6LP: Funkdaten „79/DC6LP“ – Raum 79.“ bzw. „– ohne Raum.“;
+  Zusammenfassung: „Raum aus Funkdaten“, „Funkdaten ohne Raum“, „Funkdaten unlesbar“.
 - Das YSF-Protokoll kennt keine Raumliste (Statusabfrage `YSFS`: Nummer, Name, Beschreibung, Zahl aller
   Verbundenen). Raumlisten nur über die Dashboards: 26200 `api/data.php` (`reflector.pdgid_list`, `rooms`),
   YCS262 Seite `roomlist.html` (Nummer, Name, Sprache).

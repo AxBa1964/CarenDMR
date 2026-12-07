@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.294
+# CarenDMR 0.2.1.295
+
+YSF: Prüfschritt 2 – die Konsole liest den Raum aus den Funkdaten („79/DC6LP“).
+
+Aus 0.2.1.294:
 
 DigiFunk: YSF-Spektrum – Balken je Raum (DG-ID) mit Betrieb, Daten aus dem Dashboard von YSF 26200.
 

@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.294. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.295. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -17,6 +17,11 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.venv/bin/python main.py --digifunk`.
 
+- [ ] **0.2.1.295 Prüfschritt 2 (Raum aus den Funkdaten):** DigiFunk beenden, `--ysf-listen` an 26200 mit
+      `"options": "63;76;79"` ca. 10 Minuten laufen lassen. Je Durchgang kommt eine Zeile wie
+      „DC6LP: Funkdaten „79/DC6LP“ – Raum 79.“ oder „… – ohne Raum.“ Stimmt der Raum mit ysf-deutschland.de?
+      Zusammenfassung am Ende (Strg+C) mitschicken: „Raum aus Funkdaten“, „ohne Raum“, „unlesbar“.
+      Mit Raum → DigiFunk kann ihn künftig für jeden gehörten Durchgang selbst anzeigen.
 - [ ] **0.2.1.294 YSF-Spektrum:** im YSF-Netz mit 26200 verbunden, Reiter 2 (Spektrum): Balken je Raum – deine
       Räume aus `options` (63, 76, 79) und alle Räume mit Betrieb in den letzten 15 Minuten, Nummer hochkant.
       Grün = spricht gerade, gelb = kürzlich (klingt in 15 Min. ab), grau = ruhig. Stimmt das mit ysf-deutschland.de
@@ -145,9 +150,6 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte/Spektrum, VW-Empfang
       Reflektorliste (`config/ysf_hosts.local.txt`, ca. 1750 Einträge, Land vorn im Namen wie „GB-“, „US-“,
       „XX-“) nach Land, Name oder Beschreibung suchen und übernehmen, statt die Nummer kennen zu müssen.
       Die Liste enthält keine Aktivität (Teilnehmerzahl überall 0); Auslandsreflektor noch ungetestet.
-- [ ] **YSF – Prüfschritt 2: Raum aus den Funkdaten (07.12.):** pYSFReflector3 schreibt mit `prefix=1` den Raum
-      vor das Rufzeichen in Kopf und Sprachrahmen („79/DC6LP“). `--ysf-listen` soll diese Funkdaten mit ausgeben.
-      Klappt das, kennt DigiFunk den Raum jedes gehörten Durchgangs auch ohne Dashboard.
 - [ ] **YSF – Räume je Favorit und Raum wählen (07.12.):** Favorit = Reflektor plus Räume (DG-IDs) mit Namen;
       „Räume abrufen“ beim Anlegen (26200: `reflector.pdgid_list` und `rooms` aus dem Dashboard, einmalig;
       YCS262: Seite `roomlist.html` mit Sprache); Senderaum per Liste oder Spektrum-Balken wählen. Achtung:

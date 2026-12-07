@@ -7,6 +7,7 @@ nicht abgespielt. Sendet nichts.
 from __future__ import annotations
 
 import queue
+import re
 import threading
 import time
 from dataclasses import dataclass, field
@@ -36,6 +37,26 @@ class YsfListenStats:
     # Prüfschritt DG-ID (0.2.1.292): Durchgänge je DG-ID aus dem FICH, Wechsel mitten im Durchgang
     dgids: dict[int, int] = field(default_factory=dict)
     dgid_changes: int = 0
+    # Prüfschritt 2 (0.2.1.295): Raum aus den Funkdaten („79/DC6LP“, pYSFReflector3 ``prefix=1``)
+    radio_rooms: dict[int, int] = field(default_factory=dict)   # Durchgänge je Raum aus den Funkdaten
+    radio_without_room: int = 0          # Funkdaten lesbar, aber ohne Raum davor
+    radio_unreadable: int = 0            # Durchgänge ganz ohne lesbare Funkdaten
+
+
+_ROOM_PREFIX = re.compile(r"^\s*(\d{1,3})\s*/\s*(\S+)")
+
+
+def room_prefix(text: str) -> tuple[int | None, str]:
+    """„79/DC6LP“ → (79, "DC6LP"); ohne Raum davor → (None, Text)."""
+    text = str(text or "").strip()
+    match = _ROOM_PREFIX.match(text)
+    if match and int(match.group(1)) <= 127:
+        return int(match.group(1)), match.group(2)
+    return None, text
+
+
+def _ascii(raw: bytes) -> str:
+    return "".join(chr(b) if 32 <= b < 127 else " " for b in raw).strip()
 
 
 def _fmt_seconds(value: float) -> str:
@@ -64,6 +85,8 @@ class YsfReceiver:
         self._last_frame = 0.0
         self._last_dt: int | None = None
         self._dgid: int | None = None
+        self._radio_source: str | None = None     # Absender aus den Funkdaten des Durchgangs
+        self._radio_room: int | None = None
         self._unsupported_said = False
         self._on_talker_start = on_talker_start   # DigiFunk: Anzeige „spricht“ (0.2.1.290)
         self._on_talker_end = on_talker_end
@@ -77,6 +100,11 @@ class YsfReceiver:
     def dgid(self) -> int | None:
         """DG-ID des laufenden Durchgangs (aus dem FICH) oder None."""
         return self._dgid
+
+    @property
+    def radio_room(self) -> int | None:
+        """Raum aus den Funkdaten des laufenden Durchgangs („79/DC6LP“) oder None (0.2.1.295)."""
+        return self._radio_room
 
     def start(self) -> Linked:
         linked = self._client.connect()
@@ -133,6 +161,8 @@ class YsfReceiver:
             self._dgid = fich.dgid
             self._say(f"{self._talker}: DG-ID wechselt auf {fich.dgid}.")
         self._last_frame = now
+        if self._talker is not None and self._radio_source is None:
+            self._read_radio_source(packet.frame, fich)
         if fich.fi == p.FI_COMMUNICATIONS and self._talker is not None:
             self._last_dt = fich.dt
             if fich.dt == p.DT_VD_MODE2:
@@ -146,11 +176,39 @@ class YsfReceiver:
         if fich.fi == p.FI_TERMINATOR or packet.end_of_transmission:
             self._end_talker()
 
+    def _read_radio_source(self, frame: bytes, fich) -> None:
+        """Absender aus Kopf (CSD1, Zeichen 11–20) oder Sprachrahmen FN 1 (DN) lesen."""
+        raw = None
+        try:
+            if fich.fi == p.FI_HEADER:
+                data = p.read_header_data(frame)
+                raw = data[0][10:20] if data is not None else None
+            elif fich.fi == p.FI_COMMUNICATIONS and fich.dt == p.DT_VD_MODE2 and fich.fn == 1:
+                raw = p.read_vd2_data(frame)
+        except Exception:
+            raw = None
+        if not raw:
+            return
+        text = _ascii(raw)
+        if not text:
+            return
+        self._radio_source = text
+        room, _call = room_prefix(text)
+        self._radio_room = room
+        if room is not None:
+            self.stats.radio_rooms[room] = self.stats.radio_rooms.get(room, 0) + 1
+            self._say(f"{self._talker}: Funkdaten „{text}“ – Raum {room}.")
+        else:
+            self.stats.radio_without_room += 1
+            self._say(f"{self._talker}: Funkdaten „{text}“ – ohne Raum.")
+
     def _start_talker(self, talker: str, now: float, dgid: int = 0, gateway: str = "") -> None:
         self._talker = talker
         self._talker_since = now
         self._last_dt = None
         self._dgid = dgid
+        self._radio_source = None
+        self._radio_room = None
         self._unsupported_said = False
         self.stats.talker_starts += 1
         self.stats.talkers.append(talker)
@@ -166,7 +224,10 @@ class YsfReceiver:
         duration = max(0.0, self._last_frame - self._talker_since)
         self._say(f"{self._talker} fertig nach {_fmt_seconds(duration)} Sekunden.")
         talker, self._talker = self._talker, None
+        if self._radio_source is None:
+            self.stats.radio_unreadable += 1
         self._dgid = None
+        self._radio_room = None
         if self._on_talker_end is not None:
             self._on_talker_end(talker, duration)
 
@@ -270,4 +331,7 @@ def run_ysf_listen(project_root: Path, *, seconds: float | None = None) -> int:
     print(f"VW/andere Rahmen     : {stats.unsupported_frames}")
     print(f"DG-IDs (Durchgänge)  : {format_dgids(stats.dgids)}")
     print(f"DG-ID-Wechsel        : {stats.dgid_changes}")
+    print(f"Raum aus Funkdaten   : {format_dgids(stats.radio_rooms)}")
+    print(f"Funkdaten ohne Raum  : {stats.radio_without_room}")
+    print(f"Funkdaten unlesbar   : {stats.radio_unreadable}")
     return 0 if not stats.disconnect_reason else 1
