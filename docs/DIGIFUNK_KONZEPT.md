@@ -236,12 +236,13 @@ Noch offen: Maße der Teile am Gerät messen.
   - **Glas sitzt mittig zu den 4 Löchern** (Nutzer 07.12.). Noch offen: Länge HDMI-Stecker.
 - **Lautsprecher, gemessen vom Nutzer 07.12.** (Fotos `lautsprecher_*_2026-12-07.jpg`):
   - 69,5 × 31 mm, 17,8 mm tief; Membran oval, sitzt vorn auf einer flachen Platte (Flansch).
-  - 4 Löcher Ø 3,8 mm. Außenkante–Außenkante: Längsseite 62,3 mm, Schmalseite 27,5 oder 27,8 mm
-    (**nachmessen**). → Mitte–Mitte 58,5 × 23,7 (bzw. 24,0) mm (gerechnet; „Innenkante“ ist
-    ausgeschlossen, das ergäbe mehr als die Breite von 31 mm).
+  - 4 Löcher Ø 3,8 mm. Außenkante–Außenkante: Längsseite 62,3 mm, Schmalseite 27,8 mm (bestätigt).
+    → **Mitte–Mitte 58,5 × 24,0 mm** (gerechnet; „Innenkante“ ist ausgeschlossen, das ergäbe mehr
+    als die Breite von 31 mm).
   - Hinten ist das Gehäuse an den 4 Löchern ausgespart („Nase“): Schrauben gehen von hinten durch
     den Flansch in Dome an der Frontblende, Membran zeigt aufs Lochgitter. Kabel unten hinten.
-  - Noch offen: Größe des Ovals (für das Gitter), Dicke des Flanschs.
+  - Membran-Oval 39 × 27 mm, mittig zum Lautsprecher; vordere Platte (Flansch) 2,5 mm dick.
+    → Lochgitter in der Front auf das Oval 39 × 27 mm legen.
 - **RJ45-Buchse Mikrofon, gemessen vom Nutzer 07.12.** (Fotos `rj45_*_2026-12-07.jpg`): fertige
   Platine mit Stiftleiste 1–8 + SH (Schirm).
   - Platine 34,2 breit × 27 tief × 1,5 mm; 4 Löcher Ø 3 mm.
