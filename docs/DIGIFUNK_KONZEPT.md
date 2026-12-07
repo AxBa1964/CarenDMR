@@ -257,7 +257,13 @@ Noch offen: Maße der Teile am Gerät messen.
 - **Tasten, LEDs, Drehgeber:** dieselben Teile wie die Labor-Tastenplatte (bestätigt 07.12.), Maße aus
   `hardware/labor/cad/README.md`: Gateron-Ausschnitt 14,0, Tasche 15,5 → 1,5 stark (Klipse);
   LED 5 mm in Ø 5,2 (Bund Ø 5,8); Drehgeber EC11, Hals M7 in Ø 7,5, Tasche 20 × 20 → 1,5 stark.
-- **Noch messen:** 2 Schalter links, Kopfhörer-Klinkenbuchse (mit Schaltkontakt), Ein/Aus-Taster.
+- **Weitere Teile (Nutzer 07.12.):**
+  - Kopfhörer-Klinkenbuchse (mit Schaltkontakt): Loch **Ø 7 mm**.
+  - Ein/Aus-Taster (an Pi-5-J2, muss ein Taster sein, kein Rastschalter): Loch **Ø 12 mm**.
+  - Die 2 Schalter links sind **Gateron wie rechts**, versenkt und bündig mit der Blende → 10 Gateron.
+  - Drehgeber rechts mit **selbst gedrucktem Knopf Ø 35 mm**.
+  - Alle Gateron-Kappen mit Symbol **weiß, bündig eingedruckt**.
+  - Noch offen: Gewindelänge von Klinke und Taster (bestimmt die Wandstärke an diesen Stellen).
   - Von vorn gesehen sitzen HDMI und die zwei Micro-USB (Touch, Power) oben rechts.
 - Stil-Vorbild (07.12.): Mobilfunkgerät mit Display links, Tasten/Regler/Lautsprecher rechts,
   Klappbügel – nur die Form, keine fremden Logos oder Namen.
