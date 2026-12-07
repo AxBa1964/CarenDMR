@@ -163,6 +163,8 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       Antippen zeigt nur „Raum 76: läuft gerade“ – Axel erwartet den Wechsel in den Raum. Vorschlag: Rückfrage „In Raum
       76 wechseln?“ (abschaltbar wie bei DMR) → Ja: Favorit mit Raum 76, sonst vorübergehend Raum 76 mit denselben
       Mithör-Räumen; „zurück“ führt in den vorigen Raum.
+      Axel 07.12.: Mithör-Raum antippen → „In Raum 79 sprechen?“ → Senderaum und Mithör-Raum tauschen (bisheriger
+      Senderaum wird Mithör-Raum, man hört dieselben Räume weiter). Offen: nur vorübergehend oder im Favoriten speichern?
 - [ ] **YSF-Spektrum: zeigen, was man hört (Axel 07.12.):** Das Spektrum zeigt die eigenen Räume **und** alle Räume
       mit Betrieb in den letzten 15 Min. – man sieht nicht, welche davon man hört. Vorschlag: Senderaum markiert
       wie der Hauskanal, Mithör-Räume mit Ohr-Symbol, fremde Räume gestrichelt/blass „hörst du nicht“.
