@@ -104,6 +104,9 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
+**Reihenfolge (Axel 07.12.):** zuerst alle DigiFunk-Punkte (Fehler und Wünsche unten), danach YSF
+(Konsolen-Ton, dann Konzept „Mehrere Netze“, Schritte a–d).
+
 - [ ] **TG-Name fehlt bei Nummerneingabe/Hinwechseln/Spektrum (Pi 07.12.):** Favorit zeigt „TG 91 World“, manuell
       eingegebene TG nur „TG 91“. Ursache: DigiFunk liest die BM-TG-Liste (`box/talkgroup_names.py`,
       `config/bm_talkgroups.local.json`) nur aus dem Speicher (`cached`), lädt sie aber nie (das macht nur die Box);
