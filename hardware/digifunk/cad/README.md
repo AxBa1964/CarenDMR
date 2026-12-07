@@ -1,0 +1,72 @@
+# DigiFunk-Frontblende – Prüfschablonen
+
+Bevor die große Frontblende (ca. 30 cm) gedruckt wird, prüfen zwei dünne
+Schablonen alle Sitze. Grundlage sind die am 07.12.2026 gemessenen Maße
+(`docs/DIGIFUNK_KONZEPT.md`, Abschnitt „Gehäuse-Entwurf 2“, Fotos und Skizzen in
+`hardware/digifunk/`).
+
+![Schablonen](vorschau.png)
+
+## Teile
+
+| Datei (`out/stl/`) | Was | Druck |
+|---|---|---|
+| `schablone_display.stl` | Rahmen 178,6 × 137 × 3 für das Elecrow 7": Sichtausschnitt, Glas-Anschläge, 4 Säulen | Sichtseite unten, keine Stützen |
+| `schablone_teile.stl` | Platte 270 × 74 × 3: Lautsprecher, RJ45, 2 Gateron, Drehgeber, LED, Klinke, Ein/Aus | Sichtseite unten, keine Stützen |
+| `tastentraeger.stl` | Träger für 2 Gateron, wird hinten an die Dome geschraubt | flach, keine Stützen |
+| `out/3mf/kappe_plus.3mf`, `kappe_m.3mf` | bündige Kappen, Körper schwarz, Zeichen weiß | auf dem Kopf (Zeichen unten), keine Stützen |
+
+Die STL liegen schon in **Drucklage** (Sichtseite aufs Druckbett, durch Drehung,
+nicht Spiegelung). Im Slicer sieht man von oben die Rückseite; dort stehen
+„OBEN“, „HDMI“ (rechts von vorn gesehen), „RJ45“, „LED“, „3“ und „2“ lesbar.
+PETG, Schichthöhe 0,2. Die Kappen wie die Plättchen der Laborplatte: 3MF öffnen,
+„koerper“ Schwarz, „zeichen“ Weiß zuweisen.
+
+## Maße
+
+| Was | Maß |
+|---|---|
+| Blende | 3 mm |
+| Display-Ausschnitt | 156 × 89, **nicht mittig**: Glas-Rand links 4, rechts 7, oben 4, unten 9 → Sichtbereich 154 × 87, je Seite 1 mm mehr |
+| Display-Säulen | Ø 6, 6,2 hoch (Glas + LCD vor der Platine: 9 − 2,8), Loch Ø 2,2 für **M2,5**, Raster 156,6 × 115,0 |
+| Glas-Anschläge | je Seite 30 mm lang, 4 hoch, Spiel 0,5 um das Glas 165 × 100 |
+| Lautsprecher | Polster hinten auf 7,5 gesamt, Tasche 69,9 × 31,4 × 2,5 für die Platte, 4 Löcher Ø 2,6 für **M3 × 6** (Raster 58,5 × 24), Lochgitter Ø 2 im Oval 39 × 27 |
+| RJ45 | Ausschnitt 16,6 × 13,6; zwei Auflagen unter der Platine (20 tief), Löcher Ø 2,2 für **M2,5 × 8** bei 5 und 16 hinter der Blende, 28 auseinander |
+| Gateron | Öffnung 15,2 (Kappe 14,4 + 2 × 0,4), Raster 19,5; Tastenträger 12,3 hinter der Blende; 4 Dome Ø 6 mit Loch Ø 2,2 für **M2,5 × 8** |
+| Kappe | Unterteil wie Tastenfeld (18 → 14,5, 7 hoch), darauf Kopf 14,4 × 14,4 × 3,3; in Ruhe bündig, Schulter 0,3 hinter der Blende; Zeichen 0,8 tief, bündig |
+| Drehgeber | Loch Ø 7,5, hinten Tasche 20 × 20 bis 1,5 (wie Laborplatte) |
+| LED | Ø 5,2 |
+| Klinke | Ø 7 – oben in 3 mm, unten in 2 mm (Senkung Ø 14 hinten) |
+| Ein/Aus | Ø 12 – oben in 3 mm, unten in 2 mm (Senkung Ø 20 hinten) |
+
+## Prüfen
+
+1. **Display:** Glas von hinten zwischen die Anschläge legen. Liegen die Laschen
+   auf den Säulen auf (kein Spalt, Glas liegt an der Blende)? Passen die Löcher
+   über die Säulenlöcher? Bild an: Ist der Rand im Ausschnitt rundum schwarz und
+   nichts vom Bild verdeckt? HDMI rechts oben – stimmt die Seite?
+2. **Lautsprecher:** in die Tasche legen, mit M3 × 6 von hinten schrauben.
+   Sitzt er bündig, reichen die Gewindegänge, kommt vorn nichts durch?
+3. **RJ45:** Platine auf die Auflagen, Vorderkante an die Blende. Passt der
+   Stecker von vorn, rastet er? Treffen die Löcher (die Buchse könnte etwas über
+   die Platinenkante stehen)?
+4. **Tasten:** Gateron in den Träger klipsen, Kappen aufstecken, Träger mit
+   M2,5 × 8 an die Dome schrauben. Ist die Kappe in Ruhe **bündig**, klemmt sie
+   nicht, taucht sie beim Drücken ein? Ist das weiße Zeichen sauber?
+5. **Drehgeber, LED, Klinke, Ein/Aus:** einsetzen, Muttern aufschrauben. Welche
+   Wand (3 oder 2 mm) brauchen Klinke und Taster?
+
+Passt etwas nicht: Werte oben in `frontblende_pruefschablone.py` in `Params`
+ändern und neu erzeugen.
+
+## Neu erzeugen
+
+```powershell
+cd C:\ABDevelop\CarenDMR\hardware\digifunk\cad
+..\..\..\.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+```powershell
+cd C:\ABDevelop\CarenDMR\hardware\digifunk\cad
+..\..\..\.venv\Scripts\python.exe frontblende_pruefschablone.py
+```

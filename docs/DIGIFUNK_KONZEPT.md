@@ -264,6 +264,7 @@ Noch offen: Maße der Teile am Gerät messen.
   - Drehgeber rechts mit **selbst gedrucktem Knopf Ø 35 mm**.
   - Alle Gateron-Kappen mit Symbol **weiß, bündig eingedruckt**.
   - Noch offen: Gewindelänge von Klinke und Taster (bestimmt die Wandstärke an diesen Stellen).
+- **Prüfschablonen (0.2.1.304):** `hardware/digifunk/cad/` – Display-Rahmen, Teile-Platte, Tastenträger, 2 Kappen.
   - Von vorn gesehen sitzen HDMI und die zwei Micro-USB (Touch, Power) oben rechts.
 - Stil-Vorbild (07.12.): Mobilfunkgerät mit Display links, Tasten/Regler/Lautsprecher rechts,
   Klappbügel – nur die Form, keine fremden Logos oder Namen.

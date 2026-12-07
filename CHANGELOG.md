@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.1.304 – DigiFunk: Prüfschablonen für die Frontblende
+
+Axel 07.12.2026 („jetzt umsetzen“): Vor der großen Frontblende alle Sitze an dünnen Schablonen prüfen. Grundlage
+sind die am 07.12. gemessenen Maße (Konzept „Gehäuse-Entwurf 2“); Skizzen und Fotos liegen jetzt als Dateien in
+`hardware/digifunk/`.
+
+- Neues CAD-Modell `hardware/digifunk/cad/frontblende_pruefschablone.py` (CadQuery), README mit Prüfliste.
+- `schablone_display`: Rahmen für das Elecrow 7" – Ausschnitt 156 × 89 nicht mittig (schwarzer Rand links 4,
+  rechts 7, oben 4, unten 9), Glas-Anschläge, 4 Säulen 6,2 hoch für die Laschen (Raster 156,6 × 115, M2,5).
+- `schablone_teile`: Lautsprecher (Tasche für die 2,5-mm-Platte, M3 von hinten, Lochgitter im Oval 39 × 27),
+  RJ45 (Ausschnitt 16,6 × 13,6, Auflagen unter der Platine), 2 Gateron-Öffnungen mit Domen, Drehgeber Ø 7,5,
+  LED Ø 5,2, Klinke Ø 7 und Ein/Aus Ø 12 je in 3 und 2 mm Wand.
+- `tastentraeger` für 2 Gateron und zwei bündige Kappen (Kopf 14,4, Zeichen weiß 0,8 tief) als 3MF.
+- Alles in Drucklage durch Drehung um X (keine Spiegelung), Sichtseite aufs Druckbett, ohne Stützen.
+- Tests: `tests/test_digifunk_frontblende_schablone_021304.py`.
+
 ## 0.2.1.303 – DigiFunk: YSF wie am Funkgerät – ein Raum, Raumwechsel im Wasserfall
 
 Axel 07.12.2026 nach dem Pi-Test von 0.2.1.302: Mithör-Räume bringen nichts – der Reflektor schickt nur einen Sprecher

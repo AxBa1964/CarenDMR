@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.303
+# CarenDMR 0.2.1.304
+
+DigiFunk: Prüfschablonen für die Frontblende (Display, Lautsprecher, RJ45, Tasten mit bündigen Kappen) zum Drucken.
+
+Aus 0.2.1.303:
 
 DigiFunk: YSF wie am Funkgerät – ein Raum zum Hören und Senden, Raum im Wasserfall antippen = wechseln (mit „zurück“).
 

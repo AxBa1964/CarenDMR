@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 07.12.2026,
-Version 0.2.1.303. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.304. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -178,6 +178,8 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
 - [ ] **Handmikrofon QHM-05 zurückgestellt** (06.12., zu fummelig): PTT über Taste 9/10. Nächster
       Schritt (Pull-up 4,7–10 kΩ nach 3V3): Konzept, „Handmikrofon RT95“. RT95-Ziffernfeld zum Schluss.
 - [ ] **Gehäuse mit Display** (nach Tischaufbau): Frontblende Skizze 06.12. – Konzept „Gehäuse-Entwurf 2“.
+      Maße gemessen 07.12.; **Prüfschablonen drucken und melden** (0.2.1.304, `hardware/digifunk/cad/README.md`).
+      Offen: Ein/Aus Ø 12 ist ein Taster (J2)? Wandstärke für Klinke/Taster (3 oder 2 mm) aus der Schablone.
 
 ## Ideen / später
 
