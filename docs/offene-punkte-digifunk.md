@@ -158,8 +158,18 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
+- [ ] **YSF-Spektrum: Raum antippen = hinwechseln (Axel 07.12., nach Pi-Test 0.2.1.302):** Auf 26200 blinkt Raum 76,
+      Antippen zeigt nur „Raum 76: läuft gerade“ – Axel erwartet den Wechsel in den Raum. Vorschlag: Rückfrage „In Raum
+      76 wechseln?“ (abschaltbar wie bei DMR) → Ja: Favorit mit Raum 76, sonst vorübergehend Raum 76 mit denselben
+      Mithör-Räumen; „zurück“ führt in den vorigen Raum.
+- [ ] **YSF-Spektrum: zeigen, was man hört (Axel 07.12.):** Das Spektrum zeigt die eigenen Räume **und** alle Räume
+      mit Betrieb in den letzten 15 Min. – man sieht nicht, welche davon man hört. Vorschlag: Senderaum markiert
+      wie der Hauskanal, Mithör-Räume mit Ohr-Symbol, fremde Räume gestrichelt/blass „hörst du nicht“.
+- [ ] **YSF: Raum des Gehörten immer nennen (Axel 07.12.):** „Ich höre einen Raum und weiß nicht, welcher“ –
+      Sprecherzeile „▶ DC6PZ Raum 76 …“ (0.2.1.300) zeigt den Raum nur, wenn er in den Funkdaten steht. Prüfen, ob
+      er bei Axels Empfang fehlte; dann „Raum ?“ statt nichts, ggf. Raum aus dem Dashboard nachtragen.
 - [ ] **YSF-Räume, Rest (nach 0.2.1.302):** Raumliste für YCS262 (Seite `roomlist.html`, Format noch nicht
-      geprüft – bisher Nummer eintippen); Senderaum per Spektrum-Balken wählen.
+      geprüft – bisher Nummer eintippen).
 - [ ] **Nutzer: Info-Mail an sysop@ysf-deutschland.de** (Text im Chat 07.12.): DigiFunk fragt `api/data.php` nur bei
       sichtbarem Spektrum und Verbindung mit 26200 ab, alle 30 s, Kennung „CarenDMR/<Version>“; dazu seit 0.2.1.302
       einmal für die Raumliste beim Anlegen eines Favoriten (gespeichert, danach höchstens alle 30 Tage).
