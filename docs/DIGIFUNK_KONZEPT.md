@@ -211,7 +211,7 @@ Noch offen: Maße der Teile am Gerät messen.
 - **Bilder ablegen:** Skizzen und Fotos des Nutzers zum Gehäuse kommen als Datei nach
   `hardware/digifunk/` (Name mit Datum). Abgelegt: `frontblende_skizze_2026-12-06.jpg`,
   `display_masse_skizze_2026-12-07.jpg`, `display_anschluesse_2026-12-07.jpg`,
-  `lautsprecher_*_2026-12-07.jpg`
+  `lautsprecher_*_2026-12-07.jpg`, `rj45_*_2026-12-07.jpg`
   (Handskizze zu Entwurf 2, am 07.12. erneut geschickt) und
   `display_elecrow_rueckseite_2026-12-07.jpg` (Rückseite Rev3.3, Anschlüsse).
 - **Display-Maße, gemessen vom Nutzer 07.12.** (Skizze `display_masse_skizze_2026-12-07.jpg`;
@@ -242,6 +242,17 @@ Noch offen: Maße der Teile am Gerät messen.
   - Hinten ist das Gehäuse an den 4 Löchern ausgespart („Nase“): Schrauben gehen von hinten durch
     den Flansch in Dome an der Frontblende, Membran zeigt aufs Lochgitter. Kabel unten hinten.
   - Noch offen: Größe des Ovals (für das Gitter), Dicke des Flanschs.
+- **RJ45-Buchse Mikrofon, gemessen vom Nutzer 07.12.** (Fotos `rj45_*_2026-12-07.jpg`): fertige
+  Platine mit Stiftleiste 1–8 + SH (Schirm).
+  - Platine 34,2 breit × 27 tief × 1,5 mm; 4 Löcher Ø 3 mm.
+  - Lochabstand Breite Außenkante–Außenkante 31 → **Mitte–Mitte 28 mm** (Innenkante unmöglich: 34 > 34,2).
+  - Lochabstand Tiefe „Rand zu Rand“ 14; vordere Platinenkante bis Lochrand 3,5 → erstes Loch Mitte
+    5,0 mm hinter der Vorderkante. Außenkante gemeint → Mitte–Mitte 11 mm (Foto spricht dafür);
+    Innenkante → 17 mm. **Nachfragen/prüfen.**
+  - Buchsengehäuse 16 breit × 13 hoch, steht oben auf der Platine; Tiefe inkl. Dupont-Stecker 40 mm ab
+    Vorderkante. Rastnase unten (zur Platine hin).
+  - Einbau: Platine **waagrecht** hinter der Front (Buchse zeigt nach vorn) → Konsole/Steg an der
+    Frontblende mit 4 Domen, Schrauben senkrecht; Ausschnitt in der Front 16 × 13 mm + Spiel.
   - Von vorn gesehen sitzen HDMI und die zwei Micro-USB (Touch, Power) oben rechts.
 - Stil-Vorbild (07.12.): Mobilfunkgerät mit Display links, Tasten/Regler/Lautsprecher rechts,
   Klappbügel – nur die Form, keine fremden Logos oder Namen.
