@@ -148,6 +148,10 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte/Spektrum, VW-Empfang
       Reflektorliste (`config/ysf_hosts.local.txt`, ca. 1750 Einträge, Land vorn im Namen wie „GB-“, „US-“,
       „XX-“) nach Land, Name oder Beschreibung suchen und übernehmen, statt die Nummer kennen zu müssen.
       Die Liste enthält keine Aktivität (Teilnehmerzahl überall 0); Auslandsreflektor noch ungetestet.
+- [ ] **YSF – Raum beim Sprecher anzeigen (07.12.):** 26200 schickt den Raum in den Funkdaten („76/DC6PZ“,
+      Pi-Test Prüfschritt 2: 9 von 9). DigiFunk zeigt ihn beim Sprecher an („DC6PZ spricht – Raum 76“, auch in
+      „Zuletzt gehört“ und für den Screenreader); im Spektrum wird der Balken des Raums sofort grün, ohne auf
+      den nächsten Dashboard-Abruf zu warten (`YsfReceiver.radio_room`).
 - [ ] **YSF – Räume je Favorit und Raum wählen (07.12.):** Favorit = Reflektor plus Räume (DG-IDs) mit Namen;
       „Räume abrufen“ beim Anlegen (26200: `reflector.pdgid_list` und `rooms` aus dem Dashboard, einmalig;
       YCS262: Seite `roomlist.html` mit Sprache); Senderaum per Liste oder Spektrum-Balken wählen. Achtung:
