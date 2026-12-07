@@ -79,7 +79,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 - [ ] **0.2.1.260 Ampel:** Statusleiste „● 42 ms“ grün? WLAN kurz trennen → gelb/rot mit Grund, danach wieder grün?
 - [ ] **0.2.1.261 Mitschnitte:** Taste mit „Nochmal hören“ belegen: letzter Durchgang sauber? Audio → Mitschnitte → Abspielen/Stopp.
 - [ ] **0.2.1.262 Serverwechsel:** Einstellungen → ein; in `brandmeister.local.json` testweise master1 eintragen: Anmeldung ok, TGs kommen? (Analyse A5)
-- [ ] **0.2.1.263 Beobachten:** Paket nachinstallieren (Installationsskript erneut oder pip `python-socketio[client]`); eigenes Rufzeichen beobachten, Meldung kommt? Last/Datenmenge des Feeds über Stunden (Analyse A3)
+- [ ] **0.2.1.263 Beobachten:** Pi 07.12.: Meldung kommt. Offen: Last/Datenmenge des Feeds über Stunden (Analyse A3)
 - [ ] **0.2.1.264 Standort:** Einstellungen → Locator eintragen, DigiFunk neu starten; erscheint die Station auf aprs.fi oder im BM-Dashboard mit Standort? (Analyse A19)
 - [ ] **0.2.1.265 Scanner:** Favoriten → Aktivität: stimmt die Anzeige mit dem BM-Dashboard? Scanner ein: springt hin, nach Stille zurück, verpasst wie viel vom Anfang? Stört er beim eigenen QSO?
 - [ ] **0.2.1.266 Wasserfall:** Aktivität → Ansicht Wasserfall, Zeitraum umschalten: lesbar auf 1024×600? „Immer mitschreiben“ ein – CPU/Datenmenge über Stunden?
@@ -89,7 +89,8 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
-Zurzeit keine.
+- [ ] **Hauptansicht rutscht rechts raus (Pi 07.12., Foto):** nach mehrmals Menü → zurück (wann genau, noch
+      unklar) sind Menüknopf, FAV 4, „gerade“ und PTT rechts abgeschnitten. Zu Test 0.2.1.256.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
@@ -97,6 +98,11 @@ Zurzeit keine.
       Rufzeichen eingegeben wird (auch Suchfelder, Logbuch, Beobachten, Sperren), automatisch groß, ohne Umschalttaste.
 - [ ] **Eingabemasken (07.12.):** am Gerät **und im Web** Felder mit festem Format (z. B. Uhrzeit der Funkrunden
       als „19:00“) mit Maske, nur gültige Zeichen zulassen; heute geht z. B. „19 ABC“.
+- [ ] **FAV-Knöpfe ohne Nummer (07.12.):** „91 World“ statt „1: 91 World“ – die Lage zeigt die Nummer.
+- [ ] **TG eingeben per Knopf (07.12.):** in der Hauptansicht ein Knopf „TG …“ → Ziffernfeld → wechseln
+      (heute nur per Ziffer an der Tastatur, `window.py` NumberPad).
+- [ ] **Beobachten: Wechsel anbieten (07.12.):** Meldung „Station spricht auf TG …“ mit Knopf „Hinwechseln“.
+- [ ] **Kachel „Kontakte“ umbenennen (07.12.):** Vorschlag Nutzer „Funkbetrieb“; Rückfrage offen, s. Chat.
 - [ ] **Sprachassistent, später (06.12.):** Befehle nach dem Pi-Test erweitern; openWakeWord nur bei vielen Fehlauslösungen.
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).
 
