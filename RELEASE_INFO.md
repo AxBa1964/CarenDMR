@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.287
+# CarenDMR 0.2.1.288
+
+DigiFunk: Spektrum-TGs – Hauskanal mit Haus und grünem Rand, „melden“ mit Glocke.
+
+Aus 0.2.1.287:
 
 DigiFunk: Spektrum-Wechsel ohne Rückfrage einstellbar; bewusster TG-Wechsel hebt Stumm auf, automatischer piept.
 

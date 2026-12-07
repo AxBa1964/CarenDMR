@@ -61,6 +61,7 @@ QPushButton { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #2d333b
 QPushButton:pressed { background: #3a4350; }
 QPushButton:checked { background: #4a3c10; border-color: #8a7020; }
 QPushButton[role="toggle"]:checked { background: #1d4a2a; border-color: #2e7d46; }
+QPushButton[home="true"] { border: 2px solid #66bb6a; }
 QPushButton[role="toggle"]:checked:disabled { background: #1b1f24; border-color: #2a3038; }
 QPushButton[role="mute"]:checked { background: #6b1f1f; border-color: #a03030; }
 QPushButton[role="danger"] { background: qlineargradient(x1:0, y1:0, x2:0, y2:1, stop:0 #5a1e1e, stop:1 #3e1414);

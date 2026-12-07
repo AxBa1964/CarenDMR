@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1.288 – DigiFunk: Spektrum-TGs – Hauskanal auf einen Blick
+
+Wunsch Pi 07.12.2026: In der Liste „TGs fürs Spektrum“ war der Hauskanal nur am Schalter rechts bzw. hinten am Text
+zu erkennen (bei langen Namen abgeschnitten).
+
+- Hauskanal-Zeile: Haus-Symbol vorn und grüner Rand; TGs mit „melden“: Glocke vorn. Der Text „· Hauskanal“ /
+  „· melden“ bleibt (Screenreader).
+- Knopf „Hauskanal“ mit Haus-Symbol; „Melden“ heißt jetzt „TG melden: ein/aus“ (gleicher Text wie beim Ausguck
+  gab dort das falsche Symbol).
+- Neu `carendmr/digifunk/icons/ui/home.svg`. Tests: `tests/test_digifunk_hauskanal_liste_021288.py`.
+
 ## 0.2.1.287 – DigiFunk: Spektrum-Wechsel ohne Rückfrage einstellbar; TG-Wechsel hebt Stumm auf
 
 Wünsche 07.12.2026 („jetzt umsetzen“).

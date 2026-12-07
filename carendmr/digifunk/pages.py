@@ -9,7 +9,8 @@ import logging
 from pathlib import Path
 from typing import Callable
 
-from PySide6.QtCore import QTimer
+from PySide6.QtCore import QSize, QTimer
+from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
     QDialog,
     QFrame,
@@ -2034,6 +2035,21 @@ class SpectrumListPage(Page):
         text = f"TG {talkgroup} {self.name_of(talkgroup)}".rstrip()
         return f"{text} · {', '.join(marks)}" if marks else text
 
+    def mark_row(self, button: QPushButton, talkgroup: int) -> None:
+        """Hauskanal auf einen Blick: Haus vorn und grüner Rand; „melden“: Glocke (0.2.1.288)."""
+        from carendmr.digifunk.look import BUTTON_ICON_PX, ui_icon
+
+        current = self.settings.settings
+        home = talkgroup == current.spectrum_home
+        button.setText(self.row_text(talkgroup))
+        icon = "home" if home else "bell" if talkgroup in current.spectrum_alerts else ""
+        button.setIcon(ui_icon(icon) if icon else QIcon())
+        button.setIconSize(QSize(BUTTON_ICON_PX, BUTTON_ICON_PX))
+        if button.property("home") != home:
+            button.setProperty("home", home)
+            button.style().unpolish(button)
+            button.style().polish(button)
+
     def selected_talkgroup(self) -> int | None:
         talkgroups = self.talkgroups()
         if self.selected is None or not 0 <= self.selected < len(talkgroups):
@@ -2058,10 +2074,10 @@ class SpectrumListPage(Page):
         confirm = current.spectrum_confirm
         self.confirm_button.setText(tr("spec.confirm_on" if confirm else "spec.confirm_off", lang))
         self.confirm_button.setChecked(confirm)
+        talkgroups = self.talkgroups()
         for index, button in enumerate(self.list_buttons):
-            talkgroups = self.talkgroups()
             if index < len(talkgroups):
-                button.setText(self.row_text(talkgroups[index]))
+                self.mark_row(button, talkgroups[index])
 
     def toggle_alert(self) -> None:
         tg = self.selected_talkgroup()
