@@ -2,7 +2,8 @@
 
 Ein YSF-Kanal ist ein **Reflektor** (5-stellige Nummer aus der Reflektorliste,
 ``carendmr/ysf/hosts.py``); ``Channel.talkgroup`` trägt die Nummer, Zeitschlitz und
-Rufart haben bei YSF keine Bedeutung. Nur Empfang (DN-Modus) – Senden folgt später.
+Rufart haben bei YSF keine Bedeutung. Empfang und Senden im DN-Modus (Senden ab
+0.2.1.291: Mikrofon und MD380-Encoder wie bei DMR, ``carendmr/ysf/transmit.py``).
 
 - Ton über dieselbe DigiFunk-Ausgabe wie DMR (gewähltes Gerät, Lautstärke, Stumm,
   Ansagen), Lautstärke und Stumm gelten für beide Netze gemeinsam.
@@ -37,6 +38,8 @@ class YsfBackend:
                  decoder_factory: Callable[[], object] | None = None,
                  output_factory: Callable[[], object] | None = None,
                  receiver_factory=None, local_config=None,
+                 encoder_factory: Callable[[], object] | None = None,
+                 capture_factory: Callable[[threading.Event], object] | None = None,
                  clock: Callable[[], float] = time.monotonic,
                  wall: Callable[[], float] = time.time,
                  start_thread: Callable[[Callable[[], None]], None] | None = None) -> None:
@@ -67,6 +70,13 @@ class YsfBackend:
         self._talker_since = 0.0
         self._recent: deque[tuple[str, int, float, float]] = deque(maxlen=RECENT_KEEP)
         self._generation = 0
+        self._config = None
+        self._encoder_factory = encoder_factory or self._default_encoder
+        self._capture_factory = capture_factory or self._default_capture
+        self._tx_stop: threading.Event | None = None
+        self._tx_thread: threading.Thread | None = None
+        self.last_tx_frames = 0
+        self.last_tx_error = ""
 
     @staticmethod
     def _thread(job: Callable[[], None]) -> None:
@@ -93,6 +103,19 @@ class YsfBackend:
         from carendmr.audio.selected_output import create_selected_pcm_output
 
         return create_selected_pcm_output(self.project_root, sample_rate=8000)
+
+    def _default_encoder(self):
+        core = getattr(self._dmr, "core", None)
+        if core is None:
+            raise RuntimeError("Kein Funkkern für den Sprach-Encoder.")
+        return core.encoder_service.create_transmit_encoder()
+
+    def _default_capture(self, stop: threading.Event):
+        core = getattr(self._dmr, "core", None)
+        if core is None:
+            raise RuntimeError("Kein Funkkern für das Mikrofon.")
+        audio = core.audio_send_service
+        return audio.start_live_capture(stop, max_duration_seconds=audio.effective_tx_capture_limit_seconds)
 
     def _config_for(self, number: int):
         from carendmr.ysf.config import YsfConfig
@@ -165,6 +188,7 @@ class YsfBackend:
             else:
                 stale = False
                 self._receiver = receiver
+                self._config = config
                 self._state = ("connected", config.display_name)
         if stale:
             receiver.close()
@@ -197,6 +221,7 @@ class YsfBackend:
                 time.sleep(0.2)
 
     def disconnect(self) -> None:
+        self._end_tx(wait=True)
         with self._lock:
             self._generation += 1
             receiver, self._receiver = self._receiver, None
@@ -242,13 +267,92 @@ class YsfBackend:
     # ------------------------------------------------------------- Rest
     def state(self) -> tuple[str, str]:
         with self._lock:
+            if self._state[0] == "connected" and self._tx_thread is not None:
+                return ("transmitting", self._state[1])
             return self._state
 
+    # ------------------------------------------------------------- Senden
+    @property
+    def transmitting(self) -> bool:
+        with self._lock:
+            return self._tx_thread is not None
+
     def start_tx(self) -> bool:
-        return False                         # Senden bei YSF kommt später (Schritt d)
+        """PTT gedrückt: Kopf, dann Sprache im 100-ms-Takt, bis ``stop_tx`` (0.2.1.291)."""
+        from carendmr.ysf.transmit import YsfFrameBuilder, home_dgid
+
+        with self._lock:
+            if self._tx_thread is not None:
+                return True
+            receiver, config = self._receiver, self._config
+            if receiver is None or config is None or self._state[0] != "connected":
+                return False
+        stop = threading.Event()
+        encoder = None
+        try:
+            encoder = self._encoder_factory()
+            capture = self._capture_factory(stop)
+        except Exception as error:
+            stop.set()
+            self.last_tx_error = str(error)
+            _log.warning("YSF-Senden nicht gestartet: %s", error)
+            if encoder is not None and hasattr(encoder, "close"):
+                encoder.close()
+            return False
+        builder = YsfFrameBuilder(self.callsign, dgid=home_dgid(config.options))
+        thread = threading.Thread(target=self._tx_run, args=(receiver, capture, encoder, builder),
+                                  name="digifunk-ysf-tx", daemon=True)
+        with self._lock:
+            self._tx_stop, self._tx_thread = stop, thread
+        _log.info("YSF senden: %s an %s (DG-ID %d)", self.callsign, config.display_name, builder.dgid)
+        thread.start()
+        return True
+
+    def _tx_run(self, receiver, capture, encoder, builder) -> None:
+        from carendmr.ysf.transmit import transmit
+
+        frames = 0
+        error = ""
+        try:
+            frames = transmit(capture.chunks(), encoder.encode_2450x1150, receiver.send, builder)
+        except Exception as error_:          # Senden darf DigiFunk nie beenden
+            error = str(error_) or type(error_).__name__
+            _log.warning("YSF-Senden abgebrochen: %s", error)
+        finally:
+            try:
+                if hasattr(encoder, "close"):
+                    encoder.close()
+            except Exception:
+                pass
+            self.last_tx_frames, self.last_tx_error = builder.voice_frames, error
+            with self._lock:
+                self._tx_thread = None
+                self._tx_stop = None
+            _log.info("YSF gesendet: %.1f s", builder.voice_frames * 0.1)
 
     def stop_tx(self) -> None:
-        return None
+        self._end_tx(wait=False)
+
+    def _end_tx(self, *, wait: bool) -> None:
+        with self._lock:
+            stop, thread = self._tx_stop, self._tx_thread
+        if stop is not None:
+            stop.set()
+        if wait and thread is not None and thread is not threading.current_thread():
+            thread.join(timeout=3.0)
+
+    def tx_limit_seconds(self) -> int:
+        """Sendezeitlimit wie bei DMR (gemeinsamer Sendeweg)."""
+        getter = getattr(self._dmr, "tx_limit_seconds", None)
+        try:
+            return int(getter()) if callable(getter) else 0
+        except Exception:
+            return 0
+
+    def audio_send_service(self):
+        """Gemeinsamer Sendeweg (Rauschunterdrückung wie bei DMR)."""
+        getter = getattr(self._dmr, "audio_send_service", None)
+        return getter() if callable(getter) else None
 
     def volume(self) -> int:
         return int(self._dmr.volume()) if self._dmr is not None else 100

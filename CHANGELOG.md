@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.1.291 – DigiFunk: YSF senden (DN-Modus)
+
+Auftrag 07.12.2026 („Senden bei YSF umsetzen“), Konzept „Mehrere Netze“ Schritt d.
+
+- **PTT im YSF-Netz sendet** an den verbundenen Reflektor. Mikrofon wie bei DMR (gewähltes Gerät, Verstärkung,
+  Klangregler, Rauschunterdrückung, Empfang stumm beim Senden), Sprache aus demselben MD380-Encoder; die
+  AMBE+2-Blöcke werden verlustfrei ins YSF-Format umgepackt. Sendezeitlimit und Vorwarnung wie bei DMR.
+- **Rahmen wie MMDVM_CM DMR2YSF** (Quelltext gelesen): Kopfrahmen mit CSD1 „**********“ + Rufzeichen, Sprachrahmen
+  zu 5 Blöcken (100 ms) mit FN 0–6/FT 6 und Datenkanal reihum (Ziel, Absender, „ALL“ …), Enderahmen mit Ende-Bit.
+  Paketkopf: Gateway = Absender = eigenes Rufzeichen, Ziel „ALL“. Neu `carendmr/ysf/transmit.py`;
+  `protocol.py`: Datenkanäle (`write_header_data`, `write_vd2_data` und Lesegegenstücke), FICH mit DG-ID.
+- **DG-ID:** Im Rahmenkopf steht die Heimat-DG-ID aus `options` (z. B. 63 bei YSF 26200), sonst 0.
+- Anzeige beim Senden wie bei DMR („sendet“). Die Meldung „YSF: nur Empfang“ entfällt.
+- Nicht getestet gegen einen echten Reflektor (nur nachgebauter Reflektor in den Tests) – Pi-Test nötig.
+- Tests: `tests/test_ysf_senden_021291.py`.
+
 ## 0.2.1.290 – DigiFunk: YSF als zweites Netz (Taste „Netz“), nur Empfang
 
 Auftrag 07.12.2026 („YSF … in DigiFunk einbauen“), Konzept „Mehrere Netze“ Schritte b–c.

@@ -29,7 +29,6 @@ TEXTS: dict[str, dict[str, str]] = {
     "not_available": {"de": "Kommt in einem späteren Schritt.", "en": "Coming in a later step."},
     "network_only_dmr": {"de": "Zurzeit nur DMR verfügbar.", "en": "Only DMR available for now."},
     "network_switched": {"de": "Netz: {network}", "en": "Network: {network}"},
-    "ysf_no_tx": {"de": "YSF: nur Empfang – Senden kommt später.", "en": "YSF: receive only – transmit comes later."},
     "free_slot": {"de": "frei", "en": "empty"},
     "contacts_update": {"de": "Kontakte aktualisieren", "en": "Update contacts"},
     "contacts_none": {"de": "noch keine", "en": "none yet"},

@@ -930,8 +930,7 @@ class DigiFunkWindow(QMainWindow):
         if self.radio.ptt_pressed():
             self.tx_warning.start()
         else:
-            self.show_message(tr("ysf_no_tx" if self.radio.network == "ysf" else "not_ready",
-                                 self.language))
+            self.show_message(tr("not_ready", self.language))
             if self.panel is not None:
                 self.panel.alert()   # rot blinkt schnell
         self.refresh()

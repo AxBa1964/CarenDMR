@@ -75,8 +75,11 @@ cd C:\ABDevelop\CarenDMR
 - Reflektorliste: Pi-Star `YSF_Hosts.txt`, automatisch alle 7 Tage (`config/ysf_hosts.local.txt`).
 - Rufzeichen aus `ysf.local.json`, sonst das der Station – `ysf.local.json` ist also nur für DG-IDs
   oder einen Reflektor außerhalb der Liste nötig.
-- Nur Empfang; Logbuch, Aufnahme, Mitschnitte und Spektrum noch nur für DMR.
+- Senden (ab 0.2.1.291): PTT sendet im DN-Modus an den verbundenen Reflektor – Mikrofon und
+  MD380-Encoder wie bei DMR, Rahmen wie MMDVM_CM DMR2YSF (`carendmr/ysf/transmit.py`). DG-ID im
+  Rahmenkopf = erste DG-ID aus `options`, sonst 0. Die Konsole `--ysf-listen` sendet weiterhin nichts.
+- Logbuch, Aufnahme, Mitschnitte und Spektrum noch nur für DMR.
 
 ## Nächste Schritte
 
-Senden (DN), Einbau in die Box (Netzwechsel), VW-Empfang (IMBE). Offene Punkte: `docs/offene-punkte.md`, Abschnitt „5. YSF/C4FM“.
+Einbau in die Box (Netzwechsel), VW-Empfang (IMBE), YSF Direct zu BrandMeister prüfen. Offene Punkte: `docs/offene-punkte.md`, Abschnitt „5. YSF/C4FM“.

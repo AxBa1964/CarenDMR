@@ -176,6 +176,10 @@ class YsfReceiver:
             self._output.write((0,) * SAMPLES_PER_BLOCK)
             self.stats.concealed_blocks += 1
 
+    def send(self, packet: bytes) -> None:
+        """YSFD-Paket über die bestehende Verbindung senden (DigiFunk, 0.2.1.291)."""
+        self._client.send_data(packet)
+
     def close(self) -> None:
         self._client.close()
         try:

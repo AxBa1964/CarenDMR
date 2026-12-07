@@ -4,7 +4,8 @@ Ablauf wie YSFGateway (G4KLX): Anmeldung mit drei ``YSFP``-Paketen, danach alle
 5 s ein ``YSFP``; der Reflektor antwortet mit ``YSFP``. Kommt 120 s lang nichts
 mehr, gilt die Verbindung als verloren. Abmelden mit drei ``YSFU``-Paketen.
 Sind Optionen eingestellt (DG-IDs für Multi-Stream-Reflektoren), folgt jedem
-``YSFP`` ein ``YSFO`` – wie ``CYSFNetwork::writePoll``. Der Client sendet keine Sprache.
+``YSFP`` ein ``YSFO`` – wie ``CYSFNetwork::writePoll``. Sprache sendet ``send_data``
+(DigiFunk, 0.2.1.291).
 """
 from __future__ import annotations
 
@@ -90,6 +91,12 @@ class YsfReflectorClient:
         raise YsfConnectionError(
             f"Der Reflektor {self.config.display_name} hat nicht geantwortet."
         )
+
+    def send_data(self, packet: bytes) -> None:
+        """Ein YSFD-Paket an den Reflektor (Senden, 0.2.1.291)."""
+        if packet[:4] != b"YSFD" or len(packet) != p.DATA_PACKET_LENGTH:
+            raise ValueError("Nur YSFD-Pakete mit 155 Byte.")
+        self._send(packet)
 
     def _options_packet(self) -> bytes:
         return p.build_options(self.config.callsign, self.config.options) if self.config.options else b""

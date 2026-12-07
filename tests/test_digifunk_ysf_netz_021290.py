@@ -379,7 +379,6 @@ def test_kanalbezeichnung_je_netz() -> None:
 
     assert channel_prefix("ysf", 844) == "YSF 00844" and channel_prefix("dmr", 262) == "TG 262"
     assert tr("network_switched", "de", network="YSF") == "Netz: YSF"
-    assert "nur Empfang" in tr("ysf_no_tx", "de")
 
 
 def test_digifunk_ysf_ist_qt_frei() -> None:

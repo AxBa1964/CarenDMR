@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.290
+# CarenDMR 0.2.1.291
+
+DigiFunk: YSF senden – PTT im YSF-Netz sendet im DN-Modus (Mikrofon und Encoder wie DMR).
+
+Aus 0.2.1.290:
 
 DigiFunk: YSF als zweites Netz – Taste „Netz“, Reflektorliste, eigene YSF-Favoriten (nur Empfang).
 

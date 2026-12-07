@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.290. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.291. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -17,6 +17,9 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.venv/bin/python main.py --digifunk`.
 
+- [ ] **0.2.1.291 YSF senden:** im YSF-Netz an 26200 (DG-ID 63) kurz sprechen, z. B. „Test DK7EE“. Im Dashboard
+      ysf-deutschland.de erscheint DK7EE mit Raum 63? Ton sauber (mit dem FT-991A oder einem Hörer prüfen)? Echo:
+      DG-ID 99 (`options` "99") – kommt die eigene Stimme zurück?
 - [ ] **0.2.1.290 YSF in DigiFunk:** Taste „Netz“ → „Netz: YSF“, FAV 1 = 26200 DE-Deutschland, oben „YSF · verbunden“?
       Ton auf der Unitek, „spricht“/„zuletzt gehört“ mit Rufzeichen? Zurück mit „Netz“ → DMR geht wieder (Ton frei)?
       Spektrum-Balken antippen während YSF → wechselt ins DMR-Netz, „zurück“ wieder zu YSF?
@@ -127,8 +130,8 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 **Reihenfolge (Axel 07.12.):** DigiFunk-Punkte erledigt (0.2.1.279–284); als Nächstes YSF
 (Konsolen-Ton, dann Konzept „Mehrere Netze“, Schritte a–d).
 
-YSF-Ton (0.2.1.289) und YSF-Netz in DigiFunk (0.2.1.290, Schritte b–c) gebaut – Pi-Tests oben. Danach Schritt d
-(Senden, YSF Direct zu BrandMeister prüfen) und YSF für Logbuch/Aufnahme/Mitschnitte/Spektrum.
+YSF-Ton (0.2.1.289), YSF-Netz (0.2.1.290) und Senden (0.2.1.291) gebaut – Pi-Tests oben. Offen: YSF Direct zu
+BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte/Spektrum, VW-Empfang.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
@@ -157,7 +160,7 @@ Bewertung **Nutzen / Aufwand**; (N) = Nutzer, (C) = Claude. Analysen: `docs/DIGI
 15. [ ] **Menü: Nummernliste (Yaesu-Art)** (N) – gering–mittel / klein: zweite Ansicht neben den Kacheln,
         passt zu Ansagen.
 20. [ ] **Weitere Betriebsarten** (C) – mittel / hoch: **YSF/C4FM** Empfang (DN) seit 0.2.1.270 in
-        `carendmr/ysf` (Konsole, `docs/YSF.md`), in DigiFunk als Netz seit 0.2.1.290 (nur Empfang); danach **M17** (Codec 2);
+        `carendmr/ysf` (Konsole, `docs/YSF.md`), in DigiFunk als Netz seit 0.2.1.290, Senden seit 0.2.1.291; danach **M17** (Codec 2);
         FM teils vorhanden (`carendmr/svxreflector`); D-STAR nur mit DVSI-Stick (Entscheidung 06.12.2026).
 
 Ohne Nummer (Aufgabe Nutzer): eigene Kachel-Symbole als `carendmr/digifunk/icons/<name>.png` (ersetzt SVG).

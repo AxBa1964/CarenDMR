@@ -160,12 +160,14 @@ class Fich:
     ft: int = 0  # letzte Rahmennummer
     dt: int = DT_VD_MODE2  # Datentyp: V/D 1, Daten, DN (V/D 2), VW
     mr: int = 0
+    dgid: int = 0  # DG-ID (``CYSFFICH::setDGId``: Byte 3, untere 7 Bit; 0.2.1.291)
 
     def to_bytes(self) -> bytes:
         raw = bytearray(4)
         raw[0] = ((self.fi & 3) << 6) | ((self.cm & 3) << 2) | (self.bn & 3)
         raw[1] = ((self.bt & 3) << 6) | ((self.fn & 7) << 3) | (self.ft & 7)
-        raw[2] = ((self.mr & 3) << 3) | (self.dt & 3)
+        raw[2] = ((self.mr & 7) << 3) | (self.dt & 3)
+        raw[3] = self.dgid & 0x7F
         return bytes(raw)
 
 
@@ -192,7 +194,7 @@ def decode_fich(frame: bytes) -> Fich | None:
     return Fich(
         fi=(raw[0] >> 6) & 3, cm=(raw[0] >> 2) & 3, bn=raw[0] & 3,
         bt=(raw[1] >> 6) & 3, fn=(raw[1] >> 3) & 7, ft=raw[1] & 7,
-        dt=raw[2] & 3, mr=(raw[2] >> 3) & 3,
+        dt=raw[2] & 3, mr=(raw[2] >> 3) & 7, dgid=raw[3] & 0x7F,
     )
 
 
@@ -352,3 +354,82 @@ def build_dn_frame(fich: Fich, ambe_dmr: tuple[bytes, ...]) -> bytes:
         for i in range(104):
             write_bit(frame, offset + i, read_bit(vch, i))
     return bytes(frame)
+
+
+# --- Datenkanäle zum Senden (``CYSFPayload``, MMDVM_CM DMR2YSF) -----------------
+
+_DATA_WHITENING = bytes((0x93, 0xD7, 0x51, 0x21, 0x9C, 0x2F, 0x6C, 0xD0, 0xEF, 0x0F,
+                         0xF8, 0x3D, 0xF1, 0x73, 0x20, 0x94, 0xED, 0x1E, 0x7C, 0xD8))
+_INTERLEAVE_5_20 = tuple(row * 2 + col * 40 for row in range(20) for col in range(5))
+_INTERLEAVE_9_20 = tuple(row * 2 + col * 40 for row in range(20) for col in range(9))
+_PAYLOAD_START = SYNC_LENGTH + FICH_LENGTH   # 30 Byte
+
+
+def _coded_block(data: bytes, n_bits: int, interleave: tuple[int, ...], out_len: int) -> bytes:
+    bits = [read_bit(data, i) for i in range(n_bits)]
+    coded = convolution_encode(bits)
+    out = bytearray(out_len)
+    for i, n in enumerate(interleave):
+        write_bit(out, n, coded[2 * i])
+        write_bit(out, n + 1, coded[2 * i + 1])
+    return bytes(out)
+
+
+def write_vd2_data(frame: bytearray, data10: bytes) -> None:
+    """10 Byte DCH-Daten in einen DN-Rahmen (``writeVDMode2Data``): je Teilrahmen 5 Byte."""
+    if len(data10) != 10:
+        raise YsfProtocolError("DN-Datenkanal: genau 10 Byte.")
+    raw = bytes(b ^ w for b, w in zip(data10, _DATA_WHITENING[:10]))
+    raw = add_crc_ccitt16(raw) + b"\x00"
+    block = _coded_block(raw, 100, _INTERLEAVE_5_20, 25)
+    for i in range(5):
+        start = _PAYLOAD_START + i * 18
+        frame[start:start + 5] = block[i * 5:(i + 1) * 5]
+
+
+def write_header_data(frame: bytearray, csd1: bytes, csd2: bytes) -> None:
+    """CSD1/CSD2 (je 20 Byte) in Kopf- und Ende-Rahmen (``writeHeader``)."""
+    for half, csd in ((0, csd1), (9, csd2)):
+        if len(csd) != 20:
+            raise YsfProtocolError("CSD: genau 20 Byte.")
+        raw = bytes(b ^ w for b, w in zip(csd, _DATA_WHITENING))
+        raw = add_crc_ccitt16(raw) + b"\x00"
+        block = _coded_block(raw, 180, _INTERLEAVE_9_20, 45)
+        for i in range(5):
+            start = _PAYLOAD_START + i * 18 + half
+            frame[start:start + 9] = block[i * 9:(i + 1) * 9]
+
+
+def read_header_data(frame: bytes) -> tuple[bytes, bytes] | None:
+    """Gegenstück zu ``write_header_data`` (Tests, Anzeige); None bei CRC-Fehler."""
+    result = []
+    for half in (0, 9):
+        block = bytearray(45)
+        for i in range(5):
+            start = _PAYLOAD_START + i * 18 + half
+            block[i * 9:(i + 1) * 9] = frame[start:start + 9]
+        pairs = [(read_bit(block, n), read_bit(block, n + 1)) for n in _INTERLEAVE_9_20]
+        bits = viterbi_decode(pairs, 176)
+        raw = bytearray(23)
+        for i, bit in enumerate(bits[:176]):
+            write_bit(raw, i, bit)
+        if not check_crc_ccitt16(bytes(raw[:22])):
+            return None
+        result.append(bytes(b ^ w for b, w in zip(raw[:20], _DATA_WHITENING)))
+    return result[0], result[1]
+
+
+def read_vd2_data(frame: bytes) -> bytes | None:
+    """Gegenstück zu ``write_vd2_data``; None bei CRC-Fehler."""
+    block = bytearray(25)
+    for i in range(5):
+        start = _PAYLOAD_START + i * 18
+        block[i * 5:(i + 1) * 5] = frame[start:start + 5]
+    pairs = [(read_bit(block, n), read_bit(block, n + 1)) for n in _INTERLEAVE_5_20]
+    bits = viterbi_decode(pairs, 96)
+    raw = bytearray(13)
+    for i, bit in enumerate(bits[:96]):
+        write_bit(raw, i, bit)
+    if not check_crc_ccitt16(bytes(raw[:12])):
+        return None
+    return bytes(b ^ w for b, w in zip(raw[:10], _DATA_WHITENING))
