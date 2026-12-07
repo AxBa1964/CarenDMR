@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.300. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.301. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -17,6 +17,9 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.venv/bin/python main.py --digifunk`.
 
+- [ ] **0.2.1.301 Tastatur (statt 0.2.1.297):** Menü → Funkfreunde → „Hinzufügen“ und „Ändern“ (auch Kennwort-/
+      Logbuch-Eingaben): nur noch die dunkle DigiFunk-Tastatur, die weiße Desktop-Tastatur bleibt weg? USB-Tastatur
+      tippt trotzdem?
 - [ ] **0.2.1.300 Raum beim Sprecher:** im YSF-Netz an 26200: Spricht jemand, steht „▶ DC6PZ  Raum 76 Hessen/RLP …“
       oben (Name erst, wenn das Spektrum einmal geladen hat)? „Zuletzt gehört“ mit „(Raum 76)“? Im Spektrum wird
       der Raum sofort grün (nicht erst nach bis zu 30 s)?
@@ -26,8 +29,6 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 - [ ] **0.2.1.298 Netz am Bildschirm:** Statuszeile „● DMR · verbunden“ oben links antippen → Frage „Ins Netz YSF
       wechseln?“ → Ja wechselt, Nein bleibt. Mikrofon UP lang: Werksbelegung „Netz“ – bei dir gilt deine gespeicherte
       Belegung; ggf. unter Menü → Einstellungen → Tasten „Mikrofon UP lang“ = „Netz wechseln“ zuweisen.
-- [ ] **0.2.1.297 Tastatur:** Menü → Funkfreunde → Hinzufügen (und Kennwort-/Logbuch-Eingaben): nur noch die dunkle
-      DigiFunk-Tastatur, die helle Desktop-Tastatur bleibt weg? USB-Tastatur tippt trotzdem?
 - [ ] **0.2.1.294 YSF-Spektrum:** im YSF-Netz mit 26200 verbunden, Reiter 2 (Spektrum): Balken je Raum – deine
       Räume aus `options` (63, 76, 79) und alle Räume mit Betrieb in den letzten 15 Minuten, Nummer hochkant.
       Grün = spricht gerade, gelb = kürzlich (klingt in 15 Min. ab), grau = ruhig. Stimmt das mit ysf-deutschland.de
@@ -151,11 +152,6 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       Gruppe/Privat an, „Neu +“ fragt nach einer Talkgruppe – der DMR-Editor wird mitbenutzt (0.2.1.290). Im
       YSF-Netz: keine Zeitschlitz-/Rufart-Felder, Beschriftung „Reflektor“ statt „Talkgruppe“. Zusammen mit dem
       Wunsch „Räume je Favorit“ lösen.
-- [ ] **Weiße Desktop-Tastatur kommt noch (07.12., nach 0.2.1.297):** Menü → Funkfreunde, „Hinzufügen“ und
-      „Ändern“ – die weiße Tastatur erscheint weiter über der dunklen. Ursache: Das Abschalten von
-      `WA_InputMethodEnabled` reicht nicht; das Feld meldet auf die Frage „Texteingabe?“ (`ImEnabled`) weiter
-      „ja“ – genau diese Frage stellt Qt unter Wayland. Abhilfe (geprüft): `TouchLineEdit.inputMethodQuery`
-      antwortet bei `ImEnabled` mit „nein“; USB-Tastatur geht weiter. Betrifft alle Textfelder (`TextDialog`).
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 

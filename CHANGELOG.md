@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1.301 – DigiFunk: weiße Desktop-Tastatur bleibt jetzt wirklich weg
+
+Pi 07.12.2026 (nach 0.2.1.297): Menü → Funkfreunde, „Hinzufügen“ und „Ändern“ – die weiße Tastatur des Desktops kam
+weiter über der dunklen DigiFunk-Tastatur.
+
+- Ursache: Das Abschalten von `WA_InputMethodEnabled` reicht nicht. Qt fragt das Feld unter Wayland „Texteingabe?“
+  (`ImEnabled`), und `QWidget` antwortet trotzdem „ja“ – darauf blendet der Desktop seine Tastatur ein.
+- `TouchLineEdit.inputMethodQuery` antwortet bei `ImEnabled` jetzt immer „nein“. Gilt für alle Texteingaben
+  (`TextDialog`, `TextEntryDialog`). USB-Tastatur tippt weiter.
+- Tests: `tests/test_digifunk_tastatur_021301.py`.
+
 ## 0.2.1.300 – DigiFunk: YSF-Raum beim Sprecher
 
 Wunsch 07.12.2026: 26200 schickt den Raum in den Funkdaten („76/DC6PZ“, Pi-Test Prüfschritt 2: 9 von 9) – DigiFunk

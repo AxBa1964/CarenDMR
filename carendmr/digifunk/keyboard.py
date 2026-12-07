@@ -40,6 +40,10 @@ class TouchLineEdit(QLineEdit):
     ``WA_InputMethodEnabled`` bleibt sie weg; eine USB-Tastatur geht weiter (normale
     Tastenereignisse). Qt schaltet das Merkmal bei ``setEchoMode`` wieder ein – darum
     hier nach jedem Umschalten und bei jedem Fokus erneut aus.
+
+    0.2.1.301: Das Merkmal allein reicht unter Wayland nicht – Qt fragt das Feld
+    „Texteingabe?“ (``ImEnabled``) und ``QWidget`` antwortet trotzdem „ja“. Darum
+    beantwortet ``inputMethodQuery`` diese Frage hier immer mit „nein“.
     """
 
     def __init__(self, *args, **kwargs) -> None:
@@ -56,6 +60,11 @@ class TouchLineEdit(QLineEdit):
     def focusInEvent(self, event) -> None:  # noqa: N802
         self._no_desktop_keyboard()
         super().focusInEvent(event)
+
+    def inputMethodQuery(self, query):  # noqa: N802
+        if query == Qt.InputMethodQuery.ImEnabled:
+            return False                 # Desktop-Tastatur nicht einblenden (0.2.1.301)
+        return super().inputMethodQuery(query)
 
 
 class ScreenKeyboard(QWidget):

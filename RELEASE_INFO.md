@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.300
+# CarenDMR 0.2.1.301
+
+DigiFunk: weiße Desktop-Tastatur bleibt jetzt wirklich weg (Funkfreunde, alle Texteingaben).
+
+Aus 0.2.1.300:
 
 DigiFunk: YSF-Raum beim Sprecher – „DC6PZ  Raum 76“, Spektrum sofort grün.
 
