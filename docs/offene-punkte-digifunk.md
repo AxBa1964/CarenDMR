@@ -111,6 +111,10 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
+- [ ] **Sprungmarken je Durchgang in großen Aufnahmen (07.12.):** beim Anhören am PC zu jedem Durchgang springen.
+      Vorschlag: Marker in der WAV selbst (`cue`-Abschnitt, Name „DL1ABC TG 262“) **und** eine Textdatei daneben
+      (`…wav.txt`, Label-Format von Audacity: Datei → Importieren → Textmarken). Vor dem Umsetzen prüfen, welche
+      Player die WAV-Marker wirklich zeigen (Audacity, VLC, Windows-Player) – nicht geraten.
 - [ ] **Statusleiste (Pi 07.12.):** Verbindungsampel (● 18 ms) direkt hinter „verbunden“ statt nach rechts
       abgesetzt (`window.py`: Zustandstext nimmt den ganzen Platz, Ampel landet rechts).
 - [ ] **Sprachassistent, später (06.12.):** Befehle nach dem Pi-Test erweitern; openWakeWord nur bei vielen Fehlauslösungen.
