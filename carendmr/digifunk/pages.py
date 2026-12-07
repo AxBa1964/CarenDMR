@@ -638,8 +638,11 @@ class SystemPage(Page):
                  on_restart: Callable[[], None] | None = None,
                  on_setup: Callable[[], None] | None = None, autostart=None,
                  settings_page: Callable[[QWidget], "Page"] | None = None,
-                 device_mode=None) -> None:
+                 device_mode=None, on_contacts: Callable[[], None] | None = None,
+                 contacts_text: Callable[[], str] | None = None) -> None:
         super().__init__(parent, language, tr("page.system", language))
+        self.on_contacts = on_contacts
+        self.contacts_text = contacts_text
         self.device_mode = device_mode
         self.panel = panel
         self.settings_page = settings_page
@@ -673,6 +676,10 @@ class SystemPage(Page):
         self.autostart_button = QPushButton()
         self.autostart_button.setCheckable(True)
         self.autostart_button.clicked.connect(self.toggle_autostart)
+        # Kontakte aktualisieren (bisher Kachel „Kontakte“ im Menü, 0.2.1.276)
+        self.contacts_button = QPushButton(tr("contacts_update", language))
+        self.contacts_button.clicked.connect(self.update_contacts)
+        self.contacts_button.setEnabled(on_contacts is not None)
         self.device_button = QPushButton()      # Gerätebetrieb ohne Desktop (E11, 0.2.1.254)
         self.device_button.setCheckable(True)
         self.device_button.clicked.connect(self.toggle_device_mode)
@@ -680,7 +687,7 @@ class SystemPage(Page):
         # „Beenden“ mit allen Knöpfen, die DigiFunk oder den Pi beenden (immer sichtbar).
         groups = (
             ("sys.group.device", (self.info_button, self.settings_button, setup)),
-            ("sys.group.updates", (self.check_button, self.install_button)),
+            ("sys.group.updates", (self.check_button, self.install_button, self.contacts_button)),
             ("sys.group.start", (self.autostart_button, self.device_button)),
         )
         # Je Gruppe eine Zeile (6 Spalten: 3 Knöpfe je 2, 2 Knöpfe je 3) – passt ohne Scrollen.
@@ -707,7 +714,20 @@ class SystemPage(Page):
         self._timer.start(JOB_POLL_MS)
         self._update_buttons()
         self._update_autostart()
+        self._update_contacts_text()
         self.info_button.setFocus()
+
+    def update_contacts(self) -> None:
+        if self.on_contacts is not None:
+            self.on_contacts()
+        self._update_contacts_text()
+
+    def _update_contacts_text(self) -> None:
+        if self.contacts_text is not None:
+            text = self.contacts_text()
+            if self.contacts_button.text() != text:
+                self.contacts_button.setText(text)
+                self.contacts_button.setToolTip(text)
 
     def build_info_page(self) -> "SystemInfoPage":
         from carendmr.digifunk.system_info import SystemInfo
@@ -794,6 +814,7 @@ class SystemPage(Page):
         self._update_buttons()
 
     def poll(self) -> None:
+        self._update_contacts_text()
         done = self.panel.take_result()
         if done is not None:
             name, result, error = done
@@ -2137,6 +2158,226 @@ class WatchPage(Page):
         self.settings.update(watch_enabled=not self.settings.settings.watch_enabled)
         self._sync()
         self.update_state()
+
+    def done(self, result: int) -> None:
+        self._timer.stop()
+        super().done(result)
+
+
+class FriendsPage(Page):
+    """Menü → Funkfreunde: eigene Freundesliste, je Freund „melden, wenn online“ (0.2.1.276).
+
+    Getrennt von „Rufzeichen beobachten“ (Diplome, Sonderstationen), aber dieselbe
+    Meldetechnik (``callwatch.CallWatch`` mit ``friends.FriendList``).
+    """
+
+    TILE = "friends"
+
+    def __init__(self, parent: QWidget | None, language: str, friendwatch, *,
+                 project_root: Path | None = None,
+                 logbook_stations: Callable[[], object] | None = None) -> None:
+        super().__init__(parent, language, tr("page.friends", language))
+        self.friendwatch = friendwatch
+        self.friends = friendwatch.watchlist
+        self.project_root = project_root
+        self.logbook_stations = logbook_stations
+        self.selected: int | None = None
+        left = QVBoxLayout()
+        self.list_area, self.list_column = make_scroll(left)
+        self.info_label = QLabel()
+        self.info_label.setWordWrap(True)
+        left.addWidget(self.info_label)
+        hint = QLabel(tr("friends.hint", language))
+        hint.setObjectName("hint")
+        hint.setWordWrap(True)
+        left.addWidget(hint)
+        self.body.addLayout(left, 3)
+        side = QVBoxLayout()
+        self.add_button = QPushButton(tr("friends.add", language))
+        self.add_button.clicked.connect(self.add_friend)
+        self.edit_button = QPushButton(tr("friends.edit", language))
+        self.edit_button.clicked.connect(self.edit_current)
+        self.notify_button = QPushButton()
+        self.notify_button.setCheckable(True)
+        self.notify_button.clicked.connect(self.toggle_notify)
+        self.remove_button = QPushButton(tr("friends.remove", language))
+        self.remove_button.clicked.connect(self.remove_current)
+        self.state_label = QLabel()
+        self.state_label.setWordWrap(True)
+        for widget in (self.add_button, self.edit_button, self.notify_button, self.remove_button,
+                       self.state_label):
+            side.addWidget(widget)
+        side.addStretch(1)
+        self.body.addLayout(side, 2)
+        self.list_buttons: list[QPushButton] = []
+        self.rebuild()
+        self._timer = QTimer(self)
+        self._timer.timeout.connect(self.update_state)
+        self._timer.start(JOB_POLL_MS)
+
+    # ------------------------------------------------------------ Anzeige
+    def _current(self):
+        entries = self.friends.entries()
+        if self.selected is None or self.selected >= len(entries):
+            return None
+        return entries[self.selected]
+
+    def entry_text(self, friend) -> str:
+        return f"{'🔔' if friend.notify else '🔕'} {friend.label()}"
+
+    def describe(self, friend) -> str:
+        from carendmr.digifunk.callwatch import find_in_logbook
+
+        lang = self.language
+        seen = self.friendwatch.last_seen(friend.callsign, friend.dmr_id)
+        if seen is not None:
+            parts = [tr("watch.seen", lang, station=friend.label(), time=seen_time(seen.at), tg=seen.talkgroup,
+                        tgname=f" {seen.talkgroup_name}" if seen.talkgroup_name else "")]
+        else:
+            parts = [tr("watch.not_seen", lang, station=friend.label())]
+        stations = ()
+        if self.logbook_stations is not None:
+            try:
+                stations = self.logbook_stations() or ()
+            except Exception:
+                stations = ()
+        summary = find_in_logbook(stations, friend.callsign, friend.dmr_id)
+        if summary is not None:
+            parts.append(tr("watch.in_log", lang, time=_local_time(summary.last_heard_at),
+                            tg=summary.last_talkgroup))
+        return " · ".join(parts)
+
+    def update_state(self) -> None:
+        friend = self._current()
+        self.notify_button.setEnabled(friend is not None)
+        notify = bool(friend is not None and friend.notify)
+        self.notify_button.setChecked(notify)
+        self.notify_button.setText(tr("friends.notify_on" if notify else "friends.notify_off", self.language))
+        self.state_label.setText(tr(f"watch.state.{self.friendwatch.state}", self.language))
+        self.info_label.setText(self.describe(friend) if friend is not None else "")
+
+    def rebuild(self) -> None:
+        for button in self.list_buttons:
+            button.setParent(None)
+            button.deleteLater()
+        self.list_buttons = []
+        while self.list_column.count():
+            self.list_column.takeAt(0)
+        entries = self.friends.entries()
+        if not entries:
+            self.selected = None
+            self.list_column.addWidget(QLabel(tr("friends.none", self.language)))
+        elif self.selected is None or self.selected >= len(entries):
+            self.selected = 0
+        for index, friend in enumerate(entries):
+            button = QPushButton(self.entry_text(friend))
+            button.setCheckable(True)
+            button.setChecked(index == self.selected)
+            button.clicked.connect(lambda _=False, i=index: self.mark(i))
+            self.list_column.addWidget(button)
+            self.list_buttons.append(button)
+        self.list_column.addStretch(1)
+        for button in (self.edit_button, self.remove_button):
+            button.setEnabled(self.selected is not None)
+        self.update_state()
+        (self.list_buttons[self.selected] if self.selected is not None else self.add_button).setFocus()
+
+    def mark(self, index: int) -> None:
+        self.selected = index
+        for i, button in enumerate(self.list_buttons):
+            button.setChecked(i == index)
+        self.update_state()
+
+    # ------------------------------------------------------------ Bedienung
+    def _ask(self, title_key: str, value: str = "", *, callsign: bool = True) -> str | None:
+        from carendmr.digifunk.dialogs import TextDialog
+
+        dialog = TextDialog(self, self.language, tr(title_key, self.language), value,
+                            hint=tr("blk.enter_hint" if callsign else "friends.name_hint", self.language),
+                            callsign=callsign)
+        if dialog.exec() != TextDialog.DialogCode.Accepted:
+            return None
+        return dialog.text
+
+    def _suggest(self, text: str) -> str:
+        if self.project_root is None:
+            return ""
+        from carendmr.digifunk.friends import suggest_name
+
+        return suggest_name(self.project_root, text)
+
+    def _sync(self) -> None:
+        try:
+            self.friendwatch.sync()
+        except Exception as error:
+            self.show_message(str(error))
+
+    def add_friend(self) -> None:
+        from carendmr.digifunk.blocklist import BlocklistError
+        from carendmr.digifunk.friends import parse_friend_station
+
+        text = self._ask("friends.enter_title")
+        if not text:
+            return
+        try:
+            parse_friend_station(text)
+        except BlocklistError as error:
+            self.show_message(str(error))
+            return
+        name = self._ask("friends.name_title", self._suggest(text), callsign=False)
+        if name is None:
+            return
+        try:
+            friend = self.friends.add(text, name)
+        except BlocklistError as error:
+            self.show_message(str(error))
+            return
+        self.selected = len(self.friends) - 1
+        self._sync()
+        self.show_message(tr("friends.added", self.language, station=friend.label()))
+        self.rebuild()
+
+    def edit_current(self) -> None:
+        from carendmr.digifunk.blocklist import BlocklistError
+
+        friend = self._current()
+        if friend is None:
+            return
+        text = self._ask("friends.edit_title", friend.callsign or str(friend.dmr_id or ""))
+        if not text:
+            return
+        name = self._ask("friends.name_title", friend.name or self._suggest(text), callsign=False)
+        if name is None:
+            return
+        try:
+            changed = self.friends.update(self.selected, text, name)
+        except BlocklistError as error:
+            self.show_message(str(error))
+            return
+        self._sync()
+        self.show_message(tr("watch.changed", self.language, old=friend.label(), station=changed.label()))
+        self.rebuild()
+
+    def toggle_notify(self) -> None:
+        friend = self._current()
+        if friend is None:
+            return
+        changed = self.friends.set_notify(self.selected, not friend.notify)
+        self._sync()
+        self.show_message(tr("friends.notify_set_on" if changed.notify else "friends.notify_set_off",
+                             self.language, station=changed.label()))
+        self.rebuild()
+
+    def remove_current(self) -> None:
+        friend = self._current()
+        if friend is None:
+            return
+        if ConfirmDialog.ask(self, self.language, tr("friends.confirm_remove", self.language,
+                                                     station=friend.label())):
+            self.friends.remove(self.selected)
+            self._sync()
+            self.show_message(tr("friends.removed", self.language, station=friend.label()))
+            self.rebuild()
 
     def done(self, result: int) -> None:
         self._timer.stop()

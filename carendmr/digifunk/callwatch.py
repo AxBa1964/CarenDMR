@@ -79,8 +79,14 @@ class CallWatch:
 
     def __init__(self, watchlist: Watchlist, *, enabled: Callable[[], bool] = lambda: True,
                  hub: FeedHub | None = None, feed_factory: Callable[..., object] | None = None,
-                 clock: Callable[[], float] = time.time) -> None:
+                 clock: Callable[[], float] = time.time, need: str = "watch",
+                 repeat_seconds: float = REPEAT_SECONDS, per_talkgroup: bool = True) -> None:
+        """``need``/``repeat_seconds``/``per_talkgroup``: auch für die Funkfreunde (0.2.1.276) –
+        die melden je Station (nicht je TG) und seltener."""
         self.watchlist = watchlist
+        self._need = need
+        self._repeat = float(repeat_seconds)
+        self._per_talkgroup = per_talkgroup
         self._enabled = enabled
         self.hub = hub if hub is not None else FeedHub(feed_factory)
         self.hub.add_listener(self.on_activity)
@@ -104,16 +110,18 @@ class CallWatch:
     def sync(self) -> bool:
         """Feed anfordern oder freigeben, je nach Liste und Einstellung; True = läuft für uns."""
         try:
-            want = bool(self._enabled()) and len(self.watchlist) > 0
+            wanted = getattr(self.watchlist, "wanted", None)
+            filled = wanted() if callable(wanted) else len(self.watchlist) > 0
+            want = bool(self._enabled()) and bool(filled)
         except Exception:
             want = False
         self._wanted = want
-        self.hub.need("watch", want)
+        self.hub.need(self._need, want)
         return self.running
 
     def stop(self) -> None:
         self._wanted = False
-        self.hub.need("watch", False)
+        self.hub.need(self._need, False)
 
     # ------------------------------------------------------------ Aussendungen
     def on_activity(self, activity) -> None:
@@ -136,14 +144,14 @@ class CallWatch:
             return
         if not self.watchlist.matches(seen.source_id, seen.callsign):
             return
-        key = (seen.callsign or str(seen.source_id), seen.talkgroup)
+        key = (seen.callsign or str(seen.source_id), seen.talkgroup if self._per_talkgroup else 0)
         with self._lock:
             last = self._reported.get(key)
-            if last is not None and now - last < REPEAT_SECONDS:
+            if last is not None and now - last < self._repeat:
                 return
             self._reported[key] = now
             self._hits.append(seen)
-        _log.info("Beobachten: %s spricht auf TG %s", seen.station(), seen.talkgroup)
+        _log.info("%s: %s spricht auf TG %s", self.watchlist.LABEL, seen.station(), seen.talkgroup)
 
     def take_hits(self) -> list[Sighting]:
         with self._lock:

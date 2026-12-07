@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.1.276 – DigiFunk: Funkfreunde statt Kachel „Kontakte“
+
+Wunsch 07.12.2026 („jetzt umsetzen“).
+
+- Menü: Die Kachel „Kontakte“ (lud nur die Kontaktliste neu und sprang zurück – doppelt) heißt jetzt
+  **„Funkfreunde“**. „Kontakte aktualisieren“ steht unter System → Updates (mit Anzahl und Datum).
+- Neue Seite Funkfreunde: eigene Liste des engeren Kreises, z. B. „Andreas · DO4ADK“. Hinzufügen fragt
+  Rufzeichen (oder DMR-ID) und Namen; der Name wird aus der Kontaktliste (RadioID, Vorname)
+  vorgeschlagen. Je Freund „Melden, wenn online: ein/aus“ (🔔/🔕), Ändern, Entfernen; Info zeigt,
+  wann der Freund zuletzt gesehen bzw. im Logbuch gehört wurde.
+- Spricht ein Freund mit 🔔 irgendwo bei BrandMeister, meldet DigiFunk „Funkfreund Andreas · DO4ADK ist
+  online: spricht auf TG …“ (bei Quittung Sprache auch gesprochen) mit Knopf „Hinwechseln“ – je
+  Freund höchstens alle 30 Minuten. „Online“ heißt „spricht gerade“; BrandMeister meldet nicht, wer
+  nur angemeldet ist.
+- Getrennt von „Rufzeichen beobachten“ (Diplome, Sonderstationen), aber dieselbe Technik:
+  `callwatch.CallWatch` (neu: `need`, `repeat_seconds`, `per_talkgroup`), Liste `friends.py`,
+  Datei `config/digifunk_funkfreunde.local.json`. Der Feed läuft nur, wenn ein Freund 🔔 hat.
+- Tests: `tests/test_digifunk_funkfreunde_021276.py`; Kachel- und Kontakte-Tests angepasst.
+
 ## 0.2.1.275 – DigiFunk: Aufnahme-Knopf in der Statusleiste
 
 Wunsch 07.12.2026 („jetzt umsetzen“).

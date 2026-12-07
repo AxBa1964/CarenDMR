@@ -75,9 +75,10 @@ def contacts_label(state: ContactsState, language: str) -> str:
     return f"{tr('contacts_update', language)} ({detail})"
 
 
-MENU_PAGES = ("favorites", "audio", "logbook", "keys", "system", "settings", "rounds")
+MENU_PAGES = ("favorites", "audio", "logbook", "keys", "system", "settings", "rounds", "friends")
 # 4×2 Kacheln (0.2.1.241); „Funkrunden“ statt „Sprache“, die liegt unter Einstellungen (0.2.1.248)
-MENU_TILES = ("favorites", "audio", "logbook", "keys", "system", "settings", "contacts", "rounds")
+# 0.2.1.276: „Kontakte“ → „Funkfreunde“; Kontakte aktualisieren steht unter System
+MENU_TILES = ("favorites", "audio", "logbook", "keys", "system", "settings", "friends", "rounds")
 TILE_COLUMNS = 4
 TILE_ICON_PX = 88
 ICON_DIR = Path(__file__).resolve().parent / "icons"
@@ -339,6 +340,16 @@ class DigiFunkWindow(QMainWindow):
             self.callwatch.sync()
         except Exception as error:
             _log.warning("Beobachten nicht gestartet: %s", error)
+        from carendmr.digifunk.friends import FRIEND_REPEAT_SECONDS, FriendList
+
+        # Funkfreunde (0.2.1.276): gleiche Technik, eigene Liste, Meldung je Freund alle 30 Min.
+        self.friendwatch = CallWatch(FriendList(self.settings.path.parent.parent), hub=self.feed_hub,
+                                     need="friends", repeat_seconds=FRIEND_REPEAT_SECONDS,
+                                     per_talkgroup=False)
+        try:
+            self.friendwatch.sync()
+        except Exception as error:
+            _log.warning("Funkfreunde nicht gestartet: %s", error)
         self.setup_web()                        # Web-Verwaltung (0.2.1.269), Vorgabe aus
         self.clip_player = None                 # „Nochmal hören“ (0.2.1.261)
         clips = self.radio.clips()
@@ -966,6 +977,15 @@ class DigiFunkWindow(QMainWindow):
         if self.contacts is not None and self.contacts.start_if_due():
             self.show_message(tr("contacts_running", self.language), seconds=8.0)
 
+    def contacts_text(self) -> str:
+        """„Kontakte aktualisieren (270.123 · 04.12.2026)“ – Knopf unter System (0.2.1.276)."""
+        if self.contacts is None:
+            return tr("contacts_update", self.language)
+        try:
+            return contacts_label(self.contacts.state(), self.language)
+        except Exception:
+            return tr("contacts_update", self.language)
+
     def update_contacts(self) -> None:
         if self.contacts is None:
             return
@@ -1031,6 +1051,10 @@ class DigiFunkWindow(QMainWindow):
             return pages.PackagesPage(parent or self, lang, service, on_restart=self.restart_program)
         if key == "rounds":
             return pages.RoundsPage(parent or self, lang, self.rounds.store, self.rounds)
+        if key == "friends":
+            return pages.FriendsPage(parent or self, lang, self.friendwatch,
+                                     project_root=self.settings.path.parent.parent,
+                                     logbook_stations=self.logbook_stations)
         if key == "favorites":
             service = self.radio.favorites_service
             if service is None:
@@ -1070,7 +1094,9 @@ class DigiFunkWindow(QMainWindow):
                 on_quit=self.close, on_restart=self.restart_program,
                 on_setup=self.request_setup, autostart=self.autostart,
                 device_mode=self.device_mode_switch(),
-                settings_page=self.settings_page)
+                settings_page=self.settings_page,
+                on_contacts=self.update_contacts if self.contacts is not None else None,
+                contacts_text=self.contacts_text)
         return None
 
     def settings_page(self, parent):
@@ -1237,6 +1263,13 @@ class DigiFunkWindow(QMainWindow):
         for seen in self.callwatch.take_hits():
             name = f"{seen.station()} {seen.name}".strip()
             self.round_notice(tr("watch.hit", self.language, station=name, tg=seen.talkgroup,
+                                 tgname=f" {seen.talkgroup_name}" if seen.talkgroup_name else ""))
+            self.offer_talkgroup(seen.talkgroup)
+        friendwatch = getattr(self, "friendwatch", None)
+        for seen in friendwatch.take_hits() if friendwatch is not None else ():
+            friend = friendwatch.watchlist.find(seen.source_id, seen.callsign)
+            name = friend.label() if friend is not None else seen.station()
+            self.round_notice(tr("friends.hit", self.language, station=name, tg=seen.talkgroup,
                                  tgname=f" {seen.talkgroup_name}" if seen.talkgroup_name else ""))
             self.offer_talkgroup(seen.talkgroup)
 

@@ -145,10 +145,8 @@ def test_menu_entry_shows_count_and_updates(qt, tmp_path):
     assert label.startswith("Kontakte aktualisieren (270.123 · ") and label.endswith(".2026)")
     assert contacts_label(make(FakeService()).state(), "en") == "Update contacts (none yet)"
     menu = MenuDialog(window, "de", updater.state())
-    from PySide6.QtWidgets import QPushButton
-
-    assert menu.buttons["contacts"].text() == "Kontakte"
-    assert menu.buttons["contacts"].accessibleName().startswith("Kontakte aktualisieren (270.123")
+    assert "contacts" not in menu.buttons and menu.buttons["friends"].text() == "Funkfreunde"  # 0.2.1.276
+    assert window.contacts_text().startswith("Kontakte aktualisieren (270.123")   # Knopf unter System
     window.update_contacts()
     assert service.updates == 1
     window.close()

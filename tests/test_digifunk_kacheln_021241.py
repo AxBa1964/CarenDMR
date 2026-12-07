@@ -20,16 +20,15 @@ from tests.test_digifunk_zurueck_021227 import FakeMenu, run_menu
 
 def test_eight_tiles_with_icons(qt):  # noqa: F811
     assert MENU_TILES == ("favorites", "audio", "logbook", "keys", "system", "settings",
-                          "contacts", "rounds")      # „Sprache“ → Einstellungen (0.2.1.248)
+                          "friends", "rounds")       # Kontakte → Funkfreunde (0.2.1.276)
     menu = MenuDialog(None, "de")
     texts = [menu.buttons[key].text() for key in MENU_TILES]
     assert texts == ["Favoriten", "Audio", "Logbuch", "Tasten", "System", "Einstellungen",
-                     "Kontakte", "Funkrunden"]
+                     "Funkfreunde", "Funkrunden"]
     for key in MENU_TILES:
         assert (ICON_DIR / f"{key}.svg").is_file()
         assert not tile_icon(key).isNull(), key
         assert not menu.buttons[key].icon().isNull()
-    assert not menu.buttons["contacts"].isEnabled()      # ohne Kontaktdienst
     assert "quit" in menu.buttons and "close" in menu.buttons
 
 

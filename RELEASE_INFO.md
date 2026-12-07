@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.275
+# CarenDMR 0.2.1.276
+
+DigiFunk: Funkfreunde – eigene Freundesliste mit Meldung, wenn ein Freund online ist; Kontakte aktualisieren unter System.
+
+Aus 0.2.1.275:
 
 DigiFunk: Aufnahme-Knopf in der Statusleiste – roter Punkt startet, blinkendes Stopp speichert.
 

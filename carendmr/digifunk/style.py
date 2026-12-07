@@ -24,6 +24,7 @@ TILE_COLORS: dict[str, tuple[str, str]] = {
     "system": ("#163a5c", "#0b1e30"),
     "settings": ("#46195a", "#240d2e"),
     "contacts": ("#124d48", "#0a2826"),
+    "friends": ("#124d48", "#0a2826"),
     "rounds": ("#5c2a1a", "#2e150d"),
     "packages": ("#4d3a14", "#271d0a"),
     "dialog": ("#2a3340", "#171c23"),
