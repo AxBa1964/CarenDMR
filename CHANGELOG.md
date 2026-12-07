@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1.274 – DigiFunk: TG-Wechsel ansagen
+
+Wunsch 07.12.2026 („jetzt umsetzen“).
+
+- Steht die Quittung auf „Sprache“ oder „beides“ (Einstellungen), sagt DigiFunk jeden Kanalwechsel an:
+  „TG 26486 …“ bzw. „Privat 9990 Papagei“ – egal ob über Tasten, Ziffernfeld, „Hinwechseln“,
+  Rückruf, Scanner oder Funkrunde. Kein neuer Schalter; bei „Anzeige“ (Vorgabe) bleibt es still.
+- Nicht angesagt: der Kanal beim Programmstart und ein Wechsel per Sprachbefehl (dessen Quittung
+  nennt die TG schon).
+- Tests: `tests/test_digifunk_tg_ansage_021274.py`.
+
 ## 0.2.1.273 – DigiFunk: Beobachten mit „Hinwechseln“ und „Ändern“
 
 Fehler und Wünsche 07.12.2026 („jetzt umsetzen“).

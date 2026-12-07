@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.273
+# CarenDMR 0.2.1.274
+
+DigiFunk: Jeder TG-Wechsel wird angesagt, wenn die Quittung auf Sprache steht.
+
+Aus 0.2.1.273:
 
 DigiFunk: Beobachten – Knopf „Hinwechseln“ bei der Meldung, Einträge ändern, Hinweistext nicht mehr abgeschnitten.
 

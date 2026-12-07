@@ -199,6 +199,8 @@ TEXTS: dict[str, dict[str, str]] = {
     "voice.cancelled": {"de": "Abgebrochen.", "en": "Cancelled."},
     "voice.volume": {"de": "Lautstärke {value} %", "en": "Volume {value} %"},
     "voice.talkgroup": {"de": "TG {talkgroup}", "en": "TG {talkgroup}"},
+    "announce.group": {"de": "TG {channel}", "en": "TG {channel}"},
+    "announce.private": {"de": "Privat {channel}", "en": "Private {channel}"},
     "voice.fav": {"de": "FAV {number}: {channel}", "en": "FAV {number}: {channel}"},
     "voice.fav_empty": {"de": "FAV {number} ist frei.", "en": "FAV {number} is empty."},
     "voice.muted": {"de": "Stumm", "en": "Muted"},

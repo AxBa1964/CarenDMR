@@ -349,6 +349,7 @@ class DigiFunkWindow(QMainWindow):
                 _log.warning("Mitschnitte nicht aufgeräumt: %s", error)
         self.voice = None                       # Sprachassistent (attach_voice, 0.2.1.235)
         self.speech = None
+        self._announced_channel = None          # TG-Wechsel ansagen (0.2.1.274)
         from carendmr.digifunk import rx_output
 
         rx_output.set_tone(self.settings.settings.rx_bass_db, self.settings.settings.rx_treble_db)
@@ -891,6 +892,7 @@ class DigiFunkWindow(QMainWindow):
                 self.show_message(tr("voice.error", self.language, error=str(error)), seconds=8.0)
             if outcome is not None:
                 self.voice_feedback(outcome.text)
+            self._announced_channel = channel_key(self.radio.channel)   # Quittung sagt es schon
 
     def voice_feedback(self, text: str) -> None:
         """Quittung je nach Einstellung: Anzeige, Sprache oder beides."""
@@ -899,6 +901,21 @@ class DigiFunkWindow(QMainWindow):
             self.show_message(text, seconds=6.0)
         if mode in ("speech", "both") and self.speech is not None:
             self.speech.say(text, self.language)   # beim Empfang: Empfang wird abgesenkt
+
+    def announce_channel_change(self) -> None:
+        """Jeden Kanalwechsel ansagen, wenn die Quittung Sprache nutzt (Wunsch 07.12., 0.2.1.274).
+
+        Gilt für alle Wege (Tasten, Ziffernfeld, Hinwechseln, Scanner, Funkrunde); nicht beim
+        Programmstart und nicht nach einem Sprachbefehl, dessen Quittung die TG schon nennt.
+        """
+        channel = self.radio.channel
+        key = channel_key(channel)
+        previous, self._announced_channel = self._announced_channel, key
+        if previous is None or key is None or key == previous:
+            return
+        if self.speech is None or self.settings.settings.voice_feedback not in ("speech", "both"):
+            return
+        self.speech.say(announce_text(channel, self.language), self.language)
 
     def voice_settings_changed(self) -> None:
         if self.voice is not None:
@@ -1511,6 +1528,7 @@ class DigiFunkWindow(QMainWindow):
         lang = self.language
         self.render(status, lang)
         self.handle_voice_events()
+        self.announce_channel_change()
         self.poll_logbook()
         self.watch_connection()
         self.report_watch()
@@ -1702,6 +1720,19 @@ def attach_voice_assistant(window: DigiFunkWindow, root: Path) -> None:
         window.attach_voice(assistant, speech)
     except Exception:
         _log.exception("Sprachassistent nicht verfügbar")
+
+
+def channel_key(channel) -> tuple | None:
+    """Kanal ohne Namen vergleichen (der Name kommt beim Wählen nach)."""
+    if channel is None:
+        return None
+    return (channel.talkgroup, channel.timeslot, channel.call_type)
+
+
+def announce_text(channel, language: str) -> str:
+    """Ansage beim Kanalwechsel: „TG 26486 Name“ bzw. „Privat 2621234“."""
+    key = "announce.private" if channel.call_type == "private" else "announce.group"
+    return tr(key, language, channel=channel.label())
 
 
 def remember_channel(settings: SettingsStore):
