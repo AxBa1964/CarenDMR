@@ -26,10 +26,41 @@
  * \return A pseudo-random float between [0.0, 1.0].
  * See http://www.azillionmonkeys.com/qed/random.html for further improvements
  */
+/*
+ * CarenDMR-Anpassung (0.2.1.293): Der Rauschgenerator für stimmlose Bänder
+ * nutzt den Zustand, den der Aufrufer per mbe_setRandState() für den
+ * laufenden Thread setzt (pro Decoder ein eigener Zustand). Damit beeinflussen
+ * sich Decoder-Instanzen und andere rand()-Nutzer im Prozess nicht mehr
+ * gegenseitig. Ohne gesetzten Zustand bleibt das Upstream-Verhalten (rand()).
+ */
+static _Thread_local uint32_t *mbe_rand_state = NULL;
+
+void
+mbe_setRandState (uint32_t *state)
+{
+  mbe_rand_state = state;
+}
+
 static float
 mbe_rand()
 {
-  return ((float) rand () / (float) RAND_MAX);
+  uint32_t x;
+
+  if (mbe_rand_state == NULL)
+    {
+      return ((float) rand () / (float) RAND_MAX);
+    }
+  /* xorshift32; Zustand darf nie 0 sein. */
+  x = *mbe_rand_state;
+  if (x == 0u)
+    {
+      x = 0x9E3779B9u;
+    }
+  x ^= x << 13;
+  x ^= x >> 17;
+  x ^= x << 5;
+  *mbe_rand_state = x;
+  return ((float) (x >> 8) / 16777215.0F);
 }
 
 /**

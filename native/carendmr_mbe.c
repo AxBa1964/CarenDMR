@@ -13,6 +13,9 @@
 
 #include "mbelib/mbelib.h"
 
+/* Fester Startwert, damit gleiche Eingaben gleiche PCM-Daten liefern. */
+#define CARENDMR_MBE_RAND_SEED 0x2545F491u
+
 /* DroidStar's DMR AMBE 2450/1150 dibit-to-mbelib frame mapping. */
 static const int DMR_W[36] = {
     0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1,
@@ -40,12 +43,15 @@ struct carendmr_mbe_decoder {
     mbe_parms previous;
     mbe_parms enhanced;
     char data_bits[49];
+    /* Eigener Rauschgenerator-Zustand: deterministisch pro Decoder. */
+    uint32_t rand_state;
 };
 
 carendmr_mbe_decoder *carendmr_mbe_decoder_create(void)
 {
     carendmr_mbe_decoder *decoder = calloc(1, sizeof(*decoder));
     if (decoder != NULL) {
+        decoder->rand_state = CARENDMR_MBE_RAND_SEED;
         mbe_initMbeParms(
             &decoder->current,
             &decoder->previous,
@@ -93,6 +99,7 @@ int carendmr_mbe_decode(
         }
     }
 
+    mbe_setRandState(&decoder->rand_state);
     mbe_processAmbe3600x2450Framef(
         audio,
         &errors,
@@ -104,6 +111,7 @@ int carendmr_mbe_decode(
         &decoder->enhanced,
         3
     );
+    mbe_setRandState(NULL);
 
     for (int index = 0; index < 160; ++index) {
         float sample = audio[index];

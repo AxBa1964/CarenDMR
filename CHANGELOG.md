@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.1.293 – mbelib-Empfangsdecoder: eigener Rauschgenerator pro Decoder
+
+Auftrag 07.12.2026: `test_three_upstream_silence_vectors_have_deterministic_pcm` schlug in der vollen Testsuite
+(Linux) gelegentlich fehl, einzeln lief er immer.
+
+- **Ursache:** mbelib erzeugt das Rauschen der stimmlosen Bänder mit dem prozessweiten libc-`rand()`. Der
+  Referenzhash entsprach genau dem Startzustand (Seed 1); jede frühere Dekodierung oder jeder andere
+  `rand()`-Aufruf im selben Prozess verschob die Folge. Nachgewiesen: gleicher Decoder-Aufruf zweimal
+  hintereinander im Prozess → zwei verschiedene Hashes; nach `srand(1)` wieder der Referenzhash.
+- **Korrektur (auch für den Betrieb):** Jeder `carendmr_mbe_decoder` hat einen eigenen xorshift32-Zustand mit
+  festem Startwert; `carendmr_mbe_decode` setzt ihn während der Dekodierung threadlokal
+  (`mbe_setRandState`, nicht exportiert). Decoder-Instanzen und andere `rand()`-Nutzer beeinflussen sich nicht
+  mehr; gleiche Eingaben ergeben gleiche PCM-Daten. Ohne gesetzten Zustand bleibt das Upstream-Verhalten.
+- `mbelib/ecc.c`: Hilfsvariablen in `mbe_checkGolayBlock` lokal statt `static` (parallele Decoder).
+- MD380-Emulation (Standard-Codec) ist nicht betroffen.
+- Tests: `tests/test_vocoder_native.py` – neuer Linux-Hash; neu: zwei frische Decoder liefern gleiche PCM, ein
+  zweiter Decoder dazwischen ändert nichts, verstelltes libc-`rand()` ändert nichts. Der macOS-Hash muss neu
+  erfasst werden (bis dahin prüft macOS die Determinismus-Tests, aber keinen festen Hash).
+
 ## 0.2.1.292 – YSF: Prüfschritt DG-ID (Konsole)
 
 Auftrag 07.12.2026 („Jetzt umsetzen, Prüfschritt DG-ID“): Vor dem Spektrum je Raum klären, ob ein Multi-Stream-

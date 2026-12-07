@@ -47,6 +47,9 @@ Arbeitsweise mit `main` und Sitzungen: `CLAUDE.md`, Abschnitt „Git".
 - [ ] **BrandMeister-Testpasswort ändern** (wurde früher im Chat gezeigt).
 - [ ] Lokal aufräumen: `tests/test_release_zip.py`, `logs\tg_monitor.log`, alte Setups.
 - [ ] Tastenfeld am PC: `KeypadService` liegt auf `claude/lucid-dirac-3b4o0u`.
+- [ ] **macOS-Referenzhash mbelib neu erfassen** (seit 0.2.1.293 eigener Rauschgenerator): am Mac
+  im Projektordner `python3 -m pytest tests/test_vocoder_native.py -rs` – die Skip-Zeile nennt
+  „gemessen: …“; diesen Wert als `"Darwin"` in `SILENCE_PCM_SHA256` (`tests/test_vocoder_native.py`) eintragen.
 
 ## 5. YSF/C4FM (`docs/YSF.md`)
 

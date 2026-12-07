@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.292
+# CarenDMR 0.2.1.293
+
+mbelib-Empfangsdecoder: eigener Rauschgenerator pro Decoder – gleiche Eingaben ergeben gleiche PCM, Test nicht mehr von der Reihenfolge abhängig.
+
+Aus 0.2.1.292:
 
 YSF: Prüfschritt DG-ID – die Konsole nennt je Durchgang Raum (DG-ID), Gateway und Uhrzeit.
 

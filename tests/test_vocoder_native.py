@@ -1,3 +1,4 @@
+import ctypes
 import hashlib
 import platform
 import shutil
@@ -20,10 +21,19 @@ from carendmr.vocoder.native import _default_library_path
 ROOT = Path(__file__).resolve().parents[1]
 NATIVE = ROOT / "native"
 SILENCE = bytes.fromhex("b9e881526173002a6b")
+# Seit 0.2.1.293 nutzt jeder Decoder einen eigenen Rauschgenerator statt des
+# prozessweiten libc-rand(). Der macOS-Hash muss danach neu auf dem Mac
+# erfasst werden (siehe docs/offene-punkte.md).
 SILENCE_PCM_SHA256 = {
-    "Darwin": "97a2d3481d4fca1eec401e78997820aac176f730a2b2a29ef32c750dc045bb4f",
-    "Linux": "964d78ace95a73832ffd62e38062d86ee8dab5bcdf697c97d8bc810644048db7",
+    "Linux": "f06baa7fc3a4df2cbe63c2e57d33b5dc7b36f5251ace31aa78a17a3c09640bbf",
 }
+
+
+def _silence_pcm(decoder, count=3):
+    return b"".join(
+        struct.pack("<160h", *decoder.decode(SILENCE).samples)
+        for _ in range(count)
+    )
 
 
 class NativeLibraryPathTests(unittest.TestCase):
@@ -74,10 +84,43 @@ class NativeMbeReceiveVocoderTests(unittest.TestCase):
             [frame.corrected_errors for frame in frames],
             [0, 0, 0],
         )
+        actual_hash = hashlib.sha256(pcm).hexdigest()
         expected_hash = SILENCE_PCM_SHA256.get(platform.system())
         if expected_hash is None:
-            self.skipTest("Für diese Plattform ist noch kein PCM-Referenzhash hinterlegt.")
-        self.assertEqual(hashlib.sha256(pcm).hexdigest(), expected_hash)
+            self.skipTest(
+                "Für diese Plattform ist noch kein PCM-Referenzhash hinterlegt "
+                f"(gemessen: {actual_hash})."
+            )
+        self.assertEqual(actual_hash, expected_hash)
+
+    def test_fresh_decoders_produce_identical_pcm(self):
+        with NativeMbeReceiveVocoder() as first:
+            first_pcm = _silence_pcm(first)
+        with NativeMbeReceiveVocoder() as second:
+            second_pcm = _silence_pcm(second)
+        self.assertEqual(first_pcm, second_pcm)
+
+    def test_other_decoder_does_not_change_noise_sequence(self):
+        with NativeMbeReceiveVocoder() as reference:
+            expected = _silence_pcm(reference)
+        with NativeMbeReceiveVocoder() as decoder, NativeMbeReceiveVocoder() as other:
+            parts = []
+            for _ in range(3):
+                parts.append(struct.pack("<160h", *decoder.decode(SILENCE).samples))
+                other.decode(SILENCE)
+        self.assertEqual(b"".join(parts), expected)
+
+    def test_process_wide_libc_rand_does_not_change_pcm(self):
+        if platform.system() == "Windows":
+            self.skipTest("libc-rand() wird nur unter POSIX direkt verstellt.")
+        libc = ctypes.CDLL(None)
+        with NativeMbeReceiveVocoder() as reference:
+            expected = _silence_pcm(reference)
+        libc.srand(12345)
+        for _ in range(17):
+            libc.rand()
+        with NativeMbeReceiveVocoder() as decoder:
+            self.assertEqual(_silence_pcm(decoder), expected)
 
     def test_rejects_invalid_codeword_without_calling_native_decoder(self):
         with NativeMbeReceiveVocoder() as decoder:

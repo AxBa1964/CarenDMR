@@ -22,7 +22,8 @@ void
 mbe_checkGolayBlock (long int *block)
 {
 
-  static int i, syndrome, eccexpected, eccbits, databits;
+  /* CarenDMR: lokal statt static, damit parallele Decoder sich nicht stören. */
+  int i, syndrome, eccexpected, eccbits, databits;
   long int mask, block_l;
 
   block_l = *block;

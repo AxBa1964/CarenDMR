@@ -77,6 +77,11 @@ DroidStar-Commit zusätzlich isoliert:
 - ausschließlich die vier 36 Einträge langen DMR-Bit-Mapping-Tabellen aus
   `mbe/mbevocoder.cpp`.
 
+Lokale Änderung ab 0.2.1.293: `mbelib.c` bekommt `mbe_setRandState()`, damit das
+Rauschen stimmloser Bänder aus einem Zustand pro Decoder statt aus dem prozessweiten
+`rand()` kommt; in `ecc.c` sind die Hilfsvariablen von `mbe_checkGolayBlock` lokal
+statt `static`. Beide Stellen sind im Quelltext als CarenDMR-Anpassung markiert.
+
 Diese Dateien tragen die ISC-Erlaubnis und ihre vorhandenen Hinweise bleiben
 im Quellbaum erhalten. Die CarenDMR-C-ABI-Hülle ist GPLv3-or-later. Die
 ISC-Lizenz ist mit GPLv3 vereinbar; bei Weitergabe bleiben dennoch beide

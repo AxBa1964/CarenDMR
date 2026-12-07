@@ -20,6 +20,8 @@
 
 #define MBELIB_VERSION "1.3.0"
 
+#include <stdint.h>
+
 struct mbe_parameters
 {
   float w0;
@@ -36,6 +38,12 @@ struct mbe_parameters
 };
 
 typedef struct mbe_parameters mbe_parms;
+
+/*
+ * CarenDMR: Zustand des Rauschgenerators für den laufenden Thread setzen
+ * (NULL = Upstream-Verhalten mit rand()).
+ */
+void mbe_setRandState (uint32_t *state);
 
 /*
  * Prototypes from ecc.c
