@@ -151,6 +151,11 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       Gruppe/Privat an, „Neu +“ fragt nach einer Talkgruppe – der DMR-Editor wird mitbenutzt (0.2.1.290). Im
       YSF-Netz: keine Zeitschlitz-/Rufart-Felder, Beschriftung „Reflektor“ statt „Talkgruppe“. Zusammen mit dem
       Wunsch „Räume je Favorit“ lösen.
+- [ ] **Weiße Desktop-Tastatur kommt noch (07.12., nach 0.2.1.297):** Menü → Funkfreunde, „Hinzufügen“ und
+      „Ändern“ – die weiße Tastatur erscheint weiter über der dunklen. Ursache: Das Abschalten von
+      `WA_InputMethodEnabled` reicht nicht; das Feld meldet auf die Frage „Texteingabe?“ (`ImEnabled`) weiter
+      „ja“ – genau diese Frage stellt Qt unter Wayland. Abhilfe (geprüft): `TouchLineEdit.inputMethodQuery`
+      antwortet bei `ImEnabled` mit „nein“; USB-Tastatur geht weiter. Betrifft alle Textfelder (`TextDialog`).
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
