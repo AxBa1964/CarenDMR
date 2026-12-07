@@ -42,9 +42,8 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       Grün = spricht gerade, gelb = kürzlich (klingt in 15 Min. ab), grau = ruhig. Stimmt das mit ysf-deutschland.de
       überein (bis zu 30 s Verzug)? Balken antippen → Meldung „Raum 79 DL-Nordwest: zuletzt DC6LP vor 3 Min.“?
       Hörst du selbst jemanden, wird sein Raum sofort grün? Bei Verbindung mit 26201: ein Balken „YSF 26201“.
-- [ ] **0.2.1.291 YSF senden:** im YSF-Netz an 26200 (DG-ID 63) kurz sprechen, z. B. „Test DK7EE“. Im Dashboard
-      ysf-deutschland.de erscheint DK7EE mit Raum 63? Ton sauber (mit dem FT-991A oder einem Hörer prüfen)? Echo:
-      DG-ID 99 (`options` "99") – kommt die eigene Stimme zurück?
+- [ ] **0.2.1.291 YSF senden:** Pi 07.12. (0.2.1.302): Echo ok – Dashboard „TC/99 DK7EE … Raum ECHO“, eigene
+      Stimme kommt sauber zurück, Modulation sehr gut. Offen nur: in Raum 63 sprechen, erscheint DK7EE dort?
 - [ ] **0.2.1.290 YSF in DigiFunk:** Taste „Netz“ → „Netz: YSF“, FAV 1 = 26200 DE-Deutschland, oben „YSF · verbunden“?
       Ton auf der Unitek, „spricht“/„zuletzt gehört“ mit Rufzeichen? Zurück mit „Netz“ → DMR geht wieder (Ton frei)?
 - [ ] **0.2.1.288 Hauskanal-Kennzeichen:** Spektrum-TGs: Hauskanal mit Haus vorn und grünem Rand, „melden“ mit Glocke – beim Blättern gut zu sehen?
@@ -158,6 +157,8 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
+- [ ] **YSF-Bedienung verständlicher (Axel 07.12.):** Senden/Echo gehen, aber „die Bedienung ist noch nicht ganz
+      einleuchtend“ – was genau unklar ist, klärt Axel noch. Die drei Punkte darunter gehören dazu.
 - [ ] **YSF-Spektrum: Raum antippen = hinwechseln (Axel 07.12., nach Pi-Test 0.2.1.302):** Auf 26200 blinkt Raum 76,
       Antippen zeigt nur „Raum 76: läuft gerade“ – Axel erwartet den Wechsel in den Raum. Vorschlag: Rückfrage „In Raum
       76 wechseln?“ (abschaltbar wie bei DMR) → Ja: Favorit mit Raum 76, sonst vorübergehend Raum 76 mit denselben
