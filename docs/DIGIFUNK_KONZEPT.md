@@ -209,9 +209,9 @@ Noch offen: Maße der Teile am Gerät messen.
 - Maße: alle Teile am Tischaufbau messen (Display-Rahmen und Sichtfeld, Schalter, Buchsen,
   Drehgeber-Achse, Lautsprecher); vorher Prüfschablone drucken.
 - **Bilder ablegen:** Skizzen und Fotos des Nutzers zum Gehäuse kommen als Datei nach
-  `hardware/digifunk/` (Name mit Datum). Das Bild der Skizze vom 06.12. wurde damals nicht
-  gespeichert, nur die Beschreibung oben – bei Gelegenheit erneut schicken und ablegen.
-  Abgelegt: `display_elecrow_rueckseite_2026-12-07.jpg` (Rückseite Rev3.3, Anschlüsse).
+  `hardware/digifunk/` (Name mit Datum). Abgelegt: `frontblende_skizze_2026-12-06.jpg`
+  (Handskizze zu Entwurf 2, am 07.12. erneut geschickt) und
+  `display_elecrow_rueckseite_2026-12-07.jpg` (Rückseite Rev3.3, Anschlüsse).
 - **Display-Maße (Stand 07.12.):** Keine Maßzeichnung von Elecrow gefunden. Handbuch nennt nur
   „Item Dimensions 165 × 133 mm“, 248 g (ob mit Laschen: unklar). Glas, Sichtbereich, Lochbild der
   4 Laschen, Tiefe, Lage von HDMI/USB und HDMI-Steckerlänge **am Gerät messen**, dann Prüfschablone.
