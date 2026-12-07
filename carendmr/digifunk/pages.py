@@ -1949,10 +1949,17 @@ class WatchPage(Page):
         self.info_label = QLabel()                  # Angaben zur markierten Station
         self.info_label.setWordWrap(True)
         left.addWidget(self.info_label)
+        # 0.2.1.273: Hinweis links unter der Liste – rechts war er abgeschnitten (Pi 07.12.).
+        hint = QLabel(tr("watch.hint", language))
+        hint.setObjectName("hint")
+        hint.setWordWrap(True)
+        left.addWidget(hint)
         self.body.addLayout(left, 3)
         side = QVBoxLayout()
         self.add_button = QPushButton(tr("watch.add", language))
         self.add_button.clicked.connect(self.add_station)
+        self.edit_button = QPushButton(tr("watch.edit", language))
+        self.edit_button.clicked.connect(self.edit_current)
         self.remove_button = QPushButton(tr("watch.remove", language))
         self.remove_button.clicked.connect(self.remove_current)
         self.search_button = QPushButton(tr("watch.search", language))
@@ -1962,13 +1969,9 @@ class WatchPage(Page):
         self.enabled_button.clicked.connect(self.toggle_enabled)
         self.state_label = QLabel()
         self.state_label.setWordWrap(True)
-        for widget in (self.add_button, self.remove_button, self.search_button, self.enabled_button,
-                       self.state_label):
+        for widget in (self.add_button, self.edit_button, self.remove_button, self.search_button,
+                       self.enabled_button, self.state_label):
             side.addWidget(widget)
-        hint = QLabel(tr("watch.hint", language))
-        hint.setObjectName("hint")
-        hint.setWordWrap(True)
-        side.addWidget(hint)
         side.addStretch(1)
         self.body.addLayout(side, 2)
         self.list_buttons: list[QPushButton] = []
@@ -2043,6 +2046,7 @@ class WatchPage(Page):
             self.list_buttons.append(button)
         self.list_column.addStretch(1)
         self.remove_button.setEnabled(self.selected is not None)
+        self.edit_button.setEnabled(self.selected is not None)
         self.update_state()
         (self.list_buttons[self.selected] if self.selected is not None else self.add_button).setFocus()
 
@@ -2053,10 +2057,10 @@ class WatchPage(Page):
         self.update_info()
 
     # ------------------------------------------------------------ Bedienung
-    def _ask_text(self, title_key: str) -> str | None:
+    def _ask_text(self, title_key: str, value: str = "") -> str | None:
         from carendmr.digifunk.dialogs import TextDialog
 
-        dialog = TextDialog(self, self.language, tr(title_key, self.language),
+        dialog = TextDialog(self, self.language, tr(title_key, self.language), value,
                             hint=tr("blk.enter_hint", self.language), callsign=True)
         if dialog.exec() != TextDialog.DialogCode.Accepted:
             return None
@@ -2082,6 +2086,26 @@ class WatchPage(Page):
         self.selected = len(self.watchlist) - 1
         self._sync()
         self.show_message(tr("watch.added", self.language, station=entry.label()))
+        self.rebuild()
+
+    def edit_current(self) -> None:
+        """Markierten Eintrag ändern, z. B. nach einem Tippfehler (0.2.1.273)."""
+        from carendmr.digifunk.blocklist import BlocklistError
+
+        entries = self.watchlist.entries()
+        if self.selected is None or not entries:
+            return
+        old = entries[self.selected]
+        text = self._ask_text("watch.edit_title", old.callsign or str(old.dmr_id or ""))
+        if not text:
+            return
+        try:
+            entry = self.watchlist.replace_text(self.selected, text)
+        except BlocklistError as error:
+            self.show_message(str(error))
+            return
+        self._sync()
+        self.show_message(tr("watch.changed", self.language, old=old.label(), station=entry.label()))
         self.rebuild()
 
     def remove_current(self) -> None:

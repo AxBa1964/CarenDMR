@@ -229,6 +229,9 @@ class MenuDialog(FocusDialog):
         self.accept()
 
 
+GO_BUTTON_HEIGHT = 40          # Knopf „Hinwechseln“ (0.2.1.273)
+
+
 def restart_process() -> None:
     """DigiFunk mit denselben Startangaben neu starten (nach einem Update)."""
     import os
@@ -468,7 +471,20 @@ class DigiFunkWindow(QMainWindow):
         self.message_label = QLabel()
         self.message_label.setObjectName("message")
         self.message_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-        layout.addWidget(self.message_label)
+        # 0.2.1.273: Beobachtete Station spricht → Knopf „Hinwechseln: TG …“ neben der Meldung.
+        self.go_button = QPushButton()
+        self.go_button.setIcon(ui_icon("group_go"))
+        self.go_button.setIconSize(QSize(24, 24))
+        self.go_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.go_button.setStyleSheet("min-height: 0px; padding: 2px 12px;")   # flach: Höhe bleibt 600
+        self.go_button.setFixedHeight(GO_BUTTON_HEIGHT)
+        self.go_button.clicked.connect(self.go_to_offer)
+        self.go_button.hide()
+        self._offer_talkgroup: int | None = None
+        message_row = QHBoxLayout()
+        message_row.addWidget(self.message_label, 1)
+        message_row.addWidget(self.go_button)
+        layout.addLayout(message_row)
 
         bottom = QHBoxLayout()
         self.volume_down = QPushButton()
@@ -1171,6 +1187,38 @@ class DigiFunkWindow(QMainWindow):
             name = f"{seen.station()} {seen.name}".strip()
             self.round_notice(tr("watch.hit", self.language, station=name, tg=seen.talkgroup,
                                  tgname=f" {seen.talkgroup_name}" if seen.talkgroup_name else ""))
+            self.offer_talkgroup(seen.talkgroup)
+
+    def offer_talkgroup(self, talkgroup: int) -> None:
+        """Knopf „Hinwechseln: TG …“ zeigen, solange die Meldung steht (nicht, wenn schon dort)."""
+        current = self.radio.channel
+        if talkgroup <= 0 or (current is not None and current.call_type == "group"
+                              and current.talkgroup == talkgroup):
+            self.clear_offer()
+            return
+        self._offer_talkgroup = int(talkgroup)
+        self.go_button.setText(tr("watch.go", self.language, tg=talkgroup))
+        self.go_button.setAccessibleName(tr("watch.go", self.language, tg=talkgroup))
+        self.go_button.show()
+
+    def clear_offer(self) -> None:
+        self._offer_talkgroup = None
+        button = getattr(self, "go_button", None)     # vor dem Aufbau der Ansicht noch nicht da
+        if button is not None:
+            button.hide()
+
+    def go_to_offer(self) -> None:
+        """Auf die angebotene TG wechseln – mit Rückweg (Taste „zurück“) wie beim Rückruf."""
+        from carendmr.digifunk.pages import back_label
+
+        talkgroup = self._offer_talkgroup
+        self.clear_offer()
+        if talkgroup is None:
+            return
+        self.radio.visit_talkgroup(talkgroup)
+        back = self.radio.return_channel
+        self.show_message(tr("cb.visiting", self.language, talkgroup=talkgroup,
+                             back=back_label(back)) if back is not None else f"TG {talkgroup}")
 
     def open_page(self, key: str) -> bool:
         """Seite zeigen; True, wenn sie mit „Zurück“ verlassen wurde (→ Menü)."""
@@ -1398,6 +1446,7 @@ class DigiFunkWindow(QMainWindow):
     def show_message(self, text: str, seconds: float = 4.0) -> None:
         import time
 
+        self.clear_offer()                  # ein Angebot gilt nur zu seiner eigenen Meldung
         self.message_label.setText(text)
         self._message_until = time.monotonic() + seconds
 
@@ -1486,6 +1535,7 @@ class DigiFunkWindow(QMainWindow):
         if self._message_until and time.monotonic() > self._message_until:
             self.message_label.clear()
             self._message_until = 0.0
+            self.clear_offer()
 
     def station_text(self, heard, lang: str) -> str:
         """Zeile unter dem Empfang: gearbeitet, Entfernung/Richtung oder Hinweis (0.2.1.249)."""

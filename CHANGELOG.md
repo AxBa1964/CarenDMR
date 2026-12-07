@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1.273 – DigiFunk: Beobachten mit „Hinwechseln“ und „Ändern“
+
+Fehler und Wünsche 07.12.2026 („jetzt umsetzen“).
+
+- Hauptansicht: Spricht eine beobachtete Station, steht neben der Meldung der Knopf
+  „Hinwechseln: TG …“. Er wechselt mit Rückweg wie beim Rückruf (Taste „zurück“ führt zum vorigen
+  Kanal) und verschwindet mit der Meldung; ist man schon auf der TG, kommt er nicht. Der Knopf ist
+  flach (40 px), damit die Ansicht bei 1024×600 bleibt.
+- Seite Beobachten: neuer Knopf „Ändern …“ – der markierte Eintrag steht schon im Feld, Tippfehler
+  korrigieren, gleiche Stelle in der Liste (`Blocklist.replace_text`, prüft Eingabe und Doppelte).
+- **Fehler behoben:** Der Hinweistext rechts war oben/unten abgeschnitten und überlappte „Feed: …“.
+  Er steht jetzt links unter der Liste und ist kürzer.
+- Tests: `tests/test_digifunk_beobachten_021273.py`.
+
 ## 0.2.1.272 – DigiFunk: Hauptansicht bleibt im Bildschirm, FAV ohne Nummer, Knopf „TG …“
 
 Fehler und Wünsche 07.12.2026 („jetzt umsetzen“).

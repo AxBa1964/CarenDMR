@@ -131,16 +131,39 @@ class Blocklist:
         _log.info("%s: %s eingetragen", self.LABEL, entry.label())
         return entry
 
-    def add_text(self, text: str) -> BlockEntry:
-        """Eingabe „DL1ABC“ oder „2621234“ (DMR-ID)."""
+    @staticmethod
+    def parse_text(text: str) -> BlockEntry:
+        """Eingabe „DL1ABC“ oder „2621234“ (DMR-ID) prüfen, ohne etwas zu speichern."""
         text = _clean_call(text).replace(" ", "")
         if not text:
             raise BlocklistError("Rufzeichen oder DMR-ID fehlt.")
         if text.isdigit():
-            return self.add(dmr_id=int(text))
+            return BlockEntry("", int(text))
         if not any(c.isalpha() for c in text) or not text.replace("/", "").replace("-", "").isalnum():
             raise BlocklistError("Kein gültiges Rufzeichen.")
-        return self.add(callsign=text)
+        return BlockEntry(text, 0)
+
+    def add_text(self, text: str) -> BlockEntry:
+        """Eingabe „DL1ABC“ oder „2621234“ (DMR-ID)."""
+        entry = self.parse_text(text)
+        return self.add(callsign=entry.callsign, dmr_id=entry.dmr_id)
+
+    def replace_text(self, index: int, text: str) -> BlockEntry:
+        """Eintrag ändern (0.2.1.273): gleiche Stelle in der Liste, neuer Text."""
+        entry = self.parse_text(text)
+        entries = list(self._entries)
+        if not 0 <= index < len(entries):
+            raise BlocklistError("Eintrag nicht gefunden.")
+        others = entries[:index] + entries[index + 1:]
+        if any((entry.callsign and e.callsign == entry.callsign) or (entry.dmr_id and e.dmr_id == entry.dmr_id)
+               for e in others):
+            raise BlocklistError(f"{entry.label()} steht schon in der Liste.")
+        old = entries[index]
+        entries[index] = entry
+        self._save(tuple(entries))
+        self._set(tuple(entries))
+        _log.info("%s: %s geändert in %s", self.LABEL, old.label(), entry.label())
+        return entry
 
     def remove(self, index: int) -> BlockEntry:
         entries = list(self._entries)

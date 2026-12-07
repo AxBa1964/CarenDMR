@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.272
+# CarenDMR 0.2.1.273
+
+DigiFunk: Beobachten – Knopf „Hinwechseln“ bei der Meldung, Einträge ändern, Hinweistext nicht mehr abgeschnitten.
+
+Aus 0.2.1.272:
 
 DigiFunk: Hauptansicht rutscht nicht mehr rechts aus dem Bildschirm; Favoriten-Knöpfe ohne Nummer; neuer Knopf „TG …“ zum Eingeben einer Talkgroup.
 
