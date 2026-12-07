@@ -173,6 +173,8 @@ class Scanner:
     def tick(self, status) -> ScanEvent | None:
         if not self.enabled:
             return None
+        if getattr(self.radio, "network", "dmr") != "dmr":
+            return None                     # Spektrum/Scanner kennen nur DMR-TGs (0.2.1.290)
         now = self._clock()
         current = getattr(self.radio, "channel", None)
         busy = bool(getattr(status, "transmitting", False)) or getattr(status, "current", None) is not None

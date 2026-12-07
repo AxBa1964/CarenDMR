@@ -129,13 +129,18 @@ def tile_icon(key: str, icon_dir: Path | None = None) -> QIcon:
     return QIcon()
 
 
+def channel_prefix(network: str, number: int) -> str:
+    """„TG 262“ bei DMR, „YSF 26200“ bei YSF (Reflektornummer fünfstellig, 0.2.1.290)."""
+    return f"YSF {int(number):05d}" if network == "ysf" else f"TG {number}"
+
+
 def menu_status_text(status: RadioStatus | None, language: str) -> str:
     """Kopfzeile des Menüs, z. B. „● verbunden · TG 262 · VOL 80“."""
     if status is None:
         return ""
     parts = [f"● {tr(f'state.{status.state}', language)}"]
     if status.channel is not None:
-        parts.append(f"TG {status.channel.talkgroup}")
+        parts.append(channel_prefix(status.network, status.channel.talkgroup))
     parts.append(tr("mute", language) if status.muted else f"VOL {status.volume}")
     return " · ".join(parts)
 
@@ -629,7 +634,7 @@ class DigiFunkWindow(QMainWindow):
             if len(self.radio.networks) < 2:
                 self.show_message(tr("network_only_dmr", self.language))
             else:
-                self.radio.switch_network()
+                self.change_network()
         elif action is Action.VOICE:
             self.voice_command()
         elif action is Action.LOG_QSO:
@@ -678,7 +683,8 @@ class DigiFunkWindow(QMainWindow):
                 if status is not None and status.transmitting:
                     continue                    # nicht mitten im Senden umschalten
                 self._auto_switch = True          # Funkrunde: automatisch (0.2.1.288)
-                self.radio.select(Channel(item.talkgroup, "", item.timeslot, "group"), temporary=True)
+                self.radio.select(Channel(item.talkgroup, "", item.timeslot, "group"), temporary=True,
+                                  network="dmr")
                 text = tr("rnd.started", lang, name=item.label(), talkgroup=item.talkgroup)
             else:
                 text = tr("rnd.starts", lang, name=item.label(), talkgroup=item.talkgroup)
@@ -908,13 +914,24 @@ class DigiFunkWindow(QMainWindow):
         self.refresh()
         return result
 
+    def change_network(self) -> str:
+        """Taste „Netz“ (0.2.1.290): nächstes Netz, gleich den ersten Hotlist-Kanal dort wählen."""
+        network = self.radio.switch_network()
+        first = next((slot for slot in self.radio.hotlist() if slot is not None), None)
+        if first is not None:
+            self.radio.select(first)
+        self.show_message(tr("network_switched", self.language, network=network.upper()))
+        self.refresh()
+        return network
+
     def ptt_down(self) -> None:
         if self.voice is not None:
             self.voice.pause()                  # beim Senden nie zuhören
         if self.radio.ptt_pressed():
             self.tx_warning.start()
         else:
-            self.show_message(tr("not_ready", self.language))
+            self.show_message(tr("ysf_no_tx" if self.radio.network == "ysf" else "not_ready",
+                                 self.language))
             if self.panel is not None:
                 self.panel.alert()   # rot blinkt schnell
         self.refresh()
@@ -1199,7 +1216,8 @@ class DigiFunkWindow(QMainWindow):
             service = self.radio.favorites_service
             if service is None:
                 return None
-            editor = FavoritesEditor(service, self.radio.network, self.radio.backend.channel_name)
+            editor = FavoritesEditor(service, self.radio.network, self.radio.backend.channel_name,
+                                     defaults=self.radio.default_channels())
             # 0.2.1.277: Aktivität ist eine eigene Kachel, Pakete stehen unter Einstellungen → System
             return pages.FavoritesPage(self, lang, editor, self.radio.select)
         if key in ("audio", "sound"):
@@ -1490,7 +1508,8 @@ class DigiFunkWindow(QMainWindow):
         service = self.radio.favorites_service
         if service is None:
             raise RuntimeError("Favoriten sind nicht verfügbar.")
-        return FavoritesEditor(service, self.radio.network, self.radio.backend.channel_name)
+        return FavoritesEditor(service, self.radio.network, self.radio.backend.channel_name,
+                               defaults=self.radio.default_channels())
 
     def web_status(self) -> dict:
         """Zustand für die Übersicht im Browser (Qt-Thread)."""
@@ -1989,6 +2008,9 @@ class DigiFunkWindow(QMainWindow):
         if channel is None:
             self.channel_label.setText("–")
             self.mode_label.setText("")
+        elif status.network == "ysf":            # Reflektor: kein Zeitschlitz, keine Rufart
+            self.channel_label.setText(f"{channel_prefix('ysf', channel.talkgroup)}  {status.channel_name}".rstrip())
+            self.mode_label.setText("C4FM · DN")
         else:
             mode = f"TS{channel.timeslot} · {tr(channel.call_type, lang)}"
             if channel.call_type == "private" and channel.name and channel.name != str(channel.talkgroup) \
@@ -2120,12 +2142,29 @@ def remember_channel(settings: SettingsStore):
     return save
 
 
+def build_backends(root: Path) -> dict:
+    """Netze für DigiFunk: DMR immer, YSF dazu, sobald ein Rufzeichen bekannt ist (0.2.1.290)."""
+    from carendmr.digifunk.radio import DmrBackend
+
+    dmr = DmrBackend(root)
+    backends = {"dmr": dmr}
+    try:
+        from carendmr.digifunk.ysf_backend import make_ysf_backend
+
+        ysf = make_ysf_backend(root, dmr)
+    except Exception as error:          # YSF darf den Start nie verhindern
+        _log.warning("YSF nicht verfügbar: %s", error)
+        ysf = None
+    if ysf is not None:
+        backends["ysf"] = ysf
+    return backends
+
+
 def run_digifunk(project_root: Path, *, windowed: bool = False) -> int:
     """Startet DigiFunk (``python main.py --digifunk``)."""
     from PySide6.QtWidgets import QApplication
 
-    from carendmr.box.favorites import BoxFavoritesService
-    from carendmr.digifunk.radio import DmrBackend
+    from carendmr.digifunk.net_favorites import NetworkFavorites
     from carendmr.digifunk.logs import configure_digifunk_logging
 
     from carendmr.digifunk.instance import InstanceLock, already_running_message, lock_path
@@ -2159,7 +2198,7 @@ def run_digifunk(project_root: Path, *, windowed: bool = False) -> int:
     home = ServerSwitch(root, lambda: settings.settings, settings.update).restore_home()
     if home:
         _log.info("Start: wieder am eigenen Server %s", home)
-    radio = DigiFunkRadio({"dmr": DmrBackend(root)}, favorites=BoxFavoritesService(root),
+    radio = DigiFunkRadio(build_backends(root), favorites=NetworkFavorites(root),
                           on_channel_changed=remember_channel(settings), blocklist=Blocklist(root))
     from carendmr.digifunk.panel import open_panel
 
@@ -2167,7 +2206,8 @@ def run_digifunk(project_root: Path, *, windowed: bool = False) -> int:
                             log_path=log_path, panel=open_panel(reverse=settings.settings.knob_reverse))
     attach_voice_assistant(window, root)
     last = settings.settings.last_channel
-    if last.talkgroup > 0:
+    radio.use_network(last.network)              # zuletzt benutztes Netz (0.2.1.290)
+    if last.talkgroup > 0 and last.network == radio.network:
         radio.select(Channel(last.talkgroup, "", last.timeslot, last.call_type))
     else:
         first = next((slot for slot in radio.hotlist() if slot is not None), None)

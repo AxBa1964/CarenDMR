@@ -231,6 +231,11 @@ class DmrBackend:
             self.recorder = make_recorder(core, self.rx_hub)  # Funkrunden aufzeichnen (0.2.1.248)
             self.clips = make_clips(core, self.rx_hub)       # Mitschnitte (0.2.1.261)
 
+    @property
+    def core(self):
+        """Funkkern (für die gemeinsame Tonausgabe des YSF-Netzes, 0.2.1.290) oder None."""
+        return self._core
+
     def audio_send_service(self):
         """Sendeweg des Kerns (für die Rauschunterdrückung, 0.2.1.267) oder None."""
         return getattr(self._core, "audio_send_service", None)
@@ -355,6 +360,7 @@ class DigiFunkRadio:
         self.min_call_seconds: float = 1.0      # kurze Durchgänge ausblenden (Einstellung)
         # Rückruf (0.2.1.245): Kanal vor dem ersten Rückruf; „zurück“ führt dorthin.
         self.return_channel: Channel | None = None
+        self.return_network: str | None = None   # Netz des Rückwegs (0.2.1.290)
 
     @staticmethod
     def _thread(job: Callable[[], None]) -> None:
@@ -421,7 +427,11 @@ class DigiFunkRadio:
                                  for c in self._favorites.favorites(self.network))
             except Exception as error:
                 _log.warning("Favoriten nicht lesbar: %s", error)
-        return channels or tuple(Channel(*item) for item in DEFAULT_CHANNELS)
+        return channels or tuple(Channel(*item) for item in self.default_channels())
+
+    def default_channels(self) -> tuple:
+        """Vorbelegung des aktuellen Netzes (DMR: 91, 9990 …; YSF: 26200, 0.2.1.290)."""
+        return tuple(getattr(self.backend, "default_channels", DEFAULT_CHANNELS) or DEFAULT_CHANNELS)
 
     def hotlist(self) -> tuple[Channel | None, ...]:
         slots: list[Channel | None] = [None] * 4
@@ -437,12 +447,20 @@ class DigiFunkRadio:
             slots[:len(defaults)] = defaults
         return tuple(slots)
 
-    def select(self, channel: Channel, *, temporary: bool = False) -> None:
+    def select(self, channel: Channel, *, temporary: bool = False, network: str | None = None) -> None:
         """Kanal wählen. ``temporary`` (Rückruf): nicht als letzten Kanal merken,
-        Rückweg zum vorigen Kanal behalten; sonst gilt kein Rückweg mehr."""
+        Rückweg zum vorigen Kanal behalten; sonst gilt kein Rückweg mehr.
+        ``network``: Kanal gehört zu diesem Netz (z. B. DMR-TG aus Spektrum/Rückruf, während
+        YSF läuft) – dann vorher dorthin wechseln (0.2.1.290)."""
+        previous, previous_network = self.channel, self.network
+        back, back_network = self.return_channel, self.return_network
+        if network is not None and network != self.network and network in self._backends:
+            self.use_network(network, disconnect=True)
+            self.return_channel, self.return_network = back, back_network
         if temporary:
-            if self.return_channel is None and self.channel is not None:
-                self.return_channel = self.channel
+            if self.return_channel is None and previous is not None:
+                self.return_channel = previous
+                self.return_network = previous_network
         else:
             self.return_channel = None
         if not channel.name:
@@ -479,7 +497,7 @@ class DigiFunkRadio:
             raise ValueError("DMR-ID fehlt.")
         channel = Channel(int(dmr_id), callsign or str(dmr_id), timeslot if timeslot in (1, 2) else 2,
                           "private")
-        self.select(channel, temporary=True)
+        self.select(channel, temporary=True, network="dmr")
         return channel
 
     def refresh_channel_name(self) -> None:
@@ -497,7 +515,7 @@ class DigiFunkRadio:
     def visit_talkgroup(self, talkgroup: int, timeslot: int = 2) -> Channel:
         """Auf die TG einer gehörten Station wechseln – mit Rückweg wie beim Rückruf."""
         channel = Channel(int(talkgroup), "", timeslot if timeslot in (1, 2) else 2, "group")
-        self.select(channel, temporary=True)
+        self.select(channel, temporary=True, network="dmr")     # TGs kommen aus DMR-Quellen
         return self.channel or channel
 
     def return_to_previous(self) -> Channel | None:
@@ -505,7 +523,7 @@ class DigiFunkRadio:
         channel = self.return_channel
         if channel is None:
             return None
-        self.select(channel)
+        self.select(channel, network=self.return_network)
         return channel
 
     def select_talkgroup(self, talkgroup: int) -> None:
@@ -586,9 +604,25 @@ class DigiFunkRadio:
         names = self.networks
         if len(names) < 2:
             return self.network
-        self.backend.disconnect()
-        self.network = names[(names.index(self.network) + 1) % len(names)]
+        return self.use_network(names[(names.index(self.network) + 1) % len(names)], disconnect=True)
+
+    def use_network(self, name: str, *, disconnect: bool = False) -> str:
+        """Auf ein bestimmtes Netz stellen (Start: zuletzt benutztes Netz, 0.2.1.290).
+
+        ``disconnect``: altes Netz trennen (gibt auch das Tongerät frei). Der Kanal
+        gilt danach als nicht gewählt; einen Rückweg ins alte Netz gibt es nicht mehr.
+        """
+        if name not in self._backends or name == self.network:
+            return self.network
+        if disconnect:
+            try:
+                self.backend.disconnect()
+            except Exception as error:
+                _log.warning("Netz %s nicht getrennt: %s", self.network, error)
+        self.network = name
         self.channel = None
+        self.return_channel = None
+        self.return_network = None
         return self.network
 
     # -------------------------------------------------------------- Status

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.289
+# CarenDMR 0.2.1.290
+
+DigiFunk: YSF als zweites Netz – Taste „Netz“, Reflektorliste, eigene YSF-Favoriten (nur Empfang).
+
+Aus 0.2.1.289:
 
 YSF: Ton am Pi über das gewählte Audiogerät (auch FM-Konsole); DG-IDs für Multi-Stream-Reflektoren (YSF 26200).
 

@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.2.1.290 – DigiFunk: YSF als zweites Netz (Taste „Netz“), nur Empfang
+
+Auftrag 07.12.2026 („YSF … in DigiFunk einbauen“), Konzept „Mehrere Netze“ Schritte b–c.
+
+- **Netz-Baustein** `carendmr/digifunk/ysf_backend.py`: Ein YSF-Kanal ist ein Reflektor (5-stellige Nummer).
+  Empfang im DN-Modus über dieselbe DigiFunk-Ausgabe wie DMR (gewähltes Gerät, Lautstärke, Stumm, Ansagen –
+  gemeinsam für beide Netze). Anzeige „spricht“ und „zuletzt gehört“ aus dem Reflektor. Senden: Meldung
+  „YSF: nur Empfang – Senden kommt später.“
+- **Reflektorliste** `carendmr/ysf/hosts.py`: Pi-Star `YSF_Hosts.txt`, beim Start im Hintergrund geladen, wenn sie
+  fehlt oder älter als 7 Tage ist (`config/ysf_hosts.local.txt`, gitignored: neu `*.local.txt`). Ohne Liste kennt
+  DigiFunk YSF 26200 „DE-Deutschland“ (Adresse laut Liste vom 07.12.2026) und den Reflektor aus `ysf.local.json`.
+- **Rufzeichen** aus `config/ysf.local.json`, sonst das der Station. Ohne Rufzeichen bleibt es bei DMR allein.
+  DG-IDs (`options`) gelten für den dort eingetragenen Reflektor.
+- **Taste „Netz“** wechselt DMR ↔ YSF, wählt gleich den ersten FAV des Netzes, Meldung „Netz: YSF“. Das zuletzt
+  benutzte Netz gilt beim nächsten Start wieder.
+- **Favoriten je Netz:** YSF in eigener Datei `config/digifunk_ysf_favorites.local.json`
+  (`carendmr/digifunk/net_favorites.py`, Box-Favoriten unverändert). Vorbelegung YSF: 26200 DE-Deutschland.
+- **Anzeige:** „YSF 26200 DE-Deutschland“, darunter „C4FM · DN“.
+- **DMR-Quellen bleiben DMR:** Hinwechseln (Spektrum, Aktivität, TG-Wächter), Rückruf und Funkrunden wechseln bei
+  YSF zuerst ins DMR-Netz; „zurück“ führt wieder zum YSF-Reflektor. Scanner und Ausweichserver ruhen bei YSF.
+- Noch nur DMR: Logbuch, Aufnahme, Mitschnitte, Sperrliste, Spektrum. Tests: `tests/test_digifunk_ysf_netz_021290.py`.
+
 ## 0.2.1.289 – YSF: Ton am Pi; DG-IDs für Multi-Stream-Reflektoren (betrifft auch die FM-Konsole)
 
 Fehler Pi 07.12.2026: `--ysf-listen` brach ab „Standard-Wiedergabegerät konnte nicht geöffnet werden“.

@@ -39,10 +39,11 @@ class FavoritesEditor:
     """Favoriten eines Netzes bearbeiten; ändert dieselbe Liste, die das Funkteil liest."""
 
     def __init__(self, service, network: str = "dmr",
-                 name_lookup: Callable[[int], str] | None = None) -> None:
+                 name_lookup: Callable[[int], str] | None = None, *, defaults=None) -> None:
         self._service = service
         self.network = network
         self._name_lookup = name_lookup
+        self._defaults = tuple(defaults) if defaults else DEFAULT_CHANNELS   # je Netz (0.2.1.290)
 
     def _box_channel(self, channel: Channel):
         from carendmr.box.favorites import BoxChannel
@@ -69,10 +70,10 @@ class FavoritesEditor:
         """
         if self._service.favorites(self.network) or any(self._service.hotlist(self.network)):
             return False
-        for index, item in enumerate(DEFAULT_CHANNELS[:HOTLIST_SLOTS]):
+        for index, item in enumerate(self._defaults[:HOTLIST_SLOTS]):
             self._service.add_favorite(self.network, self._box_channel(Channel(*item)))
             self._service.assign_hotlist(self.network, index + 1, index)
-        for item in DEFAULT_CHANNELS[HOTLIST_SLOTS:]:
+        for item in self._defaults[HOTLIST_SLOTS:]:
             self._service.add_favorite(self.network, self._box_channel(Channel(*item)))
         return True
 

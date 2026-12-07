@@ -45,7 +45,9 @@ class YsfReceiver:
     def __init__(self, config: YsfConfig, *, decoder, output,
                  say: Callable[[str], None] = print,
                  client_factory=YsfReflectorClient,
-                 clock: Callable[[], float] = time.monotonic) -> None:
+                 clock: Callable[[], float] = time.monotonic,
+                 on_talker_start: Callable[[str], None] | None = None,
+                 on_talker_end: Callable[[str, float], None] | None = None) -> None:
         self.config = config
         self.stats = YsfListenStats()
         self._decoder = decoder  # decode(9 Byte) -> PcmFrame
@@ -59,6 +61,8 @@ class YsfReceiver:
         self._last_frame = 0.0
         self._last_dt: int | None = None
         self._unsupported_said = False
+        self._on_talker_start = on_talker_start   # DigiFunk: Anzeige „spricht“ (0.2.1.290)
+        self._on_talker_end = on_talker_end
         self.disconnected = threading.Event()
 
     @property
@@ -137,13 +141,17 @@ class YsfReceiver:
         self.stats.talker_starts += 1
         self.stats.talkers.append(talker)
         self._say(f"{talker} spricht.")
+        if self._on_talker_start is not None:
+            self._on_talker_start(talker)
 
     def _end_talker(self) -> None:
         if self._talker is None:
             return
         duration = max(0.0, self._last_frame - self._talker_since)
         self._say(f"{self._talker} fertig nach {_fmt_seconds(duration)} Sekunden.")
-        self._talker = None
+        talker, self._talker = self._talker, None
+        if self._on_talker_end is not None:
+            self._on_talker_end(talker, duration)
 
     def _check_timeout(self) -> None:
         if self._talker is not None and self._clock() - self._last_frame >= TALKER_TIMEOUT_SECONDS:

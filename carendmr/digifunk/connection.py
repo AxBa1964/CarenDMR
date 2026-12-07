@@ -168,6 +168,8 @@ class ConnectionWatch:
         switcher = self.switcher
         if switcher is None or not switcher.enabled or self._attempt < SWITCH_AFTER_ATTEMPTS:
             return False
+        if getattr(self._radio, "network", "dmr") != "dmr":
+            return False                    # Ausweichserver gibt es nur bei BrandMeister (0.2.1.290)
         reason = self._last_reason()
         if reason in NO_SWITCH_REASONS:
             return False

@@ -436,6 +436,8 @@ Baustein, `NetworkBackend` in `radio.py`).
 - **Spektrum:** Die Anzeige bleibt gleich; die Daten kommen über eine Quelle je Netz (DMR: BM-Feed wie
   heute; YSF: verbundener Reflektor). Fehlt eine Quelle, zeigt der Reiter „Für dieses Netz keine
   Aktivitätsdaten“ statt leerer Balken.
+- **Stand 07.12.2026:** (a) 0.2.1.289, (b)+(c) 0.2.1.290 (nur Empfang; YSF-Favoriten in eigener Datei, weil die
+  Box-Favoriten unverändert bleiben). Spektrum bei YSF: noch die DMR-Anzeige; Hinwechseln wechselt ins DMR-Netz.
 - **Empfehlung Reihenfolge:** (a) YSF-Ton am Pi reparieren und am echten Reflektor testen,
   (b) `Channel.network` + Namen/Favoriten je Netz, (c) YSF als Netz in DigiFunk (Taste 3),
   (d) Senden; YSF Direct zu BrandMeister prüfen – damit gälten TG-Nummern, Namen und Spektrum wie bei DMR.

@@ -68,7 +68,15 @@ cd C:\ABDevelop\CarenDMR
   am Ende eine Zusammenfassung (DN-Rahmen, FICH-Fehler, VW-Rahmen).
 - Voraussetzung: Sprach-Codec eingerichtet (wie für DMR).
 
+## DigiFunk (ab 0.2.1.290)
+
+- YSF ist das zweite Netz: Taste **„Netz“** wechselt DMR ↔ YSF. Kanal = Reflektornummer
+  (Ziffernfeld „TG …“ nimmt sie auch), Favoriten für YSF getrennt von DMR.
+- Reflektorliste: Pi-Star `YSF_Hosts.txt`, automatisch alle 7 Tage (`config/ysf_hosts.local.txt`).
+- Rufzeichen aus `ysf.local.json`, sonst das der Station – `ysf.local.json` ist also nur für DG-IDs
+  oder einen Reflektor außerhalb der Liste nötig.
+- Nur Empfang; Logbuch, Aufnahme, Mitschnitte und Spektrum noch nur für DMR.
+
 ## Nächste Schritte
 
-Senden (DN), Reflektorliste, Einbau in Box (Netzwechsel) und DigiFunk, VW-Empfang
-(IMBE). Offene Punkte: `docs/offene-punkte.md`, Abschnitt „5. YSF/C4FM“.
+Senden (DN), Einbau in die Box (Netzwechsel), VW-Empfang (IMBE). Offene Punkte: `docs/offene-punkte.md`, Abschnitt „5. YSF/C4FM“.
