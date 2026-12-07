@@ -3,7 +3,8 @@
 Ablauf wie YSFGateway (G4KLX): Anmeldung mit drei ``YSFP``-Paketen, danach alle
 5 s ein ``YSFP``; der Reflektor antwortet mit ``YSFP``. Kommt 120 s lang nichts
 mehr, gilt die Verbindung als verloren. Abmelden mit drei ``YSFU``-Paketen.
-Der Client sendet keine Sprache.
+Sind Optionen eingestellt (DG-IDs für Multi-Stream-Reflektoren), folgt jedem
+``YSFP`` ein ``YSFO`` – wie ``CYSFNetwork::writePoll``. Der Client sendet keine Sprache.
 """
 from __future__ import annotations
 
@@ -66,6 +67,7 @@ class YsfReflectorClient:
         self._sock = sock
         self._address = address
         poll = p.build_poll(self.config.callsign)
+        options = self._options_packet()
         deadline = self._clock() + self.config.timeout_seconds
         next_send = 0.0
         while self._clock() < deadline:
@@ -73,6 +75,8 @@ class YsfReflectorClient:
             if now >= next_send:
                 for _ in range(3):
                     self._send(poll)
+                if options:
+                    self._send(options)
                 next_send = now + p.POLL_INTERVAL_SECONDS
             data = self._receive()
             if data is not None and data[:4] == b"YSFP":
@@ -86,6 +90,9 @@ class YsfReflectorClient:
         raise YsfConnectionError(
             f"Der Reflektor {self.config.display_name} hat nicht geantwortet."
         )
+
+    def _options_packet(self) -> bytes:
+        return p.build_options(self.config.callsign, self.config.options) if self.config.options else b""
 
     def _send(self, data: bytes) -> None:
         if self._sock is not None and self._address is not None:
@@ -109,11 +116,14 @@ class YsfReflectorClient:
 
     def _run(self) -> None:
         poll = p.build_poll(self.config.callsign)
+        options = self._options_packet()
         reason = ""
         while not self._stop.is_set():
             now = self._clock()
             if now - self._last_poll >= p.POLL_INTERVAL_SECONDS:
                 self._send(poll)
+                if options:
+                    self._send(options)
                 self._last_poll = now
             if now - self._last_heard >= LOST_AFTER_SECONDS:
                 reason = "Der Reflektor antwortet nicht mehr."

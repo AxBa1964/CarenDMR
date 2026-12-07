@@ -36,6 +36,24 @@ notepad config\ysf.local.json
 - `host` und `port`: Adresse des YSF-Reflektors (aus der Reflektorliste, z. B.
   im Dashboard des Reflektors). CarenDMR gibt keinen Reflektor vor.
 - `reflector_name`: nur für die Ansage (frei, darf leer bleiben).
+- `options` (ab 0.2.1.289): DG-IDs für **Multi-Stream-Reflektoren** (pYSFReflector), z. B. `"63"`
+  oder `"63;37"` – erste = Heimat-DG-ID, weitere = mithören. Leer lassen bei klassischen Reflektoren.
+  CarenDMR sendet sie nach jeder Abfrage als `YSFO` (wie YSFGateway).
+- Ton: wie bei DMR auf dem gewählten Gerät (`config/audio.local.json`), sonst Standardgerät (0.2.1.289).
+
+Beispiel **YSF 26200 „DE-Deutschland“** (ysf-deutschland.de, Multi-Stream). Adresse laut Pi-Star
+`YSF_Hosts.txt` vom 07.12.2026: `85.215.138.68`, Port `42000`. DG-IDs laut `ysf-deutschland.de/dgid.php`
+(Stand 07.12.2026), z. B. 63 Deutschland (Vorgabe), 37 Nordsee, 76 Hessen-RLP, 99 Echo:
+
+```json
+{
+  "callsign": "DK7EE",
+  "host": "85.215.138.68",
+  "port": 42000,
+  "reflector_name": "DE-Deutschland",
+  "options": "63"
+}
+```
 - Die Datei ist gitignored.
 
 ## Empfangen

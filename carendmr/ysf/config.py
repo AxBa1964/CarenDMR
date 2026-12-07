@@ -10,13 +10,14 @@ import re
 from dataclasses import dataclass
 from pathlib import Path
 
-from .protocol import CALLSIGN_LENGTH, DEFAULT_PORT
+from .protocol import CALLSIGN_LENGTH, DEFAULT_PORT, OPTIONS_LENGTH
 
 CONFIG_FILE = "ysf.local.json"
 EXAMPLE_FILE = "ysf.example.json"
 PLACEHOLDER_CALLSIGN = "RUFZEICHEN"
 PLACEHOLDER_HOST = "REFLEKTOR-ADRESSE"
 _CALLSIGN_RE = re.compile(r"^[A-Z0-9/-]{3,10}$")
+_OPTIONS_RE = re.compile(r"^[ -~]*$")
 
 
 class YsfConfigError(ValueError):
@@ -30,6 +31,8 @@ class YsfConfig:
     port: int = DEFAULT_PORT
     reflector_name: str = ""
     timeout_seconds: float = 10.0
+    # DG-IDs für Multi-Stream-Reflektoren (``YSFO``), z. B. "63" oder "63;37"; leer = keine
+    options: str = ""
 
     @property
     def display_name(self) -> str:
@@ -46,6 +49,8 @@ class YsfConfig:
             raise YsfConfigError("Die Adresse des YSF-Reflektors fehlt.")
         if not 1 <= self.port <= 65535:
             raise YsfConfigError("Der Port muss zwischen 1 und 65535 liegen.")
+        if len(self.options) > OPTIONS_LENGTH or not _OPTIONS_RE.match(self.options):
+            raise YsfConfigError(f"Die Optionen (DG-IDs) dürfen höchstens {OPTIONS_LENGTH} Zeichen haben.")
         if not 1.0 <= self.timeout_seconds <= 60.0:
             raise YsfConfigError("Die Wartezeit muss zwischen 1 und 60 Sekunden liegen.")
 
@@ -74,6 +79,7 @@ def load_ysf_config(project_root: Path) -> YsfConfig:
             port=int(data.get("port", DEFAULT_PORT)),
             reflector_name=str(data.get("reflector_name", "") or "").strip(),
             timeout_seconds=float(data.get("timeout_seconds", 10.0)),
+            options=str(data.get("options", "") or "").strip(),
         )
     except (TypeError, ValueError) as error:
         raise YsfConfigError(f"{CONFIG_FILE} enthält ungültige Werte: {error}") from error

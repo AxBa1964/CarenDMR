@@ -3,5 +3,6 @@
   "host": "REFLEKTOR-ADRESSE",
   "port": 42000,
   "reflector_name": "",
-  "timeout_seconds": 10.0
+  "timeout_seconds": 10.0,
+  "options": ""
 }

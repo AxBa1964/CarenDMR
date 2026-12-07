@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.288
+# CarenDMR 0.2.1.289
+
+YSF: Ton am Pi über das gewählte Audiogerät (auch FM-Konsole); DG-IDs für Multi-Stream-Reflektoren (YSF 26200).
+
+Aus 0.2.1.288:
 
 DigiFunk: Spektrum-TGs – Hauskanal mit Haus und grünem Rand, „melden“ mit Glocke.
 

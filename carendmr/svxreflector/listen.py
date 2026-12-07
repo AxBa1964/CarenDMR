@@ -138,7 +138,8 @@ class FmReceiver:
 def run_fm_listen(project_root: Path, *, seconds: float | None = None, talkgroup: int | None = None) -> int:
     """Konsolen-Ablauf. Rückgabe 0 = Anmeldung erfolgreich."""
     from carendmr.app_paths import native_dir
-    from carendmr.audio.pcm_output import BufferedPcmOutput, PcmOutputError
+    from carendmr.audio.pcm_output import PcmOutputError
+    from carendmr.audio.selected_output import create_selected_pcm_output
 
     try:
         config = load_fm_config(project_root)
@@ -154,7 +155,8 @@ def run_fm_listen(project_root: Path, *, seconds: float | None = None, talkgroup
         print(str(error))
         return 2
 
-    output = BufferedPcmOutput(sample_rate=p.AUDIO_SAMPLE_RATE)
+    # Gewähltes Gerät mit dessen eigener Rate wie bei DMR (Fehler 07.12.2026, Pi/ALSA)
+    output = create_selected_pcm_output(project_root, sample_rate=p.AUDIO_SAMPLE_RATE)
     receiver = FmReceiver(config, decoder=decoder, output=output)
     print(f"Verbinde mit {config.host}:{config.port} als {config.callsign} …")
     print("Nur Empfang – es wird nichts gesendet. Ende mit Strg+C.")

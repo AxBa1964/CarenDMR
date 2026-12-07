@@ -84,6 +84,24 @@ def build_unlink(callsign: str) -> bytes:
     return b"YSFU" + _callsign_field(callsign)
 
 
+OPTIONS_PACKET_LENGTH = 50
+OPTIONS_LENGTH = OPTIONS_PACKET_LENGTH - 4 - CALLSIGN_LENGTH   # 36 Zeichen
+
+
+def build_options(callsign: str, options: str) -> bytes:
+    """``YSFO`` + Rufzeichen + Optionen (36 Zeichen, Leerzeichen aufgefüllt).
+
+    Wie ``CYSFNetwork::setOptions`` (YSFGateway): Multi-Stream-Reflektoren
+    (pYSFReflector, z. B. YSF 26200) lesen daraus die DG-IDs – erste = Heimat-DG-ID,
+    weitere = Mithör-Liste, z. B. ``"63;37"``. Wird nach jedem ``YSFP`` gesendet.
+    """
+    text = str(options or "").strip()
+    if len(text) > OPTIONS_LENGTH:
+        raise ValueError(f"Die Optionen dürfen höchstens {OPTIONS_LENGTH} Zeichen haben.")
+    raw = text.encode("ascii").ljust(OPTIONS_LENGTH, b" ")
+    return b"YSFO" + _callsign_field(callsign) + raw
+
+
 def _text(raw: bytes) -> str:
     return raw.decode("ascii", errors="replace").strip(" \x00")
 

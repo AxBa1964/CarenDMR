@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1.289 – YSF: Ton am Pi; DG-IDs für Multi-Stream-Reflektoren (betrifft auch die FM-Konsole)
+
+Fehler Pi 07.12.2026: `--ysf-listen` brach ab „Standard-Wiedergabegerät konnte nicht geöffnet werden“.
+
+- Ursache: Die YSF-Konsole öffnete das Standardgerät mit 8 kHz; ALSA (USB-Karte) kann das nicht. DMR spielt auf dem
+  gewählten Gerät (`config/audio.local.json`) in dessen eigener Rate. Neu `carendmr/audio/selected_output.py`
+  (`create_selected_pcm_output`) – dieselbe Auswahl ohne Funkkern; YSF- und FM-Konsole (`svxreflector/listen.py`)
+  nutzen sie. Ohne gewähltes Gerät: Standardgerät in dessen Rate.
+- DG-IDs: `ysf.local.json` kennt `options` (z. B. `"63"` oder `"63;37"`). Der Client sendet dann nach jeder Abfrage
+  `YSFO` + Rufzeichen + Optionen (50 Byte, wie `CYSFNetwork::setOptions` in YSFGateway, im Quelltext geprüft).
+  Nötig für Multi-Stream-Reflektoren wie YSF 26200 „DE-Deutschland“ (pYSFReflector, ysf-deutschland.de):
+  erste DG-ID = Heimat, weitere = Mithören.
+- Tests: `tests/test_ysf_ton_021289.py`.
+
 ## 0.2.1.288 – DigiFunk: Spektrum-TGs – Hauskanal auf einen Blick
 
 Wunsch Pi 07.12.2026: In der Liste „TGs fürs Spektrum“ war der Hauskanal nur am Schalter rechts bzw. hinten am Text

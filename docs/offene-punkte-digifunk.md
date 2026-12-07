@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.288. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.289. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -17,6 +17,7 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.venv/bin/python main.py --digifunk`.
 
+- [ ] **0.2.1.289 YSF-Ton (Konsole):** `.venv/bin/python main.py --ysf-listen` an YSF 26200 (Einrichtung `docs/YSF.md`) – Ton auf der Unitek-Karte?
 - [ ] **0.2.1.288 Hauskanal-Kennzeichen:** Spektrum-TGs: Hauskanal mit Haus vorn und grünem Rand, „melden“ mit Glocke – beim Blättern gut zu sehen?
 - [ ] **0.2.1.287 Wechsel/Stumm:** Spektrum-TGs: „Wechsel: sofort“ → Balken antippen wechselt ohne Frage?
       Stumm, dann FAV oder Spektrum → Ton wieder da? Stumm + Hauskanal-Sprung → bleibt stumm, kurzer Piep?
@@ -123,10 +124,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 **Reihenfolge (Axel 07.12.):** DigiFunk-Punkte erledigt (0.2.1.279–284); als Nächstes YSF
 (Konsolen-Ton, dann Konzept „Mehrere Netze“, Schritte a–d).
 
-- [ ] **YSF-Konsole: kein Ton am Pi (07.12.):** `--ysf-listen` bricht ab „Standard-Wiedergabegerät konnte nicht
-      geöffnet werden“ (ALSA, Sample-Format). Ursache: `ysf/listen.py` öffnet das Standardgerät mit 8 kHz; DMR nutzt
-      das gewählte Gerät (`config/audio.local.json`, Unitek) mit dessen eigener Rate (`create_pcm_output`). Lösung:
-      YSF genauso; `svxreflector/listen.py` (FM-Konsole) hat dieselbe Stelle.
+Konsolen-Ton erledigt (0.2.1.289, Pi-Test oben); als Nächstes Konzept „Mehrere Netze“ b–c.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 

@@ -178,7 +178,8 @@ class YsfReceiver:
 
 def run_ysf_listen(project_root: Path, *, seconds: float | None = None) -> int:
     """Konsolen-Ablauf. Rückgabe 0 = Verbindung ohne Fehler beendet."""
-    from carendmr.audio.pcm_output import BufferedPcmOutput, PcmOutputError
+    from carendmr.audio.pcm_output import PcmOutputError
+    from carendmr.audio.selected_output import create_selected_pcm_output
     from carendmr.vocoder import Md380DynarmicReceiveVocoder, VocoderUnavailableError
 
     try:
@@ -192,7 +193,8 @@ def run_ysf_listen(project_root: Path, *, seconds: float | None = None) -> int:
         print(f"Sprach-Codec nicht verfügbar: {error}")
         return 2
 
-    output = BufferedPcmOutput(sample_rate=SAMPLE_RATE)
+    # Gewähltes Gerät mit dessen eigener Rate wie bei DMR (Fehler 07.12.2026, Pi/ALSA)
+    output = create_selected_pcm_output(project_root, sample_rate=SAMPLE_RATE)
     receiver = YsfReceiver(config, decoder=decoder, output=output)
     print(f"Verbinde mit {config.display_name} ({config.host}:{config.port}) als {config.callsign} …")
     print("Nur Empfang – es wird nichts gesendet. Ende mit Strg+C.")
