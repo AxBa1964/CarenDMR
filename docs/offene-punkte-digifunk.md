@@ -123,6 +123,12 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
+- [ ] **TG-Wächter: wichtige TGs melden und hinspringen (07.12.):** einzelne Spektrum-TGs (z. B. Nordharz) als
+      „melden“ markieren → bei Durchgang > 3 s Meldung **mit Sprache** (abschaltbar), z. B. „Auf TG 26538 Nordharz
+      spricht DL1ABC“, mit „Hinwechseln“; je TG höchstens alle 10 Min. Stufe 2 „automatisch hinspringen“ – gegen
+      Hin- und Herspringen nur **eine** Sprung-TG (Entwurf Claude) und nur, wenn der eigene Kanal ruhig ist und nicht
+      gesendet wird. Offen (Axel): eine Sprung-TG oder Reihenfolge; nach Stille zurück (wie Scanner, 8 s) oder dort
+      bleiben. Baut auf Spektrum (0.2.1.278), Funkfreunde-Meldung (0.2.1.276) und Scanner (0.2.1.265) auf.
 - [ ] **Nach Update gleich neu starten (Pi 07.12.):** Einstellungen → Updates → Installieren meldet nur „Bitte DigiFunk
       neu starten“; der Knopf dafür steht seit 0.2.1.277 unter Einstellungen → System. Vorschlag: nach erfolgreicher
       Installation Rückfrage „Update installiert. DigiFunk jetzt neu starten?“ (Ja/Nein, `SystemPage.poll`); bei Nein
