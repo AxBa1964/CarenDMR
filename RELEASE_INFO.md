@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.299
+# CarenDMR 0.2.1.300
+
+DigiFunk: YSF-Raum beim Sprecher – „DC6PZ  Raum 76“, Spektrum sofort grün.
+
+Aus 0.2.1.299:
 
 DigiFunk: Automatik (Hauskanal, Funkrunde) wechselt nie selbst das Netz – meldet und bietet „Hinwechseln“ an.
 

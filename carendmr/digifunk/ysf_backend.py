@@ -68,7 +68,7 @@ class YsfBackend:
         self._state = ("disconnected", "")
         self._talker: str | None = None
         self._talker_since = 0.0
-        self._recent: deque[tuple[str, int, float, float]] = deque(maxlen=RECENT_KEEP)
+        self._recent: deque[tuple[str, int, float, float, int | None]] = deque(maxlen=RECENT_KEEP)
         self._generation = 0
         self._config = None
         self._encoder_factory = encoder_factory or self._default_encoder
@@ -241,9 +241,15 @@ class YsfBackend:
 
     def _talker_ended(self, talker: str, duration: float) -> None:
         number = int(self._channel.talkgroup) if self._channel is not None else 0
+        room = getattr(self._receiver, "last_radio_room", None)
         with self._lock:
             self._talker = None
-            self._recent.appendleft((talker, number, self._wall(), float(duration)))
+            self._recent.appendleft((talker, number, self._wall(), float(duration), room))
+
+    def _room(self) -> int | None:
+        """Raum des laufenden Durchgangs aus den Funkdaten („76/DC6PZ“), sonst None (0.2.1.300)."""
+        room = getattr(self._receiver, "radio_room", None)
+        return room if isinstance(room, int) else None
 
     def _talker_ended_silently(self) -> None:
         with self._lock:
@@ -255,14 +261,15 @@ class YsfBackend:
             number = int(self._channel.talkgroup) if self._channel is not None else 0
         if talker is None:
             return None
-        return Heard(callsign=talker, talkgroup=number, seconds=max(0.0, self._clock() - since))
+        return Heard(callsign=talker, talkgroup=number, seconds=max(0.0, self._clock() - since),
+                     room=self._room())
 
     def recent(self, count: int) -> tuple[Heard, ...]:
         now = self._wall()
         with self._lock:
             items = list(self._recent)[:max(0, int(count))]
         return tuple(Heard(callsign=call, talkgroup=number, seconds=max(0.0, now - ended),
-                           duration=duration) for call, number, ended, duration in items)
+                           duration=duration, room=room) for call, number, ended, duration, room in items)
 
     # ------------------------------------------------------------- Rest
     @property

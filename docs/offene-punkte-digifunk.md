@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 06.12.2026,
-Version 0.2.1.299. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.300. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -17,6 +17,9 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.venv/bin/python main.py --digifunk`.
 
+- [ ] **0.2.1.300 Raum beim Sprecher:** im YSF-Netz an 26200: Spricht jemand, steht „▶ DC6PZ  Raum 76 Hessen/RLP …“
+      oben (Name erst, wenn das Spektrum einmal geladen hat)? „Zuletzt gehört“ mit „(Raum 76)“? Im Spektrum wird
+      der Raum sofort grün (nicht erst nach bis zu 30 s)?
 - [ ] **0.2.1.299 Automatik und Netz:** Hauskanal wieder einschalten (Spektrum-TGs), ins YSF-Netz wechseln. Spricht
       jemand auf dem Hauskanal: Meldung „… du bist im Netz YSF. Hinwechseln?“, DigiFunk bleibt im YSF-Netz?
       „Hinwechseln“ führt ins DMR-Netz, „zurück“ wieder zu YSF? Im DMR-Netz springt der Hauskanal wie bisher?
@@ -155,10 +158,6 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       Reflektorliste (`config/ysf_hosts.local.txt`, ca. 1750 Einträge, Land vorn im Namen wie „GB-“, „US-“,
       „XX-“) nach Land, Name oder Beschreibung suchen und übernehmen, statt die Nummer kennen zu müssen.
       Die Liste enthält keine Aktivität (Teilnehmerzahl überall 0); Auslandsreflektor noch ungetestet.
-- [ ] **YSF – Raum beim Sprecher anzeigen (07.12.):** 26200 schickt den Raum in den Funkdaten („76/DC6PZ“,
-      Pi-Test Prüfschritt 2: 9 von 9). DigiFunk zeigt ihn beim Sprecher an („DC6PZ spricht – Raum 76“, auch in
-      „Zuletzt gehört“ und für den Screenreader); im Spektrum wird der Balken des Raums sofort grün, ohne auf
-      den nächsten Dashboard-Abruf zu warten (`YsfReceiver.radio_room`).
 - [ ] **YSF – Räume je Favorit und Raum wählen (07.12.):** Ein YSF-Favorit = Reflektor + **Senderaum** (DG-ID,
       dorthin geht PTT) + optionale **Mithör-Räume** (ersetzen `options` in `ysf.local.json`, das nur für einen
       Reflektor gilt). Listenzeile: „26200 DE-Deutschland – Raum 76 Hessen/RLP (hört auch 63, 79)“.

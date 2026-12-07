@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1.300 – DigiFunk: YSF-Raum beim Sprecher
+
+Wunsch 07.12.2026: 26200 schickt den Raum in den Funkdaten („76/DC6PZ“, Pi-Test Prüfschritt 2: 9 von 9) – DigiFunk
+soll ihn beim Sprecher zeigen und das Spektrum sofort grün machen.
+
+- Hauptansicht im YSF-Netz: „▶ DC6PZ  Raum 76 Hessen/RLP · Name …“ (Raumname aus dem Dashboard, wenn schon
+  abgerufen, sonst „Raum 76“); „Zuletzt gehört“: „DC6PZ (Raum 76) …“. Die Texte liest auch der Screenreader.
+- `Heard.room` (neu, sonst None); `YsfBackend.current()`/`recent()` liefern den Raum aus den Funkdaten,
+  `YsfReceiver.last_radio_room` merkt ihn für den beendeten Durchgang.
+- YSF-Spektrum: Der Raum des gehörten Sprechers aus den Funkdaten wird sofort grün und geht dem letzten Raum laut
+  Dashboard vor. Ohne Dashboard (z. B. 26201) mit `options`: Balken je eigenem Raum statt eines Reflektor-Balkens,
+  sobald ein Raum aus den Funkdaten bekannt ist.
+- Tests: `tests/test_ysf_raum_sprecher_021300.py`.
+
 ## 0.2.1.299 – DigiFunk: Automatik wechselt nie selbst das Netz
 
 Pi 07.12.2026: Im YSF-Netz sprang der TG-Wächter (Hauskanal Nordharz) bei Betrieb dort ins DMR-Netz, obwohl Axel

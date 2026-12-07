@@ -1478,6 +1478,7 @@ class DigiFunkWindow(QMainWindow):
         except Exception:
             current = None
         talker = current.callsign if current is not None else None
+        talker_room = getattr(current, "room", None) if current is not None else None
         base = dashboard_for(number)
         snapshot = elapsed = None
         if base is not None:
@@ -1488,7 +1489,7 @@ class DigiFunkWindow(QMainWindow):
             if snapshot is not None and elapsed is not None and elapsed > 180:
                 snapshot = None                      # zu alt: lieber ehrlich „ohne Räume“
         return ysf_spectrum_bars(snapshot, reflector=number, options=options, talker=talker,
-                                 elapsed=elapsed or 0.0)
+                                 elapsed=elapsed or 0.0, talker_room=talker_room)
 
     def ask_spectrum_switch(self, talkgroup: int) -> None:
         """Balken angetippt: nachfragen, dann hinwechseln wie bei „Hinwechseln“ (Rückweg „zurück“)."""
@@ -2018,6 +2019,26 @@ class DigiFunkWindow(QMainWindow):
             self._message_until = 0.0
             self.clear_offer()
 
+    def room_text(self, heard, lang: str, *, short: bool = False) -> str:
+        """YSF: „Raum 76 Hessen/RLP“ (Name aus dem Dashboard, wenn bekannt), sonst leer (0.2.1.300)."""
+        room = getattr(heard, "room", None)
+        if room is None:
+            return ""
+        text = tr("ysf_room", lang, room=room)
+        if short:
+            return f"({text})"
+        name = self.ysf_room_name(room)
+        return f"{text} {name}" if name else text
+
+    def ysf_room_name(self, room: int) -> str:
+        from carendmr.ysf.dashboard import dashboard_for
+
+        link = getattr(self.radio.backend, "connected_reflector", None)
+        base = dashboard_for(link[0]) if link else None
+        watcher = getattr(self, "_ysf_dashboard", None)          # nur, wenn schon abgerufen
+        snapshot = watcher.snapshot(base) if watcher is not None and base else None
+        return snapshot.room_name(room) if snapshot is not None else ""
+
     def station_text(self, heard, lang: str) -> str:
         """Zeile unter dem Empfang: gearbeitet, Entfernung/Richtung oder Hinweis (0.2.1.249)."""
         logbook = self.radio.logbook()
@@ -2142,7 +2163,8 @@ class DigiFunkWindow(QMainWindow):
             self.station_label.setText("")
         elif status.current is not None:
             heard = status.current
-            details = " · ".join(part for part in (heard.name, heard.city, heard.country) if part)
+            details = " · ".join(part for part in (self.room_text(heard, lang), heard.name, heard.city,
+                                                   heard.country) if part)
             self.call_label.setProperty("active", "rx")
             self.call_label.setText(f"▶ {heard.callsign}  {details}   {int(heard.seconds) // 60}:"
                                     f"{int(heard.seconds) % 60:02d}")
@@ -2159,7 +2181,8 @@ class DigiFunkWindow(QMainWindow):
                                   else f"{tr('last_heard', lang)}: {tr('nobody_heard', lang)}")
         for index, (name, age) in enumerate(self.recent_rows):
             heard = recent[index] if index < len(recent) else None
-            name.setText(" ".join(part for part in (heard.callsign, heard.name, heard.city) if part)
+            name.setText(" ".join(part for part in (heard.callsign, self.room_text(heard, lang, short=True),
+                                                    heard.name, heard.city) if part)
                          if heard else "")
             age.setText(format_age(heard.seconds, lang) if heard else "")
 

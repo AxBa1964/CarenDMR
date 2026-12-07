@@ -58,6 +58,7 @@ class Heard:
     seconds: float = 0.0          # laufend: Dauer; zuletzt gehört: Alter in Sekunden
     duration: float | None = None  # zuletzt gehört: Länge des Durchgangs (None = unbekannt)
     source_id: int = 0             # DMR-ID (0 = unbekannt), für „schon gearbeitet?“ (0.2.1.249)
+    room: int | None = None        # YSF: Raum (DG-ID) aus den Funkdaten, „76/DC6PZ“ (0.2.1.300)
 
 
 @dataclass(frozen=True)

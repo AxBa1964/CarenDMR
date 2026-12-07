@@ -56,19 +56,26 @@ def describe_bar(bar: SpectrumBar, language: str = "de") -> str:
 
 
 def ysf_spectrum_bars(snapshot: DashboardSnapshot | None, *, reflector: int, options: str = "",
-                      talker: str | None = None, elapsed: float = 0.0) -> list[SpectrumBar]:
+                      talker: str | None = None, elapsed: float = 0.0,
+                      talker_room: int | None = None) -> list[SpectrumBar]:
     """Balken für das YSF-Spektrum.
 
     ``talker`` = wen DigiFunk gerade selbst hört; ``elapsed`` = Alter des Abrufs in
     Sekunden (zählt zu den Zeiten dazu; „spricht gerade“ aus dem Dashboard gilt nur,
-    solange der Abruf jünger als ``LIVE_SECONDS`` ist).
+    solange der Abruf jünger als ``LIVE_SECONDS`` ist). ``talker_room`` = Raum des
+    gehörten Sprechers aus den Funkdaten („76/DC6PZ“, 0.2.1.300) – sofort und genauer als
+    der letzte Raum laut Dashboard.
     """
     elapsed = max(0.0, float(elapsed or 0.0))
     talker = (talker or "").strip().upper() or None
     if snapshot is None:
-        return [SpectrumBar(int(reflector), 1.0 if talker else IDLE_LEVEL, bool(talker),
-                            talker or "", kind="reflector")]
-    talker_room = snapshot.last_room.get(talker) if talker else None
+        if talker_room is not None and option_rooms(options):
+            snapshot = DashboardSnapshot()           # Räume aus den Optionen, Sprecher aus den Funkdaten
+        else:
+            return [SpectrumBar(int(reflector), 1.0 if talker else IDLE_LEVEL, bool(talker),
+                                talker or "", kind="reflector")]
+    if talker and talker_room is None:
+        talker_room = snapshot.last_room.get(talker)
     rooms = [r for r in option_rooms(options) if r != snapshot.local_dgid or not snapshot.local_dgid]
 
     def current(activity):

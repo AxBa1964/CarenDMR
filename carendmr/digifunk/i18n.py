@@ -33,6 +33,7 @@ TEXTS: dict[str, dict[str, str]] = {
     "network_only_dmr": {"de": "Nur DMR eingerichtet – YSF braucht ein Rufzeichen (Menü → System → Ersteinrichtung oder ysf.local.json).",
                          "en": "Only DMR is set up – YSF needs a callsign (Menu → System → First-time setup or ysf.local.json)."},
     "network_confirm": {"de": "Ins Netz {network} wechseln?", "en": "Switch to the {network} network?"},
+    "ysf_room": {"de": "Raum {room}", "en": "Room {room}"},   # 0.2.1.300
     "network_tap_hint": {"de": "Antippen: Netz wechseln", "en": "Tap: change network"},
     "free_slot": {"de": "frei", "en": "empty"},
     "contacts_update": {"de": "Kontakte aktualisieren", "en": "Update contacts"},

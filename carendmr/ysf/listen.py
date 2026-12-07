@@ -91,6 +91,7 @@ class YsfReceiver:
         self._dgid: int | None = None
         self._radio_source: str | None = None     # Absender aus den Funkdaten des Durchgangs
         self._radio_room: int | None = None
+        self.last_radio_room: int | None = None   # Raum des zuletzt beendeten Durchgangs (0.2.1.300)
         self._unsupported_said = False
         self._on_talker_start = on_talker_start   # DigiFunk: Anzeige „spricht“ (0.2.1.290)
         self._on_talker_end = on_talker_end
@@ -231,6 +232,7 @@ class YsfReceiver:
         duration = max(0.0, self._last_frame - self._talker_since)
         self._say(f"{self._talker} fertig nach {_fmt_seconds(duration)} Sekunden.")
         talker, self._talker = self._talker, None
+        self.last_radio_room = self._radio_room
         if self._radio_source is None:
             self.stats.radio_unreadable += 1
         self._dgid = None
