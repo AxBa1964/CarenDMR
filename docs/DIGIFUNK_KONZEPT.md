@@ -292,10 +292,10 @@ Noch offen: Maße der Teile am Gerät messen.
   **Entschieden 08.12.:** vorerst der **kleine Lautsprecher**, eingebaut **hinter dem Display, Ausgabe nach oben**
   (Gitter im Deckel). Vorn kein Lautsprechergitter mehr → Tasten neu verteilt (Vorschau 08.12.).
 - **Platz für die Display-Stecker (Nutzer 08.12.):** HDMI ragt 25 mm, USB 30 mm zur Seite; HDMI 23 mm, USB 11 mm
-  breit; Oberseite beider Stecker 6 mm hinter der Glasplatte. Annahme: seitlich ab Glaskante gemessen → hinter der
+  breit; Oberseite beider Stecker 6 mm hinter der Glasplatte. Glas und Platine sind dort bündig (Nutzer 08.12.) → hinter der
   Blende rechts neben dem Display bis ca. 30 mm (X ≈ 229 bei Glas ab X 34) in Höhe der Stecker nichts Tiefes.
   Vorschau: 2 Spalten – Drehknopf rechts neben den Steckern (245/80); 3 Spalten – Drehknopf unter den Steckern
-  (228/58), LEDs oben über HDMI. Offen: Bezugskante der 25/30 mm, wird die zweite Micro-USB-Buchse gebraucht?
+  (228/58), LEDs oben über HDMI. Offen: wird die zweite Micro-USB-Buchse gebraucht? 2 oder 3 Spalten?
   - Von vorn gesehen sitzen HDMI und die zwei Micro-USB (Touch, Power) oben rechts.
 - Stil-Vorbild (07.12.): Mobilfunkgerät mit Display links, Tasten/Regler/Lautsprecher rechts,
   Klappbügel – nur die Form, keine fremden Logos oder Namen.
