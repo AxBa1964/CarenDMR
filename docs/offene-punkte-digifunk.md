@@ -184,9 +184,12 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       PAM8302 (Maß fehlt, vorerst Klebepad), Widerstandsnetz „103“ am Expander.
       Pi-Sockel geprüft, Lochbild quer 49,1 und Kabelöffnung 14 × 8 in 0.2.1.306 korrigiert (Chassis neu).
       Passungsprobe Knopf geprüft, Bohrung Ø 6,3 / 4,8 in 0.2.1.307 → **Drehknopf drucken und melden**.
-      Druck Frontblende 08.12. (läuft): Schrift RX/TX (3,4), PHONES/MIC (3,2/3,0) **zu klein** – weiße Striche lösen
-      sich vom Bett, RX/TX außerdem zu weit oben (Oberkante 0,9 unter dem Rand). Vorschlag: Schrift mind. 5 hoch,
-      fett, Strichbreite ≥ 0,8; RX/TX unter die LEDs (Platz bis zum Knopf). Ergebnis nach dem Druck abwarten.
+      Frontblende gedruckt 08.12.: kleine weiße Schrift (RX/TX 3,4, PHONES/MIC 3,2/3,0) verrutscht, unleserlich;
+      RX/TX zu weit oben. Vorschlag: Schrift mind. 5 hoch, fett, Strich ≥ 0,8; RX/TX unter die LEDs.
+      **Einschmelzmuttern:** weggeschmolzenes Material setzt das Gewinde zu, sehr eng; Zapfen/Leisten breiter,
+      Bohrung anpassen. Ursache vermutlich: Loch Ø 4,0 genau 6 tief, kein Raum für verdrängtes Material, Seitenleiste
+      7 breit (1 mm Restwand). Vorschlag: Loch tiefer (Mutter + 2), dahinter Ø 3,4 für die Schraube, Leisten/Dome
+      Wand ≥ 2,5. Offen: Mutter messen (Außen-Ø an Rändel und am unteren Ende, Länge).
 - [ ] **Bauteil-Bibliothek** `hardware/bauteile/` (Wunsch 08.12.): je Bauteil Datenblatt, geprüfte Maße und
       CAD-Ausschnitt für spätere Projekte – erst mit geprüften Werten (nach dem Gehäusedruck).
 
