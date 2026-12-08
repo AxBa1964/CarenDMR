@@ -206,6 +206,9 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       Eingebautes Mikrofon (Kapsel Ø 6 × 4,5, direkt an die Soundkarte): Vorschlag unten rechts neben dem
       Display (weit weg vom Lautsprecher), vorn 7 Löcher Ø 1,5, hinten Tasche mit Schaumstoffring.
       Vorschau `hardware/digifunk/cad/vorschau_aufbau_vorn.png`.
+      Pi 5 gemessen 08.12. (Foto `hardware/digifunk/pi5_unterseite_masse_2026-12-08.jpg`): Platine 85 × 56, Löcher
+      Ø 2,6; SD-Seite: Rand bis Lochkante 2,3 (Mitte 3,6), bis Kante des anderen Lochs 60,2 (Mitte 61,5) → 57,9 längs
+      (Datenblatt 58). Quer: Außenkante zu Außenkante 50,6 → 48,0 (Datenblatt 49) – **nachmessen**.
       Drucker Bambu Lab H2S, Bauraum 340 × 320 × 340 → Blende (318 × 140), Unterschale und Deckel am Stück.
       Wunsch 08.12.: Bauteil-Bibliothek `hardware/bauteile/` (Datenblatt + geprüfte Maße + CAD-Ausschnitte je
       Bauteil, für spätere Projekte), erst mit geprüften Werten.
