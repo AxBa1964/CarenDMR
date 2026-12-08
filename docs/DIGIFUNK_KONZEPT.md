@@ -289,6 +289,13 @@ Noch offen: Maße der Teile am Gerät messen.
   Hinweis Nutzer 08.12.: FT-991A und FTDX10 strahlen nach **oben** ab, Lautsprecher ohne eigene Kammer direkt
   unter den Deckel geschraubt → eigene Kammer ist kein Muss (Gehäuse wirkt als Kammer). Offen: oben oder unten
   (oben: Gitter im Deckel, Regal über dem Gerät dämpft; unten: Füße als Abstand, Bügel nicht unter dem Gitter).
+  **Entschieden 08.12.:** vorerst der **kleine Lautsprecher**, eingebaut **hinter dem Display, Ausgabe nach oben**
+  (Gitter im Deckel). Vorn kein Lautsprechergitter mehr → Tasten neu verteilt (Vorschau 08.12.).
+- **Platz für die Display-Stecker (Nutzer 08.12.):** HDMI ragt 25 mm, USB 30 mm zur Seite; HDMI 23 mm, USB 11 mm
+  breit; Oberseite beider Stecker 6 mm hinter der Glasplatte. Annahme: seitlich ab Glaskante gemessen → hinter der
+  Blende rechts neben dem Display bis ca. 30 mm (X ≈ 229 bei Glas ab X 34) in Höhe der Stecker nichts Tiefes.
+  Vorschau: 2 Spalten – Drehknopf rechts neben den Steckern (245/80); 3 Spalten – Drehknopf unter den Steckern
+  (228/58), LEDs oben über HDMI. Offen: Bezugskante der 25/30 mm, wird die zweite Micro-USB-Buchse gebraucht?
   - Von vorn gesehen sitzen HDMI und die zwei Micro-USB (Touch, Power) oben rechts.
 - Stil-Vorbild (07.12.): Mobilfunkgerät mit Display links, Tasten/Regler/Lautsprecher rechts,
   Klappbügel – nur die Form, keine fremden Logos oder Namen.

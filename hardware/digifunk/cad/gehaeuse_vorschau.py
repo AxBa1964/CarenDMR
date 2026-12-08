@@ -8,6 +8,7 @@ Tastensymbole sind Platzhalter (Belegung noch offen).
 
 Variante 2 Spalten (2 × 6 Tasten rechts) und 3 Spalten (3 × 6, Drehknopf und
 Lautsprecher weiter links), Wunsch 08.12.2026: rechte Tastenreihe bis unten.
+Seit 08.12.2026 sitzt der kleine Lautsprecher hinter dem Display unter dem Deckel (Gitter oben).
 
 Koordinaten wie ``frontblende_pruefschablone.py``: X rechts (von vorn),
 Y nach hinten (Y = 0 Sichtseite), Z oben. Braucht zusätzlich ``pyvista``.
@@ -38,17 +39,28 @@ KEY_ROWS = tuple(H / 2 + (2.5 - i) * KEY_PITCH for i in range(6))   # 6 Reihen, 
 PLACEHOLDER = ["<", ">", "+", "-", "F1", "F2", "M", "PTT"] + [f"F{i}" for i in range(3, 13)]
 
 
+TOP_SPK = (70.0, 50.0)                # Lautsprecher unter dem Deckel hinter dem Display (X, Y), Ausgabe nach oben
+# Freiraum hinter der Blende für die Display-Stecker (Nutzer 08.12.2026): HDMI 25, USB 30 zur Seite
+PLUG_ZONE_X = GLASS_X0 + GLASS_W + 30.0
+
+
 def use_variant(columns: int) -> None:
-    """Rechts 2 oder 3 Tastenspalten; bei 3 rücken Drehknopf, Lautsprecher und LEDs nach links."""
+    """Rechts 2 oder 3 Tastenspalten; Lautsprecher oben (08.12.2026), vorn kein Gitter mehr.
+
+    Drehgeber und Tasten bleiben rechts von ``PLUG_ZONE_X`` oder unterhalb der Stecker.
+    """
     global KNOB, SPK, LEDS, KEY_COLS
+    SPK = None
     if columns == 3:
         KEY_COLS = (260.5, 280.0, 299.5)
-        KNOB, SPK = (226.0, 92.0), (226.0, 38.0)
-        LEDS = ((218.0, 124.0, "#2ecc40", "RX"), (234.0, 124.0, "#ff3b30", "TX"))
+        KNOB = (228.0, 58.0)             # unter den Steckern (USB endet ca. Z 88)
+        LEDS = ((214.0, 128.0, "#2ecc40", "RX"), (232.0, 128.0, "#ff3b30", "TX"))
     else:
         KEY_COLS = (280.0, 299.5)
-        KNOB, SPK = (236.0, 92.0), (236.0, 38.0)
-        LEDS = ((228.0, 124.0, "#2ecc40", "RX"), (244.0, 124.0, "#ff3b30", "TX"))
+        KNOB = (245.0, 80.0)             # rechts neben den Steckern
+        LEDS = ((236.0, 125.0, "#2ecc40", "RX"), (254.0, 125.0, "#ff3b30", "TX"))
+
+
 CAP, CAP_CLEAR = 14.4, 0.4
 
 ANTHRAZIT, SCHWARZ, KAPPE, WEISS = "#3b3f45", "#17181a", "#222326", "#f2f2f2"
@@ -100,7 +112,22 @@ def housing():
         for i in range(9):
             y = 40 + i * 7
             shell = shell.cut(box(side, side + o + 2, y, y + 3.5, 35, 105))
+    # Lautsprechergitter im Deckel über dem Lautsprecher (Oval 39 × 27, quer)
+    sx, sy = TOP_SPK
+    for gx, gy in grille_points(18.0, 12.0):
+        shell = shell.cut(cq.Workplane("XY").circle(1.0).extrude(o + 2).translate((sx + gx, sy + gy, H - 1)))
     return shell
+
+
+def grille_points(a, b, pitch=3.2):
+    pts = []
+    for j in range(-6, 7):
+        dv = j * pitch * math.sqrt(3) / 2
+        for i in range(-8, 9):
+            du = i * pitch + (pitch / 2 if j % 2 else 0)
+            if (du / a) ** 2 + (dv / b) ** 2 <= 1:
+                pts.append((du, dv))
+    return pts
 
 
 def bracket():
@@ -128,14 +155,9 @@ def front_panel():
     p = p.cut(ycyl(*KNOB, 7.5, -1, T + 1))
     for x, z, _, _ in LEDS:
         p = p.cut(ycyl(x, z, 5.2, -1, T + 1))
-    # Lautsprechergitter im Oval 39 × 27
-    a, b, pitch = 18.0, 12.0, 3.2
-    for j in range(-6, 7):
-        dz = j * pitch * math.sqrt(3) / 2
-        for i in range(-8, 9):
-            dx = i * pitch + (pitch / 2 if j % 2 else 0)
-            if (dx / a) ** 2 + (dz / b) ** 2 <= 1:
-                p = p.cut(ycyl(SPK[0] + dx, SPK[1] + dz, 2.0, -1, T + 1))
+    if SPK:
+        for dx, dz in grille_points(18.0, 12.0):
+            p = p.cut(ycyl(SPK[0] + dx, SPK[1] + dz, 2.0, -1, T + 1))
     return p
 
 
@@ -231,7 +253,8 @@ def render(out_dir: Path, suffix: str = "") -> list[Path]:
         meshes.append((pv.PolyData(pts, faces), colour))
     written = []
     views = {f"vorschau_gehaeuse_vorn{suffix}.png": ((W / 2, -900, H / 2), (W / 2, 0, H / 2), True),
-             f"vorschau_gehaeuse_schraeg{suffix}.png": ((-260, -520, 330), (W / 2, D / 3, H / 3), False)}
+             f"vorschau_gehaeuse_schraeg{suffix}.png": ((-260, -520, 330), (W / 2, D / 3, H / 3), False),
+             f"vorschau_gehaeuse_oben{suffix}.png": ((W / 2, -330, 520), (W / 2, D / 2, H / 2), False)}
     for name, (pos, focal, parallel) in views.items():
         plot = pv.Plotter(off_screen=True, window_size=(1800, 1000))
         plot.set_background("white")
