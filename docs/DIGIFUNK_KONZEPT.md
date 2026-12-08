@@ -302,6 +302,13 @@ Noch offen: Maße der Teile am Gerät messen.
   Drehgeber/LEDs/PTT direkt am Pi. Grund: Tasten sollen später Funktionen **und ganze Abläufe** auslösen
   (Beispiel Nutzer: „aktuelles Rufzeichen in die Freundesliste, beobachten, melden wenn online“), siehe
   „Frei belegbare Tasten“ und `docs/offene-punkte-digifunk.md` Idee 21. Offen: Entscheidung 3 Spalten oder L.
+- **Portexpander vorhanden (Nutzer 08.12.):** ca. 6 × Platine „MCP23017“ (CJMCU-Bauart, Chip MCP23017 E/SS = I2C;
+  Beschriftung auch für MCP23S17/SPI: NC/SO, NC/CS). Fotos `mcp23017_*_2026-12-08.jpg`. Regeln wie `docs/NOTIZEN.md`:
+  VCC 3,3 V, RESET an 3,3 V, GPA7/GPB7 nicht als Eingang → **14 Tasten je Baustein**. Bei 23 Tasten → **2 Bausteine**
+  (28 Eingänge, 5 Reserve), Adressen 0x20 (A0–A2 an GND) und 0x21 (A0 an 3,3 V), gemeinsam an SDA/SCL
+  (GPIO2/3, Pin 3/5). Tasten gegen GND, interne Pull-ups des Chips. INTA/INTB gespiegelt (MIRROR) → 1 Interrupt-GPIO
+  je Baustein. GPIO gesamt: I2C 2 + INT 2 + Drehgeber 3 + LEDs 2 + PTT 1 = 10. Widerstandsnetz „103“ auf der Platine:
+  wohin es geht, vor dem Anschluss prüfen.
   - Von vorn gesehen sitzen HDMI und die zwei Micro-USB (Touch, Power) oben rechts.
 - Stil-Vorbild (07.12.): Mobilfunkgerät mit Display links, Tasten/Regler/Lautsprecher rechts,
   Klappbügel – nur die Form, keine fremden Logos oder Namen.
