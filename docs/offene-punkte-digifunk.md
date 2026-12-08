@@ -189,6 +189,7 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       Tasche nötig (Gewinde lang genug). Klinke ist **3,5 mm**, Loch **Ø 8** (7 war zu klein). RJ45 passt,
       Lautsprecher passt. Tastenträger + Kappen („+“, „M“) passen, Kappen bündig (Träger noch ohne
       Schrauben geprüft). Offen: Wandstärke Klinke (Ø 8 aufbohren, 3 oder 2 mm), Display-Maß.
+      Drucker Bambu Lab H2S, Bauraum 340 × 320 × 340 → Blende (318 × 140), Unterschale und Deckel am Stück.
       Wunsch 08.12.: Bauteil-Bibliothek `hardware/bauteile/` (Datenblatt + geprüfte Maße + CAD-Ausschnitte je
       Bauteil, für spätere Projekte), erst mit geprüften Werten.
       Wunsch 08.12.: eigener Drehknopf Ø 35 (Original Ø 15 × 12,6 zu klein), passend zur Blende. Achse
@@ -196,7 +197,7 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       sitzt leicht stramm, abziehbar. Weißer Strich vorn, mittig auf der runden Seite (gegenüber der
       Fläche). Gemessen an der Schablone (Wand dort 1,5 wegen Tasche): Achsspitze 18,5 vor der Blende, 16 vor
       Mutter+Scheibe (also 2,5 hoch). Ohne Tasche (3 mm Wand) → 17,0 bzw. 14,5. Original-Loch 10,7 tief.
-      Plan: Knopf ca. 17,5 hoch, Loch 15,5 (oben 9,5 D-Form), Anschlag Achsspitze. Offen: Ø Unterlegscheibe;
+      Plan: Knopf ca. 17,5 hoch, Loch 15,5 (oben 9,5 D-Form), Anschlag Achsspitze. Unterlegscheibe Ø 11,5 → Aussparung Ø 13;
       vorher kleine Passungsprobe drucken.
 
 ## Ideen / später
