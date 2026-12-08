@@ -301,7 +301,7 @@ Noch offen: Maße der Teile am Gerät messen.
   GPIO reichen dann nicht → **Portexpander MCP23017** (16 Eingänge je Baustein, I2C, Interrupt-Pin) für die Tasten,
   Drehgeber/LEDs/PTT direkt am Pi. Grund: Tasten sollen später Funktionen **und ganze Abläufe** auslösen
   (Beispiel Nutzer: „aktuelles Rufzeichen in die Freundesliste, beobachten, melden wenn online“), siehe
-  „Frei belegbare Tasten“ und `docs/offene-punkte-digifunk.md` Idee 21. Offen: Entscheidung 3 Spalten oder L.
+  „Frei belegbare Tasten“ und `docs/offene-punkte-digifunk.md` Idee 21. **Entschieden 08.12.: L** (3 Spalten verworfen).
 - **Portexpander vorhanden (Nutzer 08.12.):** ca. 6 × Platine „MCP23017“ (CJMCU-Bauart, Chip MCP23017 E/SS = I2C;
   Beschriftung auch für MCP23S17/SPI: NC/SO, NC/CS). Fotos `mcp23017_*_2026-12-08.jpg`. Regeln wie `docs/NOTIZEN.md`:
   VCC 3,3 V, RESET an 3,3 V, GPA7/GPB7 nicht als Eingang → **14 Tasten je Baustein**. Bei 23 Tasten → **2 Bausteine**

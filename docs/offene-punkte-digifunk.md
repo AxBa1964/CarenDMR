@@ -180,6 +180,9 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
 - [ ] **Gehäuse mit Display** (nach Tischaufbau): Frontblende Skizze 06.12. – Konzept „Gehäuse-Entwurf 2“.
       Maße gemessen 07.12.; **Prüfschablonen drucken und melden** (0.2.1.304, `hardware/digifunk/cad/README.md`).
       Ein/Aus = Gateron wie die anderen (07.12.), Loch Ø 12 entfällt. Offen: Wandstärke Klinke (3 oder 2 mm).
+      Entschieden 08.12.: Lautsprecher (klein) hinter dem Display nach oben, Tasten als **L** um den Drehknopf
+      (21 rechts + 2 links), 2 × MCP23017. Offen: Gehäusetiefe (Nutzer misst), Widerstandsnetz „103“ auf dem
+      Expander prüfen, Tastensymbole.
 
 ## Ideen / später
 
