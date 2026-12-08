@@ -183,6 +183,13 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       Entschieden 08.12.: Lautsprecher (klein) hinter dem Display nach oben, Tasten als **L** um den Drehknopf
       (21 rechts + 2 links), 2 × MCP23017. Offen: Gehäusetiefe (Nutzer misst), Widerstandsnetz „103“ auf dem
       Expander prüfen, Tastensymbole.
+      Prüfergebnis 08.12.: Display-Fenster passt rundum, Säulen auf der HDMI-Seite passen; die zwei Säulen
+      gegenüber sitzen 1–2 mm zu weit innen (Glas nicht mittig zu den Löchern) – nur diese Seite verschieben,
+      Maß „gleiche Kante zu gleicher Kante“ folgt. LED Ø 5,2 passt. Drehgeber Ø 7,5 passt, hinten **keine**
+      Tasche nötig (Gewinde lang genug). Klinke ist **3,5 mm**, Loch **Ø 8** (7 war zu klein). RJ45 passt,
+      Lautsprecher passt. Offen: Tastenträger und Kappen (Druck läuft), Wandstärke Klinke.
+      Wunsch 08.12.: Bauteil-Bibliothek `hardware/bauteile/` (Datenblatt + geprüfte Maße + CAD-Ausschnitte je
+      Bauteil, für spätere Projekte), erst mit geprüften Werten.
 
 ## Ideen / später
 
