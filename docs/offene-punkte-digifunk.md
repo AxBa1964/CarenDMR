@@ -190,6 +190,8 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       Bohrung anpassen. Ursache vermutlich: Loch Ø 4,0 genau 6 tief, kein Raum für verdrängtes Material, Seitenleiste
       7 breit (1 mm Restwand). Vorschlag: Loch tiefer (Mutter + 2), dahinter Ø 3,4 für die Schraube, Leisten/Dome
       Wand ≥ 2,5. Offen: Mutter messen (Außen-Ø an Rändel und am unteren Ende, Länge).
+      RJ45-Leisten (für M2,5 selbstschneidend, keine Mutter) zu schmal: innen 0,9 Wand, nur 4,1 hoch (3,5 Gewinde) →
+      breiter, Loch mittig, Wand ≥ 2; Nutzer prüft, ob er überall Einschmelzmuttern statt selbstschneidend will.
 - [ ] **Bauteil-Bibliothek** `hardware/bauteile/` (Wunsch 08.12.): je Bauteil Datenblatt, geprüfte Maße und
       CAD-Ausschnitt für spätere Projekte – erst mit geprüften Werten (nach dem Gehäusedruck).
 
