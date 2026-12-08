@@ -271,7 +271,12 @@ Noch offen: Maße der Teile am Gerät messen.
 - **Ansichtsmodell (07.12.):** `hardware/digifunk/cad/gehaeuse_vorschau.py` → `vorschau_gehaeuse_*.png`.
   Blende 318 × 140 (passt quer auf die H2S, 340), Tiefe 120 angenommen; links Ein/Aus, 2 Tasten, PHONES, MIC;
   Display; rechts RX/TX, Drehknopf Ø 35, Lautsprechergitter, 2 × 4 Tasten; Schriftzug „DigiFunk · DK7EE“.
-  Offen: Gehäusetiefe (Pi 5, Soundkarte, PAM8302, Kabel), Bügel oder Füße, Tastensymbole, Wortlaut.
+  **Wünsche 08.12.:** Füße **und** Bügel; Tiefe misst der Nutzer am Tischaufbau; rechte Tasten bis unten
+  auffüllen (6 Reihen, Raster 19,5), ggf. 3. Spalte. Vorschau beider Varianten: 2 × 6 = 12 Tasten
+  (`vorschau_gehaeuse_*.png`) und 3 × 6 = 18 Tasten (`*_3spalten.png`, Drehknopf/Lautsprecher 10 mm nach links).
+  GPIO-Bilanz (Ein/Aus an J2 ohne GPIO): 2 Spalten = 2 + 12 Tasten + Drehgeber 3 + LEDs 2 + PTT hinten 1 = **20**
+  von 26; 3 Spalten = **26 von 26** (auch I2C/UART-Pins belegt) → dann Portexpander MCP23017 einplanen.
+  Offen: Spaltenzahl, Tastensymbole, Wortlaut, Gehäusetiefe.
   - Von vorn gesehen sitzen HDMI und die zwei Micro-USB (Touch, Power) oben rechts.
 - Stil-Vorbild (07.12.): Mobilfunkgerät mit Display links, Tasten/Regler/Lautsprecher rechts,
   Klappbügel – nur die Form, keine fremden Logos oder Namen.

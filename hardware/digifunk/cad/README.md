@@ -11,10 +11,14 @@ Schablonen alle Sitze. Grundlage sind die am 07.12.2026 gemessenen Maße
 
 `gehaeuse_vorschau.py` zeigt, wie Blende und Gehäuse aussehen würden, wenn die
 Schablonen passen (braucht zusätzlich `pyvista`). Breite 318 × Höhe 140 Blende,
-Tiefe 120 angenommen, Bügel wie am Mobilfunkgerät. Tastensymbole sind Platzhalter.
+Tiefe 120 angenommen, Füße und Bügel wie am Mobilfunkgerät, rechts 6 Tastenreihen. Tastensymbole sind Platzhalter.
 
 ![vorn](vorschau_gehaeuse_vorn.png)
 ![schräg](vorschau_gehaeuse_schraeg.png)
+
+Variante mit 3 Spalten (3 × 6 Tasten):
+
+![vorn, 3 Spalten](vorschau_gehaeuse_vorn_3spalten.png)
 
 ## Teile
 

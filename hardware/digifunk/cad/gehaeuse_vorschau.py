@@ -4,7 +4,10 @@ Kein Druckmodell: zeigt, wie das Gerät nach Skizze 06.12.2026 und den Maßen vo
 07.12.2026 aussehen würde, unter der Annahme, dass die Prüfschablonen passen.
 Tastensymbole sind Platzhalter (Belegung noch offen).
 
-    python gehaeuse_vorschau.py      → vorschau_gehaeuse_vorn.png, vorschau_gehaeuse_schraeg.png
+    python gehaeuse_vorschau.py      → vorschau_gehaeuse_{vorn,schraeg}[_3spalten].png
+
+Variante 2 Spalten (2 × 6 Tasten rechts) und 3 Spalten (3 × 6, Drehknopf und
+Lautsprecher weiter links), Wunsch 08.12.2026: rechte Tastenreihe bis unten.
 
 Koordinaten wie ``frontblende_pruefschablone.py``: X rechts (von vorn),
 Y nach hinten (Y = 0 Sichtseite), Z oben. Braucht zusätzlich ``pyvista``.
@@ -30,7 +33,22 @@ KNOB_D, KNOB_H = 35.0, 16.0
 SPK = (236.0, 38.0)
 LEDS = ((228.0, 124.0, "#2ecc40", "RX"), (244.0, 124.0, "#ff3b30", "TX"))
 KEY_COLS = (280.0, 299.5)
-KEY_ROWS = (115.0, 95.5, 76.0, 56.5)
+KEY_PITCH = 19.5
+KEY_ROWS = tuple(H / 2 + (2.5 - i) * KEY_PITCH for i in range(6))   # 6 Reihen, oben und unten gleicher Rand
+PLACEHOLDER = ["<", ">", "+", "-", "F1", "F2", "M", "PTT"] + [f"F{i}" for i in range(3, 13)]
+
+
+def use_variant(columns: int) -> None:
+    """Rechts 2 oder 3 Tastenspalten; bei 3 rücken Drehknopf, Lautsprecher und LEDs nach links."""
+    global KNOB, SPK, LEDS, KEY_COLS
+    if columns == 3:
+        KEY_COLS = (260.5, 280.0, 299.5)
+        KNOB, SPK = (226.0, 92.0), (226.0, 38.0)
+        LEDS = ((218.0, 124.0, "#2ecc40", "RX"), (234.0, 124.0, "#ff3b30", "TX"))
+    else:
+        KEY_COLS = (280.0, 299.5)
+        KNOB, SPK = (236.0, 92.0), (236.0, 38.0)
+        LEDS = ((228.0, 124.0, "#2ecc40", "RX"), (244.0, 124.0, "#ff3b30", "TX"))
 CAP, CAP_CLEAR = 14.4, 0.4
 
 ANTHRAZIT, SCHWARZ, KAPPE, WEISS = "#3b3f45", "#17181a", "#222326", "#f2f2f2"
@@ -59,8 +77,8 @@ def front_text(s, x, z, h, y0=-0.05, depth=0.3):
 
 def key_positions():
     left = [(LEFT_X, 118.0, "power"), (LEFT_X, 97.0, "A"), (LEFT_X, 77.0, "B")]
-    syms = ["<", ">", "+", "-", "F1", "F2", "M", "PTT"]
-    right = [(x, z, syms[i * 2 + j]) for i, z in enumerate(KEY_ROWS) for j, x in enumerate(KEY_COLS)]
+    n = len(KEY_COLS)
+    right = [(x, z, PLACEHOLDER[i * n + j]) for i, z in enumerate(KEY_ROWS) for j, x in enumerate(KEY_COLS)]
     return left + right
 
 
@@ -176,6 +194,16 @@ def leds():
     return [(cq.Workplane("XZ").sphere(2.6).translate((x, -0.5, z)), c) for x, z, c, _ in LEDS]
 
 
+def feet():
+    """4 Füße unter dem Gehäuse, höher als der Bügel darunter."""
+    f = None
+    for x in (22.0, W - 22.0):
+        for y in (8.0, D - 14.0):
+            c = cq.Workplane("XY").circle(8).extrude(14).translate((x, y, -WALL - 14))
+            f = c if f is None else f.union(c)
+    return f
+
+
 def scene():
     caps, syms = caps_and_symbols()
     br, knobs = bracket()
@@ -186,12 +214,13 @@ def scene():
              (caps, KAPPE), (syms, WEISS), (labels(), WEISS), (glass, "#0b0c0e"), (screen, "#1d4f7a"),
              (nut, "#b8bcc2"), (rj, "#8f959c"), (knob_body, "#2a2c30"), (dot, WEISS)]
     items += leds()
+    items.append((feet(), "#202124"))
     return items
 
 
 # ---------------------------------------------------------------- Ausgabe
 
-def render(out_dir: Path) -> list[Path]:
+def render(out_dir: Path, suffix: str = "") -> list[Path]:
     import pyvista as pv
 
     meshes = []
@@ -201,8 +230,8 @@ def render(out_dir: Path) -> list[Path]:
         faces = [c for t in tris for c in (3, *t)]
         meshes.append((pv.PolyData(pts, faces), colour))
     written = []
-    views = {"vorschau_gehaeuse_vorn.png": ((W / 2, -900, H / 2), (W / 2, 0, H / 2), True),
-             "vorschau_gehaeuse_schraeg.png": ((-260, -520, 330), (W / 2, D / 3, H / 3), False)}
+    views = {f"vorschau_gehaeuse_vorn{suffix}.png": ((W / 2, -900, H / 2), (W / 2, 0, H / 2), True),
+             f"vorschau_gehaeuse_schraeg{suffix}.png": ((-260, -520, 330), (W / 2, D / 3, H / 3), False)}
     for name, (pos, focal, parallel) in views.items():
         plot = pv.Plotter(off_screen=True, window_size=(1800, 1000))
         plot.set_background("white")
@@ -222,5 +251,7 @@ def render(out_dir: Path) -> list[Path]:
 
 
 if __name__ == "__main__":
-    for p in render(Path(__file__).parent):
-        print(p)
+    for cols, suffix in ((2, ""), (3, "_3spalten")):
+        use_variant(cols)
+        for p in render(Path(__file__).parent, suffix):
+            print(p)
