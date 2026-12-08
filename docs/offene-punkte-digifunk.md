@@ -187,14 +187,16 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       gegenüber sitzen 1–2 mm zu weit innen (Glas nicht mittig zu den Löchern) – nur diese Seite verschieben,
       Maß „gleiche Kante zu gleicher Kante“ folgt. LED Ø 5,2 passt. Drehgeber Ø 7,5 passt, hinten **keine**
       Tasche nötig (Gewinde lang genug). Klinke ist **3,5 mm**, Loch **Ø 8** (7 war zu klein). RJ45 passt,
-      Lautsprecher passt. Offen: Tastenträger und Kappen (Druck läuft), Wandstärke Klinke.
+      Lautsprecher passt. Tastenträger + Kappen („+“, „M“) passen, Kappen bündig (Träger noch ohne
+      Schrauben geprüft). Offen: Wandstärke Klinke (Ø 8 aufbohren, 3 oder 2 mm), Display-Maß.
       Wunsch 08.12.: Bauteil-Bibliothek `hardware/bauteile/` (Datenblatt + geprüfte Maße + CAD-Ausschnitte je
       Bauteil, für spätere Projekte), erst mit geprüften Werten.
       Wunsch 08.12.: eigener Drehknopf Ø 35 (Original Ø 15 × 12,6 zu klein), passend zur Blende. Achse
       gemessen: Ø 6, D-Form (Fläche bis gegenüber 4,5), Fläche 10 lang, darunter rund; Hub 0,5; Original
       sitzt leicht stramm, abziehbar. Weißer Strich vorn, mittig auf der runden Seite (gegenüber der
       Fläche). Gemessen an der Schablone (Wand dort 1,5 wegen Tasche): Achsspitze 18,5 vor der Blende, 16 vor
-      Mutter+Scheibe (also 2,5 hoch). Ohne Tasche (3 mm Wand) → 17,0 bzw. 14,5. Offen: Ø Unterlegscheibe;
+      Mutter+Scheibe (also 2,5 hoch). Ohne Tasche (3 mm Wand) → 17,0 bzw. 14,5. Original-Loch 10,7 tief.
+      Plan: Knopf ca. 17,5 hoch, Loch 15,5 (oben 9,5 D-Form), Anschlag Achsspitze. Offen: Ø Unterlegscheibe;
       vorher kleine Passungsprobe drucken.
 
 ## Ideen / später
