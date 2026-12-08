@@ -158,6 +158,9 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
+- [ ] **Spektrum-TGs verschieben (08.12.):** Menü → Aktivität → „Spektrum-TGs …“ (`SpectrumListPage` in
+      `carendmr/digifunk/pages.py`): bisher nur Hinzufügen/Entfernen und Merker (melden, Hauskanal …); Reihenfolge
+      der TGs (= Reihenfolge der Balken) per Touch ändern können, z. B. Knöpfe „nach oben“/„nach unten“ für die gewählte TG.
 - [ ] **Recherche DE-Reflektoren mit Räumen (07.12.):** Von ~95 DE-Einträgen der Weltliste haben nur 26200
       (pYSFReflector3, 54 erlaubte Räume, 26 mit Namen) eine Raum-Schnittstelle. Viele DE-Reflektoren sind dort Räume
       (37 Nordsee, 41 Köln-Aachen, 42 Chaoswelle, 57 Siegerland, 66 HessenFM, 67 N-Schwarzwald, 78 Ramses …; 26268
