@@ -60,8 +60,8 @@ der Bambu Lab H2S (340 × 320 × 340). PETG, Schichthöhe 0,2. Zweifarbige Teile
    (3 D-Bohrungen, Nummern 1–3: welche sitzt stramm, aber abziehbar?), `stl/pruef_pi_sockel.stl` (nur Sockel auf Stegen; Pi aufschrauben),
    `stl/pruef_kabel.stl` (Öffnung 14 × 8 der Rückwand: passt der USB-C-Stecker?). Pi-Lochbild 57,9 × 49,1
    (geprüft 08.12., 0.2.1.306).
-2. **Drehknopf:** in `gehaeuse.py` `D_CHOICE` auf die passende Bohrung setzen (1 → 0, 2 → 1, 3 → 2), neu
-   erzeugen, `3mf/drehknopf.3mf` drucken (Oberseite aufs Bett).
+2. **Drehknopf:** `3mf/drehknopf.3mf` (Oberseite aufs Bett). Bohrung Ø 6,3 / Fläche 4,8 nach der Passungsprobe
+   vom 08.12. (Nr. 3 sehr stramm, je 0,1 mehr Luft; 0.2.1.307).
 3. **Frontblende:** `3mf/frontblende.3mf` (Sichtseite aufs Bett, Schrift weiß 0,6 tief), dazu
    `stl/traeger_rechts.stl`, `traeger_f.stl`, `traeger_links.stl`.
 4. **Chassis, Haube, Füße, Klemme:** `stl/chassis.stl` (Boden aufs Bett), `haube.stl` (Deckel aufs Bett),

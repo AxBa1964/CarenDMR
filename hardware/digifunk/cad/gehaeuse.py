@@ -365,7 +365,7 @@ KNOB_D, KNOB_HEIGHT = 35.0, 17.5
 KNOB_GAP = 1.5                                 # Unterkante über der Blende
 SHAFT_TIP = 17.0                               # Achsspitze vor der Blende (3-mm-Wand, gemessen 08.12.)
 D_VARIANTS = ((6.0, 4.5), (6.1, 4.6), (6.2, 4.7))   # (Ø, Fläche bis gegenüber) – Passungsprobe 1, 2, 3
-D_CHOICE = 1                                   # Index nach der Passungsprobe (Vorgabe: 2 = mittel)
+D_KNOB = (6.3, 4.8)                            # Passungsprobe 08.12.: 3 sehr stramm → je 0,1 mehr Luft
 D_DEPTH = 9.5                                  # D-Teil (Achsfläche 10 lang)
 NUT_RECESS = (13.0, 2.5)                       # Unterlegscheibe Ø 11,5, Mutter + Scheibe 2,5 hoch
 
@@ -376,7 +376,7 @@ def _d_profile(d: float, across: float, z0: float, z1: float) -> cq.Workplane:
     return circle.cut(_box(-d, d, -d, -(across - d / 2), z0 - 1, z1 + 1))
 
 
-def drehknopf(variant: int = D_CHOICE) -> tuple[cq.Workplane, cq.Workplane]:
+def drehknopf(bore: tuple[float, float] = D_KNOB) -> tuple[cq.Workplane, cq.Workplane]:
     """(Knopf, Strich); Z = 0 Unterkante, +Z zeigt nach vorn. Strich gegenüber der D-Fläche (+Y)."""
     h = KNOB_HEIGHT
     body = _zcyl(0, 0, KNOB_D, 0, h).faces(">Z").edges().fillet(2.0)
@@ -384,7 +384,7 @@ def drehknopf(variant: int = D_CHOICE) -> tuple[cq.Workplane, cq.Workplane]:
         a = 2 * math.pi * i / 36
         body = body.cut(_zcyl(KNOB_D / 2 * math.cos(a), KNOB_D / 2 * math.sin(a), 2.0, 2.5, h - 2.5))
     tip = SHAFT_TIP - KNOB_GAP                  # Achsspitze im Knopf
-    d, across = D_VARIANTS[variant]
+    d, across = bore
     body = body.cut(_zcyl(0, 0, 6.4, -1, tip - D_DEPTH + 0.01))          # unten rund mit Luft
     body = body.cut(_d_profile(d, across, tip - D_DEPTH, tip))
     body = body.cut(_zcyl(0, 0, NUT_RECESS[0], -1, NUT_RECESS[1]))

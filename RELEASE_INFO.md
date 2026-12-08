@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.306
+# CarenDMR 0.2.1.307
+
+DigiFunk: Drehknopf-Bohrung Ø 6,3 / 4,8 nach der Passungsprobe.
+
+Aus 0.2.1.306:
 
 DigiFunk: Gehäuse nach Prüfung – Pi-Lochbild quer 49,1, Kabelöffnung 14 × 8, Prüfteile schlank.
 

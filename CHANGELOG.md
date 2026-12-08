@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.307 – DigiFunk: Drehknopf-Bohrung nach Passungsprobe
+
+Axel 08.12.2026 („jetzt umsetzen“): Bei `pruef_knopf` gehen 1 und 2 nicht auf die Achse, 3 (Ø 6,2 / Fläche 4,7) nur
+sehr stramm. Der Drehknopf bekommt je 0,1 mehr Luft: **Ø 6,3, Fläche bis gegenüber 4,8** (`D_KNOB`, ersetzt
+`D_CHOICE`). Nur `drehknopf` neu erzeugt. Tests: `tests/test_digifunk_drehknopf_021307.py`.
+
 ## 0.2.1.306 – DigiFunk: Gehäuse nach der Prüfung des Pi-Sockels
 
 Axel 08.12.2026 („jetzt umsetzen“) nach dem Druck von `pruef_pi_sockel`:
