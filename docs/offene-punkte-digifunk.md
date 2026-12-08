@@ -193,7 +193,9 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       Wunsch 08.12.: eigener Drehknopf Ø 35 (Original Ø 15 × 12,6 zu klein), passend zur Blende. Achse
       gemessen: Ø 6, D-Form (Fläche bis gegenüber 4,5), Fläche 10 lang, darunter rund; Hub 0,5; Original
       sitzt leicht stramm, abziehbar. Weißer Strich vorn, mittig auf der runden Seite (gegenüber der
-      Fläche). Offen: Achslänge über der Blende/Mutter, Mutterhöhe; vorher kleine Passungsprobe drucken.
+      Fläche). Gemessen an der Schablone (Wand dort 1,5 wegen Tasche): Achsspitze 18,5 vor der Blende, 16 vor
+      Mutter+Scheibe (also 2,5 hoch). Ohne Tasche (3 mm Wand) → 17,0 bzw. 14,5. Offen: Ø Unterlegscheibe;
+      vorher kleine Passungsprobe drucken.
 
 ## Ideen / später
 
