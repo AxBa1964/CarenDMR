@@ -198,6 +198,10 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       Vorschlag Aufbau: Chassis (Boden + Rückwand, Pi/Soundkarte darauf), Frontblende
       als Montageplatte (unten verschraubt, Lautsprecher-Halter hinten), Haube (Deckel + Seiten, nur Gitter, kein
       Kabel), M3-Einschmelzmuttern, alles steckbar, 15 cm Kabelreserve. Offen: Maße Soundkarte (Vorschau angenähert).
+      Wunsch Beschriftung 08.12.: + / − (laut/leise), Pfeil links/rechts (TG zurück/vor), Diskette (Speichern),
+      REC, AGC, DMR, YSF, FunkNetz, Ein/Aus-Symbol, Stumm-Symbol, Buddyliste (Symbol), F1–F9, FUNC (Menü) = 23.
+      Offen: 24 Plätze (Ein/Aus + 2 links + 21 rechts) → 1 Platz frei; „FunkNetz“ zu lang für die Kappe
+      (Kürzel?); Buddy-Symbol; Anordnung.
       Drucker Bambu Lab H2S, Bauraum 340 × 320 × 340 → Blende (318 × 140), Unterschale und Deckel am Stück.
       Wunsch 08.12.: Bauteil-Bibliothek `hardware/bauteile/` (Datenblatt + geprüfte Maße + CAD-Ausschnitte je
       Bauteil, für spätere Projekte), erst mit geprüften Werten.
