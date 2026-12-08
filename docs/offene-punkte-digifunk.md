@@ -161,6 +161,9 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
 - [ ] **Spektrum-TGs verschieben (08.12.):** Menü → Aktivität → „Spektrum-TGs …“ (`SpectrumListPage` in
       `carendmr/digifunk/pages.py`): bisher nur Hinzufügen/Entfernen und Merker (melden, Hauskanal …); Reihenfolge
       der TGs (= Reihenfolge der Balken) per Touch ändern können, z. B. Knöpfe „nach oben“/„nach unten“ für die gewählte TG.
+- [ ] **Knopf „QSO loggen“ in der Statusleiste (08.12.):** neben dem Aufnahme-Knopf ● oben ein Speicher-Symbol
+      (Diskette), das die aktuelle bzw. zuletzt gehörte Station ins Logbuch speichert. Vorhanden: `log_last_qso()` in
+      `carendmr/digifunk/window.py` (Rückfrage, ADIF `data/digifunk_qsos.adi`, UDP an HRD, QRZ.com) – nur Knopf fehlt.
 - [ ] **Recherche DE-Reflektoren mit Räumen (07.12.):** Von ~95 DE-Einträgen der Weltliste haben nur 26200
       (pYSFReflector3, 54 erlaubte Räume, 26 mit Namen) eine Raum-Schnittstelle. Viele DE-Reflektoren sind dort Räume
       (37 Nordsee, 41 Köln-Aachen, 42 Chaoswelle, 57 Siegerland, 66 HessenFM, 67 N-Schwarzwald, 78 Ramses …; 26268
