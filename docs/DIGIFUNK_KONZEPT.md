@@ -281,6 +281,11 @@ Noch offen: Maße der Teile am Gerät messen.
   einer USB-Soundkarte ist für Kopfhörer gedacht (wenig Leistung, Wert für die UGREEN nicht geprüft) → direkt am
   Lautsprecher leise; Empfehlung: PAM8302 behalten, nur den Lautsprecher größer. Platz unter dem Drehknopf bei
   2 Spalten ca. 65 × 55 mm (z. B. rund Ø 50), bei 3 Spalten nur ca. 45 breit. Modell noch offen.
+  **Idee 08.12.:** großer Lautsprecher **im Gehäuse hinter dem Display, links**, strahlt **nach unten** ab
+  (Gitter im Boden). Folgen: Lautsprechergitter vorn entfällt → Platz für 3. Tastenspalte ohne Verschieben;
+  Füße (14 mm) lassen Abstand zum Tisch; der Bügel darf dort nicht unter dem Gitter liegen (zwei
+  Seitenwinkel statt durchgehender Bodenplatte oder Ausschnitt); eigene geschlossene Kammer für den
+  Lautsprecher; Pi 5 mit Lüfter nicht in dieselbe Kammer. PAM8302 bleibt. Modell und Gehäusetiefe offen.
   - Von vorn gesehen sitzen HDMI und die zwei Micro-USB (Touch, Power) oben rechts.
 - Stil-Vorbild (07.12.): Mobilfunkgerät mit Display links, Tasten/Regler/Lautsprecher rechts,
   Klappbügel – nur die Form, keine fremden Logos oder Namen.
