@@ -277,6 +277,10 @@ Noch offen: Maße der Teile am Gerät messen.
   GPIO-Bilanz (Ein/Aus an J2 ohne GPIO): 2 Spalten = 2 + 12 Tasten + Drehgeber 3 + LEDs 2 + PTT hinten 1 = **20**
   von 26; 3 Spalten = **26 von 26** (auch I2C/UART-Pins belegt) → dann Portexpander MCP23017 einplanen.
   Offen: Spaltenzahl, Tastensymbole, Wortlaut, Gehäusetiefe.
+  **Überlegung 08.12.:** größerer Lautsprecher, evtl. direkt an der Soundkarte. Einschätzung: Der Kopfhörerausgang
+  einer USB-Soundkarte ist für Kopfhörer gedacht (wenig Leistung, Wert für die UGREEN nicht geprüft) → direkt am
+  Lautsprecher leise; Empfehlung: PAM8302 behalten, nur den Lautsprecher größer. Platz unter dem Drehknopf bei
+  2 Spalten ca. 65 × 55 mm (z. B. rund Ø 50), bei 3 Spalten nur ca. 45 breit. Modell noch offen.
   - Von vorn gesehen sitzen HDMI und die zwei Micro-USB (Touch, Power) oben rechts.
 - Stil-Vorbild (07.12.): Mobilfunkgerät mit Display links, Tasten/Regler/Lautsprecher rechts,
   Klappbügel – nur die Form, keine fremden Logos oder Namen.
