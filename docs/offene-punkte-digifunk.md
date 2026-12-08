@@ -190,6 +190,8 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       Lautsprecher passt. Offen: Tastenträger und Kappen (Druck läuft), Wandstärke Klinke.
       Wunsch 08.12.: Bauteil-Bibliothek `hardware/bauteile/` (Datenblatt + geprüfte Maße + CAD-Ausschnitte je
       Bauteil, für spätere Projekte), erst mit geprüften Werten.
+      Wunsch 08.12.: eigener Drehknopf Ø 35 (Original zu klein), passend zur Blende. Offen: Achsmaße
+      (Ø, D-Form oder Riffel, Länge, Mutter, Drückweg) mit Foto; Fingermulde/Markierungsstrich ja/nein.
 
 ## Ideen / später
 
