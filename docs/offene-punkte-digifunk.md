@@ -192,12 +192,12 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       gegenüber HDMI (von vorn links) **1,5 mm weiter nach außen** (Raster quer 158,1, HDMI-Seite bleibt).
       Damit alle Baugruppen geprüft.
       Entschieden 08.12.: Gehäusetiefe **200 mm**, **Standgerät ohne Bügel**, Strom über offizielles
-      USB-C-Netzteil: Kabel durch die Rückwand mit Zugentlastung direkt an den Pi. Pi 5 im eigenen Gehäuse
-      **mittig** auf dem Boden (von allen Seiten erreichbar), USB nach links (Touch, Soundkarte UGREEN),
+      USB-C-Netzteil: Kabel durch die Rückwand mit Zugentlastung direkt an den Pi. Pi 5 **ohne Gehäuse** (Platine
+      85 × 56 mit Active Cooler, Löcher 58 × 49, M2,5) **mittig** auf dem Boden (von allen Seiten erreichbar), USB nach links (Touch, Soundkarte UGREEN),
       HDMI/USB-C nach hinten; Platzbedarf mit Steckern 135 (quer) × 120. Expander je 27 × 22 × 3 + Stecker.
       Vorschlag Aufbau: Chassis (Boden + Rückwand, Pi/Soundkarte darauf), Frontblende
       als Montageplatte (unten verschraubt, Lautsprecher-Halter hinten), Haube (Deckel + Seiten, nur Gitter, kein
-      Kabel), M3-Einschmelzmuttern, alles steckbar, 15 cm Kabelreserve. Offen: Maße Pi-Gehäuse und Soundkarte (Vorschau angenähert).
+      Kabel), M3-Einschmelzmuttern, alles steckbar, 15 cm Kabelreserve. Offen: Maße Soundkarte (Vorschau angenähert).
       Drucker Bambu Lab H2S, Bauraum 340 × 320 × 340 → Blende (318 × 140), Unterschale und Deckel am Stück.
       Wunsch 08.12.: Bauteil-Bibliothek `hardware/bauteile/` (Datenblatt + geprüfte Maße + CAD-Ausschnitte je
       Bauteil, für spätere Projekte), erst mit geprüften Werten.

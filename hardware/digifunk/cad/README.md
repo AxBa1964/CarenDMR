@@ -29,7 +29,7 @@ Variante L um den Drehknopf (rechts 2 × 6, darunter 3 × 3):
 
 ## Aufbau-Vorschlag (08.12.2026, Ansichtsmodell)
 
-`gehaeuse_aufbau_vorschau.py`: Standgerät ohne Bügel. Chassis (Boden + Rückwand; Pi 5 im Gehäuse mittig,
+`gehaeuse_aufbau_vorschau.py`: Standgerät ohne Bügel. Chassis (Boden + Rückwand; Pi 5 ohne Gehäuse (Platine mit Active Cooler) mittig,
 USB nach links zu Touch und Soundkarte, HDMI/USB-C nach hinten, Platzbedarf 135 × 120 gelb; Soundkarte als
 Platzhalter; Netzkabel durch die Rückwand mit Zugentlastung), Frontblende als Montageplatte (L, Display,
 Tasten, 2 × MCP23017 27 × 22, Drehgeber, RJ45, Lautsprecher-Halter), Haube (Deckel + Seiten, nur Gitter).

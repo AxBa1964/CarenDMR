@@ -45,15 +45,17 @@ def zcyl(x, y, d, z0, z1):
 
 # ---------------------------------------------------------------- Chassis
 
-# Pi 5 im eigenen Gehäuse, mittig auf dem Boden (Nutzer 08.12.2026): USB-Buchsen nach links
+# Pi 5 ohne Gehäuse, nur Platine mit Active Cooler, mittig auf dem Boden (Nutzer 08.12.2026): USB nach links
 # (Touch-USB des Displays, Soundkarte), HDMI und USB-C nach hinten. Platzbedarf mit Steckern:
 # 135 mm quer (X) einschließlich USB-Steckern, 120 mm (Y) einschließlich HDMI-Steckern.
 PI_ZONE = (135.0, 120.0)
 PI_ZX0 = (W - PI_ZONE[0]) / 2                 # 91,5
 PI_ZY0 = 60.0                                 # vor der Zone Platz für Frontbauteile (RJ45 bis 43)
-CASE = (95.0, 65.0, 30.0)                     # Pi-Gehäuse, angenähert (Platzhalter)
-CASE_X0 = PI_ZX0 + PI_ZONE[0] - CASE[0]
-STRAIN = (PI_ZX0 + 120.0, 45.0)              # Kabeleinführung mit Zugentlastung in der Rückwand (X, Z)
+PCB = (85.0, 56.0)                            # Pi 5: Platine 85 × 56, Löcher 58 × 49, 3,5 vom Rand, M2,5
+PI_X0 = PI_ZX0 + PI_ZONE[0] - PCB[0]           # Platine rechts in der Zone, USB-Stecker links davor
+PI_Z = 6.0                                     # Abstandshalter
+CASE_X0 = PI_X0
+STRAIN = (PI_ZX0 + 135.0 - 11.2, 30.0)              # Kabeleinführung mit Zugentlastung in der Rückwand (X, Z)
 
 
 def chassis():
@@ -67,31 +69,43 @@ def chassis():
     # Lüftung im Boden unter dem Pi-Gehäuse
     for i in range(6):
         y = PI_ZY0 + 12 + i * 7
-        c = c.cut(box(CASE_X0 + 20, CASE_X0 + 75, y, y + 3, -FLOOR - 1, 1))
+        c = c.cut(box(PI_X0 + 20, PI_X0 + 77, y, y + 3, -FLOOR - 1, 1))
     # Zugentlastung innen: Sockel mit Klemmbügel
     c = c.union(box(STRAIN[0] - 12, STRAIN[0] + 12, D - REAR - 14, D - REAR, 0, STRAIN[1] - 6))
     return c
 
 
 def chassis_inside():
-    """Pi-Gehäuse mit Steckern, Soundkarte (Platzhalter), Netzkabel mit Zugentlastung, Platzbedarf."""
-    x0, y0 = CASE_X0, PI_ZY0
-    cw, cd, ch = CASE
-    items = [(box(x0, x0 + cw, y0, y0 + cd, 0, ch), "#c62828")]                         # Pi-Gehäuse
+    """Pi 5 (Platine, Active Cooler angenähert, Buchsen), Stecker, Soundkarte (Platzhalter), Netzkabel."""
+    x0, y0, z = PI_X0, PI_ZY0, PI_Z
+    pw, pd = PCB
+    items = [(box(x0, x0 + pw, y0, y0 + pd, z, z + 1.6), PCB_GRUEN)]
+    # Abstandshalter M2,5 (Lochbild 58 × 49, Löcher 3,5 vom Rand, USB-Seite links)
+    for hx in (x0 + pw - 3.5, x0 + pw - 61.5):
+        for hy in (y0 + 3.5, y0 + 52.5):
+            items.append((zcyl(hx, hy, 5.0, 0, z), "#c9a227"))
+    items.append((box(x0 + pw - 65, x0 + pw - 8, y0 + 8, y0 + 48, z + 1.6, z + 14), "#9aa0a6"))   # Active Cooler (angenähert)
+    # Buchsen links: LAN, 2 × USB-Doppelbuchse (angenähert)
+    for i, h in enumerate((13.5, 16.0, 16.0)):
+        yy = y0 + 3 + i * 17.5
+        items.append((box(x0 - 3, x0 + 18, yy, yy + 15, z + 1.6, z + 1.6 + h), METALL))
     # USB-Stecker links (Touch, Soundkarte), Kabel weiter nach links
-    for i, z in enumerate((8.0, 18.0)):
-        items.append((box(PI_ZX0 + 25, x0, y0 + 10 + i * 20, y0 + 22 + i * 20, z - 3, z + 4), METALL))
-        items.append((box(PI_ZX0, PI_ZX0 + 25, y0 + 14 + i * 20, y0 + 18 + i * 20, z - 1, z + 2), SCHWARZ))
-    # HDMI und USB-C nach hinten
-    for x in (x0 + 25, x0 + 40):
-        items.append((box(x, x + 11, y0 + cd, y0 + cd + 30, 6, 12), SCHWARZ))
-    items.append((box(x0 + 8, x0 + 18, y0 + cd, y0 + cd + 25, 5, 11), SCHWARZ))           # USB-C
+    for i in range(2):
+        yy = y0 + 21 + i * 17.5
+        items.append((box(PI_ZX0 + 25, x0 - 3, yy + 1, yy + 14, z + 4, z + 11), SCHWARZ))
+        items.append((box(PI_ZX0, PI_ZX0 + 25, yy + 5, yy + 9, z + 6, z + 9), SCHWARZ))
+    # hinten: USB-C und 2 × Micro-HDMI mit Steckern (Lage angenähert)
+    for cx in (x0 + pw - 11.2, x0 + pw - 25.8, x0 + pw - 39.2):
+        items.append((box(cx - 4.5, cx + 4.5, y0 + pd - 1, y0 + pd + 30, z + 1.6, z + 7), SCHWARZ))
+    cw, cd = pw, pd
     # Netzkabel: von der Rückwand durch die Zugentlastung zum USB-C-Stecker
     sx, sz = STRAIN
+    ux = x0 + pw - 11.2
     items.append((gv.ycyl(sx, sz, 5.0, D - REAR - 20, D + 25), SCHWARZ))
     items.append((box(sx - 14, sx + 14, D - REAR - 20, D - REAR - 14, sz - 6, sz + 6), METALL))   # Klemmbügel
-    items.append((box(x0 + 11, sx + 2, D - REAR - 22, D - REAR - 17, 6, 11), SCHWARZ))
-    items.append((box(x0 + 11, x0 + 15, y0 + cd + 25, D - REAR - 17, 6, 11), SCHWARZ))
+    items.append((box(min(ux, sx) - 2, max(ux, sx) + 2, D - REAR - 22, D - REAR - 18, z + 2, z + 6), SCHWARZ))
+    items.append((gv.ycyl(sx, z + 4, 4.0, D - REAR - 22, D - REAR - 20).union(box(sx - 2, sx + 2, D - REAR - 22, D - REAR - 18, z + 2, sz)), SCHWARZ))
+    items.append((box(ux - 2, ux + 2, y0 + pd + 30, D - REAR - 18, z + 2, z + 6), SCHWARZ))
     # Soundkarte (UGREEN, Maße noch offen – Platzhalter) links vom Pi
     items.append((box(25, 85, y0 + 30, y0 + 55, 0, 15), "#2f3338"))
     # Platzbedarf des Pi (135 × 120) als dünner Rahmen auf dem Boden
