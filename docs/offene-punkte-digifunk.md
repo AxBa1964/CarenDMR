@@ -197,7 +197,7 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       HDMI/USB-C nach hinten; Platzbedarf mit Steckern 135 (quer) × 120. Expander je 27 × 22 × 3 + Stecker.
       Vorschlag Aufbau: Chassis (Boden + Rückwand, Pi/Soundkarte darauf), Frontblende
       als Montageplatte (unten verschraubt, Lautsprecher-Halter hinten), Haube (Deckel + Seiten, nur Gitter, kein
-      Kabel), M3-Einschmelzmuttern, alles steckbar, 15 cm Kabelreserve. Offen: Maße Soundkarte (Vorschau angenähert).
+      Kabel), M3-Einschmelzmuttern, alles steckbar, 15 cm Kabelreserve. Offen: Bauhöhe Soundkarte.
       Wunsch Beschriftung 08.12.: + / − (laut/leise), Pfeil links/rechts (TG zurück/vor), Diskette (Speichern),
       REC, AGC, DMR, YSF, FunkNetz, Ein/Aus-Symbol, Stumm-Symbol, Buddyliste (Symbol), F1–F9, FUNC (Menü) = 23.
       Entschieden 08.12.: 24. Taste = **PTT ganz unten rechts**, FunkNetz = **FN**, Buddyliste = **Herz**.
@@ -210,6 +210,9 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       Ø 2,6; SD-Seite: Rand bis Lochkante 2,3 (Mitte 3,6), bis Kante des anderen Lochs 60,2 (Mitte 61,5) → 57,9 längs
       (Datenblatt 58). Quer: gleiche Kante zu gleicher Kante **48,0** (zweimal gemessen; Datenblatt 49) →
       Messwert gilt. Vor dem Chassis kleine Prüfplatte mit 4 Sockeln drucken (Lochbild 57,9 × 48,0).
+      Soundkarte UGREEN gemessen 08.12. (Foto `hardware/digifunk/soundkarte_ugreen_platine_2026-12-08.jpg`):
+      nackte Platine 22 × 39,6, Klinkenstecker stehen 36 vor (gesamt ca. 76 + USB-Kabel mit Knickschutz),
+      2 Langlöcher am Kabelende. Halterung als Mulde mit Klemme auf dem Boden links vom Pi. Offen: Bauhöhe.
       Drucker Bambu Lab H2S, Bauraum 340 × 320 × 340 → Blende (318 × 140), Unterschale und Deckel am Stück.
       Wunsch 08.12.: Bauteil-Bibliothek `hardware/bauteile/` (Datenblatt + geprüfte Maße + CAD-Ausschnitte je
       Bauteil, für spätere Projekte), erst mit geprüften Werten.
