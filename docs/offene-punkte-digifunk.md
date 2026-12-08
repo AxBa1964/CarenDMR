@@ -192,7 +192,9 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       7 breit (1 mm Restwand). Vorschlag: Loch tiefer (Mutter + 2), dahinter Ø 3,4 für die Schraube, Leisten/Dome
       Wand ≥ 2,5. Offen: Mutter messen (Außen-Ø an Rändel und am unteren Ende, Länge).
       RJ45-Leisten (für M2,5 selbstschneidend, keine Mutter) zu schmal: innen 0,9 Wand, nur 4,1 hoch (3,5 Gewinde) →
-      breiter, Loch mittig, Wand ≥ 2; Nutzer prüft, ob er überall Einschmelzmuttern statt selbstschneidend will.
+      breiter, Loch mittig, Wand ≥ 2; README nennt M2,5 × 8 – zu lang (Platine 1,5 + Loch 3,5) → höher bauen oder × 5.
+      Nutzer 08.12.: Muttern dort, wo nötig. RX/TX: Varianten A (unter LEDs) / B (neben) in
+      `hardware/digifunk/cad/vorschlag_rxtx_2026-12-08.png` – Entscheidung offen.
 - [ ] **Bauteil-Bibliothek** `hardware/bauteile/` (Wunsch 08.12.): je Bauteil Datenblatt, geprüfte Maße und
       CAD-Ausschnitt für spätere Projekte – erst mit geprüften Werten (nach dem Gehäusedruck).
 
