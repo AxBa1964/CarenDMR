@@ -286,6 +286,9 @@ Noch offen: Maße der Teile am Gerät messen.
   Füße (14 mm) lassen Abstand zum Tisch; der Bügel darf dort nicht unter dem Gitter liegen (zwei
   Seitenwinkel statt durchgehender Bodenplatte oder Ausschnitt); eigene geschlossene Kammer für den
   Lautsprecher; Pi 5 mit Lüfter nicht in dieselbe Kammer. PAM8302 bleibt. Modell und Gehäusetiefe offen.
+  Hinweis Nutzer 08.12.: FT-991A und FTDX10 strahlen nach **oben** ab, Lautsprecher ohne eigene Kammer direkt
+  unter den Deckel geschraubt → eigene Kammer ist kein Muss (Gehäuse wirkt als Kammer). Offen: oben oder unten
+  (oben: Gitter im Deckel, Regal über dem Gerät dämpft; unten: Füße als Abstand, Bügel nicht unter dem Gitter).
   - Von vorn gesehen sitzen HDMI und die zwei Micro-USB (Touch, Power) oben rechts.
 - Stil-Vorbild (07.12.): Mobilfunkgerät mit Display links, Tasten/Regler/Lautsprecher rechts,
   Klappbügel – nur die Form, keine fremden Logos oder Namen.
