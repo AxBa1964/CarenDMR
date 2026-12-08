@@ -43,6 +43,58 @@ Tiefe 200.
 ![Rückseite](vorschau_aufbau_rueckseite.png)
 ![Blende hinten](vorschau_aufbau_blende_hinten.png)
 
+## Druckmodelle (0.2.1.305)
+
+`gehaeuse.py` erzeugt alle Teile in `out_gehaeuse/` (`step/`, `stl/`, `3mf/`) und die Bilder
+`vorschau_druckmodell_*.png`. Alles liegt in **Drucklage** (nur gedreht, nie gespiegelt) und passt auf das Bett
+der Bambu Lab H2S (340 × 320 × 340). PETG, Schichthöhe 0,2. Zweifarbige Teile als 3MF: „koerper“ Schwarz,
+„schrift“ Weiß zuweisen.
+
+![vorn](vorschau_druckmodell_vorn.png)
+![Explosion](vorschau_druckmodell_explosion.png)
+![innen](vorschau_druckmodell_innen.png)
+
+### Reihenfolge
+
+1. **Prüfteile:** `3mf/kappe_*.3mf` (24 Kappen, Kopf 2 mm vorstehend, Oberkante gerundet), `stl/pruef_knopf.stl`
+   (3 D-Bohrungen, Nummern 1–3: welche sitzt stramm, aber abziehbar?), `stl/pruef_pi_sockel.stl` (Pi aufschrauben;
+   passt der USB-C-Stecker des Netzteils durch die Öffnung 16 × 10?).
+2. **Drehknopf:** in `gehaeuse.py` `D_CHOICE` auf die passende Bohrung setzen (1 → 0, 2 → 1, 3 → 2), neu
+   erzeugen, `3mf/drehknopf.3mf` drucken (Oberseite aufs Bett).
+3. **Frontblende:** `3mf/frontblende.3mf` (Sichtseite aufs Bett, Schrift weiß 0,6 tief), dazu
+   `stl/traeger_rechts.stl`, `traeger_f.stl`, `traeger_links.stl`.
+4. **Chassis, Haube, Füße, Klemme:** `stl/chassis.stl` (Boden aufs Bett), `haube.stl` (Deckel aufs Bett),
+   4 × `fuss.stl`, `zugentlastung.stl`.
+
+### Schrauben und Kleinteile
+
+| Was | Anzahl | Wofür |
+|---|---|---|
+| M3-Einschmelzmutter (Loch Ø 4,0, 6 tief) | 17 | Blendenleiste 3, Seitenleisten Blende 4 + Rückwand 4, Füße 4, Zugentlastung 2 |
+| M3 × 8 | 11 | Boden → Blende (3), Haube seitlich (8) |
+| M3 × 12 | 4 | Füße |
+| M3 × 10 | 2 | Klemme der Zugentlastung |
+| M3 × 6 | 4 | Lautsprecher (in Ø 2,6, selbstschneidend) |
+| M2,5 × 8 selbstschneidend (Ø 2,2) | 10 + 4 + 2 | Tastenträger, Display, RJ45 |
+| M2,5 × 6 selbstschneidend | 4 | Pi-Sockel |
+| Kabelbinder schmal (≤ 3 mm) | ca. 6 | Soundkarte, Expander in den Mulden |
+| Schaumstoffring | 1 | Mikrofonkapsel Ø 6 in der Tasche Ø 11 |
+
+### Noch unsicher
+
+- USB-C-Stecker des Netzteils: Öffnung 16 × 10 in der Rückwand (Prüfplatte).
+- Kabel-Ø für die Klemme: Rinne für 3,6–4,4.
+- Lage der Pi-Stecker und Höhe des Active Coolers sind angenähert (Datenblatt), nicht gemessen.
+- Verstärker PAM8302: Maß fehlt, kein Halter – vorerst Klebepad.
+- Zweimal „MIC“: links am RJ45 (Handmikrofon) und rechts unten (eingebautes Mikrofon).
+
+Schrift „DigiFunk“: Pacifico (© 2018 The Pacifico Project Authors, SIL Open Font License 1.1, `fonts/OFL.txt`).
+
+```powershell
+cd C:\ABDevelop\CarenDMR\hardware\digifunk\cad
+..\..\..\.venv\Scripts\python.exe gehaeuse.py
+```
+
 ## Teile
 
 | Datei (`out/stl/`) | Was | Druck |

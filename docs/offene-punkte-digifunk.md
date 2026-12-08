@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
-Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 07.12.2026,
-Version 0.2.1.304. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 08.12.2026,
+Version 0.2.1.305. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -177,55 +177,13 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       drucken (Schalter, Drehgeber Ø7,5, LED Ø5,2), melden, dann Platte; Plättchen 1–12 (0.2.1.222).
 - [ ] **Handmikrofon QHM-05 zurückgestellt** (06.12., zu fummelig): PTT über Taste 9/10. Nächster
       Schritt (Pull-up 4,7–10 kΩ nach 3V3): Konzept, „Handmikrofon RT95“. RT95-Ziffernfeld zum Schluss.
-- [ ] **Gehäuse mit Display** (nach Tischaufbau): Frontblende Skizze 06.12. – Konzept „Gehäuse-Entwurf 2“.
-      Maße gemessen 07.12.; **Prüfschablonen drucken und melden** (0.2.1.304, `hardware/digifunk/cad/README.md`).
-      Ein/Aus = Gateron wie die anderen (07.12.), Loch Ø 12 entfällt. Offen: Wandstärke Klinke (3 oder 2 mm).
-      Entschieden 08.12.: Lautsprecher (klein) hinter dem Display nach oben, Tasten als **L** um den Drehknopf
-      (21 rechts + 2 links), 2 × MCP23017. Offen: Gehäusetiefe (Nutzer misst), Widerstandsnetz „103“ auf dem
-      Expander prüfen, Tastensymbole.
-      Prüfergebnis 08.12.: Display-Fenster passt rundum, Säulen auf der HDMI-Seite passen; die zwei Säulen
-      gegenüber sitzen 1–2 mm zu weit innen (Glas nicht mittig zu den Löchern) – nur diese Seite verschieben,
-      Maß „gleiche Kante zu gleicher Kante“ folgt. LED Ø 5,2 passt. Drehgeber Ø 7,5 passt, hinten **keine**
-      Tasche nötig (Gewinde lang genug). Klinke ist **3,5 mm**, Loch **Ø 8** (7 war zu klein). RJ45 passt,
-      Lautsprecher passt. Tastenträger + Kappen („+“, „M“) passen, Kappen bündig (Träger noch ohne
-      Schrauben geprüft). Klinke Ø 8 in **3 mm** Wand passt (keine Senkung). Display: die zwei Säulen
-      gegenüber HDMI (von vorn links) **1,5 mm weiter nach außen** (Raster quer 158,1, HDMI-Seite bleibt).
-      Damit alle Baugruppen geprüft.
-      Entschieden 08.12.: Gehäusetiefe **200 mm**, **Standgerät ohne Bügel**, Strom über offizielles
-      USB-C-Netzteil: Kabel durch die Rückwand mit Zugentlastung direkt an den Pi. Pi 5 **ohne Gehäuse** (Platine
-      85 × 56 mit Active Cooler, Löcher 58 × 49, M2,5) **mittig** auf dem Boden (von allen Seiten erreichbar), USB nach links (Touch, Soundkarte UGREEN),
-      HDMI/USB-C nach hinten; Platzbedarf mit Steckern 135 (quer) × 120. Expander je 27 × 22 × 3 + Stecker.
-      Vorschlag Aufbau: Chassis (Boden + Rückwand, Pi/Soundkarte darauf), Frontblende
-      als Montageplatte (unten verschraubt, Lautsprecher-Halter hinten), Haube (Deckel + Seiten, nur Gitter, kein
-      Kabel), M3-Einschmelzmuttern, alles steckbar, 15 cm Kabelreserve. Maße vollständig.
-      Wunsch Beschriftung 08.12.: + / − (laut/leise), Pfeil links/rechts (TG zurück/vor), Diskette (Speichern),
-      REC, AGC, DMR, YSF, FunkNetz, Ein/Aus-Symbol, Stumm-Symbol, Buddyliste (Symbol), F1–F9, FUNC (Menü) = 23.
-      Entschieden 08.12.: 24. Taste = **PTT ganz unten rechts**, FunkNetz = **FN**, Buddyliste = **Herz**.
-      Anordnung: links Ein/Aus, Stumm, REC; rechts Zeilen ◀ ▶ / − + / Diskette Herz / DMR YSF / FN AGC /
-      FUNC PTT; 3 × 3 unter dem Knopf F1–F9 (frei belegbar, Idee 21). Drehknopf mit weißem Strich.
-      Eingebautes Mikrofon (Kapsel Ø 6 × 4,5, direkt an die Soundkarte): Vorschlag unten rechts neben dem
-      Display (weit weg vom Lautsprecher), vorn 7 Löcher Ø 1,5, hinten Tasche mit Schaumstoffring.
-      Vorschau `hardware/digifunk/cad/vorschau_aufbau_vorn.png`.
-      Pi 5 gemessen 08.12. (Foto `hardware/digifunk/pi5_unterseite_masse_2026-12-08.jpg`): Platine 85 × 56, Löcher
-      Ø 2,6; SD-Seite: Rand bis Lochkante 2,3 (Mitte 3,6), bis Kante des anderen Lochs 60,2 (Mitte 61,5) → 57,9 längs
-      (Datenblatt 58). Quer: gleiche Kante zu gleicher Kante **48,0** (zweimal gemessen; Datenblatt 49) →
-      Messwert gilt. Vor dem Chassis kleine Prüfplatte mit 4 Sockeln drucken (Lochbild 57,9 × 48,0).
-      Soundkarte UGREEN gemessen 08.12. (Foto `hardware/digifunk/soundkarte_ugreen_platine_2026-12-08.jpg`):
-      nackte Platine 22 × 39,6, Klinkenstecker stehen 36 vor (gesamt ca. 76 + USB-Kabel mit Knickschutz),
-      2 Langlöcher am Kabelende, Bauhöhe 12. Halterung als Mulde mit Klemme auf dem Boden links vom Pi.
-      Wunsch 08.12. Tastenkappen: bündig fühlt sich beim Drücken kantig an („Höhle“) → Kopf **2 mm höher**
-      (5,3 statt 3,3), Kappe steht in Ruhe 2 mm vor der Blende; Vorschlag: Oberkante der Kappe gerundet,
-      Öffnungen in der Blende vorn leicht angefast. Zeichen bleiben bündig in der Kappenoberfläche.
-      Drucker Bambu Lab H2S, Bauraum 340 × 320 × 340 → Blende (318 × 140), Unterschale und Deckel am Stück.
-      Wunsch 08.12.: Bauteil-Bibliothek `hardware/bauteile/` (Datenblatt + geprüfte Maße + CAD-Ausschnitte je
-      Bauteil, für spätere Projekte), erst mit geprüften Werten.
-      Wunsch 08.12.: eigener Drehknopf Ø 35 (Original Ø 15 × 12,6 zu klein), passend zur Blende. Achse
-      gemessen: Ø 6, D-Form (Fläche bis gegenüber 4,5), Fläche 10 lang, darunter rund; Hub 0,5; Original
-      sitzt leicht stramm, abziehbar. Weißer Strich vorn, mittig auf der runden Seite (gegenüber der
-      Fläche). Gemessen an der Schablone (Wand dort 1,5 wegen Tasche): Achsspitze 18,5 vor der Blende, 16 vor
-      Mutter+Scheibe (also 2,5 hoch). Ohne Tasche (3 mm Wand) → 17,0 bzw. 14,5. Original-Loch 10,7 tief.
-      Plan: Knopf ca. 17,5 hoch, Loch 15,5 (oben 9,5 D-Form), Anschlag Achsspitze. Unterlegscheibe Ø 11,5 → Aussparung Ø 13;
-      vorher kleine Passungsprobe drucken.
+- [ ] **Gehäuse mit Display**: **Druckmodelle drucken und melden** (0.2.1.305, `hardware/digifunk/cad/README.md`,
+      Abschnitt „Druckmodelle“; Maße und Entscheidungen vom 07./08.12. stehen in `gehaeuse.py` und im CHANGELOG).
+      Reihenfolge: Prüfteile (Kappen, `pruef_knopf`, `pruef_pi_sockel`) → Drehknopf (`D_CHOICE` nach Probe) →
+      Frontblende → Chassis, Haube, Füße, Klemme. Offen: passt der USB-C-Stecker durch 16 × 10, Kabel-Ø für die
+      Klemme (3,6–4,4), Halter Verstärker PAM8302 (Maß fehlt, vorerst Klebepad), Widerstandsnetz „103“ am Expander.
+- [ ] **Bauteil-Bibliothek** `hardware/bauteile/` (Wunsch 08.12.): je Bauteil Datenblatt, geprüfte Maße und
+      CAD-Ausschnitt für spätere Projekte – erst mit geprüften Werten (nach dem Gehäusedruck).
 
 ## Ideen / später
 

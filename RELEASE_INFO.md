@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.304
+# CarenDMR 0.2.1.305
+
+DigiFunk: Druckmodelle für das Gehäuse – Frontblende mit weißer Schrift, Chassis, Haube, Kappen, Drehknopf, Prüfteile.
+
+Aus 0.2.1.304:
 
 DigiFunk: Prüfschablonen für die Frontblende (Display, Lautsprecher, RJ45, Tasten mit bündigen Kappen) zum Drucken.
 

@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.1.305 – DigiFunk: Druckmodelle für das Gehäuse
+
+Axel 08.12.2026 („jetzt umsetzen, Punkt 1 bis 4“): nach den geprüften Schablonen das ganze Gehäuse als Druckmodell,
+dazu weiße Beschriftung auf der Blende.
+
+- Neues CAD-Modell `hardware/digifunk/cad/gehaeuse.py`, Ausgabe in `out_gehaeuse/` (STEP, STL, 3MF in Drucklage,
+  nur gedreht, nie gespiegelt; alles passt auf das Bett der H2S).
+- Prüfteile: 24 Kappen mit Zeichen (Kopf 2 mm vorstehend, Oberkante gerundet), `pruef_knopf` (3 D-Bohrungen zur
+  Passungsprobe), `pruef_pi_sockel` (Lochbild 57,9 × 48,0 wie gemessen, Kabeldurchführung 16 × 10).
+- Drehknopf Ø 35 × 17,5, 36 Rillen, D-Bohrung 9,5 tief, Senkung Ø 13 × 2,5 für Mutter und Scheibe, weißer Strich.
+- Frontblende 318 × 140 × 3 als Montageplatte: Display (Säulen gegenüber HDMI 1,5 mm weiter außen), 24 Tasten in
+  L-Anordnung mit angefasten Öffnungen und 3 Tastenträgern, Drehgeber, LEDs, Klinke Ø 8, RJ45 unter dem Glas,
+  eingebautes Mikrofon (Tasche Ø 11, 7 Löcher), Lautsprecher-Halter oben. Weiße Schrift 0,6 tief: RX, TX, PHONES,
+  MIC (2 ×), „DigiFunk“ in Schreibschrift (Pacifico, SIL OFL) und „by DK7EE“.
+- Chassis (Boden + Rückwand, Pi-Sockel mit Lüftung, Mulden für Soundkarte und Expander, Zugentlastung fürs
+  USB-C-Netzkabel), Haube mit Lüftung und Lautsprechergitter, 4 Füße; Verbindungen mit M3-Einschmelzmuttern.
+- Tests: `tests/test_digifunk_gehaeuse_021305.py`.
+
 ## 0.2.1.304 – DigiFunk: Prüfschablonen für die Frontblende
 
 Axel 07.12.2026 („jetzt umsetzen“): Vor der großen Frontblende alle Sitze an dünnen Schablonen prüfen. Grundlage

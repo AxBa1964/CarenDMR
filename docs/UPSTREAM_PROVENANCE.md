@@ -162,3 +162,9 @@ Dokumentation ist keine Rechtsberatung.
   Stichproben und die Stille-Rahmen (`YSF_SILENCE`/`DMR_SILENCE`) mit Upstream.
 - Abweichung: Die dreifach wiederholten Bits im VCH werden per Mehrheitsentscheid
   gelesen (Upstream nimmt das mittlere Bit).
+
+## Schrift für die DigiFunk-Blende ab 0.2.1.305
+
+`hardware/digifunk/cad/fonts/Pacifico-Regular.ttf` stammt aus github.com/google/fonts (`ofl/pacifico`),
+© 2018 The Pacifico Project Authors, Lizenz SIL Open Font License 1.1 (`fonts/OFL.txt` liegt daneben). Die Schrift wird nur
+für das CAD-Modell (Schriftzug „DigiFunk“) verwendet, nicht im Programm.
