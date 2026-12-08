@@ -188,7 +188,9 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       Maß „gleiche Kante zu gleicher Kante“ folgt. LED Ø 5,2 passt. Drehgeber Ø 7,5 passt, hinten **keine**
       Tasche nötig (Gewinde lang genug). Klinke ist **3,5 mm**, Loch **Ø 8** (7 war zu klein). RJ45 passt,
       Lautsprecher passt. Tastenträger + Kappen („+“, „M“) passen, Kappen bündig (Träger noch ohne
-      Schrauben geprüft). Offen: Wandstärke Klinke (Ø 8 aufbohren, 3 oder 2 mm), Display-Maß.
+      Schrauben geprüft). Klinke Ø 8 in **3 mm** Wand passt (keine Senkung). Display: die zwei Säulen
+      gegenüber HDMI (von vorn links) **1,5 mm weiter nach außen** (Raster quer 158,1, HDMI-Seite bleibt).
+      Damit alle Baugruppen geprüft.
       Drucker Bambu Lab H2S, Bauraum 340 × 320 × 340 → Blende (318 × 140), Unterschale und Deckel am Stück.
       Wunsch 08.12.: Bauteil-Bibliothek `hardware/bauteile/` (Datenblatt + geprüfte Maße + CAD-Ausschnitte je
       Bauteil, für spätere Projekte), erst mit geprüften Werten.
