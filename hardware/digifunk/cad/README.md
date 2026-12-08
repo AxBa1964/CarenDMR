@@ -27,6 +27,18 @@ Variante L um den Drehknopf (rechts 2 × 6, darunter 3 × 3):
 
 ![vorn, L](vorschau_gehaeuse_vorn_L.png)
 
+## Aufbau-Vorschlag (08.12.2026, Ansichtsmodell)
+
+`gehaeuse_aufbau_vorschau.py`: Chassis (Boden + Rückwand mit Pi 5, Soundkarte als Platzhalter,
+USB-C-Einbaubuchse, Bügel-Blöcke), Frontblende als Montageplatte (L, Display, Tasten, 2 × MCP23017,
+Drehgeber, RJ45, Lautsprecher-Halter), Haube (Deckel + Seiten, nur Gitter). Tiefe 200.
+
+![Explosion](vorschau_aufbau_explosion.png)
+![offen](vorschau_aufbau_offen.png)
+![zu](vorschau_aufbau_zu.png)
+![Rückseite](vorschau_aufbau_rueckseite.png)
+![Blende hinten](vorschau_aufbau_blende_hinten.png)
+
 ## Teile
 
 | Datei (`out/stl/`) | Was | Druck |
