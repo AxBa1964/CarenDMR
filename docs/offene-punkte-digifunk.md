@@ -191,6 +191,10 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       Schrauben geprüft). Klinke Ø 8 in **3 mm** Wand passt (keine Senkung). Display: die zwei Säulen
       gegenüber HDMI (von vorn links) **1,5 mm weiter nach außen** (Raster quer 158,1, HDMI-Seite bleibt).
       Damit alle Baugruppen geprüft.
+      Entschieden 08.12.: Gehäusetiefe **200 mm**, Strom über offizielles USB-C-Netzteil (Einbaubuchse hinten,
+      5-A-tauglich). Vorschlag Aufbau: Chassis (Boden + Rückwand, Pi/Soundkarte darauf, Bügelblöcke), Frontblende
+      als Montageplatte (unten verschraubt, Lautsprecher-Halter hinten), Haube (Deckel + Seiten, nur Gitter, kein
+      Kabel), M3-Einschmelzmuttern, alles steckbar, 15 cm Kabelreserve. Offen: Zustimmung, Soundkarte (Größe).
       Drucker Bambu Lab H2S, Bauraum 340 × 320 × 340 → Blende (318 × 140), Unterschale und Deckel am Stück.
       Wunsch 08.12.: Bauteil-Bibliothek `hardware/bauteile/` (Datenblatt + geprüfte Maße + CAD-Ausschnitte je
       Bauteil, für spätere Projekte), erst mit geprüften Werten.
