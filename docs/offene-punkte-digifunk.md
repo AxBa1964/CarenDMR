@@ -183,6 +183,8 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       Frontblende → Chassis, Haube, Füße, Klemme. Offen: Kabel-Ø für die Klemme (3,6–4,4), Halter Verstärker
       PAM8302 (Maß fehlt, vorerst Klebepad), Widerstandsnetz „103“ am Expander.
       Pi-Sockel geprüft, Lochbild quer 49,1 und Kabelöffnung 14 × 8 in 0.2.1.306 korrigiert (Chassis neu).
+      `pruef_knopf` geprüft 08.12.: 1 und 2 gehen nicht drauf, 3 (Ø 6,2 / Fläche 4,7) sehr stramm → Knopf mit
+      **0,1 mehr Luft**: Ø 6,3 / Fläche 4,8 (Variante 4), dann Drehknopf drucken.
 - [ ] **Bauteil-Bibliothek** `hardware/bauteile/` (Wunsch 08.12.): je Bauteil Datenblatt, geprüfte Maße und
       CAD-Ausschnitt für spätere Projekte – erst mit geprüften Werten (nach dem Gehäusedruck).
 
