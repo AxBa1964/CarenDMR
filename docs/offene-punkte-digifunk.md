@@ -180,8 +180,11 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
 - [ ] **Gehäuse mit Display**: **Druckmodelle drucken und melden** (0.2.1.305, `hardware/digifunk/cad/README.md`,
       Abschnitt „Druckmodelle“; Maße und Entscheidungen vom 07./08.12. stehen in `gehaeuse.py` und im CHANGELOG).
       Reihenfolge: Prüfteile (Kappen, `pruef_knopf`, `pruef_pi_sockel`) → Drehknopf (`D_CHOICE` nach Probe) →
-      Frontblende → Chassis, Haube, Füße, Klemme. Offen: passt der USB-C-Stecker durch 16 × 10, Kabel-Ø für die
-      Klemme (3,6–4,4), Halter Verstärker PAM8302 (Maß fehlt, vorerst Klebepad), Widerstandsnetz „103“ am Expander.
+      Frontblende → Chassis, Haube, Füße, Klemme. Offen: Kabel-Ø für die Klemme (3,6–4,4), Halter Verstärker
+      PAM8302 (Maß fehlt, vorerst Klebepad), Widerstandsnetz „103“ am Expander.
+      Prüfung `pruef_pi_sockel` 08.12.: USB-C-Stecker passt, Öffnung je Seite 1 mm kleiner → **14 × 8** (Stecker 7
+      dick). Pi-Lochbild längs passt, **quer falsch**: Außenkante zu Außenkante 51,7, Loch Ø 2,6 → Mitte 49,1
+      (Datenblatt 49; die 48,0 vom 08.12. waren falsch) → `PI_HOLE_PITCH_Y` korrigieren. Vor dem Chassis umsetzen.
 - [ ] **Bauteil-Bibliothek** `hardware/bauteile/` (Wunsch 08.12.): je Bauteil Datenblatt, geprüfte Maße und
       CAD-Ausschnitt für spätere Projekte – erst mit geprüften Werten (nach dem Gehäusedruck).
 
