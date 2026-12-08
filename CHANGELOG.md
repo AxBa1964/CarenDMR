@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1.306 – DigiFunk: Gehäuse nach der Prüfung des Pi-Sockels
+
+Axel 08.12.2026 („jetzt umsetzen“) nach dem Druck von `pruef_pi_sockel`:
+
+- Pi-Lochbild quer **49,1** statt 48,0 (Außenkante zu Außenkante 51,7, Loch Ø 2,6; Datenblatt 49). Längs 57,9 passt.
+- Kabeldurchführung in der Rückwand **14 × 8** (Radius 2) statt 16 × 10 – Stecker passt, 1 mm Luft je Seite.
+- Prüfteile schlank (Wunsch: nur das Wesentliche drucken): `pruef_pi_sockel` nur Sockel auf Stegen 4 × 1,5,
+  neues Plättchen `pruef_kabel` (24 × 18 × 3) mit der Öffnung. Chassis neu erzeugt.
+- Tests: `tests/test_digifunk_pruefung_pi_021306.py`.
+
 ## 0.2.1.305 – DigiFunk: Druckmodelle für das Gehäuse
 
 Axel 08.12.2026 („jetzt umsetzen, Punkt 1 bis 4“): nach den geprüften Schablonen das ganze Gehäuse als Druckmodell,

@@ -57,8 +57,9 @@ der Bambu Lab H2S (340 × 320 × 340). PETG, Schichthöhe 0,2. Zweifarbige Teile
 ### Reihenfolge
 
 1. **Prüfteile:** `3mf/kappe_*.3mf` (24 Kappen, Kopf 2 mm vorstehend, Oberkante gerundet), `stl/pruef_knopf.stl`
-   (3 D-Bohrungen, Nummern 1–3: welche sitzt stramm, aber abziehbar?), `stl/pruef_pi_sockel.stl` (Pi aufschrauben;
-   passt der USB-C-Stecker des Netzteils durch die Öffnung 16 × 10?).
+   (3 D-Bohrungen, Nummern 1–3: welche sitzt stramm, aber abziehbar?), `stl/pruef_pi_sockel.stl` (nur Sockel auf Stegen; Pi aufschrauben),
+   `stl/pruef_kabel.stl` (Öffnung 14 × 8 der Rückwand: passt der USB-C-Stecker?). Pi-Lochbild 57,9 × 49,1
+   (geprüft 08.12., 0.2.1.306).
 2. **Drehknopf:** in `gehaeuse.py` `D_CHOICE` auf die passende Bohrung setzen (1 → 0, 2 → 1, 3 → 2), neu
    erzeugen, `3mf/drehknopf.3mf` drucken (Oberseite aufs Bett).
 3. **Frontblende:** `3mf/frontblende.3mf` (Sichtseite aufs Bett, Schrift weiß 0,6 tief), dazu
@@ -82,7 +83,6 @@ der Bambu Lab H2S (340 × 320 × 340). PETG, Schichthöhe 0,2. Zweifarbige Teile
 
 ### Noch unsicher
 
-- USB-C-Stecker des Netzteils: Öffnung 16 × 10 in der Rückwand (Prüfplatte).
 - Kabel-Ø für die Klemme: Rinne für 3,6–4,4.
 - Lage der Pi-Stecker und Höhe des Active Coolers sind angenähert (Datenblatt), nicht gemessen.
 - Verstärker PAM8302: Maß fehlt, kein Halter – vorerst Klebepad.

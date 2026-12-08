@@ -3,7 +3,7 @@
 Grundlage: geprüfte Schablonen (0.2.1.304) und die Entscheidungen vom 08.12.2026
 (``docs/offene-punkte-digifunk.md``, Punkt „Gehäuse mit Display“):
 
-1. Prüfteile    – ``kappen/*`` (Kopf 2 mm vorstehend), ``pruef_pi_sockel``, ``pruef_knopf``
+1. Prüfteile    – ``kappen/*`` (Kopf 2 mm vorstehend), ``pruef_pi_sockel``, ``pruef_kabel``, ``pruef_knopf``
 2. Drehknopf    – ``drehknopf`` (Ø 35, weißer Strich)
 3. Frontblende  – ``frontblende`` (L-Anordnung, weiße Schrift), ``traeger_*``, ``lautsprecher``-Halter angeformt
 4. Chassis      – ``chassis`` (Boden + Rückwand), ``haube`` (Deckel + Seiten), ``fuss`` (4 ×),
@@ -123,11 +123,12 @@ FRONT_RIB_Y, REAR_RIB_Y = 7.5, D - REAR - 6.0
 PI_PCB = (85.0, 56.0)
 PI_X1, PI_Y0 = 226.5, 60.0                    # rechte Kante (SD-Seite), Vorderkante (Platine 85 × 56)
 PI_HOLES_FROM_SD = (3.6, 61.5)                # gemessen 08.12.: 2,3 + 1,3 / 60,2 + 1,3
-PI_HOLE_PITCH_Y = 48.0                        # gemessen 08.12. (gleiche Kante zu gleicher Kante)
+PI_HOLE_PITCH_Y = 49.1                        # Prüfung 08.12.: außen 51,7 − Loch 2,6 (Datenblatt 49)
 PI_SOCKET = (6.0, 6.0, 2.2)                   # Ø, Höhe, Loch (M2,5 selbstschneidend)
 USB_C_X = PI_X1 - 11.2                        # Lage am Pi angenähert – Kabel läuft gerade nach hinten
 CABLE_Z = 30.0
-CABLE_OPENING = (16.0, 10.0)                  # Durchführung in der Rückwand (Stecker muss durchpassen)
+CABLE_OPENING = (14.0, 8.0)                   # Durchführung Rückwand: Prüfung 08.12. je Seite 1 mm kleiner
+CABLE_OPENING_R = 2.0                         # Eckenradius (vorher 3 bei 16 × 10)
 SOUND = {"pcb": (22.0, 39.6), "x": 55.0, "y0": 90.0}          # Platine, Stecker nach vorn
 EXPANDERS = ({"x": 261.5, "y0": 70.0}, {"x": 295.5, "y0": 70.0})   # Platinen 22 × 27
 FEET = ((22.0, 50.0), (W - 22.0, 50.0), (22.0, 180.0), (W - 22.0, 180.0))
@@ -443,7 +444,7 @@ def chassis() -> cq.Workplane:
         body = body.cut(_box(PI_X1 - 70, PI_X1 - 15, y, y + 3, -FLOOR - 1, 1))
     # Netzkabel: Durchführung und Zugentlastung (Sockel mit 2 Einschmelzmuttern, Klemmbügel separat)
     ow, oh = CABLE_OPENING
-    body = body.cut(_yrect(USB_C_X, CABLE_Z, ow, oh, D - REAR - 1, D + 1, r=3.0))
+    body = body.cut(_yrect(USB_C_X, CABLE_Z, ow, oh, D - REAR - 1, D + 1, r=CABLE_OPENING_R))
     sock_top = CABLE_Z + 0.5                   # Kabel liegt 2,7 tief in der Rinne
     body = body.union(_box(USB_C_X - 12, USB_C_X + 12, D - REAR - 16, D - REAR + 0.01, 0, sock_top))
     body = body.cut(_ycyl(USB_C_X, CABLE_Z, 4.4, D - REAR - 17, D - REAR + 1))   # Rinne Ø 4,4
@@ -510,15 +511,27 @@ def fuss() -> cq.Workplane:
 
 
 def pruef_pi_sockel() -> cq.Workplane:
-    """Prüfplatte: 4 Pi-Sockel wie im Chassis, dazu die Kabeldurchführung 16 × 10 und die Rinne."""
+    """Prüfteil schlank (Wunsch 08.12.): nur die 4 Pi-Sockel auf einem Rahmen aus Stegen, der die Abstände hält."""
     holes = [(x - PI_X1 + 80.0, y - PI_Y0) for x, y in _pi_holes()]
-    body = _box(0, 100, -8, 64, 0, 2.0)
+    xs = sorted({x for x, _ in holes})
+    ys = sorted({y for _, y in holes})
+    t, w = 1.5, 4.0
+    body = _box(xs[0], xs[1], ys[0] - w / 2, ys[0] + w / 2, 0, t)
+    body = body.union(_box(xs[0], xs[1], ys[1] - w / 2, ys[1] + w / 2, 0, t))
+    for x in xs:
+        body = body.union(_box(x - w / 2, x + w / 2, ys[0], ys[1], 0, t))
     for x, y in holes:
-        body = body.union(_zcyl(x, y, PI_SOCKET[0], 1.99, 2.0 + PI_SOCKET[1]))
-        body = body.cut(_zcyl(x, y, PI_SOCKET[2], 2.0, 2.0 + PI_SOCKET[1] + 1))
-    body = body.cut(cq.Workplane("XY").rect(CABLE_OPENING[0], CABLE_OPENING[1]).extrude(4)
-                    .edges("|Z").fillet(3.0).translate((88.0, 30.0, -1)))
+        body = body.union(_zcyl(x, y, 10.0, 0, t)).union(_zcyl(x, y, PI_SOCKET[0], t - 0.01, t + PI_SOCKET[1]))
+        body = body.cut(_zcyl(x, y, PI_SOCKET[2], -1, t + PI_SOCKET[1] + 1))
     return body
+
+
+def pruef_kabel() -> cq.Workplane:
+    """Plättchen mit der Kabeldurchführung der Rückwand (14 × 8), 3 dick wie die Rückwand."""
+    ow, oh = CABLE_OPENING
+    body = _box(-(ow / 2 + 5), ow / 2 + 5, -(oh / 2 + 5), oh / 2 + 5, 0, REAR)
+    return body.cut(cq.Workplane("XY").rect(ow, oh).extrude(REAR + 2)
+                    .edges("|Z").fillet(CABLE_OPENING_R).translate((0, 0, -1)))
 
 
 # ---------------------------------------------------------------- Ausgabe
@@ -575,7 +588,8 @@ def export_all(out: Path) -> list[Path]:
                                     [("koerper", body, colour), ("schrift", sign, "#FFFFFF")]))
 
     # 1. Prüfteile
-    single("pruef_pi_sockel", pruef_pi_sockel(), pruef_pi_sockel())
+    single("pruef_pi_sockel", pruef_pi_sockel(), _place(pruef_pi_sockel()))
+    single("pruef_kabel", pruef_kabel(), _place(pruef_kabel()))
     single("pruef_knopf", pruef_knopf(), pruef_knopf())
     top = cap_top_z()
     for _, _, kind in key_positions():

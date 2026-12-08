@@ -20,7 +20,7 @@ def test_source_keeps_measured_values():
     ast.parse(source)
     for needle in ("P = ps.Params(jack_hole=8.0)", "D = 200.0",
                    "LUG_LEFT = GX - P.lug_pitch_x / 2 - 1.5", "LUG_RIGHT = GX + P.lug_pitch_x / 2",
-                   "PI_HOLES_FROM_SD = (3.6, 61.5)", "PI_HOLE_PITCH_Y = 48.0",
+                   "PI_HOLES_FROM_SD = (3.6, 61.5)", "PI_HOLE_PITCH_Y = 49.1",
                    "CAP_HEAD = P.cap_prism_h + 2.0", "SHAFT_TIP = 17.0", "NUT_RECESS = (13.0, 2.5)",
                    "D_DEPTH = 9.5", "MIC = (206.5, 24.0)"):
         assert needle in source, needle
@@ -37,7 +37,7 @@ def test_exported_print_files_present():
     for name in ("frontblende", "drehknopf", "kappe_ptt", "kappe_f9", "kappe_ein_aus", "kappe_buddy"):
         assert (OUT / "3mf" / f"{name}.3mf").is_file(), name
     for name in ("chassis", "haube", "fuss", "zugentlastung", "traeger_rechts", "traeger_f",
-                 "traeger_links", "pruef_knopf", "pruef_pi_sockel"):
+                 "traeger_links", "pruef_knopf", "pruef_pi_sockel", "pruef_kabel"):
         assert (OUT / "stl" / f"{name}.stl").is_file(), name
         assert (OUT / "step" / f"{name}.step").is_file(), name
     assert len(list((OUT / "3mf").glob("kappe_*.3mf"))) == 24
@@ -79,7 +79,7 @@ def test_pi_hole_pattern(model):
     ys = sorted({round(h[1], 2) for h in holes})
     assert len(holes) == 4
     pitches = {round(xs[1] - xs[0], 1), round(ys[1] - ys[0], 1)}
-    assert pitches == {57.9, 48.0}
+    assert pitches == {57.9, 49.1}          # quer korrigiert 0.2.1.306
 
 
 def test_small_parts_are_valid_solids(model):
@@ -89,7 +89,7 @@ def test_small_parts_are_valid_solids(model):
     knob, line = model.drehknopf()
     bb = knob.val().BoundingBox()
     assert bb.xlen == pytest.approx(35.0, abs=0.1) and bb.zlen == pytest.approx(17.5, abs=0.1)
-    for part in (model.pruef_knopf(), model.pruef_pi_sockel(), model.fuss(), model.zugentlastung()):
+    for part in (model.pruef_knopf(), model.pruef_pi_sockel(), model.pruef_kabel(), model.fuss(), model.zugentlastung()):
         assert part.val().isValid()
 
 

@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 08.12.2026,
-Version 0.2.1.305. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.306. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -182,9 +182,7 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       Reihenfolge: Prüfteile (Kappen, `pruef_knopf`, `pruef_pi_sockel`) → Drehknopf (`D_CHOICE` nach Probe) →
       Frontblende → Chassis, Haube, Füße, Klemme. Offen: Kabel-Ø für die Klemme (3,6–4,4), Halter Verstärker
       PAM8302 (Maß fehlt, vorerst Klebepad), Widerstandsnetz „103“ am Expander.
-      Prüfung `pruef_pi_sockel` 08.12.: USB-C-Stecker passt, Öffnung je Seite 1 mm kleiner → **14 × 8** (Stecker 7
-      dick). Pi-Lochbild längs passt, **quer falsch**: Außenkante zu Außenkante 51,7, Loch Ø 2,6 → Mitte 49,1
-      (Datenblatt 49; die 48,0 vom 08.12. waren falsch) → `PI_HOLE_PITCH_Y` korrigieren. Vor dem Chassis umsetzen.
+      Pi-Sockel geprüft, Lochbild quer 49,1 und Kabelöffnung 14 × 8 in 0.2.1.306 korrigiert (Chassis neu).
 - [ ] **Bauteil-Bibliothek** `hardware/bauteile/` (Wunsch 08.12.): je Bauteil Datenblatt, geprüfte Maße und
       CAD-Ausschnitt für spätere Projekte – erst mit geprüften Werten (nach dem Gehäusedruck).
 

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.305
+# CarenDMR 0.2.1.306
+
+DigiFunk: Gehäuse nach Prüfung – Pi-Lochbild quer 49,1, Kabelöffnung 14 × 8, Prüfteile schlank.
+
+Aus 0.2.1.305:
 
 DigiFunk: Druckmodelle für das Gehäuse – Frontblende mit weißer Schrift, Chassis, Haube, Kappen, Drehknopf, Prüfteile.
 
