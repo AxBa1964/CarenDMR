@@ -16,6 +16,7 @@ Braucht ``cadquery`` und ``pyvista``.
 from __future__ import annotations
 
 import importlib.util
+import math
 import sys
 from pathlib import Path
 
@@ -124,14 +125,93 @@ def feet():
     return f
 
 
+# ---------------------------------------------------------------- Beschriftung (Wunsch 08.12.2026)
+
+# links: Ein/Aus, Stumm, REC; rechts 2 × 6 Zeile für Zeile; 3 × 3 unter dem Knopf F1–F9; PTT ganz unten rechts
+LEFT_KEYS = ("power", "mute", "REC")
+RIGHT_KEYS = ("tg_back", "tg_fwd", "minus", "plus", "disk", "heart", "DMR", "YSF", "FN", "AGC", "FUNC", "PTT")
+MIC = (206.0, 24.0)               # eingebautes Mikrofon: unten rechts neben dem Display, weit weg vom Lautsprecher
+
+
+def key_positions():
+    left = [(gv.LEFT_X, z, s) for z, s in zip((118.0, 97.0, 77.0), LEFT_KEYS)]
+    right = [(x, z, RIGHT_KEYS[i * 2 + j]) for i, z in enumerate(gv.KEY_ROWS) for j, x in enumerate(gv.KEY_COLS)]
+    right += [(x, z, f"F{k + 1}") for k, (x, z) in enumerate(gv.KEYS_EXTRA)]
+    return left + right
+
+
+gv.key_positions = key_positions          # damit die Blende die Öffnungen an denselben Stellen schneidet
+
+
+def _flat(wp):
+    """2D-Form in der Ebene XZ (absolute X, Z) als weißes Zeichen bündig in der Kappenfront."""
+    return wp.extrude(-0.35).translate((0, -0.05, 0))
+
+
+def _poly(pts):
+    return _flat(cq.Workplane("XZ").polyline(pts).close())
+
+
+def _rect(x, z, w, h):
+    return _flat(cq.Workplane("XZ").center(x, z).rect(w, h))
+
+
+def symbol(x, z, s):
+    if s == "power":
+        return gv.power_symbol(x, z)
+    if s in ("tg_back", "tg_fwd"):
+        d = -1 if s == "tg_back" else 1
+        return _poly([(x - 3.5 * d, z - 4), (x - 3.5 * d, z + 4), (x + 3.5 * d, z)])
+    if s == "plus":
+        return _rect(x, z, 8, 1.6).union(_rect(x, z, 1.6, 8))
+    if s == "minus":
+        return _rect(x, z, 8, 1.6)
+    if s == "disk":                         # Diskette: Umriss mit Ecke, Schieber oben, Etikett unten
+        outer = _poly([(x - 4.5, z - 4.5), (x + 4.5, z - 4.5), (x + 4.5, z + 3.2), (x + 3.2, z + 4.5), (x - 4.5, z + 4.5)])
+        hole = _rect(x - 0.4, z + 2.6, 5.2, 3.0).union(_rect(x, z - 2.0, 6.4, 3.6))
+        return outer.cut(hole.translate((0, -0.5, 0)).union(hole)).union(_rect(x + 1.2, z + 2.6, 1.1, 2.2))
+    if s == "heart":
+        lobes = (_flat(cq.Workplane("XZ").center(x - 2.0, z + 1.4).circle(2.35))
+                 .union(_flat(cq.Workplane("XZ").center(x + 2.0, z + 1.4).circle(2.35))))
+        return lobes.union(_poly([(x - 4.2, z + 0.6), (x + 4.2, z + 0.6), (x, z - 4.6)]))
+    if s == "mute":                         # Lautsprecher mit Kreuz
+        spk = _poly([(x - 5, z - 1.6), (x - 3, z - 1.6), (x, z - 4), (x, z + 4), (x - 3, z + 1.6), (x - 5, z + 1.6)])
+        a = cq.Workplane("XZ").center(x + 3, z).rect(5.2, 1.1).extrude(-0.35)
+        cross = a.rotate((x + 3, 0, z), (x + 3, 1, z), 45).union(a.rotate((x + 3, 0, z), (x + 3, 1, z), -45))
+        return spk.union(cross.translate((0, -0.05, 0)))
+    size = 4.2 if len(s) >= 4 else 4.6 if len(s) == 3 else 5.5
+    return gv.front_text(s, x, z, size)
+
+
+def caps_and_symbols():
+    caps = syms = None
+    for x, z, s in key_positions():
+        c = gv.yrect(x, z, gv.CAP, gv.CAP, 0, 3.3, r=1.0)
+        caps = c if caps is None else caps.union(c)
+        sym = symbol(x, z, s)
+        syms = sym if syms is None else syms.union(sym)
+    return caps, syms
+
+
+def mic_holes(panel):
+    """Mikrofon: 7 Löcher Ø 1,5 vorn, hinten Tasche Ø 6,4 für die Kapsel (6 × 4,5) in Schaumstoff."""
+    x, z = MIC
+    pts = [(0.0, 0.0)] + [(2.2 * math.cos(math.radians(a)), 2.2 * math.sin(math.radians(a))) for a in range(0, 360, 60)]
+    for dx, dz in pts:
+        panel = panel.cut(ycyl(x + dx, z + dz, 1.5, -1, T + 1))
+    return panel
+
+
 # ---------------------------------------------------------------- Frontblende als Baugruppe
 
 def front_assembly():
-    caps, syms = gv.caps_and_symbols()
+    caps, syms = caps_and_symbols()
     glass, screen = gv.display()
     nut, _ = gv.jack_parts()
-    knob_body, dot = gv.knob()
-    panel = gv.front_panel()
+    knob_body, _ = gv.knob()
+    kx, kz = gv.KNOB                                                  # weißer Strich statt Punkt
+    dot = box(kx - 0.9, kx + 0.9, -gv.KNOB_H - 0.05, -gv.KNOB_H + 0.5, kz + 6.0, kz + 15.5)
+    panel = mic_holes(gv.front_panel())
     # Montage-Leiste unten (Schrauben von unten durch den Boden) und Seitenleisten (Haubenschrauben)
     panel = panel.union(box(8, W - 8, T, T + 12, 0, 6))
     for x0, x1 in ((0, 8), (W - 8, W)):
@@ -143,6 +223,9 @@ def front_assembly():
              (glass, "#0b0c0e"), (screen, "#1d4f7a"), (pcb, PCB_BLAU), (plugs, METALL),
              (nut, METALL), (knob_body, "#2a2c30"), (dot, gv.WEISS)]
     items += gv.leds()
+    mx, mz = MIC
+    items.append((ycyl(mx, mz, 14.0, T, T + 6), "#4a4a4a"))           # Schaumstoff-Ring hinter der Blende
+    items.append((ycyl(mx, mz, 6.0, T, T + 4.5), METALL))              # Kapsel Ø 6 × 4,5
     # Tastenträger und Schalter hinter den Tasten
     keys = gv.key_positions()
     carriers = sw = None
@@ -205,6 +288,7 @@ def scenes():
         "offen": front + base,
         "zu": front + base + top,
         "blende_hinten": front,
+        "vorn": front + base + top,
     }
 
 
@@ -215,6 +299,7 @@ VIEWS = {
     "rueckseite": ((W + 200, D + 480, 260), (W / 2, D / 2, H / 3), 1.2),
     "blende_hinten": ((W + 120, 420, 260), (W / 2, 0, H / 2), 1.25),
     "grundriss": ((W / 2, D / 2, 900), (W / 2, D / 2, 0), 1.0),
+    "vorn": ((W / 2, -1200, H / 2), (W / 2, 0, H / 2), 2.6),
 }
 
 

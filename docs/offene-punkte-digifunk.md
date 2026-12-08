@@ -200,8 +200,12 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       Kabel), M3-Einschmelzmuttern, alles steckbar, 15 cm Kabelreserve. Offen: Maße Soundkarte (Vorschau angenähert).
       Wunsch Beschriftung 08.12.: + / − (laut/leise), Pfeil links/rechts (TG zurück/vor), Diskette (Speichern),
       REC, AGC, DMR, YSF, FunkNetz, Ein/Aus-Symbol, Stumm-Symbol, Buddyliste (Symbol), F1–F9, FUNC (Menü) = 23.
-      Offen: 24 Plätze (Ein/Aus + 2 links + 21 rechts) → 1 Platz frei; „FunkNetz“ zu lang für die Kappe
-      (Kürzel?); Buddy-Symbol; Anordnung.
+      Entschieden 08.12.: 24. Taste = **PTT ganz unten rechts**, FunkNetz = **FN**, Buddyliste = **Herz**.
+      Anordnung: links Ein/Aus, Stumm, REC; rechts Zeilen ◀ ▶ / − + / Diskette Herz / DMR YSF / FN AGC /
+      FUNC PTT; 3 × 3 unter dem Knopf F1–F9 (frei belegbar, Idee 21). Drehknopf mit weißem Strich.
+      Eingebautes Mikrofon (Kapsel Ø 6 × 4,5, direkt an die Soundkarte): Vorschlag unten rechts neben dem
+      Display (weit weg vom Lautsprecher), vorn 7 Löcher Ø 1,5, hinten Tasche mit Schaumstoffring.
+      Vorschau `hardware/digifunk/cad/vorschau_aufbau_vorn.png`.
       Drucker Bambu Lab H2S, Bauraum 340 × 320 × 340 → Blende (318 × 140), Unterschale und Deckel am Stück.
       Wunsch 08.12.: Bauteil-Bibliothek `hardware/bauteile/` (Datenblatt + geprüfte Maße + CAD-Ausschnitte je
       Bauteil, für spätere Projekte), erst mit geprüften Werten.

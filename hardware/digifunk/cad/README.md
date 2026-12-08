@@ -35,6 +35,7 @@ Platzhalter; Netzkabel durch die Rückwand mit Zugentlastung), Frontblende als M
 Tasten, 2 × MCP23017 27 × 22, Drehgeber, RJ45, Lautsprecher-Halter), Haube (Deckel + Seiten, nur Gitter).
 Tiefe 200.
 
+![vorn](vorschau_aufbau_vorn.png)
 ![Grundriss](vorschau_aufbau_grundriss.png)
 ![Explosion](vorschau_aufbau_explosion.png)
 ![offen](vorschau_aufbau_offen.png)
