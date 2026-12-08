@@ -295,7 +295,13 @@ Noch offen: Maße der Teile am Gerät messen.
   breit; Oberseite beider Stecker 6 mm hinter der Glasplatte. Glas und Platine sind dort bündig (Nutzer 08.12.) → hinter der
   Blende rechts neben dem Display bis ca. 30 mm (X ≈ 229 bei Glas ab X 34) in Höhe der Stecker nichts Tiefes.
   Vorschau: 2 Spalten – Drehknopf rechts neben den Steckern (245/80); 3 Spalten – Drehknopf unter den Steckern
-  (228/58), LEDs oben über HDMI. Offen: wird die zweite Micro-USB-Buchse gebraucht? 2 oder 3 Spalten?
+  (228/58), LEDs oben über HDMI. **Nur Touch-USB** (Nutzer 08.12.), die zweite Micro-USB bleibt frei.
+- **Viele Tasten (Wunsch 08.12.):** 3 Spalten oder **L um den Drehknopf** (`vorschau_gehaeuse_*_L.png`): rechts 2 × 6,
+  unter dem Knopf 3 × 3 → 21 Tasten rechts + 2 links = 23 Tasten. Drehknopf 245/98 außerhalb der Stecker.
+  GPIO reichen dann nicht → **Portexpander MCP23017** (16 Eingänge je Baustein, I2C, Interrupt-Pin) für die Tasten,
+  Drehgeber/LEDs/PTT direkt am Pi. Grund: Tasten sollen später Funktionen **und ganze Abläufe** auslösen
+  (Beispiel Nutzer: „aktuelles Rufzeichen in die Freundesliste, beobachten, melden wenn online“), siehe
+  „Frei belegbare Tasten“ und `docs/offene-punkte-digifunk.md` Idee 21. Offen: Entscheidung 3 Spalten oder L.
   - Von vorn gesehen sitzen HDMI und die zwei Micro-USB (Touch, Power) oben rechts.
 - Stil-Vorbild (07.12.): Mobilfunkgerät mit Display links, Tasten/Regler/Lautsprecher rechts,
   Klappbügel – nur die Form, keine fremden Logos oder Namen.
@@ -310,6 +316,8 @@ schreiben dieselbe Datei.
   Talkgroup blättern, Favorit 1–n wählen, TG-Nummer eingeben, Netz wechseln,
   Wer war das?, Info, Menü, Zurück, Aufnahme, keine Funktion.
 - **Kurz und lang** je Taste getrennt belegbar → 8 Tasten = 16 Plätze.
+- **Abläufe (Wunsch 08.12.2026):** eine Taste löst eine Folge von Funktionen aus, z. B. „aktuelles Rufzeichen →
+  Funkfreunde → Ausguck/Beobachten → Meldung, wenn online“. Noch zu bauen (Idee 21).
 - **Fest, nicht belegbar** (gegen Aussperren): PTT am Mikrofon, Drehregler
   (Drehen = blättern, Drücken = bestätigen, lang = Menü/zurück). So bleibt das Menü
   immer erreichbar, auch bei verstellter Belegung.

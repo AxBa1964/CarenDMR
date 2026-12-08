@@ -23,6 +23,10 @@ Variante mit 3 Spalten (3 × 6 Tasten):
 
 ![vorn, 3 Spalten](vorschau_gehaeuse_vorn_3spalten.png)
 
+Variante L um den Drehknopf (rechts 2 × 6, darunter 3 × 3):
+
+![vorn, L](vorschau_gehaeuse_vorn_L.png)
+
 ## Teile
 
 | Datei (`out/stl/`) | Was | Druck |

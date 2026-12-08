@@ -44,14 +44,24 @@ TOP_SPK = (70.0, 50.0)                # Lautsprecher unter dem Deckel hinter dem
 PLUG_ZONE_X = GLASS_X0 + GLASS_W + 30.0
 
 
-def use_variant(columns: int) -> None:
+KEYS_EXTRA = ()                       # zusätzliche Tasten (X, Z), z. B. L unter dem Drehknopf
+
+
+def use_variant(columns) -> None:
     """Rechts 2 oder 3 Tastenspalten; Lautsprecher oben (08.12.2026), vorn kein Gitter mehr.
 
     Drehgeber und Tasten bleiben rechts von ``PLUG_ZONE_X`` oder unterhalb der Stecker.
     """
-    global KNOB, SPK, LEDS, KEY_COLS
+    global KNOB, SPK, LEDS, KEY_COLS, KEYS_EXTRA
     SPK = None
-    if columns == 3:
+    KEYS_EXTRA = ()
+    if columns == "L":
+        # L um den Drehknopf (Wunsch 08.12.2026): rechts 2 Spalten × 6, unter dem Knopf 3 × 3
+        KEY_COLS = (280.0, 299.5)
+        KNOB = (245.0, 98.0)
+        LEDS = ((236.0, 130.0, "#2ecc40", "RX"), (254.0, 130.0, "#ff3b30", "TX"))
+        KEYS_EXTRA = tuple((x, z) for z in KEY_ROWS[3:] for x in (221.5, 241.0, 260.5))
+    elif columns == 3:
         KEY_COLS = (260.5, 280.0, 299.5)
         KNOB = (228.0, 58.0)             # unter den Steckern (USB endet ca. Z 88)
         LEDS = ((214.0, 128.0, "#2ecc40", "RX"), (232.0, 128.0, "#ff3b30", "TX"))
@@ -91,6 +101,7 @@ def key_positions():
     left = [(LEFT_X, 118.0, "power"), (LEFT_X, 97.0, "A"), (LEFT_X, 77.0, "B")]
     n = len(KEY_COLS)
     right = [(x, z, PLACEHOLDER[i * n + j]) for i, z in enumerate(KEY_ROWS) for j, x in enumerate(KEY_COLS)]
+    right += [(x, z, f"F{11 + k}") for k, (x, z) in enumerate(KEYS_EXTRA)]
     return left + right
 
 
@@ -274,7 +285,7 @@ def render(out_dir: Path, suffix: str = "") -> list[Path]:
 
 
 if __name__ == "__main__":
-    for cols, suffix in ((2, ""), (3, "_3spalten")):
+    for cols, suffix in ((2, ""), (3, "_3spalten"), ("L", "_L")):
         use_variant(cols)
         for p in render(Path(__file__).parent, suffix):
             print(p)
