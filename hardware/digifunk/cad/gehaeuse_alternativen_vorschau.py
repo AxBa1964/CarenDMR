@@ -5,7 +5,7 @@ Dreierblock links (Ein/Aus, Stumm, REC), Neunerblock F1–F9 und Zweierreihe (2 
 Drehknopf über dem Neunerblock, Display 7" dazwischen. Geändert wird nur die Hülle:
 
 * **A „Pult“** – Keilgehäuse, Blende 35° nach hinten geneigt, Tiefe 200 → 115.
-* **B „Stele“** – flache Platte (40 tief) 15° geneigt in einem Standfuß, Pi in einer Tasche hinten.
+* **B „Stele“** – flache Platte (48 tief, ohne Tasche) 15° geneigt in einem Standfuß.
 * **C „Kompakt“** – Blende senkrecht wie jetzt, Tiefe 200 → 120, Klappfüße vorn (10° Neigung).
 
 Alle Maße außer der Blende sind **Schätzungen** (Platzbedarf Pi 5 mit Active Cooler, Gateron-Tiefe,
@@ -158,16 +158,25 @@ def variant_a():
 
 
 def variant_b():
-    """Stele: Platte 40 tief, 15° geneigt, Pi-Tasche hinten, Standfuß 110 tief."""
-    b, base_y, base_z = 15.0, 12.0, 16.0
-    slab_local = [(0, 0), (0, H), (30, H), (40, H - 10), (40, 105), (70, 95), (70, 22), (40, 12), (40, 0)]
+    """Stele: Platte 48 tief ohne Tasche, 15° geneigt, Standfuß 118 tief (Stand 09.12.).
+
+    Innenleben siehe ``stele_innen_vorschau.py``: Pi hinter dem Display, Lautsprecher oben (Gitter in der
+    Oberkante), Soundkarte rechts daneben, Expander hinter der Zweierreihe.
+    """
+    b, base_y, base_z, slab_d = 15.0, 12.0, 16.0, 48.0
+    slab_local = [(0, 0), (0, H), (slab_d - 10, H), (slab_d, H - 10), (slab_d, 0)]
     slab = _rot_pts(slab_local, b, base_y, base_z)
     foot = [(0, 0), (0, 12), (4, 16), (112, 16), (118, 10), (118, 0)]
     meshes = [(_profile(slab, -3, W + 3), C_BODY), (_profile(foot, 20, W - 20), C_FOOT)]
-    meshes += [(_tilt(mm, b, base_y, base_z), c) for mm, c in panel()]
+    local = panel()
+    local += _grille(72, 138, 14, 36, H, rows=5)                    # Lautsprecher: Gitter in der Oberkante
+    for i in range(6):                                              # Lüftungsschlitze hinten
+        z = 20 + i * 8
+        local.append((_box(60, 150, slab_d, slab_d + 0.3, z, z + 3), "#0a0a0a"))
+    meshes += [(_tilt(mm, b, base_y, base_z), c) for mm, c in local]
     meshes += _feet((35, W - 35), (12, 106), 0, 3)
     top_z = max(z for _, z in slab)
-    pi_local = [(42, 30), (66, 30), (66, 86), (42, 86)]
+    pi_local = [(15, 28), (41, 28), (41, 84), (15, 84)]
     side = {"Gehäuse": slab, "Fuß": foot, "Blende": [(base_y, base_z), _rot_pts([(0, H)], b, base_y, base_z)[0]],
             "Neigung": b, "pi_poly": _rot_pts(pi_local, b, base_y, base_z), "Maße": (W + 6, 118, top_z)}
     return meshes, side
@@ -204,7 +213,7 @@ def variant_c():
 
 VARIANTS = {
     "A": ("Pult (Keil, 35° geneigt)", variant_a),
-    "B": ("Stele (Platte 15° im Standfuß)", variant_b),
+    "B": ("Stele (Platte 48 tief, 15° im Standfuß)", variant_b),
     "C": ("Kompakt (senkrecht, 120 tief, Klappbügel)", variant_c),
 }
 

@@ -55,7 +55,7 @@ Neunerblock und Zweierreihe rechts, Drehknopf, Display), nur die Hülle neu. Ma�
 |---|---|---|---|
 | jetzt | Kasten | 318 × 200 × 140 | 0° |
 | A | Pult (Keil), Pi flach unter der Schräge, Lautsprechergitter oben hinten | 326 × 115 × 129 | 35° |
-| B | Stele: Platte 40 tief im Standfuß, Pi in einer Tasche hinten | 324 × 118 × 151 | 15° |
+| B | Stele: Platte 48 tief im Standfuß, ohne Tasche (Stand 09.12.) | 324 × 118 × 151 | 15° |
 | C | Kompakt: Kasten 120 tief, Pi hochkant hinter dem Display, Klappbügel vorn | 326 × 137 × 160 (gekippt) | 10° |
 
 ![A](vorschlag_gehaeuse_A.png)
@@ -67,7 +67,7 @@ Innenleben B (`stele_innen_vorschau.py`): passt bei Platte 48 tief ohne Tasche, 
 
 ![B innen](vorschlag_B_innen.png)
 
-Vorschlag B zum Drehen: `vorschlag_B_3d/index.html` (three.js, braucht Internet für die Bibliothek; Modell in `model.js`).
+Vorschlag B zum Drehen: `vorschlag_B_3d/index.html` (three.js, braucht Internet für die Bibliothek; Modell in `model.js`, neu erzeugen mit `vorschlag_B_3d/export_model.py`).
 
 ## Druckmodelle (0.2.1.305)
 
