@@ -5,6 +5,13 @@ Gilt für das Gehäuse mit L-Tastenfeld (`hardware/digifunk/cad/gehaeuse.py`): 2
 Grundlage: Entscheidungen vom 08.12. im Konzept (Abschnitt „Portexpander vorhanden“),
 GPIO-Tabelle F2 und Pin-Bild `hardware/digifunk/pinleiste_pi5.png`.
 
+**Abkürzungen:** **E1** = Expander 1, **E2** = Expander 2 (die beiden MCP23017-Platinen).
+E1 ist die Platine **von vorn gesehen links** (X 261,5, näher am Display), E2 die **rechte** (X 295,5, am Rand).
+Von hinten beim Verdrahten ist es umgekehrt: E1 rechts, E2 links. Unterschieden werden sie nur durch A0
+(E1: A0 an GND → Adresse 0x20, E2: A0 an 3V3 → 0x21) – am besten mit Edding „E1“/„E2“ beschriften.
+**GPA0 … GPB6** = die Eingänge auf der Expander-Platine (so aufgedruckt). **3V3** = 3,3 V, **GND** = Masse.
+In Tabelle 2 steht in jeder Zeile: Pin-Nummer am Pi | was der Pin ist | wohin der Draht geht.
+
 **Stand:** Vorschlag, noch nicht am Gerät geprüft. Die Software kennt die Expander noch nicht –
 bis das gebaut ist, gehen nur PTT (GPIO4), Drehgeber und LEDs. Die Verdrahtung kann trotzdem
 schon jetzt fertig werden; `i2cdetect` (unten) zeigt, ob beide Expander antworten.
