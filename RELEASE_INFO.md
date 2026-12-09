@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.308
+# CarenDMR 0.2.1.309
+
+DigiFunk: Schlüssel und Passwörter beim Eingeben mit „Zeigen“ im Klartext prüfen.
+
+Aus 0.2.1.308:
 
 DigiFunk: Sendezeit-Uhr, Spektrum-TGs verschieben, Knopf „QSO loggen“, Verlauf „Zuletzt gehört“ (Doppeltippen auf die Uhr).
 

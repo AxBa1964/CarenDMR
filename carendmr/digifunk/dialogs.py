@@ -356,10 +356,22 @@ class TextDialog(QDialog):
             self.edit.setText(value.upper() if callsign else value)
         if callsign:
             self.edit.textChanged.connect(lambda text: to_upper_keep_cursor(self.edit, text))
+        self.show_button: QPushButton | None = None
         if secret:
             self.edit.setEchoMode(QLineEdit.EchoMode.Password)
         self.edit.returnPressed.connect(self.accept)
-        layout.addWidget(self.edit)
+        if secret:
+            # Klartext ein/aus (Wunsch 09.12., 0.2.1.309) – wie in der Ersteinrichtung; startet verborgen
+            edit_row = QHBoxLayout()
+            edit_row.addWidget(self.edit, 1)
+            self.show_button = QPushButton(tr("kbd.show", language))
+            self.show_button.setCheckable(True)
+            self.show_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            self.show_button.toggled.connect(self._toggle_visible)
+            edit_row.addWidget(self.show_button)
+            layout.addLayout(edit_row)
+        else:
+            layout.addWidget(self.edit)
         if hint:
             note = QLabel(hint)
             note.setObjectName("hint")
@@ -385,6 +397,9 @@ class TextDialog(QDialog):
     def showEvent(self, event) -> None:  # noqa: N802
         apply_look(self, self.language)
         super().showEvent(event)
+
+    def _toggle_visible(self, visible: bool) -> None:
+        self.edit.setEchoMode(QLineEdit.EchoMode.Normal if visible else QLineEdit.EchoMode.Password)
 
     @property
     def text(self) -> str:

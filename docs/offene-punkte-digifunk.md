@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 09.12.2026,
-Version 0.2.1.308. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.309. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -15,6 +15,7 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 ## 1. Pi-Tests (Nutzer)
 
+- [ ] **0.2.1.309 Passwort zeigen:** Menü → Logbuch → Logbuch-Einstellungen → „QRZ-Schlüssel eingeben/ändern“: „Zeigen“ antippen → Klartext, nochmal → Punkte?
 - [ ] **0.2.1.308 Wünsche 1–4:** Senden → läuft „▲ sendet 0:00 …“ mit? Spektrum-TGs: TG wählen, „Nach oben/unten“ →
       Balken in neuer Reihenfolge? Diskette oben neben ● → Rückfrage, QSO im Logbuch? „Zuletzt gehört“ wischen (bis 30),
       Doppeltippen auf die Uhr → Verlauf im Vollbild, „Zurück“; einfaches Tippen wechselt weiter ohne Verzögerung?
@@ -161,9 +162,6 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **Passwort einblenden (09.12.):** bei Schlüssel-/Passwort-Eingaben Knopf „Anzeigen“ (Klartext ein/aus), damit
-      man Tippfehler sieht. Fehlt in `TextDialog` (`carendmr/digifunk/dialogs.py`, `secret=True`): QRZ.com-API-Schlüssel,
-      QRZ-Passwort, Web-Passwort. Vorbild: Tastatur-Dialog der Ersteinrichtung (`keyboard.py`, „kbd.show“).
 - [ ] **Recherche DE-Reflektoren mit Räumen (07.12.):** Von ~95 DE-Einträgen der Weltliste haben nur 26200
       (pYSFReflector3, 54 erlaubte Räume, 26 mit Namen) eine Raum-Schnittstelle. Viele DE-Reflektoren sind dort Räume
       (37 Nordsee, 41 Köln-Aachen, 42 Chaoswelle, 57 Siegerland, 66 HessenFM, 67 N-Schwarzwald, 78 Ramses …; 26268

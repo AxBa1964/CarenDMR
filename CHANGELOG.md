@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.309 – DigiFunk: Schlüssel und Passwörter einblenden
+
+Axel 09.12.2026 („jetzt umsetzen“): Bei QRZ.com-API-Schlüssel, QRZ-Passwort und Web-Passwort sah man nur Punkte und
+konnte Tippfehler nicht prüfen. Das Eingabefenster (`TextDialog`) hat bei geheimen Eingaben jetzt rechts den Knopf
+„Zeigen“ (Klartext ein/aus) wie die Ersteinrichtung; beim Öffnen ist der Text immer verborgen.
+Tests: `tests/test_digifunk_passwort_anzeigen_021309.py`.
+
 ## 0.2.1.308 – DigiFunk: Sendezeit-Uhr, Spektrum-TGs verschieben, Knopf „QSO loggen“, Verlauf
 
 Axel 08./09.12.2026 („1–4, jetzt umsetzen“), Wünsche vom ersten QSO auf TG 91:
