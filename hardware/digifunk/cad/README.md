@@ -63,6 +63,10 @@ Neunerblock und Zweierreihe rechts, Drehknopf, Display), nur die Hülle neu. Ma�
 ![C](vorschlag_gehaeuse_C.png)
 ![Seitenansichten](vorschlag_gehaeuse_vergleich.png)
 
+Innenleben B (`stele_innen_vorschau.py`): passt bei Platte 48 tief ohne Tasche, Maße teils geschätzt.
+
+![B innen](vorschlag_B_innen.png)
+
 Vorschlag B zum Drehen: `vorschlag_B_3d/index.html` (three.js, braucht Internet für die Bibliothek; Modell in `model.js`).
 
 ## Druckmodelle (0.2.1.305)
