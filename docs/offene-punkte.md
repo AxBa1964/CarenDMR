@@ -21,6 +21,9 @@ Arbeitsweise mit `main` und Sitzungen: `CLAUDE.md`, Abschnitt „Git".
 
 - [ ] **Wunsch 04.12.: Anzeige zeigt, was die Box sagt** – jede Ansage als Textfeld über der
       Statusmaske, nach der Ansage zurück. Am Ansager einhängen (`box/display/`); `free -m` prüfen.
+- [ ] **Wunsch 09.12.: Fernwartung der Box** – Web-Verwaltung und SSH von unterwegs. Vorschlag:
+      VPN-Overlay (Tailscale/WireGuard), kein Port im Router; dazu Seite „Diagnose“ (Logs, Status).
+      Offen: Variante, Ein/Aus durch Caren (Taste/Ansage). Ablauf im Chat 09.12.2026.
 - [ ] FM-Senden an der Box erst nach CarenFM-Freigabe (Abschnitt 3).
 
 ## 2. Box-Hardware
