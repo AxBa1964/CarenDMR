@@ -47,16 +47,19 @@ systemctl enable carendmr-box.service
 NMCLI="$(command -v nmcli || echo /usr/bin/nmcli)"
 SYSTEMCTL="$(command -v systemctl || echo /usr/bin/systemctl)"
 RM="/usr/bin/rm"
+# Fernwartung (0.2.1.310): nur „tailscale up" und „tailscale down", ohne weitere Schalter.
+TAILSCALE="$(command -v tailscale || echo /usr/bin/tailscale)"
 SUDOERS="/etc/sudoers.d/carendmr-box"
 SUDO_TMP="$(mktemp)"
 cat > "$SUDO_TMP" <<EOF
 # CarenDMR-Box (automatisch von install_box_service.sh erzeugt)
 ${USER_NAME} ALL=(root) NOPASSWD: ${NMCLI}, ${SYSTEMCTL}
 ${USER_NAME} ALL=(root) NOPASSWD: ${RM} -f -- /boot/firmware/carendmr-wlan.txt, ${RM} -f -- /boot/carendmr-wlan.txt
+${USER_NAME} ALL=(root) NOPASSWD: ${TAILSCALE} up, ${TAILSCALE} down
 EOF
 if visudo -cf "$SUDO_TMP" >/dev/null 2>&1; then
   install -m 0440 -o root -g root "$SUDO_TMP" "$SUDOERS"
-  echo "sudoers-Regel installiert: $SUDOERS (nmcli, systemctl, Löschen der WLAN-Datei ohne Passwort)"
+  echo "sudoers-Regel installiert: $SUDOERS (nmcli, systemctl, tailscale up/down, Löschen der WLAN-Datei ohne Passwort)"
 else
   echo "WARNUNG: sudoers-Regel war ungueltig und wurde NICHT installiert." >&2
 fi

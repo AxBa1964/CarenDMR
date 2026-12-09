@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM)
 
-Quelle für den Projektstand von CarenDMR. Stand: 09.12.2026, Version 0.2.1.309.
+Quelle für den Projektstand von CarenDMR. Stand: 09.12.2026, Version 0.2.1.310.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -21,9 +21,9 @@ Arbeitsweise mit `main` und Sitzungen: `CLAUDE.md`, Abschnitt „Git".
 
 - [ ] **Wunsch 04.12.: Anzeige zeigt, was die Box sagt** – jede Ansage als Textfeld über der
       Statusmaske, nach der Ansage zurück. Am Ansager einhängen (`box/display/`); `free -m` prüfen.
-- [ ] **Wunsch 09.12.: Fernwartung der Box** (Tailscale) – Caren startet/beendet Wartungsmodus per
-      Tastengriff 3 s (Wunsch Info+X+Kreis kollidiert, Vorschlag Platz 4 + Kreis); Funk dann aus. Sprechen direkt
-      über Tailscale ohne BM (Browser ↔ Box), Caren mit PTT. Dazu Seite „Diagnose“. Chat 09.12.2026.
+- [ ] **Fernwartung (0.2.1.310) am Pi testen:** Tailscale einrichten (`docs/CARENDMR_BOX_PI_EINRICHTUNG.md` 12),
+      Platz 4 + Kreis, Diagnose-Seite, Zeitlimits. **Schritt 2 offen:** Sprechverbindung Browser ↔ Box über
+      Tailscale ohne BM (HTTPS per `tailscale serve`, Caren mit PTT, Funk aus).
 - [ ] FM-Senden an der Box erst nach CarenFM-Freigabe (Abschnitt 3).
 
 ## 2. Box-Hardware

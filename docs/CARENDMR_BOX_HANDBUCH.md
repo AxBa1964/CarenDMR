@@ -1,6 +1,6 @@
 # CarenDMR-Box – Handbuch
 
-Stand: Version 0.2.1.209 (04.12.2026). Gilt für die gebaute Box mit 12 Tasten
+Stand: Version 0.2.1.310 (09.12.2026). Gilt für die gebaute Box mit 12 Tasten
 auf dem Raspberry Pi 4B.
 
 Die CarenDMR-Box ist ein eigenständiger DMR-Client ohne Bildschirm. Sie geht
@@ -26,7 +26,7 @@ Aufbau, Verdrahtung und Software-Installation stehen in:
 7. Lautstärke, AGC, Stummschalten
 8. Informationen abfragen
 9. Die Web-Verwaltung
-10. WLAN wechseln
+10. WLAN wechseln und Fernwartung
 11. Update und Sicherung
 12. Sprachbefehle
 13. Was tun, wenn …
@@ -353,7 +353,7 @@ Wann Änderungen wirken:
   Ansagetempo. „Betrieb neu starten“ startet nur die Box-Software neu, nicht
   den ganzen Raspberry Pi.
 
-## 10. WLAN wechseln
+## 10. WLAN wechseln und Fernwartung
 
 Zum Beispiel, wenn die Box an einen anderen Ort kommt:
 
@@ -366,6 +366,32 @@ Zum Beispiel, wenn die Box an einen anderen Ort kommt:
 
 Findet die Box nach dem Einschalten kein bekanntes WLAN, öffnet sie das
 Einrichtungs-WLAN von selbst. Weg B (Datei auf der Speicherkarte) geht immer.
+
+### Fernwartung (Hilfe aus der Ferne, ab 0.2.1.310)
+
+Ein Betreuer kann die Box über das Internet prüfen und einstellen – aber nur,
+wenn Sie es an der Box erlauben. Dazu muss die Box einmal für die Fernwartung
+eingerichtet sein (Tailscale, `docs/CARENDMR_BOX_PI_EINRICHTUNG.md`, Abschnitt 12).
+
+1. **Platz 4 und großen Kreis zusammen drücken und halten.** Die Box sagt:
+   „Fernwartung. Zum Starten beide Tasten 3 Sekunden weiter halten.“
+2. Weiter halten. Die Box sagt: „Fernwartung startet. Die Funkverbindung wird
+   unterbrochen.“ und danach „Fernwartung bereit. Warte auf Verbindung.“
+3. Verbindet sich der Betreuer, sagt die Box: „Fernwartung verbunden mit …“
+   und nennt seinen Namen.
+4. **Beenden:** Platz 4 und Kreis noch einmal 3 Sekunden halten. Die Box sagt
+   „Fernwartung beendet. Die Box verbindet den Funk wieder.“
+
+Während der Fernwartung ist der Funk aus: Senden, Talkgroup wählen, Netz
+wechseln und WLAN-Einrichtung sagen „Fernwartung läuft“. Info, Lautstärke und
+Herunterfahren gehen weiter. Verbindet sich nach 15 Minuten niemand, oder ruht
+die Verbindung 30 Minuten, endet die Fernwartung von selbst. Auch nach einem
+Neustart ist sie immer aus.
+
+Der Betreuer braucht außerdem das Verwaltungskennwort. In der Web-Verwaltung
+sieht er unter **Diagnose** Version, Laufzeit, Temperatur, Speicher, WLAN-Signal,
+Funkzustand und die letzten Log-Zeilen; dort kann er die Fernwartung auch
+beenden.
 
 ## 11. Update und Sicherung
 
@@ -483,7 +509,7 @@ Die Befehle:
 - **„Abbrechen“** – nichts tun.
 
 Nicht per Sprache, aus Sicherheitsgründen: Senden, Herunterfahren, Neustart,
-Favorit löschen, WLAN-Einrichtung.
+Favorit löschen, WLAN-Einrichtung, Fernwartung.
 
 Antworten der Box:
 
@@ -560,6 +586,7 @@ Tipps:
 - Großer Kreis dreimal: Web-Adresse ansagen
 - Info und Kreis zusammen: WLAN-Einrichtung öffnen / abbrechen
 - Platz 1 und Kreis zusammen 3 s halten: Neustart
+- Platz 4 und Kreis zusammen 3 s halten: Fernwartung starten / beenden
 - X und Info zusammen 3 s halten: angesagten Favoriten löschen
 - ◀ und ▶ zusammen halten: Sprachbefehl sprechen, loslassen = ausführen
 

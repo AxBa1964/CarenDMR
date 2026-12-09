@@ -214,13 +214,14 @@ def _make_admin_starter(project_root: Path, say: Callable[[str], None], *, recei
 
     from .status_info import box_status, spoken_ip
 
-    state: dict[str, object] = {"server": None, "rx": receive_service}
+    state: dict[str, object] = {"server": None, "rx": receive_service, "maintenance": None}
 
     def start() -> str:
         if state["server"] is not None:
             return f"Läuft schon. Adresse carendmr-box.local, Port {DEFAULT_PORT}."
         server = make_server(project_root, port=DEFAULT_PORT,
-                             receive_service=state["rx"])   # OSError → Aufrufer meldet
+                             receive_service=state["rx"],
+                             maintenance=state["maintenance"])   # OSError → Aufrufer meldet
         threading.Thread(target=server.serve_forever, name="CarenDMR-BoxWeb", daemon=True).start()
         state["server"] = server
         say(f"Web-Verwaltung läuft: http://carendmr-box.local:{DEFAULT_PORT}")
@@ -231,12 +232,18 @@ def _make_admin_starter(project_root: Path, say: Callable[[str], None], *, recei
         where = f"Adresse carendmr-box.local, Port {DEFAULT_PORT}."
         return f"{where} IP {spoken_ip(ip)}." if ip else where
 
-    def attach(rx) -> None:
-        state["rx"] = rx
+    def attach(rx=None, *, maintenance=None) -> None:
+        if rx is not None:
+            state["rx"] = rx
+        if maintenance is not None:
+            state["maintenance"] = maintenance
         server = state.get("server")
         if server is not None:
             try:
-                server.box_app.attach_receive_service(rx)  # type: ignore[attr-defined]
+                if rx is not None:
+                    server.box_app.attach_receive_service(rx)  # type: ignore[attr-defined]
+                if maintenance is not None:
+                    server.box_app.attach_maintenance(maintenance)  # type: ignore[attr-defined]
             except Exception:
                 pass
 
@@ -589,6 +596,16 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
     # Talkgroup neu verbinden (die Funkverbindung ist durch den Hotspot weg).
     from .hotspot import KeypadHotspot
 
+    def _reconnect_radio(why: str) -> None:
+        try:
+            active = switcher.operation   # DMR oder FM, je nach aktivem Netz
+            if active.talkgroup is None:
+                active.connect(default_talkgroup(project_root))
+            else:
+                active.connect(active.talkgroup, active.timeslot or 2, active.call_type)
+        except Exception as error:
+            _log.warning("Neu verbinden nach %s fehlgeschlagen: %s", why, error)
+
     def _after_hotspot() -> None:
         try:
             from carendmr.box.onboarding import wait_for_connection
@@ -601,14 +618,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
             admin_start()
         except Exception as error:
             _log.warning("Web-Verwaltung nach Hotspot nicht gestartet: %s", error)
-        try:
-            active = switcher.operation   # DMR oder FM, je nach aktivem Netz
-            if active.talkgroup is None:
-                active.connect(default_talkgroup(project_root))
-            else:
-                active.connect(active.talkgroup, active.timeslot or 2, active.call_type)
-        except Exception as error:
-            _log.warning("Neu verbinden nach Hotspot fehlgeschlagen: %s", error)
+        _reconnect_radio("Hotspot")
 
     hotspot = KeypadHotspot(project_root, announce=announcer.announce,
                             before=admin_close, after=_after_hotspot)
@@ -633,6 +643,23 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         lambda: make_fm_operation(project_root, dmr=operation, mixer=mixer, on_disconnect=_fm_lost),
         dmr_default_talkgroup=lambda: default_talkgroup(project_root),
     )
+    # Platz 4 + Kreis 3 s: Fernwartung über Tailscale (0.2.1.310). Funk so lange aus;
+    # danach die zuletzt gewählte Talkgroup neu verbinden.
+    from carendmr.box.remote_maintenance import RemoteMaintenance
+
+    def _radio_off() -> None:
+        active = switcher.operation
+        if hasattr(active, "disconnect"):
+            active.disconnect()
+        else:
+            active.close()
+
+    maintenance = RemoteMaintenance(announce=announcer.announce, before=_radio_off,
+                                    after=lambda: _reconnect_radio("Fernwartung"))
+    admin_attach(maintenance=maintenance)
+    # Wartung überlebt keinen Neustart: Tailscale beim Start sicher aus.
+    threading.Thread(target=maintenance.ensure_closed, name="CarenDMR-Fernwartung-Aus",
+                     daemon=True).start()
     voice_service = _make_voice_service(project_root, config.voice, operation, actions_ref)
     update_offer = _make_update_offer(project_root, announcer)
     actions = BoxKeypadActions(
@@ -658,6 +685,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         talkgroup_name=TalkgroupNames(project_root).lookup,
         voice=voice_service,
         updates=update_offer,
+        maintenance=maintenance,
     )
     actions_ref["actions"] = actions
     controller = KeypadController(actions)
@@ -775,6 +803,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
     try:
         while not shutdown_requested.is_set():
             controller.tick(time.monotonic())
+            maintenance.tick()
             time.sleep(TICK_INTERVAL)
     except KeyboardInterrupt:
         pass

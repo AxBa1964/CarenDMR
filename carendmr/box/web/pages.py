@@ -30,6 +30,8 @@ html{-webkit-text-size-adjust:100%}
 body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.55;
   margin:0;background:var(--bg);color:var(--text);padding:0 16px 48px}
 a{color:var(--accent)}
+pre.log{white-space:pre-wrap;word-break:break-word;max-height:28rem;overflow:auto;font-size:.82rem;
+  background:rgba(0,0,0,.04);padding:10px;border-radius:8px}
 .topbar{display:flex;align-items:center;gap:10px;max-width:68rem;margin:0 auto;padding:18px 0 10px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:1.15rem;color:var(--text)}
 .brand svg{width:28px;height:28px;flex:none;color:var(--accent)}
@@ -124,6 +126,7 @@ def page(title: str, body: str, *, nav: bool = True) -> str:
         '<a href="/codec">Sprach-Codec</a>'
         '<a href="/einrichtung">Einrichtung</a>'
         '<a href="/system">System</a>'
+        '<a href="/diagnose">Diagnose</a>'
         '<a href="/abmelden">Abmelden</a></nav>'
         if nav else ""
     )
@@ -718,6 +721,39 @@ def system_page(csrf: str, *, error: str = "", message: str = "",
         + 'Raspberry Pi. Wirken nur auf der Box.</p>'
     )
     return page("System", body)
+
+
+_KEEPALIVE_SCRIPT = """
+<script>
+// Fernwartung: Die offene Seite hält die Verbindung aktiv (sonst endet sie nach 30 Minuten Ruhe).
+setInterval(function(){fetch('/diagnose?ping=1',{credentials:'same-origin'}).catch(function(){});}, 60000);
+</script>
+"""
+
+
+def diagnose_page(rows: list[tuple[str, str]], log_text: str, csrf: str, *,
+                  maintenance_active: bool = False, message: str = "") -> str:
+    """Box prüfen: Zustand, Fernwartung, letzte Log-Zeilen (0.2.1.310)."""
+    items = "\n".join(f"<dt>{escape(label)}</dt><dd>{escape(value)}</dd>" for label, value in rows)
+    end = ""
+    if maintenance_active:
+        end = ("<h2>Fernwartung</h2>\n"
+               f'<form method="post" action="/diagnose"><input type="hidden" name="csrf" value="{escape(csrf)}">'
+               '<button type="submit" name="aktion" value="wartung_beenden">Fernwartung beenden</button></form>\n'
+               '<p class="hint">Beendet die Wartung an der Box: Tailscale geht aus, der Funk '
+               'verbindet sich wieder. Solange diese Seite offen ist, bleibt die Wartung aktiv.</p>\n'
+               + _KEEPALIVE_SCRIPT)
+    log_html = (f"<pre class=\"log\" tabindex=\"0\">{escape(log_text)}</pre>" if log_text
+                else "<p>Kein Log vorhanden.</p>")
+    body = (
+        ok_box(message)
+        + '<p><a href="/diagnose">Neu laden</a></p>\n'
+        + f"<dl>\n{items}\n</dl>\n"
+        + end
+        + "<h2>Letzte Log-Zeilen</h2>\n" + log_html
+        + '\n<p><a href="/diagnose?log=1">Ganzes Log herunterladen</a></p>'
+    )
+    return page("Diagnose", body)
 
 
 def _current_text(current: dict | None) -> str:

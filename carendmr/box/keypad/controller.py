@@ -42,6 +42,8 @@ VOLUME_BOTH = "louder+quieter"
 INFO_POWER = "info+power"
 # Platz 1 + großer Kreis zusammen halten: Box neu starten (0.2.1.199)
 FAV1_POWER = "fav1+power"
+# Platz 4 + großer Kreis zusammen 3 s halten: Fernwartung starten/beenden (0.2.1.310)
+FAV4_POWER = "fav4+power"
 # X + Info zusammen halten: angesagten Favoriten löschen (0.2.1.202)
 X_INFO = "x+info"
 # ◀ + ▶ zusammen halten: Sprachbefehl (drücken = zuhören, loslassen = erkennen, 0.2.1.208)
@@ -50,6 +52,7 @@ DEFAULT_COMBOS: dict[str, tuple[str, str]] = {
     VOLUME_BOTH: (LOUDER, QUIETER),
     INFO_POWER: (INFO, POWER),
     FAV1_POWER: (FAV[0], POWER),
+    FAV4_POWER: (FAV[3], POWER),
     X_INFO: (X, INFO),
     VOICE: (PREV, NEXT),
 }
@@ -65,7 +68,9 @@ MAX_TG_DIGITS = 7
 POWER_LONG_SECONDS = 3.0
 REBOOT_HOLD_SECONDS = 3.0
 DELETE_HOLD_SECONDS = 3.0
+MAINTENANCE_HOLD_SECONDS = 3.0
 DEFAULT_COMBO_HOLDS: dict[str, float] = {FAV1_POWER: REBOOT_HOLD_SECONDS,
+                                         FAV4_POWER: MAINTENANCE_HOLD_SECONDS,
                                          X_INFO: DELETE_HOLD_SECONDS}
 
 
@@ -154,6 +159,8 @@ class KeypadController:
             (INFO_POWER, Gesture.COMBO): lambda: getattr(a, "wifi_setup", lambda: None)(),
             (FAV1_POWER, Gesture.COMBO): lambda: getattr(a, "reboot_hint", lambda: None)(),
             (FAV1_POWER, Gesture.LONG): lambda: getattr(a, "reboot", lambda: None)(),
+            (FAV4_POWER, Gesture.COMBO): lambda: getattr(a, "maintenance_hint", lambda: None)(),
+            (FAV4_POWER, Gesture.LONG): lambda: getattr(a, "maintenance_toggle", lambda: None)(),
             (X_INFO, Gesture.COMBO): lambda: getattr(a, "delete_hint", lambda: None)(),
             (X_INFO, Gesture.LONG): lambda: getattr(a, "delete_favorite", lambda: None)(),
             (VOICE, Gesture.COMBO): lambda: getattr(a, "voice_start", lambda: None)(),

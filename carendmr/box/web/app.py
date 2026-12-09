@@ -33,6 +33,7 @@ class Request:
     path: str
     form: dict = field(default_factory=dict)
     cookies: dict = field(default_factory=dict)
+    client_ip: str = ""  # Absender (Fernwartung: Tailscale-Adressen, 0.2.1.310)
 
 
 class BoxWebApp:
@@ -56,6 +57,8 @@ class BoxWebApp:
         codec_factory=None,
         updater_factory=None,
         restart_later=None,
+        maintenance=None,
+        diagnostics=None,
     ) -> None:
         self.project_root = Path(project_root)
         self._auth = auth or AdminAuth(self.project_root)
@@ -77,6 +80,9 @@ class BoxWebApp:
         # Dienst-Neustart nach dem Update etwas verzögert, damit die Seite noch
         # ausgeliefert wird (die Web-Verwaltung läuft im selben Prozess).
         self._restart_later = restart_later
+        # Fernwartung (0.2.1.310): RemoteMaintenance oder None (z. B. reines --box-web).
+        self._maintenance = maintenance
+        self._diagnostics = diagnostics  # für Tests: () -> list[(Bezeichnung, Wert)]
 
     def attach_receive_service(self, receive_service) -> None:
         """Reicht den Funkkern nach (Web-Verwaltung lief schon vor dem Funk, 0.2.1.188)."""
@@ -100,8 +106,24 @@ class BoxWebApp:
 
         return AudioSetupService(project_root)
 
+    def attach_maintenance(self, maintenance) -> None:
+        """Reicht die Fernwartung nach (sie entsteht nach der Web-Verwaltung)."""
+        self._maintenance = maintenance
+
     # ------------------------------------------------------------- Routing
     def handle(self, request: Request) -> Response:
+        from carendmr.box.remote_maintenance import is_tailscale_address
+
+        if is_tailscale_address(request.client_ip):
+            # Aus dem Tailscale-Netz nur während der Fernwartung, die Caren an der
+            # Box gestartet hat (ihre Zustimmung). Das Kennwort gilt zusätzlich.
+            maintenance = self._maintenance
+            if maintenance is None or not maintenance.reachable:
+                return self._render(pages.page(
+                    "Fernwartung aus",
+                    "<p>Die Fernwartung ist an der Box nicht eingeschaltet.</p>", nav=False),
+                    status=403)
+            maintenance.seen(request.client_ip)
         token = request.cookies.get(SESSION_COOKIE)
         authenticated = self._sessions.is_valid(token)
         path = request.path.rstrip("/") or "/"
@@ -134,6 +156,8 @@ class BoxWebApp:
             return self._system(request, token)
         if path == "/codec":
             return self._codec(request, token)
+        if path == "/diagnose":
+            return self._diagnose(request, token)
         if path == "/einrichtung":
             return self._render(pages.assistant_page(self._assistant_steps()))
         return self._render(pages.page("Nicht gefunden", "<p>Diese Seite gibt es nicht.</p>"), status=404)
@@ -181,6 +205,51 @@ class BoxWebApp:
         except Exception:
             items.append(("DMR-Station", "noch nicht eingerichtet"))
         return self._render(pages.overview_page(items))
+
+    # ------------------------------------------------------- Diagnose (0.2.1.310)
+    def _radio_state(self) -> tuple[str, str] | None:
+        if self._receive_service is None:
+            return None
+        try:
+            snapshot = self._receive_service.state_store.get()
+        except Exception:
+            return None
+        state = getattr(snapshot, "state", "")
+        state = str(getattr(state, "value", state) or "")
+        return state, str(getattr(snapshot, "message", "") or "")
+
+    def _diagnose(self, request: Request, token: str | None) -> Response:
+        from carendmr.box import diagnostics
+
+        csrf = self._sessions.csrf_token(token) or ""
+        maintenance = self._maintenance
+        message = ""
+        if request.method == "POST":
+            if not self._sessions.check_csrf(token, request.form.get("csrf")):
+                return self._render(pages.page("Diagnose", pages.error_box(
+                    "Sitzung abgelaufen. Bitte die Seite neu laden.")))
+            if request.form.get("aktion") == "wartung_beenden" and maintenance is not None:
+                maintenance.end_remote()
+                message = "Fernwartung beendet. Die Box verbindet den Funk wieder."
+        elif request.form.get("log") == "1":
+            response = Response(body=diagnostics.log_file(self.project_root))
+            response.content_type = "text/plain; charset=utf-8"
+            response.download_name = "carendmr-box.log"
+            return response
+        elif request.form.get("ping") == "1":
+            response = Response(body="ok")
+            response.content_type = "text/plain; charset=utf-8"
+            return response
+        if self._diagnostics is not None:
+            rows = list(self._diagnostics())
+        else:
+            rows = diagnostics.collect(self.project_root, radio=self._radio_state())
+        if maintenance is not None:
+            rows.extend(maintenance.summary())
+        active = bool(maintenance is not None and maintenance.reachable)
+        return self._render(pages.diagnose_page(
+            rows, diagnostics.log_tail(self.project_root), csrf,
+            maintenance_active=active, message=message))
 
     # ------------------------------------------------------- Monitor/Kontakte
     def _contacts(self):

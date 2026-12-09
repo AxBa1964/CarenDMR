@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.2.1.310 – Box: Fernwartung über Tailscale und Diagnose-Seite
+
+Axel 09.12.2026 („Platz 4 + Kreis passt, jetzt umsetzen“), Schritt 1 von 2 (Sprechverbindung folgt):
+
+1. **Wartungsmodus per Tastengriff:** Platz 4 + großer Kreis zusammen, nach der Ansage 3 s weiter halten. Die Box
+   trennt den Funk, startet Tailscale (`sudo tailscale up`) und sagt „Fernwartung bereit. Warte auf Verbindung.“
+   Der Start durch Caren ist ihre Zustimmung. Derselbe Griff beendet (Tailscale aus, Funk verbindet neu).
+2. **Ansage der Gegenstelle:** erste Anfrage aus dem Tailnet → „Fernwartung verbunden mit <Name>“ (`tailscale whois`).
+3. **Sperren:** Während der Wartung sagen PTT, Talkgroup wählen, Netzwechsel und WLAN-Einrichtung „Fernwartung
+   läuft …“. Die Web-Verwaltung weist Anfragen aus dem Tailscale-Netz (100.64.0.0/10, fd7a:115c:a1e0::/48) ab,
+   solange die Wartung nicht läuft; das Verwaltungskennwort gilt immer zusätzlich.
+4. **Zeitlimits:** 15 Min. ohne Verbindung bzw. 30 Min. ohne Aktivität → Ende mit Ansage. Beim Start der Box wird
+   Tailscale immer ausgeschaltet (Wartung überlebt keinen Neustart).
+5. **Seite „Diagnose“** in der Web-Verwaltung: Version, Laufzeit, CPU-Temperatur, Arbeitsspeicher, Speicherkarte,
+   WLAN mit Signal, IP-Adressen, Funkzustand, Fernwartung/Tailscale, letzte 80 Log-Zeilen, Log herunterladen,
+   Knopf „Fernwartung beenden“. Die offene Seite hält die Wartung aktiv.
+
+- Neu: `carendmr/box/remote_maintenance.py`, `carendmr/box/diagnostics.py`; sudo-Regel im Installskript nur für
+  `tailscale up` und `tailscale down`. Einrichtung: `docs/CARENDMR_BOX_PI_EINRICHTUNG.md`, Abschnitt 12;
+  Handbuch Abschnitt 10; Kurzanleitung (PDF) ergänzt.
+- Tests: `tests/test_box_fernwartung_021310.py`.
+
 ## 0.2.1.309 – DigiFunk: Schlüssel und Passwörter einblenden
 
 Axel 09.12.2026 („jetzt umsetzen“): Bei QRZ.com-API-Schlüssel, QRZ-Passwort und Web-Passwort sah man nur Punkte und

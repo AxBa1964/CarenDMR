@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.309
+# CarenDMR 0.2.1.310
+
+Box: Fernwartung über Tailscale (Platz 4 + Kreis 3 s, Funk so lange aus) und Seite „Diagnose“ in der Web-Verwaltung.
+
+Aus 0.2.1.309:
 
 DigiFunk: Schlüssel und Passwörter beim Eingeben mit „Zeigen“ im Klartext prüfen.
 

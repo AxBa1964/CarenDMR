@@ -43,7 +43,8 @@ class _Handler(BaseHTTPRequestHandler):
             form = {k: v[-1] for k, v in urllib.parse.parse_qs(raw, keep_blank_values=True).items()}
         else:
             form = {k: v[-1] for k, v in urllib.parse.parse_qs(parsed.query).items()}
-        request = Request(method=method, path=parsed.path, form=form, cookies=self._cookies())
+        request = Request(method=method, path=parsed.path, form=form, cookies=self._cookies(),
+                          client_ip=str(self.client_address[0]) if self.client_address else "")
         self._send(self._app.handle(request))
 
     def _cookies(self) -> dict:
@@ -93,12 +94,13 @@ class _Handler(BaseHTTPRequestHandler):
 
 
 def make_server(project_root: Path, *, host: str = "0.0.0.0", port: int = DEFAULT_PORT,
-                receive_service=None) -> ThreadingHTTPServer:
+                receive_service=None, maintenance=None) -> ThreadingHTTPServer:
     server = ThreadingHTTPServer((host, port), _Handler)
     # Läuft der Funkkern (Box-Betrieb), wird er hereingereicht – dann zeigt der
     # Monitor den aktuellen Sprecher live. Ohne ihn (reines --box-web) bleibt der
     # Monitor auf „zuletzt gehört" aus der gespeicherten Historie.
-    server.box_app = BoxWebApp(Path(project_root), receive_service=receive_service)  # type: ignore[attr-defined]
+    server.box_app = BoxWebApp(Path(project_root), receive_service=receive_service,  # type: ignore[attr-defined]
+                               maintenance=maintenance)
     return server
 
 

@@ -380,3 +380,48 @@ eine Datei erkannt. Danach `sudo systemctl start carendmr-box`.
 Bitte zurückmelden: Ladezeit, Erkennungszeit, welche Befehle nicht erkannt
 wurden, und den Speicher während des Betriebs (`free -m`).
 
+
+## 12. Fernwartung über Tailscale (ab 0.2.1.310)
+
+Die Box startet Tailscale **nur** im Wartungsmodus, den die Benutzerin an der Box
+auslöst (Platz 4 + großer Kreis 3 s halten, Handbuch Abschnitt 10). Sonst ist
+Tailscale aus; beim Start der Box wird das zusätzlich erzwungen.
+
+Einmalig einrichten (per SSH im Heimnetz):
+
+```bash
+curl -fsSL https://tailscale.com/install.sh | sh
+sudo tailscale up
+```
+
+`sudo tailscale up` zeigt einen Anmelde-Link. Im Browser mit dem eigenen
+Tailscale-Konto bestätigen. **Wichtig:** `tailscale up` hier ohne weitere
+Schalter aufrufen – die Box ruft später genau `tailscale up` auf, und Tailscale
+verweigert den Aufruf, wenn bei der Anmeldung andere Schalter gesetzt wurden.
+
+In der Tailscale-Verwaltung (login.tailscale.com, Seite „Machines“) bei der Box
+den Ablauf des Schlüssels abschalten („Disable key expiry“), sonst ist die Box
+nach einigen Monaten abgemeldet. Wo der Eintrag genau steht, bitte in der
+Tailscale-Oberfläche nachsehen.
+
+Danach die sudo-Regel erneuern (erlaubt dem Dienst nur `tailscale up` und
+`tailscale down`) und Tailscale ausschalten:
+
+```bash
+cd ~/CarenDMR
+sudo bash packaging/install_box_service.sh
+sudo tailscale down
+sudo systemctl restart carendmr-box
+```
+
+Prüfen: An der Box Platz 4 + Kreis 3 s halten → „Fernwartung bereit“. Dann am
+eigenen PC (im Tailnet angemeldet) `http://<Tailscale-Name-der-Box>:8080/diagnose`
+öffnen; Name und Adresse zeigt die Tailscale-Verwaltung. Die Box sagt
+„Fernwartung verbunden mit …“. SSH geht während der Wartung ebenso über die
+Tailscale-Adresse. Aus dem Tailnet weist die Web-Verwaltung jede Anfrage ab,
+solange die Wartung nicht läuft.
+
+Fehlersuche: Sagt die Box „Fernwartung konnte nicht starten“, steht der Grund im
+Log (`logs/box_keypad.log` oder `journalctl -u carendmr-box`). Häufig: nicht
+angemeldet (`sudo tailscale up` erneut) oder sudo-Regel fehlt (Installskript
+erneut ausführen).

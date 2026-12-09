@@ -157,6 +157,7 @@ class BoxKeypadActions:
         voice=None,
         voice_disabled_text: str = VOICE_DISABLED,
         updates=None,
+        maintenance=None,
     ) -> None:
         self._op = operation
         self._fav = favorites
@@ -205,6 +206,9 @@ class BoxKeypadActions:
         # Update per Sprache (0.2.1.211): ``UpdateOffer`` oder None.
         self._updates = updates
         self._voice_ducked = False
+        # Fernwartung (0.2.1.310): RemoteMaintenance oder None. Während sie läuft,
+        # ist der Funk aus – Senden, Verbinden, Netzwechsel und Hotspot sind gesperrt.
+        self._maintenance = maintenance
 
     @staticmethod
     def _default_background(func: Callable[[], None]) -> None:
@@ -234,10 +238,45 @@ class BoxKeypadActions:
             return name
         return f"{name}, {tg}"
 
+    # ------------------------------------------- Fernwartung (Platz 4 + Kreis, 0.2.1.310)
+    @property
+    def maintenance_active(self) -> bool:
+        m = self._maintenance
+        return bool(m is not None and m.active)
+
+    def _maintenance_blocks(self) -> bool:
+        """Läuft die Fernwartung? Dann ansagen und True (Aktion nicht ausführen)."""
+        if not self.maintenance_active:
+            return False
+        from carendmr.box.remote_maintenance import BUSY_TEXT
+
+        self._say.announce(BUSY_TEXT, interrupt=False)
+        return True
+
+    def maintenance_hint(self) -> None:
+        """Beide Tasten gedrückt: sagen, dass Weiterhalten die Fernwartung startet/beendet."""
+        if self._maintenance is None:
+            from carendmr.box.remote_maintenance import NOT_INSTALLED_TEXT
+
+            self._say.announce(NOT_INSTALLED_TEXT)
+            return
+        self._maintenance.hint()
+
+    def maintenance_toggle(self) -> None:
+        """Beide Tasten 3 s gehalten: Fernwartung starten bzw. beenden."""
+        if self._maintenance is None:
+            return
+        try:
+            self._maintenance.toggle()
+        except Exception as error:
+            self._say.announce(f"Fernwartung nicht möglich: {error}")
+
     # --------------------------------------------------------------- PTT
     def ptt_start(self) -> None:
         # Lautsprecher zuerst still machen, damit nichts mitgesendet wird.
         self._say.silence()
+        if self._maintenance_blocks():
+            return
         blocked = getattr(self._op, "tx_blocked_reason", "")
         if blocked:
             # FM-Funknetz: Senden noch nicht freigegeben (CarenFM).
@@ -487,6 +526,8 @@ class BoxKeypadActions:
         if self._network_switch is None:
             self._say.announce("Netzwechsel ist hier nicht verfügbar.")
             return
+        if self._maintenance_blocks():
+            return
         target = "DMR" if self._network == "fm" else "FM-Funknetz"
         self._say.announce(f"Wechsle zu {target}.")
         switch = self._network_switch
@@ -679,6 +720,8 @@ class BoxKeypadActions:
         if self._wifi_setup is None:
             self._say.announce("WLAN-Einrichtung ist hier nicht verfügbar.")
             return
+        if self._maintenance_blocks():
+            return
         try:
             self._wifi_setup()
         except Exception as error:
@@ -718,6 +761,8 @@ class BoxKeypadActions:
 
     # ----------------------------------------------------------- Verbinden
     def _connect(self, channel) -> None:
+        if self._maintenance_blocks():
+            return
         timeslot = getattr(channel, "timeslot", 2) or 2
         call_type = getattr(channel, "call_type", "group") or "group"
         talkgroup = channel.talkgroup
