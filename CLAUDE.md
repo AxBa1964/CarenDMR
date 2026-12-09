@@ -145,7 +145,8 @@ per dynarmic emulieren; Firmware **nicht** ausliefern, sondern zur Laufzeit lade
 
 Konzept `docs/DIGIFUNK_KONZEPT.md`, Einrichtung `docs/DIGIFUNK_PI_EINRICHTUNG.md`.
 Code nur in `carendmr/digifunk/`, `carendmr/box/` dafür nicht ändern; Carens Box
-bekommt nur `box-stabil`. Offene Punkte: `docs/offene-punkte-digifunk.md` (ADR-0021). Regeln: Konzept, Abschnitt „Nichts kaputt machen“.
+bekommt nur `box-stabil`. Geprüfte Bauteil-Maße (Display, Pi 5, Tasten, Drehgeber …) stehen im privaten Repo
+`AxBa1964/bauteile` – dort nachschlagen und neue Messwerte dort eintragen. Offene Punkte: `docs/offene-punkte-digifunk.md` (ADR-0021). Regeln: Konzept, Abschnitt „Nichts kaputt machen“.
 
 ## Git
 

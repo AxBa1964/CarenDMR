@@ -201,13 +201,8 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       breiter, Loch mittig, Wand ≥ 2; README nennt M2,5 × 8 – zu lang (Platine 1,5 + Loch 3,5) → höher bauen oder × 5.
       Nutzer 08.12.: Muttern dort, wo nötig. RX/TX: Varianten A (unter LEDs) / B (neben) in
       `hardware/digifunk/cad/vorschlag_rxtx_2026-12-08.png` – Entscheidung offen.
-- [ ] **Bauteil-Bibliothek** (Wunsch 08.12.): Entschieden 09.12.: **eigenes privates Repo `bauteile`** im GitHub-Konto
-      des Nutzers (nicht in CarenDMR; Gehäuse bleibt hier). Je Bauteil ein Ordner: geprüfte Maße mit Datum und Quelle,
-      Datenblatt-Link, Fotos/Skizzen, CAD-Ausschnitt. Start mit geprüften Werten aus `hardware/digifunk/cad/gehaeuse.py`,
-      `frontblende_pruefschablone.py` und dem Gehäuse-Punkt oben: Elecrow 7", Klinke 3,5 (Ø 8 in 3 mm), KY-040 (Achse,
-      Knopf Ø 6,3/4,8), Pi 5 (57,9 × 49,1), UGREEN-Soundkarte, Gateron + Kappen, LED Ø 5,2, RJ45-Platine, Lautsprecher,
-      M3-Einschmelzmutter (4 lang, Ø 5), Druckregeln (Schrift ≥ 4,2 fett, Bambu-Spülturm, Prüfteile schlank).
-      Danach hier nur Verweis aufs Repo. Neue Sitzung.
+- Bauteil-Maße (geprüft, mit Fotos und CAD-Ausschnitten): privates Repo **`AxBa1964/bauteile`** (seit 09.12.).
+      Neue oder geänderte Maße dort nachziehen. Offen dort u. a.: Loch-Ø Einschmelzmutter, Regel Bambu-Spülturm.
 
 ## Ideen / später
 
