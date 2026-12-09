@@ -22,7 +22,7 @@ Arbeitsweise mit `main` und Sitzungen: `CLAUDE.md`, Abschnitt „Git".
 - [ ] **Wunsch 04.12.: Anzeige zeigt, was die Box sagt** – jede Ansage als Textfeld über der
       Statusmaske, nach der Ansage zurück. Am Ansager einhängen (`box/display/`); `free -m` prüfen.
 - [ ] **Wunsch 09.12.: Fernwartung der Box** (Tailscale) – Caren startet/beendet Wartungsmodus per
-      Tastengriff 3 s (Vorschlag X + Kreis statt Info+X+Kreis, offen); Funk dann aus. Sprechen direkt
+      Tastengriff 3 s (Wunsch Info+X+Kreis kollidiert, Vorschlag Platz 4 + Kreis); Funk dann aus. Sprechen direkt
       über Tailscale ohne BM (Browser ↔ Box), Caren mit PTT. Dazu Seite „Diagnose“. Chat 09.12.2026.
 - [ ] FM-Senden an der Box erst nach CarenFM-Freigabe (Abschnitt 3).
 
