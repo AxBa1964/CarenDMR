@@ -63,6 +63,8 @@ Neunerblock und Zweierreihe rechts, Drehknopf, Display), nur die Hülle neu. Ma�
 ![C](vorschlag_gehaeuse_C.png)
 ![Seitenansichten](vorschlag_gehaeuse_vergleich.png)
 
+Vorschlag B zum Drehen: `vorschlag_B_3d/index.html` (three.js, braucht Internet für die Bibliothek; Modell in `model.js`).
+
 ## Druckmodelle (0.2.1.305)
 
 `gehaeuse.py` erzeugt alle Teile in `out_gehaeuse/` (`step/`, `stl/`, `3mf/`) und die Bilder

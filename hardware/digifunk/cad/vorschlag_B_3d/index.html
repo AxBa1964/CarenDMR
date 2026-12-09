@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DigiFunk Stele 3D</title>
+<meta name="claude:search" content="Drehbares 3D-Modell eines Funkgeräte-Gehäuses in Stelenform: eine schwarze, 15 Grad geneigte Frontplatte mit Display, Tasten und Drehknopf steckt in einem flachen Standfuß. Mit Finger oder Maus drehen und zoomen, Knöpfe für Ansicht vorn, hinten, Seite und oben. Ähnlich einem 360-Grad-Produktviewer.">
+<style>
+/* VOICE: sachlich, Produktfoto im Studio
+   IDEA: Drehteller im Fotostudio – das Gerät steht allein im Licht
+   PICTURE: das 3D-Modell füllt den Bildschirm
+   COLOUR and TYPE: heller Studiohintergrund / nachts Graphit, Akzent Signalorange; Inter
+   LAYOUT: Titel oben links, Ansichtsknöpfe unten als Leiste */
+:root{color-scheme:light dark;--bg:light-dark(#e9ebee,#16181b);--ink:light-dark(#16181b,#eceef1);--mut:light-dark(#5a6068,#9aa1aa);--btn:light-dark(#ffffff,#262a2f);--acc:#e8590c}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--ink);font:16px/1.45 Inter,system-ui,sans-serif}
+#v{position:fixed;inset:0;touch-action:none}
+#v canvas{display:block;width:100%;height:100%}
+header{position:fixed;top:0;left:0;right:0;padding:14px 18px;pointer-events:none}
+h1{margin:0;font-size:clamp(20px,3.4vw,30px);line-height:1.1;font-weight:700}
+header p{margin:4px 0 0;color:var(--mut);font-size:14px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px 12px max(12px,env(safe-area-inset-bottom))}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1px solid light-dark(#cfd3d8,#3a3f46);background:var(--btn);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+button:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:var(--mut)}
+</style>
+</head>
+<body>
+<div id="load">Modell wird geladen …</div>
+<div id="v" aria-label="Drehbares 3D-Modell"></div>
+<header>
+  <h1>DigiFunk – Vorschlag B „Stele“</h1>
+  <p>Mit dem Finger drehen, mit zwei Fingern zoomen. Ca. 324 × 118 × 151 mm, Platte 15° geneigt.</p>
+</header>
+<nav>
+  <button data-view="front">Vorn</button>
+  <button data-view="angle">Schräg</button>
+  <button data-view="side">Seite</button>
+  <button data-view="back">Hinten</button>
+  <button data-view="top">Oben</button>
+  <button id="spin" aria-pressed="false">Drehen</button>
+</nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="model.js"></script>
+<script>
+{
+  const box = document.getElementById('v');
+  const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  box.appendChild(renderer.domElement);
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(35, 1, 5, 5000);
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.target.set(0, 70, -20);
+  controls.minDistance = 250;
+  controls.maxDistance = 1400;
+  controls.maxPolarAngle = Math.PI * 0.53;
+  controls.enablePan = false;
+
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x404850, 0.75));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.75);
+  sun.position.set(-250, 420, 380);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, {left: -300, right: 300, top: 300, bottom: -300, near: 10, far: 1500});
+  scene.add(sun);
+  const rim = new THREE.DirectionalLight(0xffffff, 0.35);
+  rim.position.set(300, 200, -400);
+  scene.add(rim);
+
+  const floor = new THREE.Mesh(new THREE.CircleGeometry(420, 96),
+    new THREE.ShadowMaterial({opacity: 0.22}));
+  floor.rotation.x = -Math.PI / 2;
+  floor.receiveShadow = true;
+  scene.add(floor);
+
+  for (const part of window.MODEL || []) {
+    const g = new THREE.BufferGeometry();
+    const p = new Float32Array(part.p.length);
+    for (let i = 0; i < p.length; i++) p[i] = part.p[i] / 10;
+    g.setAttribute('position', new THREE.BufferAttribute(p, 3));
+    g.computeVertexNormals();
+    const bright = ['#f2f2f2', '#ffffff', '#cfe3ff', '#9fb8d6', '#2ecc40', '#ff4136'].includes(part.c);
+    const m = new THREE.MeshStandardMaterial({
+      color: part.c, roughness: bright ? 0.5 : 0.62, metalness: 0.05, side: THREE.DoubleSide, flatShading: true,
+      emissive: ['#2ecc40', '#ff4136', '#1f3b5c', '#cfe3ff', '#ffffff', '#9fb8d6'].includes(part.c) ? part.c : '#000000',
+      emissiveIntensity: 0.35
+    });
+    const mesh = new THREE.Mesh(g, m);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    scene.add(mesh);
+  }
+  document.getElementById('load').remove();
+
+  const views = {
+    front: [0, 95, 620], angle: [-330, 260, 470], side: [-640, 110, -10],
+    back: [80, 160, -600], top: [0, 620, 140]
+  };
+  let anim = null;
+  function goTo(name) {
+    const from = camera.position.clone(), to = new THREE.Vector3(...views[name]);
+    const t0 = performance.now(), dur = matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 700;
+    anim = now => {
+      const k = dur ? Math.min(1, (now - t0) / dur) : 1, e = k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+      camera.position.lerpVectors(from, to, e);
+      if (k >= 1) anim = null;
+    };
+  }
+  camera.position.set(...views.angle);
+
+  const spinBtn = document.getElementById('spin');
+  function setSpin(on) { controls.autoRotate = on; controls.autoRotateSpeed = 2.2; spinBtn.setAttribute('aria-pressed', on); }
+  spinBtn.addEventListener('click', () => setSpin(!controls.autoRotate));
+  document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => { setSpin(false); goTo(b.dataset.view); }));
+  controls.addEventListener('start', () => { anim = null; setSpin(false); });
+
+  function resize() {
+    const w = box.clientWidth, h = box.clientHeight;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.fov = w < h ? 55 : 35;
+    camera.updateProjectionMatrix();
+  }
+  const ro = new ResizeObserver(resize);
+  ro.observe(box);
+  resize();
+
+  renderer.setAnimationLoop(now => {
+    if (anim) anim(now);
+    controls.update();
+    renderer.render(scene, camera);
+  });
+}
+</script>
+</body>
+</html>
