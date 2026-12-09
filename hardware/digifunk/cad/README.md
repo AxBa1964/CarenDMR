@@ -45,6 +45,24 @@ Tiefe 200.
 ![Rückseite](vorschau_aufbau_rueckseite.png)
 ![Blende hinten](vorschau_aufbau_blende_hinten.png)
 
+## Gehäuse-Alternativen (Vorschlag 09.12.2026, Ansichtsmodell)
+
+`gehaeuse_alternativen_vorschau.py`: Frontblende mit allen Tastenfeld-Schablonen unverändert (Dreierblock links,
+Neunerblock und Zweierreihe rechts, Drehknopf, Display), nur die Hülle neu. Maße hinter der Blende sind
+**geschätzt**, nicht geprüft. Entscheidung offen (`docs/offene-punkte-digifunk.md`).
+
+| | Form | ca. B × T × H | Neigung |
+|---|---|---|---|
+| jetzt | Kasten | 318 × 200 × 140 | 0° |
+| A | Pult (Keil), Pi flach unter der Schräge, Lautsprechergitter oben hinten | 326 × 115 × 129 | 35° |
+| B | Stele: Platte 40 tief im Standfuß, Pi in einer Tasche hinten | 324 × 118 × 151 | 15° |
+| C | Kompakt: Kasten 120 tief, Pi hochkant hinter dem Display, Klappbügel vorn | 326 × 137 × 160 (gekippt) | 10° |
+
+![A](vorschlag_gehaeuse_A.png)
+![B](vorschlag_gehaeuse_B.png)
+![C](vorschlag_gehaeuse_C.png)
+![Seitenansichten](vorschlag_gehaeuse_vergleich.png)
+
 ## Druckmodelle (0.2.1.305)
 
 `gehaeuse.py` erzeugt alle Teile in `out_gehaeuse/` (`step/`, `stl/`, `3mf/`) und die Bilder

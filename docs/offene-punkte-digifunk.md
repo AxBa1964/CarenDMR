@@ -218,6 +218,9 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       - **Schrauben-Regel (Axel 09.12.):** große Gehäuseverbindungen mit Einschmelzmutter; kleine Teile
         (Tastenträger, Pi-Sockel, Platinen) mit **M2 selbstschneidend** (× 4 / × 6 / × 8 je nach Tiefe) – geht
         besser. Löcher dort bisher Ø 2,2 (für M2,5 gedacht), mit M2 bewährt.
+- [ ] **Gehäuse kleiner – Alternative wählen** (Vorschlag 09.12.): Blende/Tastenfeld-Schablonen bleiben, Hülle neu.
+      A Pult 35° (115 tief), B Stele 15° im Standfuß, C Kompakt 120 tief mit Klappbügel. Bilder und Maße:
+      `hardware/digifunk/cad/README.md`, Abschnitt „Gehäuse-Alternativen“. Empfehlung A. Entscheidung offen.
 - [ ] **Verdrahtung Gehäuse** (Vorschlag 09.12., `docs/DIGIFUNK_VERDRAHTUNG.md`): Widerstandsnetz „103“ am Expander
       messen, verdrahten, `i2cdetect -y 1` → 20 und 21? Melden. Danach Software: Tasten über MCP23017 lesen
       (E1/E2, INT an GPIO17/27), Front-PTT bleibt GPIO4.
