@@ -45,6 +45,30 @@ VOICE_NOTHING = "Nichts gehört."
 VOICE_CANCELLED = "Abgebrochen."
 UPDATE_UNAVAILABLE = "Update per Sprache ist auf dieser Box nicht eingerichtet."
 
+# Info dreimal kurz: Tastenhilfe (0.2.1.311). Teile werden nacheinander gesprochen;
+# jeder Tastendruck beendet die Hilfe (KeypadController).
+HELP_TAG = "hilfe"
+KEY_HELP = (
+    "Tastenhilfe. Jeder Tastendruck beendet die Hilfe.",
+    "Platz eins bis vier kurz: den Favoriten auf diesem Platz wählen. "
+    "Lang drücken: den angesagten Favoriten auf diesem Platz speichern.",
+    "Pfeil links oder rechts kurz: in den Favoriten blättern. "
+    "Doppelt drücken: den angesagten Favoriten wählen.",
+    "Plus und Minus: lauter und leiser. Beide zusammen: Automatik für die Lautstärke ein oder aus.",
+    "Die lange Leiste ist die Sendetaste. Halten zum Senden.",
+    "Info kurz: wo bin ich. Info lang: voller Status. Info doppelt: letzte Ansage wiederholen. "
+    "Info dreimal: diese Hilfe.",
+    "X kurz: wer war das. X doppelt: Funknetz wechseln. "
+    "X halten und Ziffern drücken: Talkgroup-Nummer eingeben.",
+    "Großer Kreis kurz: Empfang stumm oder wieder an. Dreimal: Adresse der Web-Verwaltung. "
+    "Drei Sekunden halten: Box ausschalten.",
+    "Tasten zusammen. Info und Kreis: WLAN-Einrichtung. "
+    "Platz eins und Kreis halten: Neustart. Platz vier und Kreis halten: Fernwartung. "
+    "X und Info halten: angesagten Favoriten löschen. "
+    "Pfeil links und rechts zusammen halten: Sprachbefehl.",
+    "Ende der Hilfe.",
+)
+
 REBOOT_HINT = "Neustart. Zum Bestätigen beide Tasten 3 Sekunden weiter halten."
 REBOOT_MESSAGE = ("Die Box startet neu. Das dauert etwa eine Minute, "
                   "danach meldet sie sich wieder.")
@@ -237,6 +261,22 @@ class BoxKeypadActions:
         if mode == "name":
             return name
         return f"{name}, {tg}"
+
+    # ------------------------------------------------- Tastenhilfe (Info dreimal, 0.2.1.311)
+    def key_help(self) -> None:
+        """Info dreimal kurz: alle Tasten und Griffe ansagen."""
+        sequence = getattr(self._say, "announce_sequence", None)
+        if callable(sequence):
+            sequence(KEY_HELP, tag=HELP_TAG)
+        else:
+            self._say.announce(" ".join(KEY_HELP))
+
+    def help_running(self) -> bool:
+        active = getattr(self._say, "tag_active", None)
+        return bool(active(HELP_TAG)) if callable(active) else False
+
+    def stop_help(self) -> None:
+        self._say.silence()
 
     # ------------------------------------------- Fernwartung (Platz 4 + Kreis, 0.2.1.310)
     @property

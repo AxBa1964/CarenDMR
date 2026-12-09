@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.310
+# CarenDMR 0.2.1.311
+
+Box: Tastenhilfe – Info dreimal kurz liest alle Tasten und Griffe vor, jeder Tastendruck beendet sie.
+
+Aus 0.2.1.310:
 
 Box: Fernwartung über Tailscale (Platz 4 + Kreis 3 s, Funk so lange aus) und Seite „Diagnose“ in der Web-Verwaltung.
 

@@ -1,6 +1,6 @@
 # CarenDMR-Box – Handbuch
 
-Stand: Version 0.2.1.310 (09.12.2026). Gilt für die gebaute Box mit 12 Tasten
+Stand: Version 0.2.1.311 (09.12.2026). Gilt für die gebaute Box mit 12 Tasten
 auf dem Raspberry Pi 4B.
 
 Die CarenDMR-Box ist ein eigenständiger DMR-Client ohne Bildschirm. Sie geht
@@ -57,7 +57,7 @@ Auf dem Tastenfeld liegen 12 Tasten:
 - **◀ und ▶** – Pfeile links und rechts, zum Blättern in den Favoriten;
   zusammen gehalten die Sprechtaste für Sprachbefehle.
 - **+ und −** – lauter und leiser.
-- **• Info** – Auskunft: Wo bin ich, Status.
+- **• Info** – Auskunft: Wo bin ich, Status, Tastenhilfe.
 - **X** – Wer war das, Netz wechseln, Talkgroup-Nummer eingeben.
 - **◯ großer Kreis** – Empfang stumm, Herunterfahren, Web-Adresse.
 
@@ -309,6 +309,13 @@ Platz 2 (Ziffer 2) drücken, X loslassen.
 - **Info lang – voller Status:** Version, WLAN-Name, IP-Adresse,
   Adresse der Web-Verwaltung.
 - **Info doppelt:** letzte Ansage wiederholen.
+- **Info dreimal kurz – Tastenhilfe:** Die Box liest alle Tasten und
+  Tastengriffe vor: die vier Plätze, Blättern, Lauter/Leiser, Senden, Info, X,
+  großer Kreis und die Griffe mit zwei Tasten (WLAN-Einrichtung, Neustart,
+  Fernwartung, Favorit löschen, Sprachbefehl). **Jeder Tastendruck beendet die
+  Hilfe** – dieser Druck löst sonst nichts aus, auch die PTT sendet dabei nicht.
+  Weil Info jetzt auch dreimal kennt, kommt „Info doppelt“ einen kurzen Moment
+  später.
 - **X kurz – „Wer war das?“:** Wer gerade spricht („Es spricht …“) oder wer
   zuletzt zu hören war, mit Name, Ort und wie lange das her ist
   („Zuletzt gehört: …“). Das Rufzeichen wird auf Wunsch im
@@ -578,6 +585,7 @@ Tipps:
 - Info kurz: Wo bin ich
 - Info lang: voller Status
 - Info doppelt: letzte Ansage wiederholen
+- Info dreimal: Tastenhilfe (jeder Tastendruck beendet sie)
 - X kurz: Wer war das?
 - X doppelt: Netz wechseln DMR / FM
 - X halten: Talkgroup-Nummer eingeben

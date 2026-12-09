@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.1.311 – Box: Tastenhilfe (Info dreimal kurz)
+
+Axel 09.12.2026: Die Box liest auf Wunsch alle Tasten und Griffe vor – die vier Plätze, Blättern, Lauter/Leiser,
+Senden, Info, X, großer Kreis (Ausschalten …) und die Griffe mit zwei Tasten (WLAN, Neustart, Fernwartung, Favorit
+löschen, Sprachbefehl). **Info dreimal kurz** startet sie; die Hilfe wird in Teilen gesprochen. **Jeder
+Tastendruck beendet die Hilfe** und löst sonst nichts aus (auch die PTT sendet dabei nicht).
+
+- `Announcer.announce_sequence(…, tag=)` / `tag_active()`; `BoxKeypadActions.key_help/help_running/stop_help`;
+  `KeypadController` verschluckt den beendenden Tastendruck samt Loslassen.
+- Info kennt jetzt dreimal: „Info doppelt“ (wiederholen) kommt erst nach dem Doppelklick-Fenster (0,35 s);
+  Test `tests/test_keypad_gestures_021117.py` angepasst.
+- Handbuch (Abschnitt 8 und Kurzübersicht), Kurzanleitung (PDF); Erzeuger jetzt im Repo:
+  `packaging/make_box_kurzanleitung.py`.
+- Tests: `tests/test_box_tastenhilfe_021311.py`.
+
 ## 0.2.1.310 – Box: Fernwartung über Tailscale und Diagnose-Seite
 
 Axel 09.12.2026 („Platz 4 + Kreis passt, jetzt umsetzen“), Schritt 1 von 2 (Sprechverbindung folgt):
