@@ -161,6 +161,9 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
+- [ ] **Passwort einblenden (09.12.):** bei Schlüssel-/Passwort-Eingaben Knopf „Anzeigen“ (Klartext ein/aus), damit
+      man Tippfehler sieht. Fehlt in `TextDialog` (`carendmr/digifunk/dialogs.py`, `secret=True`): QRZ.com-API-Schlüssel,
+      QRZ-Passwort, Web-Passwort. Vorbild: Tastatur-Dialog der Ersteinrichtung (`keyboard.py`, „kbd.show“).
 - [ ] **Recherche DE-Reflektoren mit Räumen (07.12.):** Von ~95 DE-Einträgen der Weltliste haben nur 26200
       (pYSFReflector3, 54 erlaubte Räume, 26 mit Namen) eine Raum-Schnittstelle. Viele DE-Reflektoren sind dort Räume
       (37 Nordsee, 41 Köln-Aachen, 42 Chaoswelle, 57 Siegerland, 66 HessenFM, 67 N-Schwarzwald, 78 Ramses …; 26268
