@@ -246,6 +246,12 @@ class ResidentPiperVoice:
         self._player(audio, rate, stop)
 
 
+class _TaggedText(str):
+    """Ansage-Text mit Kennung (z. B. „hilfe"), damit man erkennt, ob sie noch läuft."""
+
+    tag: str = ""
+
+
 class Announcer:
     """Spricht Texte nacheinander; jeder neue Text unterbricht den laufenden.
 
@@ -266,6 +272,7 @@ class Announcer:
         self._last_text = ""
         self._synchronous = synchronous
         self._speaking = False
+        self._current_tag = ""
         self._stop = threading.Event()
         if synchronous:
             self._queue = None
@@ -287,6 +294,35 @@ class Announcer:
             self._stop.set()
             self._drain()
         self._queue.put(text)
+
+    def announce_sequence(self, texts, *, tag: str) -> None:
+        """Mehrere Ansagen am Stück (z. B. die Tastenhilfe), unterbricht Laufendes.
+
+        Jeder Teil trägt ``tag``; ``tag_active(tag)`` sagt, ob davon noch etwas
+        gesprochen wird oder wartet.
+        """
+        parts = [t for t in texts if t]
+        for index, text in enumerate(parts):
+            item = _TaggedText(text)
+            item.tag = tag
+            if self._synchronous:
+                self._last_text = text
+                self._stop.clear()
+                self._speak(item)
+                continue
+            if index == 0:
+                self._stop.set()
+                self._drain()
+            self._last_text = text
+            self._queue.put(item)
+
+    def tag_active(self, tag: str) -> bool:
+        if self._speaking and self._current_tag == tag:
+            return True
+        if self._queue is None:
+            return False
+        with self._queue.mutex:
+            return any(getattr(item, "tag", "") == tag for item in self._queue.queue)
 
     @property
     def busy(self) -> bool:
@@ -370,11 +406,13 @@ class Announcer:
                 self._queue.task_done()
 
     def _speak(self, text: str) -> None:
+        self._current_tag = getattr(text, "tag", "")
         self._speaking = True
         try:
-            self._speak_now(text)
+            self._speak_now(str(text))
         finally:
             self._speaking = False
+            self._current_tag = ""
 
     def _speak_now(self, text: str) -> None:
         if self.on_speaking is not None:

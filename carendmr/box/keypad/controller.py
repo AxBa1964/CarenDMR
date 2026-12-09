@@ -83,7 +83,8 @@ def default_key_configs() -> dict[str, KeyConfig]:
     configs[NEXT] = KeyConfig(has_double=True)
     configs[LOUDER] = KeyConfig()                            # nur kurz
     configs[QUIETER] = KeyConfig()
-    configs[INFO] = KeyConfig(has_long=True, has_double=True)
+    # Info: kurz wo bin ich, lang Status, doppelt wiederholen, dreimal Tastenhilfe (0.2.1.311).
+    configs[INFO] = KeyConfig(has_long=True, has_double=True, has_triple=True)
     configs[X] = KeyConfig(has_long=True, has_double=True)  # kurz wer, doppelt Netz, halten Nummer
     # Großer Kreis: lang (3 s) Herunterfahren, dreimal kurz = Web-Verwaltung starten.
     configs[POWER] = KeyConfig(has_long=True, has_triple=True, long_seconds=POWER_LONG_SECONDS)
@@ -134,6 +135,8 @@ class KeypadController:
         self._entry: str | None = None
         # Während der Eingabe gedrückte Tasten – ihr Loslassen wird verschluckt.
         self._entry_keys: set[str] = set()
+        # Tasten, die die Tastenhilfe beendet haben – ihr Loslassen wird verschluckt.
+        self._help_keys: set[str] = set()
 
     def _build_dispatch(self) -> dict[tuple[str, Gesture], Callable[[], None]]:
         a = self._actions
@@ -149,6 +152,7 @@ class KeypadController:
             (INFO, Gesture.SHORT): a.where_am_i,
             (INFO, Gesture.LONG): a.full_status,
             (INFO, Gesture.DOUBLE): a.repeat_last,
+            (INFO, Gesture.TRIPLE): lambda: getattr(a, "key_help", lambda: None)(),
             (X, Gesture.SHORT): a.who_was_that,
             (X, Gesture.DOUBLE): a.switch_network,
             (X, Gesture.LONG): self._start_entry,
@@ -231,8 +235,33 @@ class KeypadController:
             logging.getLogger("carendmr.box.keypad").exception("Fehler bei der Nummerneingabe")
         return True
 
+    # ------------------------------------------------- Tastenhilfe (Info dreimal)
+    def _help_feed(self, key: str, pressed: bool) -> bool:
+        """Jeder Tastendruck beendet eine laufende Tastenhilfe – und tut sonst nichts."""
+        if not pressed:
+            if key in self._help_keys:
+                self._help_keys.discard(key)
+                return True
+            return False
+        # Nur echte Methoden fragen (Test-Doubles mit __getattr__ zählen sonst jeden Aufruf).
+        if not callable(getattr(type(self._actions), "help_running", None)):
+            return False
+        try:
+            active = bool(self._actions.help_running())
+        except Exception:
+            active = False
+        if not active:
+            return False
+        self._help_keys.add(key)
+        stop = getattr(self._actions, "stop_help", None)
+        if callable(stop):
+            stop()
+        return True
+
     # Von der Tastenquelle aufgerufen:
     def feed(self, key: str, pressed: bool, now: float) -> None:
+        if self._help_feed(key, pressed):
+            return
         if self._entry_feed(key, pressed):
             return
         self._recognizer.feed(key, pressed, now)

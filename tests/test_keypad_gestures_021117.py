@@ -163,10 +163,12 @@ def test_dispatch_info_three_gestures():
     c.feed(INFO, True, 1.0)
     c.tick(1.8)
     c.feed(INFO, False, 1.9)
-    # doppelt → repeat_last
+    # doppelt → repeat_last (seit 0.2.1.311 nach dem Fenster, weil dreimal = Tastenhilfe)
     c.feed(INFO, True, 3.0)
     c.feed(INFO, False, 3.05)
     c.feed(INFO, True, 3.2)
+    c.feed(INFO, False, 3.25)
+    c.tick(3.7)
     assert spy.calls == [("where_am_i",), ("full_status",), ("repeat_last",)]
 
 
