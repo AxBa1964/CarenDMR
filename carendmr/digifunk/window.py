@@ -23,6 +23,8 @@ from PySide6.QtWidgets import (
     QMainWindow,
     QPushButton,
     QFrame,
+    QScrollArea,
+    QScroller,
     QSizePolicy,
     QStackedWidget,
     QToolButton,
@@ -39,6 +41,7 @@ from carendmr.digifunk.look import apply_look, ui_icon
 from carendmr.digifunk.panel import Panel, PanelEvent
 from carendmr.digifunk.radio import VOLUME_MAX, Channel, DigiFunkRadio, RadioStatus, format_age
 from carendmr.digifunk.settings import LastChannel, SettingsStore
+from carendmr.digifunk.tx_warning import format_tx_time
 from carendmr.digifunk.style import MAX_TALKGROUP_DIGITS, STYLE, TOUCH_HEIGHT  # noqa: F401
 
 from carendmr.version import get_version
@@ -50,6 +53,7 @@ MAIN_TAB_WIDTH = 44         # Reiter links am unteren Block der Hauptansicht (0.
 REC_BUTTON_SIZE = 40        # Aufnahme-Knopf in der Statusleiste (0.2.1.275)
 REC_BLINK_SECONDS = 0.6
 RECENT_ROWS = 3             # „Zuletzt gehört“ in der Hauptansicht (Wunsch 06.12.: passt in 600 px)
+HISTORY_ROWS = 30           # Verlauf: so viele Zeilen per Wischen erreichbar (Wunsch 09.12., 0.2.1.308)
 ROUNDS_CHECK_SECONDS = 15.0  # Funkrunden: so oft auf fällige Erinnerung/Start prüfen
 NIGHT_CHECK_SECONDS = 20.0   # Nachtbetrieb: so oft auf Beginn/Ende prüfen
 PANEL_MS = 40               # Bedienfeld abholen und LEDs blinken lassen
@@ -143,6 +147,23 @@ def menu_status_text(status: RadioStatus | None, language: str) -> str:
         parts.append(channel_prefix(status.network, status.channel.talkgroup))
     parts.append(tr("mute", language) if status.muted else f"VOL {status.volume}")
     return " · ".join(parts)
+
+
+class TabButton(QToolButton):
+    """Reiter-Knopf; Doppeltippen ruft ``on_double`` (Uhr → Verlauf im Vollbild, 0.2.1.308).
+
+    Einfaches Tippen wählt den Reiter sofort wie bisher – das zweite Tippen des
+    Doppeltippens wählt denselben Reiter noch einmal und ändert daher nichts.
+    """
+
+    def __init__(self, parent: QWidget | None = None) -> None:
+        super().__init__(parent)
+        self.on_double: Callable[[], None] | None = None
+
+    def mouseDoubleClickEvent(self, event) -> None:  # noqa: N802
+        super().mouseDoubleClickEvent(event)
+        if self.on_double is not None:
+            self.on_double()
 
 
 class MenuTile(QToolButton):
@@ -461,6 +482,18 @@ class DigiFunkWindow(QMainWindow):
         self.record_button.clicked.connect(lambda: self.trigger(Action.RECORD))
         top.addWidget(self.record_button)
         top.addSpacing(8)
+        # QSO loggen (Wunsch 08.12., 0.2.1.308): Diskette neben der Aufnahme, gleiche Größe
+        self.log_button = QPushButton()
+        self.log_button.setObjectName("logbutton")
+        self.log_button.setIcon(ui_icon("save"))
+        self.log_button.setIconSize(QSize(24, 24))
+        self.log_button.setFixedSize(REC_BUTTON_SIZE, REC_BUTTON_SIZE)
+        self.log_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.log_button.setAccessibleName(tr("log.button", self.language))
+        self.log_button.setToolTip(tr("log.button", self.language))
+        self.log_button.clicked.connect(lambda: self.trigger(Action.LOG_QSO))
+        top.addWidget(self.log_button)
+        top.addSpacing(8)
         top.addWidget(self.clock_label)
         top.addWidget(self.menu_button)
         layout.addWidget(top_bar)
@@ -501,13 +534,14 @@ class DigiFunkWindow(QMainWindow):
         self.station_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         layout.addWidget(self.station_label)
 
-        # Verlauf als eigener Block (Wunsch 06.12.): Kopf mit Uhr, je Station eine Zeile,
-        # höchstens RECENT_ROWS – sonst passt die Hauptansicht nicht in 600 px.
+        # Verlauf als eigener Block (Wunsch 06.12.): Kopf mit Uhr, je Station eine Zeile.
+        # 0.2.1.308 (Wunsch 09.12.): sichtbar bleiben etwa RECENT_ROWS Zeilen (600 px), der Bereich
+        # lässt sich mit dem Finger schieben – bis HISTORY_ROWS Stationen zurück.
         history = QFrame()
         history.setObjectName("history")
-        history_layout = QGridLayout(history)
-        history_layout.setContentsMargins(12, 6, 12, 6)
-        history_layout.setVerticalSpacing(2)
+        history_outer = QVBoxLayout(history)
+        history_outer.setContentsMargins(12, 6, 12, 6)
+        history_outer.setSpacing(2)
         head = QHBoxLayout()
         clock = QLabel()
         clock.setPixmap(ui_icon("clock").pixmap(22, 22))
@@ -516,18 +550,38 @@ class DigiFunkWindow(QMainWindow):
         self.recent_label.setObjectName("historyhead")
         head.addWidget(clock)
         head.addWidget(self.recent_label, 1)
-        history_layout.addLayout(head, 0, 0, 1, 2)
+        history_outer.addLayout(head)
+        self.recent_area = QScrollArea()
+        self.recent_area.setObjectName("historyarea")
+        self.recent_area.setFrameShape(QFrame.Shape.NoFrame)
+        self.recent_area.setWidgetResizable(True)
+        self.recent_area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.recent_area.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.recent_area.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.recent_area.setMinimumHeight(0)
+        rows_widget = QWidget()
+        rows_widget.setObjectName("historyrows")
+        history_layout = QGridLayout(rows_widget)
+        history_layout.setContentsMargins(0, 0, 0, 0)
+        history_layout.setVerticalSpacing(2)
         self.recent_rows: list[tuple[QLabel, QLabel]] = []
-        for row in range(RECENT_ROWS):
+        for row in range(HISTORY_ROWS):
             name, age = QLabel(), QLabel()
             age.setObjectName("historyage")
             age.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             name.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
-            history_layout.addWidget(name, row + 1, 0)
-            history_layout.addWidget(age, row + 1, 1)
+            history_layout.addWidget(name, row, 0)
+            history_layout.addWidget(age, row, 1)
             self.recent_rows.append((name, age))
         history_layout.setColumnStretch(0, 1)
-        history_layout.setRowStretch(RECENT_ROWS + 1, 1)
+        history_layout.setRowStretch(HISTORY_ROWS, 1)
+        self.recent_area.setWidget(rows_widget)
+        self.recent_area.viewport().setAutoFillBackground(False)
+        try:
+            QScroller.grabGesture(self.recent_area.viewport(), QScroller.ScrollerGestureType.LeftMouseButtonGesture)
+        except Exception:  # Touch-Schieben ist Komfort, kein Muss
+            pass
+        history_outer.addWidget(self.recent_area, 1)
         # 0.2.1.278: Reiter links am unteren Block – 1 „Zuletzt gehört“, 2 „Spektrum“ (Wunsch 07.12.)
         from carendmr.digifunk.spectrum_view import SpectrumView
 
@@ -544,7 +598,7 @@ class DigiFunkWindow(QMainWindow):
         tabs.setSpacing(6)
         self.tab_buttons: dict[str, QToolButton] = {}
         for key, icon in (("recent", ui_icon("clock")), ("spectrum", tile_icon("activity"))):
-            button = QToolButton()
+            button = TabButton()
             button.setObjectName("maintab")
             button.setIcon(icon)
             button.setIconSize(QSize(26, 26))
@@ -555,6 +609,7 @@ class DigiFunkWindow(QMainWindow):
             button.clicked.connect(lambda _=False, k=key: self.set_main_tab(k))
             tabs.addWidget(button, 1)
             self.tab_buttons[key] = button
+        self.tab_buttons["recent"].on_double = self.open_history   # Doppeltippen: Verlauf (Wunsch 09.12.)
         lower = QHBoxLayout()
         lower.setSpacing(6)
         lower.addLayout(tabs)
@@ -1423,6 +1478,23 @@ class DigiFunkWindow(QMainWindow):
                 channels = ()
         return spectrum_talkgroups(self.settings.settings.spectrum_talkgroups, channels)
 
+    def open_history(self) -> None:
+        """Verlauf „Zuletzt gehört“ im Vollbild; „Zurück“ führt auf den Reiter Zuletzt gehört."""
+        from carendmr.digifunk import pages
+
+        lang = self.language
+        self.set_main_tab("recent")
+
+        def describe(heard) -> str:
+            return " ".join(part for part in (heard.callsign, self.room_text(heard, lang, short=True),
+                                              heard.name, heard.city, heard.country) if part)
+
+        page = pages.HistoryPage(self, lang, self.radio.recent, describe, count=HISTORY_ROWS)
+        page.show_fullscreen_like(self)
+        page.exec()
+        self.set_main_tab("recent")
+        self.refresh()
+
     def set_main_tab(self, tab: str) -> None:
         """Reiter des unteren Blocks wählen; das Spektrum braucht den Feed, solange es sichtbar ist."""
         tab = "spectrum" if tab == "spectrum" else "recent"
@@ -1445,6 +1517,7 @@ class DigiFunkWindow(QMainWindow):
             name = tr(f"tab.{key}", lang)
             button.setToolTip(name)
             button.setAccessibleName(name)
+        self.tab_buttons["recent"].setAccessibleDescription(tr("tab.history_hint", lang))
         if index == 1:
             if self.radio.network == "ysf":
                 self.spectrum_view.set_bars(self.ysf_spectrum_bars(), lang)
@@ -2022,7 +2095,7 @@ class DigiFunkWindow(QMainWindow):
         import time
 
         self.apply_call_filter()
-        status = self.radio.status(recent_count=RECENT_ROWS)
+        status = self.radio.status(recent_count=HISTORY_ROWS)
         self._last_status = status
         self._tx_remaining = self.tx_warning.update(status.transmitting)
         lang = self.language
@@ -2222,6 +2295,9 @@ class DigiFunkWindow(QMainWindow):
         if status.transmitting:
             self.call_label.setProperty("active", "tx")
             text = f"▲ {tr('state.transmitting', lang)}"
+            elapsed = self.tx_warning.elapsed()     # laufende Sendezeit (Wunsch 09.12., kein Limit)
+            if elapsed is not None:
+                text += f"   {format_tx_time(elapsed)}"
             if self._tx_remaining is not None:      # Vorwarnung: Restzeit anzeigen
                 text += " · " + tr("tx.remaining", lang, seconds=int(self._tx_remaining + 0.999))
             self.call_label.setText(text)
@@ -2245,7 +2321,7 @@ class DigiFunkWindow(QMainWindow):
         self.call_label.style().unpolish(self.call_label)
         self.call_label.style().polish(self.call_label)
 
-        recent = tuple(status.recent)[:RECENT_ROWS]
+        recent = tuple(status.recent)[:HISTORY_ROWS]
         self.recent_label.setText(tr("last_heard", lang) if recent
                                   else f"{tr('last_heard', lang)}: {tr('nobody_heard', lang)}")
         for index, (name, age) in enumerate(self.recent_rows):
@@ -2254,6 +2330,8 @@ class DigiFunkWindow(QMainWindow):
                                                     heard.name, heard.city) if part)
                          if heard else "")
             age.setText(format_age(heard.seconds, lang) if heard else "")
+            name.setVisible(heard is not None or index < RECENT_ROWS)   # leere Zeilen nicht schiebbar
+            age.setVisible(heard is not None or index < RECENT_ROWS)
 
         self.render_lower(lang)
 

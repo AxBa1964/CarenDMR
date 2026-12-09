@@ -78,6 +78,7 @@ KEY_ICONS: dict[str, str] = {
     "set.server_on": "server", "set.server_off": "server", "set.server_unsupported": "server",
     # Spektrum (0.2.1.278/284): Knopf auf Aktivität mit Balken-Symbol, damit er auffällt
     "spec.list": "spectrum", "spec.add": "add", "spec.remove": "delete", "spec.reset": "reset",
+    "spec.up": "up", "spec.down": "down",
     "guard.alert_on": "bell", "guard.alert_off": "bell", "guard.home_on": "home", "guard.home_off": "home",
     "guard.speech_on": "voice", "guard.speech_off": "voice",
     "spec.confirm_on": "question", "spec.confirm_off": "question",

@@ -2067,6 +2067,88 @@ class WaterfallView(QWidget):
         painter.end()
 
 
+def heard_clock(seconds_ago: float, now=None) -> str:
+    """Uhrzeit des Durchgangs „HH:MM“ aus dem Alter in Sekunden (Verlauf, 0.2.1.308)."""
+    from datetime import datetime, timedelta
+
+    now = now or datetime.now()
+    return (now - timedelta(seconds=max(0.0, float(seconds_ago)))).strftime("%H:%M")
+
+
+class HistoryPage(Page):
+    """Verlauf „Zuletzt gehört“ im Vollbild (Wunsch 09.12., 0.2.1.308): Doppeltippen auf die Uhr.
+
+    Läuft live weiter (neueste Station oben), Liste mit dem Finger schiebbar, „Zurück“ unten.
+    """
+
+    TILE = "logbook"
+    REFRESH_MS = 1000
+
+    def __init__(self, parent: QWidget | None, language: str, recent: Callable[[int], tuple],
+                 describe: Callable[[object], str], *, count: int = 30) -> None:
+        super().__init__(parent, language, tr("page.history", language))
+        self.recent_source = recent
+        self.describe = describe
+        self.count = count
+        left = QVBoxLayout()
+        self.list_area, self.list_column = make_scroll(left)
+        self.empty_label = QLabel(tr("nobody_heard", language))
+        self.empty_label.setObjectName("hint")
+        self.list_column.addWidget(self.empty_label)
+        self.rows: list[tuple[QLabel, QLabel]] = []
+        grid_widget = QWidget()
+        grid = QGridLayout(grid_widget)
+        grid.setContentsMargins(0, 0, 0, 0)
+        grid.setVerticalSpacing(6)
+        for index in range(count):
+            text, age = QLabel(), QLabel()
+            age.setObjectName("historyage")
+            text.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+            grid.addWidget(text, index, 0)
+            grid.addWidget(age, index, 1)
+            self.rows.append((text, age))
+        grid.setColumnStretch(0, 1)
+        self.list_column.addWidget(grid_widget)
+        self.list_column.addStretch(1)
+        self.body.addLayout(left, 1)
+        self._timer = QTimer(self)
+        self._timer.timeout.connect(self.refresh_rows)
+        self._timer.start(self.REFRESH_MS)
+        self.refresh_rows()
+
+    def entries(self) -> tuple:
+        try:
+            return tuple(self.recent_source(self.count) or ())[: self.count]
+        except Exception as error:
+            _log.warning("Verlauf nicht lesbar: %s", error)
+            return ()
+
+    def refresh_rows(self) -> None:
+        from carendmr.digifunk.radio import format_age
+
+        entries = self.entries()
+        self.empty_label.setVisible(not entries)
+        for index, (text, age) in enumerate(self.rows):
+            heard = entries[index] if index < len(entries) else None
+            text.setVisible(heard is not None)
+            age.setVisible(heard is not None)
+            if heard is None:
+                continue
+            try:
+                line = f"{heard_clock(heard.seconds)}   {self.describe(heard)}"
+            except Exception:
+                line = f"{heard_clock(heard.seconds)}   {getattr(heard, 'callsign', '')}"
+            if text.text() != line:
+                text.setText(line)
+            label = format_age(heard.seconds, self.language)
+            if age.text() != label:
+                age.setText(label)
+
+    def done(self, result: int) -> None:  # noqa: D401 – Timer beim Schließen anhalten
+        self._timer.stop()
+        super().done(result)
+
+
 class SpectrumListPage(Page):
     """Aktivität → Spektrum-TGs: welche TGs das Spektrum der Hauptansicht zeigt (0.2.1.278)."""
 
@@ -2094,6 +2176,11 @@ class SpectrumListPage(Page):
         self.remove_button.clicked.connect(self.remove_current)
         self.reset_button = QPushButton(tr("spec.reset", language))
         self.reset_button.clicked.connect(self.reset)
+        # Reihenfolge ändern (Wunsch 08.12., 0.2.1.308): gewählte TG nach oben / unten
+        self.up_button = QPushButton(tr("spec.up", language))
+        self.up_button.clicked.connect(lambda: self.move_current(-1))
+        self.down_button = QPushButton(tr("spec.down", language))
+        self.down_button.clicked.connect(lambda: self.move_current(1))
         hint = QLabel(tr("spec.hint", language))
         hint.setObjectName("hint")
         hint.setWordWrap(True)
@@ -2113,7 +2200,8 @@ class SpectrumListPage(Page):
         guard_hint = QLabel(tr("guard.hint", language))
         guard_hint.setObjectName("hint")
         guard_hint.setWordWrap(True)
-        for widget in (self.alert_button, self.home_button, self.speech_button, self.confirm_button,
+        for widget in (self.up_button, self.down_button, self.alert_button, self.home_button,
+                       self.speech_button, self.confirm_button,
                        self.add_button, self.remove_button, self.reset_button, guard_hint, hint):
             side.addWidget(widget)
         side.addStretch(1)
@@ -2152,6 +2240,7 @@ class SpectrumListPage(Page):
         self.source_label.setText("" if own else tr("spec.using_favorites", self.language))
         self.remove_button.setEnabled(self.selected is not None)
         self.reset_button.setEnabled(own)
+        self.update_move_buttons()
         self.update_guard_buttons()
 
     def name_of(self, talkgroup: int) -> str:
@@ -2252,7 +2341,37 @@ class SpectrumListPage(Page):
         for i, button in enumerate(self.list_buttons):
             button.setChecked(i == index)
         self.remove_button.setEnabled(True)
+        self.update_move_buttons()
         self.update_guard_buttons()
+
+    def update_move_buttons(self) -> None:
+        count = len(self.talkgroups())
+        index = self.selected if self.selected is not None and 0 <= self.selected < count else None
+        self.up_button.setEnabled(index is not None and index > 0)
+        self.down_button.setEnabled(index is not None and index < count - 1)
+
+    def move_current(self, step: int) -> None:
+        """Gewählte TG verschieben; aus „wie Meine Gruppen“ wird dabei eine eigene Liste."""
+        from carendmr.digifunk.spectrum import move_talkgroup
+
+        if self.selected is None:
+            return
+        talkgroups, index = move_talkgroup(self.talkgroups(), self.selected, step)
+        if index == self.selected:
+            return
+        self.selected = index
+        self._store(talkgroups)
+        if 0 <= index < len(self.list_buttons):
+            self.ensure_visible(self.list_buttons[index])
+
+    def ensure_visible(self, button: QPushButton) -> None:
+        """Nach dem Neuaufbau sichtbar halten (erst nach dem Layout, daher kurz verzögert)."""
+        def scroll() -> None:
+            try:
+                self.list_area.ensureWidgetVisible(button)
+            except RuntimeError:              # Knopf inzwischen ersetzt
+                pass
+        QTimer.singleShot(0, scroll)
 
     def _store(self, talkgroups) -> None:
         from carendmr.digifunk.spectrum import parse_talkgroups

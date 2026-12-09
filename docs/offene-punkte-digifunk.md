@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
-Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 08.12.2026,
-Version 0.2.1.307. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 09.12.2026,
+Version 0.2.1.308. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -15,6 +15,9 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 ## 1. Pi-Tests (Nutzer)
 
+- [ ] **0.2.1.308 Wünsche 1–4:** Senden → läuft „▲ sendet 0:00 …“ mit? Spektrum-TGs: TG wählen, „Nach oben/unten“ →
+      Balken in neuer Reihenfolge? Diskette oben neben ● → Rückfrage, QSO im Logbuch? „Zuletzt gehört“ wischen (bis 30),
+      Doppeltippen auf die Uhr → Verlauf im Vollbild, „Zurück“; einfaches Tippen wechselt weiter ohne Verzögerung?
 Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.venv/bin/python main.py --digifunk`.
 
 - [ ] **0.2.1.303 YSF wie am Funkgerät (statt 0.2.1.302):** im YSF-Netz Menü → Meine Gruppen: kein Zeitschlitz,
@@ -158,21 +161,6 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **Sendezeit anzeigen (09.12., erstes QSO):** beim Senden neben dem roten „Senden“ die laufende Zeit (0:00 …)
-      zeigen – manche TGs schneiden nach ca. 1 min ab. Vorhanden: Vorwarnung (`tx_warning.py`, Ton + „noch … s“) nur
-      kurz vor dem eigenen Sendezeitlimit; das Limit ist in DigiFunk nur angezeigt (Einstellungen), nicht einstellbar.
-      Entschieden 09.12.: **nur die laufende Uhr**, kein pauschales Limit (TG-Grenzen sind unterschiedlich/unbekannt).
-- [ ] **Spektrum-TGs verschieben (08.12.):** Menü → Aktivität → „Spektrum-TGs …“ (`SpectrumListPage` in
-      `carendmr/digifunk/pages.py`): bisher nur Hinzufügen/Entfernen und Merker (melden, Hauskanal …); Reihenfolge
-      der TGs (= Reihenfolge der Balken) per Touch ändern können, z. B. Knöpfe „nach oben“/„nach unten“ für die gewählte TG.
-- [ ] **Knopf „QSO loggen“ in der Statusleiste (08.12.):** neben dem Aufnahme-Knopf ● oben ein Speicher-Symbol
-      (Diskette), das die aktuelle bzw. zuletzt gehörte Station ins Logbuch speichert. Vorhanden: `log_last_qso()` in
-      `carendmr/digifunk/window.py` (Rückfrage, ADIF `data/digifunk_qsos.adi`, UDP an HRD, QRZ.com) – nur Knopf fehlt.
-- [ ] **„Zuletzt gehört“ mit Verlauf (09.12.):** auf belebten TGs (91 World) verschwinden die 3 Zeilen zu schnell.
-      Hauptansicht behält 3 sichtbare Zeilen (`RECENT_ROWS`, 600 px), Block aber per Wischen scrollbar mit z. B. den
-      letzten 30 Stationen (Rufzeichen + Uhrzeit wie jetzt). Entschieden 09.12.: einfaches Antippen der Uhr bleibt
-      Reiterwechsel Zuletzt gehört ↔ Spektrum; **Doppeltippen auf die Uhr** öffnet die Vollbild-Liste (läuft live
-      weiter, oben die aktuelle Station; Seite wie die anderen mit „Zurück“ unten → Hauptansicht, Reiter Zuletzt gehört).
 - [ ] **Recherche DE-Reflektoren mit Räumen (07.12.):** Von ~95 DE-Einträgen der Weltliste haben nur 26200
       (pYSFReflector3, 54 erlaubte Räume, 26 mit Namen) eine Raum-Schnittstelle. Viele DE-Reflektoren sind dort Räume
       (37 Nordsee, 41 Köln-Aachen, 42 Chaoswelle, 57 Siegerland, 66 HessenFM, 67 N-Schwarzwald, 78 Ramses …; 26268

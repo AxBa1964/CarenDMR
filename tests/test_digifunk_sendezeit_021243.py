@@ -97,10 +97,10 @@ def test_window_shows_remaining_time_and_plays_tone(qt, tmp_path):  # noqa: F811
     window.tx_warning = TxWarning(radio.tx_limit_seconds, lambda: window.settings.settings.tx_warning_seconds,
                                   tone=lambda: tones.append(True), clock=clock)
     window.ptt_down()
-    assert window.call_label.text() == "▲ sendet"
+    assert window.call_label.text() == "▲ sendet   0:00"            # 0.2.1.308: laufende Sendezeit
     clock.now += 22
     window.refresh()
-    assert window.call_label.text() == "▲ sendet · noch 8 s"
+    assert window.call_label.text() == "▲ sendet   0:22 · noch 8 s"
     assert tones == [True]
     window.ptt_up()
     assert not window.tx_warning.active

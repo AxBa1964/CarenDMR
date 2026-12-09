@@ -23,6 +23,13 @@ TONE_GAP = 0.08
 TONE_LEVEL = 0.25
 
 
+
+def format_tx_time(seconds: float) -> str:
+    """Laufende Sendezeit „m:ss“ (0.2.1.308)."""
+    total = max(0, int(seconds))
+    return f"{total // 60}:{total % 60:02d}"
+
+
 class TxWarning:
     """Wacht während des Sendens; ``update`` wird regelmäßig von der Oberfläche gerufen."""
 
@@ -49,6 +56,12 @@ class TxWarning:
     @property
     def active(self) -> bool:
         return self._started is not None
+
+    def elapsed(self) -> float | None:
+        """Sekunden seit Beginn des Sendens (Anzeige der Sendezeit, 0.2.1.308); None ohne Senden."""
+        if self._started is None:
+            return None
+        return max(0.0, self._clock() - self._started)
 
     def remaining(self) -> float | None:
         """Restliche Sendezeit in Sekunden; None ohne Senden oder ohne Limit."""

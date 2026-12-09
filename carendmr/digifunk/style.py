@@ -83,6 +83,8 @@ QPushButton#recbutton { min-height: 0px; padding: 0px; font-size: 24px; border-r
     background: #2a2f36; border: 2px solid #4a4f56; color: #e53935; }
 QPushButton#recbutton[rec="on"] { color: #ffffff; background: #c62828; border-color: #ff6f60; }
 QPushButton#recbutton[rec="dim"] { color: #c62828; background: #2a2f36; border-color: #c62828; }
+QPushButton#logbutton { min-height: 0px; padding: 0px; border-radius: 20px;
+    background: #2a2f36; border: 2px solid #4a4f56; }
 QLabel#channel { font-size: 30px; font-weight: bold; }
 QLabel#call { font-size: 28px; padding: 10px 14px; border-radius: 12px; background: #1b1f24;
               border: 2px solid #2a3038; }
@@ -112,6 +114,7 @@ QFrame#history { background: #182230; border: 2px solid #2c3d52; border-radius: 
 QFrame#history QLabel { background: transparent; }
 QLabel#historyhead { font-size: 18px; font-weight: bold; color: #9fc3e6; }
 QLabel#historyage { color: #9aa8b6; }
+QScrollArea#historyarea, QWidget#historyrows { background: transparent; border: none; }
 QPushButton#small { font-size: 18px; }
 QScrollArea { border: none; }
 QScrollBar:vertical { background: #171b21; width: 12px; border-radius: 6px; }

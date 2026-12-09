@@ -78,6 +78,21 @@ def spectrum_bars(board, talkgroups) -> list[SpectrumBar]:
     return bars
 
 
+
+def move_talkgroup(talkgroups, index: int, step: int) -> tuple[tuple[int, ...], int]:
+    """TG an ``index`` um ``step`` Plätze verschieben (Wunsch 08.12., 0.2.1.308).
+
+    Gibt die neue Liste und die neue Stelle zurück; am Rand bleibt alles, wie es ist.
+    """
+    items = list(talkgroups)
+    if not 0 <= index < len(items):
+        return tuple(items), index
+    target = min(max(index + step, 0), len(items) - 1)
+    item = items.pop(index)
+    items.insert(target, item)
+    return tuple(items), target
+
+
 def parse_talkgroups(raw) -> tuple[int, ...]:
     """Einstellung lesen: Liste von Zahlen, Unsinn fällt heraus."""
     result = []

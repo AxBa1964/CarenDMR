@@ -15,7 +15,7 @@ from carendmr.digifunk import look  # noqa: E402
 from carendmr.digifunk.dialogs import Page  # noqa: E402
 from carendmr.digifunk.i18n import tr  # noqa: E402
 from carendmr.digifunk.radio import Heard  # noqa: E402
-from carendmr.digifunk.window import RECENT_ROWS  # noqa: E402
+from carendmr.digifunk.window import HISTORY_ROWS, RECENT_ROWS  # noqa: E402
 
 
 @pytest.fixture()
@@ -86,7 +86,8 @@ def test_main_view_fits_600_with_long_texts(qt, tmp_path, monkeypatch, font):
                                      "unter Logbuch → Einstellungen")
         hint = window.centralWidget().minimumSizeHint()
         assert hint.height() <= 600 and hint.width() <= 1024, hint
-        assert RECENT_ROWS == 3 and len(window.recent_rows) == 3
+        # 0.2.1.308: 3 Zeilen sichtbar, Verlauf bis HISTORY_ROWS per Wischen
+        assert RECENT_ROWS == 3 and len(window.recent_rows) == HISTORY_ROWS
         assert window.recent_rows[2][0].text().startswith("AD5IA")
         assert window.recent_rows[0][1].text()                   # Alter rechts
         assert window.findChild(QFrame, "history") is not None

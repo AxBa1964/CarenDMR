@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.1.308 – DigiFunk: Sendezeit-Uhr, Spektrum-TGs verschieben, Knopf „QSO loggen“, Verlauf
+
+Axel 08./09.12.2026 („1–4, jetzt umsetzen“), Wünsche vom ersten QSO auf TG 91:
+
+1. **Sendezeit-Uhr:** beim Senden läuft neben „▲ sendet“ die Zeit mit (`0:00` …), ohne Limit (TG-Grenzen sind
+   unterschiedlich). Die Vorwarnung vor dem eigenen Sendezeitlimit bleibt wie gehabt dahinter.
+2. **Spektrum-TGs verschieben:** Menü → Aktivität → „Spektrum-TGs …“: TG antippen, „Nach oben“/„Nach unten“. Die
+   Reihenfolge ist die der Balken. Aus „wie Meine Gruppen“ wird dabei eine eigene Liste.
+3. **Knopf „QSO loggen“** (Diskette) in der Statusleiste neben der Aufnahme: ruft das vorhandene „QSO loggen“ auf
+   (Rückfrage, ADIF-Datei, UDP an Ham Radio Deluxe, QRZ.com).
+4. **Verlauf „Zuletzt gehört“:** der Block zeigt weiter etwa 3 Zeilen, lässt sich aber mit dem Finger schieben (bis
+   30 Stationen). **Doppeltippen auf die Uhr** öffnet den Verlauf im Vollbild (Uhrzeit, Rufzeichen, Name, Ort,
+   „vor … Min.“, läuft live weiter), „Zurück“ führt auf den Reiter Zuletzt gehört. Einfaches Tippen wechselt die
+   Reiter wie bisher, ohne Verzögerung.
+
+- Tests: `tests/test_digifunk_wuensche_021308.py`; angepasst: Sendezeit-Anzeige (0.2.1.243), Zeilenzahl (0.2.1.256).
+
 ## 0.2.1.307 – DigiFunk: Drehknopf-Bohrung nach Passungsprobe
 
 Axel 08.12.2026 („jetzt umsetzen“): Bei `pruef_knopf` gehen 1 und 2 nicht auf die Achse, 3 (Ø 6,2 / Fläche 4,7) nur

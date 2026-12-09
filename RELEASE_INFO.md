@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.307
+# CarenDMR 0.2.1.308
+
+DigiFunk: Sendezeit-Uhr, Spektrum-TGs verschieben, Knopf „QSO loggen“, Verlauf „Zuletzt gehört“ (Doppeltippen auf die Uhr).
+
+Aus 0.2.1.307:
 
 DigiFunk: Drehknopf-Bohrung Ø 6,3 / 4,8 nach der Passungsprobe.
 
