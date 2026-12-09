@@ -164,6 +164,9 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
 - [ ] **Knopf „QSO loggen“ in der Statusleiste (08.12.):** neben dem Aufnahme-Knopf ● oben ein Speicher-Symbol
       (Diskette), das die aktuelle bzw. zuletzt gehörte Station ins Logbuch speichert. Vorhanden: `log_last_qso()` in
       `carendmr/digifunk/window.py` (Rückfrage, ADIF `data/digifunk_qsos.adi`, UDP an HRD, QRZ.com) – nur Knopf fehlt.
+- [ ] **„Zuletzt gehört“ mit Verlauf (09.12.):** auf belebten TGs (91 World) verschwinden die 3 Zeilen zu schnell.
+      Hauptansicht behält 3 sichtbare Zeilen (`RECENT_ROWS`, 600 px), Block aber per Wischen scrollbar mit z. B. den
+      letzten 30 Stationen (Rufzeichen + Uhrzeit wie jetzt); Alternative: Antippen des Kopfes öffnet Vollbild-Liste.
 - [ ] **Recherche DE-Reflektoren mit Räumen (07.12.):** Von ~95 DE-Einträgen der Weltliste haben nur 26200
       (pYSFReflector3, 54 erlaubte Räume, 26 mit Namen) eine Raum-Schnittstelle. Viele DE-Reflektoren sind dort Räume
       (37 Nordsee, 41 Köln-Aachen, 42 Chaoswelle, 57 Siegerland, 66 HessenFM, 67 N-Schwarzwald, 78 Ramses …; 26268
