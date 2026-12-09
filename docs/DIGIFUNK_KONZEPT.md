@@ -309,6 +309,7 @@ Noch offen: Maße der Teile am Gerät messen.
   (GPIO2/3, Pin 3/5). Tasten gegen GND, interne Pull-ups des Chips. INTA/INTB gespiegelt (MIRROR) → 1 Interrupt-GPIO
   je Baustein. GPIO gesamt: I2C 2 + INT 2 + Drehgeber 3 + LEDs 2 + PTT 1 = 10. Widerstandsnetz „103“ auf der Platine:
   wohin es geht, vor dem Anschluss prüfen.
+  - **Verdrahtungsplan (09.12.):** `docs/DIGIFUNK_VERDRAHTUNG.md` – Pi-Stiftleiste, E1/E2, Taste für Taste.
   - Von vorn gesehen sitzen HDMI und die zwei Micro-USB (Touch, Power) oben rechts.
 - Stil-Vorbild (07.12.): Mobilfunkgerät mit Display links, Tasten/Regler/Lautsprecher rechts,
   Klappbügel – nur die Form, keine fremden Logos oder Namen.

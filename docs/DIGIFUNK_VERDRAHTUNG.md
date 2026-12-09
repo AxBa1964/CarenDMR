@@ -1,0 +1,127 @@
+# DigiFunk – Verdrahtungsplan Gehäuse (Vorschlag 09.12.2026)
+
+Gilt für das Gehäuse mit L-Tastenfeld (`hardware/digifunk/cad/gehaeuse.py`): 23 Tasten
+(links 2, rechts 2 × 6, F-Block 3 × 3), Ein/Aus, Drehgeber, 2 LEDs, 2 Portexpander MCP23017.
+Grundlage: Entscheidungen vom 08.12. im Konzept (Abschnitt „Portexpander vorhanden“),
+GPIO-Tabelle F2 und Pin-Bild `hardware/digifunk/pinleiste_pi5.png`.
+
+**Stand:** Vorschlag, noch nicht am Gerät geprüft. Die Software kennt die Expander noch nicht –
+bis das gebaut ist, gehen nur PTT (GPIO4), Drehgeber und LEDs. Die Verdrahtung kann trotzdem
+schon jetzt fertig werden; `i2cdetect` (unten) zeigt, ob beide Expander antworten.
+
+## 1. Lage im Gehäuse (von vorn gesehen)
+
+- Pi 5: X 141,5 … 226,5, SD-Karte rechts, USB-C hinten (Kabel nach hinten) → die **Stiftleiste liegt
+  an der Vorderkante**, **Pin 1 am rechten Ende** (SD-Seite). Pin 1 erkennt man am **eckigen Lötauge**;
+  innere Reihe = ungerade Pins (1, 3, 5 …), äußere Reihe (Platinenrand) = gerade (2, 4, 6 …).
+  Vor dem Anlöten mit dem Pin-Bild abgleichen.
+- Expander E1 bei X 261,5, Expander E2 bei X 295,5 (je hinter dem rechten Tastenfeld).
+- Alles, was zu den Expandern geht (3V3, GND, SDA, SCL, INT), liegt am **rechten Ende** der
+  Stiftleiste (Pins 1–13) → kurze Wege.
+
+## 2. Raspberry Pi 5 – Stiftleiste
+
+| Pin | GPIO | Geht an | Bemerkung |
+|---|---|---|---|
+| 1 | 3V3 | E1 VCC, E1 RESET, E2 VCC, E2 RESET, E2 A0 | Expander nur an **3,3 V** |
+| 3 | GPIO2 (SDA) | E1 SDA, E2 SDA | I2C, beide parallel |
+| 5 | GPIO3 (SCL) | E1 SCL, E2 SCL | I2C, beide parallel |
+| 6 | GND | E1 GND, E2 GND | von dort weiter an A0–A2 / Tasten-Masse |
+| 7 | GPIO4 | Taste **PTT** (rechts unten) | direkt am Pi, Software kennt ihn schon („PTT_TOP“) |
+| 9 | GND | PTT, zweiter Kontakt | |
+| 11 | GPIO17 | E1 INTA | Interrupt Expander 1 |
+| 13 | GPIO27 | E2 INTA | Interrupt Expander 2 |
+| 17 | 3V3 | Drehgeber „+“ | **nie 5 V** |
+| 29 / 31 / 33 | GPIO5 / 6 / 13 | Drehgeber CLK / DT / SW | wie Tischaufbau |
+| 30 | GND | Drehgeber GND | |
+| 32 | GPIO12 | LED grün (RX), Anode über 330 Ω | wie Tischaufbau |
+| 36 | GPIO16 | LED rot (TX), Anode über 330 Ω | wie Tischaufbau |
+| 34 | GND | beide LED-Kathoden (kurzes Bein) | |
+| 22 | GPIO25 | frei – Reserve PTT-Klinke hinten | Software: „PTT_MIC“ |
+| 2 / 4 | 5V | PAM8302 VIN | nur falls der Verstärker am Pi hängt |
+| 14 | GND | PAM8302 GND | |
+
+Nicht an die Stiftleiste:
+- **Ein/Aus-Taste** (links oben, Gateron) → Anschluss **J2** des Pi 5 (2 Kontakte, Polung egal, kein GPIO).
+- Display: HDMI (Micro-HDMI am Pi) + **ein** USB (Touch); Soundkarte: USB.
+
+Frei bleiben: GPIO7–11 (SPI aus lassen), 14/15 (UART), 18–21 (I2S), 22–24, 26.
+
+## 3. Expander (CJMCU-Platine MCP23017)
+
+| Anschluss | E1 (Adresse 0x20) | E2 (Adresse 0x21) |
+|---|---|---|
+| VCC | 3V3 (Pin 1) | 3V3 |
+| GND | GND (Pin 6) | GND |
+| SDA / SCL | Pin 3 / Pin 5 | Pin 3 / Pin 5 |
+| RESET | **3V3** (nicht offen lassen!) | **3V3** |
+| A0 | GND | **3V3** |
+| A1 / A2 | GND | GND |
+| INTA | GPIO17 (Pin 11) | GPIO27 (Pin 13) |
+| INTB | offen (Software spiegelt INTA/INTB) | offen |
+| GPA7 / GPB7 | **offen, nicht benutzen** | **offen, nicht benutzen** |
+| NC/SO, NC/CS | offen | offen |
+
+**Vor dem Anschließen messen:** Wohin geht das Widerstandsnetz „103“ (10 kΩ) auf der Platine?
+Mit dem Multimeter (Pi aus) prüfen, ob es an SDA/SCL, an A0–A2 oder an RESET hängt.
+- An SDA/SCL: unkritisch (Pi hat eigene Pull-ups, parallel ok).
+- An A0–A2 nach GND oder 3V3: dann die Adresse wie oben trotzdem fest verdrahten – ein Draht schlägt
+  den 10-kΩ-Widerstand.
+
+## 4. Tasten an den Expandern
+
+Jede Taste: **ein Kontakt an den Expander-Eingang, der andere an GND.** Keine Widerstände –
+der Chip hat eigene Pull-ups (schaltet die Software ein). Tipp: pro Tastenträger einen
+**Masse-Draht von Taste zu Taste** durchschleifen und einmal an GND des zugehörigen Expanders.
+
+### E1 (0x20) – F-Block und linke Tasten
+
+| Eingang | Taste | Lage |
+|---|---|---|
+| GPA0 | F1 | F-Block oben links |
+| GPA1 | F2 | F-Block oben Mitte |
+| GPA2 | F3 | F-Block oben rechts |
+| GPA3 | F4 | F-Block Mitte links |
+| GPA4 | F5 | F-Block Mitte |
+| GPA5 | F6 | F-Block Mitte rechts |
+| GPA6 | F7 | F-Block unten links |
+| GPB0 | F8 | F-Block unten Mitte |
+| GPB1 | F9 | F-Block unten rechts |
+| GPB2 | Stumm (mute) | links, 2. von oben |
+| GPB3 | REC | links, 3. von oben |
+| GPB4–GPB6 | frei (Reserve) | |
+
+Die zwei linken Tasten haben den weitesten Weg (ca. 25–30 cm) – unkritisch, Leitung
+an der Gehäusewand entlang, nicht direkt am HDMI-Kabel.
+
+### E2 (0x21) – rechtes Tastenfeld 2 × 6 (eine Spalte je Port)
+
+| Eingang | Taste | | Eingang | Taste |
+|---|---|---|---|---|
+| GPA0 | TG zurück ◀ | | GPB0 | TG vor ▶ |
+| GPA1 | leiser − | | GPB1 | lauter + |
+| GPA2 | speichern (Diskette) | | GPB2 | Buddy (Herz) |
+| GPA3 | DMR | | GPB3 | YSF |
+| GPA4 | FN | | GPB4 | AGC |
+| GPA5 | FUNC | | GPB5 | frei (PTT liegt direkt am Pi) |
+| GPA6 | frei | | GPB6 | frei |
+
+GPA0–GPA5 = linke Spalte (X 280) von oben nach unten, GPB0–GPB5 = rechte Spalte (X 299,5).
+
+Bilanz: 22 Tasten an den Expandern (E1 11, E2 11), 6 Eingänge Reserve; PTT, Ein/Aus,
+Drehgeber und LEDs direkt am Pi. GPIO am Pi: I2C 2 + INT 2 + PTT 1 + Drehgeber 3 + LEDs 2 = 10.
+
+## 5. Prüfen am Pi
+
+I2C einschalten (einmalig) und Expander suchen – erwartet werden **20** und **21**:
+
+```bash
+sudo raspi-config nonint do_i2c 0
+sudo apt install -y i2c-tools
+i2cdetect -y 1
+```
+
+Fehlt eine Adresse: VCC/GND, RESET an 3V3 und A0–A2 prüfen. Zeigt sich nur 20 doppelt bzw. gar
+nichts: SDA/SCL vertauscht. Danach Drehgeber, LEDs und PTT wie gewohnt mit
+`python main.py --digifunk-gpio-test`. Die Expander-Tasten kommen in den Test, sobald die
+Software sie kennt (offener Punkt in `docs/offene-punkte-digifunk.md`).
