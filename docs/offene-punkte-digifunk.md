@@ -168,7 +168,7 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       Hauptansicht behält 3 sichtbare Zeilen (`RECENT_ROWS`, 600 px), Block aber per Wischen scrollbar mit z. B. den
       letzten 30 Stationen (Rufzeichen + Uhrzeit wie jetzt). Entschieden 09.12.: einfaches Antippen der Uhr bleibt
       Reiterwechsel Zuletzt gehört ↔ Spektrum; **Doppeltippen auf die Uhr** öffnet die Vollbild-Liste (läuft live
-      weiter, oben die aktuelle Station, Knopf „Zurück“).
+      weiter, oben die aktuelle Station; Seite wie die anderen mit „Zurück“ unten → Hauptansicht, Reiter Zuletzt gehört).
 - [ ] **Recherche DE-Reflektoren mit Räumen (07.12.):** Von ~95 DE-Einträgen der Weltliste haben nur 26200
       (pYSFReflector3, 54 erlaubte Räume, 26 mit Namen) eine Raum-Schnittstelle. Viele DE-Reflektoren sind dort Räume
       (37 Nordsee, 41 Köln-Aachen, 42 Chaoswelle, 57 Siegerland, 66 HessenFM, 67 N-Schwarzwald, 78 Ramses …; 26268
