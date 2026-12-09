@@ -222,8 +222,9 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       A Pult 35° (115 tief), B Stele 15° im Standfuß, C Kompakt 120 tief mit Klappbügel. Bilder und Maße:
       `hardware/digifunk/cad/README.md`, Abschnitt „Gehäuse-Alternativen“. Empfehlung A. Entscheidung offen.
       Axel 09.12.: **B gefällt richtig gut.** Innenleben (`cad/vorschlag_B_innen.png`): passt bei Platte **48 statt 40**
-      tief, ohne Tasche hinten (Pi hinter dem Display, Lautsprecher oben mit Gitter nach oben). Zu messen: Pi-Höhe mit
-      Buchsen/Kühler, Soundkarte, Expander mit Stiftleisten, PAM8302. Offen: Kippsicherheit, Lüftung.
+      tief, ohne Tasche hinten (Pi hinter dem Display, Lautsprecher oben mit Gitter nach oben). Pi 5 mit Kühler **24 hoch** (gemessen
+      09.12.) → passt, Kühler zur Rückwand (5,5 Luft bis zu den Schlitzen). Zu messen: Höhe Soundkarte, Expander mit
+      Stiftleisten, PAM8302. Offen: Kippsicherheit, Lüftung.
 - [ ] **Verdrahtung Gehäuse** (Vorschlag 09.12., `docs/DIGIFUNK_VERDRAHTUNG.md`): Widerstandsnetz „103“ am Expander
       messen, verdrahten, `i2cdetect -y 1` → 20 und 21? Melden. Danach Software: Tasten über MCP23017 lesen
       (E1/E2, INT an GPIO17/27), Front-PTT bleibt GPIO4.

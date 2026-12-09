@@ -176,7 +176,7 @@ def variant_b():
     meshes += [(_tilt(mm, b, base_y, base_z), c) for mm, c in local]
     meshes += _feet((35, W - 35), (12, 106), 0, 3)
     top_z = max(z for _, z in slab)
-    pi_local = [(15, 28), (41, 28), (41, 84), (15, 84)]
+    pi_local = [(16, 28), (40, 28), (40, 84), (16, 84)]    # Pi 5 mit Kühler 24 hoch (gemessen 09.12.)
     side = {"Gehäuse": slab, "Fuß": foot, "Blende": [(base_y, base_z), _rot_pts([(0, H)], b, base_y, base_z)[0]],
             "Neigung": b, "pi_poly": _rot_pts(pi_local, b, base_y, base_z), "Maße": (W + 6, 118, top_z)}
     return meshes, side

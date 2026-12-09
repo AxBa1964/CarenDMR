@@ -1,8 +1,11 @@
 """DigiFunk Vorschlag B „Stele“: passt das Innenleben? (Skizze, Maße teils geschätzt)
 
 Ansicht von vorn durch die Blende (nicht gespiegelt) und Schnitt von der Seite, Platte 48 tief.
-Gemessen: Display, Tasten/Träger, Lautsprecher 69,5 × 31 × 17,8, RJ45-Platine 34,2 × 27, Pi-Platine 85 × 56.
-Geschätzt (*): Pi-Höhe mit Buchsen/Kühler 26, Soundkarte 22 × 39,6 × 10, Expander 22 × 27 × 8, Drehgeber 20 tief.
+Gemessen: Display, Tasten/Träger, Lautsprecher 69,5 × 31 × 17,8, RJ45-Platine 34,2 × 27, Pi-Platine 85 × 56,
+Pi 5 mit Active Cooler 24 hoch (Axel 09.12.), Soundkarte 22 × 39,6 + Klinkenstecker 36 = ca. 76 lang.
+Geschätzt (*): Höhe Soundkarte 12, Expander 22 × 27 × 8, PAM8302, Drehgeber 20 tief.
+Pi liegt mit der Platinenunterseite zum Display (Y 16), Kühler zur Rückwand (Y 40) – Lüfter saugt an den
+Lüftungsschlitzen hinten (5,5 Luft), nicht am Display.
 """
 from pathlib import Path
 import matplotlib
@@ -20,11 +23,11 @@ PARTS = [
     ("Drehgeber*", 239, 251, 92, 104, 3, 23, "#495057"),
     ("RJ45", 2, 36.2, 5, 20, 3, 30, "#adb5bd"),
     ("Lautsprecher", 70, 139.5, 119.7, 137.5, 13, 44, "#e8590c"),
-    ("Pi 5*", 45, 130, 28, 84, 15, 41, "#fab005"),
-    ("Soundkarte*", 145, 185, 26, 48, 15, 25, "#40c057"),
+    ("Pi 5 (Kühler hinten)", 45, 130, 28, 84, 16, 40, "#fab005"),
+    ("Soundkarte\n+ Stecker*", 174, 196, 24, 100, 15, 27, "#40c057"),
     ("Expander 1*", 276, 303, 22, 44, 24, 32, "#be4bdb"),
     ("Expander 2*", 276, 303, 92, 114, 24, 32, "#be4bdb"),
-    ("PAM8302*", 150, 168, 110, 118, 15, 22, "#20c997"),
+    ("PAM8302*", 174, 196, 102, 116, 15, 22, "#20c997"),
 ]
 
 fig, (a, b) = plt.subplots(1, 2, figsize=(17, 6.2), gridspec_kw={"width_ratios": [3.3, 1.2]})
@@ -32,8 +35,8 @@ a.add_patch(Rectangle((0, 0), W, H, fc="#f1f3f5", ec="#212529", lw=1.5))
 for n, x0, x1, z0, z1, y0, y1, c in PARTS:
     a.add_patch(Rectangle((x0, z0), x1 - x0, z1 - z0, fc=c, ec="#212529", alpha=0.55 if n == "Display" else 0.8))
     a.text((x0 + x1) / 2, (z0 + z1) / 2, n, ha="center", va="center", fontsize=8.5,
-           rotation=90 if (x1 - x0) < 25 and (z1 - z0) > 40 else 0)
-a.annotate("Kabel-Zone:\nUSB-Stecker Pi,\nHDMI/USB Display", (165, 70), ha="center", fontsize=8.5, color="#495057")
+           rotation=90 if (x1 - x0) < 25 and (z1 - z0) > 40 else 0, linespacing=0.9)
+a.annotate("USB-Stecker\nPi (gewinkelt)\nund Kabel", (152, 60), ha="center", fontsize=8.5, color="#495057")
 a.annotate("Gitter oben\n(Schall nach oben)", (105, 141), (105, 152), ha="center", fontsize=8.5,
            arrowprops=dict(arrowstyle="->"))
 a.annotate("USB-C und HDMI\nnach unten in den Fuß", (88, 27), (88, 6), ha="center", fontsize=8.5,
