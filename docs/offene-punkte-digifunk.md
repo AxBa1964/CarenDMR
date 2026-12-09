@@ -158,6 +158,9 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
+- [ ] **Sendezeit anzeigen (09.12., erstes QSO):** beim Senden neben dem roten „Senden“ die laufende Zeit (0:00 …)
+      zeigen – manche TGs schneiden nach ca. 1 min ab. Vorhanden: Vorwarnung (`tx_warning.py`, Ton + „noch … s“) nur
+      kurz vor dem eigenen Sendezeitlimit; das Limit ist in DigiFunk nur angezeigt (Einstellungen), nicht einstellbar.
 - [ ] **Spektrum-TGs verschieben (08.12.):** Menü → Aktivität → „Spektrum-TGs …“ (`SpectrumListPage` in
       `carendmr/digifunk/pages.py`): bisher nur Hinzufügen/Entfernen und Merker (melden, Hauskanal …); Reihenfolge
       der TGs (= Reihenfolge der Balken) per Touch ändern können, z. B. Knöpfe „nach oben“/„nach unten“ für die gewählte TG.
