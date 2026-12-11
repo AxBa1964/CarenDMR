@@ -232,6 +232,9 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       = QSO loggen (gibt es, `log_last_qso`), Rückfrage aber mit Station, TG, Land, Datum/Uhrzeit und Haken QRZ.com/ADIF.
       Offen: DMR, YSF, FN, FUNC; **Doppelklick und Tastenkombinationen** (eigener Mechanismus, s. Idee 21);
       „Tasten belegen“ zeigt noch L1–L2, R1–R6, MU/MD vom Tischaufbau – bei Gehäuse ausblenden?
+      **Funktion wählen:** schon belegte Funktionen mit ihrer Taste in Klammern („Nochmal hören (F9 kurz)“).
+      **Neue Funktionen „Seite öffnen“:** jede Menü-Kachel auf eine Taste legbar (Meine Gruppen, Logbuch, Runden,
+      Funkfreunde, Ausguck, Aufnahmen, Aktivität, Einstellungen …), z. B. F9 lang → Aktivität wie übers Menü.
 - [ ] **Ausguck → Rufzeichen beobachten: Name, QTH, Locator anzeigen** (Axel 11.12.): „DO4ADK   Andreas, Ort (Locator)“,
       Fehlendes weglassen. Quellen geprüft: Kontaktliste (RadioID) hat Vorname/Name, Ort, Land – keinen Locator; der
       BrandMeister-Feed liefert den Namen. Locator-Quelle offen (QRZ.com-Abfrage? klären, nicht raten).
