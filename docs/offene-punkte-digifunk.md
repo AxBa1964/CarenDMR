@@ -225,9 +225,11 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       tief, ohne Tasche hinten (Pi hinter dem Display, Lautsprecher oben mit Gitter nach oben). Pi 5 mit Kühler **24 hoch** (gemessen
       09.12.) → passt, Kühler zur Rückwand (5,5 Luft bis zu den Schlitzen). Zu messen: Höhe Soundkarte, Expander mit
       Stiftleisten, PAM8302. Offen: Kippsicherheit, Lüftung.
-- [ ] **Verdrahtung Gehäuse** (Vorschlag 09.12., `docs/DIGIFUNK_VERDRAHTUNG.md`): Axel steckt seit 10.12.
-      (Clips; Pin 1/3/5/6 über Verteiler fertig). Verdrahten, `i2cdetect -y 1` → 20 und 21? Melden. Danach Software: Tasten über MCP23017 lesen
-      (E1/E2, INT an GPIO17/27), Front-PTT bleibt GPIO4.
+- [ ] **Expander-Tasten in die Software** (Verdrahtung fertig 11.12., gesteckt mit Clips, `docs/DIGIFUNK_VERDRAHTUNG.md`):
+      `i2cdetect -y 1` zeigt 20 und 21; GPIO-Test: LEDs, Drehgeber (+1 rechts), Drehgeber-Taste, PTT (GPIO4) und
+      Ein/Aus (J2) gehen. Offen: 22 Tasten über MCP23017 lesen (E1/E2, INT an GPIO17/27) und in `--digifunk-gpio-test`
+      aufnehmen; dort GPIO17/27 nicht mehr als Tasten R1/R2 überwachen. Vorher Tastentest von Hand
+      (`i2cget`, Pull-ups per `i2cset`) – Ergebnis Axel.
 - Bauteil-Maße (geprüft, mit Fotos und CAD-Ausschnitten): privates Repo **`AxBa1964/bauteile`** (seit 09.12.).
       Neue oder geänderte Maße dort nachziehen. Offen dort u. a.: Loch-Ø Einschmelzmutter, Regel Bambu-Spülturm.
 
