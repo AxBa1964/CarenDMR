@@ -238,12 +238,16 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       auch die Einstellungs-Unterseiten (Klang, Anzeige, Tasten, System …) anbieten – geringer Aufwand (`open_page`).
 - [ ] **Ausguck → Rufzeichen beobachten: Name, QTH, Locator anzeigen** (Axel 11.12.): „DO4ADK   Andreas, Ort (Locator)“,
       Fehlendes weglassen. Quellen geprüft: Kontaktliste (RadioID) hat Vorname/Name, Ort, Land – keinen Locator; der
-      BrandMeister-Feed liefert den Namen. Locator-Quelle offen (QRZ.com-Abfrage? klären, nicht raten).
+      BrandMeister-Feed liefert den Namen. Locator: über die vorhandene QRZ-Abfrage (`station_info.py`, je nach Abo).
       Gleiche Zeile auch in **Funkfreunde** (heute „Andreas – DO4ADK“ → „DO4ADK   Andreas, Ort (Locator)“).
 - [ ] **Helligkeit unter Einstellungen → Anzeige** (Axel 11.12.): Regler **LED-Helligkeit** (PWM an GPIO12/16; LEDs mit 330 Ω
       zu hell, Axel setzt evtl. 1 kΩ). **Display:** am Pi 11.12. geprüft – kein `/sys/class/backlight`, `ddcutil`: „DDC
       communication failed“ (MPI7002), Platine nur Schalter Backlight ein/aus → Helligkeit per Software nicht regelbar,
       heller unmöglich; dunkler nur als Bild-Abdunkeln (Nachtbetrieb dimmt deshalb heute nicht).
+- [ ] **Logbuch neu ordnen** (Axel 11.12.): Seite „Logbuch“ mit zwei Reitern oben: **Empfangshistorie** (heutige Liste
+      der gehörten Stationen, daraus eine wählen → QSO loggen) und **Logbuch** (alle geloggten QSOs). Rückfrage „QSO
+      loggen“ größer: Rufzeichen, Name, QTH, Locator, Land, TG, Datum/Uhrzeit, Haken QRZ.com/ADIF; gleiche Art Fenster
+      für Diskette (Taste) und Herz (Buddy).
 - Bauteil-Maße (geprüft, mit Fotos und CAD-Ausschnitten): privates Repo **`AxBa1964/bauteile`** (seit 09.12.).
       Neue oder geänderte Maße dort nachziehen. Offen dort u. a.: Loch-Ø Einschmelzmutter, Regel Bambu-Spülturm.
 
