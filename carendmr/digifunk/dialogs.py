@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Callable
 
-from PySide6.QtCore import QSize, Qt
+from PySide6.QtCore import QEvent, QObject, QSize, Qt
 from PySide6.QtGui import QKeyEvent
 from PySide6.QtWidgets import (
     QDialog,
@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
     QPushButton,
     QScrollArea,
     QScroller,
+    QScrollerProperties,
     QVBoxLayout,
     QWidget,
 )
@@ -230,17 +231,51 @@ class LevelSlider(QProgressBar):
         super().focusOutEvent(event)
 
 
+class _FitWidth(QObject):
+    """Hält den Inhalt einer Liste genau so breit wie den sichtbaren Bereich (0.2.1.313).
+
+    Sonst ist eine lange Zeile breiter als die Spalte: Die Liste lässt sich mit dem
+    Finger seitlich schieben, und beim Drehen rutscht der Ausschnitt nach rechts –
+    links fehlt dann das Rufzeichen (Pi-Test 11.12.2026). Zu lange Zeilen werden
+    jetzt rechts abgeschnitten; Listenknöpfe sind linksbündig, der Anfang bleibt sichtbar.
+    """
+
+    def __init__(self, area: QScrollArea, inner: QWidget) -> None:
+        super().__init__(area)
+        self._area = area
+        self._inner = inner
+
+    def eventFilter(self, watched, event) -> bool:  # noqa: N802
+        if event.type() == QEvent.Type.Resize:
+            self.fit()
+        return False
+
+    def fit(self) -> None:
+        width = self._area.viewport().width()
+        if width > 0 and self._inner.maximumWidth() != width:
+            self._inner.setMinimumWidth(0)
+            self._inner.setMaximumWidth(width)
+
+
 def make_scroll(layout_parent) -> tuple[QScrollArea, QVBoxLayout]:
-    """Senkrechte Liste, die mit dem Finger geschoben werden kann."""
+    """Senkrechte Liste, die mit dem Finger geschoben werden kann – nur senkrecht."""
     area = QScrollArea()
     area.setWidgetResizable(True)
     area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
     inner = QWidget()
+    inner.setObjectName("scrolllist")
     column = QVBoxLayout(inner)
     column.setContentsMargins(0, 0, 6, 0)
     area.setWidget(inner)
+    fitter = _FitWidth(area, inner)
+    area.viewport().installEventFilter(fitter)
     try:
         QScroller.grabGesture(area.viewport(), QScroller.ScrollerGestureType.LeftMouseButtonGesture)
+        scroller = QScroller.scroller(area.viewport())
+        props = scroller.scrollerProperties()
+        off = QScrollerProperties.OvershootPolicy.OvershootAlwaysOff
+        props.setScrollMetric(QScrollerProperties.ScrollMetric.HorizontalOvershootPolicy, off)
+        scroller.setScrollerProperties(props)
     except Exception:  # Touch-Schieben ist Komfort, kein Muss
         pass
     layout_parent.addWidget(area, 1)
@@ -420,7 +455,7 @@ class ChoiceDialog(FocusDialog):
         self.setStyleSheet(STYLE)
         self.language = language
         self.choice = ""
-        self.resize(700, 520)
+        self.resize(1000, 580)          # fast Vollbild: mehr Fläche zum Schieben (0.2.1.313)
         layout = QVBoxLayout(self)
         heading = QLabel(title)
         heading.setObjectName("title")

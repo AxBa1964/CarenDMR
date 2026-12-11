@@ -105,6 +105,7 @@ QLabel#hint { font-size: 18px; color: #b8c0c8; }
 QLabel#station { font-size: 20px; color: #cfd8dc; padding: 0 10px; }
 QPushButton#slot { text-align: left; padding-left: 14px; }
 QWidget#body QPushButton { text-align: left; padding-left: 16px; }
+QWidget#scrolllist QPushButton { text-align: left; padding-left: 16px; }
 QWidget#body QPushButton[center="true"] { text-align: center; padding-left: 14px; }
 QPushButton[role="toggle"] { padding-right: 76px; }
 QLabel#switch { background: transparent; }

@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 11.12.2026,
-Version 0.2.1.312. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.313. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -233,11 +233,8 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       **DMR/YSF** = neue Funktionen „auf DMR“/„auf YSF“ (`radio.use_network`, wie „Netz wechseln“ inkl. 1. Hotlist-Kanal;
       schon dort → Meldung); bis dahin beide auf „Netz wechseln“ legbar. Offen: FN, FUNC; **Doppelklick, Kombinationen** (s. Idee 21);
       „Tasten belegen“ zeigt noch L1–L2, R1–R6, MU/MD vom Tischaufbau – bei Gehäuse ausblenden?
-      **Fehler (Axel 11.12.):** Auswahlliste „Funktion wählen“ (`ChoiceDialog`) lässt sich mit dem Finger kaum schieben, nur
-      antippen; Drehregler geht. Vermutung: die großen Schaltflächen fangen den Finger ab, `make_scroll` greift nur am Rand.
-      Logbuch-Liste dagegen schiebbar, aber Zeilen breiter als die Spalte: Liste lässt sich seitlich schieben, beim
-      Drehen springt sie nach rechts und das Rufzeichen links ist abgeschnitten → Zeilen auf Spaltenbreite kürzen/umbrechen,
-      seitliches Schieben sperren. Foto der Seite von Axel erbeten.
+      **0.2.1.313 prüfen:** „Funktion wählen“ mit dem Finger schiebbar? Logbuch/Meine Gruppen: nichts mehr seitlich
+      schiebbar, Rufzeichen links bleibt beim Drehen sichtbar? (Im Test ging Schieben schon vorher – am Gerät prüfen.)
       **Funktion wählen:** schon belegte Funktionen mit ihrer Taste in Klammern („Nochmal hören (F9 kurz)“).
       **Neue Funktionen „Seite öffnen“:** jede Menü-Kachel auf eine Taste legbar (Meine Gruppen, Logbuch, Runden,
       Funkfreunde, Ausguck, Aufnahmen, Aktivität, Einstellungen …), z. B. F9 lang → Aktivität wie übers Menü. Axel 11.12.:

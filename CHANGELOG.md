@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.1.313 – DigiFunk: Listen nur senkrecht schiebbar, Rufzeichen bleibt sichtbar
+
+Axel 11.12.2026 (Pi-Test): In Logbuch und „Meine Gruppen“ ließ sich die Liste seitlich schieben; beim Drehen
+rutschte sie nach rechts und das Rufzeichen links fehlte. „Funktion wählen“ ließ sich mit dem Finger kaum schieben.
+
+- **Listen nur noch senkrecht:** `make_scroll` hält den Inhalt genau so breit wie den sichtbaren Bereich (auch nach
+  Größenänderung, z. B. wenn die Bildlaufleiste erscheint); seitliches Überschwingen beim Schieben ist aus.
+  Zu lange Zeilen werden rechts abgeschnitten, Listenknöpfe sind linksbündig – der Anfang (Rufzeichen) bleibt sichtbar.
+- **Auswahlliste „Funktion wählen“** (`ChoiceDialog`) fast im Vollbild (1000 × 580 statt 700 × 520): mehr Fläche zum
+  Schieben. Im Test lässt sich die Liste auch über die Knöpfe ziehen; am Gerät noch zu prüfen.
+- Tests: `tests/test_digifunk_listen_breite_021313.py`.
+
 ## 0.2.1.312 – DigiFunk: Gehäuse-Tasten an den Portexpandern MCP23017
 
 Axel 11.12.2026 („jetzt umsetzen“): Gehäuse ist verdrahtet, `i2cdetect` zeigt 0x20 und 0x21, alle 22 Tasten
