@@ -235,6 +235,9 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       „Tasten belegen“ zeigt noch L1–L2, R1–R6, MU/MD vom Tischaufbau – bei Gehäuse ausblenden?
       **Fehler (Axel 11.12.):** Auswahlliste „Funktion wählen“ (`ChoiceDialog`) lässt sich mit dem Finger kaum schieben, nur
       antippen; Drehregler geht. Vermutung: die großen Schaltflächen fangen den Finger ab, `make_scroll` greift nur am Rand.
+      Logbuch-Liste dagegen schiebbar, aber Zeilen breiter als die Spalte: Liste lässt sich seitlich schieben, beim
+      Drehen springt sie nach rechts und das Rufzeichen links ist abgeschnitten → Zeilen auf Spaltenbreite kürzen/umbrechen,
+      seitliches Schieben sperren. Foto der Seite von Axel erbeten.
       **Funktion wählen:** schon belegte Funktionen mit ihrer Taste in Klammern („Nochmal hören (F9 kurz)“).
       **Neue Funktionen „Seite öffnen“:** jede Menü-Kachel auf eine Taste legbar (Meine Gruppen, Logbuch, Runden,
       Funkfreunde, Ausguck, Aufnahmen, Aktivität, Einstellungen …), z. B. F9 lang → Aktivität wie übers Menü. Axel 11.12.:
