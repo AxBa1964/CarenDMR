@@ -246,7 +246,8 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       heller unmöglich; dunkler nur als Bild-Abdunkeln (Nachtbetrieb dimmt deshalb heute nicht).
 - [ ] **Logbuch neu ordnen** (Axel 11.12.): Seite „Logbuch“ mit zwei Reitern oben: **Empfangshistorie** (heutige Liste
       der gehörten Stationen, daraus eine wählen → QSO loggen) und **Logbuch** (alle geloggten QSOs). Rückfrage „QSO
-      loggen“ größer: Rufzeichen, Name, QTH, Locator, Land, TG, Datum/Uhrzeit, Haken QRZ.com/ADIF; gleiche Art Fenster
+      loggen“ größer: Rufzeichen, Name, QTH, Locator, Land, TG, Datum/Uhrzeit, Haken QRZ.com/ADIF (vorbelegt aus den
+      Logbuch-Einstellungen, je QSO abwählbar; Beispiel aus Sitzung 11.12. bestätigt); gleiche Art Fenster
       für Diskette (Taste) und Herz (Buddy).
 - Bauteil-Maße (geprüft, mit Fotos und CAD-Ausschnitten): privates Repo **`AxBa1964/bauteile`** (seit 09.12.).
       Neue oder geänderte Maße dort nachziehen. Offen dort u. a.: Loch-Ø Einschmelzmutter, Regel Bambu-Spülturm.
