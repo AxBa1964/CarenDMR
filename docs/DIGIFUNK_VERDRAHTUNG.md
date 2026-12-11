@@ -99,7 +99,7 @@ der Chip hat eigene Pull-ups (schaltet die Software ein). Tipp: pro Tastenträge
 
 | Eingang | Taste | Lage |
 |---|---|---|
-| GPA0 | **nicht benutzen** – bei Axels E1 ohne Funktion (11.12., vermutlich Lötstelle; Platine eingeklebt) | |
+| GPA0 | F1 | F-Block oben links |
 | GPA1 | F2 | F-Block oben Mitte |
 | GPA2 | F3 | F-Block oben rechts |
 | GPA3 | F4 | F-Block Mitte links |
@@ -110,8 +110,7 @@ der Chip hat eigene Pull-ups (schaltet die Software ein). Tipp: pro Tastenträge
 | GPB1 | F9 | F-Block unten rechts |
 | GPB2 | Stumm (mute) | links, 2. von oben |
 | GPB3 | REC | links, 3. von oben |
-| GPB4 | **F1** (Ersatz für GPA0, 11.12. geprüft) | F-Block oben links |
-| GPB5–GPB6 | frei (Reserve) | |
+| GPB4–GPB6 | frei (Reserve) | |
 
 Die zwei linken Tasten haben den weitesten Weg (ca. 25–30 cm) – unkritisch, Leitung
 an der Gehäusewand entlang, nicht direkt am HDMI-Kabel.
@@ -130,7 +129,7 @@ an der Gehäusewand entlang, nicht direkt am HDMI-Kabel.
 
 GPA0–GPA5 = linke Spalte (X 280) von oben nach unten, GPB0–GPB5 = rechte Spalte (X 299,5).
 
-Bilanz: 22 Tasten an den Expandern (E1 11, E2 11), 5 Eingänge Reserve; PTT, Ein/Aus,
+Bilanz: 22 Tasten an den Expandern (E1 11, E2 11), 6 Eingänge Reserve; PTT, Ein/Aus,
 Drehgeber und LEDs direkt am Pi. GPIO am Pi: I2C 2 + INT 2 + PTT 1 + Drehgeber 3 + LEDs 2 = 10.
 
 ## 5. Prüfen am Pi

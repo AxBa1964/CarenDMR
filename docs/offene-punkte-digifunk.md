@@ -229,7 +229,7 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       `i2cdetect -y 1` zeigt 20 und 21; GPIO-Test: LEDs, Drehgeber (+1 rechts), Drehgeber-Taste, PTT (GPIO4) und
       Ein/Aus (J2) gehen. Offen: 22 Tasten über MCP23017 lesen (E1/E2, INT an GPIO17/27) und in `--digifunk-gpio-test`
       aufnehmen; dort GPIO17/27 nicht mehr als Tasten R1/R2 überwachen. Tastentest von Hand (`i2cget`) 11.12.:
-      alle Tasten reagieren; E1 GPA0 ohne Funktion → **F1 an E1 GPB4** (Verdrahtungsplan angepasst).
+      alle 22 Tasten reagieren wie im Verdrahtungsplan (F1 klemmte nur am Kabel).
 - Bauteil-Maße (geprüft, mit Fotos und CAD-Ausschnitten): privates Repo **`AxBa1964/bauteile`** (seit 09.12.).
       Neue oder geänderte Maße dort nachziehen. Offen dort u. a.: Loch-Ø Einschmelzmutter, Regel Bambu-Spülturm.
 
