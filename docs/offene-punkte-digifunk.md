@@ -232,6 +232,9 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       = QSO loggen (gibt es, `log_last_qso`), Rückfrage aber mit Station, TG, Land, Datum/Uhrzeit und Haken QRZ.com/ADIF.
       Offen: DMR, YSF, FN, FUNC; **Doppelklick und Tastenkombinationen** (eigener Mechanismus, s. Idee 21);
       „Tasten belegen“ zeigt noch L1–L2, R1–R6, MU/MD vom Tischaufbau – bei Gehäuse ausblenden?
+- [ ] **Ausguck → Rufzeichen beobachten: Name, QTH, Locator anzeigen** (Axel 11.12.): „DO4ADK   Andreas, Ort (Locator)“,
+      Fehlendes weglassen. Quellen geprüft: Kontaktliste (RadioID) hat Vorname/Name, Ort, Land – keinen Locator; der
+      BrandMeister-Feed liefert den Namen. Locator-Quelle offen (QRZ.com-Abfrage? klären, nicht raten).
 - Bauteil-Maße (geprüft, mit Fotos und CAD-Ausschnitten): privates Repo **`AxBa1964/bauteile`** (seit 09.12.).
       Neue oder geänderte Maße dort nachziehen. Offen dort u. a.: Loch-Ø Einschmelzmutter, Regel Bambu-Spülturm.
 
