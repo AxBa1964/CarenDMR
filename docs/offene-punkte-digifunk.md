@@ -233,6 +233,8 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       **DMR/YSF** = neue Funktionen „auf DMR“/„auf YSF“ (`radio.use_network`, wie „Netz wechseln“ inkl. 1. Hotlist-Kanal;
       schon dort → Meldung); bis dahin beide auf „Netz wechseln“ legbar. Offen: FN, FUNC; **Doppelklick, Kombinationen** (s. Idee 21);
       „Tasten belegen“ zeigt noch L1–L2, R1–R6, MU/MD vom Tischaufbau – bei Gehäuse ausblenden?
+      **Fehler (Axel 11.12.):** Auswahlliste „Funktion wählen“ (`ChoiceDialog`) lässt sich mit dem Finger kaum schieben, nur
+      antippen; Drehregler geht. Vermutung: die großen Schaltflächen fangen den Finger ab, `make_scroll` greift nur am Rand.
       **Funktion wählen:** schon belegte Funktionen mit ihrer Taste in Klammern („Nochmal hören (F9 kurz)“).
       **Neue Funktionen „Seite öffnen“:** jede Menü-Kachel auf eine Taste legbar (Meine Gruppen, Logbuch, Runden,
       Funkfreunde, Ausguck, Aufnahmen, Aktivität, Einstellungen …), z. B. F9 lang → Aktivität wie übers Menü. Axel 11.12.:
