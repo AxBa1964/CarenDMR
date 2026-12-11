@@ -50,6 +50,9 @@ schon jetzt fertig werden; `i2cdetect` (unten) zeigt, ob beide Expander antworte
 
 Nicht an die Stiftleiste:
 - **Ein/Aus-Taste** (links oben, Gateron) → Anschluss **J2** des Pi 5 (2 Kontakte, Polung egal, kein GPIO).
+  J2 = zwei Lötaugen **ohne Stifte** zwischen HDMI0/BAT und USB-C (Foto `hardware/digifunk/pi5_j2_ein_aus_2026-12-11.png`).
+  Zum Stecken eine 2-polige Stiftleiste 2,54 mm einlöten, sonst Drähte direkt anlöten. Kurz drücken = herunterfahren
+  bzw. einschalten, lange halten = hart aus.
 - Display: HDMI (Micro-HDMI am Pi) + **ein** USB (Touch); Soundkarte: USB.
 
 Frei bleiben: GPIO7–11 (SPI aus lassen), 14/15 (UART), 18–21 (I2S), 22–24, 26.
