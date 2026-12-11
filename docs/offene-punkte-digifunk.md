@@ -226,8 +226,11 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       09.12.) → passt, Kühler zur Rückwand (5,5 Luft bis zu den Schlitzen). Zu messen: Höhe Soundkarte, Expander mit
       Stiftleisten, PAM8302. Offen: Kippsicherheit, Lüftung.
 - [ ] **Gehäuse-Tasten** (0.2.1.312): am Gerät 11.12. ✔ GPIO-Test (22 Tasten), REC, Stumm, TG vor/zurück, lauter/leiser,
-      F1–F4. Noch prüfen: F5–F9, Griff F1 + F9 5 s. **Belegung besprechen (Axel 11.12.):** Speichern, Buddy, DMR, YSF, FN,
-      FUNC, AGC; außer kurz/lang auch **Doppelklick und Tastenkombinationen** definieren (eigener Mechanismus, s. Idee 21);
+      F1–F4. Noch prüfen: F5–F9, Griff F1 + F9 5 s. F5 Info/F6 Wer war das? melden heute nur „Kommt später“ (Vorbelegung ändern?).
+      **Belegung (Axel 11.12.):** **AGC** = AGC ein/aus mit Meldung (Text/Sprache nach Einstellung), Zustand oben im Status.
+      **Buddy (Herz)** = gerade sprechende Station in die Funkfreunde, ohne „melden, wenn online“. **Speichern (Diskette)**
+      = QSO loggen (gibt es, `log_last_qso`), Rückfrage aber mit Station, TG, Land, Datum/Uhrzeit und Haken QRZ.com/ADIF.
+      Offen: DMR, YSF, FN, FUNC; **Doppelklick und Tastenkombinationen** (eigener Mechanismus, s. Idee 21);
       „Tasten belegen“ zeigt noch L1–L2, R1–R6, MU/MD vom Tischaufbau – bei Gehäuse ausblenden?
 - Bauteil-Maße (geprüft, mit Fotos und CAD-Ausschnitten): privates Repo **`AxBa1964/bauteile`** (seit 09.12.).
       Neue oder geänderte Maße dort nachziehen. Offen dort u. a.: Loch-Ø Einschmelzmutter, Regel Bambu-Spülturm.
