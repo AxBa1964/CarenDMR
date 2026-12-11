@@ -225,8 +225,8 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       tief, ohne Tasche hinten (Pi hinter dem Display, Lautsprecher oben mit Gitter nach oben). Pi 5 mit Kühler **24 hoch** (gemessen
       09.12.) → passt, Kühler zur Rückwand (5,5 Luft bis zu den Schlitzen). Zu messen: Höhe Soundkarte, Expander mit
       Stiftleisten, PAM8302. Offen: Kippsicherheit, Lüftung.
-- [ ] **Gehäuse-Tasten am Gerät prüfen** (0.2.1.312): Update, `--digifunk-gpio-test` → „Expander gefunden … 22 Tasten“,
-      jede Taste zeigt ihren Namen; in DigiFunk Stumm, TG vor/zurück, lauter/leiser, F1–F4 (FAV), F1 + F9 5 s. Melden.
+- [ ] **Gehäuse-Tasten** (0.2.1.312): GPIO-Test am Gerät 11.12. ✔ (beide Expander, alle 22 Tasten mit Namen). Noch
+      in DigiFunk prüfen: Stumm, TG vor/zurück, lauter/leiser, F1–F4 (FAV), Tastengriff F1 + F9 5 s. Melden.
       Danach Axel: Was sollen Speichern (Diskette), Buddy (Herz), DMR, YSF, FN, FUNC, AGC tun? (heute ohne Funktion)
 - Bauteil-Maße (geprüft, mit Fotos und CAD-Ausschnitten): privates Repo **`AxBa1964/bauteile`** (seit 09.12.).
       Neue oder geänderte Maße dort nachziehen. Offen dort u. a.: Loch-Ø Einschmelzmutter, Regel Bambu-Spülturm.
