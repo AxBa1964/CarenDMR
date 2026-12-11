@@ -69,11 +69,22 @@ Frei bleiben: GPIO7–11 (SPI aus lassen), 14/15 (UART), 18–21 (I2S), 22–24,
 | GPA7 / GPB7 | **offen, nicht benutzen** | **offen, nicht benutzen** |
 | NC/SO, NC/CS | offen | offen |
 
-**Vor dem Anschließen messen:** Wohin geht das Widerstandsnetz „103“ (10 kΩ) auf der Platine?
-Mit dem Multimeter (Pi aus) prüfen, ob es an SDA/SCL, an A0–A2 oder an RESET hängt.
-- An SDA/SCL: unkritisch (Pi hat eigene Pull-ups, parallel ok).
-- An A0–A2 nach GND oder 3V3: dann die Adresse wie oben trotzdem fest verdrahten – ein Draht schlägt
-  den 10-kΩ-Widerstand.
+**Widerstände „103“ (10 kΩ) auf der Platine – messen nicht nötig, die Tabelle gilt so.**
+Die Platine hat eigene 10-kΩ-Widerstände, die einige Anschlüsse leicht nach 3V3 oder GND ziehen. Nach dem
+Foto (`hardware/digifunk/mcp23017_vorderseite_2026-12-08.jpg`, nicht gemessen) hängt das 8-beinige Netz „103“
+an A2, A1, A0 und RESET, die zwei einzelnen „103“ unten vermutlich an SDA/SCL.
+- Es ändert nichts an der Verdrahtung: A0–A2 und RESET werden **fest per Draht** gesetzt wie oben. Ein Draht
+  setzt sich gegen 10 kΩ immer durch; es geht nichts kaputt (z. B. A0 an 3V3 gegen 10 kΩ nach GND: ca. 0,3 mA).
+- SDA/SCL-Widerstände parallel zu denen des Pi sind unkritisch.
+- Wer es wissen will (Pi aus, Multimeter auf Ohm): A0 bzw. RESET gegen GND und gegen VCC messen –
+  ca. 10 kΩ heißt, dort hängt ein Widerstand.
+
+**Stecken statt löten:** Mit Clips/Steckkabeln geht es auch und bleibt änderbar. Fehlen Expander bei
+`i2cdetect` oder kommen und gehen sie, zuerst die Clips an SDA/SCL, VCC und GND prüfen.
+
+**INTA finden:** Doppelleiste, 2. Zeile, Aufdruck „ITB/ITA“ (= INTB/INTA). Vermutlich äußere Spalte (Platinenrand)
+= A, innere = B. Prüfen mit Durchgangsprüfer: INTA = Chip-Beinchen 20 (Chip lesbar, Punkt links unten → obere
+Reihe, 6. von rechts). Dieselbe Spalte ist dann auch GPA0 … GPA7.
 
 ## 4. Tasten an den Expandern
 

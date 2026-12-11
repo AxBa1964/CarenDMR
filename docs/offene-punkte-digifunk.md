@@ -185,7 +185,7 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       Abschnitt „Druckmodelle“; Maße und Entscheidungen vom 07./08.12. stehen in `gehaeuse.py` und im CHANGELOG).
       Reihenfolge: Prüfteile (Kappen, `pruef_knopf`, `pruef_pi_sockel`) → Drehknopf →
       Frontblende → Chassis, Haube, Füße, Klemme. Offen: Kabel-Ø für die Klemme (3,6–4,4), Halter Verstärker
-      PAM8302 (Maß fehlt, vorerst Klebepad), Widerstandsnetz „103“ am Expander.
+      PAM8302 (Maß fehlt, vorerst Klebepad).
       Pi-Sockel geprüft, Lochbild quer 49,1 und Kabelöffnung 14 × 8 in 0.2.1.306 korrigiert (Chassis neu).
       Passungsprobe Knopf geprüft, Bohrung Ø 6,3 / 4,8 in 0.2.1.307 → **Drehknopf drucken und melden**.
       Frontblende gedruckt 08.12.: kleine weiße Schrift (RX/TX 3,4, PHONES/MIC 3,2/3,0) verrutscht, unleserlich;
@@ -225,8 +225,8 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       tief, ohne Tasche hinten (Pi hinter dem Display, Lautsprecher oben mit Gitter nach oben). Pi 5 mit Kühler **24 hoch** (gemessen
       09.12.) → passt, Kühler zur Rückwand (5,5 Luft bis zu den Schlitzen). Zu messen: Höhe Soundkarte, Expander mit
       Stiftleisten, PAM8302. Offen: Kippsicherheit, Lüftung.
-- [ ] **Verdrahtung Gehäuse** (Vorschlag 09.12., `docs/DIGIFUNK_VERDRAHTUNG.md`): Widerstandsnetz „103“ am Expander
-      messen, verdrahten, `i2cdetect -y 1` → 20 und 21? Melden. Danach Software: Tasten über MCP23017 lesen
+- [ ] **Verdrahtung Gehäuse** (Vorschlag 09.12., `docs/DIGIFUNK_VERDRAHTUNG.md`): Axel steckt seit 10.12.
+      (Clips; Pin 1/3/5/6 über Verteiler fertig). Verdrahten, `i2cdetect -y 1` → 20 und 21? Melden. Danach Software: Tasten über MCP23017 lesen
       (E1/E2, INT an GPIO17/27), Front-PTT bleibt GPIO4.
 - Bauteil-Maße (geprüft, mit Fotos und CAD-Ausschnitten): privates Repo **`AxBa1964/bauteile`** (seit 09.12.).
       Neue oder geänderte Maße dort nachziehen. Offen dort u. a.: Loch-Ø Einschmelzmutter, Regel Bambu-Spülturm.
