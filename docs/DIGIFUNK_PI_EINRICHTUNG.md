@@ -493,7 +493,7 @@ bash packaging/digifunk_geraetebetrieb.sh einrichten
 sudo reboot
 ```
 
-- **Zum Desktop:** R1 + R6 zusammen 5 s halten (oder Strg+Alt+D), Rückfrage mit „Ja“. Auch
+- **Zum Desktop:** R1 + R6 (Gehäuse: F1 + F9) zusammen 5 s halten (oder Strg+Alt+D), Rückfrage mit „Ja“. Auch
   „Programm beenden“ oder ein Absturz führen zum Desktop – der Bildschirm bleibt nie leer.
 - **Zurück zu DigiFunk:** Symbol „DigiFunk“ auf dem Desktop doppelt antippen, oder Pi neu starten.
 - **Ein/aus:** Menü → System → „Gerätebetrieb (ohne Desktop)“, gilt ab dem nächsten Einschalten.

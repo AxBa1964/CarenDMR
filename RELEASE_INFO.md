@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.311
+# CarenDMR 0.2.1.312
+
+DigiFunk: Die 22 Gehäuse-Tasten an den Portexpandern (MCP23017) funktionieren – frei belegbar, im GPIO-Test sichtbar.
+
+Aus 0.2.1.311:
 
 Box: Tastenhilfe – Info dreimal kurz liest alle Tasten und Griffe vor, jeder Tastendruck beendet sie.
 

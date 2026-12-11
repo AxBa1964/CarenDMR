@@ -670,10 +670,11 @@ class AudioPage(Page):
 
 # ------------------------------------------------------------ Tasten belegen
 def button_name(button: str, language: str) -> str:
-    """Tastenname: L1–Lx, R1–Rx (Nutzer 06.12.); Mikrofon UP/DOWN ausgeschrieben."""
-    if button in ("MU", "MD"):
-        return tr(f"keys.{button}", language)
-    return button
+    """Tastenname: L1–Lx, R1–Rx (Nutzer 06.12.); Mikrofon UP/DOWN und die
+    Gehäuse-Tasten mit Aufdruck (Stumm, TG vor …) ausgeschrieben, F1–F9, DMR … wie gedruckt."""
+    key = f"keys.{button}"
+    text = tr(key, language)
+    return button if text == key else text
 
 
 class KeysPage(Page):

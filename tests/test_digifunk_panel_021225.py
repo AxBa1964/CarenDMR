@@ -36,7 +36,9 @@ def test_pins_match_concept_f2():
 
 
 def test_every_panel_button_is_assignable():
-    assert set(BUTTON_PINS) == set(BUTTONS)
+    from carendmr.digifunk.expander import EXPANDER_KEYS
+
+    assert set(BUTTON_PINS) | set(EXPANDER_KEYS) == set(BUTTONS)   # Expander seit 0.2.1.312
 
 
 def test_describe_names_plate_and_adapter_label():

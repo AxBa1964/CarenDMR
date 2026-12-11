@@ -8,12 +8,15 @@ Aufbau:
 - ``PanelLogic`` nimmt Drücken/Loslassen/Drehen aus den GPIO-Fäden entgegen
   (fadensicher) und macht daraus beim Abholen (``poll``) Ereignisse: Taste
   kurz/lang, PTT an/aus, Drehen, Drehregler kurz/lang und den Tastengriff
-  „zum Desktop“ (R1 + R6 zusammen 5 s halten, Konzept E11, 0.2.1.252).
+  „zum Desktop“ (R1 + R6 zusammen 5 s halten, Konzept E11, 0.2.1.252;
+  Gehäuse: F1 + F9, 0.2.1.312).
 - ``led_pattern`` rechnet aus dem Funkzustand die beiden LEDs aus (Blinkcodes).
 - ``GpioPanelHardware`` verbindet die Pins über ``gpiozero`` (nur auf dem Pi);
   Tasten über die ``GpioButtonSource`` der Box (nur benutzt, nicht geändert).
 - ``Panel`` fasst beides zusammen; ohne Pi gibt ``open_panel`` ``None`` zurück.
 - ``run_gpio_test`` ist das Prüfwerkzeug ``python main.py --digifunk-gpio-test``.
+- Gehäuse (0.2.1.312): 22 Tasten an zwei MCP23017 (``expander``). Antworten die
+  Expander, liest das Bedienfeld GPIO17/27 nicht mehr als Tasten (dort hängt INTA).
 """
 from __future__ import annotations
 
@@ -45,6 +48,13 @@ PLATE: dict[str, str] = {
     KNOB: "D",
 }
 ADAPTER_LABEL: dict[int, str] = {10: "SPIMOSI", 9: "SPIMISO", 11: "SPISCLK", 8: "SPICE0", 7: "SPICE1"}
+# Gehäuse-Tasten (Expander): Aufdruck/Funktion für Prüfwerkzeug und Protokoll.
+EXPANDER_NAME: dict[str, str] = {
+    "MUTE": "Stumm", "REC": "REC", "TG_PREV": "TG zurück", "TG_NEXT": "TG vor",
+    "VOL_DOWN": "leiser", "VOL_UP": "lauter", "SAVE": "speichern", "BUDDY": "Buddy",
+    "DMR": "DMR", "YSF": "YSF", "FN": "FN", "FUNC": "FUNC", "AGC": "AGC",
+}
+INT_PINS = (17, 27)         # INTA von E1/E2 – keine Tasten, sobald die Expander antworten
 FUNCTION_NAME: dict[str, str] = {
     "R1": "R1", "R2": "R2", "R3": "R3", "R4": "R4",
     "R5": "R5", "R6": "R6", "L1": "L1", "L2": "L2",
@@ -59,6 +69,8 @@ SLOW_BLINK_HZ = 1.0
 # Tastengriff „zum Desktop“ (E11): beide Tasten zusammen halten. Solange beide
 # gedrückt sind, lösen sie weder kurz noch lang aus; PTT gehört bewusst nicht dazu.
 DESKTOP_CHORD = ("R1", "R6")
+DESKTOP_CHORD_CASE = ("F1", "F9")      # Gehäuse: F-Block oben links + unten rechts
+DESKTOP_CHORDS = (DESKTOP_CHORD, DESKTOP_CHORD_CASE)
 CHORD_SECONDS = 5.0
 FAST_BLINK_HZ = 4.0
 
@@ -69,7 +81,11 @@ def input_pins() -> dict[str, int]:
 
 
 def describe(name: str) -> str:
-    """„Platz 1 · R1 · GPIO17“ – für Prüfwerkzeug und Protokoll."""
+    """„Platz 1 · R1 · GPIO17“ bzw. „Stumm · E1 GPB2“ – für Prüfwerkzeug und Protokoll."""
+    from carendmr.digifunk.expander import EXPANDER_KEYS, describe_key
+
+    if name in EXPANDER_KEYS:
+        return f"{EXPANDER_NAME.get(name, name)} · {describe_key(name)}"
     pin = input_pins().get(name)
     parts = [f"Platz {PLATE[name]}" if name in PLATE else "", FUNCTION_NAME.get(name, name)]
     if pin is not None:
@@ -173,11 +189,12 @@ class PanelLogic:
             if name not in self._down:
                 self._down[name] = stamp
                 self._long_done.discard(name)
-            if name in DESKTOP_CHORD and all(key in self._down for key in DESKTOP_CHORD):
-                self._chord_keys.update(DESKTOP_CHORD)
-                if self._chord_since is None:
-                    self._chord_since = stamp
-                    self._chord_done = False
+            for chord in DESKTOP_CHORDS:
+                if name in chord and all(key in self._down for key in chord):
+                    self._chord_keys.update(chord)
+                    if self._chord_since is None:
+                        self._chord_since = stamp
+                        self._chord_done = False
             return
         since = self._down.pop(name, None)
         if since is None:
@@ -239,13 +256,30 @@ class GpioPanelHardware:
     """Pins über gpiozero (Pi 5: lgpio). Fehlende Pins landen in ``errors``."""
 
     def __init__(self, on_input: Callable[[str, bool, float], None],
-                 on_rotate: Callable[[int], None], *, bounce_time: float = 0.05) -> None:
+                 on_rotate: Callable[[int], None], *, bounce_time: float = 0.05,
+                 expander_factory=None) -> None:
         from gpiozero import LED, RotaryEncoder  # nur auf dem Pi
 
         from carendmr.box.keypad.gpio_source import GpioButtonSource
+        from carendmr.digifunk.expander import ExpanderKeySource
 
         self.errors: list[tuple[str, int, str]] = []
-        self.buttons = GpioButtonSource(input_pins(), on_input, bounce_time=bounce_time)
+        # Erst die Expander: antworten sie, sind GPIO17/27 INTA-Leitungen und keine Tasten.
+        self.expander = None
+        try:
+            self.expander = (expander_factory or ExpanderKeySource)(on_input)
+        except Exception as error:  # pragma: no cover - hardwareabhängig
+            _log.info("Expander nicht nutzbar: %s", error)
+        if self.expander is not None and self.expander.working:
+            for name, address, error in self.expander.errors:
+                self.errors.append((f"Expander {name} (0x{address:02x})", 2, error))
+            pins = {name: pin for name, pin in input_pins().items() if pin not in INT_PINS}
+        else:
+            if self.expander is not None:
+                self.expander.close()
+            self.expander = None
+            pins = input_pins()
+        self.buttons = GpioButtonSource(pins, on_input, bounce_time=bounce_time)
         self.errors.extend(self.buttons.errors)
         self.encoder = None
         try:
@@ -263,7 +297,8 @@ class GpioPanelHardware:
 
     @property
     def working(self) -> bool:
-        return bool(self.buttons._buttons) or self.encoder is not None or bool(self.leds)
+        return (bool(self.buttons._buttons) or self.encoder is not None or bool(self.leds)
+                or self.expander is not None)
 
     def set_leds(self, green: bool, red: bool) -> None:
         for name, on in (("rx", green), ("tx", red)):
@@ -274,6 +309,8 @@ class GpioPanelHardware:
     def close(self) -> None:
         self.set_leds(False, False)
         self.buttons.close()
+        if self.expander is not None:
+            self.expander.close()
         for part in (self.encoder, *self.leds.values()):
             try:
                 if part is not None:
@@ -406,7 +443,18 @@ def run_gpio_test(*, out=print, sleep=time.sleep, stop: threading.Event | None =
         return 1
     hardware_box.append(hardware)
     for name, pin, error in hardware.errors:
-        out(f"FEHLER: {name} (GPIO{pin}) nicht belegbar: {error}")
+        if name.startswith("Expander"):
+            out(f"FEHLER: {name} antwortet nicht: {error} – Kabel/Clips prüfen, i2cdetect -y 1")
+        else:
+            out(f"FEHLER: {name} (GPIO{pin}) nicht belegbar: {error}")
+    expander = getattr(hardware, "expander", None)
+    if expander is not None:
+        from carendmr.digifunk.expander import EXPANDERS
+
+        chips = ", ".join(f"{chip} (0x{EXPANDERS[chip]:02x})" for chip in expander.found)
+        out(f"Expander gefunden: {chips} – {len(expander.keys())} Tasten; GPIO17/27 sind INTA, keine Tasten.")
+    else:
+        out("Keine Expander gefunden (Tischaufbau oder I2C aus: sudo raspi-config nonint do_i2c 0).")
     if not hardware.working:
         out("Kein GPIO nutzbar – läuft das auf dem Pi?")
         hardware.close()

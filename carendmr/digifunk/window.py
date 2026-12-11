@@ -1955,7 +1955,7 @@ class DigiFunkWindow(QMainWindow):
                 self.ptt_up()
             return
         if event.kind == "chord":
-            self.request_desktop()               # R1 + R6 gehalten (E11), überall
+            self.request_desktop()               # R1 + R6 bzw. F1 + F9 gehalten (E11), überall
             return
         modal = QApplication.activeModalWidget()
         if modal is None:

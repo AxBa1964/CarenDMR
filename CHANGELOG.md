@@ -1,5 +1,27 @@
 # Changelog
 
+## 0.2.1.312 – DigiFunk: Gehäuse-Tasten an den Portexpandern MCP23017
+
+Axel 11.12.2026 („jetzt umsetzen“): Gehäuse ist verdrahtet, `i2cdetect` zeigt 0x20 und 0x21, alle 22 Tasten
+schalten (Handtest mit `i2cget`). Jetzt liest DigiFunk sie auch.
+
+- **Neu `carendmr/digifunk/expander.py`:** zwei MCP23017 (E1 0x20, E2 0x21) direkt über `/dev/i2c-1`, ohne
+  zusätzliche Bibliothek. Eingänge und Pull-ups (Bit 0–6) werden beim Start gesetzt, beide Ports alle 10 ms
+  gelesen, entprellt (2 gleiche Lesungen), Drücken/Loslassen wie die GPIO-Tasten gemeldet. Belegung nach
+  `docs/DIGIFUNK_VERDRAHTUNG.md` Abschnitt 4. Lesefehler (Wackler an Clips) werden einmal protokolliert,
+  danach wird jede Sekunde neu versucht. Ohne I2C/Expander läuft alles wie bisher (Tischaufbau).
+- **Bedienfeld:** Antworten die Expander, werden GPIO17/27 (INTA) nicht mehr als Tasten R1/R2 gelesen.
+  Tastengriff „zum Desktop“ am Gehäuse: **F1 + F9** 5 s (R1 + R6 bleibt für den Tischaufbau).
+- **Tasten belegen:** 22 neue Tasten, zuerst genannt (F1–F9, Stumm, REC, TG zurück/vor, leiser/lauter,
+  Speichern, Buddy, DMR, YSF, FN, FUNC, AGC). Vorbelegung: F1–F4 FAV 1–4, F5 Info, F6 Wer war das?,
+  F7 Talkgroup eingeben, F8 QSO loggen, F9 Nochmal hören, die beschrifteten Tasten wie aufgedruckt;
+  Speichern, Buddy, DMR, YSF, FN, FUNC, AGC vorerst ohne Funktion (noch keine passende im Katalog).
+- **Prüfwerkzeug `--digifunk-gpio-test`:** meldet, welche Expander antworten, und zeigt jede Expander-Taste
+  („gedrückt     Stumm · E1 GPB2“).
+- Doku: Verdrahtungsplan (Stand, Prüfen, Vorbelegung), Pi-Einrichtung (Tastengriff), offene Punkte.
+- Tests: `tests/test_digifunk_expander_021312.py`; angepasst `test_digifunk_panel_021225.py`,
+  `test_digifunk_tasten_fav_021228.py` (Gehäuse-Tasten stehen vorn).
+
 ## 0.2.1.311 – Box: Tastenhilfe (Info dreimal kurz)
 
 Axel 09.12.2026: Die Box liest auf Wunsch alle Tasten und Griffe vor – die vier Plätze, Blättern, Lauter/Leiser,

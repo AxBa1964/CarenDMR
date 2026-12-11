@@ -27,7 +27,9 @@ def test_button_names_short_everywhere():
 def test_keys_page_one_row_per_button_full_width(qt, tmp_path):  # noqa: F811
     window, _backend, _panel, _hw = make_panel_window(tmp_path)
     page = window.build_page("keys")
-    assert [page.name_labels[b].text() for b in BUTTONS[:3]] == ["L1", "L2", "R1"]
+    # Seit 0.2.1.312 stehen die Gehäuse-Tasten (Expander) zuerst, dann der Tischaufbau.
+    assert [page.name_labels[b].text() for b in BUTTONS[:3]] == ["F1", "F2", "F3"]
+    assert [page.name_labels[b].text() for b in ("L1", "L2", "R1")] == ["L1", "L2", "R1"]
     assert page.name_labels["MU"].text() == "Mikrofon UP"
     assert page.slot_buttons[("R1", "short")].text() == "kurz: FAV 1"
     assert page.slot_buttons[("R1", "long")].text() == "lang: –"

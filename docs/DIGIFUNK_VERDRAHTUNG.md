@@ -12,9 +12,9 @@ Von hinten beim Verdrahten ist es umgekehrt: E1 rechts, E2 links. Unterschieden 
 **GPA0 … GPB6** = die Eingänge auf der Expander-Platine (so aufgedruckt). **3V3** = 3,3 V, **GND** = Masse.
 In Tabelle 2 steht in jeder Zeile: Pin-Nummer am Pi | was der Pin ist | wohin der Draht geht.
 
-**Stand:** Vorschlag, noch nicht am Gerät geprüft. Die Software kennt die Expander noch nicht –
-bis das gebaut ist, gehen nur PTT (GPIO4), Drehgeber und LEDs. Die Verdrahtung kann trotzdem
-schon jetzt fertig werden; `i2cdetect` (unten) zeigt, ob beide Expander antworten.
+**Stand:** Am Gerät aufgebaut und geprüft (11.12.2026, gesteckt mit Clips). Seit 0.2.1.312 liest DigiFunk
+die 22 Expander-Tasten (`carendmr/digifunk/expander.py`, Abfrage alle 10 ms; INTA an GPIO17/27 ist verdrahtet,
+wird aber nicht gebraucht).
 
 ## 1. Lage im Gehäuse (von vorn gesehen)
 
@@ -144,5 +144,11 @@ i2cdetect -y 1
 
 Fehlt eine Adresse: VCC/GND, RESET an 3V3 und A0–A2 prüfen. Zeigt sich nur 20 doppelt bzw. gar
 nichts: SDA/SCL vertauscht. Danach Drehgeber, LEDs und PTT wie gewohnt mit
-`python main.py --digifunk-gpio-test`. Die Expander-Tasten kommen in den Test, sobald die
-Software sie kennt (offener Punkt in `docs/offene-punkte-digifunk.md`).
+`python main.py --digifunk-gpio-test`. Der Test meldet „Expander gefunden: E1 (0x20), E2 (0x21) – 22 Tasten“
+und zeigt jede Expander-Taste an, z. B. „gedrückt     Stumm · E1 GPB2“.
+
+**Tastengriff „zum Desktop“ am Gehäuse:** F1 + F9 zusammen 5 s halten (Tischaufbau: R1 + R6).
+
+**Vorbelegung (frei änderbar unter Menü → Tasten belegen):** F1–F4 FAV 1–4, F5 Info, F6 Wer war das?,
+F7 Talkgroup eingeben, F8 QSO loggen, F9 Nochmal hören; Stumm, REC, TG zurück/vor, leiser/lauter wie
+aufgedruckt. Speichern, Buddy, DMR, YSF, FN, FUNC, AGC: noch ohne Funktion (offener Punkt).

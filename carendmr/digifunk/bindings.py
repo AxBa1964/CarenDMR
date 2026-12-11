@@ -17,9 +17,35 @@ BINDINGS_FILE = "digifunk_tasten.local.json"
 PRESSES = ("short", "long")
 # Entwurf 04.12.2026: links 2 Tasten, rechts 6 (3 links und 3 rechts vom Regler);
 # dazu UP/DOWN am Handmikrofon (MU/MD, frei belegbar seit 0.2.1.225).
-BUTTONS = ("L1", "L2", "R1", "R2", "R3", "R4", "R5", "R6", "MU", "MD")
+# Gehäuse mit L-Tastenfeld (0.2.1.312): 22 Tasten an den Expandern, zuerst genannt.
+CASE_BUTTONS = ("F1", "F2", "F3", "F4", "F5", "F6", "F7", "F8", "F9", "MUTE", "REC",
+                "TG_PREV", "TG_NEXT", "VOL_DOWN", "VOL_UP", "SAVE", "BUDDY",
+                "DMR", "YSF", "FN", "FUNC", "AGC")
+DESK_BUTTONS = ("L1", "L2", "R1", "R2", "R3", "R4", "R5", "R6", "MU", "MD")
+BUTTONS = CASE_BUTTONS + DESK_BUTTONS
 
+_NONE = {"short": Action.NONE, "long": Action.NONE}
 DEFAULT_BINDINGS: dict[str, dict[str, Action]] = {
+    # Gehäuse: Aufdruck = Funktion; F1–F4 wie die Tastatur (FAV 1–4).
+    "F1": {"short": Action.HOTLIST_1, "long": Action.NONE},
+    "F2": {"short": Action.HOTLIST_2, "long": Action.NONE},
+    "F3": {"short": Action.HOTLIST_3, "long": Action.NONE},
+    "F4": {"short": Action.HOTLIST_4, "long": Action.NONE},
+    "F5": {"short": Action.INFO, "long": Action.NONE},
+    "F6": {"short": Action.WHO_WAS_THAT, "long": Action.NONE},
+    "F7": {"short": Action.ENTER_TALKGROUP, "long": Action.NONE},
+    "F8": {"short": Action.LOG_QSO, "long": Action.NONE},
+    "F9": {"short": Action.REPLAY, "long": Action.NONE},
+    "MUTE": {"short": Action.MUTE, "long": Action.NONE},
+    "REC": {"short": Action.RECORD, "long": Action.NONE},
+    "TG_PREV": {"short": Action.PREVIOUS_FAVORITE, "long": Action.NONE},
+    "TG_NEXT": {"short": Action.NEXT_FAVORITE, "long": Action.NONE},
+    "VOL_DOWN": {"short": Action.VOLUME_DOWN, "long": Action.NONE},
+    "VOL_UP": {"short": Action.VOLUME_UP, "long": Action.NONE},
+    # Noch keine passende Funktion im Katalog – frei belegbar (offener Punkt).
+    "SAVE": dict(_NONE), "BUDDY": dict(_NONE), "DMR": dict(_NONE), "YSF": dict(_NONE),
+    "FN": dict(_NONE), "FUNC": dict(_NONE), "AGC": dict(_NONE),
+    # Tischaufbau (GPIO)
     "L1": {"short": Action.MENU, "long": Action.BACK},
     "L2": {"short": Action.INFO, "long": Action.WHO_WAS_THAT},
     "R1": {"short": Action.HOTLIST_1, "long": Action.NONE},

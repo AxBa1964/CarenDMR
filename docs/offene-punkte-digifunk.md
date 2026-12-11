@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
-Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 09.12.2026,
-Version 0.2.1.311. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 11.12.2026,
+Version 0.2.1.312. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -225,11 +225,9 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       tief, ohne Tasche hinten (Pi hinter dem Display, Lautsprecher oben mit Gitter nach oben). Pi 5 mit Kühler **24 hoch** (gemessen
       09.12.) → passt, Kühler zur Rückwand (5,5 Luft bis zu den Schlitzen). Zu messen: Höhe Soundkarte, Expander mit
       Stiftleisten, PAM8302. Offen: Kippsicherheit, Lüftung.
-- [ ] **Expander-Tasten in die Software** (Verdrahtung fertig 11.12., gesteckt mit Clips, `docs/DIGIFUNK_VERDRAHTUNG.md`):
-      `i2cdetect -y 1` zeigt 20 und 21; GPIO-Test: LEDs, Drehgeber (+1 rechts), Drehgeber-Taste, PTT (GPIO4) und
-      Ein/Aus (J2) gehen. Offen: 22 Tasten über MCP23017 lesen (E1/E2, INT an GPIO17/27) und in `--digifunk-gpio-test`
-      aufnehmen; dort GPIO17/27 nicht mehr als Tasten R1/R2 überwachen. Tastentest von Hand (`i2cget`) 11.12.:
-      alle 22 Tasten reagieren wie im Verdrahtungsplan (F1 klemmte nur am Kabel).
+- [ ] **Gehäuse-Tasten am Gerät prüfen** (0.2.1.312): Update, `--digifunk-gpio-test` → „Expander gefunden … 22 Tasten“,
+      jede Taste zeigt ihren Namen; in DigiFunk Stumm, TG vor/zurück, lauter/leiser, F1–F4 (FAV), F1 + F9 5 s. Melden.
+      Danach Axel: Was sollen Speichern (Diskette), Buddy (Herz), DMR, YSF, FN, FUNC, AGC tun? (heute ohne Funktion)
 - Bauteil-Maße (geprüft, mit Fotos und CAD-Ausschnitten): privates Repo **`AxBa1964/bauteile`** (seit 09.12.).
       Neue oder geänderte Maße dort nachziehen. Offen dort u. a.: Loch-Ø Einschmelzmutter, Regel Bambu-Spülturm.
 
