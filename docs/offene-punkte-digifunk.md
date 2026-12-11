@@ -248,7 +248,9 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       der gehörten Stationen, daraus eine wählen → QSO loggen) und **Logbuch** (alle geloggten QSOs). Rückfrage „QSO
       loggen“ größer: Rufzeichen, Name, QTH, Locator, Land, TG, Datum/Uhrzeit, Haken QRZ.com/ADIF (vorbelegt aus den
       Logbuch-Einstellungen, je QSO abwählbar; Beispiel aus Sitzung 11.12. bestätigt); gleiche Art Fenster
-      für Diskette (Taste) und Herz (Buddy).
+      für Diskette (Taste) und Herz (Buddy). Seitenmenü (⋮): **Sperrliste** auch hier öffnen; „An QRZ.com senden“
+      (= nachträglich, für geloggte QSOs ohne QRZ) nur im Reiter Logbuch. **Rückruf/„Station eingeben“:** Rückfrage
+      verständlicher („Privatruf an DO4ADK vorbereiten? Danach PTT drücken = rufen. Zurück: Taste „zurück“.“).
 - Bauteil-Maße (geprüft, mit Fotos und CAD-Ausschnitten): privates Repo **`AxBa1964/bauteile`** (seit 09.12.).
       Neue oder geänderte Maße dort nachziehen. Offen dort u. a.: Loch-Ø Einschmelzmutter, Regel Bambu-Spülturm.
 
