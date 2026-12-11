@@ -241,8 +241,9 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       BrandMeister-Feed liefert den Namen. Locator-Quelle offen (QRZ.com-Abfrage? klären, nicht raten).
       Gleiche Zeile auch in **Funkfreunde** (heute „Andreas – DO4ADK“ → „DO4ADK   Andreas, Ort (Locator)“).
 - [ ] **Helligkeit unter Einstellungen → Anzeige** (Axel 11.12.): Regler **LED-Helligkeit** (PWM an GPIO12/16; LEDs mit 330 Ω
-      zu hell, Axel setzt evtl. 1 kΩ). Regler **Display-Helligkeit**: Elecrow hat nur einen Schalter „Backlight“ ein/aus
-      (Foto 07.12.); ob sie per Software geht, am Pi prüfen: `ls /sys/class/backlight`, `ddcutil detect` – Ergebnis Axel.
+      zu hell, Axel setzt evtl. 1 kΩ). **Display:** am Pi 11.12. geprüft – kein `/sys/class/backlight`, `ddcutil`: „DDC
+      communication failed“ (MPI7002), Platine nur Schalter Backlight ein/aus → Helligkeit per Software nicht regelbar,
+      heller unmöglich; dunkler nur als Bild-Abdunkeln (Nachtbetrieb dimmt deshalb heute nicht).
 - Bauteil-Maße (geprüft, mit Fotos und CAD-Ausschnitten): privates Repo **`AxBa1964/bauteile`** (seit 09.12.).
       Neue oder geänderte Maße dort nachziehen. Offen dort u. a.: Loch-Ø Einschmelzmutter, Regel Bambu-Spülturm.
 
