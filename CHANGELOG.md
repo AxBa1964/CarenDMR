@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1.316 – DigiFunk: LED-Helligkeit einstellbar
+
+Axel 11.12.2026 („jetzt umsetzen“: LEDs mit 330 Ω zu hell):
+
+- **Einstellungen → Anzeige → „LED-Helligkeit: 100 %“:** jedes Antippen eine Stufe weiter (100 → 60 → 30 → 15 → 5 %),
+  gespeichert in `led_brightness`, wirkt sofort.
+- Die LEDs laufen jetzt als `gpiozero.PWMLED` (200 Hz); klappt PWM nicht, bleibt es bei ein/aus wie bisher.
+- Die Display-Helligkeit ist am Elecrow-Display per Software nicht regelbar (Pi-Test 11.12.), daher nur die LEDs.
+- `docs/DIGIFUNK_VERDRAHTUNG.md`: Hinweis auf die Einstellung und den größeren Vorwiderstand.
+- Tests: `tests/test_digifunk_led_helligkeit_021316.py`.
+
 ## 0.2.1.315 – DigiFunk: Ausguck und Funkfreunde mit Name, Ort, Locator
 
 Axel 11.12.2026 („jetzt umsetzen“, gesammelte Wünsche):

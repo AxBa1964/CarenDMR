@@ -59,6 +59,8 @@ class DigiFunkSettings:
     night_volume: int = 30
     night_dim: bool = True
     night_saved_volume: int = 0      # Tag-Lautstärke, solange die Nacht läuft (0 = keine)
+    # Helligkeit der Gehäuse-LEDs in Prozent (PWM, 0.2.1.316); Stufen: panel.LED_BRIGHTNESS_CHOICES
+    led_brightness: int = 100
     # Mitschnitte je Durchgang (Idee 6, 0.2.1.261): Ringspeicher mit Löschfrist in Tagen
     clips_enabled: bool = True
     clips_days: int = 7
@@ -173,6 +175,11 @@ class SettingsStore:
         if clips_days not in RETENTION_CHOICES:
             clips_days = base.clips_days
         home = raw.get("server_home")
+        from carendmr.digifunk.panel import LED_BRIGHTNESS_CHOICES
+
+        led_brightness = raw.get("led_brightness", base.led_brightness)
+        if led_brightness not in LED_BRIGHTNESS_CHOICES:
+            led_brightness = base.led_brightness
         from carendmr.digifunk.spectrum import parse_talkgroups
 
         return DigiFunkSettings(main_tab="spectrum" if raw.get("main_tab") == "spectrum" else "recent",
@@ -195,7 +202,7 @@ class SettingsStore:
                                 night_start=clock("night_start", base.night_start),
                                 night_end=clock("night_end", base.night_end),
                                 night_volume=night_volume, night_dim=raw.get("night_dim") is not False,
-                                night_saved_volume=saved_volume,
+                                night_saved_volume=saved_volume, led_brightness=led_brightness,
                                 language=language, tx_warning_seconds=tx_warning,
                                 rx_bass_db=tone("rx_bass_db"), rx_treble_db=tone("rx_treble_db"),
                                 min_call_seconds=min_call, fullscreen=bool(raw.get("fullscreen", True)),

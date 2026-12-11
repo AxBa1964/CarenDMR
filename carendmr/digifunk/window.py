@@ -1957,6 +1957,10 @@ class DigiFunkWindow(QMainWindow):
             # Drehregler taub (Pi-Test 06.12.2026). Über die Ereignisschleife läuft
             # der Zeitgeber auch während eines offenen Menüs weiter.
             QTimer.singleShot(0, lambda e=event: self._dispatch_panel_event(e))
+        brightness = self.settings.settings.led_brightness
+        if brightness != getattr(self, "_led_brightness", None):   # 0.2.1.316
+            self._led_brightness = brightness
+            self.panel.set_brightness(brightness)
         status = self._last_status
         if status is not None:
             self.panel.update_leds(status.state, status.transmitting, status.current is not None)

@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 11.12.2026,
-Version 0.2.1.315. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.316. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -194,16 +194,15 @@ Offen aus YSF: YSF Direct zu BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mit
       tief, ohne Tasche hinten (Pi hinter dem Display, Lautsprecher oben mit Gitter nach oben). Pi 5 mit Kühler **24 hoch** (gemessen
       09.12.) → passt, Kühler zur Rückwand (5,5 Luft bis zu den Schlitzen). Zu messen: Höhe Soundkarte, Expander mit
       Stiftleisten, PAM8302. Offen: Kippsicherheit, Lüftung.
-- [ ] **Gehäuse-Tasten** (0.2.1.312–315): am Gerät 11.12. ✔ GPIO-Test, REC, Stumm, TG vor/zurück, lauter/leiser, F1–F4.
-      **Prüfen 0.2.1.313–315:** AGC (Meldung, „AGC“ im Status), Herz (Station in Funkfreunde, ohne Melden), DMR/YSF
+- [ ] **Gehäuse-Tasten** (0.2.1.312–316): am Gerät 11.12. ✔ GPIO-Test, REC, Stumm, TG vor/zurück, lauter/leiser, F1–F4.
+      **Prüfen 0.2.1.313–316:** AGC (Meldung, „AGC“ im Status), Herz (Station in Funkfreunde, ohne Melden), DMR/YSF
       direkt, Diskette = QSO loggen, „Tasten belegen“ nur Gehäuse-Tasten, „Funktion wählen“ mit „(F9 · lang)“ und mit dem
       Finger schiebbar, Seiten per Taste (F9 lang → „Seite: Aktivität“, Zurück → Hauptansicht), Listen nicht mehr
-      seitlich schiebbar; Ausguck/Funkfreunde „DO4ADK   Andreas, Ort (Locator)“; F5–F9, Griff F1 + F9 5 s.
+      seitlich schiebbar; Ausguck/Funkfreunde „DO4ADK   Andreas, Ort (Locator)“;
+      Einstellungen → Anzeige → „LED-Helligkeit“ (100/60/30/15/5 %, wirkt sofort, flackerfrei?); F5–F9, Griff F1 + F9 5 s.
       Offen: FN, FUNC; **Doppelklick, Kombinationen** (s. Idee 21); F5 Info/F6 Wer war das? melden nur „Kommt später“.
-- [ ] **Helligkeit unter Einstellungen → Anzeige** (Axel 11.12.): Regler **LED-Helligkeit** (PWM an GPIO12/16; LEDs mit 330 Ω
-      zu hell, Axel setzt evtl. 1 kΩ). **Display:** am Pi 11.12. geprüft – kein `/sys/class/backlight`, `ddcutil`: „DDC
-      communication failed“ (MPI7002), Platine nur Schalter Backlight ein/aus → Helligkeit per Software nicht regelbar,
-      heller unmöglich; dunkler nur als Bild-Abdunkeln (Nachtbetrieb dimmt deshalb heute nicht).
+- [ ] **Display-Helligkeit:** am Pi 11.12. geprüft – kein `/sys/class/backlight`, `ddcutil` „DDC communication failed“
+      (MPI7002), nur Schalter Backlight → per Software nicht regelbar; dunkler nur als Bild-Abdunkeln (Nachtbetrieb).
 - [ ] **Logbuch neu ordnen** (Axel 11.12.): Seite „Logbuch“ mit zwei Reitern oben: **Empfangshistorie** (heutige Liste
       der gehörten Stationen, daraus eine wählen → QSO loggen) und **Logbuch** (alle geloggten QSOs). Rückfrage „QSO
       loggen“ größer: Rufzeichen, Name, QTH, Locator, Land, TG, Datum/Uhrzeit, Haken QRZ.com/ADIF (vorbelegt aus den

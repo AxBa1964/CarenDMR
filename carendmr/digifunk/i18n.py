@@ -488,6 +488,7 @@ TEXTS: dict[str, dict[str, str]] = {
     # Nachtbetrieb (0.2.1.259)
     "page.night": {"de": "Nachtbetrieb", "en": "Night mode"},
     "set.night_off": {"de": "Nachtbetrieb: aus", "en": "Night mode: off"},
+    "set.led": {"de": "LED-Helligkeit: {percent} %", "en": "LED brightness: {percent} %"},
     "set.night": {"de": "Nachtbetrieb: {start}–{end} Uhr", "en": "Night mode: {start}–{end}"},
     "night.on": {"de": "Nachtbetrieb: ein", "en": "Night mode: on"},
     "night.off": {"de": "Nachtbetrieb: aus", "en": "Night mode: off"},

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.315
+# CarenDMR 0.2.1.316
+
+DigiFunk: LED-Helligkeit unter Einstellungen → Anzeige (100/60/30/15/5 %).
+
+Aus 0.2.1.315:
 
 DigiFunk: Ausguck und Funkfreunde zeigen „DO4ADK   Andreas, Ort (Locator)“ – Rufzeichen zuerst.
 

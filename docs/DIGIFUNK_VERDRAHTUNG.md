@@ -48,6 +48,9 @@ wird aber nicht gebraucht).
 | 2 / 4 | 5V | PAM8302 VIN | nur falls der Verstärker am Pi hängt |
 | 14 | GND | PAM8302 GND | |
 
+Zu hell? Ab 0.2.1.316 unter **Einstellungen → Anzeige → „LED-Helligkeit“** dimmen (PWM, 100/60/30/15/5 %).
+Zusätzlich geht ein größerer Vorwiderstand (z. B. 1 kΩ statt 330 Ω) – vorher mit Dupont in Reihe ausprobieren.
+
 Nicht an die Stiftleiste:
 - **Ein/Aus-Taste** (links oben, Gateron) → Anschluss **J2** des Pi 5 (2 Kontakte, Polung egal, kein GPIO).
   J2 = zwei Lötaugen **ohne Stifte** zwischen HDMI0/BAT und USB-C (Foto `hardware/digifunk/pi5_j2_ein_aus_2026-12-11.png`).

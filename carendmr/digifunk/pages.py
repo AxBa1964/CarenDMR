@@ -1236,6 +1236,9 @@ class SettingsPage(Page):
         self.night_button = QPushButton()               # Nachtbetrieb (0.2.1.259)
         self.night_button.clicked.connect(self.open_night)
         column.addWidget(self.night_button)
+        self.led_button = QPushButton()                 # LED-Helligkeit (0.2.1.316)
+        self.led_button.clicked.connect(self.next_led_brightness)
+        column.addWidget(self.led_button)
         self.blocklist_button = QPushButton()           # Sperrliste (0.2.1.257)
         self.blocklist_button.clicked.connect(self.open_blocklist)
         self.blocklist_button.setVisible(blocklist is not None)
@@ -1299,14 +1302,14 @@ class SettingsPage(Page):
 
     SECTIONS = {
         "assist": ("voice_button", "wake_button", "echo_button", "feedback_button", "voice_hint", "state_label"),
-        "display": ("language_button", "night_button"),
+        "display": ("language_button", "night_button", "led_button"),
         "setup": ("setup_button", "contacts_button", "tg_names_button", "position_button", "position_hint", "server_button",
                   "server_hint", "web_button", "web_password_button", "web_label"),
         "operation": ("tx_warning_button", "tx_limit_label", "min_call_button", "blocklist_button"),
     }
     ALL_WIDGETS = ("language_button", "voice_button", "wake_button", "echo_button", "feedback_button",
                    "voice_hint", "state_label", "tx_warning_button", "tx_limit_label", "min_call_button",
-                   "night_button", "blocklist_button", "watch_button", "web_button", "web_password_button",
+                   "night_button", "led_button", "blocklist_button", "watch_button", "web_button", "web_password_button",
                    "web_label", "bluetooth_button", "position_button", "position_hint", "server_button",
                    "server_hint", "setup_button", "contacts_button")
 
@@ -1407,6 +1410,15 @@ class SettingsPage(Page):
 
     def toggle_server(self) -> None:
         self.settings.update(server_auto=not self.settings.settings.server_auto)
+        self.update_texts()
+
+    def next_led_brightness(self) -> None:
+        """Nächste Stufe 100 → 60 → 30 → 15 → 5 % → 100 %; wirkt sofort (0.2.1.316)."""
+        from carendmr.digifunk.panel import LED_BRIGHTNESS_CHOICES
+
+        current = self.settings.settings.led_brightness
+        index = LED_BRIGHTNESS_CHOICES.index(current) if current in LED_BRIGHTNESS_CHOICES else 0
+        self.settings.update(led_brightness=LED_BRIGHTNESS_CHOICES[(index + 1) % len(LED_BRIGHTNESS_CHOICES)])
         self.update_texts()
 
     def open_night(self) -> None:
@@ -1537,6 +1549,7 @@ class SettingsPage(Page):
             self.blocklist_button.setText(tr("set.blocklist", lang, count=len(self.blocklist)))
         self.night_button.setText(tr("set.night", lang, start=current.night_start, end=current.night_end)
                                   if current.night_enabled else tr("set.night_off", lang))
+        self.led_button.setText(tr("set.led", lang, percent=current.led_brightness))
         if self.server_switch is not None:
             supported = self.server_switch.alternative() is not None or bool(self.server_switch.on_alternate())
             self.server_button.setEnabled(supported)

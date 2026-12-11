@@ -40,6 +40,9 @@ PTT_PINS: dict[str, int] = {"PTT_TOP": 4, "PTT_MIC": 25}
 KNOB = "KNOB"
 KNOB_PINS = {"clk": 5, "dt": 6, "sw": 13}
 LED_PINS = {"rx": 12, "tx": 16}   # grün = Empfang, rot = Senden
+# Helligkeit der LEDs in Prozent (Einstellungen → Anzeige, 0.2.1.316). Unter 100 % per PWM gedimmt.
+LED_BRIGHTNESS_CHOICES = (100, 60, 30, 15, 5)
+LED_PWM_HZ = 200                   # schnell genug, dass nichts flackert
 
 # Platz auf der Labor-Tastenplatte und Aufdruck des Steckbrett-Adapters.
 PLATE: dict[str, str] = {
@@ -258,7 +261,7 @@ class GpioPanelHardware:
     def __init__(self, on_input: Callable[[str, bool, float], None],
                  on_rotate: Callable[[int], None], *, bounce_time: float = 0.05,
                  expander_factory=None) -> None:
-        from gpiozero import LED, RotaryEncoder  # nur auf dem Pi
+        from gpiozero import LED, PWMLED, RotaryEncoder  # nur auf dem Pi
 
         from carendmr.box.keypad.gpio_source import GpioButtonSource
         from carendmr.digifunk.expander import ExpanderKeySource
@@ -289,11 +292,17 @@ class GpioPanelHardware:
         except Exception as error:  # pragma: no cover - hardwareabhängig
             self.errors.append(("Drehgeber CLK/DT", KNOB_PINS["clk"], str(error)))
         self.leds: dict[str, object] = {}
+        self.brightness = 1.0                     # 0.2.1.316: per PWM dimmbar
         for name, pin in LED_PINS.items():
             try:
-                self.leds[name] = LED(pin)
+                self.leds[name] = PWMLED(pin, frequency=LED_PWM_HZ)
             except Exception as error:  # pragma: no cover - hardwareabhängig
-                self.errors.append((f"LED {name}", pin, str(error)))
+                _log.info("LED %s ohne PWM (%s) – nur ein/aus", name, error)
+                try:
+                    self.leds[name] = LED(pin)
+                except Exception as error2:
+                    self.errors.append((f"LED {name}", pin, str(error2)))
+        self._lit = (False, False)
 
     @property
     def working(self) -> bool:
@@ -301,10 +310,16 @@ class GpioPanelHardware:
                 or self.expander is not None)
 
     def set_leds(self, green: bool, red: bool) -> None:
+        self._lit = (green, red)
         for name, on in (("rx", green), ("tx", red)):
             led = self.leds.get(name)
             if led is not None:
-                led.value = 1 if on else 0
+                led.value = led_value(on, self.brightness, pwm=led.__class__.__name__ == "PWMLED")
+
+    def set_brightness(self, percent: int) -> None:
+        """LED-Helligkeit in Prozent; wirkt sofort auf leuchtende LEDs."""
+        self.brightness = max(1, min(100, int(percent))) / 100
+        self.set_leds(*self._lit)
 
     def close(self) -> None:
         self.set_leds(False, False)
@@ -317,6 +332,13 @@ class GpioPanelHardware:
                     part.close()
             except Exception:  # pragma: no cover
                 pass
+
+
+def led_value(on: bool, brightness: float, *, pwm: bool = True) -> float:
+    """Wert für gpiozero: aus = 0; an = Helligkeit (ohne PWM immer 1)."""
+    if not on:
+        return 0
+    return max(0.01, min(1.0, brightness)) if pwm else 1
 
 
 class Panel:
@@ -342,6 +364,11 @@ class Panel:
             self.hardware.set_leds(*leds)
         self._leds = leds
         return leds
+
+    def set_brightness(self, percent: int) -> None:
+        setter = getattr(self.hardware, "set_brightness", None)
+        if setter is not None:
+            setter(percent)
 
     def close(self) -> None:
         if self.hardware is not None:
