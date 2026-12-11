@@ -240,6 +240,9 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       Fehlendes weglassen. Quellen geprüft: Kontaktliste (RadioID) hat Vorname/Name, Ort, Land – keinen Locator; der
       BrandMeister-Feed liefert den Namen. Locator-Quelle offen (QRZ.com-Abfrage? klären, nicht raten).
       Gleiche Zeile auch in **Funkfreunde** (heute „Andreas – DO4ADK“ → „DO4ADK   Andreas, Ort (Locator)“).
+- [ ] **Helligkeit unter Einstellungen → Anzeige** (Axel 11.12.): Regler **LED-Helligkeit** (PWM an GPIO12/16; LEDs mit 330 Ω
+      zu hell, Axel setzt evtl. 1 kΩ). Regler **Display-Helligkeit**: Elecrow hat nur einen Schalter „Backlight“ ein/aus
+      (Foto 07.12.); ob sie per Software geht, am Pi prüfen: `ls /sys/class/backlight`, `ddcutil detect` – Ergebnis Axel.
 - Bauteil-Maße (geprüft, mit Fotos und CAD-Ausschnitten): privates Repo **`AxBa1964/bauteile`** (seit 09.12.).
       Neue oder geänderte Maße dort nachziehen. Offen dort u. a.: Loch-Ø Einschmelzmutter, Regel Bambu-Spülturm.
 
