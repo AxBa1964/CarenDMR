@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 11.12.2026,
-Version 0.2.1.318. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.319. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -203,10 +203,7 @@ Offen aus YSF: YSF Direct zu BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mit
       Offen: FN, FUNC; **Doppelklick, Kombinationen** (s. Idee 21); F5 Info/F6 Wer war das? melden nur „Kommt später“.
 - [ ] **Display-Helligkeit:** am Pi 11.12. geprüft – kein `/sys/class/backlight`, `ddcutil` „DDC communication failed“
       (MPI7002), nur Schalter Backlight → per Software nicht regelbar; dunkler nur als Bild-Abdunkeln (Nachtbetrieb).
-- [ ] **Logbuch-Design überarbeiten** (Axel 11.12., „hingeklatscht“): echte Reiter wie unter Windows (Rahmen, aktiver
-      Reiter geht in die Fläche darunter über); Knöpfe gehören sichtbar in die Reiter-Fläche, „An QRZ.com senden“ nicht
-      auf Höhe der Reiter. Vorschlag im Chat 11.12., wartet auf „jetzt umsetzen“.
-- [ ] **Logbuch neu (0.2.1.317) prüfen:** Menü → Logbuch: Reiter „Empfangshistorie“ / „Logbuch“; „QSO loggen“ (auch
+- [ ] **Logbuch neu (0.2.1.317/319) prüfen:** Menü → Logbuch: echte Reiter „Empfangshistorie“ / „Logbuch“ gut erkennbar? „QSO loggen“ (auch
       Diskette) → große Rückfrage mit Name, Ort, Locator, Land, TG, Uhrzeit, Haken ☑ QRZ.com / ☑ ADIF-Datei – Haken
       abwählen wirkt? Reiter „Logbuch“: alle geloggten QSOs, „An QRZ.com senden“ nur dort; „Sperrliste …“ öffnet;
       Herz → Rückfrage „Zu den Funkfreunden?“; „Station eingeben“ → neuer Rückruf-Text verständlich?

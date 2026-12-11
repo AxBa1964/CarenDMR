@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.318
+# CarenDMR 0.2.1.319
+
+DigiFunk: Logbuch mit echten Reitern; Knöpfe in der Reiter-Fläche, Sperrliste und Einstellungen unten.
+
+Aus 0.2.1.318:
 
 DigiFunk: Auswahllisten wie „Funktion wählen“ öffnen im Vollbild (Schieben mit dem Finger).
 

@@ -9,7 +9,7 @@ import logging
 from pathlib import Path
 from typing import Callable
 
-from PySide6.QtCore import QSize, QTimer
+from PySide6.QtCore import QSize, Qt, QTimer
 from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import (
     QDialog,
@@ -3284,11 +3284,13 @@ def station_text(summary, language: str, logid: str = "") -> str:
     """Eine Zeile der Logbuchliste, z. B. „DO4ADK Anna · TG 262 · vor 3 Min. · QSO 06.12. 14:03 · QRZ“."""
     from carendmr.digifunk.radio import _age_seconds, format_age
 
-    parts = [f"{summary.callsign or summary.source_id} {summary.name}".strip(),
+    call = str(summary.callsign or summary.source_id)
+    parts = [f"{call}   {summary.name}" if summary.name else call,     # wie Ausguck (0.2.1.319)
              f"TG {summary.last_talkgroup}",
              format_age(_age_seconds(summary.last_heard_at), language)]
     if summary.worked and summary.worked_at:
-        parts.append(tr("log.worked", language, time=_local_time(summary.worked_at)))
+        # kurz, damit die Zeile in die Reiter-Fläche passt: nur das Datum (0.2.1.319)
+        parts.append(tr("log.worked", language, time=_local_time(summary.worked_at).split(" ")[0]))
     if logid:
         parts.append("QRZ ✓")
     return " · ".join(parts)
@@ -3379,24 +3381,47 @@ class LogbookPage(Page):
         self.mode = "heard"
         self.qsos: tuple = ()
         self.qso_selected: int | None = None
-        left = QVBoxLayout()
+        # 0.2.1.319: echte Reiter (Wunsch Axel 11.12.): Reiterleiste oben, darunter eine umrahmte
+        # Fläche mit Liste und den Knöpfen genau dieses Reiters; was für beide gilt, steht unten.
+        content = QVBoxLayout()
+        content.setSpacing(0)
         tabs = QHBoxLayout()
+        tabs.setSpacing(4)
+        tabs.setContentsMargins(0, 0, 0, 0)
         self.heard_tab = QPushButton(tr("log.tab_heard", language))
         self.log_tab = QPushButton(tr("log.tab_log", language))
         for tab, mode in ((self.heard_tab, "heard"), (self.log_tab, "log")):
+            tab.setObjectName("tab")
+            tab.setProperty("center", True)
             tab.setCheckable(True)
             tab.clicked.connect(lambda _=False, m=mode: self.show_tab(m))
             tabs.addWidget(tab)
-        left.addLayout(tabs)
+        rest = QFrame()                              # Linie rechts neben den Reitern, darin „Ziele: …“
+        rest.setObjectName("tabrest")
+        rest_layout = QHBoxLayout(rest)
+        rest_layout.setContentsMargins(12, 0, 4, 4)
         self.targets_label = QLabel()
-        self.targets_label.setWordWrap(True)
-        left.addWidget(self.targets_label)
+        self.targets_label.setObjectName("hint")
+        self.targets_label.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignBottom)
+        rest_layout.addWidget(self.targets_label, 1)
+        tabs.addWidget(rest, 1)
+        content.addLayout(tabs)
+        self.tab_panel = QFrame()
+        self.tab_panel.setObjectName("tabpanel")
+        panel = QHBoxLayout(self.tab_panel)
+        panel.setContentsMargins(10, 12, 10, 10)
+        panel.setSpacing(12)
+        left = QVBoxLayout()
         self.list_area, self.list_column = make_scroll(left)
-        self.body.addLayout(left, 3)
-        side = QVBoxLayout()
+        self.list_area.viewport().setObjectName("tabview")   # Hintergrund wie die Reiter-Fläche
+        panel.addLayout(left, 3)
+        content.addWidget(self.tab_panel, 1)
+        self.body.addLayout(content, 1)
         self.log_button = QPushButton(tr("log.log", language))
+        self.log_button.setProperty("role", "primary")
         self.log_button.clicked.connect(self.log_current)
         self.qrz_button = QPushButton(tr("log.send_qrz", language))
+        self.qrz_button.setProperty("role", "primary")
         self.qrz_button.clicked.connect(self.send_qrz)
         self.settings_button = QPushButton(tr("log.settings", language))
         self.settings_button.clicked.connect(self.open_settings)
@@ -3417,23 +3442,37 @@ class LogbookPage(Page):
         self.blocklist_button = QPushButton(tr("log.blocklist", language))   # 0.2.1.317
         self.blocklist_button.clicked.connect(self.open_blocklist)
         self.blocklist_button.setVisible(blocklist is not None)
-        grid = QGridLayout()                       # zweispaltig, passt auf 1024×600
+        # Knöpfe des Reiters „Empfangshistorie“
+        self.heard_side = QWidget()
+        self.heard_side.setObjectName("tabside")
+        grid = QGridLayout(self.heard_side)
+        grid.setContentsMargins(0, 0, 0, 0)
         grid.addWidget(self.log_button, 0, 0, 1, 2)
-        grid.addWidget(self.qrz_button, 0, 0, 1, 2)          # nur im Reiter „Logbuch“
         grid.addWidget(self.call_button, 1, 0)
         grid.addWidget(self.visit_button, 1, 1)
-        grid.addWidget(self.enter_button, 2, 0)
+        grid.addWidget(self.watch_button, 2, 0)
         grid.addWidget(self.block_button, 2, 1)
-        grid.addWidget(self.watch_button, 3, 0)
-        grid.addWidget(self.blocklist_button, 3, 1)
-        grid.addWidget(self.settings_button, 4, 0, 1, 2)
-        side.addLayout(grid)
-        side.addStretch(1)
-        order = (self.log_button, self.qrz_button, self.call_button, self.visit_button, self.enter_button,
-                 self.block_button, self.watch_button, self.blocklist_button, self.settings_button)
+        grid.addWidget(self.enter_button, 3, 0, 1, 2)
+        grid.setRowStretch(4, 1)
+        # Knöpfe des Reiters „Logbuch“
+        self.log_side = QWidget()
+        self.log_side.setObjectName("tabside")
+        log_side = QVBoxLayout(self.log_side)
+        log_side.setContentsMargins(0, 0, 0, 0)
+        log_side.addWidget(self.qrz_button)
+        log_side.addStretch(1)
+        side = QVBoxLayout()
+        side.addWidget(self.heard_side, 1)
+        side.addWidget(self.log_side, 1)
+        panel.addLayout(side, 2)
+        # Für beide Reiter: unten neben „Zurück“
+        self.footer.insertWidget(0, self.settings_button, 1)
+        self.footer.insertWidget(0, self.blocklist_button, 1)
+        order = (self.heard_tab, self.log_tab, self.log_button, self.qrz_button, self.call_button, self.visit_button,
+                 self.watch_button, self.block_button, self.enter_button, self.blocklist_button,
+                 self.settings_button, self.back_button)
         for first, second in zip(order, order[1:]):
             QWidget.setTabOrder(first, second)      # Drehregler: von oben nach unten
-        self.body.addLayout(side, 2)
         self.list_buttons: list[QPushButton] = []
         self.rebuild()
         self._timer = QTimer(self)
@@ -3480,6 +3519,8 @@ class LogbookPage(Page):
             else:
                 widget.setVisible(heard)
         self.qrz_button.setVisible(not heard)
+        self.heard_side.setVisible(heard)
+        self.log_side.setVisible(not heard)
 
     def rebuild(self) -> None:
         self._clear_list()

@@ -101,3 +101,21 @@ def test_taste_qso_loggen_mit_haken(qt, tmp_path, monkeypatch):  # noqa: F811
 def test_rueckruf_text_verstaendlich():
     text = tr("cb.confirm", "de", station="DO4ADK")
     assert text.startswith("Privatruf an DO4ADK vorbereiten?") and "PTT drücken = rufen" in text
+
+
+def test_reiter_flaeche_0_2_1_319(qt, tmp_path):  # noqa: F811
+    """0.2.1.319: echte Reiter, Knöpfe in der Reiter-Fläche, Sperrliste/Einstellungen unten."""
+    from carendmr.digifunk import pages
+    from carendmr.digifunk.blocklist import Blocklist
+
+    window, book, history = window_with_logbook(tmp_path)
+    heard(history)
+    page = pages.LogbookPage(window, "de", book, radio=window.radio, blocklist=Blocklist(tmp_path))
+    assert page.heard_tab.objectName() == "tab" and page.tab_panel.objectName() == "tabpanel"
+    assert page.log_button.parent() is page.heard_side and page.qrz_button.parent() is page.log_side
+    assert page.footer.indexOf(page.blocklist_button) >= 0 and page.footer.indexOf(page.settings_button) >= 0
+    assert not page.heard_side.isHidden() and page.log_side.isHidden()
+    page.show_tab("log")
+    assert page.heard_side.isHidden() and not page.log_side.isHidden()
+    assert page.list_buttons == [] or page.list_buttons[0].text().startswith("DO4ADK")
+    page.reject()

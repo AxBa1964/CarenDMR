@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1.319 – DigiFunk: Logbuch mit echten Reitern
+
+Axel 11.12.2026 („jetzt umsetzen“: Logbuch-Seite wirkte „hingeklatscht“):
+
+- **Echte Reiter** wie unter Windows: „Empfangshistorie“ und „Logbuch“ oben mit abgerundetem Rahmen; der gewählte
+  Reiter ist hell und geht ohne Linie in die umrahmte Fläche darunter über. „Ziele: …“ steht rechts neben den Reitern.
+- **In der Reiter-Fläche** links die Liste, rechts nur die Knöpfe dieses Reiters: Empfangshistorie → QSO loggen,
+  Privat anrufen, Auf ihre TG, Beobachten, Sperren, Station eingeben; Logbuch → An QRZ.com senden.
+- **Für beide Reiter unten** neben „Zurück“: „Sperrliste …“ und „Logbuch-Einstellungen“.
+- Zeilen der Empfangshistorie wie im Ausguck („DL2XX   Anna · TG 262 · …“), gearbeitet nur mit Datum („QSO 11.12.“),
+  damit nichts abgeschnitten wird.
+- Drehregler-Reihenfolge: Reiter → Knöpfe → Sperrliste, Einstellungen, Zurück.
+- Tests: `tests/test_digifunk_logbuch_reiter_021317.py` ergänzt.
+
 ## 0.2.1.318 – DigiFunk: Auswahllisten im Vollbild
 
 Pi-Test Axel 11.12.2026: In „Funktion wählen“ (Tasten belegen) lässt sich die Liste nur mit dem Drehregler, nicht mit

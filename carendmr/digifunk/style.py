@@ -111,6 +111,18 @@ QPushButton[role="toggle"] { padding-right: 76px; }
 QLabel#switch { background: transparent; }
 QLabel#section { font-size: 17px; font-weight: bold; color: #9fb4c8; padding: 4px 2px 0 2px; }
 QFrame#powerbar QPushButton { font-size: 18px; padding: 4px 8px; }
+QPushButton#tab { background: #161a20; color: #9aa4ae; border: 2px solid #2c3540; border-bottom: 2px solid #4a6a8a;
+                  border-top-left-radius: 12px; border-top-right-radius: 12px; border-bottom-left-radius: 0px;
+                  border-bottom-right-radius: 0px; padding: 4px 26px; min-width: 190px; }
+QPushButton#tab:checked { background: #1e2530; color: #ffffff; font-weight: bold; border-color: #4a6a8a;
+                          border-bottom: 2px solid #1e2530; }
+QPushButton#tab:focus { border-top: 3px solid %(gold)s; border-left: 3px solid %(gold)s; border-right: 3px solid %(gold)s; }
+QFrame#tabrest { background: transparent; border: none; border-bottom: 2px solid #4a6a8a; }
+QFrame#tabrest QLabel { background: transparent; }
+QFrame#tabpanel { background: #1e2530; border: 2px solid #4a6a8a; border-top: none;
+                  border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; }
+QFrame#tabpanel QScrollArea, QWidget#tabview, QFrame#tabpanel QWidget#scrolllist, QWidget#tabside {
+    background: #1e2530; }
 QFrame#history { background: #182230; border: 2px solid #2c3d52; border-radius: 12px; }
 QFrame#history QLabel { background: transparent; }
 QLabel#historyhead { font-size: 18px; font-weight: bold; color: #9fc3e6; }

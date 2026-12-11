@@ -174,7 +174,7 @@ def test_logbook_page_logs_selected_station(qt, tmp_path, monkeypatch):  # noqa:
     window, book, history = window_with_logbook(tmp_path, qrz=FakeQrz())
     heard(history)
     page = window.build_page("logbook")
-    assert len(page.list_buttons) == 1 and "DO4ADK Anna" in page.list_buttons[0].text()
+    assert len(page.list_buttons) == 1 and "DO4ADK   Anna" in page.list_buttons[0].text()
     assert page.targets_label.text() == "Ziele: ADIF-Datei"
     assert page.qrz_button.isHidden()                      # 0.2.1.317: nur im Reiter „Logbuch“
     monkeypatch.setattr(pages, "ask_log_qso", lambda *a: (True, False))
