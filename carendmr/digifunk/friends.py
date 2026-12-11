@@ -37,8 +37,8 @@ class Friend:
         return self.callsign or f"ID {self.dmr_id}"
 
     def label(self) -> str:
-        """„Andreas · DO4ADK“ bzw. nur das Rufzeichen."""
-        return f"{self.name} · {self.station()}" if self.name else self.station()
+        """„DO4ADK · Andreas“ bzw. nur das Rufzeichen – Rufzeichen zuerst (Axel 11.12., 0.2.1.315)."""
+        return f"{self.station()} · {self.name}" if self.name else self.station()
 
 
 def parse_friend_station(text: str) -> tuple[str, int]:

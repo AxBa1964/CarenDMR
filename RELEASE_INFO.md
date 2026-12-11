@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.314
+# CarenDMR 0.2.1.315
+
+DigiFunk: Ausguck und Funkfreunde zeigen „DO4ADK   Andreas, Ort (Locator)“ – Rufzeichen zuerst.
+
+Aus 0.2.1.314:
 
 DigiFunk: Gehäuse-Tasten AGC, Herz, DMR/YSF und Diskette belegt; jede Menü-Seite auf eine Taste legbar.
 

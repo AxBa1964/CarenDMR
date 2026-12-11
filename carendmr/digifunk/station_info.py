@@ -128,6 +128,7 @@ class StationInfo:
             target=job, name="digifunk-qrz", daemon=True).start())
         self._lock = threading.Lock()
         self._positions: dict[str, tuple[float, float] | None] = {}
+        self._grids: dict[str, str] = {}          # Locator aus QRZ.com (0.2.1.315)
         self._pending: set[str] = set()
         self._retry_at: dict[str, float] = {}
         self._worked: dict[int, str] = {}
@@ -229,6 +230,24 @@ class StationInfo:
             self._worked[key] = worked
         return worked
 
+    def grid(self, callsign: str) -> str:
+        """Locator der Station aus QRZ.com, sonst "" (0.2.1.315).
+
+        Nicht blockierend: Beim ersten Mal startet die Abfrage im Hintergrund, der
+        Locator erscheint beim nächsten Aufruf. Ohne QRZ-Zugang immer "".
+        """
+        call = str(callsign or "").strip().upper()
+        if not call or call.isdigit():
+            return ""
+        with self._lock:
+            if call in self._grids:
+                return self._grids[call]
+        if not self.qrz_configured():
+            return ""
+        self._position(call)
+        with self._lock:
+            return self._grids.get(call, "")
+
     def forget_worked(self) -> None:
         """Nach „QSO loggen“: gearbeitet neu lesen."""
         self._worked.clear()
@@ -250,11 +269,12 @@ class StationInfo:
     def _fetch(self, call: str) -> None:
         from carendmr.qrz.service import QrzLookupService, QrzNotFound
 
-        position, final = None, True
+        position, final, grid = None, True, ""
         try:
             if self._lookup is None:
                 self._lookup = QrzLookupService(self.qrz_path)
             profile = self._lookup.lookup(call)
+            grid = str(getattr(profile, "grid", "") or "").strip().upper()
             if profile.latitude is not None and profile.longitude is not None:
                 position = (float(profile.latitude), float(profile.longitude))
             elif profile.grid:
@@ -267,6 +287,7 @@ class StationInfo:
         with self._lock:
             if final:
                 self._positions[call] = position
+                self._grids[call] = grid
             else:
                 self._retry_at[call] = time.monotonic() + RETRY_SECONDS
             self._pending.discard(call)

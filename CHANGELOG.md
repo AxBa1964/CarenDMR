@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1.315 – DigiFunk: Ausguck und Funkfreunde mit Name, Ort, Locator
+
+Axel 11.12.2026 („jetzt umsetzen“, gesammelte Wünsche):
+
+- **Ausguck → Rufzeichen beobachten** und **Funkfreunde:** jede Zeile mit Rufzeichen zuerst, dahinter Name, Ort und –
+  wenn bekannt – der Locator: „DO4ADK   Andreas, Braunschweig (JO52JG)“. Fehlendes entfällt. Name: eigener Eintrag,
+  sonst Vorname aus den Kontaktdaten (RadioID); Ort: Kontaktdaten; Locator: vorhandene QRZ.com-Abfrage
+  (`StationInfo.grid`, nur mit QRZ-Zugang, erscheint nach der Abfrage im Hintergrund). Neu: `digifunk/station_line.py`.
+- Funkfreund-Bezeichnung in Meldungen ebenfalls Rufzeichen zuerst („DO4ADK · Andreas“).
+- Nach „Kontakte aktualisieren“ werden die Namen neu gelesen.
+- Tests: `tests/test_digifunk_stationszeile_021315.py`; `test_digifunk_funkfreunde_021276.py` angepasst.
+- `docs/offene-punkte-digifunk.md` gekürzt (unter 250 Zeilen).
+
 ## 0.2.1.314 – DigiFunk: Tasten AGC, Herz, DMR/YSF, Seiten per Taste
 
 Axel 11.12.2026 („jetzt umsetzen“, gesammelte Tasten-Wünsche):

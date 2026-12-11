@@ -2782,12 +2782,16 @@ class WatchPage(Page):
     TILE = "watch"
 
     def __init__(self, parent: QWidget | None, language: str, callwatch, settings, *,
-                 logbook_stations: Callable[[], object] | None = None) -> None:
+                 logbook_stations: Callable[[], object] | None = None,
+                 project_root: Path | None = None,
+                 locator: Callable[[str], str] | None = None) -> None:
         super().__init__(parent, language, tr("page.watch", language))
         self.callwatch = callwatch
         self.watchlist = callwatch.watchlist
         self.settings = settings
         self.logbook_stations = logbook_stations
+        self.project_root = project_root
+        self.locator = locator
         self.selected: int | None = None
         left = QVBoxLayout()
         self.list_area, self.list_column = make_scroll(left)
@@ -2854,7 +2858,24 @@ class WatchPage(Page):
             parts.append(tr("watch.not_in_log", lang))
         return " · ".join(parts)
 
+    def entry_text(self, entry) -> str:
+        """„DO4ADK   Andreas, Braunschweig (JO52JG)“ – Rufzeichen zuerst (0.2.1.315)."""
+        from carendmr.digifunk.station_line import station_line
+
+        return station_line(entry.callsign, entry.dmr_id, project_root=self.project_root, locator=self.locator)
+
+    def refresh_lines(self) -> None:
+        """Zeilentexte nachziehen (der Locator kommt aus dem Hintergrund nach)."""
+        entries = self.watchlist.entries()
+        if len(entries) != len(self.list_buttons):
+            return
+        for entry, button in zip(entries, self.list_buttons):
+            text = self.entry_text(entry)
+            if button.text() != text:
+                button.setText(text)
+
     def update_state(self) -> None:
+        self.refresh_lines()
         enabled = self.settings.settings.watch_enabled
         self.enabled_button.setChecked(enabled)
         self.enabled_button.setText(tr("watch.on" if enabled else "watch.off", self.language))
@@ -2883,7 +2904,7 @@ class WatchPage(Page):
         elif self.selected is None or self.selected >= len(entries):
             self.selected = 0
         for index, entry in enumerate(entries):
-            button = QPushButton(entry.label())
+            button = QPushButton(self.entry_text(entry))
             button.setCheckable(True)
             button.setChecked(index == self.selected)
             button.clicked.connect(lambda _=False, i=index: self.mark(i))
@@ -2999,8 +3020,10 @@ class FriendsPage(Page):
 
     def __init__(self, parent: QWidget | None, language: str, friendwatch, *,
                  project_root: Path | None = None,
-                 logbook_stations: Callable[[], object] | None = None) -> None:
+                 logbook_stations: Callable[[], object] | None = None,
+                 locator: Callable[[str], str] | None = None) -> None:
         super().__init__(parent, language, tr("page.friends", language))
+        self.locator = locator
         self.friendwatch = friendwatch
         self.friends = friendwatch.watchlist
         self.project_root = project_root
@@ -3047,7 +3070,21 @@ class FriendsPage(Page):
         return entries[self.selected]
 
     def entry_text(self, friend) -> str:
-        return f"{'🔔' if friend.notify else '🔕'} {friend.label()}"
+        """„🔔 DO4ADK   Andreas, Braunschweig (JO52JG)“ – Rufzeichen zuerst (0.2.1.315)."""
+        from carendmr.digifunk.station_line import station_line
+
+        line = station_line(friend.callsign, friend.dmr_id, name=friend.name,
+                            project_root=self.project_root, locator=self.locator)
+        return f"{'🔔' if friend.notify else '🔕'} {line}"
+
+    def refresh_lines(self) -> None:
+        entries = self.friends.entries()
+        if len(entries) != len(self.list_buttons):
+            return
+        for friend, button in zip(entries, self.list_buttons):
+            text = self.entry_text(friend)
+            if button.text() != text:
+                button.setText(text)
 
     def describe(self, friend) -> str:
         from carendmr.digifunk.callwatch import find_in_logbook
@@ -3072,6 +3109,7 @@ class FriendsPage(Page):
         return " · ".join(parts)
 
     def update_state(self) -> None:
+        self.refresh_lines()
         friend = self._current()
         self.notify_button.setEnabled(friend is not None)
         notify = bool(friend is not None and friend.notify)

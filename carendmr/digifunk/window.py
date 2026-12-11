@@ -1312,6 +1312,9 @@ class DigiFunkWindow(QMainWindow):
         if self.contacts is None:
             return
         key = "contacts_running" if self.contacts.start() else "contacts_busy"
+        from carendmr.digifunk.station_line import forget_contacts
+
+        forget_contacts()                       # Ausguck/Funkfreunde lesen Namen neu (0.2.1.315)
         self.show_message(tr(key, self.language), seconds=8.0)
 
     def open_menu(self) -> None:
@@ -1392,7 +1395,7 @@ class DigiFunkWindow(QMainWindow):
         if key == "friends":
             return pages.FriendsPage(parent or self, lang, self.friendwatch,
                                      project_root=self.settings.path.parent.parent,
-                                     logbook_stations=self.logbook_stations)
+                                     logbook_stations=self.logbook_stations, locator=self.station_locator)
         if key == "favorites":
             service = self.radio.favorites_service
             if service is None:
@@ -1409,7 +1412,8 @@ class DigiFunkWindow(QMainWindow):
                                    sound_tile=key == "sound")
         if key == "watch":
             return pages.WatchPage(self, lang, self.callwatch, self.settings,
-                                   logbook_stations=self.logbook_stations)
+                                   logbook_stations=self.logbook_stations,
+                                   project_root=self.settings.path.parent.parent, locator=self.station_locator)
         if key == "recordings":
             return pages.RecordingsPage(self, lang, self.settings.path.parent.parent, clips=self.radio.clips(),
                                         settings=self.settings, player=self._recordings_player())
@@ -1475,6 +1479,12 @@ class DigiFunkWindow(QMainWindow):
                                   contacts_text=self.contacts_text,
                                   on_tg_names=self.update_tg_names if self.tg_names is not None else None,
                                   tg_names_text=self.tg_names_text)
+
+    def station_locator(self, callsign: str) -> str:
+        """Locator einer Station aus der QRZ-Abfrage (0.2.1.315), sonst ""."""
+        logbook = self.radio.logbook()
+        info = getattr(logbook, "station_info", None) if logbook is not None else None
+        return info.grid(callsign) if info is not None else ""
 
     def logbook_stations(self):
         """Gehörte Stationen aus dem Logbuch (für „Suchen“ beim Beobachten)."""

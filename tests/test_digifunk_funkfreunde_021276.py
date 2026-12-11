@@ -34,7 +34,7 @@ def activity(call, source_id, tg, active=True):
 def test_list_add_edit_notify_remove_and_file(tmp_path):
     friends = FriendList(tmp_path)
     friend = friends.add("do4adk", "Andreas")
-    assert friend.label() == "Andreas · DO4ADK" and friend.notify
+    assert friend.label() == "DO4ADK · Andreas" and friend.notify
     with pytest.raises(BlocklistError):
         friends.add("DO4ADK")
     with pytest.raises(BlocklistError):
@@ -45,7 +45,7 @@ def test_list_add_edit_notify_remove_and_file(tmp_path):
     assert not friends.matches(0, "DO4ADK") and friends.find(0, "DO4ADK").name == "Andreas"
     friends.update(0, "DO4ADL", "Andi")
     again = FriendList(tmp_path)                      # gespeichert
-    assert [f.label() for f in again.entries()] == ["Andi · DO4ADL", "ID 2621234"]
+    assert [f.label() for f in again.entries()] == ["DO4ADL · Andi", "ID 2621234"]
     assert not again.entries()[0].notify
     again.remove(1)
     assert not again.wanted()                         # niemand mit 🔔 → kein Feed nötig
@@ -96,14 +96,14 @@ def test_window_tile_page_and_report(tmp_path):
     assert page.add_button.text() == "Hinzufügen …" and not page.notify_button.isEnabled()
     window.friendwatch.watchlist.add("DO4ADK", "Andreas")
     page.rebuild()
-    assert page.list_buttons[0].text() == "🔔 Andreas · DO4ADK" and page.notify_button.isChecked()
+    assert page.list_buttons[0].text() == "🔔 DO4ADK   Andreas" and page.notify_button.isChecked()
     page.toggle_notify()
-    assert page.list_buttons[0].text() == "🔕 Andreas · DO4ADK"
+    assert page.list_buttons[0].text() == "🔕 DO4ADK   Andreas"
     page.toggle_notify()
     page.done(0)
     window.friendwatch.on_activity(activity("DO4ADK", 2620001, 26486))
     window.report_watch()
-    assert window.message_label.text().startswith("Funkfreund Andreas · DO4ADK ist online: spricht auf TG 26486")
+    assert window.message_label.text().startswith("Funkfreund DO4ADK · Andreas ist online: spricht auf TG 26486")
     assert window.go_button.isVisibleTo(window) and "26486" in window.go_button.text()
     system = window.build_page("system")
     assert system.contacts_button.text().startswith("Kontakte aktualisieren")

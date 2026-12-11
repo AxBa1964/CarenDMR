@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 11.12.2026,
-Version 0.2.1.314. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.315. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -21,32 +21,19 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
       Doppeltippen auf die Uhr → Verlauf im Vollbild, „Zurück“; einfaches Tippen wechselt weiter ohne Verzögerung?
 Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.venv/bin/python main.py --digifunk`.
 
-- [ ] **0.2.1.303 YSF wie am Funkgerät (statt 0.2.1.302):** im YSF-Netz Menü → Meine Gruppen: kein Zeitschlitz,
-      keine Gruppe/Privat, Knopf „Raum …“, kein Ankreuzen von Mithör-Räumen mehr. „Neu …“ → „In der Weltliste
-      suchen …“ → „GB“: Liste mit GB-Reflektoren? 26200 neu anlegen: Raum 63 Deutschland vorausgewählt? Einen
-      anderen Reflektor anlegen: „Ohne Raum“ vorausgewählt? Kopfzeile „YSF 26200 · Raum 63 Deutschland“?
-      **Raumwechsel:** Im Wasserfall hat dein Raum einen blauen Rahmen. Anderen Raum antippen → „In Raum 76 …
-      wechseln?“ → Ja: Kopfzeile Raum 76, du hörst Raum 76? Im Dashboard ysf-deutschland.de: erscheint beim Wechsel
-      eine kurze Aussendung von DK7EE (sollte nicht – nur Umschalten)? Danach PTT: geht das **erste** Drücken gleich
-      in Raum 76 durch? „zurück“ führt in Raum 63? Spricht jemand, ohne dass der Raum bekannt ist: „Raum ?“.
-      Nach Neustart derselbe Raum wieder aktiv?
-- [ ] **0.2.1.301 Tastatur (statt 0.2.1.297):** Menü → Funkfreunde → „Hinzufügen“ und „Ändern“ (auch Kennwort-/
-      Logbuch-Eingaben): nur noch die dunkle DigiFunk-Tastatur, die weiße Desktop-Tastatur bleibt weg? USB-Tastatur
-      tippt trotzdem?
-- [ ] **0.2.1.300 Raum beim Sprecher:** im YSF-Netz an 26200: Spricht jemand, steht „▶ DC6PZ  Raum 76 Hessen/RLP …“
-      oben (Name erst, wenn das Spektrum einmal geladen hat)? „Zuletzt gehört“ mit „(Raum 76)“? Im Spektrum wird
-      der Raum sofort grün (nicht erst nach bis zu 30 s)?
-- [ ] **0.2.1.299 Automatik und Netz:** Hauskanal wieder einschalten (Spektrum-TGs), ins YSF-Netz wechseln. Spricht
-      jemand auf dem Hauskanal: Meldung „… du bist im Netz YSF. Hinwechseln?“, DigiFunk bleibt im YSF-Netz?
-      „Hinwechseln“ führt ins DMR-Netz, „zurück“ wieder zu YSF? Im DMR-Netz springt der Hauskanal wie bisher?
-- [ ] **0.2.1.298 Netz am Bildschirm:** Statuszeile „● DMR · verbunden“ oben links antippen → Frage „Ins Netz YSF
-      wechseln?“ → Ja wechselt, Nein bleibt. Mikrofon UP lang: Werksbelegung „Netz“ – bei dir gilt deine gespeicherte
-      Belegung; ggf. unter Menü → Einstellungen → Tasten „Mikrofon UP lang“ = „Netz wechseln“ zuweisen.
-- [ ] **0.2.1.294 YSF-Spektrum:** im YSF-Netz mit 26200 verbunden, Reiter 2 (Spektrum): Balken je Raum – deine
-      Räume aus `options` (63, 76, 79) und alle Räume mit Betrieb in den letzten 15 Minuten, Nummer hochkant.
-      Grün = spricht gerade, gelb = kürzlich (klingt in 15 Min. ab), grau = ruhig. Stimmt das mit ysf-deutschland.de
-      überein (bis zu 30 s Verzug)? Balken antippen → Meldung „Raum 79 DL-Nordwest: zuletzt DC6LP vor 3 Min.“?
-      Hörst du selbst jemanden, wird sein Raum sofort grün? Bei Verbindung mit 26201: ein Balken „YSF 26201“.
+- [ ] **0.2.1.303 YSF wie am Funkgerät:** Meine Gruppen im YSF-Netz ohne Zeitschlitz/Gruppe/Privat, Knopf „Raum …“?
+      „Neu …“ → Weltliste „GB“; 26200 neu → Raum 63 vorausgewählt, anderer Reflektor → „Ohne Raum“? **Raumwechsel**
+      im Wasserfall (blauer Rahmen) → Raum 76 hören, keine Aussendung im Dashboard, erstes PTT in Raum 76, „zurück“ →
+      Raum 63, unbekannt „Raum ?“, nach Neustart derselbe Raum?
+- [ ] **0.2.1.301 Tastatur:** Eingaben (Funkfreunde, Logbuch) nur mit der dunklen DigiFunk-Tastatur, USB-Tastatur geht?
+- [ ] **0.2.1.300 Raum beim Sprecher:** an 26200: „▶ DC6PZ  Raum 76 …“ oben, „Zuletzt gehört“ mit „(Raum 76)“,
+      Raum im Spektrum sofort grün?
+- [ ] **0.2.1.299 Automatik und Netz:** im YSF-Netz spricht jemand auf dem Hauskanal → Meldung „… Hinwechseln?“,
+      DigiFunk bleibt in YSF; „Hinwechseln“ → DMR, „zurück“ → YSF?
+- [ ] **0.2.1.298 Netz am Bildschirm:** Statuszeile „● DMR · verbunden“ antippen → „Ins Netz YSF wechseln?“ →
+      Ja wechselt, Nein bleibt?
+- [ ] **0.2.1.294 YSF-Spektrum:** im YSF-Netz an 26200, Reiter 2: Balken je Raum (deine Räume + Betrieb der letzten
+      15 Min.), grün/gelb/grau wie ysf-deutschland.de (bis 30 s Verzug)? Antippen → „Raum 79 …: zuletzt … vor 3 Min.“?
 - [ ] **0.2.1.291 YSF senden:** Pi 07.12. (0.2.1.302): Echo ok – Dashboard „TC/99 DK7EE … Raum ECHO“, eigene
       Stimme kommt sauber zurück, Modulation sehr gut. Offen nur: in Raum 63 sprechen, erscheint DK7EE dort?
 - [ ] **0.2.1.290 YSF in DigiFunk:** Taste „Netz“ → „Netz: YSF“, FAV 1 = 26200 DE-Deutschland, oben „YSF · verbunden“?
@@ -78,14 +65,10 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       Drehrichtung/Werkseinstellung klein unten; Lernmodus meldet „R2 · lang“; überall „FAV“.
 - [ ] **0.2.1.229 Schieberegler:** Lautstärke/Mikrofon antippen/ziehen; Drehregler: markieren,
       Drücken (grüner Rand), Drehen stellt, Drücken = fertig.
-- [ ] **0.2.1.234 AGC-Pegel:** AGC ein/aus bei gleicher Lautstärke ungefähr gleich laut? Lautstärke
-      wirkt bei AGC an hörbar (Schieberegler)? Leise/laute Stationen gleich? Sonst Stellschraube
-      `AGC_REFERENCE_RMS` in `digifunk/rx_output.py` (Startwert 2250) – „lauter/leiser“ melden.
-- [ ] **0.2.1.235 Sprachassistent „Hey Digi“:** erst `bash packaging/install_digifunk.sh --sprache`
-      (Vosk, Piper, Modelle), dann Menü → System → Einstellungen → ein. Weckwort und Sprechtaste
-      („Sprachbefehl“ belegen, Taste V) probieren; Fehlauslösungen und Quittung melden (Pi-Abschnitt 10).
-      Pi 06.12. (0.2.1.238): „Hey Digi“ + Befehl gehen auf 9990 und in den Pausen auf TG 91. Offen:
-      Quittung per Sprache hörbar? Fehlauslösungen?
+- [ ] **0.2.1.234 AGC-Pegel:** AGC ein/aus ungefähr gleich laut, Lautstärke wirkt, leise/laute Stationen gleich?
+      Sonst „lauter/leiser“ melden (`AGC_REFERENCE_RMS` in `digifunk/rx_output.py`, Startwert 2250).
+- [ ] **0.2.1.235 Sprachassistent „Hey Digi“:** (Pi 06.12.: Befehle gehen.) Offen: Quittung per Sprache hörbar?
+      Fehlauslösungen? Einrichtung: `bash packaging/install_digifunk.sh --sprache`, Pi-Abschnitt 10.
 - [ ] **0.2.1.242 QSO loggen per Taste/Sprache:** Taste mit „QSO loggen“ belegen, drücken → Rückfrage → geloggt?
       „Hey Digi, QSO loggen“ – versteht Vosk „loggen“ (sonst „Logbuch“ probieren)? Bildschirmtastatur im Logbuch.
 - [ ] **0.2.1.243 Vorwarnung Sendezeit:** zum Test in `config/audio_send.local.json` am Pi
@@ -96,13 +79,10 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       mit Rufzeichen (z. B. eigenes zweites Gerät) und mit DMR-ID. Kommt der Privatruf an? „zurück“ führt zum vorigen Kanal?
 - [ ] **0.2.1.246 Rückruf per Sprache:** „Hey Digi, ruf Delta Oscar vier Alpha Delta Kilo“ (eigenes Zweitgerät),
       „… Rückruf“, „… zurück“. Versteht Vosk die ICAO-Wörter? Leiden andere Befehle (mehr Fehlerkennungen)?
-- [ ] **0.2.1.247 Funkrunden:** Menü → Kachel „Funkrunden“ (ab 0.2.1.248), Testrunde in 7 Minuten mit 5 Min. Erinnerung anlegen.
-      Kommt die Erinnerung, wird zur Uhrzeit umgeschaltet (nicht gesendet), führt „zurück“ zum vorigen Kanal?
-      Pi-Uhrzeit vorher mit `timedatectl` prüfen.
-- [ ] **0.2.1.248 Kachel Funkrunden / Aufzeichnen / Sprache:** Menü zeigt „Funkrunden“; Einstellungen → Sprache
-      umschalten und zurück. Testrunde mit „Aufzeichnen: 30 Min.“ auf einer belebten TG: Erscheint
-      „● Aufnahme“? Taste „Aufnahme“ beendet sie; WAV in `Mitschnitte/` anhören (Ton sauber, Pausen kurz).
-      Auch selbst auf der Runden-TG senden: Ist die eigene Stimme in der WAV, Pegel passend zu den Gegenstationen?
+- [ ] **0.2.1.247 Funkrunden:** Testrunde in 7 Min. mit 5 Min. Erinnerung: Erinnerung, Umschalten (nicht senden),
+      „zurück“ zum vorigen Kanal? Pi-Uhrzeit vorher mit `timedatectl` prüfen.
+- [ ] **0.2.1.248 Aufzeichnen:** Testrunde mit „Aufzeichnen: 30 Min.“: „● Aufnahme“ erscheint, Taste beendet,
+      WAV in `Mitschnitte/` sauber, eigene Stimme drin und Pegel passend?
 - [ ] **0.2.1.249 Mehr zur Station:** Beim Empfang zweite Zeile „noch nicht gearbeitet“ + Hinweis; nach QSO loggen
       „✓ gearbeitet“. Logbuch → Einstellungen: QRZ-Abfrage und Locator eintragen → Entfernung/Richtung plausibel?
       Liefert QRZ.com mit deinem Abo den Standort?
@@ -135,9 +115,8 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 - [ ] **0.2.1.278 Spektrum:** Reiter 2 links unten → Balken je Meine-Gruppen-TG; spricht jemand > 3 s, wird der Balken
       grün und klingt danach ab? Stimmt das mit dem BM-Dashboard? Antippen → „Auf TG … wechseln?“ → wechselt?
       Menü → Aktivität → „Spektrum-TGs …“: TG hinzufügen/entfernen; Zahlen hochkant lesbar? Pi-Last bei offenem Reiter?
-- [ ] **0.2.1.277 Menü in zwei Ebenen:** alle 8 Kacheln und 8 Einstellungs-Kacheln öffnen; Zurück führt eine Ebene hoch?
-      Drehregler wandert, lang → Hauptansicht? Aufnahmen abspielbar? Ältere Pi-Tests unten nennen noch die alten Wege
-      (z. B. „System → Einstellungen“ = jetzt Einstellungen → Sprachhilfe/Anzeige/Einrichtung/Funkbetrieb).
+- [ ] **0.2.1.277 Menü in zwei Ebenen:** alle Kacheln öffnen; Zurück eine Ebene hoch, Drehregler lang → Hauptansicht?
+      (Ältere Tests nennen alte Wege: „System → Einstellungen“ = jetzt Einstellungen → Sprachhilfe/Anzeige/…)
 - [ ] **0.2.1.276 Funkfreunde:** Menü → Funkfreunde → Hinzufügen (z. B. eigenes Zweitgerät): Name vorgeschlagen?
       Freund spricht → Meldung „ist online“ mit „Hinwechseln“? 🔕 → keine Meldung? System → Kontakte aktualisieren geht?
 - [ ] **0.2.1.275 Aufnahme-Knopf:** roter Punkt → Stopp blinkt → Stopp: „gespeichert“? Datei in `Mitschnitte/` anhören:
@@ -154,31 +133,21 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
-**Reihenfolge (Axel 07.12.):** DigiFunk-Punkte erledigt (0.2.1.279–284); YSF nach Konzept „Mehrere Netze“
-(a–d) gebaut, YSF-Favoriten mit einem Raum und Raumwechsel im Wasserfall 0.2.1.302–303.
-
-YSF-Ton (0.2.1.289), YSF-Netz (0.2.1.290) und Senden (0.2.1.291) gebaut – Pi-Tests oben. Offen: YSF Direct zu
-BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
+Offen aus YSF: YSF Direct zu BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **Recherche DE-Reflektoren mit Räumen (07.12.):** Von ~95 DE-Einträgen der Weltliste haben nur 26200
-      (pYSFReflector3, 54 erlaubte Räume, 26 mit Namen) eine Raum-Schnittstelle. Viele DE-Reflektoren sind dort Räume
-      (37 Nordsee, 41 Köln-Aachen, 42 Chaoswelle, 57 Siegerland, 66 HessenFM, 67 N-Schwarzwald, 78 Ramses …; 26268
-      „Static DGID 63“). Ungeprüft: 26201 YCS262 (Xreflector.net, keine Raumliste gefunden), 26203 DL-Test (keine
-      Antwort), PEGASUS 74154 (Startseite des Servers meldet „gehackt“ – nicht abfragen).
-- [ ] **YSF-Räume, Rest (nach 0.2.1.302):** Raumliste für YCS262 (Seite `roomlist.html`, Format noch nicht
-      geprüft – bisher Nummer eintippen).
-- [ ] **Nutzer: Info-Mail an sysop@ysf-deutschland.de** (Text im Chat 07.12.): DigiFunk fragt `api/data.php` nur bei
-      sichtbarem Spektrum und Verbindung mit 26200 ab, alle 30 s, Kennung „CarenDMR/<Version>“; dazu seit 0.2.1.302
-      einmal für die Raumliste beim Anlegen eines Favoriten (gespeichert, danach höchstens alle 30 Tage).
+- [ ] **Recherche DE-Reflektoren mit Räumen (07.12.):** nur 26200 hat eine Raum-Schnittstelle (54 Räume); viele
+      DE-Reflektoren sind dort Räume. Ungeprüft: 26201 YCS262, 26203 DL-Test; PEGASUS 74154 nicht abfragen („gehackt“).
+- [ ] **YSF-Räume, Rest (nach 0.2.1.302):** Raumliste für YCS262 (`roomlist.html`, Format ungeprüft).
+- [ ] **Nutzer: Info-Mail an sysop@ysf-deutschland.de** (Text im Chat 07.12.): `api/data.php` nur bei sichtbarem
+      Spektrum mit 26200, alle 30 s, Kennung „CarenDMR/<Version>“; Raumliste beim Anlegen (höchstens alle 30 Tage).
 - [ ] **Sprachassistent, später (06.12.):** Befehle nach dem Pi-Test erweitern; openWakeWord nur bei vielen Fehlauslösungen.
 - [ ] Mehrere Stationen am Gerät umschaltbar (Konzept E7).
 
 ## 4. Tischaufbau und Hardware
 
-- [ ] **Labor-Tastenplatte** (0.2.1.219, `hardware/labor/cad/README.md`): erst Prüfschablone
-      drucken (Schalter, Drehgeber Ø7,5, LED Ø5,2), melden, dann Platte; Plättchen 1–12 (0.2.1.222).
+- [ ] **Labor-Tastenplatte** (0.2.1.219): Prüfschablone drucken, melden, dann Platte (`hardware/labor/cad/README.md`).
 - [ ] **Handmikrofon QHM-05 zurückgestellt** (06.12., zu fummelig): PTT über Taste 9/10. Nächster
       Schritt (Pull-up 4,7–10 kΩ nach 3V3): Konzept, „Handmikrofon RT95“. RT95-Ziffernfeld zum Schluss.
 - [ ] **Gehäuse mit Display**: **Druckmodelle drucken und melden** (0.2.1.305, `hardware/digifunk/cad/README.md`,
@@ -225,16 +194,12 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       tief, ohne Tasche hinten (Pi hinter dem Display, Lautsprecher oben mit Gitter nach oben). Pi 5 mit Kühler **24 hoch** (gemessen
       09.12.) → passt, Kühler zur Rückwand (5,5 Luft bis zu den Schlitzen). Zu messen: Höhe Soundkarte, Expander mit
       Stiftleisten, PAM8302. Offen: Kippsicherheit, Lüftung.
-- [ ] **Gehäuse-Tasten** (0.2.1.312–314): am Gerät 11.12. ✔ GPIO-Test, REC, Stumm, TG vor/zurück, lauter/leiser, F1–F4.
-      **Prüfen 0.2.1.314:** AGC (Meldung, „AGC“ im Status), Herz (Station in Funkfreunde, ohne Melden), DMR/YSF direkt,
-      Diskette = QSO loggen, „Tasten belegen“ nur Gehäuse-Tasten, „Funktion wählen“ mit „(F9 · lang)“, Seiten per Taste
-      (z. B. F9 lang → „Seite: Aktivität“, Zurück → Hauptansicht); F5–F9, Griff F1 + F9 5 s.
-      **0.2.1.313 prüfen:** „Funktion wählen“ mit dem Finger schiebbar? Logbuch/Meine Gruppen nicht mehr seitlich schiebbar?
+- [ ] **Gehäuse-Tasten** (0.2.1.312–315): am Gerät 11.12. ✔ GPIO-Test, REC, Stumm, TG vor/zurück, lauter/leiser, F1–F4.
+      **Prüfen 0.2.1.313–315:** AGC (Meldung, „AGC“ im Status), Herz (Station in Funkfreunde, ohne Melden), DMR/YSF
+      direkt, Diskette = QSO loggen, „Tasten belegen“ nur Gehäuse-Tasten, „Funktion wählen“ mit „(F9 · lang)“ und mit dem
+      Finger schiebbar, Seiten per Taste (F9 lang → „Seite: Aktivität“, Zurück → Hauptansicht), Listen nicht mehr
+      seitlich schiebbar; Ausguck/Funkfreunde „DO4ADK   Andreas, Ort (Locator)“; F5–F9, Griff F1 + F9 5 s.
       Offen: FN, FUNC; **Doppelklick, Kombinationen** (s. Idee 21); F5 Info/F6 Wer war das? melden nur „Kommt später“.
-- [ ] **Ausguck → Rufzeichen beobachten: Name, QTH, Locator anzeigen** (Axel 11.12.): „DO4ADK   Andreas, Ort (Locator)“,
-      Fehlendes weglassen. Quellen geprüft: Kontaktliste (RadioID) hat Vorname/Name, Ort, Land – keinen Locator; der
-      BrandMeister-Feed liefert den Namen. Locator: über die vorhandene QRZ-Abfrage (`station_info.py`, je nach Abo).
-      Gleiche Zeile auch in **Funkfreunde** (heute „Andreas – DO4ADK“ → „DO4ADK   Andreas, Ort (Locator)“).
 - [ ] **Helligkeit unter Einstellungen → Anzeige** (Axel 11.12.): Regler **LED-Helligkeit** (PWM an GPIO12/16; LEDs mit 330 Ω
       zu hell, Axel setzt evtl. 1 kΩ). **Display:** am Pi 11.12. geprüft – kein `/sys/class/backlight`, `ddcutil`: „DDC
       communication failed“ (MPI7002), Platine nur Schalter Backlight ein/aus → Helligkeit per Software nicht regelbar,
