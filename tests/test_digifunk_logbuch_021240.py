@@ -176,14 +176,16 @@ def test_logbook_page_logs_selected_station(qt, tmp_path, monkeypatch):  # noqa:
     page = window.build_page("logbook")
     assert len(page.list_buttons) == 1 and "DO4ADK Anna" in page.list_buttons[0].text()
     assert page.targets_label.text() == "Ziele: ADIF-Datei"
-    assert not page.qrz_button.isEnabled()
-    monkeypatch.setattr(pages.ConfirmDialog, "ask", classmethod(lambda cls, *a: True))
+    assert page.qrz_button.isHidden()                      # 0.2.1.317: nur im Reiter „Logbuch“
+    monkeypatch.setattr(pages, "ask_log_qso", lambda *a: (True, False))
     page.log_current()
     assert "QSO mit DO4ADK geloggt." in page.message_label.text()
     assert "QSO " in page.list_buttons[0].text()
     book.set_qrz_key("KEY")
-    page.rebuild()
+    page.show_tab("log")
     assert "QRZ.com" in page.targets_label.text()
+    assert page.log_button.isHidden() and not page.qrz_button.isHidden()
+    assert page.list_buttons[0].text().startswith("DO4ADK   Anna · TG 262")
     assert page.qrz_button.isEnabled()
     page.send_qrz()
     page.poll()
@@ -203,7 +205,7 @@ def test_logbook_page_without_stations_and_cancel(qt, tmp_path, monkeypatch):  #
     assert "Erst eine Station" in page.message_label.text()
     heard(history)
     page.rebuild()
-    monkeypatch.setattr(pages.ConfirmDialog, "ask", classmethod(lambda cls, *a: False))
+    monkeypatch.setattr(pages, "ask_log_qso", lambda *a: None)
     page.log_current()
     assert not book.adif_path.exists()
 

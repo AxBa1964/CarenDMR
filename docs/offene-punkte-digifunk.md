@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 11.12.2026,
-Version 0.2.1.316. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.317. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -203,13 +203,10 @@ Offen aus YSF: YSF Direct zu BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mit
       Offen: FN, FUNC; **Doppelklick, Kombinationen** (s. Idee 21); F5 Info/F6 Wer war das? melden nur „Kommt später“.
 - [ ] **Display-Helligkeit:** am Pi 11.12. geprüft – kein `/sys/class/backlight`, `ddcutil` „DDC communication failed“
       (MPI7002), nur Schalter Backlight → per Software nicht regelbar; dunkler nur als Bild-Abdunkeln (Nachtbetrieb).
-- [ ] **Logbuch neu ordnen** (Axel 11.12.): Seite „Logbuch“ mit zwei Reitern oben: **Empfangshistorie** (heutige Liste
-      der gehörten Stationen, daraus eine wählen → QSO loggen) und **Logbuch** (alle geloggten QSOs). Rückfrage „QSO
-      loggen“ größer: Rufzeichen, Name, QTH, Locator, Land, TG, Datum/Uhrzeit, Haken QRZ.com/ADIF (vorbelegt aus den
-      Logbuch-Einstellungen, je QSO abwählbar; Beispiel aus Sitzung 11.12. bestätigt); gleiche Art Fenster
-      für Diskette (Taste) und Herz (Buddy). Seitenmenü (⋮): **Sperrliste** auch hier öffnen; „An QRZ.com senden“
-      (= nachträglich, für geloggte QSOs ohne QRZ) nur im Reiter Logbuch. **Rückruf/„Station eingeben“:** Rückfrage
-      verständlicher („Privatruf an DO4ADK vorbereiten? Danach PTT drücken = rufen. Zurück: Taste „zurück“.“).
+- [ ] **Logbuch neu (0.2.1.317) prüfen:** Menü → Logbuch: Reiter „Empfangshistorie“ / „Logbuch“; „QSO loggen“ (auch
+      Diskette) → große Rückfrage mit Name, Ort, Locator, Land, TG, Uhrzeit, Haken ☑ QRZ.com / ☑ ADIF-Datei – Haken
+      abwählen wirkt? Reiter „Logbuch“: alle geloggten QSOs, „An QRZ.com senden“ nur dort; „Sperrliste …“ öffnet;
+      Herz → Rückfrage „Zu den Funkfreunden?“; „Station eingeben“ → neuer Rückruf-Text verständlich?
 - Bauteil-Maße (geprüft, mit Fotos und CAD-Ausschnitten): privates Repo **`AxBa1964/bauteile`** (seit 09.12.).
       Neue oder geänderte Maße dort nachziehen. Offen dort u. a.: Loch-Ø Einschmelzmutter, Regel Bambu-Spülturm.
 

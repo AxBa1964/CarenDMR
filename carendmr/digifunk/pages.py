@@ -3294,6 +3294,43 @@ def station_text(summary, language: str, logid: str = "") -> str:
     return " · ".join(parts)
 
 
+def _locator_of(logbook) -> Callable[[str], str] | None:
+    info = getattr(logbook, "station_info", None)
+    return getattr(info, "grid", None)
+
+
+def station_lines(logbook, language: str, callsign: str, dmr_id: int = 0, *, name: str = "",
+                  country: str = "", talkgroup: int = 0, when: str = "") -> list[str]:
+    """Zeilen der großen Rückfrage (0.2.1.317): „DK5AC   Name, Ort (Locator), Land“ · „TG … · Datum Uhrzeit“."""
+    from datetime import datetime
+
+    from carendmr.digifunk.station_line import station_line
+
+    line = station_line(callsign, dmr_id, name=name, project_root=getattr(logbook, "root", None),
+                        locator=_locator_of(logbook))
+    if country:
+        line = f"{line}, {country}" if line != callsign else f"{line}   {country}"
+    when = when or datetime.now().strftime("%d.%m.%Y  %H:%M")
+    return [line, tr("log.dialog_when", language, tg=talkgroup, time=when) if talkgroup else when]
+
+
+def ask_log_qso(parent, language: str, logbook, summary):
+    """Große Rückfrage „QSO loggen?“ mit Haken QRZ.com/ADIF; (adif, qrz) oder None."""
+    from carendmr.digifunk.dialogs import StationDialog
+
+    has_key = bool(getattr(logbook, "qrz_has_key", lambda: False)())
+    dialog = StationDialog(parent, language, tr("log.dialog_title", language),
+                           station_lines(logbook, language, summary.callsign or str(summary.source_id),
+                                         summary.source_id, name=summary.name or "",
+                                         country=summary.country or "", talkgroup=summary.last_talkgroup),
+                           qrz=bool(logbook.qrz_ready()), adif=True,
+                           qrz_hint="" if has_key else tr("log.qrz_not_ready", language))
+    dialog.qrz_button.setEnabled(has_key)
+    if not dialog.ask():
+        return None
+    return dialog.use_adif, dialog.use_qrz
+
+
 def log_result_text(result, language: str) -> str:
     """Rückmeldung nach „QSO loggen“ (Seite, Taste, Sprache)."""
     parts = [tr("log.logged", language, call=result.callsign)]
@@ -3338,7 +3375,19 @@ class LogbookPage(Page):
         self.notify = notify
         self.selected: int | None = None
         self.stations: tuple = ()
+        # 0.2.1.317: zwei Reiter – Empfangshistorie (gehörte Stationen) und Logbuch (geloggte QSOs)
+        self.mode = "heard"
+        self.qsos: tuple = ()
+        self.qso_selected: int | None = None
         left = QVBoxLayout()
+        tabs = QHBoxLayout()
+        self.heard_tab = QPushButton(tr("log.tab_heard", language))
+        self.log_tab = QPushButton(tr("log.tab_log", language))
+        for tab, mode in ((self.heard_tab, "heard"), (self.log_tab, "log")):
+            tab.setCheckable(True)
+            tab.clicked.connect(lambda _=False, m=mode: self.show_tab(m))
+            tabs.addWidget(tab)
+        left.addLayout(tabs)
         self.targets_label = QLabel()
         self.targets_label.setWordWrap(True)
         left.addWidget(self.targets_label)
@@ -3365,19 +3414,23 @@ class LogbookPage(Page):
         self.watch_button = QPushButton(tr("watch.station", language))  # Beobachten (0.2.1.263)
         self.watch_button.clicked.connect(self.watch_current)
         self.watch_button.setVisible(callwatch is not None)
+        self.blocklist_button = QPushButton(tr("log.blocklist", language))   # 0.2.1.317
+        self.blocklist_button.clicked.connect(self.open_blocklist)
+        self.blocklist_button.setVisible(blocklist is not None)
         grid = QGridLayout()                       # zweispaltig, passt auf 1024×600
         grid.addWidget(self.log_button, 0, 0, 1, 2)
+        grid.addWidget(self.qrz_button, 0, 0, 1, 2)          # nur im Reiter „Logbuch“
         grid.addWidget(self.call_button, 1, 0)
         grid.addWidget(self.visit_button, 1, 1)
         grid.addWidget(self.enter_button, 2, 0)
         grid.addWidget(self.block_button, 2, 1)
-        grid.addWidget(self.qrz_button, 3, 0)
-        grid.addWidget(self.settings_button, 3, 1)
-        grid.addWidget(self.watch_button, 4, 0, 1, 2)
+        grid.addWidget(self.watch_button, 3, 0)
+        grid.addWidget(self.blocklist_button, 3, 1)
+        grid.addWidget(self.settings_button, 4, 0, 1, 2)
         side.addLayout(grid)
         side.addStretch(1)
-        order = (self.log_button, self.call_button, self.visit_button, self.enter_button,
-                 self.block_button, self.qrz_button, self.settings_button, self.watch_button)
+        order = (self.log_button, self.qrz_button, self.call_button, self.visit_button, self.enter_button,
+                 self.block_button, self.watch_button, self.blocklist_button, self.settings_button)
         for first, second in zip(order, order[1:]):
             QWidget.setTabOrder(first, second)      # Drehregler: von oben nach unten
         self.body.addLayout(side, 2)
@@ -3397,13 +3450,43 @@ class LogbookPage(Page):
             targets.append("QRZ.com")
         return tr("log.targets", lang, targets=" · ".join(targets))
 
-    def rebuild(self) -> None:
+    HEARD_ONLY = ("log_button", "call_button", "visit_button", "enter_button", "block_button", "watch_button")
+
+    def show_tab(self, mode: str) -> None:
+        self.mode = "log" if mode == "log" else "heard"
+        self.rebuild()
+
+    def _clear_list(self) -> None:
         for button in self.list_buttons:
             button.setParent(None)
             button.deleteLater()
         self.list_buttons = []
         while self.list_column.count():
-            self.list_column.takeAt(0)
+            item = self.list_column.takeAt(0)
+            widget = item.widget() if item is not None else None
+            if widget is not None and widget not in self.list_buttons:
+                widget.setParent(None)
+
+    def _apply_tab(self) -> None:
+        heard = self.mode == "heard"
+        self.heard_tab.setChecked(heard)
+        self.log_tab.setChecked(not heard)
+        for name in self.HEARD_ONLY:
+            widget = getattr(self, name)
+            if name == "watch_button":
+                widget.setVisible(heard and self.callwatch is not None)
+            elif name == "block_button":
+                widget.setVisible(heard and self.blocklist is not None)
+            else:
+                widget.setVisible(heard)
+        self.qrz_button.setVisible(not heard)
+
+    def rebuild(self) -> None:
+        self._clear_list()
+        self._apply_tab()
+        if self.mode == "log":
+            self._rebuild_log()
+            return
         self.stations = self.logbook.stations()
         if not self.stations:
             self.selected = None
@@ -3427,11 +3510,70 @@ class LogbookPage(Page):
         else:
             self.settings_button.setFocus()
 
+    def _rebuild_log(self) -> None:
+        """Reiter „Logbuch“: alle geloggten QSOs, neueste zuerst."""
+        try:
+            self.qsos = self.logbook.logged_qsos()
+        except Exception as error:
+            _log.warning("Logbuch nicht lesbar: %s", error)
+            self.qsos = ()
+        if not self.qsos:
+            self.qso_selected = None
+            self.list_column.addWidget(QLabel(tr("log.no_qsos", self.language)))
+        elif self.qso_selected is None or self.qso_selected >= len(self.qsos):
+            self.qso_selected = 0
+        for index, entry in enumerate(self.qsos):
+            button = QPushButton(self.qso_text(entry))
+            button.setCheckable(True)
+            button.setChecked(index == self.qso_selected)
+            button.clicked.connect(lambda _=False, i=index: self.mark(i))
+            self.list_column.addWidget(button)
+            self.list_buttons.append(button)
+        self.list_column.addStretch(1)
+        self.targets_label.setText(self.targets_text())
+        self._update_buttons()
+        if self.qso_selected is not None and self.list_buttons:
+            self.list_buttons[self.qso_selected].setFocus()
+            self.list_area.ensureWidgetVisible(self.list_buttons[self.qso_selected])
+        else:
+            self.log_tab.setFocus()
+
+    def qso_text(self, entry) -> str:
+        """„DK5AC   Name · TG 262 · 11.12. 18:42 · QRZ ✓“."""
+        head = f"{entry.callsign}   {entry.name}" if entry.name else entry.callsign
+        parts = [head]
+        if entry.talkgroup:
+            parts.append(f"TG {entry.talkgroup}")
+        parts.append(_local_time(entry.worked_at))
+        if self.logbook.entry_qrz_logid(entry):
+            parts.append(tr("log.entry_qrz", self.language))
+        return " · ".join(parts)
+
+    def _current_qso(self):
+        if self.qso_selected is None or not self.qsos:
+            self.show_message(tr("log.none_selected", self.language))
+            return None
+        return self.qsos[self.qso_selected]
+
     def mark(self, index: int) -> None:
-        self.selected = index
+        if self.mode == "log":
+            self.qso_selected = index
+        else:
+            self.selected = index
         for i, button in enumerate(self.list_buttons):
             button.setChecked(i == index)
         self._update_buttons()
+
+    def open_blocklist(self) -> None:
+        """Sperrliste direkt aus dem Logbuch (0.2.1.317); danach Liste neu (Freigegebene wieder da)."""
+        if self.blocklist is None:
+            return
+        page = BlocklistPage(self, self.language, self.blocklist)
+        if self.isFullScreen():
+            page.show_fullscreen_like(self)
+        page.exec()
+        self.rebuild()
+        self.blocklist_button.setFocus()
 
     def _current(self):
         if self.selected is None or not self.stations:
@@ -3440,12 +3582,14 @@ class LogbookPage(Page):
         return self.stations[self.selected]
 
     def _update_buttons(self) -> None:
-        summary = self.stations[self.selected] if self.selected is not None and self.stations else None
         busy = self.logbook.job.running
+        if self.mode == "log":
+            entry = self.qsos[self.qso_selected] if self.qso_selected is not None and self.qsos else None
+            self.qrz_button.setEnabled(entry is not None and not busy and self.logbook.qrz_ready()
+                                       and not self.logbook.entry_qrz_logid(entry))
+            return
+        summary = self.stations[self.selected] if self.selected is not None and self.stations else None
         self.log_button.setEnabled(summary is not None)
-        self.qrz_button.setEnabled(
-            summary is not None and not busy and self.logbook.qrz_ready()
-            and bool(summary.worked) and not self.logbook.qrz_logid(summary))
         can_switch = self.radio is not None and summary is not None
         self.call_button.setEnabled(can_switch and summary.source_id > 0)
         here = self.radio.channel if self.radio is not None else None
@@ -3491,11 +3635,12 @@ class LogbookPage(Page):
         summary = self._current()
         if summary is None:
             return
-        name = summary.callsign or str(summary.source_id)
-        if not ConfirmDialog.ask(self, self.language, tr("log.confirm", self.language, call=name)):
+        choice = ask_log_qso(self, self.language, self.logbook, summary)     # große Rückfrage (0.2.1.317)
+        if choice is None:
             return
+        adif, qrz = choice
         try:
-            result = self.logbook.log_qso(summary)
+            result = self.logbook.log_qso(summary, adif=adif, qrz=qrz)
         except LogbookError as error:
             self.show_message(str(error))
             return
@@ -3573,13 +3718,14 @@ class LogbookPage(Page):
             self._call(contact.dmr_id, contact.callsign, 2, contact_text(contact))
 
     def send_qrz(self) -> None:
+        """Reiter „Logbuch“: markiertes QSO nachträglich an QRZ.com (0.2.1.317)."""
         from carendmr.digifunk.logbook import LogbookError
 
-        summary = self._current()
-        if summary is None:
+        entry = self._current_qso()
+        if entry is None:
             return
         try:
-            started = self.logbook.send_qrz(summary)
+            started = self.logbook.send_qrz_entry(entry)
         except LogbookError as error:
             self.show_message(str(error))
             return

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.316
+# CarenDMR 0.2.1.317
+
+DigiFunk: Logbuch mit Reitern Empfangshistorie/Logbuch, große QSO-Rückfrage mit Haken QRZ.com/ADIF.
+
+Aus 0.2.1.316:
 
 DigiFunk: LED-Helligkeit unter Einstellungen → Anzeige (100/60/30/15/5 %).
 

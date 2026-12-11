@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.1.317 – DigiFunk: Logbuch mit Reitern und großer QSO-Rückfrage
+
+Axel 11.12.2026 („jetzt umsetzen“, Logbuch neu ordnen):
+
+- **Menü → Logbuch mit zwei Reitern oben:** „Empfangshistorie“ (gehörte Stationen, daraus „QSO loggen“, Rückruf,
+  Sperren, Beobachten) und „Logbuch“ (alle geloggten QSOs, neueste zuerst: „DK5AC   Karl · TG 262 · 10.12. 18:42 ·
+  QRZ ✓“). „An QRZ.com senden“ (nachträglich) gibt es nur noch im Reiter „Logbuch“.
+- **Große Rückfrage „QSO loggen?“** (Seite, Taste Diskette/„QSO loggen“): Rufzeichen, Name, Ort, Locator, Land, TG,
+  Datum/Uhrzeit; Haken **QRZ.com** (vorbelegt nach Logbuch-Einstellungen, ohne Schlüssel gesperrt) und **ADIF-Datei**
+  (vorbelegt; Datei und – falls eingeschaltet – UDP), je QSO abwählbar.
+- Neues Journal `data/digifunk_logbuch.jsonl` mit jedem geloggten QSO (auch ohne ADIF-Haken); ältere QSOs werden aus
+  `data/digifunk_qsos.adi` ergänzt.
+- **Herz:** vor dem Eintragen dieselbe Art Rückfrage „Zu den Funkfreunden?“ mit den Angaben zur Station.
+- **„Sperrliste …“** direkt im Logbuch.
+- **Rückruf-Text** verständlicher: „Privatruf an DO4ADK vorbereiten? Danach PTT drücken = rufen. Zurück: Taste
+  „zurück“. (Klappt nur, wenn die Station gerade bei BrandMeister aktiv ist.)“
+- Tests: `tests/test_digifunk_logbuch_reiter_021317.py`; `test_digifunk_logbuch_021240.py`,
+  `test_digifunk_qso_taste_021242.py`, `test_digifunk_tasten_funktionen_021314.py` angepasst.
+
 ## 0.2.1.316 – DigiFunk: LED-Helligkeit einstellbar
 
 Axel 11.12.2026 („jetzt umsetzen“: LEDs mit 330 Ω zu hell):

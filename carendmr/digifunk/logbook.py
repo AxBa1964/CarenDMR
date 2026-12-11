@@ -13,8 +13,10 @@ eingeschaltete Ziel (UDP sofort, QRZ im Hintergrund).
 """
 from __future__ import annotations
 
+import json
 import logging
-from dataclasses import dataclass, field
+import re
+from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable
@@ -26,6 +28,7 @@ from carendmr.qrz.logbook import QrzLogbookConfig, QrzLogbookError, QrzLogbookSe
 _log = logging.getLogger("carendmr.digifunk")
 
 ADIF_FILE = "digifunk_qsos.adi"
+JOURNAL_FILE = "digifunk_logbuch.jsonl"   # alle geloggten QSOs, Reiter „Logbuch“ (0.2.1.317)
 UDP_FILE = "adif_udp.local.json"
 QRZ_FILE = "qrz_logbook.local.json"
 STATION_LIMIT = 30
@@ -40,11 +43,56 @@ class LogbookError(ValueError):
 class LogResult:
     callsign: str
     worked_at: str
-    adif_file: Path
+    adif_file: Path | None
     udp: str = ""            # "" = aus, sonst "gesendet an host:port" oder Fehlertext
     udp_ok: bool = False
     qrz_started: bool = False
     errors: tuple[str, ...] = field(default_factory=tuple)
+
+
+@dataclass(frozen=True)
+class LoggedQso:
+    """Ein geloggtes QSO (Reiter „Logbuch“, 0.2.1.317)."""
+    callsign: str
+    worked_at: str                 # ISO, UTC
+    source_id: int = 0
+    name: str = ""
+    city: str = ""
+    country: str = ""
+    talkgroup: int = 0
+    timeslot: int = 2
+    adif: bool = True              # in die ADIF-Datei geschrieben
+    qrz: bool = False              # QRZ.com-Übertragung gestartet
+
+
+_ADIF_FIELD = re.compile(r"<([A-Za-z_]+):(\d+)(?::[A-Za-z])?>", re.IGNORECASE)
+
+
+def parse_adif_records(text: str) -> list[dict[str, str]]:
+    """Einfacher ADIF-Leser: Felder je Datensatz (Schlüssel groß)."""
+    _head, sep, body = text.partition("<EOH>")
+    if not sep:
+        _head, sep, body = text.partition("<eoh>")
+        if not sep:
+            body = text
+    records: list[dict[str, str]] = []
+    current: dict[str, str] = {}
+    pos = 0
+    while True:
+        match = _ADIF_FIELD.search(body, pos)
+        end = re.search(r"<EOR>", body[pos:], re.IGNORECASE)
+        if end is not None and (match is None or pos + end.start() < match.start()):
+            if current:
+                records.append(current)
+            current = {}
+            pos = pos + end.end()
+            continue
+        if match is None:
+            break
+        length = int(match.group(2))
+        current[match.group(1).upper()] = body[match.end():match.end() + length]
+        pos = match.end() + length
+    return records
 
 
 def is_callsign(text: str) -> bool:
@@ -113,6 +161,82 @@ class DigiLogbook:
     @property
     def adif_path(self) -> Path:
         return self.root / "data" / ADIF_FILE
+
+    @property
+    def journal_path(self) -> Path:
+        return self.root / "data" / JOURNAL_FILE
+
+    # ------------------------------------------------- Reiter „Logbuch“
+    def logged_qsos(self, limit: int = 500) -> tuple[LoggedQso, ...]:
+        """Alle geloggten QSOs, neueste zuerst (0.2.1.317).
+
+        Quelle ist das Journal; QSOs von vor 0.2.1.317 stehen nur in der ADIF-Datei
+        und werden von dort ergänzt.
+        """
+        entries: list[LoggedQso] = []
+        try:
+            for line in self.journal_path.read_text(encoding="utf-8").splitlines():
+                if not line.strip():
+                    continue
+                try:
+                    raw = json.loads(line)
+                    entries.append(LoggedQso(**{k: raw[k] for k in LoggedQso.__dataclass_fields__ if k in raw}))
+                except (ValueError, TypeError, KeyError):
+                    continue
+        except OSError:
+            pass
+        known = {(e.callsign, e.worked_at[:16]) for e in entries}
+        for old in self._adif_entries():
+            if (old.callsign, old.worked_at[:16]) not in known:
+                entries.append(old)
+        entries.sort(key=lambda e: e.worked_at, reverse=True)
+        return tuple(entries[:limit])
+
+    def _adif_entries(self) -> list[LoggedQso]:
+        try:
+            text = self.adif_path.read_text(encoding="utf-8")
+        except OSError:
+            return []
+        result = []
+        for record in parse_adif_records(text):
+            call, date, time_on = record.get("CALL", ""), record.get("QSO_DATE", ""), record.get("TIME_ON", "")
+            if not call or len(date) != 8:
+                continue
+            time_on = (time_on + "000000")[:6]
+            try:
+                at = datetime.strptime(date + time_on, "%Y%m%d%H%M%S").replace(tzinfo=timezone.utc)
+            except ValueError:
+                continue
+            tg = re.search(r"TG (\d+) TS(\d)", record.get("COMMENT", ""))
+            result.append(LoggedQso(call.upper(), at.isoformat(), 0, record.get("NAME", ""), "",
+                                    record.get("COUNTRY", ""), int(tg.group(1)) if tg else 0,
+                                    int(tg.group(2)) if tg else 2, True, False))
+        return result
+
+    def _journal(self, entry: LoggedQso) -> None:
+        path = self.journal_path
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("a", encoding="utf-8", newline="\n") as handle:
+            handle.write(json.dumps(asdict(entry), ensure_ascii=False) + "\n")
+
+    def entry_qrz_logid(self, entry: LoggedQso) -> str:
+        try:
+            return self.history.qrz_logid(entry.callsign, entry.worked_at)
+        except Exception:
+            return ""
+
+    def send_qrz_entry(self, entry: LoggedQso) -> bool:
+        """Geloggtes QSO aus dem Reiter „Logbuch“ nachträglich an QRZ.com."""
+        if not self.qrz_ready():
+            raise LogbookError("QRZ.com ist nicht eingerichtet (Logbuch → Einstellungen).")
+        if self.entry_qrz_logid(entry):
+            raise LogbookError("Dieses QSO ist schon bei QRZ.com.")
+        own = self.station_callsign()
+        qso_at = datetime.fromisoformat(entry.worked_at)
+        if qso_at.tzinfo is None:
+            qso_at = qso_at.replace(tzinfo=timezone.utc)
+        return self._start_qrz(entry.source_id, entry.callsign, own, qso_at, entry.worked_at,
+                               entry.talkgroup, entry.timeslot)
 
     def _load_station_callsign(self) -> str:
         from carendmr.application.station_settings_service import StationSettingsService
@@ -244,9 +368,15 @@ class DigiLogbook:
                 handle.write("DigiFunk QSOs (CarenDMR)\n" + header + "\n")
             handle.write(record + "\n")
 
-    def log_qso(self, summary) -> LogResult:
-        """QSO jetzt loggen: gearbeitet markieren, ADIF-Datei, UDP, QRZ (Hintergrund)."""
+    def log_qso(self, summary, *, adif: bool = True, qrz: bool | None = None) -> LogResult:
+        """QSO jetzt loggen: gearbeitet markieren, ADIF-Datei, UDP, QRZ (Hintergrund).
+
+        0.2.1.317: ``adif`` (Haken „ADIF“: Datei und – falls eingeschaltet – UDP) und
+        ``qrz`` (Haken „QRZ.com“; None = wie in den Logbuch-Einstellungen) je QSO.
+        Ins Journal (Reiter „Logbuch“) kommt jedes geloggte QSO.
+        """
         callsign = self._check(summary)
+        send_qrz = self.qrz_ready() if qrz is None else bool(qrz) and self.qrz_has_key()
         own = self.station_callsign()
         worked_at = self.history.mark_worked(
             summary.source_id, callsign=callsign, name=summary.name, city=summary.city,
@@ -259,13 +389,14 @@ class DigiLogbook:
         if qso_at.tzinfo is None:
             qso_at = qso_at.replace(tzinfo=timezone.utc)
         errors: list[str] = []
-        adif_text = self._adif(summary, callsign, own, qso_at)
-        try:
-            self._append_file(adif_text)
-        except OSError as error:
-            errors.append(f"ADIF-Datei: {error}")
+        if adif:
+            adif_text = self._adif(summary, callsign, own, qso_at)
+            try:
+                self._append_file(adif_text)
+            except OSError as error:
+                errors.append(f"ADIF-Datei: {error}")
         udp, udp_ok = "", False
-        if self.udp_enabled():
+        if adif and self.udp_enabled():
             try:
                 host, port, _size = self.adif_udp.send_qso(
                     callsign=callsign, station_callsign=own, qso_at=qso_at,
@@ -276,19 +407,27 @@ class DigiLogbook:
                 udp = str(error)
                 errors.append(str(error))
         qrz_started = False
-        if self.qrz_ready():
+        if send_qrz:
             qrz_started = self._start_qrz(summary.source_id, callsign, own, qso_at, worked_at,
                                           summary.last_talkgroup, summary.last_timeslot)
+        try:
+            self._journal(LoggedQso(callsign, worked_at, int(summary.source_id or 0), summary.name or "",
+                                    summary.city or "", summary.country or "", int(summary.last_talkgroup or 0),
+                                    int(summary.last_timeslot or 2), bool(adif), bool(qrz_started)))
+        except OSError as error:
+            errors.append(f"Logbuch: {error}")
         _log.info("Logbuch: QSO mit %s um %s geloggt (UDP: %s, QRZ: %s)", callsign, worked_at,
                   udp or "aus", "läuft" if qrz_started else "aus")
-        return LogResult(callsign, worked_at, self.adif_path, udp, udp_ok, qrz_started, tuple(errors))
+        return LogResult(callsign, worked_at, self.adif_path if adif else None, udp, udp_ok, qrz_started,
+                         tuple(errors))
 
     def last_station(self):
         """Zuletzt gehörte Station (Zusammenfassung) oder None."""
         stations = self.stations(1)
         return stations[0] if stations else None
 
-    def log_last(self, *, guard_seconds: float = RELOG_GUARD_SECONDS) -> LogResult:
+    def log_last(self, *, guard_seconds: float = RELOG_GUARD_SECONDS, adif: bool = True,
+                 qrz: bool | None = None) -> LogResult:
         """Taste/Sprachbefehl „QSO loggen“: zuletzt gehörte Station loggen (0.2.1.242).
 
         Wurde sie gerade erst geloggt (``guard_seconds``), wird nicht doppelt geloggt –
@@ -307,7 +446,7 @@ class DigiLogbook:
                 age = guard_seconds
             if age < guard_seconds:
                 raise LogbookError(f"QSO mit {summary.callsign or summary.source_id} ist schon geloggt.")
-        return self.log_qso(summary)
+        return self.log_qso(summary, adif=adif, qrz=qrz)
 
     def send_qrz(self, summary) -> bool:
         """Gearbeitetes QSO (nachträglich) an QRZ.com; False, wenn schon eine Übertragung läuft."""

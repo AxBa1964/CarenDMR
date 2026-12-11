@@ -963,11 +963,14 @@ class DigiFunkWindow(QMainWindow):
         if summary is None:
             self.show_message(tr("nobody_heard", lang))
             return
-        name = summary.callsign or str(summary.source_id)
-        if not ConfirmDialog.ask(self, lang, tr("log.confirm_last", lang, call=name)):
+        from carendmr.digifunk.pages import ask_log_qso
+
+        choice = ask_log_qso(self, lang, logbook, summary)      # große Rückfrage (0.2.1.317)
+        if choice is None:
             return
+        adif, qrz = choice
         try:
-            result = logbook.log_last()
+            result = logbook.log_last(adif=adif, qrz=qrz)
         except LogbookError as error:
             self.show_message(str(error), seconds=6.0)
             return
@@ -1059,6 +1062,8 @@ class DigiFunkWindow(QMainWindow):
             return None
         friends = self.friendwatch.watchlist
         name = (heard.name or "").strip() or suggest_name(self.settings.path.parent.parent, station)
+        if not self.confirm_buddy(heard, station, name):        # Rückfrage wie beim QSO (0.2.1.317)
+            return None
         try:
             friend = friends.add(station, name)
             friends.set_notify(len(friends) - 1, False)
@@ -1071,6 +1076,19 @@ class DigiFunkWindow(QMainWindow):
             _log.warning("Funkfreunde nicht abgeglichen: %s", error)
         self.voice_feedback(tr("buddy.added", lang, station=friend.label()))
         return friend
+
+    def confirm_buddy(self, heard, station: str, name: str) -> bool:
+        from carendmr.digifunk.dialogs import StationDialog
+        from carendmr.digifunk.pages import station_lines
+
+        logbook = self.radio.logbook()
+        root = logbook if logbook is not None else type("Root", (), {"root": self.settings.path.parent.parent})()
+        lines = station_lines(root, self.language, station, int(getattr(heard, "source_id", 0) or 0), name=name,
+                              country=str(getattr(heard, "country", "") or ""),
+                              talkgroup=int(getattr(heard, "talkgroup", 0) or 0))
+        dialog = StationDialog(self, self.language, tr("buddy.dialog_title", self.language), lines,
+                               qrz_hint=tr("buddy.dialog_hint", self.language))
+        return dialog.ask()
 
     def open_page_from_key(self, tile: str) -> None:
         """Kachel per Taste (0.2.1.314): wie im Menü, „Zurück“ führt in die Hauptansicht."""

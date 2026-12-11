@@ -63,8 +63,9 @@ def test_agc_without_audio(qt, tmp_path):  # noqa: F811
     assert "nicht einstellbar" in window.message_label.text()
 
 
-def test_buddy_key_adds_speaking_station_without_notify(qt, tmp_path):  # noqa: F811
+def test_buddy_key_adds_speaking_station_without_notify(qt, tmp_path, monkeypatch):  # noqa: F811
     window, _backend, _panel, _hw = make_panel_window(tmp_path)
+    monkeypatch.setattr(window, "confirm_buddy", lambda *a: True)   # Rückfrage seit 0.2.1.317
     window.refresh()
     friend = window.add_buddy()
     assert friend is not None and friend.callsign == "DL1ABC" and friend.name == "Hans"

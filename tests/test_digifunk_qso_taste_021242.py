@@ -67,19 +67,20 @@ def test_voice_executes_log(tmp_path):
 
 
 def test_key_logs_after_confirmation(qt, tmp_path, monkeypatch):  # noqa: F811
-    from carendmr.digifunk import window as window_module
+    from carendmr.digifunk import pages
 
     window, book, history = window_with_logbook(tmp_path, qrz=FakeQrz())
     asked = []
-    monkeypatch.setattr(window_module.ConfirmDialog, "ask",
-                        classmethod(lambda cls, parent, lang, question: asked.append(question) or False))
+    # 0.2.1.317: große Rückfrage mit Haken QRZ.com/ADIF statt Ja/Nein
+    monkeypatch.setattr(pages, "ask_log_qso",
+                        lambda parent, lang, logbook, summary: asked.append(summary.callsign) or None)
     window.trigger(Action.LOG_QSO)
     assert "noch niemand gehört" in window.message_label.text()
     heard(history)
     window.trigger(Action.LOG_QSO)
-    assert asked == ["Zuletzt gehört: DO4ADK. QSO jetzt loggen?"]
+    assert asked == ["DO4ADK"]
     assert not book.adif_path.exists()                 # Nein → nichts geloggt
-    monkeypatch.setattr(window_module.ConfirmDialog, "ask", classmethod(lambda cls, *a: True))
+    monkeypatch.setattr(pages, "ask_log_qso", lambda *a: (True, None))
     window.trigger(Action.LOG_QSO)
     assert "QSO mit DO4ADK geloggt." in window.message_label.text()
     assert history.is_worked(2621234)
@@ -87,12 +88,12 @@ def test_key_logs_after_confirmation(qt, tmp_path, monkeypatch):  # noqa: F811
 
 
 def test_main_view_reports_qrz_result(qt, tmp_path, monkeypatch):  # noqa: F811
-    from carendmr.digifunk import window as window_module
+    from carendmr.digifunk import pages
 
     window, book, history = window_with_logbook(tmp_path, qrz=FakeQrz())
     book.set_qrz_key("KEY")
     heard(history)
-    monkeypatch.setattr(window_module.ConfirmDialog, "ask", classmethod(lambda cls, *a: True))
+    monkeypatch.setattr(pages, "ask_log_qso", lambda *a: (True, True))
     window.trigger(Action.LOG_QSO)                     # QRZ läuft (hier sofort fertig)
     window.refresh()
     assert "LOGID 4711" in window.message_label.text()

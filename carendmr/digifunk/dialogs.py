@@ -346,6 +346,76 @@ class ConfirmDialog(FocusDialog):
         return cls(parent, language, question).exec() == QDialog.DialogCode.Accepted
 
 
+class StationDialog(FocusDialog):
+    """Große Rückfrage zu einer Station (0.2.1.317): QSO loggen, Funkfreund.
+
+    Zeigt Rufzeichen, Name, Ort, Locator, Land, TG und Uhrzeit. Mit ``qrz``/``adif``
+    (True/False = Haken gesetzt/nicht gesetzt, None = Haken nicht zeigen) lassen sich
+    die Logbuch-Ziele je QSO abwählen. Nach „Ja“ stehen sie in ``use_qrz``/``use_adif``.
+    """
+
+    def __init__(self, parent: QWidget | None, language: str, title: str, lines: list[str], *,
+                 qrz: bool | None = None, adif: bool | None = None, qrz_hint: str = "") -> None:
+        super().__init__(parent)
+        self.language = language
+        self.setModal(True)
+        self.setStyleSheet(STYLE)
+        self.resize(900, 460)
+        layout = QVBoxLayout(self)
+        top = QHBoxLayout()
+        sign = QLabel()
+        sign.setPixmap(ui_icon("question").pixmap(56, 56))
+        sign.setFixedSize(56, 56)
+        heading = QLabel(title)
+        heading.setObjectName("question")
+        heading.setWordWrap(True)
+        top.addWidget(sign, 0, Qt.AlignmentFlag.AlignVCenter)
+        top.addWidget(heading, 1)
+        layout.addLayout(top)
+        self.details = QLabel("\n".join(line for line in lines if line))
+        self.details.setObjectName("question")
+        self.details.setWordWrap(True)
+        layout.addWidget(self.details)
+        boxes = QHBoxLayout()
+        self._qrz_shown = qrz is not None
+        self.qrz_button = QPushButton()
+        self.adif_button = QPushButton()
+        for button, value, key in ((self.qrz_button, qrz, "log.box_qrz"), (self.adif_button, adif, "log.box_adif")):
+            button.setCheckable(True)
+            button.setChecked(bool(value))
+            button.setVisible(value is not None)
+            button.toggled.connect(lambda on, b=button, k=key: b.setText(("☑ " if on else "☐ ") + tr(k, language)))
+            button.setText(("☑ " if value else "☐ ") + tr(key, language))
+            boxes.addWidget(button)
+        layout.addLayout(boxes)
+        if qrz_hint:
+            hint = QLabel(qrz_hint)
+            hint.setObjectName("hint")
+            hint.setWordWrap(True)
+            layout.addWidget(hint)
+        layout.addStretch(1)
+        row = QHBoxLayout()
+        self.yes_button = QPushButton(tr("yes", language))
+        self.no_button = QPushButton(tr("no", language))
+        self.yes_button.clicked.connect(self.accept)
+        self.no_button.clicked.connect(self.reject)
+        row.addWidget(self.yes_button)
+        row.addWidget(self.no_button)
+        layout.addLayout(row)
+        self.no_button.setFocus()
+
+    @property
+    def use_qrz(self) -> bool:
+        return self._qrz_shown and self.qrz_button.isChecked()
+
+    @property
+    def use_adif(self) -> bool:
+        return self.adif_button.isChecked()
+
+    def ask(self) -> bool:
+        return self.exec() == QDialog.DialogCode.Accepted
+
+
 TIME_MASK = "99:99;_"
 
 
