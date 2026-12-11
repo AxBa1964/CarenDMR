@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.317
+# CarenDMR 0.2.1.318
+
+DigiFunk: Auswahllisten wie „Funktion wählen“ öffnen im Vollbild (Schieben mit dem Finger).
+
+Aus 0.2.1.317:
 
 DigiFunk: Logbuch mit Reitern Empfangshistorie/Logbuch, große QSO-Rückfrage mit Haken QRZ.com/ADIF.
 

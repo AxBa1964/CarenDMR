@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1.318 – DigiFunk: Auswahllisten im Vollbild
+
+Pi-Test Axel 11.12.2026: In „Funktion wählen“ (Tasten belegen) lässt sich die Liste nur mit dem Drehregler, nicht mit
+dem Finger schieben; in den Seiten (z. B. Logbuch) geht es.
+
+- Auswahllisten (`ChoiceDialog`) öffnen jetzt im Vollbild, wenn die Seite darunter Vollbild ist – wie die Seiten, in
+  denen das Schieben mit dem Finger funktioniert. Am Gerät zu prüfen.
+- Tests: `tests/test_digifunk_auswahl_vollbild_021318.py`.
+
 ## 0.2.1.317 – DigiFunk: Logbuch mit Reitern und großer QSO-Rückfrage
 
 Axel 11.12.2026 („jetzt umsetzen“, Logbuch neu ordnen):

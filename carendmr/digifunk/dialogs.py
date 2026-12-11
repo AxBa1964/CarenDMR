@@ -547,6 +547,11 @@ class ChoiceDialog(FocusDialog):
         layout.addWidget(cancel)
         first = self.buttons.get(current) or next(iter(self.buttons.values()), cancel)
         first.setFocus()
+        # 0.2.1.318: wie die Seiten im Vollbild öffnen. Pi 11.12.: In den Seiten (Logbuch) geht
+        # das Schieben mit dem Finger, in diesem kleineren Fenster darüber nicht.
+        owner = parent.window() if parent is not None else None
+        if owner is not None and owner.isFullScreen():
+            self.setWindowState(Qt.WindowState.WindowFullScreen)
 
     def _choose(self, key: str) -> None:
         self.choice = key
