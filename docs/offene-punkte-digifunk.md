@@ -230,7 +230,8 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       **Belegung (Axel 11.12.):** **AGC** = AGC ein/aus mit Meldung (Text/Sprache nach Einstellung), Zustand oben im Status.
       **Buddy (Herz)** = gerade sprechende Station in die Funkfreunde, ohne „melden, wenn online“. **Speichern (Diskette)**
       = QSO loggen (gibt es, `log_last_qso`), Rückfrage aber mit Station, TG, Land, Datum/Uhrzeit und Haken QRZ.com/ADIF.
-      Offen: DMR, YSF, FN, FUNC; **Doppelklick und Tastenkombinationen** (eigener Mechanismus, s. Idee 21);
+      **DMR/YSF** = neue Funktionen „auf DMR“/„auf YSF“ (`radio.use_network`, wie „Netz wechseln“ inkl. 1. Hotlist-Kanal;
+      schon dort → Meldung); bis dahin beide auf „Netz wechseln“ legbar. Offen: FN, FUNC; **Doppelklick, Kombinationen** (s. Idee 21);
       „Tasten belegen“ zeigt noch L1–L2, R1–R6, MU/MD vom Tischaufbau – bei Gehäuse ausblenden?
       **Funktion wählen:** schon belegte Funktionen mit ihrer Taste in Klammern („Nochmal hören (F9 kurz)“).
       **Neue Funktionen „Seite öffnen“:** jede Menü-Kachel auf eine Taste legbar (Meine Gruppen, Logbuch, Runden,
