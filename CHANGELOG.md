@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.1.314 – DigiFunk: Tasten AGC, Herz, DMR/YSF, Seiten per Taste
+
+Axel 11.12.2026 („jetzt umsetzen“, gesammelte Tasten-Wünsche):
+
+- **Neue Funktionen im Katalog:** „AGC ein/aus“ (Meldung als Text/Sprache nach Quittung, „AGC“ oben im Status),
+  „Station zu Funkfreunden“ (Herz: die gerade sprechende, sonst die zuletzt gehörte Station; Name aus dem Feed bzw.
+  der Kontaktliste; „melden, wenn online“ aus), „auf DMR“/„auf YSF“ (direkt ins Netz, kein Umschalten; schon dort →
+  „Schon im …-Netz“; nicht eingerichtet → Hinweis).
+- **Seiten per Taste:** jede Menü-Kachel und jede Einstellungs-Unterseite als Funktion („Seite: Aktivität“ …), wirkt
+  wie Antippen im Menü; „Zurück“ führt in die Hauptansicht.
+- **Vorbelegung Gehäuse:** Diskette = QSO loggen, Herz = Station zu Funkfreunden, DMR/YSF = direkt, AGC = ein/aus.
+  FN/FUNC bleiben frei.
+- **Tasten belegen:** Mit Gehäuse (Expander gefunden) nur dessen 22 Tasten, Tischaufbau (L/R/MU/MD) ausgeblendet.
+  In „Funktion wählen“ steht hinter schon belegten Funktionen die Taste in Klammern, z. B. „stumm   (Stumm · kurz)“.
+- Tests: `tests/test_digifunk_tasten_funktionen_021314.py`; `test_digifunk_expander_021312.py` angepasst.
+
 ## 0.2.1.313 – DigiFunk: Listen nur senkrecht schiebbar, Rufzeichen bleibt sichtbar
 
 Axel 11.12.2026 (Pi-Test): In Logbuch und „Meine Gruppen“ ließ sich die Liste seitlich schieben; beim Drehen

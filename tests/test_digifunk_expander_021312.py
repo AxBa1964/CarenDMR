@@ -106,7 +106,7 @@ def test_case_buttons_assignable_with_defaults(tmp_path):
     assert bindings.action_for("TG_PREV") is Action.PREVIOUS_FAVORITE
     assert bindings.action_for("VOL_UP") is Action.VOLUME_UP
     assert bindings.action_for("VOL_DOWN") is Action.VOLUME_DOWN
-    assert bindings.action_for("DMR") is Action.NONE
+    assert bindings.action_for("FN") is Action.NONE          # DMR/YSF/AGC/Herz seit 0.2.1.314 belegt
     bindings.assign("BUDDY", "short", Action.WHO_WAS_THAT)
     assert KeyBindings(tmp_path).action_for("BUDDY") is Action.WHO_WAS_THAT
 

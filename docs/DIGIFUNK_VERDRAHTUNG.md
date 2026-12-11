@@ -151,4 +151,5 @@ und zeigt jede Expander-Taste an, z. B. „gedrückt     Stumm · E1 GPB2“.
 
 **Vorbelegung (frei änderbar unter Menü → Tasten belegen):** F1–F4 FAV 1–4, F5 Info, F6 Wer war das?,
 F7 Talkgroup eingeben, F8 QSO loggen, F9 Nochmal hören; Stumm, REC, TG zurück/vor, leiser/lauter wie
-aufgedruckt. Speichern, Buddy, DMR, YSF, FN, FUNC, AGC: noch ohne Funktion (offener Punkt).
+aufgedruckt; seit 0.2.1.314 Speichern = QSO loggen, Buddy (Herz) = Station zu Funkfreunden, DMR/YSF = direkt
+ins Netz, AGC = ein/aus. FN, FUNC: noch ohne Funktion.

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.313
+# CarenDMR 0.2.1.314
+
+DigiFunk: Gehäuse-Tasten AGC, Herz, DMR/YSF und Diskette belegt; jede Menü-Seite auf eine Taste legbar.
+
+Aus 0.2.1.313:
 
 DigiFunk: Listen lassen sich nicht mehr seitlich schieben, lange Zeilen verdecken das Rufzeichen nicht mehr.
 

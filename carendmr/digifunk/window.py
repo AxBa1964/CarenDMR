@@ -33,7 +33,8 @@ from PySide6.QtWidgets import (
 )
 
 from carendmr.digifunk.actions import HOTLIST_ACTIONS, Action
-from carendmr.digifunk.bindings import KeyBindings
+from carendmr.digifunk.actions import PAGE_ACTIONS
+from carendmr.digifunk.bindings import CASE_BUTTONS, KeyBindings
 from carendmr.digifunk.contacts import ContactsState, ContactUpdater, format_updated
 from carendmr.digifunk.dialogs import ConfirmDialog, FocusDialog, LevelSlider, NumberPad
 from carendmr.digifunk.i18n import tr
@@ -712,6 +713,14 @@ class DigiFunkWindow(QMainWindow):
             self.replay_last()
         elif action is Action.SCAN:
             self.set_scanner(not self.scanner.enabled)
+        elif action is Action.AGC:
+            self.toggle_agc()
+        elif action is Action.BUDDY:
+            self.add_buddy()
+        elif action in (Action.NETWORK_DMR, Action.NETWORK_YSF):
+            self.go_network("dmr" if action is Action.NETWORK_DMR else "ysf")
+        elif action in PAGE_ACTIONS:
+            self.open_page_from_key(PAGE_ACTIONS[action])
         else:
             self.radio.perform(action, volume_step=self.settings.settings.volume_step)
         self.refresh()
@@ -994,6 +1003,88 @@ class DigiFunkWindow(QMainWindow):
         self.show_message(tr("network_switched", self.language, network=network.upper()))
         self.refresh()
         return network
+
+    def go_network(self, name: str) -> str:
+        """Tasten DMR/YSF (0.2.1.314): direkt in dieses Netz, kein Umschalten hin und her."""
+        lang = self.language
+        if name not in self.radio.networks:
+            self.show_message(tr("network_only_dmr" if name == "ysf" else "network_missing", lang,
+                                 network=name.upper()), seconds=8.0)
+            return self.radio.network
+        if self.radio.network == name:
+            self.voice_feedback(tr("network_already", lang, network=name.upper()))
+            return name
+        self.radio.use_network(name, disconnect=True)
+        first = next((slot for slot in self.radio.hotlist() if slot is not None), None)
+        if first is not None:
+            self.radio.select(first)
+        self.voice_feedback(tr("network_switched", lang, network=name.upper()))
+        self.refresh()
+        return name
+
+    def toggle_agc(self) -> bool | None:
+        """Taste AGC (0.2.1.314): ein/aus, Meldung je nach Quittung (Anzeige/Sprache)."""
+        audio = self.radio.audio_controls()
+        if audio is None:
+            self.show_message(tr("agc.unavailable", self.language))
+            return None
+        enabled = not audio.agc_enabled()
+        audio.set_agc_enabled(enabled)
+        self.voice_feedback(tr("audio.agc_on" if enabled else "audio.agc_off", self.language))
+        self.refresh()
+        return enabled
+
+    def buddy_station(self):
+        """Station für die Herz-Taste: die gerade sprechende, sonst die zuletzt gehörte."""
+        status = self._last_status
+        if status is None:
+            try:
+                status = self.radio.status()
+            except Exception:
+                return None
+        if status.current is not None:
+            return status.current
+        return status.recent[0] if status.recent else None
+
+    def add_buddy(self):
+        """Taste Herz (0.2.1.314): Station in die Funkfreunde, „melden, wenn online“ aus."""
+        from carendmr.digifunk.blocklist import BlocklistError
+        from carendmr.digifunk.friends import suggest_name
+
+        lang = self.language
+        heard = self.buddy_station()
+        station = (heard.callsign or (str(heard.source_id) if heard.source_id else "")) if heard else ""
+        if not station:
+            self.show_message(tr("nobody_heard", lang))
+            return None
+        friends = self.friendwatch.watchlist
+        name = (heard.name or "").strip() or suggest_name(self.settings.path.parent.parent, station)
+        try:
+            friend = friends.add(station, name)
+            friends.set_notify(len(friends) - 1, False)
+        except BlocklistError as error:
+            self.show_message(str(error))
+            return None
+        try:
+            self.friendwatch.sync()
+        except Exception as error:
+            _log.warning("Funkfreunde nicht abgeglichen: %s", error)
+        self.voice_feedback(tr("buddy.added", lang, station=friend.label()))
+        return friend
+
+    def open_page_from_key(self, tile: str) -> None:
+        """Kachel per Taste (0.2.1.314): wie im Menü, „Zurück“ führt in die Hauptansicht."""
+        self._go_home = False
+        if tile == "settings":
+            self.open_settings_menu()
+        else:
+            self.open_page(tile)
+        self.refresh()
+
+    def panel_has_expanders(self) -> bool:
+        """Gehäuse mit Portexpandern angeschlossen (dann nur dessen Tasten zeigen)."""
+        hardware = getattr(self.panel, "hardware", None)
+        return getattr(hardware, "expander", None) is not None
 
     def next_network_name(self) -> str:
         names = self.radio.networks
@@ -1338,6 +1429,7 @@ class DigiFunkWindow(QMainWindow):
                 self.bindings = KeyBindings(self.settings.path.parent.parent)
             return pages.KeysPage(
                 self, lang, self.bindings,
+                buttons=CASE_BUTTONS if self.panel_has_expanders() else None,
                 knob_reverse=lambda: self.settings.settings.knob_reverse,
                 set_knob_reverse=lambda value: self.settings.update(knob_reverse=value))
         if key == "settings":
@@ -2240,6 +2332,13 @@ class DigiFunkWindow(QMainWindow):
             extra = tr("conn.on_alternate", lang, host=self._alternate_host.split(".")[0])
         if self.scanner.enabled:
             extra = " · ".join(p for p in (tr("scan.flag", lang), extra) if p)
+        audio = self.radio.audio_controls()
+        try:
+            agc = audio is not None and audio.agc_enabled()
+        except Exception:
+            agc = False
+        if agc:                                  # AGC sichtbar im Status (0.2.1.314)
+            extra = " · ".join(p for p in ("AGC", extra) if p)
         self.state_label.setText(
             f"<span style='color:{dot}'>●</span> {status.network.upper()} · {state_text}"
             + (f" · {extra}" if extra else ""))

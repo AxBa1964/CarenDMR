@@ -33,9 +33,35 @@ class Action(str, Enum):
     REPLAY = "replay"
     SCAN = "scan"
     MAIN_TAB = "main_tab"
+    # Gehäuse-Tasten (0.2.1.314)
+    AGC = "agc"                       # AGC ein/aus
+    BUDDY = "buddy"                   # sprechende Station → Funkfreunde (ohne Melden)
+    NETWORK_DMR = "network_dmr"       # direkt ins DMR-Netz (kein Umschalten)
+    NETWORK_YSF = "network_ysf"       # direkt ins YSF-Netz
+    # Menü-Kacheln als Taste (0.2.1.314): wie im Menü antippen, „Zurück“ → Hauptansicht
+    PAGE_FAVORITES = "page_favorites"
+    PAGE_LOGBOOK = "page_logbook"
+    PAGE_ROUNDS = "page_rounds"
+    PAGE_FRIENDS = "page_friends"
+    PAGE_WATCH = "page_watch"
+    PAGE_RECORDINGS = "page_recordings"
+    PAGE_ACTIVITY = "page_activity"
+    PAGE_SETTINGS = "page_settings"
+    PAGE_SOUND = "page_sound"
+    PAGE_ASSIST = "page_assist"
+    PAGE_DISPLAY = "page_display"
+    PAGE_UPDATES = "page_updates"
+    PAGE_SETUP = "page_setup"
+    PAGE_OPERATION = "page_operation"
+    PAGE_KEYS = "page_keys"
+    PAGE_SYSTEM = "page_system"
 
 
 HOTLIST_ACTIONS = (Action.HOTLIST_1, Action.HOTLIST_2, Action.HOTLIST_3, Action.HOTLIST_4)
+
+# Aktion → Menü-Kachel (Schlüssel wie ``window.MENU_TILES``/``SETTINGS_TILES``)
+PAGE_ACTIONS: dict[Action, str] = {action: action.value[len("page_"):]
+                                   for action in Action if action.value.startswith("page_")}
 
 # PTT liegt fest auf Mikrofon, Gehäuse-PTT, Bildschirm und Leertaste und ist
 # deshalb nicht frei belegbar (gegen Aussperren, Konzept „Frei belegbare Tasten“).
@@ -66,7 +92,25 @@ LABELS: dict[Action, dict[str, str]] = {
     Action.REPLAY: {"de": "Nochmal hören", "en": "play again"},
     Action.SCAN: {"de": "Scanner ein/aus", "en": "scanner on/off"},
     Action.MAIN_TAB: {"de": "Zuletzt gehört / Spektrum", "en": "recent / spectrum"},
+    Action.AGC: {"de": "AGC ein/aus", "en": "AGC on/off"},
+    Action.BUDDY: {"de": "Station zu Funkfreunden", "en": "station to radio friends"},
+    Action.NETWORK_DMR: {"de": "auf DMR", "en": "to DMR"},
+    Action.NETWORK_YSF: {"de": "auf YSF", "en": "to YSF"},
 }
+
+_PAGE_NAMES = {
+    "favorites": ("Meine Gruppen", "My groups"), "logbook": ("Logbuch", "Logbook"),
+    "rounds": ("Runden", "Nets"), "friends": ("Funkfreunde", "Radio friends"),
+    "watch": ("Ausguck", "Lookout"), "recordings": ("Aufnahmen", "Recordings"),
+    "activity": ("Aktivität", "Activity"), "settings": ("Einstellungen", "Settings"),
+    "sound": ("Klang", "Sound"), "assist": ("Sprachhilfe", "Voice help"),
+    "display": ("Anzeige", "Display"), "updates": ("Updates", "Updates"),
+    "setup": ("Einrichtung", "Setup"), "operation": ("Funkbetrieb", "Operation"),
+    "keys": ("Tasten", "Buttons"), "system": ("System", "System"),
+}
+for _action, _tile in PAGE_ACTIONS.items():
+    _de, _en = _PAGE_NAMES[_tile]
+    LABELS[_action] = {"de": f"Seite: {_de}", "en": f"Page: {_en}"}
 
 
 def label(action: Action, language: str = "de") -> str:

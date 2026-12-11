@@ -688,9 +688,12 @@ class KeysPage(Page):
 
     def __init__(self, parent: QWidget | None, language: str, bindings: KeyBindings,
                  knob_reverse: Callable[[], bool] | None = None,
-                 set_knob_reverse: Callable[[bool], None] | None = None) -> None:
+                 set_knob_reverse: Callable[[bool], None] | None = None, *,
+                 buttons: tuple[str, ...] | None = None) -> None:
         super().__init__(parent, language, tr("page.keys", language))
         self.bindings = bindings
+        # Gehäuse mit Expandern: nur dessen Tasten (Tischaufbau L/R/MU/MD ausgeblendet, 0.2.1.314)
+        self.buttons = tuple(buttons) if buttons else BUTTONS
         self._knob_reverse = knob_reverse
         self._set_knob_reverse = set_knob_reverse
         left = QVBoxLayout()
@@ -705,7 +708,7 @@ class KeysPage(Page):
         rows = QGridLayout()
         rows.setColumnStretch(1, 1)
         rows.setColumnStretch(2, 1)
-        for index, button in enumerate(BUTTONS):
+        for index, button in enumerate(self.buttons):
             name = QLabel(button_name(button, language))
             name.setObjectName("keyname")
             rows.addWidget(name, index, 0)
@@ -729,7 +732,7 @@ class KeysPage(Page):
         self.reset_button.clicked.connect(self.reset)
         self.add_footer_button(self.reset_button)
         self.refresh()
-        self.slot_buttons[(BUTTONS[0], PRESSES[0])].setFocus()
+        self.slot_buttons[(self.buttons[0], PRESSES[0])].setFocus()
 
     def slot_text(self, button: str, press: str) -> str:
         return f"{button_name(button, self.language)} · {tr('keys.' + press, self.language)}"
@@ -763,9 +766,24 @@ class KeysPage(Page):
         self._set_knob_reverse(not self._knob_reverse())
         self.refresh()
 
+    def used_slots(self, action, skip: tuple[str, str] | None = None) -> list[str]:
+        """Wo eine Funktion schon liegt: „F9 kurz“ … (nur sichtbare Tasten, ohne „keine Funktion“)."""
+        from carendmr.digifunk.actions import Action
+
+        if action is Action.NONE:
+            return []
+        return [self.slot_text(button, press) for button in self.buttons for press in PRESSES
+                if (button, press) != skip and self.bindings.action_for(button, press) is action]
+
+    def option_text(self, action, skip: tuple[str, str] | None = None) -> str:
+        """Eintrag in „Funktion wählen“: schon belegte Funktionen mit Taste in Klammern (0.2.1.314)."""
+        text = action_label(action, self.language)
+        used = self.used_slots(action, skip)
+        return f"{text}   " + tr("keys.used_by", self.language, slots=", ".join(used)) if used else text
+
     def choose(self, button: str, press: str) -> None:
         current = self.bindings.action_for(button, press)
-        options = [(a.value, action_label(a, self.language)) for a in ASSIGNABLE_ACTIONS]
+        options = [(a.value, self.option_text(a, skip=(button, press))) for a in ASSIGNABLE_ACTIONS]
         dialog = ChoiceDialog(self, self.language,
                               tr("keys.choose", self.language, slot=self.slot_text(button, press)),
                               options, current.value)

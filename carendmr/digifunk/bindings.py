@@ -42,9 +42,14 @@ DEFAULT_BINDINGS: dict[str, dict[str, Action]] = {
     "TG_NEXT": {"short": Action.NEXT_FAVORITE, "long": Action.NONE},
     "VOL_DOWN": {"short": Action.VOLUME_DOWN, "long": Action.NONE},
     "VOL_UP": {"short": Action.VOLUME_UP, "long": Action.NONE},
-    # Noch keine passende Funktion im Katalog – frei belegbar (offener Punkt).
-    "SAVE": dict(_NONE), "BUDDY": dict(_NONE), "DMR": dict(_NONE), "YSF": dict(_NONE),
-    "FN": dict(_NONE), "FUNC": dict(_NONE), "AGC": dict(_NONE),
+    # Axel 11.12.2026 (0.2.1.314): Diskette = QSO loggen, Herz = Funkfreund, DMR/YSF direkt, AGC ein/aus
+    "SAVE": {"short": Action.LOG_QSO, "long": Action.NONE},
+    "BUDDY": {"short": Action.BUDDY, "long": Action.NONE},
+    "DMR": {"short": Action.NETWORK_DMR, "long": Action.NONE},
+    "YSF": {"short": Action.NETWORK_YSF, "long": Action.NONE},
+    "AGC": {"short": Action.AGC, "long": Action.NONE},
+    # FN/FUNC: noch offen
+    "FN": dict(_NONE), "FUNC": dict(_NONE),
     # Tischaufbau (GPIO)
     "L1": {"short": Action.MENU, "long": Action.BACK},
     "L2": {"short": Action.INFO, "long": Action.WHO_WAS_THAT},

@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 11.12.2026,
-Version 0.2.1.313. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.314. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -225,20 +225,12 @@ BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
       tief, ohne Tasche hinten (Pi hinter dem Display, Lautsprecher oben mit Gitter nach oben). Pi 5 mit Kühler **24 hoch** (gemessen
       09.12.) → passt, Kühler zur Rückwand (5,5 Luft bis zu den Schlitzen). Zu messen: Höhe Soundkarte, Expander mit
       Stiftleisten, PAM8302. Offen: Kippsicherheit, Lüftung.
-- [ ] **Gehäuse-Tasten** (0.2.1.312): am Gerät 11.12. ✔ GPIO-Test (22 Tasten), REC, Stumm, TG vor/zurück, lauter/leiser,
-      F1–F4. Noch prüfen: F5–F9, Griff F1 + F9 5 s. F5 Info/F6 Wer war das? melden heute nur „Kommt später“ (Vorbelegung ändern?).
-      **Belegung (Axel 11.12.):** **AGC** = AGC ein/aus mit Meldung (Text/Sprache nach Einstellung), Zustand oben im Status.
-      **Buddy (Herz)** = gerade sprechende Station in die Funkfreunde, ohne „melden, wenn online“. **Speichern (Diskette)**
-      = QSO loggen (gibt es, `log_last_qso`), Rückfrage aber mit Station, TG, Land, Datum/Uhrzeit und Haken QRZ.com/ADIF.
-      **DMR/YSF** = neue Funktionen „auf DMR“/„auf YSF“ (`radio.use_network`, wie „Netz wechseln“ inkl. 1. Hotlist-Kanal;
-      schon dort → Meldung); bis dahin beide auf „Netz wechseln“ legbar. Offen: FN, FUNC; **Doppelklick, Kombinationen** (s. Idee 21);
-      „Tasten belegen“ zeigt noch L1–L2, R1–R6, MU/MD vom Tischaufbau – bei Gehäuse ausblenden?
-      **0.2.1.313 prüfen:** „Funktion wählen“ mit dem Finger schiebbar? Logbuch/Meine Gruppen: nichts mehr seitlich
-      schiebbar, Rufzeichen links bleibt beim Drehen sichtbar? (Im Test ging Schieben schon vorher – am Gerät prüfen.)
-      **Funktion wählen:** schon belegte Funktionen mit ihrer Taste in Klammern („Nochmal hören (F9 kurz)“).
-      **Neue Funktionen „Seite öffnen“:** jede Menü-Kachel auf eine Taste legbar (Meine Gruppen, Logbuch, Runden,
-      Funkfreunde, Ausguck, Aufnahmen, Aktivität, Einstellungen …), z. B. F9 lang → Aktivität wie übers Menü. Axel 11.12.:
-      auch die Einstellungs-Unterseiten (Klang, Anzeige, Tasten, System …) anbieten – geringer Aufwand (`open_page`).
+- [ ] **Gehäuse-Tasten** (0.2.1.312–314): am Gerät 11.12. ✔ GPIO-Test, REC, Stumm, TG vor/zurück, lauter/leiser, F1–F4.
+      **Prüfen 0.2.1.314:** AGC (Meldung, „AGC“ im Status), Herz (Station in Funkfreunde, ohne Melden), DMR/YSF direkt,
+      Diskette = QSO loggen, „Tasten belegen“ nur Gehäuse-Tasten, „Funktion wählen“ mit „(F9 · lang)“, Seiten per Taste
+      (z. B. F9 lang → „Seite: Aktivität“, Zurück → Hauptansicht); F5–F9, Griff F1 + F9 5 s.
+      **0.2.1.313 prüfen:** „Funktion wählen“ mit dem Finger schiebbar? Logbuch/Meine Gruppen nicht mehr seitlich schiebbar?
+      Offen: FN, FUNC; **Doppelklick, Kombinationen** (s. Idee 21); F5 Info/F6 Wer war das? melden nur „Kommt später“.
 - [ ] **Ausguck → Rufzeichen beobachten: Name, QTH, Locator anzeigen** (Axel 11.12.): „DO4ADK   Andreas, Ort (Locator)“,
       Fehlendes weglassen. Quellen geprüft: Kontaktliste (RadioID) hat Vorname/Name, Ort, Land – keinen Locator; der
       BrandMeister-Feed liefert den Namen. Locator: über die vorhandene QRZ-Abfrage (`station_info.py`, je nach Abo).
