@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.332
+# CarenDMR 0.2.1.333
+
+DigiFunk: Aufstell-Rampe (2 Keile) neigt das Gehäuse 22° nach hinten.
+
+Aus 0.2.1.332:
 
 DigiFunk: Meldungen auf den Seiten verschwinden nach einigen Sekunden; der QSO-Modus meldet das QRZ-Ergebnis.
 
