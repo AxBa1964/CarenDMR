@@ -38,6 +38,7 @@ class Action(str, Enum):
     BUDDY = "buddy"                   # sprechende Station → Funkfreunde (ohne Melden)
     NETWORK_DMR = "network_dmr"       # direkt ins DMR-Netz (kein Umschalten)
     NETWORK_YSF = "network_ysf"       # direkt ins YSF-Netz
+    QSO_MODE = "qso_mode"             # QSO-Modus für die sprechende Station (0.2.1.322)
     # Menü-Kacheln als Taste (0.2.1.314): wie im Menü antippen, „Zurück“ → Hauptansicht
     PAGE_FAVORITES = "page_favorites"
     PAGE_LOGBOOK = "page_logbook"
@@ -96,6 +97,7 @@ LABELS: dict[Action, dict[str, str]] = {
     Action.BUDDY: {"de": "Station zu Funkfreunden", "en": "station to radio friends"},
     Action.NETWORK_DMR: {"de": "auf DMR", "en": "to DMR"},
     Action.NETWORK_YSF: {"de": "auf YSF", "en": "to YSF"},
+    Action.QSO_MODE: {"de": "QSO-Modus", "en": "QSO mode"},
 }
 
 _PAGE_NAMES = {

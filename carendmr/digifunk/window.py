@@ -530,6 +530,16 @@ class DigiFunkWindow(QMainWindow):
         # Lange Empfangszeilen (Straße, Ort, Land) dürfen das Fenster nicht verbreitern.
         self.call_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Fixed)
         layout.addWidget(self.call_label)
+        # Knopf „QSO“ rechts im grünen Feld (0.2.1.322): QSO-Modus für die sprechende Station
+        call_row = QHBoxLayout(self.call_label)
+        call_row.setContentsMargins(0, 0, 10, 0)
+        call_row.addStretch(1)
+        self.qso_button = QPushButton(tr("qso.button", self.language))
+        self.qso_button.setObjectName("qsobutton")
+        self.qso_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.qso_button.clicked.connect(lambda: self.trigger(Action.QSO_MODE))
+        self.qso_button.setVisible(False)
+        call_row.addWidget(self.qso_button, 0, Qt.AlignmentFlag.AlignVCenter)
         self.station_label = QLabel()           # mehr zur Station (0.2.1.249)
         self.station_label.setObjectName("station")
         self.station_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
@@ -717,6 +727,8 @@ class DigiFunkWindow(QMainWindow):
             self.toggle_agc()
         elif action is Action.BUDDY:
             self.add_buddy()
+        elif action is Action.QSO_MODE:
+            self.open_qso_mode()
         elif action in (Action.NETWORK_DMR, Action.NETWORK_YSF):
             self.go_network("dmr" if action is Action.NETWORK_DMR else "ysf")
         elif action in PAGE_ACTIONS:
@@ -1049,13 +1061,32 @@ class DigiFunkWindow(QMainWindow):
             return status.current
         return status.recent[0] if status.recent else None
 
-    def add_buddy(self):
+    def open_qso_mode(self, heard=None):
+        """QSO-Modus (0.2.1.322): Vollbild fest auf die sprechende Station, bis „QSO beenden“."""
+        from carendmr.digifunk.qso_mode import QsoPage, QsoPartner
+
+        heard = heard or getattr(self, "_qso_heard", None) or self.buddy_station()
+        partner = QsoPartner.from_heard(heard) if heard is not None else None
+        if partner is None or not partner.label:
+            self.show_message(tr("qso.nobody", self.language))
+            return None
+        page = QsoPage(self, partner)
+        self.qso_page = page
+        page.show_fullscreen_like(self)
+        try:
+            page.exec()
+        finally:
+            self.qso_page = None
+        self.refresh()
+        return partner
+
+    def add_buddy(self, heard=None):
         """Taste Herz (0.2.1.314): Station in die Funkfreunde, „melden, wenn online“ aus."""
         from carendmr.digifunk.blocklist import BlocklistError
         from carendmr.digifunk.friends import suggest_name
 
         lang = self.language
-        heard = self.buddy_station()
+        heard = heard or self.buddy_station()
         station = (heard.callsign or (str(heard.source_id) if heard.source_id else "")) if heard else ""
         if not station:
             self.show_message(tr("nobody_heard", lang))
@@ -2126,7 +2157,10 @@ class DigiFunkWindow(QMainWindow):
             if self.bindings is None:
                 self.bindings = KeyBindings(self.settings.path.parent.parent)
             action = self.bindings.action_for(event.name, event.press)
-            if action is Action.BACK and isinstance(modal, QDialog):
+            qso = getattr(self, "qso_page", None)
+            if qso is not None and modal is qso and action in (Action.LOG_QSO, Action.BUDDY):
+                (qso.log_qso if action is Action.LOG_QSO else qso.add_buddy)()   # Diskette/Herz: diese Station
+            elif action is Action.BACK and isinstance(modal, QDialog):
                 modal.reject()
             elif action in self.PANEL_ACTIONS_IN_DIALOG:
                 self.trigger(action)
@@ -2445,12 +2479,18 @@ class DigiFunkWindow(QMainWindow):
             self.call_label.setText(f"▶ {heard.callsign}  {details}   {int(heard.seconds) // 60}:"
                                     f"{int(heard.seconds) % 60:02d}")
             self.station_label.setText(self.station_text(heard, lang))
+            self._qso_heard = heard
         else:
             self.call_label.setProperty("active", "")
             self.call_label.setText("")
             self.station_label.setText("")
         self.call_label.style().unpolish(self.call_label)
         self.call_label.style().polish(self.call_label)
+        speaking = status.current is not None and not status.transmitting and not status.blocked
+        if not speaking:
+            self._qso_heard = None
+        self.qso_button.setText(tr("qso.button", lang))
+        self.qso_button.setVisible(speaking)
 
         recent = tuple(status.recent)[:HISTORY_ROWS]
         self.recent_label.setText(tr("last_heard", lang) if recent

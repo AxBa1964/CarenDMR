@@ -32,6 +32,7 @@ QRZ_FILE = "qrz.local.json"
 STATION_FILE = "digifunk_station.local.json"
 EARTH_RADIUS_KM = 6371.0
 RETRY_SECONDS = 300.0       # QRZ.com nicht erreichbar: so lange nicht erneut fragen
+PHOTO_MAX_BYTES = 2_000_000  # Profilbild höchstens so groß (QSO-Modus)
 SETUP_CHECK_SECONDS = 10.0  # Einrichtung (Dateien) höchstens so oft neu lesen – die Anzeige fragt oft
 COMPASS = {"de": ("N", "NO", "O", "SO", "S", "SW", "W", "NW"),
            "en": ("N", "NE", "E", "SE", "S", "SW", "W", "NW")}
@@ -129,6 +130,8 @@ class StationInfo:
         self._lock = threading.Lock()
         self._positions: dict[str, tuple[float, float] | None] = {}
         self._grids: dict[str, str] = {}          # Locator aus QRZ.com (0.2.1.315)
+        self._profiles: dict[str, object] = {}    # ganzes QRZ-Profil für den QSO-Modus (0.2.1.322)
+        self._photos: dict[str, bytes | None] = {}
         self._pending: set[str] = set()
         self._retry_at: dict[str, float] = {}
         self._worked: dict[int, str] = {}
@@ -248,6 +251,53 @@ class StationInfo:
         with self._lock:
             return self._grids.get(call, "")
 
+    def profile(self, callsign: str):
+        """QRZ.com-Profil der Station oder None (0.2.1.322, QSO-Modus).
+
+        Nicht blockierend wie ``grid``: dieselbe Abfrage, die schon Entfernung und Richtung
+        liefert (einmal je Rufzeichen und Programmlauf) – keine zusätzliche Last.
+        """
+        call = str(callsign or "").strip().upper()
+        if not call or call.isdigit():
+            return None
+        with self._lock:
+            if call in self._profiles:
+                return self._profiles[call]
+        if not self.qrz_configured():
+            return None
+        self._position(call)
+        with self._lock:
+            return self._profiles.get(call)
+
+    def photo(self, callsign: str) -> bytes | None:
+        """Profilbild (Bytes) aus QRZ.com; lädt im Hintergrund, bis dahin None."""
+        call = str(callsign or "").strip().upper()
+        profile = self.profile(call)
+        url = str(getattr(profile, "image_url", "") or "")
+        if not url.startswith("https://"):
+            return None
+        with self._lock:
+            if call in self._photos:
+                return self._photos[call]
+            self._photos[call] = None           # läuft
+        self._run_async(lambda: self._fetch_photo(call, url))
+        return None
+
+    def _fetch_photo(self, call: str, url: str) -> None:
+        from urllib.request import Request, urlopen
+
+        data = None
+        try:
+            request = Request(url, headers={"User-Agent": "CarenDMR"})
+            with urlopen(request, timeout=10) as response:
+                data = response.read(PHOTO_MAX_BYTES + 1)
+            if len(data) > PHOTO_MAX_BYTES:
+                data = None
+        except Exception as error:
+            _log.info("QRZ-Bild %s nicht ladbar: %s", call, error)
+        with self._lock:
+            self._photos[call] = data or b""
+
     def forget_worked(self) -> None:
         """Nach „QSO loggen“: gearbeitet neu lesen."""
         self._worked.clear()
@@ -274,6 +324,8 @@ class StationInfo:
             if self._lookup is None:
                 self._lookup = QrzLookupService(self.qrz_path)
             profile = self._lookup.lookup(call)
+            with self._lock:
+                self._profiles[call] = profile
             grid = str(getattr(profile, "grid", "") or "").strip().upper()
             if profile.latitude is not None and profile.longitude is not None:
                 position = (float(profile.latitude), float(profile.longitude))

@@ -775,6 +775,20 @@ class KeysPage(Page):
         return [self.slot_text(button, press) for button in self.buttons for press in PRESSES
                 if (button, press) != skip and self.bindings.action_for(button, press) is action]
 
+    def take_from_others(self, action, keep: tuple[str, str]) -> list[str]:
+        """Der Letzte gewinnt (Wunsch 12.12.): die Funktion von den anderen sichtbaren Tasten nehmen."""
+        from carendmr.digifunk.actions import Action
+
+        if action is Action.NONE:
+            return []
+        freed = []
+        for button in self.buttons:
+            for press in PRESSES:
+                if (button, press) != keep and self.bindings.action_for(button, press) is action:
+                    self.bindings.assign(button, press, Action.NONE)
+                    freed.append(self.slot_text(button, press))
+        return freed
+
     def option_text(self, action, skip: tuple[str, str] | None = None) -> str:
         """Eintrag in „Funktion wählen“: schon belegte Funktionen mit Taste in Klammern (0.2.1.314)."""
         text = action_label(action, self.language)
@@ -794,9 +808,13 @@ class KeysPage(Page):
 
             action = parse_action(dialog.choice)
             if action is not None:
+                freed = self.take_from_others(action, (button, press))
                 self.bindings.assign(button, press, action)
-                self.show_message(tr("keys.saved", self.language, slot=self.slot_text(button, press),
-                                     action=self.action_text(action)))
+                text = tr("keys.saved", self.language, slot=self.slot_text(button, press),
+                          action=self.action_text(action))
+                if freed:
+                    text += " " + tr("keys.moved", self.language, slots=", ".join(freed))
+                self.show_message(text)
         self.refresh()
         self.slot_buttons[(button, press)].setFocus()
 
@@ -3461,6 +3479,14 @@ class LogbookPage(Page):
         log_side = QVBoxLayout(self.log_side)
         log_side.setContentsMargins(0, 0, 0, 0)
         log_side.addWidget(self.qrz_button)
+        # Wunsch 12.12.: auch aus dem echten Logbuch privat anrufen und beobachten (nicht sperren)
+        self.log_call_button = QPushButton(tr("cb.private", language))
+        self.log_call_button.clicked.connect(self.call_qso)
+        self.log_watch_button = QPushButton(tr("watch.station", language))
+        self.log_watch_button.clicked.connect(self.watch_qso)
+        self.log_watch_button.setVisible(callwatch is not None)
+        log_side.addWidget(self.log_call_button)
+        log_side.addWidget(self.log_watch_button)
         log_side.addStretch(1)
         side = QVBoxLayout()
         side.addWidget(self.heard_side, 1)
@@ -3473,7 +3499,8 @@ class LogbookPage(Page):
             button.setProperty("compact", "true")    # Pi 12.12.: Fußzeile war unten abgeschnitten
             button.style().unpolish(button)
             button.style().polish(button)
-        order = (self.heard_tab, self.log_tab, self.log_button, self.qrz_button, self.call_button, self.visit_button,
+        order = (self.heard_tab, self.log_tab, self.log_button, self.qrz_button, self.log_call_button,
+                 self.log_watch_button, self.call_button, self.visit_button,
                  self.watch_button, self.block_button, self.enter_button, self.blocklist_button,
                  self.settings_button, self.back_button)
         for first, second in zip(order, order[1:]):
@@ -3633,6 +3660,8 @@ class LogbookPage(Page):
             entry = self.qsos[self.qso_selected] if self.qso_selected is not None and self.qsos else None
             self.qrz_button.setEnabled(entry is not None and not busy and self.logbook.qrz_ready()
                                        and not self.logbook.entry_qrz_logid(entry))
+            self.log_call_button.setEnabled(entry is not None and self.radio is not None)
+            self.log_watch_button.setEnabled(entry is not None)
             return
         summary = self.stations[self.selected] if self.selected is not None and self.stations else None
         self.log_button.setEnabled(summary is not None)
@@ -3653,8 +3682,41 @@ class LogbookPage(Page):
         summary = self._current()
         if summary is None or self.callwatch is None:
             return
-        callsign = summary.callsign if summary.callsign and not summary.callsign.isdigit() else ""
-        entry = self.callwatch.watchlist.add(callsign, summary.source_id)
+        self._watch(summary.callsign, summary.source_id)
+
+    def watch_qso(self) -> None:
+        """Reiter „Logbuch“: Station des markierten QSOs beobachten (Wunsch 12.12.)."""
+        entry = self._current_qso()
+        if entry is None or self.callwatch is None:
+            return
+        self._watch(entry.callsign, entry.source_id)
+
+    def call_qso(self) -> None:
+        """Reiter „Logbuch“: Station des markierten QSOs privat anrufen (Wunsch 12.12.).
+
+        QSOs von vor 0.2.1.317 kennen keine DMR-ID: dann über die Kontaktdaten suchen.
+        """
+        from carendmr.digifunk.callback import CallbackError, contact_text, find_stations
+
+        entry = self._current_qso()
+        if entry is None or self.radio is None:
+            return
+        if entry.source_id > 0:
+            station = f"{entry.callsign} {entry.name}".strip() + f" · ID {entry.source_id}"
+            self._call(entry.source_id, entry.callsign, entry.timeslot or 2, station)
+            return
+        try:
+            contacts = find_stations(self.logbook.root, entry.callsign)
+        except CallbackError as error:
+            self.show_message(str(error))
+            return
+        contact = self._choose_contact(contacts)
+        if contact is not None:
+            self._call(contact.dmr_id, contact.callsign, entry.timeslot or 2, contact_text(contact))
+
+    def _watch(self, callsign: str, source_id: int) -> None:
+        callsign = callsign if callsign and not callsign.isdigit() else ""
+        entry = self.callwatch.watchlist.add(callsign, source_id)
         try:
             self.callwatch.sync()
         except Exception as error:

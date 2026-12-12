@@ -1,5 +1,24 @@
 # Changelog
 
+## 0.2.1.322 – DigiFunk: QSO-Modus, Neubelegen ohne Doppelte, Logbuch-Reiter erweitert
+
+- **QSO-Modus** (Wunsch 12.12.): Im grünen Sprecher-Feld steht rechts der Knopf **„QSO“**. Er öffnet ein Vollbild,
+  das fest auf diese Station bleibt (`digifunk/qso_mode.py`):
+  - Profilbild, Name, Ort/Region/Land, Locator, CQ/ITU-Zone, LoTW/eQSL, QSL-Manager aus QRZ.com
+    (ohne QRZ-Zugang die Empfangsdaten mit Hinweis);
+  - kleiner **Kompass** mit Pfeil vom eigenen zum fremden Standort, darunter Entfernung und Richtung – keine Karte;
+  - „● spricht gerade“ nur, wenn **diese** Station spricht; andere Stationen hört man, die Seite bleibt unverändert;
+  - Knöpfe QSO loggen, Zu den Funkfreunden, Beobachten, Privat anrufen; Diskette und Herz am Gehäuse wirken hier
+    auf diese Station; PTT, lauter, leiser, stumm wie immer;
+  - „QSO beenden“ schließt ohne Nachfrage.
+  Neue belegbare Funktion **„QSO-Modus“** (für die sprechende Station). Keine zusätzlichen QRZ-Abfragen: Das Profil
+  stammt aus der Abfrage, die schon für Entfernung/Richtung läuft (`StationInfo.profile`, `StationInfo.photo`).
+- **Tasten belegen – der Letzte gewinnt** (Wunsch 12.12.): Wird eine Funktion neu belegt, verschwindet sie von der
+  bisherigen Taste (dort „keine Funktion“); die Meldung nennt die Taste („von F8 · kurz entfernt“). Ohne Rückfrage.
+- **Reiter „Logbuch“**: auch „Privat anrufen“ und „Beobachten“ (nicht „Sperren“). QSOs ohne DMR-ID (vor 0.2.1.317)
+  werden über die Kontaktdaten gesucht.
+- Tests: `tests/test_digifunk_qso_modus_021322.py`.
+
 ## 0.2.1.321 – DigiFunk: Listen mit dem Finger schieben, Auswahl mit Überschrift
 
 - **Listen mit dem Finger schieben** (Pi 12.12.: in „Funktion wählen“ und „Tasten belegen“ ging nur der Drehregler):

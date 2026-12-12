@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 12.12.2026,
-Version 0.2.1.321. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.322. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
 `docs/DIGIFUNK_PI_EINRICHTUNG.md`, Entscheidungen in `docs/DECISIONS.md` (ADR-0021).
@@ -199,16 +199,13 @@ Offen aus YSF: YSF Direct zu BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mit
       schiebbar, auch auf Knöpfen; Kopf „Taste … · kurz: Funktion wählen“ + „Jetzt belegt mit“; springt mittig auf die Belegung), Seiten per Taste (F9 lang → „Seite: Aktivität“, Zurück → Hauptansicht), Listen nicht mehr
       seitlich schiebbar; Ausguck/Funkfreunde „DO4ADK   Andreas, Ort (Locator)“;
       Einstellungen → Anzeige → „LED-Helligkeit“ (100/60/30/15/5 %, wirkt sofort, flackerfrei?); F5–F9, Griff F1 + F9 5 s.
-      **Wunsch 12.12.:** Funktion neu belegt (QSO loggen F8 → Diskette) bleibt auf alter Taste – **der Letzte gewinnt**, ohne Rückfrage.
-      **Idee 12.12. QSO-Modus** (Ablauf noch offen, Vorschlag im Chat): Knopf im grünen Sprecher-Feld → Vollbild,
-      fest auf diese Station: QRZ-Daten wie `ui_qt/qrz_window.py`, Foto, kleiner Kompass, **keine Karte**; Knöpfe QSO
-      loggen, Funkfreund, Beobachten, Privat anrufen, Zurück (= Modus Ende). Andere Sprecher hörbar, dort nicht gezeigt.
+      **Prüfen 0.2.1.322:** Neubelegen nimmt die Funktion von der alten Taste („von F8 · kurz entfernt“).
+      **Prüfen 0.2.1.322 QSO-Modus:** Knopf „QSO“ im grünen Feld bzw. Taste „QSO-Modus“ → Vollbild mit Foto, QRZ-Daten,
+      Kompass, „● spricht gerade“ nur bei dieser Station; Diskette/Herz wirken dort auf sie; „QSO beenden“ ohne Nachfrage.
       Offen: FN, FUNC; **Doppelklick, Kombinationen** (s. Idee 21); F5 Info/F6 Wer war das? melden nur „Kommt später“.
 - [ ] **Display-Helligkeit:** am Pi 11.12. geprüft – kein `/sys/class/backlight`, `ddcutil` „DDC communication failed“
       (MPI7002), nur Schalter Backlight → per Software nicht regelbar; dunkler nur als Bild-Abdunkeln (Nachtbetrieb).
-- [ ] **Reiter „Logbuch“: auch „Privat anrufen“ und „Beobachten“** (Axel 12.12.; Reiter gefallen „sehr gut“), unter
-      „An QRZ.com senden“; „Sperren“ bleibt nur in der Empfangshistorie. QSOs von vor 0.2.1.317 haben keine DMR-ID →
-      über die Kontaktdaten suchen. Wartet auf „jetzt umsetzen“.
+- [ ] **Prüfen 0.2.1.322:** Reiter „Logbuch“ hat jetzt auch „Privat anrufen“ und „Beobachten“ (alte QSOs ohne ID: Kontaktdaten).
 - [ ] **Logbuch neu (0.2.1.317/319) prüfen:** Menü → Logbuch: echte Reiter „Empfangshistorie“ / „Logbuch“ gut erkennbar? „QSO loggen“ (auch
       Diskette) → große Rückfrage mit Name, Ort, Locator, Land, TG, Uhrzeit, Haken ☑ QRZ.com / ☑ ADIF-Datei – Haken
       abwählen wirkt? Reiter „Logbuch“: alle geloggten QSOs, „An QRZ.com senden“ nur dort; „Sperrliste …“ öffnet;

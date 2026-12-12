@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.321
+# CarenDMR 0.2.1.322
+
+QSO-Modus mit Foto und Kompass; neu belegte Funktion verlässt die alte Taste; Logbuch-Reiter mit Anrufen/Beobachten.
+
+Aus 0.2.1.321:
 
 Listen lassen sich mit dem Finger schieben; „Funktion wählen“ nennt Taste und Belegung und springt auf sie.
 

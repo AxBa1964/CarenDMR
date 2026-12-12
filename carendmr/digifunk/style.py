@@ -89,7 +89,7 @@ QLabel#channel { font-size: 30px; font-weight: bold; }
 QLabel#call { font-size: 28px; padding: 10px 14px; border-radius: 12px; background: #1b1f24;
               border: 2px solid #2a3038; }
 QLabel#call[active="rx"] { background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #237a3d, stop:1 #17522a);
-                           border-color: #2e9a4e; }
+                           border-color: #2e9a4e; padding-right: 130px; }
 QLabel#call[active="tx"] { background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #b02c2c, stop:1 #761d1d);
                            border-color: #d03030; }
 QLabel#recent { background: #171b21; border-radius: 12px; padding: 8px 12px; }
@@ -111,6 +111,16 @@ QPushButton[role="toggle"] { padding-right: 76px; }
 QLabel#switch { background: transparent; }
 QLabel#section { font-size: 17px; font-weight: bold; color: #9fb4c8; padding: 4px 2px 0 2px; }
 QFrame#powerbar QPushButton { font-size: 18px; padding: 4px 8px; }
+QPushButton#qsobutton { background: rgba(0, 0, 0, 60); color: #ffffff; font-size: 22px; font-weight: bold;
+                        border: 2px solid #c8f0d2; border-radius: 10px; min-height: 40px; min-width: 96px;
+                        padding: 2px 14px; }
+QPushButton#qsobutton:pressed { background: rgba(0, 0, 0, 120); }
+QLabel#qsophoto { background: #1e2530; border: 2px solid #4a6a8a; border-radius: 10px; color: #8a94a0; }
+QLabel#qsocall { font-size: 40px; font-weight: bold; color: #ffffff; }
+QLabel#qsoname { font-size: 26px; color: #e8edf2; }
+QLabel#qsoextra { color: #c8d0da; }
+QLabel#qsospeaking { font-size: 22px; padding: 4px 10px; border-radius: 8px; }
+QLabel#qsospeaking[active="rx"] { background: #237a3d; color: #ffffff; }
 QPushButton#tab { background: #161a20; color: #9aa4ae; border: 2px solid #2c3540; border-bottom: 2px solid #4a6a8a;
                   border-top-left-radius: 12px; border-top-right-radius: 12px; border-bottom-left-radius: 0px;
                   border-bottom-right-radius: 0px; padding: 2px 26px; min-width: 190px; min-height: 46px; }
