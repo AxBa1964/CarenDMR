@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1.333 – DigiFunk: Aufstell-Rampe für das Gehäuse
+
+- **Rampe unter den Füßen** (Axel 12.12.): zwei gleiche Keile (2 × drucken), je einer unter dem linken und rechten
+  Fußpaar (Füße Y 50 / 180 aus `gehaeuse.py`). Vorn 65 hoch, hinten fast auf dem Tisch → Gehäuse 22,4° nach hinten
+  geneigt, Display schaut schräg nach oben. Füße stehen in Taschen 17 × 17 × 4; Seitenwand als Fachwerk, Druck
+  auf der Seite liegend ohne Stützmaterial (`hardware/digifunk/cad/rampe.py`, `out_gehaeuse/stl/rampe.stl`,
+  Seitenansicht `vorschau_rampe.png`).
+- Tests: `tests/test_digifunk_rampe_021333.py`.
+
 ## 0.2.1.332 – DigiFunk: Meldungen verschwinden nach einigen Sekunden
 
 - **Seitenmeldungen blenden sich aus** (Axel 12.12.): Bisher blieb die letzte Meldung oben auf einer Seite stehen –

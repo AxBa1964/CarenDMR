@@ -121,6 +121,22 @@ cd C:\ABDevelop\CarenDMR\hardware\digifunk\cad
 ..\..\..\.venv\Scripts\python.exe gehaeuse.py
 ```
 
+## Aufstell-Rampe (0.2.1.333)
+
+`rampe.py` – zwei gleiche Keile unter die Füße (je einer links und rechts), damit das Gehäuse auf dem Tisch nach
+hinten kippt und das Display besser lesbar ist (Wunsch Axel 12.12.). Vorn 65 hoch, hinten 4,4; Neigung **22,4°**,
+Länge 147, Breite 23. Jeder Fuß (Ø 16) steht in einer Tasche 17 × 17 × 4. Seitenwand als Fachwerk.
+
+- Druck: `out_gehaeuse/stl/rampe.stl` **2 ×**, liegt schon auf der Seite (ohne Stützmaterial).
+- Steiler/flacher: `FRONT_H` in `rampe.py` ändern und neu erzeugen.
+
+![Rampe](vorschau_rampe.png)
+
+```powershell
+cd C:\ABDevelop\CarenDMR\hardware\digifunk\cad
+..\..\..\.venv\Scripts\python.exe rampe.py
+```
+
 ## Teile
 
 | Datei (`out/stl/`) | Was | Druck |
