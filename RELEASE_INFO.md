@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.322
+# CarenDMR 0.2.1.323
+
+QSO-Modus lädt das Foto auch von http-Adressen und zeigt, warum es fehlt.
+
+Aus 0.2.1.322:
 
 QSO-Modus mit Foto und Kompass; neu belegte Funktion verlässt die alte Taste; Logbuch-Reiter mit Anrufen/Beobachten.
 

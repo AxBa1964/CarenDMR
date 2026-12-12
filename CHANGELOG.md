@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1.323 – DigiFunk: QSO-Modus – Foto auch über http, Grund sichtbar
+
+- **QSO-Modus: Foto fehlte** (Pi 12.12., z. B. ZL1STAR – auf QRZ.com mit Bild):
+  - Bilder werden jetzt auch von `http://`-Adressen geladen (bisher nur `https://`).
+  - Die Seite sagt, was los ist: „Foto wird geladen …“, „Foto nicht ladbar“ (Download oder Format) oder
+    „kein Foto“ (QRZ.com meldet für diese Station kein Bild).
+  - Das Protokoll (`logs/digifunk.log`) nennt den Grund: „kein Profilbild … gemeldet“, „nicht ladbar (Adresse): Fehler“
+    oder „geladen (… Byte)“.
+- Tests in `tests/test_digifunk_qso_modus_021322.py` ergänzt.
+
 ## 0.2.1.322 – DigiFunk: QSO-Modus, Neubelegen ohne Doppelte, Logbuch-Reiter erweitert
 
 - **QSO-Modus** (Wunsch 12.12.): Im grünen Sprecher-Feld steht rechts der Knopf **„QSO“**. Er öffnet ein Vollbild,

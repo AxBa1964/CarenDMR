@@ -286,12 +286,23 @@ class QsoPage(Page):
         except Exception:
             data = None
         if not data:
+            profile = self.info.profile(self.partner.callsign)
+            if data == b"":
+                text = "qso.photo_failed"            # Laden ging schief
+            elif getattr(profile, "image_url", ""):
+                text = "qso.photo_loading"
+            else:
+                text = "qso.no_photo"                # QRZ.com meldet kein Bild
+            self.photo_label.setText(tr(text, self.language))
             return
         pixmap = QPixmap()
         if pixmap.loadFromData(data):
             self.photo_label.setPixmap(pixmap.scaled(PHOTO_SIZE, PHOTO_SIZE, Qt.AspectRatioMode.KeepAspectRatio,
                                                      Qt.TransformationMode.SmoothTransformation))
-            self._photo_shown = True
+        else:                                        # Bildformat, das Qt nicht lesen kann
+            _log.info("QSO-Modus: Bild von %s nicht lesbar (%d Byte)", self.partner.callsign, len(data))
+            self.photo_label.setText(tr("qso.photo_failed", self.language))
+        self._photo_shown = True
 
     def current_heard(self):
         try:

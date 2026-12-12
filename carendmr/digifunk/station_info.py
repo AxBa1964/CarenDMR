@@ -273,8 +273,8 @@ class StationInfo:
         """Profilbild (Bytes) aus QRZ.com; lädt im Hintergrund, bis dahin None."""
         call = str(callsign or "").strip().upper()
         profile = self.profile(call)
-        url = str(getattr(profile, "image_url", "") or "")
-        if not url.startswith("https://"):
+        url = str(getattr(profile, "image_url", "") or "").strip()
+        if not url.startswith(("https://", "http://")):    # Pi 12.12.: auch http-Adressen von QRZ
             return None
         with self._lock:
             if call in self._photos:
@@ -292,9 +292,12 @@ class StationInfo:
             with urlopen(request, timeout=10) as response:
                 data = response.read(PHOTO_MAX_BYTES + 1)
             if len(data) > PHOTO_MAX_BYTES:
+                _log.info("QRZ-Bild %s zu groß", call)
                 data = None
+            else:
+                _log.info("QRZ-Bild %s geladen (%d Byte)", call, len(data))
         except Exception as error:
-            _log.info("QRZ-Bild %s nicht ladbar: %s", call, error)
+            _log.info("QRZ-Bild %s nicht ladbar (%s): %s", call, url, error)
         with self._lock:
             self._photos[call] = data or b""
 
@@ -324,6 +327,8 @@ class StationInfo:
             if self._lookup is None:
                 self._lookup = QrzLookupService(self.qrz_path)
             profile = self._lookup.lookup(call)
+            if not getattr(profile, "image_url", ""):
+                _log.info("QRZ.com: kein Profilbild für %s gemeldet", call)
             with self._lock:
                 self._profiles[call] = profile
             grid = str(getattr(profile, "grid", "") or "").strip().upper()

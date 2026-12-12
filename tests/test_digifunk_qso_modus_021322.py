@@ -217,3 +217,62 @@ def test_station_info_keeps_profile(tmp_path):
     assert info.profile("EA4ABC") is PROFILE and asked == ["EA4ABC"]      # nur einmal gefragt
     assert info.grid("EA4ABC") == "IN80DK"
     assert info.profile("2141234") is None
+
+
+# ------------------------------------------------------------------ 0.2.1.323: Foto
+def _info_with(tmp_path, url):
+    from carendmr.digifunk.station_info import StationInfo
+
+    class Lookup:
+        def lookup(self, call):
+            return QrzProfile(call, image_url=url)
+
+    (tmp_path / "config").mkdir(exist_ok=True)
+    (tmp_path / "config" / "qrz.local.json").write_text('{"username": "x", "password": "y"}', encoding="utf-8")
+    return StationInfo(tmp_path, None, lookup=Lookup(), run_async=lambda job: job())
+
+
+def test_photo_also_from_http_address(tmp_path, monkeypatch):
+    import urllib.request
+
+    seen = []
+
+    class Response:
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            return False
+
+        def read(self, _n):
+            return b"JPEGDATA"
+
+    monkeypatch.setattr(urllib.request, "urlopen", lambda req, timeout: seen.append(req.full_url) or Response())
+    info = _info_with(tmp_path, "http://cdn-xml.qrz.com/z/zl1star/martin.jpg")
+    assert info.photo("ZL1STAR") is None                   # erster Aufruf startet das Laden
+    assert info.photo("ZL1STAR") == b"JPEGDATA"
+    assert seen == ["http://cdn-xml.qrz.com/z/zl1star/martin.jpg"]
+
+
+def test_photo_failure_and_missing_are_shown(qt, tmp_path, monkeypatch):  # noqa: F811
+    import urllib.request
+
+    def broken(req, timeout):
+        raise OSError("403 Forbidden")
+
+    monkeypatch.setattr(urllib.request, "urlopen", broken)
+    failing = _info_with(tmp_path, "https://cdn-xml.qrz.com/z/zl1star/martin.jpg")
+    page = make_page(failing, partner=QsoPartner("ZL1STAR", 5300001, "Martin"))
+    page.refresh()
+    assert page.photo_label.text() == "Foto nicht ladbar"
+    nothing = make_page(FakeInfo(profile=QrzProfile("ZL1STAR")), partner=QsoPartner("ZL1STAR"))
+    assert nothing.photo_label.text() == "kein Foto"
+
+
+def test_unreadable_image_does_not_crash(qt):  # noqa: F811
+    class Info(FakeInfo):
+        def photo(self, _call):
+            return b"not an image"
+
+    page = make_page(Info())
+    assert page.photo_label.text() == "Foto nicht ladbar"
