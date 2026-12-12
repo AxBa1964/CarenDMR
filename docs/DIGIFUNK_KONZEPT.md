@@ -768,8 +768,8 @@ fremdes Werk).
 | 7 | GND | Masse (PTT, +5V) |
 | 8 | FAST | nicht genutzt |
 
-- PTT gegen Masse: laut FT-991A-Wiki (rfrht/FT-991A) schaltet Pin 6 nach Masse auf Senden –
-  am eigenen Mikrofon mit dem Durchgangsprüfer bestätigen.
+- PTT gegen Masse: laut FT-991A-Wiki (rfrht/FT-991A) schaltet Pin 6 nach Masse auf Senden.
+  **Gemessen 12.12. (Axel): PTT gedrückt → Durchgang Pin 6–7.**
 - **M-70** laut eigenem Handbuch (rcqsl.com/manuals/22.pdf): Kondensatormikrofon, 5,0 V ±10 %,
   15 mA typ., 600 Ω, Empfindlichkeit −60 dB (0 dB = 1 V/Pa), Low-Cut-Schalter (340 Hz).
   Hat eine **LOCK-Taste** (PTT rastet ein) → TX-Zeitlimit greift wie gewohnt. Läuft laut Liste

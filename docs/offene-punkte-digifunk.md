@@ -80,8 +80,8 @@ Keine offenen Fehler.
       **Geprüft 12.12. (Axel): S an 3V3 → klickt, LED an** (aktiv high, 3,3 V reicht). Noch prüfen: Klemmen mit
       Durchgangsprüfer, stromlos Mitte–NC verbunden, welche Seite NC; Leistungsrelais (10 A) für mV-Signale evtl. kratzig → sonst
       Reedrelais oder Analogschalter. Pin-Belegung (FTDX10-Handbuch S. 10) und
-      M-70-Daten stehen im Konzept, „Mikrofon an RJ45 mit Yaesu-Belegung“. **Offen vor dem Verdrahten:** PTT
-      (Pin 6 ↔ Pin 7) am eigenen Mikrofon mit Durchgangsprüfer bestätigen.
+      M-70-Daten stehen im Konzept, „Mikrofon an RJ45 mit Yaesu-Belegung“. PTT gemessen 12.12.: Durchgang Pin 6–7
+      bei gedrückter Taste. **Offen vor dem Verdrahten:** RJ45-Platine Stift 1 = Kontakt 1?
 - [ ] **Gehäuse mit Display**: **Druckmodelle drucken und melden** (0.2.1.305, `hardware/digifunk/cad/README.md`,
       Abschnitt „Druckmodelle“; Maße und Entscheidungen vom 07./08.12. stehen in `gehaeuse.py` und im CHANGELOG).
       Reihenfolge: Prüfteile (Kappen, `pruef_knopf`, `pruef_pi_sockel`) → Drehknopf →
