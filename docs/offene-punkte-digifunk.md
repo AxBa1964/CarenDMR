@@ -71,11 +71,14 @@ Keine offenen Fehler.
       Relais (Foto Axel 12.12., `hardware/digifunk/relais_jqc3f_oben_2026-12-12.jpg`): **1-Kanal-Modul mit
       HF JQC3F-05VDC-C**, Platine **HW-482 V2.0.1** (Umschalter, Schraubklemme 3-fach, Aufdruck schlecht
       lesbar, vermutlich NO/COM/NC), Steuerseite **3 Stifte S, +, −** (Axel 12.12.), Transistor + Diode + LED,
-      **kein Optokoppler und kein Jumper erkennbar**. Kein Herstellerdatenblatt; Händlerangaben widersprüchlich (teils „aktiv low, Optokoppler“).
+      **kein Optokoppler und kein Jumper erkennbar**. Passt zu **KY-019** (arduinomodules.info, nennt HW-482 als
+      anderen Namen): **aktiv high** (S high → Relais zieht an), NPN-Transistor SS8050, Freilaufdiode, 3,3 V an S
+      reichen laut Seite, + an 5 V, Spule ca. 71 mA aus 5 V; Klemmen NC–COM–NO, COM in der Mitte. Beim Booten
+      darf S nicht high werden → GPIO mit Pull-down beim Start wählen, zusätzlich 10 kΩ von S nach GND.
       Ruhekontakt (NC) = eingebaute Kapsel, Arbeitskontakt (NO) = RJ45-MIC (stromlos/beim Booten immer eingebaute
       Kapsel); geschaltet wird nur die MIC-Ader, Masse gemeinsam; RJ45-Mikrofone: SSM-75E (Hand) und M-70 (Tisch).
-      Prüfen (Axel, Probe ohne Programm): + an 5 V, − an GND, S an 3V3 → klickt/LED an = aktiv high und 3,3 V
-      reicht; Klemmen mit Durchgangsprüfer: stromlos Mitte–NC verbunden; Leistungsrelais (10 A) für mV-Signale evtl. kratzig → sonst
+      Prüfen (Axel, Probe ohne Programm): + an 5 V, − an GND, S an 3V3 → klickt/LED an (bestätigt aktiv high und
+      3,3 V); Klemmen mit Durchgangsprüfer: stromlos Mitte–NC verbunden, welche Seite NC; Leistungsrelais (10 A) für mV-Signale evtl. kratzig → sonst
       Reedrelais oder Analogschalter. **Offen vor dem Verdrahten:** Pin-Belegung
       der Yaesu-Buchse aus dem Handbuch FT-991A/FTDX10 bzw. M-70 (Foto), Pegel an PTT messen.
 - [ ] **Gehäuse mit Display**: **Druckmodelle drucken und melden** (0.2.1.305, `hardware/digifunk/cad/README.md`,
