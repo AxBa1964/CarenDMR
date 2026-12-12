@@ -77,8 +77,8 @@ Keine offenen Fehler.
       darf S nicht high werden → GPIO mit Pull-down beim Start wählen, zusätzlich 10 kΩ von S nach GND.
       Ruhekontakt (NC) = eingebaute Kapsel, Arbeitskontakt (NO) = RJ45-MIC (stromlos/beim Booten immer eingebaute
       Kapsel); geschaltet wird nur die MIC-Ader, Masse gemeinsam; RJ45-Mikrofone: SSM-75E (Hand) und M-70 (Tisch).
-      Prüfen (Axel, Probe ohne Programm): + an 5 V, − an GND, S an 3V3 → klickt/LED an (bestätigt aktiv high und
-      3,3 V); Klemmen mit Durchgangsprüfer: stromlos Mitte–NC verbunden, welche Seite NC; Leistungsrelais (10 A) für mV-Signale evtl. kratzig → sonst
+      **Geprüft 12.12. (Axel): S an 3V3 → klickt, LED an** (aktiv high, 3,3 V reicht). Noch prüfen: Klemmen mit
+      Durchgangsprüfer, stromlos Mitte–NC verbunden, welche Seite NC; Leistungsrelais (10 A) für mV-Signale evtl. kratzig → sonst
       Reedrelais oder Analogschalter. **Offen vor dem Verdrahten:** Pin-Belegung
       der Yaesu-Buchse aus dem Handbuch FT-991A/FTDX10 bzw. M-70 (Foto), Pegel an PTT messen.
 - [ ] **Gehäuse mit Display**: **Druckmodelle drucken und melden** (0.2.1.305, `hardware/digifunk/cad/README.md`,
