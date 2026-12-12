@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.1.329 – DigiFunk: mehrere Stationen am Gerät
+
+- **Mehrere Stationen** (Konzept E7, Axel 12.12., z. B. für ein Funkpaar): Menü → Einstellungen → Einrichtung,
+  oberster Knopf **„Station: DK7EE · DMR-ID …“** → Seite „Stationen“: Liste (aktive mit ✓), „Diese Station nehmen“,
+  „Neu …“ (Rufzeichen, DMR-ID mit 7 oder mit Gerätezusatz 9 Ziffern, Hotspot-Kennwort), „Ändern …“, „Löschen“
+  (nicht die aktive). Neue frei belegbare Funktion **„Station wechseln“** öffnet die Seite direkt.
+- **Je Station getrennt:** Rufzeichen, DMR-ID, Gerätezusatz, Kennwort und Standort aus `brandmeister.local.json`,
+  YSF-Rufzeichen, QRZ-Abfrage und QRZ-Logbuch-Schlüssel, eigener Locator, **Meine Gruppen** (DMR und YSF),
+  **Funkfreunde**, Ausguck, ADIF-Datei und Logbuch. **Gemeinsam:** Server, Audio, Tasten, Anzeige, Runden.
+- Wechsel nur ohne Senden, mit Rückfrage; DigiFunk startet neu und tauscht die Dateien **beim Start, vor dem
+  Funkkern** (kein laufender Dienst schreibt dazwischen). Ablage: `config/digifunk_stationen.local.json`,
+  `config/stationen/<n>/`, `data/stationen/<n>/`. Die bisherige Station wird beim ersten Öffnen als Station 1
+  übernommen; Änderungen über „Einrichtung“ bleiben beim Wechsel erhalten.
+- Neu: `carendmr/digifunk/stations.py`. Tests: `tests/test_digifunk_stationen_021329.py`.
+
 ## 0.2.1.328 – DigiFunk: QSO löschen, QRZ-Abo-Stand
 
 - DigiFunk, Logbuch, Reiter „Logbuch“: neuer Knopf **„QSO löschen“** (Wunsch 12.12., Testeinträge). Rückfrage mit

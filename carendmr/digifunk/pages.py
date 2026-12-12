@@ -1195,13 +1195,16 @@ class SettingsPage(Page):
                  on_contacts: Callable[[], None] | None = None,
                  contacts_text: Callable[[], str] | None = None,
                  on_tg_names: Callable[[], None] | None = None,
-                 tg_names_text: Callable[[], str] | None = None) -> None:
+                 tg_names_text: Callable[[], str] | None = None,
+                 stations=None, on_station_switch: Callable[[object], None] | None = None) -> None:
         # 0.2.1.277: ``section`` zeigt nur die Einträge einer Einstellungs-Kachel
         # (Sprachhilfe, Anzeige, Einrichtung, Funkbetrieb); leer = alles (wie bisher).
         self.section = section
         super().__init__(parent, language, tr(f"tile.{section}" if section else "page.settings", language),
                          tile=section or None)
         self.on_setup = on_setup
+        self.stations = stations
+        self.on_station_switch = on_station_switch
         self.on_contacts = on_contacts
         self.contacts_text = contacts_text
         self.on_tg_names = on_tg_names
@@ -1298,6 +1301,10 @@ class SettingsPage(Page):
         for widget in (self.server_button, self.server_hint):
             widget.setVisible(server_switch is not None)
             column.addWidget(widget)
+        self.stations_button = QPushButton()            # Mehrere Stationen (E7, 0.2.1.329)
+        self.stations_button.clicked.connect(self.open_stations)
+        self.stations_button.setVisible(stations is not None)
+        column.addWidget(self.stations_button)
         # Ersteinrichtung und Kontakte (bisher System bzw. Kachel „Kontakte“) – Kachel Einrichtung
         self.setup_button = QPushButton(tr("sys.setup", language))
         self.setup_button.clicked.connect(self.start_setup)
@@ -1317,12 +1324,13 @@ class SettingsPage(Page):
         self._timer.timeout.connect(self.update_texts)
         self._timer.start(JOB_POLL_MS)
         self.update_texts()
+        self.update_station_text()
         self._first_visible().setFocus()
 
     SECTIONS = {
         "assist": ("voice_button", "wake_button", "echo_button", "feedback_button", "voice_hint", "state_label"),
         "display": ("language_button", "night_button", "led_button"),
-        "setup": ("setup_button", "contacts_button", "tg_names_button", "position_button", "position_hint", "server_button",
+        "setup": ("stations_button", "setup_button", "contacts_button", "tg_names_button", "position_button", "position_hint", "server_button",
                   "server_hint", "web_button", "web_password_button", "web_label"),
         "operation": ("tx_warning_button", "tx_limit_label", "min_call_button", "blocklist_button"),
     }
@@ -1330,7 +1338,7 @@ class SettingsPage(Page):
                    "voice_hint", "state_label", "tx_warning_button", "tx_limit_label", "min_call_button",
                    "night_button", "led_button", "blocklist_button", "watch_button", "web_button", "web_password_button",
                    "web_label", "bluetooth_button", "position_button", "position_hint", "server_button",
-                   "server_hint", "setup_button", "contacts_button")
+                   "server_hint", "setup_button", "contacts_button", "stations_button")
 
     def _apply_section(self, column) -> None:
         """Einträge einer Kachel in deren Reihenfolge zeigen, alle anderen verbergen."""
@@ -1393,6 +1401,7 @@ class SettingsPage(Page):
         self.title_label.setText(title)
         self.back_button.setText(tr("back", other))
         self.voice_hint.setText(tr("set.voice_hint", other))
+        self.update_station_text()
         self.update_texts()
 
     def toggle_voice(self) -> None:
@@ -1447,6 +1456,24 @@ class SettingsPage(Page):
         page.exec()             # Zurück führt wieder auf die Einstellungen
         self.update_texts()
         self.night_button.setFocus()
+
+    def update_station_text(self) -> None:
+        """Knopf „Station: DK7EE · … …“ (Datei nur hier lesen, nicht im Takt)."""
+        if self.stations is None:
+            return
+        active = self.stations.active()
+        self.stations_button.setText(tr("set.stations", self.language, station=active.label())
+                                     if active is not None else tr("set.stations_none", self.language))
+
+    def open_stations(self) -> None:
+        if self.stations is None:
+            return
+        page = StationsPage(self, self.language, self.stations, on_switch=self.on_station_switch)
+        if self.isFullScreen():
+            page.show_fullscreen_like(self)
+        page.exec()
+        self.update_station_text()
+        self.stations_button.setFocus()
 
     def open_blocklist(self) -> None:
         if self.blocklist is None:
@@ -2050,6 +2077,175 @@ class BlocklistPage(Page):
             self.blocklist.remove(self.selected)
             self.show_message(tr("blk.removed", self.language, station=entry.label()))
             self.rebuild()
+
+
+class StationsPage(Page):
+    """Einstellungen → Einrichtung → Station: mehrere Stationen am Gerät (Konzept E7, 0.2.1.329).
+
+    ``on_switch(station)`` übernimmt den Wechsel (prüft Senden, merkt vor, startet neu).
+    """
+
+    TILE = "settings"
+
+    def __init__(self, parent: QWidget | None, language: str, book,
+                 on_switch: Callable[[object], None] | None = None) -> None:
+        super().__init__(parent, language, tr("page.stations", language))
+        self.book = book
+        self.on_switch = on_switch
+        self.selected: int | None = None
+        left = QVBoxLayout()
+        self.list_area, self.list_column = make_scroll(left)
+        self.body.addLayout(left, 3)
+        side = QVBoxLayout()
+        self.use_button = QPushButton(tr("stn.use", language))
+        self.use_button.clicked.connect(self.use_current)
+        self.add_button = QPushButton(tr("stn.add", language))
+        self.add_button.clicked.connect(self.add_station)
+        self.edit_button = QPushButton(tr("stn.edit", language))
+        self.edit_button.clicked.connect(self.edit_current)
+        self.remove_button = QPushButton(tr("stn.remove", language))
+        self.remove_button.clicked.connect(self.remove_current)
+        for button in (self.use_button, self.add_button, self.edit_button, self.remove_button):
+            side.addWidget(button)
+        hint = QLabel(tr("stn.hint", language))
+        hint.setObjectName("hint")
+        hint.setWordWrap(True)
+        side.addWidget(hint)
+        side.addStretch(1)
+        self.body.addLayout(side, 2)
+        self.list_buttons: list[QPushButton] = []
+        self.rebuild()
+
+    def rebuild(self) -> None:
+        for button in self.list_buttons:
+            button.setParent(None)
+            button.deleteLater()
+        self.list_buttons = []
+        while self.list_column.count():
+            self.list_column.takeAt(0)
+        stations = self.book.stations()
+        active = self.book.active_id()
+        if not stations:
+            self.selected = None
+            label = QLabel(tr("stn.none", self.language))
+            label.setWordWrap(True)
+            self.list_column.addWidget(label)
+        elif self.selected is None or self.selected >= len(stations):
+            self.selected = next((i for i, s in enumerate(stations) if s.id == active), 0)
+        for index, station in enumerate(stations):
+            text = tr("stn.active", self.language, station=station.label()) if station.id == active \
+                else station.label()
+            button = QPushButton(text)
+            button.setCheckable(True)
+            button.setChecked(index == self.selected)
+            button.clicked.connect(lambda _=False, i=index: self.mark(i))
+            self.list_column.addWidget(button)
+            self.list_buttons.append(button)
+        self.list_column.addStretch(1)
+        self._update_buttons()
+        (self.list_buttons[self.selected] if self.selected is not None else self.add_button).setFocus()
+
+    def _current(self):
+        stations = self.book.stations()
+        if self.selected is None or self.selected >= len(stations):
+            return None
+        return stations[self.selected]
+
+    def _update_buttons(self) -> None:
+        current = self._current()
+        is_active = current is not None and current.id == self.book.active_id()
+        self.use_button.setEnabled(current is not None and not is_active)
+        self.edit_button.setEnabled(current is not None)
+        self.remove_button.setEnabled(current is not None and not is_active)
+        self.add_button.setEnabled(bool(self.book.stations()))
+
+    def mark(self, index: int) -> None:
+        self.selected = index
+        for i, button in enumerate(self.list_buttons):
+            button.setChecked(i == index)
+        self._update_buttons()
+
+    def _ask(self, key: str, value: str = "", *, hint: str = "", secret: bool = False,
+             callsign: bool = False) -> str | None:
+        from carendmr.digifunk.dialogs import TextDialog
+
+        dialog = TextDialog(self, self.language, tr(key, self.language), value, secret=secret,
+                            hint=hint, callsign=callsign)
+        if dialog.exec() != TextDialog.DialogCode.Accepted:
+            return None
+        return dialog.text
+
+    def _ask_station(self, station=None) -> tuple[str, str, str] | None:
+        callsign = self._ask("stn.callsign", station.callsign if station else "", callsign=True)
+        if not callsign:
+            return None
+        dmr = ""
+        if station is not None:
+            dmr = f"{station.dmr_id}{station.hotspot_suffix:02d}" if station.hotspot_suffix else str(station.dmr_id)
+        dmr_id = self._ask("stn.dmr_id", dmr, hint=tr("stn.dmr_hint", self.language))
+        if not dmr_id:
+            return None
+        password = self._ask("stn.password", secret=True,
+                             hint=tr("stn.password_keep", self.language) if station else "")
+        if password is None or (station is None and not password):
+            return None
+        return callsign, dmr_id, password
+
+    def add_station(self) -> None:
+        from carendmr.digifunk.stations import StationError
+
+        answer = self._ask_station()
+        if answer is None:
+            return
+        try:
+            station = self.book.add(*answer)
+        except StationError as error:
+            self.show_message(str(error))
+            return
+        self.selected = len(self.book.stations()) - 1
+        self.show_message(tr("stn.added", self.language, station=station.label()))
+        self.rebuild()
+
+    def edit_current(self) -> None:
+        from carendmr.digifunk.stations import StationError
+
+        current = self._current()
+        if current is None:
+            return
+        answer = self._ask_station(current)
+        if answer is None:
+            return
+        try:
+            station = self.book.update(current.id, *answer)
+        except StationError as error:
+            self.show_message(str(error))
+            return
+        self.show_message(tr("stn.changed", self.language, station=station.label()))
+        self.rebuild()
+
+    def remove_current(self) -> None:
+        from carendmr.digifunk.stations import StationError
+
+        current = self._current()
+        if current is None:
+            return
+        if not ConfirmDialog.ask(self, self.language, tr("stn.confirm_remove", self.language,
+                                                         station=current.label())):
+            return
+        try:
+            self.book.remove(current.id)
+        except StationError as error:
+            self.show_message(str(error))
+            return
+        self.selected = None
+        self.show_message(tr("stn.removed", self.language, station=current.label()))
+        self.rebuild()
+
+    def use_current(self) -> None:
+        current = self._current()
+        if current is None or self.on_switch is None:
+            return
+        self.on_switch(current)
 
 
 GOLD_COLOR = "#f0c040"

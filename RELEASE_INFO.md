@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.328
+# CarenDMR 0.2.1.329
+
+DigiFunk: mehrere Stationen am Gerät umschaltbar (eigene Gruppen, Funkfreunde, Logbuch je Station).
+
+Aus 0.2.1.328:
 
 DigiFunk: QSO im Logbuch löschen (auch bei QRZ.com), QRZ-Abo-Stand in den Logbuch-Einstellungen.
 

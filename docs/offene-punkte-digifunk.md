@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 12.12.2026,
-Version 0.2.1.328. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.329. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
 `docs/DIGIFUNK_PI_EINRICHTUNG.md`, Entscheidungen in `docs/DECISIONS.md` (ADR-0021).
@@ -14,6 +14,10 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 ## 1. Pi-Tests (Nutzer)
 
+- [ ] **0.2.1.329 Mehrere Stationen:** Einstellungen → Einrichtung → „Station: DK7EE …“ → „Neu …“: DK7EE mit
+      DMR-ID + Zusatz 02 und Hotspot-Kennwort; „Diese Station nehmen“ → Rückfrage, Neustart, Anmeldung bei BM ok
+      (Dashboard …02)? Meine Gruppen/Funkfreunde leer, eigene anlegen; zurückwechseln → alte Gruppen, Funkfreunde,
+      Logbuch wieder da? Taste mit „Station wechseln“ belegen → Seite öffnet.
 - [ ] **0.2.1.303 YSF wie am Funkgerät:** Meine Gruppen im YSF-Netz ohne Zeitschlitz/Gruppe/Privat, Knopf „Raum …“?
       „Neu …“ → Weltliste „GB“; 26200 neu → Raum 63 vorausgewählt, anderer Reflektor → „Ohne Raum“? **Raumwechsel**
       im Wasserfall (blauer Rahmen) → Raum 76 hören, keine Aussendung im Dashboard, erstes PTT in Raum 76, „zurück“ →
@@ -50,14 +54,6 @@ Offen aus YSF: YSF Direct zu BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mit
 - [ ] **Nutzer: Info-Mail an sysop@ysf-deutschland.de** (Text im Chat 07.12.): `api/data.php` nur bei sichtbarem
       Spektrum mit 26200, alle 30 s, Kennung „CarenDMR/<Version>“; Raumliste beim Anlegen (höchstens alle 30 Tage).
 - [ ] **Sprachassistent, später (06.12.):** Befehle nach dem Pi-Test erweitern; openWakeWord nur bei vielen Fehlauslösungen.
-- [ ] **Mehrere Stationen am Gerät umschaltbar (Konzept E7, Axel 12.12. will umsetzen):** z. B. Funkpaar an einem Gerät.
-      **Vorschlag Ort (Entscheidung offen):** Menü → Einstellungen → Einrichtung, oberster Knopf „Station: DK7EE
-      (DMR-ID) …“ → Seite „Stationen“ (Liste, aktive mit Haken; Neu / Ändern / Löschen / „Diese Station nehmen“).
-      Schnell: Rufzeichen in der Statuszeile antippen → Auswahl; frei belegbare Taste „Station wechseln“; Sprache
-      „Hey Digi, Station …“ später. Wechsel nur ohne Senden, mit Rückfrage, danach Neuanmeldung bei BM (und YSF).
-      **Je Station:** Rufzeichen, DMR-ID, Hotspot-Kennwort, Locator, YSF-Rufzeichen, QRZ-Schlüssel, eigene ADIF-Datei.
-      **Gemeinsam:** Audio, Tasten, Anzeige, Server. Offen: Meine Gruppen/Funkfreunde/Ausguck je Station oder gemeinsam?
-      Test mit einem Rufzeichen: DK7EE zweimal mit verschiedenem ID-Zusatz (DMR-ID + 01 / + 02; BM erlaubt solche Zusätze).
 
 ## 4. Tischaufbau und Hardware
 

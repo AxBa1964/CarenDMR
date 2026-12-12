@@ -729,6 +729,8 @@ class DigiFunkWindow(QMainWindow):
             self.add_buddy()
         elif action is Action.QSO_MODE:
             self.open_qso_mode()
+        elif action is Action.STATION:
+            self.open_stations()
         elif action in (Action.NETWORK_DMR, Action.NETWORK_YSF):
             self.go_network("dmr" if action is Action.NETWORK_DMR else "ysf")
         elif action in PAGE_ACTIONS:
@@ -1527,7 +1529,52 @@ class DigiFunkWindow(QMainWindow):
                                   on_contacts=self.update_contacts if self.contacts is not None else None,
                                   contacts_text=self.contacts_text,
                                   on_tg_names=self.update_tg_names if self.tg_names is not None else None,
-                                  tg_names_text=self.tg_names_text)
+                                  tg_names_text=self.tg_names_text,
+                                  stations=self.station_book(), on_station_switch=self.switch_station)
+
+    def station_book(self):
+        """Mehrere Stationen am Gerät (Konzept E7, 0.2.1.329)."""
+        from carendmr.digifunk.stations import StationBook
+
+        return StationBook(self.settings.path.parent.parent)
+
+    def switch_station(self, station) -> bool:
+        """Station wechseln: nicht beim Senden, Rückfrage, beim Neustart tauschen."""
+        from carendmr.digifunk.dialogs import ConfirmDialog
+        from carendmr.digifunk.stations import StationError
+
+        book = self.station_book()
+        if station.id == book.active_id():
+            self.show_message(tr("stn.already", self.language, station=station.label()))
+            return False
+        status = self._last_status
+        if status is not None and getattr(status, "transmitting", False):
+            self.show_message(tr("stn.busy", self.language))
+            return False
+        if not ConfirmDialog.ask(self, self.language, tr("stn.confirm_switch", self.language,
+                                                         station=station.label())):
+            return False
+        try:
+            book.request_switch(station.id)
+        except StationError as error:
+            self.show_message(tr("stn.switch_failed", self.language, error=str(error)))
+            return False
+        _log.info("Stationswechsel auf %s angefordert – Neustart", station.label())
+        self.restart_program()
+        return True
+
+    def open_stations(self) -> None:
+        """Taste „Station wechseln“: Seite Stationen (bei nur einer Station ein Hinweis)."""
+        from carendmr.digifunk import pages
+
+        book = self.station_book()
+        if len(book.stations()) < 2:
+            self.show_message(tr("stn.only_one", self.language))
+            return
+        page = pages.StationsPage(self, self.language, book, on_switch=self.switch_station)
+        if self.isFullScreen():
+            page.show_fullscreen_like(self)
+        page.exec()
 
     def station_locator(self, callsign: str) -> str:
         """Locator einer Station aus der QRZ-Abfrage (0.2.1.315), sonst ""."""
@@ -2632,6 +2679,14 @@ def run_digifunk(project_root: Path, *, windowed: bool = False) -> int:
         _log.warning("%s", warning)
         print(warning, flush=True)
     settings = SettingsStore(root)
+    from carendmr.digifunk.stations import StationBook, StationError
+
+    try:                                         # Stationswechsel vor dem Funkkern (0.2.1.329)
+        switched = StationBook(root).apply_pending()
+        if switched is not None:
+            _log.info("Station gewechselt: %s", switched.label())
+    except (OSError, StationError) as error:
+        _log.error("Stationswechsel fehlgeschlagen: %s", error)
     from carendmr.digifunk.first_run import run_first_run_if_needed
 
     run_first_run_if_needed(root, settings, fullscreen=settings.settings.fullscreen and not windowed)

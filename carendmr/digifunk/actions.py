@@ -39,6 +39,7 @@ class Action(str, Enum):
     NETWORK_DMR = "network_dmr"       # direkt ins DMR-Netz (kein Umschalten)
     NETWORK_YSF = "network_ysf"       # direkt ins YSF-Netz
     QSO_MODE = "qso_mode"             # QSO-Modus für die sprechende Station (0.2.1.322)
+    STATION = "station"               # Station wechseln (Konzept E7, 0.2.1.329)
     # Menü-Kacheln als Taste (0.2.1.314): wie im Menü antippen, „Zurück“ → Hauptansicht
     PAGE_FAVORITES = "page_favorites"
     PAGE_LOGBOOK = "page_logbook"
@@ -98,6 +99,7 @@ LABELS: dict[Action, dict[str, str]] = {
     Action.NETWORK_DMR: {"de": "auf DMR", "en": "to DMR"},
     Action.NETWORK_YSF: {"de": "auf YSF", "en": "to YSF"},
     Action.QSO_MODE: {"de": "QSO-Modus", "en": "QSO mode"},
+    Action.STATION: {"de": "Station wechseln", "en": "change station"},
 }
 
 _PAGE_NAMES = {
