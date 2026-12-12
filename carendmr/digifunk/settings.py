@@ -61,6 +61,9 @@ class DigiFunkSettings:
     night_saved_volume: int = 0      # Tag-Lautstärke, solange die Nacht läuft (0 = keine)
     # Helligkeit der Gehäuse-LEDs in Prozent (PWM, 0.2.1.316); Stufen: panel.LED_BRIGHTNESS_CHOICES
     led_brightness: int = 100
+    # Mikrofon-Pegel des RJ45-Mikrofons (Yaesu M-70/SSM-75E) in dB, gilt nur bei angezogenem
+    # Relais; die eingebaute Kapsel behält ihren eigenen Pegel (0.2.1.335)
+    mic_rj45_gain_db: int = 24
     # Mitschnitte je Durchgang (Idee 6, 0.2.1.261): Ringspeicher mit Löschfrist in Tagen
     clips_enabled: bool = True
     clips_days: int = 7
@@ -180,6 +183,12 @@ class SettingsStore:
         led_brightness = raw.get("led_brightness", base.led_brightness)
         if led_brightness not in LED_BRIGHTNESS_CHOICES:
             led_brightness = base.led_brightness
+        from carendmr.digifunk.menu_services import MIC_GAIN_MAX_DB, MIC_GAIN_MIN_DB
+
+        rj45 = raw.get("mic_rj45_gain_db", base.mic_rj45_gain_db)
+        if isinstance(rj45, bool) or not isinstance(rj45, (int, float)):
+            rj45 = base.mic_rj45_gain_db
+        rj45 = int(round(max(MIC_GAIN_MIN_DB, min(MIC_GAIN_MAX_DB, rj45))))
         from carendmr.digifunk.spectrum import parse_talkgroups
 
         return DigiFunkSettings(main_tab="spectrum" if raw.get("main_tab") == "spectrum" else "recent",
@@ -203,6 +212,7 @@ class SettingsStore:
                                 night_end=clock("night_end", base.night_end),
                                 night_volume=night_volume, night_dim=raw.get("night_dim") is not False,
                                 night_saved_volume=saved_volume, led_brightness=led_brightness,
+                                mic_rj45_gain_db=rj45,
                                 language=language, tx_warning_seconds=tx_warning,
                                 rx_bass_db=tone("rx_bass_db"), rx_treble_db=tone("rx_treble_db"),
                                 min_call_seconds=min_call, fullscreen=bool(raw.get("fullscreen", True)),

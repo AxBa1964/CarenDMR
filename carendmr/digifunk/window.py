@@ -421,6 +421,7 @@ class DigiFunkWindow(QMainWindow):
         self._timer.start(REFRESH_MS)
         self._panel_timer: QTimer | None = None
         if panel is not None:
+            panel.on_mic_relay = self.apply_mic_source     # RJ45-Pegel (0.2.1.335)
             self._panel_timer = QTimer(self)
             self._panel_timer.timeout.connect(self.panel_tick)
             self._panel_timer.start(PANEL_MS)
@@ -1157,6 +1158,12 @@ class DigiFunkWindow(QMainWindow):
         if not ConfirmDialog.ask(self, self.language, tr("network_confirm", self.language, network=target)):
             return
         self.change_network()
+
+    def apply_mic_source(self, rj45: bool) -> None:
+        """Relais angezogen → Pegel „Mikrofon RJ45“, sonst der gespeicherte der Kapsel (0.2.1.335)."""
+        audio = self.radio.audio_controls()
+        if audio is not None and hasattr(audio, "use_rj45"):
+            audio.use_rj45(rj45, self.settings.settings.mic_rj45_gain_db)
 
     def ptt_down(self) -> None:
         if self.voice is not None:

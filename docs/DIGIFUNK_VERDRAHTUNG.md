@@ -255,6 +255,7 @@ eigene 5 V. Der Kondensator lässt nur den Ton durch, nicht die Gleichspannung.
 1. `python main.py --digifunk-gpio-test`: Nach den LEDs klickt das Relais 1 s („Mikrofon-Relais (GPIO26) an“).
    PTT am Mikrofon drücken → „gedrückt … PTT Mikrofon · GPIO25“ und das Relais klickt mit.
 2. DigiFunk, Papagei (TG 9990): einmal mit PTT oben sprechen (eingebaute Kapsel), einmal mit PTT am M-70.
-   Ist das M-70 zu leise oder zu laut: Menü → Klang, Regler „Mikrofon … dB“ (gilt für beide Mikrofone).
+   Pegel unter Menü → Klang: „Mikrofon eingebaut“ für die Kapsel, „Mikrofon RJ45“ für M-70/SSM-75E
+   (ab 0.2.1.335 getrennt, bis +30 dB; RJ45 gilt nur, solange das Relais angezogen ist).
 3. Kratzt es beim Umschalten oder im Ton: Das Relais ist für Netzstrom gebaut; dann gegen ein Reedrelais
    tauschen (gleiche Verdrahtung).

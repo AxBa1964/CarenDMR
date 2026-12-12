@@ -27,7 +27,16 @@ UPDATE_BRANCH = "main"           # DigiFunk folgt main (Pi holt nur per git pull
 MIC_TEST_SECONDS = 15.0
 MIC_GAIN_STEP_DB = 2.0
 MIC_GAIN_MIN_DB = -20      # Grenzen wie AudioSendService (MIN/MAX_TX_INPUT_GAIN_DB)
-MIC_GAIN_MAX_DB = 24
+MIC_GAIN_MAX_DB = 30       # 0.2.1.335 (vorher 24)
+MIC_RJ45_DEFAULT_DB = 24   # Yaesu M-70 an der Soundkarte: +24 dB „gut“ (Axel 12.12.2026)
+
+
+def clamp_mic_gain(value) -> float:
+    try:
+        db = float(value)
+    except (TypeError, ValueError):
+        db = float(MIC_RJ45_DEFAULT_DB)
+    return max(float(MIC_GAIN_MIN_DB), min(float(MIC_GAIN_MAX_DB), db))
 
 
 class MenuError(ValueError):
@@ -231,6 +240,8 @@ class AudioControls:
         self._mic_peak = 0.0
         self._mic_stop: threading.Event | None = None
         self._mic_job = BackgroundJob(run_async)
+        self._rj45_active = False          # Relais angezogen → RJ45-Mikrofon (0.2.1.335)
+        self._rj45_gain_db = float(MIC_RJ45_DEFAULT_DB)
 
     @property
     def _audio(self):
@@ -321,9 +332,32 @@ class AudioControls:
         return self.change_mic_gain_db(float(value) - self.mic_gain_db())
 
     def change_mic_gain_db(self, delta: float) -> float:
+        """Pegel der eingebauten Kapsel (gespeichert); gilt nicht, solange RJ45 aktiv ist."""
         value = self._audio.set_tx_input_gain_db(self.mic_gain_db() + float(delta))
         self._audio.save_settings()
         return float(value)
+
+    # RJ45-Mikrofon (0.2.1.335): eigener Pegel, nur bei angezogenem Relais
+    @property
+    def rj45_active(self) -> bool:
+        return self._rj45_active
+
+    def rj45_gain_db(self) -> float:
+        return self._rj45_gain_db
+
+    def set_rj45_gain_db(self, value: float) -> float:
+        """RJ45-Pegel ändern (Speichern übernimmt die Seite in den DigiFunk-Einstellungen)."""
+        self._rj45_gain_db = clamp_mic_gain(value)
+        if self._rj45_active:
+            self._audio.set_tx_input_gain_override_db(self._rj45_gain_db)
+        return self._rj45_gain_db
+
+    def use_rj45(self, active: bool, gain_db: float | None = None) -> None:
+        """Relais an → RJ45-Pegel gilt; aus → wieder der gespeicherte Pegel der Kapsel."""
+        if gain_db is not None:
+            self._rj45_gain_db = clamp_mic_gain(gain_db)
+        self._rj45_active = bool(active)
+        self._audio.set_tx_input_gain_override_db(self._rj45_gain_db if self._rj45_active else None)
 
     @property
     def mic_test_running(self) -> bool:

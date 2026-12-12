@@ -371,6 +371,8 @@ class Panel:
         self._mic_wanted = False      # PTT am RJ45-Mikrofon hat das Senden begonnen
         self._transmitting = False
         self.mic_relay_on = False
+        # Meldet jeden Wechsel (0.2.1.335): das Fenster stellt damit den Mikrofon-Pegel um.
+        self.on_mic_relay: Callable[[bool], None] | None = None
 
     def poll(self, now: float | None = None) -> list[PanelEvent]:
         events = self.logic.poll(now)
@@ -392,6 +394,11 @@ class Panel:
             return
         self.mic_relay_on = on
         _log.info("Mikrofon-Relais: %s", "RJ45-Mikrofon" if on else "eingebaute Kapsel")
+        if self.on_mic_relay is not None:
+            try:
+                self.on_mic_relay(on)          # Pegel zuerst, dann umschalten
+            except Exception:
+                _log.exception("Mikrofon-Pegel umschalten")
         setter = getattr(self.hardware, "set_mic_relay", None)
         if setter is not None:
             setter(on)

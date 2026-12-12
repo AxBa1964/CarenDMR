@@ -579,7 +579,7 @@ class AudioSendService:
         return self._audio_debug_wav_enabled
 
     MIN_TX_INPUT_GAIN_DB = -20.0
-    MAX_TX_INPUT_GAIN_DB = 24.0
+    MAX_TX_INPUT_GAIN_DB = 30.0      # 0.2.1.335: bis +30 dB (Yaesu-Mikrofon an DigiFunk), vorher 24
 
     @classmethod
     def _validate_tx_input_gain(cls, value: object) -> float:
@@ -595,7 +595,21 @@ class AudioSendService:
 
     @property
     def tx_input_gain_factor(self) -> float:
-        return 10.0 ** (self._tx_input_gain_db / 20.0)
+        db = getattr(self, "_tx_input_gain_override_db", None)
+        return 10.0 ** ((self._tx_input_gain_db if db is None else db) / 20.0)
+
+    @property
+    def tx_input_gain_override_db(self) -> float | None:
+        return getattr(self, "_tx_input_gain_override_db", None)
+
+    def set_tx_input_gain_override_db(self, value: object | None) -> float | None:
+        """Vorübergehender Mikrofon-Pegel (DigiFunk: RJ45-Mikrofon, 0.2.1.335).
+
+        Gilt statt ``tx_input_gain_db``, solange gesetzt; ``None`` hebt ihn auf. Wird nie
+        gespeichert – der gespeicherte Pegel bleibt unverändert.
+        """
+        self._tx_input_gain_override_db = None if value is None else self._validate_tx_input_gain(value)
+        return self._tx_input_gain_override_db
 
     def set_tx_input_gain_db(self, value: object) -> float:
         self._tx_input_gain_db = self._validate_tx_input_gain(value)

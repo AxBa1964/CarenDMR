@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.1.335 – DigiFunk: eigener Mikrofon-Pegel für das RJ45-Mikrofon, Bereich bis +30 dB
+
+- **Zwei Regler unter Menü → Klang** (Wunsch Axel 12.12.): „Mikrofon eingebaut“ (wie bisher, gespeichert im
+  Audio-Dienst) und neu **„Mikrofon RJ45“** (`mic_rj45_gain_db` in `digifunk.local.json`, Vorgabe +24 dB – damit
+  klang das M-70 am 12.12. gut). Zieht das Relais an (PTT am Mikrofon), gilt der RJ45-Pegel, sonst der der Kapsel.
+- **Nie verwechselt:** Der RJ45-Pegel wirkt als vorübergehende Übersteuerung und wird nie als Pegel der Kapsel
+  gespeichert – auch nicht, wenn während des Sendens etwas anderes speichert. Umgestellt wird vor dem Relais.
+- **Bereich −20 … +30 dB** (vorher bis +24). **Betrifft auch Desktop und Box:** `AudioSendService` lässt jetzt
+  +30 dB zu und kennt `set_tx_input_gain_override_db`; ohne Übersteuerung unverändert, die Box begrenzt ihre
+  Einstellung weiter selbst auf +24 dB.
+- Tests: `tests/test_digifunk_mic_pegel_021335.py`.
+
 ## 0.2.1.334 – DigiFunk: Yaesu-Mikrofon an RJ45, Relais schaltet die Mikrofonquelle
 
 - **Yaesu M-70 und SSM-75E an der RJ45-Buchse** (Axel 12.12.): Belegung aus dem FTDX10-Handbuch (S. 10),

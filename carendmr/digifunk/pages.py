@@ -443,6 +443,7 @@ class AudioPage(Page):
             column.addStretch(1)
             self.agc_button = self.mic_button = self.speaker_button = None
             self.gain_label = self.gain_slider = self.mic_bar = self.mic_test_button = None
+            self.rj45_slider = None
         else:
             self.agc_button = QPushButton()
             self.agc_button.setCheckable(True)
@@ -477,6 +478,24 @@ class AudioPage(Page):
             gain.addWidget(plus)
             gain.addWidget(self.mic_test_button)
             column.addLayout(gain)
+
+            # 0.2.1.335: eigener Pegel für das RJ45-Mikrofon (gilt nur bei angezogenem Relais)
+            self.rj45_slider = None
+            if settings is not None:
+                rj45 = QHBoxLayout()
+                rj45_minus = QPushButton("−")
+                rj45_minus.clicked.connect(lambda: self.change_rj45_gain(-MIC_GAIN_STEP_DB))
+                rj45_plus = QPushButton("+")
+                rj45_plus.clicked.connect(lambda: self.change_rj45_gain(MIC_GAIN_STEP_DB))
+                for button in (rj45_minus, rj45_plus):
+                    button.setMinimumWidth(80)
+                self.rj45_slider = LevelSlider(
+                    MIC_GAIN_MIN_DB, MIC_GAIN_MAX_DB, int(MIC_GAIN_STEP_DB), self.set_rj45_gain,
+                    lambda v: tr("audio.mic_rj45_gain", language, db=f"{v:+d}"))
+                rj45.addWidget(rj45_minus)
+                rj45.addWidget(self.rj45_slider, 1)
+                rj45.addWidget(rj45_plus)
+                column.addLayout(rj45)
 
             self.mic_bar = self._level_bar()
             column.addWidget(self.mic_bar)
@@ -586,6 +605,17 @@ class AudioPage(Page):
         self.audio.change_mic_gain_db(delta)
         self.refresh()
 
+    def set_rj45_gain(self, value: float) -> float:
+        """RJ45-Pegel speichern und – falls das Relais gerade angezogen ist – sofort anwenden."""
+        db = int(round(self.audio.set_rj45_gain_db(value)))
+        if self.settings is not None:
+            self.settings.update(mic_rj45_gain_db=db)
+        return db
+
+    def change_rj45_gain(self, delta: float) -> None:
+        self.set_rj45_gain(self.settings.settings.mic_rj45_gain_db + delta)
+        self.refresh()
+
     def _device_options(self, devices) -> list[tuple[str, str]]:
         hdmi = tr("audio.hdmi", self.language)
         return [(d.key, f"{d.name} {hdmi}" if d.unsuitable else d.name) for d in devices]
@@ -650,6 +680,8 @@ class AudioPage(Page):
         self.mic_button.setText(f"{tr('audio.microphone', lang)}: {self.audio.microphone_name() or none}")
         self.speaker_button.setText(f"{tr('audio.speaker', lang)}: {self.audio.speaker_name() or none}")
         self.gain_slider.set_level(round(self.audio.mic_gain_db()))
+        if self.rj45_slider is not None:
+            self.rj45_slider.set_level(self.settings.settings.mic_rj45_gain_db)
         running = self.audio.mic_test_running
         mic = int(self.audio.mic_level)
         self.mic_bar.setValue(mic)

@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 12.12.2026,
-Version 0.2.1.334. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.335. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
 `docs/DIGIFUNK_PI_EINRICHTUNG.md`, Entscheidungen in `docs/DECISIONS.md` (ADR-0021).
@@ -60,15 +60,11 @@ Keine offenen Fehler.
 ## 4. Tischaufbau und Hardware
 
 - [ ] **Labor-Tastenplatte** (0.2.1.219): Prüfschablone drucken, melden, dann Platte (`hardware/labor/cad/README.md`).
-- [ ] **Yaesu-Mikrofon an RJ45 (0.2.1.334): Axel verdrahten und prüfen** nach `docs/DIGIFUNK_VERDRAHTUNG.md`,
-      Abschnitt 6 (Relais HW-482 an GPIO26, PTT an GPIO25, Kondensator 4,7 µF ungepolt). Dann
-      `--digifunk-gpio-test` und Papagei mit M-70 und SSM-75E; melden: Pegel, Kratzen beim Umschalten?
+- [ ] **Yaesu-Mikrofon an RJ45 (0.2.1.334/335)**, Verdrahtung `docs/DIGIFUNK_VERDRAHTUNG.md`, Abschnitt 6.
       Später: UP/DOWN (Pin 2/1) erst messen, dann an GPIO8/7. RT95-Ziffernfeld entfällt.
-      **Test 12.12. (Axel):** verdrahtet, PTT und Relais gehen; M-70 sehr leise, mit Mikrofon +20 dB „fast normal“,
-      mit +24 dB (Höchstwert) gut. **Wunsch Axel 12.12.: zwei Mikrofon-Regler** unter Menü → Klang –
-      „Mikrofon RJ45“ gilt automatisch bei angezogenem Relais, die eingebaute Kapsel behält ihren eigenen Wert;
-      darf nie verwechselt werden (Test dafür). Bereich bis **+30 dB** (bisher +24). Wartet auf „jetzt umsetzen“.
-      SSM-75E geht auch (12.12.), etwas lauter als das M-70 – beide teilen den RJ45-Regler (nicht unterscheidbar).
+      **Test 12.12. (Axel):** verdrahtet, PTT und Relais gehen, M-70 und SSM-75E senden. Seit 0.2.1.335 zwei
+      Regler unter Menü → Klang („Mikrofon eingebaut“, „Mikrofon RJ45“, bis +30 dB) → **Axel: am Pi prüfen**,
+      Kapsel wieder auf ihren alten Wert stellen (steht noch auf +24).
       Relais-Klicken nur im Raum hörbar, nicht in der Aufnahme – für den Prototyp in Ordnung; später evtl.
       elektronischer Schalter (Analogschalter) statt Relais.
 - [ ] **Gehäuse mit Display**: **Druckmodelle drucken und melden** (0.2.1.305, `hardware/digifunk/cad/README.md`,

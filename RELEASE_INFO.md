@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.334
+# CarenDMR 0.2.1.335
+
+DigiFunk: eigener Mikrofon-Pegel für das RJ45-Mikrofon (Menü → Klang), Bereich bis +30 dB.
+
+Aus 0.2.1.334:
 
 DigiFunk: Yaesu-Mikrofon (M-70, SSM-75E) an RJ45 – PTT am Mikrofon schaltet per Relais auf dieses Mikrofon.
 
