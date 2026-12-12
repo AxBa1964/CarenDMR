@@ -358,6 +358,8 @@ class QsoPage(Page):
     # ------------------------------------------------------------ Knöpfe
     def summary(self):
         """Eintrag der Empfangshistorie zu dieser Station (fürs Loggen)."""
+        from carendmr.digifunk.ysf_history import base_callsign
+
         if self.logbook is None:
             return None
         for summary in self.logbook.stations():
@@ -365,6 +367,8 @@ class QsoPage(Page):
                 return summary
             if summary.callsign and summary.callsign.upper() == self.partner.callsign:
                 return summary
+            if summary.callsign and summary.callsign.upper() == base_callsign(self.partner.callsign):
+                return summary                  # YSF: „DL1ABC/P“ steht als „DL1ABC“ im Logbuch
         return None
 
     def log_qso(self) -> None:

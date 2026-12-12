@@ -39,7 +39,7 @@ CONFIG_FILES = (
     "digifunk_funkfreunde.local.json",      # Funkfreunde
     "digifunk_beobachten.local.json",       # Ausguck
 )
-DATA_FILES = ("digifunk_qsos.adi", "digifunk_logbuch.jsonl")
+DATA_FILES = ("digifunk_qsos.adi", "digifunk_logbuch.jsonl", "digifunk_ysf_historie.json")
 _CALLSIGN = re.compile(r"^[A-Z0-9]{1,3}[0-9][A-Z0-9]{0,4}[A-Z]$")
 
 

@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 12.12.2026,
-Version 0.2.1.330. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.331. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
 `docs/DIGIFUNK_PI_EINRICHTUNG.md`, Entscheidungen in `docs/DECISIONS.md` (ADR-0021).
@@ -14,6 +14,10 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 ## 1. Pi-Tests (Nutzer)
 
+- [ ] **0.2.1.331 YSF wie DMR:** im YSF-Netz an 26200: Station hören → Diskette „QSO loggen“ → Rückfrage
+      „YSF 26200 · …“, Name/Ort? Bei QRZ.com angekommen, Betriebsart C4FM, Kommentar mit Raum, RST 59? Reiter
+      „Logbuch“ zeigt DMR- und YSF-QSOs; Löschen geht. Roter Knopf: Aufnahme mit YSF-Stationen und eigener Stimme?
+      Mitschnitte/„Nochmal hören“ mit Rufzeichen im Namen? Station sperren → stumm, nicht in „Zuletzt gehört“?
 - [ ] **0.2.1.330 RST bei QRZ.com:** QSO loggen → bei QRZ.com „RST Sent“ und „RST Rcvd“ = 59?
 - [ ] **0.2.1.329 Mehrere Stationen:** Einstellungen → Einrichtung → „Station: DK7EE …“ → „Neu …“: DK7EE mit
       DMR-ID + Zusatz 02 und Hotspot-Kennwort; „Diese Station nehmen“ → Rückfrage, Neustart, Anmeldung bei BM ok
@@ -41,18 +45,6 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 ## 2. Fehler (nach „jetzt umsetzen")
 
 Offen aus YSF: YSF Direct zu BrandMeister prüfen, VW-Empfang.
-
-- [ ] **Netzübergreifende Funktionen auch in YSF/C4FM (Axel 12.12.: „alles, was nicht netzspezifisch ist“).**
-      Befund Code 12.12.: `ysf_backend.py` setzt `logbook`, `recorder`, `clips` auf `None` („bisher nur DMR“).
-      **Fehlt in YSF:** QSO loggen (Taste/Diskette/Sprache: „nicht verfügbar“), Logbuch-Seite, ADIF-Datei/UDP,
-      QRZ.com-Upload, „schon gearbeitet?“, QRZ-Abfrage (Name, Ort, Foto, Locator, Entfernung im QSO-Modus),
-      Aufnahme-Knopf und Funkrunden-Aufzeichnung, Mitschnitte/„Nochmal hören“, Sperrliste (wirkt nicht).
-      **Geht schon:** Zuletzt gehört, Verlauf, Herz → Funkfreunde, QSO-Modus (nur Rufzeichen), Spektrum (Räume).
-      **Netzspezifisch, bleibt so:** Rückruf privat/TG, Zeitschlitz, TG-Wächter, Scanner; Funkfreunde-/Ausguck-
-      „online“ kommt aus dem BM-Feed (YSF-Stationen nur, wenn sie auch über BM laufen).
-      **Vorschlag:** Logbuch, QRZ, Aufnahme, Mitschnitte, Sperrliste netzunabhängig; YSF liefert nur Rufzeichen
-      (keine DMR-ID) → Schlüssel Rufzeichen. ADIF: `MODE DIGITALVOICE`, `SUBMODE C4FM`, Kommentar „YSF 26200
-      Raum 63“; QRZ-Upload ebenso mit RST 59/59. Reihenfolge: 1. Logbuch + QRZ, 2. Aufnahme/Mitschnitte, 3. Sperrliste.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 

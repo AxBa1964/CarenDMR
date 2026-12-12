@@ -370,6 +370,8 @@ class DigiFunkRadio:
             logbook = getattr(backend, "logbook", None)
             if logbook is not None and blocklist is not None:
                 logbook.blocked = blocklist.blocked
+            if hasattr(backend, "blocklist"):           # YSF: Ton gesperrter Stationen stumm (0.2.1.331)
+                backend.blocklist = blocklist
         self.network = next(iter(self._backends))
         self._favorites = favorites
         self._on_channel_changed = on_channel_changed
@@ -428,6 +430,11 @@ class DigiFunkRadio:
     def logbook(self):
         """Logbuch des aktuellen Netzes (``DigiLogbook``) oder None."""
         return getattr(self.backend, "logbook", None)
+
+    def all_logbooks(self) -> tuple:
+        """Logbücher aller Netze (Einstellungen gelten überall, 0.2.1.331)."""
+        return tuple(lb for lb in (getattr(b, "logbook", None) for b in self._backends.values())
+                     if lb is not None)
 
     def recorder(self):
         """Aufzeichnung für Funkrunden (``RoundRecorder``) oder None."""

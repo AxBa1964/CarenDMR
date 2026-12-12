@@ -52,7 +52,9 @@ def _adif_field(name: str, value: str) -> str:
 
 
 def build_dmr_adif(*, callsign: str, station_callsign: str, qso_at: datetime,
-                   talkgroup: int, timeslot: int, band: str = "70cm") -> str:
+                   talkgroup: int, timeslot: int, band: str = "70cm",
+                   mode: str = "DMR", comment: str = "") -> str:
+    """QRZ-Datensatz; ``mode`` DMR oder C4FM (YSF, 0.2.1.331), ``comment`` ersetzt den TG-Text."""
     call = callsign.strip().upper()
     own = station_callsign.strip().upper()
     if not call or not own:
@@ -60,11 +62,11 @@ def build_dmr_adif(*, callsign: str, station_callsign: str, qso_at: datetime,
     if qso_at.tzinfo is None:
         qso_at = qso_at.replace(tzinfo=timezone.utc)
     utc = qso_at.astimezone(timezone.utc)
-    comment = f"CarenDMR BrandMeister TG {int(talkgroup)} TS{int(timeslot)}"
+    comment = comment or f"CarenDMR BrandMeister TG {int(talkgroup)} TS{int(timeslot)}"
     fields = (
         ("call", call), ("station_callsign", own),
         ("qso_date", utc.strftime("%Y%m%d")), ("time_on", utc.strftime("%H%M")),
-        ("band", band), ("mode", "DMR"),
+        ("band", band), ("mode", mode or "DMR"),
         # 0.2.1.330: RST fest 59/59 wie im Contest und wie ADIF-Datei/UDP (Wunsch Axel 12.12.)
         ("rst_sent", "59"), ("rst_rcvd", "59"),
         ("comment", comment),
@@ -86,14 +88,15 @@ class QrzLogbookService:
         return cfg.enabled and bool(cfg.api_key)
 
     def insert_dmr_qso(self, *, callsign: str, station_callsign: str, qso_at: datetime,
-                       talkgroup: int, timeslot: int) -> QrzLogResult:
+                       talkgroup: int, timeslot: int, mode: str = "DMR", comment: str = "") -> QrzLogResult:
         cfg = self.config
         if not cfg.enabled:
             raise QrzLogbookError("QRZ.com Logbook ist in den Einstellungen nicht aktiviert.")
         if not cfg.api_key:
             raise QrzLogbookError("QRZ.com API Access Key fehlt.")
         adif = build_dmr_adif(callsign=callsign, station_callsign=station_callsign,
-                              qso_at=qso_at, talkgroup=talkgroup, timeslot=timeslot)
+                              qso_at=qso_at, talkgroup=talkgroup, timeslot=timeslot,
+                              mode=mode, comment=comment)
         body = urlencode({"KEY": cfg.api_key, "ACTION": "INSERT", "ADIF": adif}).encode("utf-8")
         request = Request(QRZ_LOGBOOK_URL, data=body, method="POST", headers={
             "User-Agent": f"CarenDMR/{__version__}",

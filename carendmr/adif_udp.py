@@ -58,7 +58,9 @@ def _field(name: str, value: str) -> str:
 
 
 def build_adif(*, callsign: str, station_callsign: str, qso_at: datetime,
-               talkgroup: int, timeslot: int, name: str = "", country: str = "") -> str:
+               talkgroup: int, timeslot: int, name: str = "", country: str = "",
+               submode: str = "DMR", comment: str = "") -> str:
+    """ADIF-Datensatz; ``submode`` DMR oder C4FM (YSF, 0.2.1.331), ``comment`` ersetzt den TG-Text."""
     call = callsign.strip().upper()
     own = station_callsign.strip().upper()
     if not call or not own:
@@ -73,10 +75,10 @@ def build_adif(*, callsign: str, station_callsign: str, qso_at: datetime,
         ("TIME_ON", utc.strftime("%H%M%S")),
         ("BAND", "70CM"),
         ("MODE", "DIGITALVOICE"),
-        ("SUBMODE", "DMR"),
+        ("SUBMODE", submode or "DMR"),
         ("RST_SENT", "59"),
         ("RST_RCVD", "59"),
-        ("COMMENT", f"CarenDMR BrandMeister TG {int(talkgroup)} TS{int(timeslot)}"),
+        ("COMMENT", comment or f"CarenDMR BrandMeister TG {int(talkgroup)} TS{int(timeslot)}"),
     ]
     if name.strip():
         fields.append(("NAME", name.strip()))
@@ -118,13 +120,15 @@ class AdifUdpService:
         return self.config.enabled
 
     def send_qso(self, *, callsign: str, station_callsign: str, qso_at: datetime,
-                 talkgroup: int, timeslot: int, name: str = "", country: str = "") -> tuple[str, int, int]:
+                 talkgroup: int, timeslot: int, name: str = "", country: str = "",
+                 submode: str = "DMR", comment: str = "") -> tuple[str, int, int]:
         cfg = self.config
         if not cfg.enabled:
             raise AdifUdpError("ADIF-UDP ist in den Einstellungen nicht aktiviert.")
         adif = build_adif(
             callsign=callsign, station_callsign=station_callsign, qso_at=qso_at,
             talkgroup=talkgroup, timeslot=timeslot, name=name, country=country,
+            submode=submode, comment=comment,
         )
         packet = build_wsjt_logged_adif_packet(adif)
         try:

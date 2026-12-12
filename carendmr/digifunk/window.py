@@ -959,9 +959,10 @@ class DigiFunkWindow(QMainWindow):
         """Einstellung „Kurze Durchgänge ausblenden“ an Funk und Logbuch geben (0.2.1.244)."""
         seconds = self.settings.settings.min_call_seconds
         self.radio.min_call_seconds = seconds
-        logbook = self.radio.logbook()
-        if logbook is not None:
-            logbook.min_call_seconds = seconds
+        books = getattr(self.radio, "all_logbooks", None)
+        for logbook in (books() if callable(books) else (self.radio.logbook(),)):
+            if logbook is not None:
+                logbook.min_call_seconds = seconds
 
     def log_last_qso(self) -> None:
         """Taste „QSO loggen“: zuletzt gehörte Station nach Rückfrage loggen (0.2.1.242)."""

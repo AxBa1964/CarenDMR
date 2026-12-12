@@ -63,6 +63,8 @@ class LoggedQso:
     timeslot: int = 2
     adif: bool = True              # in die ADIF-Datei geschrieben
     qrz: bool = False              # QRZ.com-Übertragung gestartet
+    network: str = "dmr"           # „ysf“: talkgroup = Reflektor (0.2.1.331)
+    room: int | None = None        # YSF-Raum (DG-ID)
 
 
 _ADIF_FIELD = re.compile(r"<([A-Za-z_]+):(\d+)(?::[A-Za-z])?>", re.IGNORECASE)
@@ -148,6 +150,16 @@ def parse_host_port(text: str) -> tuple[str, int]:
     return host, port
 
 
+def mode_and_comment(network: str, talkgroup: int, timeslot: int, room: int | None = None) -> tuple[str, str]:
+    """(Betriebsart, Kommentar): DMR mit TG/Zeitschlitz, YSF als C4FM mit Reflektor und Raum (0.2.1.331)."""
+    if network == "ysf":
+        comment = f"CarenDMR YSF {int(talkgroup or 0):05d}"
+        if isinstance(room, int):
+            comment += f" Raum {room}"
+        return "C4FM", comment
+    return "DMR", f"CarenDMR BrandMeister TG {int(talkgroup or 0)} TS{int(timeslot or 0)}"
+
+
 def adif_header_and_record(adif_text: str) -> tuple[str, str]:
     header, _sep, record = adif_text.partition("<EOH>")
     return header + "<EOH>", record
@@ -160,9 +172,11 @@ class DigiLogbook:
                  station_callsign: Callable[[], str] | None = None,
                  qrz: QrzLogbookService | None = None,
                  adif_udp: AdifUdpService | None = None,
-                 run_async: Callable[[Callable[[], None]], None] | None = None) -> None:
+                 run_async: Callable[[Callable[[], None]], None] | None = None,
+                 network: str = "dmr") -> None:
         self.root = Path(project_root)
         self.history = history
+        self.network = network          # „ysf“: Historie nach Rufzeichen, C4FM im ADIF (0.2.1.331)
         config = self.root / "config"
         self.udp_path = config / UDP_FILE
         self.qrz_path = config / QRZ_FILE
@@ -234,7 +248,14 @@ class DigiLogbook:
                 at = datetime.strptime(date + time_on, "%Y%m%d%H%M%S").replace(tzinfo=timezone.utc)
             except ValueError:
                 continue
-            tg = re.search(r"TG (\d+) TS(\d)", record.get("COMMENT", ""))
+            comment = record.get("COMMENT", "")
+            tg = re.search(r"TG (\d+) TS(\d)", comment)
+            ysf = re.search(r"YSF (\d+)(?: Raum (\d+))?", comment)
+            if ysf is not None or record.get("SUBMODE", "").upper() == "C4FM":
+                result.append(LoggedQso(call.upper(), at.isoformat(), 0, record.get("NAME", ""), "",
+                                        record.get("COUNTRY", ""), int(ysf.group(1)) if ysf else 0, 0, True,
+                                        False, "ysf", int(ysf.group(2)) if ysf and ysf.group(2) else None))
+                continue
             result.append(LoggedQso(call.upper(), at.isoformat(), 0, record.get("NAME", ""), "",
                                     record.get("COUNTRY", ""), int(tg.group(1)) if tg else 0,
                                     int(tg.group(2)) if tg else 2, True, False))
@@ -263,7 +284,7 @@ class DigiLogbook:
         if qso_at.tzinfo is None:
             qso_at = qso_at.replace(tzinfo=timezone.utc)
         return self._start_qrz(entry.source_id, entry.callsign, own, qso_at, entry.worked_at,
-                               entry.talkgroup, entry.timeslot)
+                               entry.talkgroup, entry.timeslot, network=entry.network, room=entry.room)
 
     def _load_station_callsign(self) -> str:
         from carendmr.application.station_settings_service import StationSettingsService
@@ -302,13 +323,13 @@ class DigiLogbook:
             summaries = self.history.list_station_summaries(limit=max(limit * 4, 100))
             real = None
             if minimum > 0:
-                real = {entry.source_id for entry in self.history.list_recent(limit=5000)
-                        if entry.duration_seconds >= minimum}
+                real = {entry.source_id or entry.callsign for entry in self.history.list_recent(limit=5000)
+                        if entry.duration_seconds >= minimum}       # YSF: ohne DMR-ID nach Rufzeichen
         except Exception as error:
             _log.warning("Logbuch: Historie nicht lesbar: %s", error)
             return ()
         return tuple(s for s in summaries
-                     if (real is None or s.source_id in real or s.worked) and allowed(s))[:limit]
+                     if (real is None or (s.source_id or s.callsign) in real or s.worked) and allowed(s))[:limit]
 
     def qrz_logid(self, summary) -> str:
         if not summary.worked_at or not summary.callsign:
@@ -390,9 +411,13 @@ class DigiLogbook:
         self._drop_journal(entry)
         self._drop_adif(entry)
         still = [e for e in self.logged_qsos() if e.callsign == entry.callsign]
-        if not still and entry.source_id > 0:
+        if not still:
             try:
-                self.history.set_worked(entry.source_id, False)
+                if entry.source_id > 0:
+                    self.history.set_worked(entry.source_id, False)
+                forget = getattr(self.history, "set_worked_callsign", None)      # YSF (0.2.1.331)
+                if forget is not None:
+                    forget(entry.callsign, False)
             except Exception as error:
                 _log.warning("„gearbeitet“ nicht zurückgesetzt: %s", error)
         if self._station_info is not None:
@@ -466,13 +491,16 @@ class DigiLogbook:
     def _check(self, summary) -> str:
         callsign = str(summary.callsign or "").strip().upper()
         if not is_callsign(callsign):
-            raise LogbookError("Ohne Rufzeichen kann nicht geloggt werden (nur DMR-ID bekannt).")
+            raise LogbookError("Ohne Rufzeichen kann nicht geloggt werden (nur DMR-ID bekannt)."
+                               if self.network != "ysf" else "Kein gültiges Rufzeichen – nicht geloggt.")
         return callsign
 
     def _adif(self, summary, callsign: str, own: str, qso_at: datetime) -> str:
+        submode, comment = mode_and_comment(self.network, summary.last_talkgroup, summary.last_timeslot,
+                                            getattr(summary, "room", None))
         return build_adif(callsign=callsign, station_callsign=own, qso_at=qso_at,
                           talkgroup=summary.last_talkgroup, timeslot=summary.last_timeslot,
-                          name=summary.name, country=summary.country)
+                          name=summary.name, country=summary.country, submode=submode, comment=comment)
 
     def _append_file(self, adif_text: str) -> None:
         header, record = adif_header_and_record(adif_text)
@@ -514,10 +542,12 @@ class DigiLogbook:
         udp, udp_ok = "", False
         if adif and self.udp_enabled():
             try:
+                submode, comment = mode_and_comment(self.network, summary.last_talkgroup,
+                                                    summary.last_timeslot, getattr(summary, "room", None))
                 host, port, _size = self.adif_udp.send_qso(
                     callsign=callsign, station_callsign=own, qso_at=qso_at,
                     talkgroup=summary.last_talkgroup, timeslot=summary.last_timeslot,
-                    name=summary.name, country=summary.country)
+                    name=summary.name, country=summary.country, submode=submode, comment=comment)
                 udp, udp_ok = f"{host}:{port}", True
             except AdifUdpError as error:
                 udp = str(error)
@@ -525,11 +555,14 @@ class DigiLogbook:
         qrz_started = False
         if send_qrz:
             qrz_started = self._start_qrz(summary.source_id, callsign, own, qso_at, worked_at,
-                                          summary.last_talkgroup, summary.last_timeslot)
+                                          summary.last_talkgroup, summary.last_timeslot,
+                                          network=self.network, room=getattr(summary, "room", None))
+        ysf = self.network == "ysf"
         try:
             self._journal(LoggedQso(callsign, worked_at, int(summary.source_id or 0), summary.name or "",
                                     summary.city or "", summary.country or "", int(summary.last_talkgroup or 0),
-                                    int(summary.last_timeslot or 2), bool(adif), bool(qrz_started)))
+                                    0 if ysf else int(summary.last_timeslot or 2), bool(adif), bool(qrz_started),
+                                    self.network, getattr(summary, "room", None) if ysf else None))
         except OSError as error:
             errors.append(f"Logbuch: {error}")
         _log.info("Logbuch: QSO mit %s um %s geloggt (UDP: %s, QRZ: %s)", callsign, worked_at,
@@ -578,13 +611,18 @@ class DigiLogbook:
         if qso_at.tzinfo is None:
             qso_at = qso_at.replace(tzinfo=timezone.utc)
         return self._start_qrz(summary.source_id, callsign, own, qso_at, summary.worked_at,
-                               summary.last_talkgroup, summary.last_timeslot)
+                               summary.last_talkgroup, summary.last_timeslot,
+                               network=self.network, room=getattr(summary, "room", None))
 
     def _start_qrz(self, source_id: int, callsign: str, own: str, qso_at: datetime,
-                   worked_at: str, talkgroup: int, timeslot: int) -> bool:
+                   worked_at: str, talkgroup: int, timeslot: int, *, network: str = "dmr",
+                   room: int | None = None) -> bool:
+        mode, comment = mode_and_comment(network, talkgroup, timeslot, room)
+
         def work() -> str:
             result = self.qrz.insert_dmr_qso(callsign=callsign, station_callsign=own, qso_at=qso_at,
-                                             talkgroup=talkgroup, timeslot=timeslot)
+                                             talkgroup=talkgroup, timeslot=timeslot, mode=mode,
+                                             comment=comment)
             self.history.record_qrz_log(source_id, callsign, worked_at, result.logid)
             return f"{callsign}:{result.logid}"
 

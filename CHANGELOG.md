@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.2.1.331 – DigiFunk: Logbuch, QRZ.com, Aufnahme, Mitschnitte und Sperrliste auch in YSF (C4FM)
+
+- **Netzübergreifend** (Axel 12.12.: „alles, was nicht netzspezifisch ist“): Was es bisher nur im DMR-Netz gab,
+  geht jetzt auch im YSF-Netz.
+- **Schritt 1 – Logbuch und QRZ.com:** eigene YSF-Historie nach Rufzeichen (`carendmr/digifunk/ysf_history.py`,
+  `data/digifunk_ysf_historie.json`, je Station), Name/Ort/Land aus den Kontaktdaten, „/P“ und „-7“ werden
+  abgeschnitten. QSO loggen (Taste, Diskette, Sprache, QSO-Modus, Logbuch-Seite), „gearbeitet“, Entfernung und
+  Foto über die QRZ-Abfrage. ADIF-Datei und UDP: `SUBMODE C4FM`, Kommentar „CarenDMR YSF 26200 Raum 63“;
+  QRZ.com: `mode C4FM`, gleicher Kommentar, RST 59/59. Der Reiter „Logbuch“ zeigt die QSOs beider Netze; QRZ-LOGIDs
+  stehen in beiden Historien, Löschen geht also aus jedem Netz. „Privat anrufen“ und „Auf ihre TG“ entfallen bei
+  YSF-Stationen (keine DMR-ID, Reflektor statt TG); die Rückfrage zeigt „YSF 26200“ statt „TG …“.
+  `adif_udp.build_adif`/`send_qso` und `qrz.logbook.build_dmr_adif`/`insert_dmr_qso` haben dafür die Parameter
+  Betriebsart und Kommentar (Vorgaben wie bisher, Desktop unverändert).
+- **Schritt 2 – Aufnahme und Mitschnitte:** dieselben Bausteine wie bei DMR; der YSF-Empfang geht über einen
+  Abzweig (`RxTap`) an Mitschnitte und Aufnahme, das eigene Senden kommt wie bisher über den gemeinsamen Sendeweg.
+  Dateinamen und Textmarken mit dem YSF-Rufzeichen.
+- **Schritt 3 – Sperrliste:** gesperrte Stationen sind im YSF-Netz stumm (Takt bleibt), ohne Mitschnitt und ohne
+  Eintrag in der Historie; „Zuletzt gehört“ blendet sie wie bisher aus.
+- „Kurze Durchgänge ausblenden“ gilt für die Logbücher beider Netze.
+- Tests: `tests/test_digifunk_ysf_uebergreifend_021331.py`.
+
 ## 0.2.1.330 – QRZ.com-Upload mit RST 59/59
 
 - **QRZ.com: RST gefüllt** (Axel 12.12., Bildschirmfoto QSO KK4JMW: „RST Sent/Rcvd“ leer). `build_dmr_adif` in

@@ -3528,7 +3528,9 @@ def station_lines(logbook, language: str, callsign: str, dmr_id: int = 0, *, nam
     if country:
         line = f"{line}, {country}" if line != callsign else f"{line}   {country}"
     when = when or datetime.now().strftime("%d.%m.%Y  %H:%M")
-    return [line, tr("log.dialog_when", language, tg=talkgroup, time=when) if talkgroup else when]
+    ysf = getattr(logbook, "network", "dmr") == "ysf"          # YSF: Reflektor statt TG (0.2.1.331)
+    key = "log.dialog_when_ysf" if ysf else "log.dialog_when"
+    return [line, tr(key, language, tg=talkgroup, time=when) if talkgroup else when]
 
 
 def ask_log_qso(parent, language: str, logbook, summary):
@@ -3875,6 +3877,8 @@ class LogbookPage(Page):
         self.call_button.setEnabled(can_switch and summary.source_id > 0)
         here = self.radio.channel if self.radio is not None else None
         tg = summary.last_talkgroup if summary is not None else 0
+        if getattr(summary, "network", "dmr") == "ysf":      # Reflektor, keine DMR-TG (0.2.1.331)
+            tg = 0
         self.visit_button.setText(tr("cb.talkgroup", self.language, talkgroup=tg) if tg
                                   else tr("cb.talkgroup_none", self.language))
         self.visit_button.setEnabled(can_switch and tg > 0 and not (

@@ -17,12 +17,16 @@ Rufart haben bei YSF keine Bedeutung. Empfang und Senden im DN-Modus (Senden ab
   DigiFunk einmal kurz Kopf und Ende ohne Sprache – wie der kurze PTT-Druck am
   Yaesu-Gerät, der bei pYSFReflector3 nur den Raum umschaltet und nicht ins Netz geht
   (Anleitung DL-Nordwest). Danach geht das nächste PTT gleich in den neuen Raum.
+- Netzübergreifend (0.2.1.331, Axel 12.12.): Logbuch/QRZ.com (eigene Historie nach
+  Rufzeichen, ``ysf_history``, ADIF als C4FM), Aufnahme und Mitschnitte (dieselben
+  Bausteine wie DMR, Ton über ``RxTap``) und Sperrliste (Ton gesperrter Stationen stumm).
 """
 from __future__ import annotations
 
 import logging
 import threading
 import time
+import zlib
 from collections import deque
 from pathlib import Path
 from typing import Callable
@@ -34,6 +38,52 @@ _log = logging.getLogger("carendmr.digifunk")
 DEFAULT_YSF_CHANNELS = ((26200, "DE-Deutschland", 2, "group"),)
 RECENT_KEEP = 60
 ROOM_KICK_GAP = 0.1            # Sekunden zwischen Kopf und Ende beim Raumumschalten
+
+
+def ysf_source_id(callsign: str) -> int:
+    """Feste, negative Kennung für ein YSF-Rufzeichen (Aufnahme/Mitschnitte zählen nach Quell-ID).
+
+    Negativ, damit sie nie mit einer DMR-ID verwechselt wird.
+    """
+    call = str(callsign or "").strip().upper()
+    return -(zlib.crc32(call.encode("utf-8")) & 0x7FFFFFFF) - 1 if call else 0
+
+
+class YsfActivity:
+    """Durchgang beginnt/endet – wie die Meldung des DMR-Kerns (für ``ClipRecorder``)."""
+
+    def __init__(self, active: bool, source_id: int, talkgroup: int, stream_id=None) -> None:
+        self.active = active
+        self.source_id = source_id
+        self.talkgroup = talkgroup
+        self.stream_id = stream_id
+
+
+class RxTap:
+    """Tonausgabe des YSF-Empfangs mit Abzweig: Sperrliste (stumm), Aufnahme, Mitschnitte."""
+
+    def __init__(self, output, backend: "YsfBackend") -> None:
+        self._output = output
+        self._backend = backend
+
+    def start(self) -> None:
+        starter = getattr(self._output, "start", None)
+        if callable(starter):
+            starter()
+
+    def write(self, samples) -> None:
+        backend = self._backend
+        if backend.talker_blocked():
+            self._output.write((0,) * len(samples))      # Takt halten, nichts hören
+            return
+        self._output.write(samples)
+        backend.feed_pcm(samples)
+
+    def close(self) -> None:
+        self._output.close()
+
+    def __getattr__(self, name):
+        return getattr(self._output, name)
 
 
 class YsfBackend:
@@ -56,9 +106,24 @@ class YsfBackend:
         self.hosts = hosts
         self._dmr = dmr                     # Lautstärke/Stumm/Audio-Seite gemeinsam
         self.audio = getattr(dmr, "audio", None)
-        self.logbook = None                 # Logbuch, Aufnahme, Mitschnitte: bisher nur DMR
-        self.recorder = None
-        self.clips = None
+        # Netzübergreifend (0.2.1.331): Aufnahme und Mitschnitte sind dieselben wie bei DMR
+        self.recorder = getattr(dmr, "recorder", None)
+        self.clips = getattr(dmr, "clips", None)
+        self.blocklist = None               # setzt DigiFunkRadio (Sperrliste, gemeinsam)
+        self._names: dict[int, str] = {}    # YSF-Quell-ID → Rufzeichen (Textmarken, Dateinamen)
+        self._talker_blocked = False
+        self.history = None
+        self.logbook = None
+        self._attach_lookups()
+        try:
+            from carendmr.digifunk.logbook import DigiLogbook
+            from carendmr.digifunk.ysf_history import YsfHistory
+
+            fallback = getattr(getattr(dmr, "logbook", None), "history", None)
+            self.history = YsfHistory(self.project_root, fallback=fallback)
+            self.logbook = DigiLogbook(self.project_root, self.history, network="ysf")
+        except Exception as error:          # Logbuch darf YSF nie verhindern
+            _log.warning("YSF-Logbuch nicht verfügbar: %s", error)
         self._decoder_factory = decoder_factory or self._default_decoder
         self._output_factory = output_factory or self._default_output
         if receiver_factory is None:
@@ -92,6 +157,60 @@ class YsfBackend:
     @staticmethod
     def _thread(job: Callable[[], None]) -> None:
         threading.Thread(target=job, name="digifunk-ysf", daemon=True).start()
+
+    # ------------------------------------------------------------- Abzweig (0.2.1.331)
+    def _attach_lookups(self) -> None:
+        """Rufzeichen-Suche von Aufnahme/Mitschnitten um die YSF-Kennungen erweitern."""
+        for part in (self.recorder, self.clips):
+            if part is None or getattr(part, "_ysf_wrapped", False):
+                continue
+            original = getattr(part, "callsign_lookup", None)
+            names = self._names
+
+            def lookup(source, _original=original, _names=names):
+                try:
+                    key = int(source or 0)
+                except (TypeError, ValueError):
+                    key = 0
+                if key < 0:
+                    return _names.get(key, "")
+                return _original(source) if _original is not None else ""
+
+            try:
+                part.callsign_lookup = lookup
+                part._ysf_wrapped = True
+            except Exception:
+                pass
+
+    def talker_blocked(self) -> bool:
+        return self._talker_blocked
+
+    def _is_blocked(self, callsign: str) -> bool:
+        blocklist = self.blocklist
+        if not blocklist or not callsign:
+            return False
+        try:
+            from carendmr.digifunk.ysf_history import base_callsign
+
+            return bool(blocklist.blocked(0, base_callsign(callsign)))
+        except Exception:
+            return False
+
+    def _number(self) -> int:
+        return int(self._channel.talkgroup) if self._channel is not None else 0
+
+    def feed_pcm(self, samples) -> None:
+        """Empfangener Ton → Mitschnitte und Aufnahme (wie ``RxHub`` bei DMR)."""
+        with self._lock:
+            talker = self._talker
+        source = ysf_source_id(talker) if talker else 0
+        number = self._number()
+        for call in (lambda: self.clips.on_pcm(source, number, 0, None, samples) if self.clips else None,
+                     lambda: self.recorder.add_rx(number, samples, source) if self.recorder else None):
+            try:
+                call()
+            except Exception as error:        # Abzweig darf den Empfang nie stören
+                _log.info("YSF-Abzweig: %s", error)
 
     # ------------------------------------------------------------- Bausteine
     def _default_decoder(self):
@@ -181,7 +300,7 @@ class YsfBackend:
         decoder = output = None
         try:
             decoder = self._decoder_factory()
-            output = self._output_factory()
+            output = RxTap(self._output_factory(), self)
             receiver = self._receiver_factory(
                 config, decoder=decoder, output=output, say=lambda text: _log.info("YSF: %s", text),
                 on_talker_start=self._talker_started, on_talker_end=self._talker_ended)
@@ -281,16 +400,38 @@ class YsfBackend:
 
     # ------------------------------------------------------------- Sprecher
     def _talker_started(self, talker: str) -> None:
+        blocked = self._is_blocked(talker)
         with self._lock:
             self._talker = talker
             self._talker_since = self._clock()
+            self._talker_blocked = blocked
+        if blocked or self.clips is None:
+            return
+        source = ysf_source_id(talker)
+        self._names[source] = str(talker).strip().upper()
+        try:
+            self.clips.on_activity(YsfActivity(True, source, self._number()))
+        except Exception as error:
+            _log.info("YSF-Mitschnitt: %s", error)
 
     def _talker_ended(self, talker: str, duration: float) -> None:
         number = int(self._channel.talkgroup) if self._channel is not None else 0
         room = getattr(self._receiver, "last_radio_room", None)
         with self._lock:
             self._talker = None
+            blocked = self._talker_blocked
             self._recent.appendleft((talker, number, self._wall(), float(duration), room))
+        if self.clips is not None and not blocked:
+            try:
+                self.clips.on_activity(YsfActivity(False, ysf_source_id(talker), number))
+            except Exception as error:
+                _log.info("YSF-Mitschnitt: %s", error)
+        if self.history is not None and not blocked:
+            try:
+                self.history.add_call(talker, reflector=number, duration=duration,
+                                      room=room if isinstance(room, int) else None)
+            except Exception as error:      # Historie darf den Empfang nie stören
+                _log.warning("YSF-Historie: %s", error)
 
     def _room(self) -> int | None:
         """Raum des laufenden Durchgangs aus den Funkdaten („76/DC6PZ“), sonst None (0.2.1.300)."""
@@ -299,7 +440,12 @@ class YsfBackend:
 
     def _talker_ended_silently(self) -> None:
         with self._lock:
-            self._talker = None
+            talker, self._talker = self._talker, None
+        if talker and self.clips is not None:
+            try:
+                self.clips.on_activity(YsfActivity(False, ysf_source_id(talker), self._number()))
+            except Exception:
+                pass
 
     def current(self) -> Heard | None:
         with self._lock:

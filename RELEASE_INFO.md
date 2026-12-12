@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.330
+# CarenDMR 0.2.1.331
+
+DigiFunk: Logbuch, QRZ.com, Aufnahme, Mitschnitte und Sperrliste gehen jetzt auch im YSF-Netz (C4FM).
+
+Aus 0.2.1.330:
 
 QSOs zu QRZ.com tragen jetzt RST 59/59.
 

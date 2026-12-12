@@ -291,6 +291,7 @@ TEXTS: dict[str, dict[str, str]] = {
     "log.qrz_not_ready": {"de": "QRZ.com ist nicht eingerichtet (Logbuch-Einstellungen).", "en": "QRZ.com is not set up (logbook settings)."},
     "log.dialog_title": {"de": "QSO loggen?", "en": "Log QSO?"},
     "log.dialog_when": {"de": "TG {tg}   ·   {time}", "en": "TG {tg}   ·   {time}"},
+    "log.dialog_when_ysf": {"de": "YSF {tg}   ·   {time}", "en": "YSF {tg}   ·   {time}"},
     "log.no_qsos": {"de": "Noch keine QSOs geloggt.", "en": "No QSOs logged yet."},
     "log.entry_qrz": {"de": "QRZ ✓", "en": "QRZ ✓"},
     "log.blocklist": {"de": "Sperrliste …", "en": "Block list …"},
