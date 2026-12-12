@@ -749,6 +749,38 @@ Entscheidung 04.12.2026 zur Ersteinrichtung: **eigene Bildschirmtastatur** in Di
   Mikrofontasten jetzt schon angeschlossen werden (nur Schalter gegen GND). SPI muss am
   Pi ausgeschaltet bleiben, sonst sind GPIO7–11 belegt.
 
+### Mikrofon an RJ45 mit Yaesu-Belegung (Recherche 12.12.2026, ersetzt RT95 als Ziel)
+
+Belegung der Mikrofonbuchse laut **FTDX10 Operating Manual, S. 10** „Microphone, Headphone, Key,
+Keyer and FH-2 Connections“ (Zeichnung, **Ansicht von vorn auf die Buchse**, Rastnase links,
+Pin 1 oben, Pin 8 unten). Das FT-991A-Handbuch („Plug/Connector Pinout Diagrams“) nennt dieselben
+Signale in derselben Reihenfolge. Quelle: Handbuch-Kopie rcqsl.com/manuals/19.pdf (nicht ins Repo,
+fremdes Werk).
+
+| Pin | Signal | Verwendung am Pi 5 (Vorschlag, nach „jetzt umsetzen“) |
+|---|---|---|
+| 1 | DOWN | GPIO mit Pull-up nach 3V3 (später, Kanal runter) |
+| 2 | UP | GPIO mit Pull-up nach 3V3 (später, Kanal hoch) |
+| 3 | +5V | Versorgung Mikrofon vom Pi (M-70: 15 mA) |
+| 4 | MIC GND | Masse der Soundkarte (Ton) |
+| 5 | MIC | über Relais (NO) und Koppelkondensator an den MIC-Eingang |
+| 6 | PTT | GPIO mit Pull-up 4,7–10 kΩ nach **3V3**, gedrückt = nach Masse |
+| 7 | GND | Masse (PTT, +5V) |
+| 8 | FAST | nicht genutzt |
+
+- PTT gegen Masse: laut FT-991A-Wiki (rfrht/FT-991A) schaltet Pin 6 nach Masse auf Senden –
+  am eigenen Mikrofon mit dem Durchgangsprüfer bestätigen.
+- **M-70** laut eigenem Handbuch (rcqsl.com/manuals/22.pdf): Kondensatormikrofon, 5,0 V ±10 %,
+  15 mA typ., 600 Ω, Empfindlichkeit −60 dB (0 dB = 1 V/Pa), Low-Cut-Schalter (340 Hz).
+  Hat eine **LOCK-Taste** (PTT rastet ein) → TX-Zeitlimit greift wie gewohnt. Läuft laut Liste
+  am FTDX10 und FT-991/A, also gleiche Belegung.
+- **SSM-75E** (Handmikrofon FTDX10): eigene Belegung nicht gefunden; gehört zum FTDX10, daher
+  dieselbe Buchse. Tasten P1–P4 werden über die Buchse nicht einzeln geführt (nur UP/DOWN/FAST).
+- Die RJ45-Buchse in der Front ist eine Platine mit 1:1 durchgeführten Pins (siehe „RJ45-Buchse
+  Mikrofon“ oben) – die RT95-Belegung weiter unten gilt dafür nicht mehr.
+- Relais HW-482 (= KY-019), aktiv high, schaltet mit 3,3 V (Probe Axel 12.12.):
+  NC = eingebaute Kapsel, COM = MIC-Eingang Soundkarte, NO = Pin 5. Masse nicht schalten.
+
 ### Handmikrofon RT95 (Recherche 04.12.2026)
 
 **Typ laut Nutzer 06.12.2026: QHM-05**, steckt und arbeitet am RT95 des Nutzers – damit gilt
