@@ -179,7 +179,7 @@ Ohne Strom und beim Booten ist immer die eingebaute Kapsel dran.
 | 2 | UP | frei (später GPIO8, Pin 24 – vorher Pegel messen) |
 | 3 | +5V | Pi **Pin 4** (5 V) |
 | 4 | MIC GND | Masse der Mikrofonleitung zur Soundkarte (Schirm/Hülse des Klinkensteckers) |
-| 5 | MIC | Kondensator **4,7 µF ungepolt** (bipolar oder Folie, 1–10 µF geht) → Relais **NO** |
+| 5 | MIC | Kondensator **1–10 µF** (Axel: 1 µF; Elko-Polung siehe unten) → Relais **NO** |
 | 6 | PTT | Pi **Pin 22** (GPIO25) + 10 kΩ nach 3V3 (Pin 17) |
 | 7 | GND | Pi **Pin 39** (GND) |
 | 8 | FAST | frei |
