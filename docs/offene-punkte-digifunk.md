@@ -14,17 +14,10 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 ## 1. Pi-Tests (Nutzer)
 
-- [ ] **0.2.1.309 Passwort zeigen:** Menü → Logbuch → Logbuch-Einstellungen → „QRZ-Schlüssel eingeben/ändern“: „Zeigen“ antippen → Klartext, nochmal → Punkte?
-- [ ] **0.2.1.308 Wünsche 1–4:** Senden → läuft „▲ sendet 0:00 …“ mit? Spektrum-TGs: TG wählen, „Nach oben/unten“ →
-      Balken in neuer Reihenfolge? Diskette oben neben ● → Rückfrage, QSO im Logbuch? „Zuletzt gehört“ wischen (bis 30),
-      Doppeltippen auf die Uhr → Verlauf im Vollbild, „Zurück“; einfaches Tippen wechselt weiter ohne Verzögerung?
-Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.venv/bin/python main.py --digifunk`.
-
 - [ ] **0.2.1.303 YSF wie am Funkgerät:** Meine Gruppen im YSF-Netz ohne Zeitschlitz/Gruppe/Privat, Knopf „Raum …“?
       „Neu …“ → Weltliste „GB“; 26200 neu → Raum 63 vorausgewählt, anderer Reflektor → „Ohne Raum“? **Raumwechsel**
       im Wasserfall (blauer Rahmen) → Raum 76 hören, keine Aussendung im Dashboard, erstes PTT in Raum 76, „zurück“ →
       Raum 63, unbekannt „Raum ?“, nach Neustart derselbe Raum?
-- [ ] **0.2.1.301 Tastatur:** Eingaben (Funkfreunde, Logbuch) nur mit der dunklen DigiFunk-Tastatur, USB-Tastatur geht?
 - [ ] **0.2.1.300 Raum beim Sprecher:** an 26200: „▶ DC6PZ  Raum 76 …“ oben, „Zuletzt gehört“ mit „(Raum 76)“,
       Raum im Spektrum sofort grün?
 - [ ] **0.2.1.299 Automatik und Netz:** im YSF-Netz spricht jemand auf dem Hauskanal → Meldung „… Hinwechseln?“,
@@ -37,86 +30,8 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       Stimme kommt sauber zurück, Modulation sehr gut. Offen nur: in Raum 63 sprechen, erscheint DK7EE dort?
 - [ ] **0.2.1.290 YSF in DigiFunk:** Taste „Netz“ → „Netz: YSF“, FAV 1 = 26200 DE-Deutschland, oben „YSF · verbunden“?
       Ton auf der Unitek, „spricht“/„zuletzt gehört“ mit Rufzeichen? Zurück mit „Netz“ → DMR geht wieder (Ton frei)?
-- [ ] **0.2.1.288 Hauskanal-Kennzeichen:** Spektrum-TGs: Hauskanal mit Haus vorn und grünem Rand, „melden“ mit Glocke – beim Blättern gut zu sehen?
-- [ ] **0.2.1.287 Wechsel/Stumm:** Spektrum-TGs: „Wechsel: sofort“ → Balken antippen wechselt ohne Frage?
-      Stumm, dann FAV oder Spektrum → Ton wieder da? Stumm + Hauskanal-Sprung → bleibt stumm, kurzer Piep?
-- [ ] **0.2.1.286 TG-Wächter:** Spektrum-TGs: Nordharz „melden“, eine TG „Hauskanal“. Spricht dort jemand > 3 s:
-      Meldung (und Sprache)? Hauskanal: wechselt hin, wenn eigener Kanal ruhig, und bleibt? „zurück“ geht zurück?
-- [ ] **0.2.1.285 Neustart nach Update:** beim nächsten Update: Rückfrage „jetzt neu starten?“ kommt; Ja startet neu?
-      (Bei Nein: Knopf „DigiFunk neu starten“ unten auf der Seite Updates.)
-- [ ] **0.2.1.284 Spektrum-Knopf:** Menü → Aktivität: „Spektrum-TGs …“ mit Balken-Symbol, fällt auf?
-- [ ] **0.2.1.283 Textmarken:** Aufnahme mit mehreren Stationen; `Mitschnitte/Aufnahme_….txt` mit der WAV auf den PC,
-      in Audacity Datei → Importieren → Textmarken: je Durchgang eine Marke mit Uhrzeit, Rufzeichen, TG an der richtigen Stelle?
-- [ ] **0.2.1.282 Lämpchen:** „● 18 ms“ steht direkt hinter „DMR · verbunden“? Bei Verbindungsfehler bleibt die Ansicht ganz?
-- [ ] **0.2.1.281 Aktivität-Zeilen:** Menü → Aktivität: Zeilen zweizeilig, gelber Rahmen ganz sichtbar, nichts unter den Knöpfen?
-- [ ] **0.2.1.280 Aufnahme ohne Hakeln:** roter Knopf, ein QSO mitschneiden, anhören: läuft die Sprache jetzt flüssig?
-      Pausen zwischen den Durchgängen kurz (höchstens 1 s)?
-- [ ] **0.2.1.279 TG-Namen:** TG eintippen (z. B. 2358) → „TG 2358 London“? Spektrum-Balken antippen → Name da?
-      Einstellungen → Einrichtung: „TG-Liste aktualisieren (… · Datum)“ zeigt Anzahl und heutiges Datum?
-- [ ] **0.2.1.215–218 Hauptansicht, Rest:** Leertaste als PTT, Ziffernfeld, Sprache umschalten, letzte TG nach Neustart.
-- [ ] **0.2.1.221 Menüseiten:** Mikrofon-Test-Spitze, Lautsprecherwahl (Update: Pi 06.12. ok; Neustart → 0.2.1.253).
-- [ ] **0.2.1.223 Ersteinrichtung + Autostart:** Menü → System → Ersteinrichtung einmal durchgehen;
-      Autostart ein, Pi neu starten – startet DigiFunk? (`~/.config/autostart/digifunk.desktop`)
-- [ ] **0.2.1.224 Installationsskript:** am Pi einmal `bash packaging/install_digifunk.sh` – Ausgabe melden.
-- [ ] **0.2.1.225 Bedienfeld, Rest:** Lernmodus, Tasten 5–7.
-- [ ] **0.2.1.226 Drehregler/Startsperre:** Menü: Drehen wandert, kurz wählt, Doppelklick zurück; zweiter Start → „läuft schon“.
-- [ ] **0.2.1.228 „Tasten belegen“, FAV:** je Taste eine Zeile „R1 | kurz: FAV 1 | lang: –“,
-      Drehrichtung/Werkseinstellung klein unten; Lernmodus meldet „R2 · lang“; überall „FAV“.
-- [ ] **0.2.1.229 Schieberegler:** Lautstärke/Mikrofon antippen/ziehen; Drehregler: markieren,
-      Drücken (grüner Rand), Drehen stellt, Drücken = fertig.
-- [ ] **0.2.1.234 AGC-Pegel:** AGC ein/aus ungefähr gleich laut, Lautstärke wirkt, leise/laute Stationen gleich?
-      Sonst „lauter/leiser“ melden (`AGC_REFERENCE_RMS` in `digifunk/rx_output.py`, Startwert 2250).
-- [ ] **0.2.1.235 Sprachassistent „Hey Digi“:** (Pi 06.12.: Befehle gehen.) Offen: Quittung per Sprache hörbar?
-      Fehlauslösungen? Einrichtung: `bash packaging/install_digifunk.sh --sprache`, Pi-Abschnitt 10.
-- [ ] **0.2.1.242 QSO loggen per Taste/Sprache:** Taste mit „QSO loggen“ belegen, drücken → Rückfrage → geloggt?
-      „Hey Digi, QSO loggen“ – versteht Vosk „loggen“ (sonst „Logbuch“ probieren)? Bildschirmtastatur im Logbuch.
-- [ ] **0.2.1.243 Vorwarnung Sendezeit:** Test mit `tx_safety_limit_seconds` 30 → nach 20 s Doppelton, „noch 10 s“?
-- [ ] **0.2.1.244 Kurze Durchgänge:** kurz angetastete fehlen in „Zuletzt gehört“? Einstellung „unter 1/2/3 s“ wirkt?
-- [ ] **0.2.1.245 Rückruf:** „Privat anrufen“, „Auf ihre TG“, „Station eingeben …“ – Ruf kommt an, „zurück“ geht?
-- [ ] **0.2.1.246 Rückruf per Sprache:** „Hey Digi, ruf Delta Oscar …“ – versteht Vosk ICAO, mehr Fehlerkennungen?
-- [ ] **0.2.1.247 Funkrunden:** Testrunde in 7 Min. mit 5 Min. Erinnerung: Erinnerung, Umschalten (nicht senden),
-      „zurück“ zum vorigen Kanal? Pi-Uhrzeit vorher mit `timedatectl` prüfen.
-- [ ] **0.2.1.248 Aufzeichnen:** Testrunde mit „Aufzeichnen: 30 Min.“: „● Aufnahme“ erscheint, Taste beendet,
-      WAV in `Mitschnitte/` sauber, eigene Stimme drin und Pegel passend?
-- [ ] **0.2.1.249 Mehr zur Station:** Beim Empfang zweite Zeile „noch nicht gearbeitet“ + Hinweis; nach QSO loggen
-      „✓ gearbeitet“. Logbuch → Einstellungen: QRZ-Abfrage und Locator eintragen → Entfernung/Richtung plausibel?
-      Liefert QRZ.com mit deinem Abo den Standort?
-- [ ] **0.2.1.250 Verbindungsüberwachung:** Netz 1 Min. trennen → „Verbindung verloren …“, danach „Wieder verbunden“?
-- [ ] **0.2.1.251 Pakete:** speichern/laden, USB-Stick, Gerät sichern/laden, Paket in Carens Box einspielen?
-- [ ] **0.2.1.252 Tastengriff zum Desktop:** R1 + R6 Pi 06.12. ok; offen nur Strg+Alt+D an der USB-Tastatur.
-- [ ] **0.2.1.253 Neustart/Herunterfahren:** geht jetzt, oder Meldung mit Grund? Ggf. Pi-Anleitung Abschnitt 16.
-- [ ] **0.2.1.254 Gerätebetrieb:** (Pi 06.12. ok) Offen: Schalter aus → Desktop + Autostart, wieder ein → nur DigiFunk?
-- [ ] **0.2.1.241 Kachel-Menü:** Menü als 4×2 Kacheln mit Symbolen, Kopfzeile mit Status. Drehen wandert
-      Kachel für Kachel, Drücken öffnet; Pfeil hoch/runter springt eine Reihe. Lesbar, Farben ok?
-- [ ] **0.2.1.240 Logbuch:** geloggtes QSO in `data/digifunk_qsos.adi`, per UDP und bei QRZ.com angekommen?
-- [ ] **0.2.1.230 Systeminfo:** WLAN/Signal, Speicher, Karte, CPU-Temperatur, Laufzeit, Pi-Modell, Pi OS stimmen?
-- [ ] **0.2.1.256 Oberfläche:** Hauptansicht ganz sichtbar? System/Einstellungen/Logbuch linksbündig ok? Einzelne Knöpfe anders?
-- [ ] **0.2.1.257 Sperrliste:** Logbuch → „Sperren“: Station stumm, „Gesperrte Station sendet“, nicht in „Zuletzt gehört“?
-- [ ] **0.2.1.258 Klangregler:** Audio → Höhen/Tiefen: besser verständlich, kein Knacken, keine Verzerrung?
-- [ ] **0.2.1.259 Nachtbetrieb:** Beginn in 2, Ende in 5 Min.: leiser, dunkler, danach wie vorher? Fehlertext „nicht gedimmt“ melden.
-- [ ] **0.2.1.260 Ampel:** Statusleiste „● 42 ms“ grün? WLAN kurz trennen → gelb/rot mit Grund, danach wieder grün?
-- [ ] **0.2.1.261 Mitschnitte:** Taste mit „Nochmal hören“ belegen: letzter Durchgang sauber? Audio → Mitschnitte → Abspielen/Stopp.
-- [ ] **0.2.1.262 Serverwechsel:** Einstellungen → ein; in `brandmeister.local.json` testweise master1 eintragen: Anmeldung ok, TGs kommen? (Analyse A5)
-- [ ] **0.2.1.263 Beobachten:** Pi 07.12.: Meldung kommt; Feed läuft dauernd ohne Haken, RAM 6,8 von 8 GB frei, Karte 47 von 58 GB frei.
-      Offen nur: CPU-Temperatur nach Stunden (Systeminfo).
-- [ ] **0.2.1.264 Standort:** Einstellungen → Locator eintragen, DigiFunk neu starten; erscheint die Station auf aprs.fi oder im BM-Dashboard mit Standort? (Analyse A19)
-- [ ] **0.2.1.265 Scanner:** Favoriten → Aktivität: stimmt die Anzeige mit dem BM-Dashboard? Scanner ein: springt hin, nach Stille zurück, verpasst wie viel vom Anfang? Stört er beim eigenen QSO?
-- [ ] **0.2.1.267 Rauschfilter:** Audio → Sende-Rauschfilter ein; mit Lüfter/Radio im Raum auf TG 9990 sprechen, ein/aus vergleichen: Rauschen weg, Stimme natürlich, Anfang nicht abgeschnitten?
-- [ ] **0.2.1.268 Bluetooth:** Einstellungen → Bluetooth-Headset: Suchen, Verbinden klappt? Headset unter Audio wählbar, Ton (Papagei 9990)? Taste ein → sendet, nochmal → aus?
-- [ ] **0.2.1.278 Spektrum:** Reiter 2 links unten → Balken je Meine-Gruppen-TG; spricht jemand > 3 s, wird der Balken
-      grün und klingt danach ab? Stimmt das mit dem BM-Dashboard? Antippen → „Auf TG … wechseln?“ → wechselt?
-      Menü → Aktivität → „Spektrum-TGs …“: TG hinzufügen/entfernen; Zahlen hochkant lesbar? Pi-Last bei offenem Reiter?
-- [ ] **0.2.1.277 Menü in zwei Ebenen:** alle Kacheln öffnen; Zurück eine Ebene hoch, Drehregler lang → Hauptansicht?
-      (Ältere Tests nennen alte Wege: „System → Einstellungen“ = jetzt Einstellungen → Sprachhilfe/Anzeige/…)
-- [ ] **0.2.1.276 Funkfreunde:** Hinzufügen mit Namensvorschlag; „ist online“ mit „Hinwechseln“, 🔕 → still?
-- [ ] **0.2.1.275 Aufnahme-Knopf:** Stopp → „gespeichert“, Datei mit beiden Seiten, ohne Raumgeräusch dazwischen?
-- [ ] **0.2.1.274 TG-Ansage:** Quittung „Sprache“ → beim TG-Wechsel „TG … Name“ hörbar, stört nicht beim Empfang?
-- [ ] **0.2.1.273 Beobachten:** „Hinwechseln: TG …“ wechselt, „zurück“ zurück; „Ändern …“ korrigiert den Eintrag?
-- [ ] **0.2.1.272 Hauptansicht:** bleibt sie nach Beobachten-Meldungen und Menü → zurück ganz sichtbar?
-      FAV ohne Nummer; Knopf „TG …“ → Ziffernfeld → wechselt?
-- [ ] **0.2.1.271 Eingaben:** Beobachten/Sperren/Rückruf: tippt „do4adk“ als „DO4ADK“? Funkrunde/Nachtbetrieb:
-      Uhrzeit „__:__“, nur Ziffern, „1900“ → 19:00? Web: Rufzeichen groß, TG-Feld am Handy mit Ziffernfeld?
-- [ ] **0.2.1.269 Web-Verwaltung:** Pi 07.12.: Verbindung und Kennwort ok. Offen: TG wählen, Favorit anlegen – kommt am Gerät an? `.local`-Name geht?
+
+Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.venv/bin/python main.py --digifunk`.
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
