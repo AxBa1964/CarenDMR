@@ -215,6 +215,9 @@ Offen aus YSF: YSF Direct zu BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mit
       Offen: FN, FUNC; **Doppelklick, Kombinationen** (s. Idee 21); F5 Info/F6 Wer war das? melden nur „Kommt später“.
 - [ ] **Display-Helligkeit:** am Pi 11.12. geprüft – kein `/sys/class/backlight`, `ddcutil` „DDC communication failed“
       (MPI7002), nur Schalter Backlight → per Software nicht regelbar; dunkler nur als Bild-Abdunkeln (Nachtbetrieb).
+- [ ] **Reiter „Logbuch“: auch „Privat anrufen“ und „Beobachten“** (Axel 12.12.; Reiter gefallen „sehr gut“), unter
+      „An QRZ.com senden“; „Sperren“ bleibt nur in der Empfangshistorie. QSOs von vor 0.2.1.317 haben keine DMR-ID →
+      über die Kontaktdaten suchen. Wartet auf „jetzt umsetzen“.
 - [ ] **Logbuch neu (0.2.1.317/319) prüfen:** Menü → Logbuch: echte Reiter „Empfangshistorie“ / „Logbuch“ gut erkennbar? „QSO loggen“ (auch
       Diskette) → große Rückfrage mit Name, Ort, Locator, Land, TG, Uhrzeit, Haken ☑ QRZ.com / ☑ ADIF-Datei – Haken
       abwählen wirkt? Reiter „Logbuch“: alle geloggten QSOs, „An QRZ.com senden“ nur dort; „Sperrliste …“ öffnet;
