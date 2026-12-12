@@ -195,6 +195,19 @@ Ohne Strom und beim Booten ist immer die eingebaute Kapsel dran.
 | Stift **+** | Pi **Pin 4** (5 V) |
 | Stift **−** | Pi **Pin 39** (GND) |
 
+**Die zwei 10-kΩ-Widerstände liegen nie in der Leitung**, sondern jeweils quer von der Leitung weg
+(Frage Axel 12.12.): Die Leitung selbst ist ein normaler Draht.
+
+```text
+RJ45-Stift 6 ──── Draht ────┬──── Pi Pin 22 (GPIO25)
+                            └─[10 kΩ]── Pi Pin 17 (3,3 V)
+
+Relais S ──────── Draht ────┬──── Pi Pin 37 (GPIO26)
+                            └─[10 kΩ]── Pi Pin 39 (GND)
+```
+
+Also zwei Widerstände insgesamt: einer an der PTT nach 3,3 V, einer am Relais nach GND.
+
 Masse wird **nicht** geschaltet: Kapsel-Minus, RJ45-Stift 4 und die Hülse des Soundkarten-Steckers
 liegen zusammen. Praktisch: ein Stück Klinkenkabel (3,5 mm) für die rote Buchse abschneiden – Spitze → COM,
 Hülse → Masse; der Ring bleibt frei.
