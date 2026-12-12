@@ -214,6 +214,8 @@ Noch offen: Maße der Teile am Gerät messen.
   `lautsprecher_*_2026-12-07.jpg`, `rj45_*_2026-12-07.jpg`
   (Handskizze zu Entwurf 2, am 07.12. erneut geschickt) und
   `display_elecrow_rueckseite_2026-12-07.jpg` (Rückseite Rev3.3, Anschlüsse).
+  Foto der fertigen Front mit Tastenfeld: `frontblende_foto_tasten_2026-12-12.jpg` (Vorlage für das
+  Tastenbild im DigiFunk Studio).
 - **Display-Maße, gemessen vom Nutzer 07.12.** (Skizze `display_masse_skizze_2026-12-07.jpg`;
   Elecrow hat keine Maßzeichnung, Handbuch nennt nur 165 × 133 mm):
   - Glas 165 × 100 mm; Platine 117 mm hoch, 2,8 mm dick; Glas + Platine 9 mm dick.

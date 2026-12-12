@@ -71,7 +71,11 @@ Keine offenen Fehler.
 - [ ] **DigiFunk Studio, Stufen 3–4** (Konzept `docs/DIGIFUNK_WEBAPP_KONZEPT.md`, Stufe 1 in 0.2.1.337,
       Stufe 2 in 0.2.1.338): 3 Logbuch-Tabelle, Statistik, Karte (OSM ok, 12.12.), Aufnahmen, Codeplug-Import
       (**offen: welche Handfunk-Software? Beispieldatei**), Abgleich mit dem Desktop, Strg+K; 4 Mithören im Browser,
-      System-Seite. Tastenbild: echte Lage der Tasten am Gehäuse (heute Kacheln in Aufdruck-Reihenfolge).
+      System-Seite.
+- [ ] **Studio: Tastenbild wie die echte Front** (Foto 12.12., `hardware/digifunk/frontblende_foto_tasten_2026-12-12.jpg`):
+      links senkrecht Ein/Aus (fest), Stumm, REC; Mitte Display; rechts oben Drehregler mit LEDs RX/TX, daneben
+      zwei Spalten ◀ ▶ / − + / Diskette Herz; darunter 5 × 3: F1 F2 F3 DMR YSF · F4 F5 F6 FN AGC · F7 F8 F9 FUNC PTT.
+      Taste anklicken → kurz/lang wählen; PTT, Ein/Aus und Drehregler fest (grau). Tischaufbau weiter als Liste.
       Hinweis: Als App installieren (PWA) geht nur über HTTPS – im Heimnetz mit HTTP nicht; Lesezeichen auf dem
       Startbildschirm geht.
 - [ ] **Recherche DE-Reflektoren mit Räumen (07.12.):** nur 26200 hat eine Raum-Schnittstelle (54 Räume); viele
