@@ -786,7 +786,8 @@ class KeysPage(Page):
         options = [(a.value, self.option_text(a, skip=(button, press))) for a in ASSIGNABLE_ACTIONS]
         dialog = ChoiceDialog(self, self.language,
                               tr("keys.choose", self.language, slot=self.slot_text(button, press)),
-                              options, current.value)
+                              options, current.value,
+                              hint=tr("keys.choose_hint", self.language, action=self.action_text(current)))
         dialog.exec()
         if dialog.choice:
             from carendmr.digifunk.actions import parse_action

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1.321 – DigiFunk: Listen mit dem Finger schieben, Auswahl mit Überschrift
+
+- **Listen mit dem Finger schieben** (Pi 12.12.: in „Funktion wählen“ und „Tasten belegen“ ging nur der Drehregler):
+  Statt Qt-`QScroller` wertet jetzt ein eigener Filter (`_DragScroll` in `digifunk/dialogs.py`) das Ziehen aus –
+  auch wenn der Finger auf einem Knopf aufsetzt. Ab 14 Pixel Bewegung wird geschoben und der Knopf löst danach
+  nicht aus; kurzes Antippen bleibt ein Klick. Gilt für alle Listen aus `make_scroll`.
+- **„Funktion wählen“ sagt, worum es geht:** Seit 0.2.1.318 im Vollbild ist die Seite dahinter nicht mehr zu sehen.
+  Kopfzeile jetzt „Taste DMR · kurz: Funktion wählen“, rechts „Jetzt belegt mit: …“.
+- **Liste springt auf die aktuelle Belegung**, ungefähr in die Bildmitte – kein Suchen mehr.
+- Tests: `tests/test_digifunk_finger_schieben_021321.py`.
+
 ## 0.2.1.320 – DigiFunk: Logbuch passt wieder aufs Display
 
 Pi-Test Axel 12.12.2026: Reiter „sehr gut erkennbar“, aber die drei Knöpfe unten (Sperrliste, Logbuch-Einstellungen,

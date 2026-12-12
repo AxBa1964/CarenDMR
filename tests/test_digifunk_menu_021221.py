@@ -402,7 +402,7 @@ def test_keys_page_assigns_and_resets(qt, tmp_path, monkeypatch):
     assert page.slot_buttons[("L1", "short")].text() == "kurz: Menü"
 
     class Choice:
-        def __init__(self, _parent, _lang, _title, options, current):
+        def __init__(self, _parent, _lang, _title, options, current, hint=""):
             assert ("ptt", "Senden") not in options       # PTT nicht belegbar
             assert current == "hotlist_1"
             self.choice = "mute"

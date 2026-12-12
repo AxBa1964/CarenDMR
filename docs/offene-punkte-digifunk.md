@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 11.12.2026,
-Version 0.2.1.320. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.321. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
@@ -196,8 +196,8 @@ Offen aus YSF: YSF Direct zu BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mit
       Stiftleisten, PAM8302. Offen: Kippsicherheit, Lüftung.
 - [ ] **Gehäuse-Tasten** (0.2.1.312–316): am Gerät 11.12. ✔ GPIO-Test, REC, Stumm, TG vor/zurück, lauter/leiser, F1–F4.
       **Prüfen 0.2.1.313–316:** AGC (Meldung, „AGC“ im Status), Herz (Station in Funkfreunde, ohne Melden), DMR/YSF
-      direkt, Diskette = QSO loggen, „Tasten belegen“ nur Gehäuse-Tasten, „Funktion wählen“ mit „(F9 · lang)“ und mit dem
-      Finger schiebbar, Seiten per Taste (F9 lang → „Seite: Aktivität“, Zurück → Hauptansicht), Listen nicht mehr
+      direkt, Diskette = QSO loggen, „Tasten belegen“ nur Gehäuse-Tasten, „Funktion wählen“ (0.2.1.321: mit dem Finger
+      schiebbar, auch auf Knöpfen; Kopf „Taste … · kurz: Funktion wählen“ + „Jetzt belegt mit“; springt mittig auf die Belegung), Seiten per Taste (F9 lang → „Seite: Aktivität“, Zurück → Hauptansicht), Listen nicht mehr
       seitlich schiebbar; Ausguck/Funkfreunde „DO4ADK   Andreas, Ort (Locator)“;
       Einstellungen → Anzeige → „LED-Helligkeit“ (100/60/30/15/5 %, wirkt sofort, flackerfrei?); F5–F9, Griff F1 + F9 5 s.
       Offen: FN, FUNC; **Doppelklick, Kombinationen** (s. Idee 21); F5 Info/F6 Wer war das? melden nur „Kommt später“.

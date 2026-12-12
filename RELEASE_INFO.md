@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.320
+# CarenDMR 0.2.1.321
+
+Listen lassen sich mit dem Finger schieben; „Funktion wählen“ nennt Taste und Belegung und springt auf sie.
+
+Aus 0.2.1.320:
 
 DigiFunk: Logbuch-Seite niedriger, die Knöpfe unten sind wieder ganz sichtbar.
 

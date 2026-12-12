@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Callable
 
-from PySide6.QtCore import QEvent, QObject, QSize, Qt
+from PySide6.QtCore import QEvent, QObject, QSize, Qt, QTimer
 from PySide6.QtGui import QKeyEvent
 from PySide6.QtWidgets import (
     QDialog,
@@ -19,8 +19,6 @@ from PySide6.QtWidgets import (
     QLineEdit,
     QPushButton,
     QScrollArea,
-    QScroller,
-    QScrollerProperties,
     QVBoxLayout,
     QWidget,
 )
@@ -257,6 +255,61 @@ class _FitWidth(QObject):
             self._inner.setMaximumWidth(width)
 
 
+class _DragScroll(QObject):
+    """Liste mit dem Finger (oder der Maus) senkrecht schieben – auch auf Knöpfen (0.2.1.321).
+
+    Pi-Test 12.12.2026: Mit ``QScroller`` ließ sich „Funktion wählen“ und „Tasten belegen“ am
+    Touch-Display nicht schieben. Der Filter sitzt auf dem sichtbaren Bereich und allen Knöpfen
+    der Liste: Wandert der Finger mehr als ``THRESHOLD`` Pixel, schiebt er die Liste und der
+    Knopf löst beim Loslassen nicht aus; ein kurzes Antippen bleibt ein normaler Klick.
+    """
+
+    THRESHOLD = 14
+
+    def __init__(self, area: QScrollArea) -> None:
+        super().__init__(area)
+        self._area = area
+        self._start_y: float | None = None
+        self._start_value = 0
+        self.dragging = False
+
+    def watch(self, widget: QWidget) -> None:
+        widget.installEventFilter(self)
+        for child in widget.findChildren(QWidget):
+            child.installEventFilter(self)
+
+    def eventFilter(self, watched, event) -> bool:  # noqa: N802
+        kind = event.type()
+        if kind == QEvent.Type.ChildAdded:
+            child = event.child()
+            if isinstance(child, QWidget):
+                self.watch(child)
+            return False
+        if kind == QEvent.Type.MouseButtonPress and event.button() == Qt.MouseButton.LeftButton:
+            self._start_y = event.globalPosition().y()
+            self._start_value = self._area.verticalScrollBar().value()
+            self.dragging = False
+            return False
+        if kind == QEvent.Type.MouseMove and self._start_y is not None:
+            delta = event.globalPosition().y() - self._start_y
+            if not self.dragging and abs(delta) >= self.THRESHOLD:
+                self.dragging = True
+                if hasattr(watched, "setDown"):
+                    watched.setDown(False)         # angefangener Druck wird kein Klick
+            if self.dragging:
+                self._area.verticalScrollBar().setValue(int(self._start_value - delta))
+                return True
+            return False
+        if kind == QEvent.Type.MouseButtonRelease and self._start_y is not None:
+            self._start_y = None
+            if self.dragging:
+                self.dragging = False
+                if hasattr(watched, "setDown"):
+                    watched.setDown(False)
+                return True                         # kein Klick nach dem Schieben
+        return False
+
+
 def make_scroll(layout_parent) -> tuple[QScrollArea, QVBoxLayout]:
     """Senkrechte Liste, die mit dem Finger geschoben werden kann – nur senkrecht."""
     area = QScrollArea()
@@ -269,15 +322,10 @@ def make_scroll(layout_parent) -> tuple[QScrollArea, QVBoxLayout]:
     area.setWidget(inner)
     fitter = _FitWidth(area, inner)
     area.viewport().installEventFilter(fitter)
-    try:
-        QScroller.grabGesture(area.viewport(), QScroller.ScrollerGestureType.LeftMouseButtonGesture)
-        scroller = QScroller.scroller(area.viewport())
-        props = scroller.scrollerProperties()
-        off = QScrollerProperties.OvershootPolicy.OvershootAlwaysOff
-        props.setScrollMetric(QScrollerProperties.ScrollMetric.HorizontalOvershootPolicy, off)
-        scroller.setScrollerProperties(props)
-    except Exception:  # Touch-Schieben ist Komfort, kein Muss
-        pass
+    # 0.2.1.321: eigener Schiebe-Filter statt QScroller (der am Pi-Touch nicht griff)
+    dragger = _DragScroll(area)
+    dragger.watch(area.viewport())
+    area.dragger = dragger
     layout_parent.addWidget(area, 1)
     return area, column
 
@@ -518,7 +566,7 @@ class ChoiceDialog(FocusDialog):
     """Auswahlliste aus großen Schaltflächen; ``choice`` ist der gewählte Schlüssel."""
 
     def __init__(self, parent: QWidget | None, language: str, title: str,
-                 options: list[tuple[str, str]], current: str = "") -> None:
+                 options: list[tuple[str, str]], current: str = "", hint: str = "") -> None:
         super().__init__(parent)
         self.setModal(True)
         self.setWindowTitle(title)
@@ -529,8 +577,14 @@ class ChoiceDialog(FocusDialog):
         layout = QVBoxLayout(self)
         heading = QLabel(title)
         heading.setObjectName("title")
-        layout.addWidget(page_header("dialog", heading, icon="select"))
-        _area, column = make_scroll(layout)
+        # 0.2.1.321: zweite Zeile (z. B. „jetzt: Lauter“) – im Vollbild sieht man die Seite
+        # dahinter nicht mehr, also muss die Kopfzeile sagen, worum es geht (Pi 12.12.).
+        self.hint_label = QLabel(hint)
+        self.hint_label.setObjectName("message")
+        self.hint_label.setWordWrap(True)
+        self.hint_label.setVisible(bool(hint))
+        layout.addWidget(page_header("dialog", heading, self.hint_label, icon="select"))
+        self.area, column = make_scroll(layout)
         self.buttons: dict[str, QPushButton] = {}
         for key, label in options:
             button = QPushButton(("✓ " if key == current else "") + label)
@@ -547,11 +601,26 @@ class ChoiceDialog(FocusDialog):
         layout.addWidget(cancel)
         first = self.buttons.get(current) or next(iter(self.buttons.values()), cancel)
         first.setFocus()
+        self.current_button = self.buttons.get(current)
         # 0.2.1.318: wie die Seiten im Vollbild öffnen. Pi 11.12.: In den Seiten (Logbuch) geht
         # das Schieben mit dem Finger, in diesem kleineren Fenster darüber nicht.
         owner = parent.window() if parent is not None else None
         if owner is not None and owner.isFullScreen():
             self.setWindowState(Qt.WindowState.WindowFullScreen)
+
+    def showEvent(self, event) -> None:  # noqa: N802
+        super().showEvent(event)
+        QTimer.singleShot(0, self.center_current)
+
+    def center_current(self) -> None:
+        """Aktuelle Belegung mittig zeigen, nicht oben suchen müssen (Wunsch Pi 12.12.)."""
+        button = self.current_button
+        if button is None:
+            return
+        self.area.widget().adjustSize()
+        bar = self.area.verticalScrollBar()
+        middle = button.mapTo(self.area.widget(), button.rect().center()).y()
+        bar.setValue(max(0, min(bar.maximum(), middle - self.area.viewport().height() // 2)))
 
     def _choose(self, key: str) -> None:
         self.choice = key
