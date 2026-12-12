@@ -65,7 +65,7 @@ Keine offenen Fehler.
       `--digifunk-gpio-test` und Papagei mit M-70 und SSM-75E; melden: Pegel, Kratzen beim Umschalten?
       Später: UP/DOWN (Pin 2/1) erst messen, dann an GPIO8/7. RT95-Ziffernfeld entfällt.
       **Test 12.12. (Axel):** verdrahtet, PTT und Relais gehen; M-70 sehr leise, mit Mikrofon +20 dB „fast normal“,
-      etwas mehr wäre perfekt (Regler geht bis +24). → **Vorschlag: eigener Regler „Mikrofon RJ45“**, gilt
+      mit +24 dB (Höchstwert) gut. → **Vorschlag: eigener Regler „Mikrofon RJ45“**, gilt
       automatisch bei angezogenem Relais (eingebaute Kapsel behält ihren Wert). Wartet auf „jetzt umsetzen“.
       Offen: Relais-Klicken auch in der Papagei-Aufnahme? (dann Senden kurz verzögern)
 - [ ] **Gehäuse mit Display**: **Druckmodelle drucken und melden** (0.2.1.305, `hardware/digifunk/cad/README.md`,
