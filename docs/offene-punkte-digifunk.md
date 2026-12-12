@@ -62,7 +62,7 @@ Keine offenen Fehler.
 - [ ] **Labor-Tastenplatte** (0.2.1.219): Prüfschablone drucken, melden, dann Platte (`hardware/labor/cad/README.md`).
 - [ ] **Handmikrofon QHM-05 zurückgestellt** (06.12., zu fummelig): PTT über Taste 9/10. Nächster
       Schritt (Pull-up 4,7–10 kΩ nach 3V3): Konzept, „Handmikrofon RT95“. RT95-Ziffernfeld zum Schluss.
-- [ ] **Mikrofon an RJ45 mit Yaesu-Belegung (11.12., ersetzt RT95/QHM-05 als Ziel):** Mikrofon **Yaesu M-70**
+- [ ] **Nächstes Thema (Axel 12.12., eigene Sitzung): Mikrofon an RJ45 mit Yaesu-Belegung (11.12., ersetzt RT95/QHM-05 als Ziel):** Mikrofon **Yaesu M-70**
       (Standmikrofon, Kondensator, laut Händlerangaben 5 V / 15 mA, 600 Ω, Kabel rund 8-polig → RJ45); auch die
       Handmikrofone von FT-991A/FTDX10 sollen passen. **Umschaltung: PTT wählt das Mikrofon** – Relais vor dem
       Mikrofoneingang der Soundkarte, in Ruhe eingebaute Kapsel; PTT am RJ45-Mikrofon → Relais auf RJ45-MIC, senden,
@@ -132,7 +132,7 @@ Keine offenen Fehler.
 Ziel: „richtig guter DMR-Client“. Reihenfolge = Nutzen hoch/Aufwand klein zuerst; Nummern fest, Erledigtes fällt heraus.
 Bewertung **Nutzen / Aufwand**; (N) = Nutzer, (C) = Claude. Analysen: `docs/DIGIFUNK_IDEEN_ANALYSE.md`.
 
-20. [ ] **Weitere Betriebsarten – nächstes Thema (Axel 12.12.)** (C) – mittel / hoch: **YSF/C4FM** Empfang (DN) seit
+20. [ ] **Weitere Betriebsarten** (C) – mittel / hoch: **YSF/C4FM** Empfang (DN) seit
         0.2.1.270 in `carendmr/ysf` (Konsole, `docs/YSF.md`), in DigiFunk als Netz seit 0.2.1.290, Senden seit 0.2.1.291;
         danach **M17** (Codec 2); FM teils vorhanden (`carendmr/svxreflector`); D-STAR nur mit DVSI-Stick
         (Entscheidung 06.12.2026).
