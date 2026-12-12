@@ -118,23 +118,8 @@ Offen aus YSF: YSF Direct zu BrandMeister prüfen, VW-Empfang.
       tief, ohne Tasche hinten (Pi hinter dem Display, Lautsprecher oben mit Gitter nach oben). Pi 5 mit Kühler **24 hoch** (gemessen
       09.12.) → passt, Kühler zur Rückwand (5,5 Luft bis zu den Schlitzen). Zu messen: Höhe Soundkarte, Expander mit
       Stiftleisten, PAM8302. Offen: Kippsicherheit, Lüftung.
-- [ ] **Gehäuse-Tasten** (0.2.1.312–316): am Gerät 11.12. ✔ GPIO-Test, REC, Stumm, TG vor/zurück, lauter/leiser, F1–F4.
-      **Prüfen 0.2.1.313–316:** AGC (Meldung, „AGC“ im Status), Herz (Station in Funkfreunde, ohne Melden), DMR/YSF
-      direkt, Diskette = QSO loggen, „Tasten belegen“ nur Gehäuse-Tasten, Seiten per Taste (F9 lang → „Seite: Aktivität“,
-      Zurück → Hauptansicht); Ausguck/Funkfreunde „DO4ADK   Andreas, Ort (Locator)“;
-      Einstellungen → Anzeige → „LED-Helligkeit“ (100/60/30/15/5 %, wirkt sofort, flackerfrei?); F5–F9, Griff F1 + F9 5 s.
-      Pi 12.12. ✔: „Funktion wählen“ mit dem Finger schiebbar, Neubelegen (der Letzte gewinnt), QSO-Modus mit Foto,
-      Richtung, Entfernung, eQSL, Foto groß/klein, „● spricht gerade“. Noch prüfen: Diskette/Herz im QSO-Modus.
-      FN, FUNC, F5, F6 belegt Axel selbst (12.12., nichts fest vorgeben).
 - [ ] **Display-Helligkeit:** am Pi 11.12. geprüft – kein `/sys/class/backlight`, `ddcutil` „DDC communication failed“
       (MPI7002), nur Schalter Backlight → per Software nicht regelbar; dunkler nur als Bild-Abdunkeln (Nachtbetrieb).
-- [ ] **Prüfen 0.2.1.328:** Reiter „Logbuch“ → QSO wählen → „QSO löschen“: Rückfrage, Haken „auch bei QRZ.com löschen“
-      (nur bei hochgeladenen QSOs), danach weg aus Liste und ADIF-Datei; Meldung von QRZ.com? UDP-Logprogramm von Hand.
-      Logbuch-Einstellungen: unter „QRZ-Abfrage“ steht „XML-Abo bis …“ bzw. „ohne XML-Abo“.
-- [ ] **Logbuch neu (0.2.1.317/319) prüfen:** Menü → Logbuch: echte Reiter „Empfangshistorie“ / „Logbuch“ gut erkennbar? „QSO loggen“ (auch
-      Diskette) → große Rückfrage mit Name, Ort, Locator, Land, TG, Uhrzeit, Haken ☑ QRZ.com / ☑ ADIF-Datei – Haken
-      abwählen wirkt? Reiter „Logbuch“: alle geloggten QSOs, „An QRZ.com senden“ nur dort; „Sperrliste …“ öffnet;
-      Herz → Rückfrage „Zu den Funkfreunden?“; „Station eingeben“ → neuer Rückruf-Text verständlich?
 - Bauteil-Maße (geprüft, mit Fotos und CAD-Ausschnitten): privates Repo **`AxBa1964/bauteile`** (seit 09.12.).
       Neue oder geänderte Maße dort nachziehen. Offen dort u. a.: Loch-Ø Einschmelzmutter, Regel Bambu-Spülturm.
 
