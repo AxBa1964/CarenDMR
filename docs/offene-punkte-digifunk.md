@@ -199,12 +199,14 @@ Offen aus YSF: YSF Direct zu BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mit
       Zurück → Hauptansicht); Ausguck/Funkfreunde „DO4ADK   Andreas, Ort (Locator)“;
       Einstellungen → Anzeige → „LED-Helligkeit“ (100/60/30/15/5 %, wirkt sofort, flackerfrei?); F5–F9, Griff F1 + F9 5 s.
       Pi 12.12. ✔: „Funktion wählen“ mit dem Finger schiebbar, Neubelegen (der Letzte gewinnt), QSO-Modus mit Foto,
-      Richtung, Entfernung, eQSL, Foto groß/klein. Noch prüfen: „● spricht gerade“ nur bei dieser Station, Diskette/Herz
-      im QSO-Modus. Vorschlag offen: QRZ-Abo-Stand anzeigen.
+      Richtung, Entfernung, eQSL, Foto groß/klein, „● spricht gerade“. Noch prüfen: Diskette/Herz im QSO-Modus.
+      Vorschlag offen: QRZ-Abo-Stand anzeigen.
       Offen: FN, FUNC; **Doppelklick, Kombinationen** (s. Idee 21); F5 Info/F6 Wer war das? melden nur „Kommt später“.
 - [ ] **Display-Helligkeit:** am Pi 11.12. geprüft – kein `/sys/class/backlight`, `ddcutil` „DDC communication failed“
       (MPI7002), nur Schalter Backlight → per Software nicht regelbar; dunkler nur als Bild-Abdunkeln (Nachtbetrieb).
-- [ ] **Prüfen 0.2.1.322:** Reiter „Logbuch“ hat jetzt auch „Privat anrufen“ und „Beobachten“ (alte QSOs ohne ID: Kontaktdaten).
+- [ ] **Wunsch 12.12.: Reiter „Logbuch“ – QSO löschen** (Testeinträge). Rückfrage; entfernt aus Liste und ADIF-Datei,
+      „gearbeitet“ zurück; Haken „auch bei QRZ.com löschen“ (QRZ-Logbuch-API mit gespeicherter LOGID – Befehl beim Bau
+      in der QRZ-Doku prüfen). UDP-Empfänger (Logprogramm) nicht löschbar → dort von Hand. (Privat anrufen/Beobachten ✔ Pi.)
 - [ ] **Logbuch neu (0.2.1.317/319) prüfen:** Menü → Logbuch: echte Reiter „Empfangshistorie“ / „Logbuch“ gut erkennbar? „QSO loggen“ (auch
       Diskette) → große Rückfrage mit Name, Ort, Locator, Land, TG, Uhrzeit, Haken ☑ QRZ.com / ☑ ADIF-Datei – Haken
       abwählen wirkt? Reiter „Logbuch“: alle geloggten QSOs, „An QRZ.com senden“ nur dort; „Sperrliste …“ öffnet;
