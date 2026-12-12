@@ -56,6 +56,10 @@ Keine offenen Fehler.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
+- [ ] **Web-App „DigiFunk Studio“ (12.12.):** moderne Oberfläche für Datenpflege, Verwaltung und PC: alle
+      Einstellungen (Einstellungs-Katalog), Gruppen-Editor, Sicherung/Pakete, Logbuch, Live-Cockpit, QR-Anmeldung,
+      Codeplug-Import, Abgleich mit dem Desktop. Konzept `docs/DIGIFUNK_WEBAPP_KONZEPT.md`, Fragen dort am Ende
+      offen (Name, Handfunk-Software, PTT nie, Karte, Zuschnitt Stufe 1).
 - [ ] **Recherche DE-Reflektoren mit Räumen (07.12.):** nur 26200 hat eine Raum-Schnittstelle (54 Räume); viele
       DE-Reflektoren sind dort Räume. Ungeprüft: 26201 YCS262, 26203 DL-Test; PEGASUS 74154 nicht abfragen („gehackt“).
 - [ ] **YSF-Räume, Rest (nach 0.2.1.302):** Raumliste für YCS262 (`roomlist.html`, Format ungeprüft).
