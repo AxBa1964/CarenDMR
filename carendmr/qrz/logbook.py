@@ -64,7 +64,10 @@ def build_dmr_adif(*, callsign: str, station_callsign: str, qso_at: datetime,
     fields = (
         ("call", call), ("station_callsign", own),
         ("qso_date", utc.strftime("%Y%m%d")), ("time_on", utc.strftime("%H%M")),
-        ("band", band), ("mode", "DMR"), ("comment", comment),
+        ("band", band), ("mode", "DMR"),
+        # 0.2.1.330: RST fest 59/59 wie im Contest und wie ADIF-Datei/UDP (Wunsch Axel 12.12.)
+        ("rst_sent", "59"), ("rst_rcvd", "59"),
+        ("comment", comment),
     )
     return "".join(_adif_field(k, v) for k, v in fields) + "<eor>"
 

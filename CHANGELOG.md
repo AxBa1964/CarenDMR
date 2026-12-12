@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.330 – QRZ.com-Upload mit RST 59/59
+
+- **QRZ.com: RST gefüllt** (Axel 12.12., Bildschirmfoto QSO KK4JMW: „RST Sent/Rcvd“ leer). `build_dmr_adif` in
+  `carendmr/qrz/logbook.py` schickt jetzt `rst_sent` und `rst_rcvd` fest mit **59** – wie im Contest und wie schon
+  ADIF-Datei und UDP (`adif_udp.py`). Gilt für DigiFunk und den Desktop (gleicher Baustein).
+- Tests: `tests/test_qrz_rst_021330.py`.
+
 ## 0.2.1.329 – DigiFunk: mehrere Stationen am Gerät
 
 - **Mehrere Stationen** (Konzept E7, Axel 12.12., z. B. für ein Funkpaar): Menü → Einstellungen → Einrichtung,

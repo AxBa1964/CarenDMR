@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 12.12.2026,
-Version 0.2.1.329. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.330. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
 `docs/DIGIFUNK_PI_EINRICHTUNG.md`, Entscheidungen in `docs/DECISIONS.md` (ADR-0021).
@@ -14,6 +14,7 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 ## 1. Pi-Tests (Nutzer)
 
+- [ ] **0.2.1.330 RST bei QRZ.com:** QSO loggen → bei QRZ.com „RST Sent“ und „RST Rcvd“ = 59?
 - [ ] **0.2.1.329 Mehrere Stationen:** Einstellungen → Einrichtung → „Station: DK7EE …“ → „Neu …“: DK7EE mit
       DMR-ID + Zusatz 02 und Hotspot-Kennwort; „Diese Station nehmen“ → Rückfrage, Neustart, Anmeldung bei BM ok
       (Dashboard …02)? Meine Gruppen/Funkfreunde leer, eigene anlegen; zurückwechseln → alte Gruppen, Funkfreunde,
@@ -40,11 +41,6 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 ## 2. Fehler (nach „jetzt umsetzen")
 
 Offen aus YSF: YSF Direct zu BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
-
-- [ ] **QRZ.com ohne RST (Axel 12.12., Bildschirmfoto QSO KK4JMW):** „RST Sent/Rcvd“ leer. Ursache:
-      `build_dmr_adif` in `carendmr/qrz/logbook.py` schickt kein `rst_sent`/`rst_rcvd` (ADIF-Datei/UDP über
-      `adif_udp.py` haben schon 59). Wunsch: fest **59/59** wie im Contest. Baustein wird auch vom Desktop genutzt –
-      dort ebenfalls 59 (gewollt, gleiche Werte wie UDP). Frequenz/Leistung bei QRZ leer – nur auf Wunsch ergänzen.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 

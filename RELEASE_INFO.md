@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.329
+# CarenDMR 0.2.1.330
+
+QSOs zu QRZ.com tragen jetzt RST 59/59.
+
+Aus 0.2.1.329:
 
 DigiFunk: mehrere Stationen am Gerät umschaltbar (eigene Gruppen, Funkfreunde, Logbuch je Station).
 
