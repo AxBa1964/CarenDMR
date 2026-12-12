@@ -71,7 +71,7 @@ Keine offenen Fehler.
       Relais (Foto Axel 12.12., `hardware/digifunk/relais_jqc3f_oben_2026-12-12.jpg`): **1-Kanal-Modul mit
       HF JQC3F-05VDC-C**, Platine **HW-482 V2.0.1** (Umschalter, Schraubklemme 3-fach, Aufdruck schlecht
       lesbar, vermutlich NO/COM/NC), Steuerseite **3 Stifte S, +, −** (Axel 12.12.), Transistor + Diode + LED,
-      **kein Optokoppler und kein Jumper erkennbar**. Datenblatt zu HW-482 im Netz nicht gefunden.
+      **kein Optokoppler und kein Jumper erkennbar**. Kein Herstellerdatenblatt; Händlerangaben widersprüchlich (teils „aktiv low, Optokoppler“).
       Ruhekontakt (NC) = eingebaute Kapsel, Arbeitskontakt (NO) = RJ45-MIC (stromlos/beim Booten immer eingebaute
       Kapsel); geschaltet wird nur die MIC-Ader, Masse gemeinsam; RJ45-Mikrofone: SSM-75E (Hand) und M-70 (Tisch).
       Prüfen (Axel, Probe ohne Programm): + an 5 V, − an GND, S an 3V3 → klickt/LED an = aktiv high und 3,3 V
