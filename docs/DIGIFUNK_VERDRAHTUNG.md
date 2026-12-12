@@ -199,6 +199,13 @@ Masse wird **nicht** geschaltet: Kapsel-Minus, RJ45-Stift 4 und die Hülse des S
 liegen zusammen. Praktisch: ein Stück Klinkenkabel (3,5 mm) für die rote Buchse abschneiden – Spitze → COM,
 Hülse → Masse; der Ring bleibt frei.
 
+**Achtung (12.12.):** Ein Keramik-Scheibchen mit Aufdruck „47“ ist **47 pF**, nicht 4,7 µF – rund
+100 000-mal zu klein, der Ton käme nicht durch (Foto `hardware/digifunk/kondensator_47pf_2026-12-12.jpg`).
+Richtig: Elko oder Folie mit Aufdruck „4,7 µF“ bzw. „4u7“, Vielschicht-Keramik „475“. Mit einem gepolten Elko
+(ab 16 V): vorher bei angestecktem M-70 die Gleichspannung messen – RJ45-Stift 5 gegen Stift 4 und an der
+Steckerspitze gegen Hülse (Soundkarte gesteckt). **Plus des Elkos zur höheren Spannung.** Ohne Messung: zwei
+Elkos 10 µF gegeneinander in Reihe (Minus an Minus) = etwa 5 µF ungepolt.
+
 **Warum der Kondensator:** Die Soundkarte legt Vorspannung für die Kapsel auf die Leitung, das M-70 hat
 eigene 5 V. Der Kondensator lässt nur den Ton durch, nicht die Gleichspannung.
 
