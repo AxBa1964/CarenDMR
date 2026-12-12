@@ -195,15 +195,12 @@ Offen aus YSF: YSF Direct zu BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mit
       Stiftleisten, PAM8302. Offen: Kippsicherheit, Lüftung.
 - [ ] **Gehäuse-Tasten** (0.2.1.312–316): am Gerät 11.12. ✔ GPIO-Test, REC, Stumm, TG vor/zurück, lauter/leiser, F1–F4.
       **Prüfen 0.2.1.313–316:** AGC (Meldung, „AGC“ im Status), Herz (Station in Funkfreunde, ohne Melden), DMR/YSF
-      direkt, Diskette = QSO loggen, „Tasten belegen“ nur Gehäuse-Tasten, „Funktion wählen“ (0.2.1.321: mit dem Finger
-      schiebbar, auch auf Knöpfen; Kopf „Taste … · kurz: Funktion wählen“ + „Jetzt belegt mit“; springt mittig auf die Belegung), Seiten per Taste (F9 lang → „Seite: Aktivität“, Zurück → Hauptansicht), Listen nicht mehr
-      seitlich schiebbar; Ausguck/Funkfreunde „DO4ADK   Andreas, Ort (Locator)“;
+      direkt, Diskette = QSO loggen, „Tasten belegen“ nur Gehäuse-Tasten, Seiten per Taste (F9 lang → „Seite: Aktivität“,
+      Zurück → Hauptansicht); Ausguck/Funkfreunde „DO4ADK   Andreas, Ort (Locator)“;
       Einstellungen → Anzeige → „LED-Helligkeit“ (100/60/30/15/5 %, wirkt sofort, flackerfrei?); F5–F9, Griff F1 + F9 5 s.
-      **Prüfen 0.2.1.322:** Neubelegen nimmt die Funktion von der alten Taste („von F8 · kurz entfernt“).
-      **Prüfen 0.2.1.322 QSO-Modus:** Knopf „QSO“ im grünen Feld bzw. Taste „QSO-Modus“ → Vollbild mit Foto, QRZ-Daten,
-      Kompass, „● spricht gerade“ nur bei dieser Station; Diskette/Herz wirken dort auf sie; „QSO beenden“ ohne Nachfrage.
-      Pi 12.12.: Foto, Richtung, Entfernung, eQSL ✔ (nach Klärung des QRZ-Zugangs). Vorschlag offen: Abo-Stand anzeigen.
-      **Prüfen 0.2.1.326:** Foto antippen → bildschirmfüllend, nochmal antippen → wieder klein.
+      Pi 12.12. ✔: „Funktion wählen“ mit dem Finger schiebbar, Neubelegen (der Letzte gewinnt), QSO-Modus mit Foto,
+      Richtung, Entfernung, eQSL, Foto groß/klein. Noch prüfen: „● spricht gerade“ nur bei dieser Station, Diskette/Herz
+      im QSO-Modus. Vorschlag offen: QRZ-Abo-Stand anzeigen.
       Offen: FN, FUNC; **Doppelklick, Kombinationen** (s. Idee 21); F5 Info/F6 Wer war das? melden nur „Kommt später“.
 - [ ] **Display-Helligkeit:** am Pi 11.12. geprüft – kein `/sys/class/backlight`, `ddcutil` „DDC communication failed“
       (MPI7002), nur Schalter Backlight → per Software nicht regelbar; dunkler nur als Bild-Abdunkeln (Nachtbetrieb).
