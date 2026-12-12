@@ -200,8 +200,9 @@ Offen aus YSF: YSF Direct zu BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mit
       schiebbar, auch auf Knöpfen; Kopf „Taste … · kurz: Funktion wählen“ + „Jetzt belegt mit“; springt mittig auf die Belegung), Seiten per Taste (F9 lang → „Seite: Aktivität“, Zurück → Hauptansicht), Listen nicht mehr
       seitlich schiebbar; Ausguck/Funkfreunde „DO4ADK   Andreas, Ort (Locator)“;
       Einstellungen → Anzeige → „LED-Helligkeit“ (100/60/30/15/5 %, wirkt sofort, flackerfrei?); F5–F9, Griff F1 + F9 5 s.
-      **Wunsch 12.12.:** Funktion neu belegt (QSO loggen F8 → Diskette) bleibt auf der alten Taste – entschieden:
-      **ohne Rückfrage, der Letzte gewinnt** (alte Taste → „keine Funktion“, Meldung nennt sie; gilt nicht für „keine Funktion“).
+      **Wunsch 12.12.:** Funktion neu belegt (QSO loggen F8 → Diskette) bleibt auf alter Taste – **der Letzte gewinnt**, ohne Rückfrage.
+      **Wunsch 12.12.: Knopf „QRZ“ im grünen Sprecher-Feld** (nur wenn QRZ die Station kennt) → Seite wie Desktop
+      `ui_qt/qrz_window.py`; Abfrage läuft schon je Sprecher, Cache je Rufzeichen. Karte offen (WebEngine).
       Offen: FN, FUNC; **Doppelklick, Kombinationen** (s. Idee 21); F5 Info/F6 Wer war das? melden nur „Kommt später“.
 - [ ] **Display-Helligkeit:** am Pi 11.12. geprüft – kein `/sys/class/backlight`, `ddcutil` „DDC communication failed“
       (MPI7002), nur Schalter Backlight → per Software nicht regelbar; dunkler nur als Bild-Abdunkeln (Nachtbetrieb).
