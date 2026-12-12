@@ -50,6 +50,13 @@ Keine offenen Fehler.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
+- [ ] **WLAN wechseln, mehrere WLAN-Profile (12.12.):** Station mitnehmen (Zuhause, Handy-Hotspot, OV-WLAN).
+      Konzept im Chat 12.12.: Seite Menü → Einrichtung → „WLAN …“ (gespeicherte Netze mit Anzeigename und
+      Rangfolge = NM `autoconnect-priority`, Neues Netz mit Scan + Bildschirmtastatur, Testverbindung vor dem
+      Speichern, Wechsel gesperrt bei PTT, Rückfrage bei BM-Verbindung), „Kein bekanntes WLAN“ nach 45 s beim
+      Start, Kennwörter nur in NetworkManager. Neues Modul `digifunk/wifi_profiles.py`, `box/wifi.py` bleibt.
+      Ändert Entscheidung 04.12. („WLAN über Pi-Desktop“). **Offen:** Zustimmung Axel, Rangfolge-Vorschlag,
+      am Pi prüfen, ob `nmcli connection modify` ohne sudo geht.
 - [ ] **Recherche DE-Reflektoren mit Räumen (07.12.):** nur 26200 hat eine Raum-Schnittstelle (54 Räume); viele
       DE-Reflektoren sind dort Räume. Ungeprüft: 26201 YCS262, 26203 DL-Test; PEGASUS 74154 nicht abfragen („gehackt“).
 - [ ] **YSF-Räume, Rest (nach 0.2.1.302):** Raumliste für YCS262 (`roomlist.html`, Format ungeprüft).
