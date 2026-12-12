@@ -68,6 +68,7 @@ Keine offenen Fehler.
       mit +24 dB (Höchstwert) gut. **Wunsch Axel 12.12.: zwei Mikrofon-Regler** unter Menü → Klang –
       „Mikrofon RJ45“ gilt automatisch bei angezogenem Relais, die eingebaute Kapsel behält ihren eigenen Wert;
       darf nie verwechselt werden (Test dafür). Bereich bis **+30 dB** (bisher +24). Wartet auf „jetzt umsetzen“.
+      SSM-75E geht auch (12.12.), etwas lauter als das M-70 – beide teilen den RJ45-Regler (nicht unterscheidbar).
       Relais-Klicken nur im Raum hörbar, nicht in der Aufnahme – für den Prototyp in Ordnung; später evtl.
       elektronischer Schalter (Analogschalter) statt Relais.
 - [ ] **Gehäuse mit Display**: **Druckmodelle drucken und melden** (0.2.1.305, `hardware/digifunk/cad/README.md`,
