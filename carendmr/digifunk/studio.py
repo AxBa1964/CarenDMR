@@ -1,4 +1,4 @@
-"""DigiFunk Studio – Schnittstelle der Web-App (Qt-frei, Stufe 1, 0.2.1.337).
+"""DigiFunk Studio – Schnittstelle der Web-App (Qt-frei, Stufe 1 0.2.1.337, Stufe 2 0.2.1.338).
 
 Konzept: ``docs/DIGIFUNK_WEBAPP_KONZEPT.md``. Läuft im Server der Web-Verwaltung
 (``web.py``) und nutzt dessen Anmeldung, Sitzungen und Heimnetz-Sperre.
@@ -14,7 +14,8 @@ Konzept: ``docs/DIGIFUNK_WEBAPP_KONZEPT.md``. Läuft im Server der Web-Verwaltun
 - **Nie Senden:** Es gibt keinen Aufruf für PTT (Entscheidung Axel 12.12.2026).
 - Kennwörter und Schlüssel kommen nie in den Browser.
 
-Alles, was DigiFunk ändert, läuft über ``WebBridge.call`` im Qt-Thread.
+Alles, was DigiFunk ändert, läuft über ``WebBridge.call`` im Qt-Thread. Stufe 2 (Pflege:
+Leute, Stationen, WLAN, Tasten, Sicherung, Verlauf/Rückgängig) steht in ``studio_care``.
 """
 from __future__ import annotations
 
@@ -48,9 +49,10 @@ FAVORITE_ACTIONS = ("add", "remove", "order", "timeslot", "call_type", "hotlist"
 
 
 class ApiError(Exception):
-    def __init__(self, message: str, status: int = 400) -> None:
+    def __init__(self, message: str, status: int = 400, **extra) -> None:
         super().__init__(message)
         self.status = status
+        self.extra = extra            # z. B. {"confirm": True}: Browser fragt nach
 
 
 # ---------------------------------------------------------------- Koppeln
@@ -164,6 +166,7 @@ class StudioBridge:
     set_muted: Callable[[bool], None] | None = None
     tg_search: Callable[[str], list] | None = None
     version: str = ""
+    care: Any = None                                        # Stufe 2: ``studio_care.CareBridge``
 
 
 def channel_dict(channel) -> dict | None:
@@ -192,6 +195,9 @@ class StudioApi:
         self.hub = hub or StudioHub()
         self.pairing = pairing or PairingCodes()
         self.webapp_dir = Path(webapp_dir)
+        from carendmr.digifunk.studio_care import StudioCare
+
+        self.care = StudioCare(self)
 
     # ------------------------------------------------------------ Verteilen
     def handles(self, path: str) -> bool:
@@ -208,7 +214,7 @@ class StudioApi:
         try:
             return self._api(request, path[len(API):] if path.startswith(API + "/") else None)
         except ApiError as error:
-            return self.json({"error": str(error)}, status=error.status)
+            return self.json({"error": str(error), **error.extra}, status=error.status)
         except Exception as error:                       # Klartext statt Absturz
             _log.warning("Studio %s: %s", path, error)
             return self.json({"error": str(error) or error.__class__.__name__}, status=500)
@@ -292,6 +298,7 @@ class StudioApi:
             "/snapshot": self._snapshot, "/events": self._events, "/settings": self._settings,
             "/favorites": self._favorites, "/tune": self._tune, "/network": self._network,
             "/volume": self._volume, "/tg-search": self._tg_search,
+            **self.care.routes(),
         }
         handler = handlers.get(route)
         if handler is None:
@@ -351,9 +358,10 @@ class StudioApi:
                 store.update(**parsed)
                 self.bridge.apply_settings(parsed)
 
-            self.bridge.call(apply)
+            change = self._journaled(("settings",), settings_text(parsed, language), apply)
             result = describe(store.settings, store.settings.language)
             result["previous"] = old
+            result["change"] = change
             return self.json(result)
         return self.json(describe(store.settings, language))
 
@@ -374,12 +382,33 @@ class StudioApi:
             action = str(data.get("action", ""))
             if action not in FAVORITE_ACTIONS:
                 raise ApiError("Unbekannte Aktion.")
+            holder: dict = {}
+
+            def work() -> None:
+                holder["text"] = favorite_action(self.bridge.favorites(network), action, data)
+
             try:
-                self.bridge.call(lambda: favorite_action(self.bridge.favorites(network), action, data))
+                change = self._journaled((network,) if network in ("dmr", "ysf") else (),
+                                         lambda: f"Gruppen {network.upper()}: {holder.get('text', '')}", work)
             except MenuError as error:
                 raise ApiError(str(error)) from None
-        return self.json(self.bridge.call(lambda: favorites_dict(self.bridge.favorites(network), network,
-                                                                 tuple(self.bridge.networks()))))
+        else:
+            change = None
+        result = self.bridge.call(lambda: favorites_dict(self.bridge.favorites(network), network,
+                                                         tuple(self.bridge.networks())))
+        result["change"] = change
+        return self.json(result)
+
+    def _journaled(self, areas: tuple, text, work):
+        """Änderung im Qt-Faden, mit Verlauf (Stufe 2), sofern es ein Journal gibt."""
+        care = getattr(self.bridge, "care", None)
+        if care is None or not areas:
+            self.bridge.call(work)
+            return None
+        from carendmr.digifunk.studio_journal import entry_public
+
+        _result, entry = self.bridge.call(lambda: care.journal.change(areas, text, work))
+        return entry_public(care.journal, entry)
 
     def _tune(self, request, data):
         if request.method != "POST":
@@ -445,9 +474,30 @@ def favorites_dict(editor, network: str, networks: tuple) -> dict:
             "items": [channel_dict(channel) for channel in favorites], "hotlist": hotlist}
 
 
-def favorite_action(editor, action: str, data: dict) -> None:
-    """Eine Änderung an den Gruppen (Qt-Thread)."""
-    count = len(editor.favorites())
+def settings_text(parsed: dict, language: str) -> str:
+    """„Einstellung: Lautstärke-Schritt = 5“ für den Verlauf."""
+    from carendmr.digifunk.settings_catalog import entry
+
+    parts = []
+    for key, value in parsed.items():
+        item = entry(key)
+        name = (item.en if language == "en" else item.de) if item is not None else key
+        if isinstance(value, bool):
+            shown = ("on" if value else "off") if language == "en" else ("ein" if value else "aus")
+        elif item is not None and item.choices:
+            shown = next(((c[2] if language == "en" else c[1]) for c in item.choices if c[0] == value), str(value))
+        elif isinstance(value, (list, tuple)):
+            shown = ", ".join(str(v) for v in value) or "–"
+        else:
+            shown = f"{value}{(' ' + item.unit) if item is not None and item.unit else ''}"
+        parts.append(f"{name} = {shown}")
+    return ("Settings: " if language == "en" else "Einstellung: ") + "; ".join(parts)
+
+
+def favorite_action(editor, action: str, data: dict) -> str:
+    """Eine Änderung an den Gruppen (Qt-Thread); Rückgabe: Text für den Verlauf."""
+    favorites = editor.favorites()
+    count = len(favorites)
 
     def index() -> int:
         value = _int(data.get("index"), "Favorit")
@@ -461,27 +511,36 @@ def favorite_action(editor, action: str, data: dict) -> None:
             raise ApiError("Bitte eine TG-Nummer eingeben.")
         timeslot = 1 if data.get("timeslot") == 1 else 2
         call_type = "private" if data.get("call_type") == "private" else "group"
-        editor.add(talkgroup, timeslot, call_type, str(data.get("name", "")).strip()[:40])
-    elif action == "remove":
-        editor.remove(index())
-    elif action == "order":
+        channel = editor.add(talkgroup, timeslot, call_type, str(data.get("name", "")).strip()[:40])
+        return f"{channel.label()} hinzugefügt"
+    if action == "remove":
+        position = index()
+        editor.remove(position)
+        return f"{favorites[position].label()} gelöscht"
+    if action == "order":
         order = data.get("order")
         if not isinstance(order, list) or sorted(order) != list(range(count)):
             raise ApiError("Reihenfolge passt nicht mehr – Liste neu laden.", 409)
         editor.reorder([int(i) for i in order])
-    elif action == "timeslot":
-        editor.toggle_timeslot(index())
-    elif action == "call_type":
-        editor.toggle_call_type(index())
-    elif action == "rename":
-        editor.rename(index(), str(data.get("name", "")))
-    elif action == "hotlist":
-        slot = _int(data.get("slot"), "Platz")
-        if not 1 <= slot <= len(editor.hotlist()):
-            raise ApiError("Platz 1 bis 4.")
-        editor.put_on_hotlist(slot, index())
-    elif action == "clear_hotlist":
-        slot = _int(data.get("slot"), "Platz")
-        if not 1 <= slot <= len(editor.hotlist()):
-            raise ApiError("Platz 1 bis 4.")
-        editor.clear_hotlist(slot)
+        return "Reihenfolge geändert"
+    if action == "timeslot":
+        position = index()
+        editor.toggle_timeslot(position)
+        return f"{favorites[position].label()}: Zeitschlitz gewechselt"
+    if action == "call_type":
+        position = index()
+        editor.toggle_call_type(position)
+        return f"{favorites[position].label()}: Ruftyp gewechselt"
+    if action == "rename":
+        position = index()
+        editor.rename(position, str(data.get("name", "")))
+        return f"{favorites[position].label()} umbenannt"
+    slot = _int(data.get("slot"), "Platz")
+    if not 1 <= slot <= len(editor.hotlist()):
+        raise ApiError("Platz 1 bis 4.")
+    if action == "hotlist":
+        position = index()
+        editor.put_on_hotlist(slot, position)
+        return f"FAV {slot} = {favorites[position].label()}"
+    editor.clear_hotlist(slot)
+    return f"FAV {slot} geleert"

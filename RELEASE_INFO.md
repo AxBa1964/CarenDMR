@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.337
+# CarenDMR 0.2.1.338
+
+DigiFunk Studio Stufe 2: Funkfreunde, Ausguck, Sperrliste, Stationen, WLAN, Tasten, Sicherung mit Vorschau und ein Verlauf, in dem jede Änderung rückgängig gemacht werden kann.
+
+Aus 0.2.1.337:
 
 DigiFunk Studio: neue Web-Oberfläche – Anmelden per QR-Code, Live-Cockpit, alle Einstellungen, Gruppen sortieren per Maus.
 

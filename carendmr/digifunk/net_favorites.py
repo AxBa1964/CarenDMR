@@ -135,6 +135,12 @@ class NetworkFavorites:
     def __init__(self, project_root: Path, *, box=None, ysf=None) -> None:
         self.box = box if box is not None else BoxFavoritesService(Path(project_root))
         self.ysf = ysf if ysf is not None else _YsfStore(Path(project_root))
+        self._root = Path(project_root)
+
+    def reload(self) -> None:
+        """Dateien neu lesen (Rückgängig im Studio, 0.2.1.338) – frisch, damit Gelöschtes verschwindet."""
+        self.box = BoxFavoritesService(self._root)
+        self.ysf = _YsfStore(self._root)
 
     def _route(self, network: str):
         if network == "ysf":

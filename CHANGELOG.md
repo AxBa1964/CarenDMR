@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.2.1.338 – DigiFunk Studio, Stufe 2: Pflege von Leuten, Stationen, WLAN, Tasten, Sicherung – mit Verlauf und Rückgängig
+
+- **Leute:** Funkfreunde (mit „Melden“-Schalter, Name wird aus den Kontaktdaten vorgeschlagen und ist direkt
+  änderbar), Ausguck und Sperrliste in einer Ansicht, gemeinsame Suche, „zuletzt gehört“.
+- **Tasten:** alle Tasten des Gehäuses als Kacheln mit „kurz“ und „lang“; der Letzte gewinnt wie am Gerät,
+  Drehregler umkehren, Werkseinstellung. PTT und Drehregler bleiben fest.
+- **Einrichtung:** Stationen anlegen, ändern (Kennwort nur schreibbar, leer = bleibt), löschen, wechseln
+  (DigiFunk startet neu; nie beim Senden). WLAN wie am Gerät: Liste mit Rangfolge (▲▼), Netze suchen, neues Netz
+  mit Art (Zuhause/OV/Handy/Sonstiges), verbinden, umbenennen, Kennwort, entfernen. Beim Senden kein Wechsel; steht
+  die Funkverbindung, fragt der Browser vorher (der Browser kann dabei kurz die Verbindung verlieren).
+- **Sicherung:** „Gerät jetzt sichern“, „Als Paket speichern“, **Datei hochladen per Ziehen und Ablegen**,
+  Herunterladen (ohne Kennwort), Löschen und **Vorschau vor dem Laden** (Gruppen neu/fallen weg, FAV 1–4,
+  Funkrunden, geänderte Einstellungen, Station). Laden sichert vorher wie gewohnt und ist rückgängig zu machen;
+  braucht es einen Neustart, bietet das Studio ihn an.
+- **Automatische Sicherung:** jede Nacht ab 3 Uhr (oder beim nächsten Start) eine Gerätesicherung in
+  `Pakete/Automatisch/`, die letzten 7 bleiben.
+- **Verlauf mit Rückgängig für alles:** jede Änderung im Browser **und am Gerät** (Einstellungen, Gruppen DMR/YSF,
+  Funkfreunde, Ausguck, Sperrliste, Tasten, Funkrunden) steht im Verlauf mit Zeit und Quelle. „Rückgängig“ geht,
+  solange danach am selben Bereich nichts mehr geändert wurde – so geht nie eine spätere Änderung verloren; auch
+  Rückgängig lässt sich zurücknehmen. Änderungen am Gerät erscheinen im offenen Browser als Meldung mit
+  „Rückgängig“. Inhalte für Rückgängig nur im Arbeitsspeicher; der Verlauf selbst (ohne Inhalte) in
+  `data/digifunk_aenderungen.json`. Station und WLAN stehen im Verlauf, ohne Rückgängig.
+- Gruppen und Einstellungen aus Stufe 1 laufen jetzt auch über den Verlauf (Rückgängig über den Server statt im
+  Browser).
+- Neu: `carendmr/digifunk/studio_journal.py`, `studio_care.py`; `PackageService.preview/upload/find/auto_backup`;
+  `reload()` für Sperrliste, Ausguck, Funkfreunde und Gruppen.
+- Tests: `tests/test_digifunk_studio_021338.py`.
+
 ## 0.2.1.337 – DigiFunk Studio, Stufe 1: neue Web-Oberfläche mit Live-Cockpit, allen Einstellungen und Gruppen-Editor
 
 - **DigiFunk Studio** (Wunsch Axel 12.12., Konzept `docs/DIGIFUNK_WEBAPP_KONZEPT.md`): im Browser unter

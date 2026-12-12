@@ -12,6 +12,9 @@ Umgekehrt liest DigiFunk auch eine Box-Sicherung als Paket (nur die DMR-Favorite
 DigiFunk-Einstellungen, Tastenbelegung und eigener Locator. Bewusst *ohne* Box-Kennung –
 in Carens Box eingespielt, würde sonst ihre Station überschrieben.
 
+**Automatische Sicherung** (Studio Stufe 2, 0.2.1.338): einmal am Tag eine Gerätesicherung
+in ``Pakete/Automatisch/``, die letzten ``AUTO_KEEP`` bleiben.
+
 Ablage im Datenordner unter ``Pakete/``. Weitergeben über einen USB-Stick (Ordner
 ``CarenDMR-Pakete`` auf dem Stick) oder einen Heimnetz-Ordner (vom System eingebunden,
 Pfad in ``config/digifunk_pakete.local.json``). Vor dem Laden wird der aktuelle Stand
@@ -33,6 +36,8 @@ from carendmr.version import __version__
 _log = logging.getLogger("carendmr.digifunk")
 
 PACKAGE_DIR = "Pakete"
+AUTO_DIR = "Automatisch"
+AUTO_KEEP = 7
 STICK_DIR = "CarenDMR-Pakete"
 SETTINGS_FILE = "digifunk_pakete.local.json"
 NETWORK = "dmr"                    # DigiFunk-Pakete enthalten die DMR-Favoriten
@@ -191,8 +196,120 @@ class PackageService:
                 _log.warning("Paket %s übersprungen: %s", path.name, error)
         return tuple(sorted(items, key=lambda i: (i.is_backup, i.name.casefold())))
 
+    def auto_folder(self) -> Path:
+        return self.folder / AUTO_DIR
+
+    def list_auto(self) -> tuple[PackageInfo, ...]:
+        """Automatische Sicherungen, neueste zuerst."""
+        folder = self.auto_folder()
+        items = []
+        for path in sorted(folder.glob("*.json"), reverse=True) if folder.is_dir() else ():
+            try:
+                items.append(describe(path, parse_package(path.read_text(encoding="utf-8"))))
+            except (OSError, PackageError):
+                continue
+        return tuple(items)
+
+    def auto_backup(self, keep: int = AUTO_KEEP) -> PackageInfo:
+        """Tägliche Sicherung in ``Pakete/Automatisch``; ältere über ``keep`` hinaus löschen."""
+        info = self.save_backup()
+        folder = self.auto_folder()
+        folder.mkdir(parents=True, exist_ok=True)
+        target = folder / info.path.name
+        info.path.replace(target)
+        for old in sorted(folder.glob("*.json"), reverse=True)[max(1, keep):]:
+            old.unlink(missing_ok=True)
+        return describe(target, parse_package(target.read_text(encoding="utf-8")))
+
+    def last_auto_day(self) -> str:
+        """Datum der letzten automatischen Sicherung (``YYYY-MM-DD``) oder ""."""
+        items = self.list_auto()
+        return items[0].created[:10] if items else ""
+
+    def find(self, file_id: str) -> PackageInfo:
+        """Paket nach Kennung (``Name.json`` oder ``Automatisch/Name.json``) – nur aus dem Archiv."""
+        text = str(file_id or "").replace("\\", "/")
+        parts = [p for p in text.split("/") if p]
+        if not parts or len(parts) > 2 or any(p in (".", "..") for p in parts) \
+                or (len(parts) == 2 and parts[0] != AUTO_DIR) or not parts[-1].endswith(".json"):
+            raise PackageError("Dieses Paket gibt es nicht.")
+        path = self.folder.joinpath(*parts)
+        if not path.is_file():
+            raise PackageError("Dieses Paket gibt es nicht (mehr).")
+        return describe(path, parse_package(path.read_text(encoding="utf-8")))
+
+    def file_id(self, info: PackageInfo) -> str:
+        return info.path.name if info.path.parent == self.folder else f"{AUTO_DIR}/{info.path.name}"
+
+    def upload(self, file_name: str, text: str) -> PackageInfo:
+        """Hochgeladene Datei (Browser) prüfen und ins Archiv legen; laden ist ein eigener Schritt."""
+        if len(text.encode("utf-8")) > MAX_FILE_BYTES:
+            raise PackageError("Die Datei ist zu groß für ein Paket.")
+        data = parse_package(text)
+        stem = safe_file_name(Path(str(file_name or "")).stem or data.get("name") or "Paket")
+        path = self._free_path(stem)
+        _write_json(path, data)
+        _log.info("Paket %s hochgeladen", path.name)
+        return describe(path, data)
+
+    def preview(self, info: PackageInfo) -> dict:
+        """Was „Laden“ ändern würde: Favoriten neu/weg, FAV 1–4, Funkrunden, Teile der Sicherung."""
+        from carendmr.box.favorites import BoxChannel
+
+        data = parse_package(info.path.read_text(encoding="utf-8"))
+        result: dict = {"name": info.name, "kind": info.kind, "created": info.created, "parts": []}
+        favorites = data.get("favorites") if isinstance(data.get("favorites"), dict) else {}
+        section = favorites.get(NETWORK) if isinstance(favorites.get(NETWORK), dict) else None
+        if section is not None:
+            new = []
+            for item in section.get("favorites") or []:
+                try:
+                    new.append(BoxChannel.from_dict(item).normalized(NETWORK))
+                except Exception:
+                    continue
+            old = list(self.favorites.favorites(NETWORK))
+            old_keys = {c.key(NETWORK) for c in old}
+            new_keys = {c.key(NETWORK) for c in new}
+            hot_new = []
+            for item in (section.get("hotlist") or [])[:4]:
+                try:
+                    hot_new.append(BoxChannel.from_dict(item).normalized(NETWORK).label()
+                                   if isinstance(item, dict) else "")
+                except Exception:
+                    hot_new.append("")
+            hot_old = [c.label() if c else "" for c in self.favorites.hotlist(NETWORK)]
+            result["favorites"] = {
+                "added": [c.label() for c in new if c.key(NETWORK) not in old_keys],
+                "removed": [c.label() for c in old if c.key(NETWORK) not in new_keys],
+                "kept": sum(1 for c in new if c.key(NETWORK) in old_keys),
+                "order_changed": [c.key(NETWORK) for c in old if c.key(NETWORK) in new_keys]
+                != [c.key(NETWORK) for c in new if c.key(NETWORK) in old_keys],
+            }
+            hot_new += [""] * (len(hot_old) - len(hot_new))
+            result["hotlist"] = [{"slot": i + 1, "before": hot_old[i], "after": hot_new[i]}
+                                 for i in range(len(hot_old)) if hot_old[i] != hot_new[i]]
+            result["parts"].append("Favoriten und Hotlist")
+        if isinstance(data.get("rounds"), list):
+            result["rounds"] = {"before": len(self.rounds.load()), "after": len(data["rounds"]),
+                                "names": [str(r.get("name", "")) for r in data["rounds"] if isinstance(r, dict)]}
+            result["parts"].append("Funkrunden")
+        if data.get("digifunk_backup") == 1:
+            files = data.get("files") or {}
+            labels = {"digifunk.local.json": "Einstellungen", "digifunk_tasten.local.json": "Tasten",
+                      "digifunk_station.local.json": "Locator", STATION_FILE: "Station"}
+            result["parts"].extend(labels[n] for n in labels if isinstance(files.get(n), dict) and files[n])
+            settings = files.get("digifunk.local.json")
+            if isinstance(settings, dict):
+                current = _read_json(self.root / "config" / "digifunk.local.json")
+                result["settings_changed"] = sorted(k for k, v in settings.items()
+                                                    if k in current and current.get(k) != v)
+            station = files.get(STATION_FILE)
+            if isinstance(station, dict):
+                result["station"] = str(station.get("callsign") or "")
+        return result
+
     def remove(self, info: PackageInfo) -> None:
-        if info.path.parent != self.folder:
+        if info.path.parent not in (self.folder, self.auto_folder()):
             raise PackageError("Nur Pakete im eigenen Archiv können gelöscht werden.")
         info.path.unlink(missing_ok=True)
 

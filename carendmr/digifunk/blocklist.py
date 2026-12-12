@@ -96,6 +96,10 @@ class Blocklist:
             self._ids = frozenset(e.dmr_id for e in entries if e.dmr_id)
             self._calls = frozenset(e.callsign for e in entries if e.callsign)
 
+    def reload(self) -> None:
+        """Datei neu lesen (Rückgängig im Studio, 0.2.1.338)."""
+        self._set(self._load())
+
     # ------------------------------------------------------------- Abfrage
     def entries(self) -> tuple[BlockEntry, ...]:
         return self._entries

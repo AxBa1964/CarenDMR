@@ -47,7 +47,12 @@
   <nav class="nav" aria-label="Bereiche">
     <a href="#/cockpit" data-route="cockpit"><img src="icons/activity.svg" alt=""><span>Cockpit</span></a>
     <a href="#/gruppen" data-route="gruppen"><img src="icons/favorites.svg" alt=""><span>Gruppen</span></a>
+    <a href="#/leute" data-route="leute"><img src="icons/friends.svg" alt=""><span>Leute</span></a>
     <a href="#/einstellungen" data-route="einstellungen"><img src="icons/settings.svg" alt=""><span>Einstellungen</span></a>
+    <a href="#/tasten" data-route="tasten"><img src="icons/keys.svg" alt=""><span>Tasten</span></a>
+    <a href="#/einrichtung" data-route="einrichtung"><img src="icons/setup.svg" alt=""><span>Einrichtung</span></a>
+    <a href="#/sicherung" data-route="sicherung"><img src="icons/updates.svg" alt=""><span>Sicherung</span></a>
+    <a href="#/verlauf" data-route="verlauf"><img src="icons/rounds.svg" alt=""><span>Verlauf</span></a>
     <a href="/" class="classic"><img src="icons/system.svg" alt=""><span>Klassisch</span></a>
   </nav>
   <main id="main" tabindex="-1">
@@ -124,10 +129,161 @@
       <div id="settings" class="settings"></div>
     </section>
 
+    <section id="view-leute" class="view" hidden aria-labelledby="h-leute">
+      <div class="view-head">
+        <h1 id="h-leute" tabindex="-1">Leute</h1>
+        <input id="people-search" type="search" placeholder="Rufzeichen oder Name suchen …" aria-label="In allen Listen suchen">
+      </div>
+      <div class="grid people">
+        <article class="card" id="card-friends">
+          <h2>Funkfreunde</h2>
+          <p class="muted small">Dein engerer Kreis. „Melden“: DigiFunk sagt Bescheid, sobald der Freund irgendwo bei BrandMeister spricht.</p>
+          <form class="person-add" id="friend-form" autocomplete="off">
+            <label class="sr" for="friend-station">Rufzeichen oder DMR-ID</label>
+            <input id="friend-station" placeholder="Rufzeichen / DMR-ID" maxlength="20">
+            <label class="sr" for="friend-name">Name</label>
+            <input id="friend-name" placeholder="Name" maxlength="40">
+            <button class="primary" type="submit">Eintragen</button>
+          </form>
+          <ul class="people-list" id="list-friends" aria-label="Funkfreunde"></ul>
+        </article>
+        <article class="card" id="card-watch">
+          <h2>Ausguck</h2>
+          <p class="muted small">Rufzeichen beobachten (Diplome, Sonderstationen): Meldung, sobald sie irgendwo sprechen.</p>
+          <form class="person-add" data-list="watch" autocomplete="off">
+            <label class="sr" for="watch-station">Rufzeichen oder DMR-ID</label>
+            <input id="watch-station" placeholder="Rufzeichen / DMR-ID" maxlength="20">
+            <button class="primary" type="submit">Beobachten</button>
+          </form>
+          <ul class="people-list" id="list-watch" aria-label="Ausguck"></ul>
+        </article>
+        <article class="card" id="card-block">
+          <h2>Sperrliste</h2>
+          <p class="muted small">Diese Stationen bleiben an diesem Gerät stumm.</p>
+          <form class="person-add" data-list="block" autocomplete="off">
+            <label class="sr" for="block-station">Rufzeichen oder DMR-ID</label>
+            <input id="block-station" placeholder="Rufzeichen / DMR-ID" maxlength="20">
+            <button class="danger" type="submit">Sperren</button>
+          </form>
+          <ul class="people-list" id="list-block" aria-label="Sperrliste"></ul>
+        </article>
+      </div>
+    </section>
+
+    <section id="view-tasten" class="view" hidden aria-labelledby="h-tasten">
+      <div class="view-head">
+        <h1 id="h-tasten" tabindex="-1">Tasten</h1>
+        <div class="row tight">
+          <label class="inline" for="knob-reverse">Drehregler umgekehrt</label>
+          <button id="knob-reverse" type="button" role="switch" class="switch" aria-checked="false"></button>
+          <button id="keys-reset" type="button" class="ghost">Werkseinstellung …</button>
+        </div>
+      </div>
+      <p class="muted small">Jede Taste hat zwei Plätze: kurz drücken und lang drücken. Liegt eine Funktion schon auf einer anderen Taste, wandert sie hierher (der Letzte gewinnt – wie am Gerät). PTT und der Drehregler sind fest.</p>
+      <div class="keypad" id="keypad"></div>
+    </section>
+
+    <section id="view-einrichtung" class="view" hidden aria-labelledby="h-einrichtung">
+      <h1 id="h-einrichtung" tabindex="-1">Einrichtung</h1>
+      <div class="grid setup">
+        <article class="card">
+          <h2>Stationen</h2>
+          <p class="muted small">Mehrere Funkamateure an einem Gerät: Jede Station hat eigene Listen und ein eigenes Logbuch. Wechseln startet DigiFunk neu. Kennwörter werden nie angezeigt.</p>
+          <ul class="rows" id="stations"></ul>
+          <details class="more" id="station-new">
+            <summary>Neue Station …</summary>
+            <form class="stack" id="station-form" autocomplete="off">
+              <label>Rufzeichen <input name="callsign" maxlength="12" required autocapitalize="characters"></label>
+              <label>DMR-ID <span class="muted small">(7 Ziffern, mit Gerätezusatz 9)</span>
+                <input name="dmr_id" inputmode="numeric" maxlength="12" required></label>
+              <label>Hotspot-Kennwort (BrandMeister) <input name="password" type="password" autocomplete="new-password" required></label>
+              <button class="primary" type="submit">Station anlegen</button>
+            </form>
+          </details>
+        </article>
+        <article class="card">
+          <h2>WLAN</h2>
+          <p class="muted small" id="wifi-state"></p>
+          <p class="muted small">Gespeicherte Netze, das bevorzugte zuerst (Zuhause → Ortsverband → Handy). Ein Wechsel kann diesen Browser kurz trennen.</p>
+          <ul class="rows" id="wifi-profiles"></ul>
+          <div class="row"><button id="wifi-scan" type="button">Netze in Reichweite suchen …</button></div>
+          <ul class="rows" id="wifi-networks" aria-label="Netze in Reichweite"></ul>
+          <form class="stack card inset" id="wifi-form" hidden autocomplete="off">
+            <h3 id="wifi-form-title">Neues Netz</h3>
+            <label id="wifi-ssid-label">Netzname (SSID) <input name="ssid" maxlength="32" required></label>
+            <label>Art <select name="kind">
+              <option value="home">Zuhause</option><option value="club">Ortsverband</option>
+              <option value="phone">Handy-Hotspot</option><option value="other" selected>Sonstiges</option></select></label>
+            <label>Anzeigename <input name="name" maxlength="40" placeholder="wird aus der Art vorgeschlagen"></label>
+            <label id="wifi-pass-label">WLAN-Kennwort <input name="password" type="password" autocomplete="new-password" minlength="8"></label>
+            <label class="check"><input type="checkbox" name="hidden"> verstecktes Netz</label>
+            <div class="row"><button class="primary" type="submit">Speichern und verbinden</button>
+              <button type="button" class="ghost" id="wifi-cancel">Abbrechen</button></div>
+          </form>
+        </article>
+      </div>
+    </section>
+
+    <section id="view-sicherung" class="view" hidden aria-labelledby="h-sicherung">
+      <h1 id="h-sicherung" tabindex="-1">Sicherung und Pakete</h1>
+      <div class="grid backup-top">
+        <article class="card">
+          <h2>Sichern</h2>
+          <p class="muted small"><b>Paket</b> = Gruppen, FAV 1–4 und Funkrunden – ohne persönliche Daten, zum Weitergeben (auch an Carens Box). <b>Gerätesicherung</b> = zusätzlich Station (ohne Kennwort), Einstellungen, Tasten, Locator – nur für dieses Gerät, auch für den Umzug auf einen neuen Pi.</p>
+          <div class="row wrap">
+            <button class="primary" id="backup-now" type="button">Gerät jetzt sichern</button>
+            <form id="package-form" class="row grow" autocomplete="off">
+              <label class="sr" for="package-name">Name des Pakets</label>
+              <input id="package-name" maxlength="40" placeholder="Paketname, z. B. Urlaub Bayern">
+              <button type="submit">Als Paket speichern</button>
+            </form>
+          </div>
+        </article>
+        <article class="card drop" id="drop">
+          <h2>Einspielen</h2>
+          <p>Paket oder Sicherung hierher ziehen – oder <label class="link" for="upload">Datei wählen</label>.</p>
+          <input type="file" id="upload" accept=".json,application/json" class="sr">
+          <p class="muted small">Die Datei kommt erst ins Archiv. Was „Laden“ ändert, zeigt vorher die Vorschau. Vor dem Laden wird der aktuelle Stand gesichert – und „Rückgängig“ geht auch.</p>
+        </article>
+      </div>
+      <div class="grid backup-main">
+        <article class="card">
+          <h2>Archiv</h2>
+          <ul class="rows" id="packages"></ul>
+          <h2 class="spaced">Automatisch (jede Nacht, die letzten 7)</h2>
+          <ul class="rows" id="auto-packages"></ul>
+        </article>
+        <article class="card preview" id="preview" aria-live="polite">
+          <h2>Vorschau</h2>
+          <p class="muted">Ein Paket wählen, um zu sehen, was sich ändern würde.</p>
+        </article>
+      </div>
+    </section>
+
+    <section id="view-verlauf" class="view" hidden aria-labelledby="h-verlauf">
+      <div class="view-head">
+        <h1 id="h-verlauf" tabindex="-1">Verlauf</h1>
+        <div class="segmented" id="history-filter" role="group" aria-label="Filter">
+          <button type="button" data-filter="" aria-pressed="true">Alles</button>
+          <button type="button" data-filter="browser" aria-pressed="false">Browser</button>
+          <button type="button" data-filter="device" aria-pressed="false">Gerät</button>
+        </div>
+      </div>
+      <p class="muted small">Jede Änderung – im Browser oder am Gerät. „Rückgängig“ geht, solange danach am selben Bereich nichts mehr geändert wurde (sonst ginge die spätere Änderung verloren).</p>
+      <ol class="timeline" id="history"></ol>
+    </section>
+
   </main>
   <footer class="foot muted small" id="foot"></footer>
 </div>
 
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+<dialog id="ask" aria-labelledby="ask-text">
+  <form method="dialog" class="stack">
+    <p id="ask-text"></p>
+    <div class="row end"><button value="no" type="submit" class="ghost">Abbrechen</button>
+      <button value="yes" type="submit" class="primary" id="ask-ok">OK</button></div>
+  </form>
+</dialog>
 </body>
 </html>

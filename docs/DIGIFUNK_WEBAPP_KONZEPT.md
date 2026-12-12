@@ -3,7 +3,8 @@
 Wunsch Axel 12.12.2026: moderne Web-App zur Datenpflege, Administration und Zusammenarbeit
 mit dem PC. Alles, was am Gerät einstellbar ist, soll auch im Browser gehen; dazu Backup und
 Pflege von Favoriten, Talkgroups usw. – „etwas richtig Feines, was es so noch nie gab“.
-Status: **Stufe 1 umgesetzt in 0.2.1.337** (Cockpit, alle Einstellungen, Gruppen-Editor, Koppeln per QR-Code).
+Status: **Stufe 1 umgesetzt in 0.2.1.337** (Cockpit, alle Einstellungen, Gruppen-Editor, Koppeln per QR-Code),
+**Stufe 2 in 0.2.1.338** (Leute, Stationen, WLAN, Tasten, Sicherung mit Vorschau, Verlauf mit Rückgängig).
 Name „DigiFunk Studio“ bestätigt 12.12.; Senden aus dem Browser nie; Karte (OpenStreetMap) ok.
 
 ## Ausgangslage

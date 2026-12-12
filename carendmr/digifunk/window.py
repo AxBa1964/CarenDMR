@@ -1959,7 +1959,114 @@ class DigiFunkWindow(QMainWindow):
             favorites=favorites, networks=lambda: tuple(self.radio.networks), select=select,
             tune=self.radio.select_talkgroup, use_network=self.go_network,
             set_volume=self.radio.set_volume, set_muted=set_muted, tg_search=tg_search,
-            version=get_version())
+            version=get_version(), care=self.studio_care_bridge())
+
+    # ------------------------------------------------------ DigiFunk Studio Stufe 2 (0.2.1.338)
+    def studio_care_bridge(self):
+        """Pflege im Browser: Leute, Stationen, WLAN, Tasten, Sicherung, Verlauf."""
+        from carendmr.digifunk.bindings import BUTTONS, CASE_BUTTONS
+        from carendmr.digifunk.friends import suggest_name
+        from carendmr.digifunk.studio_care import CareBridge
+        from carendmr.digifunk.studio_journal import ChangeJournal
+
+        root = self.settings.path.parent.parent
+        self.studio_journal = ChangeJournal(root)
+        self._auto_backup_day = ""
+
+        def last_seen(callsign: str, dmr_id: int):
+            for watch in (self.friendwatch, self.callwatch):
+                seen = watch.last_seen(callsign, dmr_id)
+                if seen is not None:
+                    return seen
+            return None
+
+        def sync_people() -> None:
+            self.friendwatch.sync()
+            self.callwatch.sync()
+
+        def bindings():
+            if self.bindings is None:
+                self.bindings = KeyBindings(root)
+            return self.bindings
+
+        def radio_busy() -> str:
+            status = self._last_status
+            if status is not None and getattr(status, "transmitting", False):
+                return "transmitting"
+            if status is not None and status.state in ("connected", "connecting"):
+                return "connected"
+            return ""
+
+        def wifi_changed() -> None:
+            self._wifi_checked = 0.0
+
+        def switch_station(station_id: str) -> None:
+            self.station_book().request_switch(station_id)
+            _log.info("Studio: Stationswechsel angefordert – Neustart")
+            QTimer.singleShot(1500, self.restart_program)      # Antwort geht vorher an den Browser
+
+        return CareBridge(
+            journal=self.studio_journal, reload=self.studio_reload, language=lambda: self.language,
+            friends=self.friendwatch.watchlist, watch=self.callwatch.watchlist, block=self.radio.blocklist,
+            sync_people=sync_people, last_seen=last_seen, suggest_name=lambda text: suggest_name(root, text),
+            stations=self.station_book, switch_station=switch_station,
+            wifi=self.wifi, radio_busy=radio_busy, wifi_changed=wifi_changed, bindings=bindings,
+            buttons=lambda: CASE_BUTTONS if self.panel_has_expanders() else BUTTONS,
+            knob_reverse=lambda: self.settings.settings.knob_reverse,
+            set_knob_reverse=lambda value: self.settings.update(knob_reverse=value),
+            packages=self.package_service,
+            restart=lambda: QTimer.singleShot(1500, self.restart_program))   # Antwort geht vorher raus
+
+    def studio_reload(self, areas) -> bool:
+        """Nach Rückgängig/Paket aus dem Studio die Dienste neu lesen (Qt-Thread); True = Neustart nötig."""
+        from dataclasses import fields
+
+        areas = set(areas)
+        if "settings" in areas:
+            old = self.settings.settings
+            self.settings.settings = self.settings._load()
+            new = self.settings.settings
+            changed = {f.name: getattr(new, f.name) for f in fields(new)
+                       if getattr(old, f.name) != getattr(new, f.name)}
+            if changed:
+                self.apply_studio_settings(changed)
+        if areas & {"dmr", "ysf"} and hasattr(self.radio.favorites_service, "reload"):
+            self.radio.favorites_service.reload()
+        if "friends" in areas:
+            self.friendwatch.watchlist.reload()
+            self.friendwatch.sync()
+        if "watch" in areas:
+            self.callwatch.watchlist.reload()
+            self.callwatch.sync()
+        if "block" in areas and self.radio.blocklist is not None:
+            self.radio.blocklist.reload()
+        if "keys" in areas and self.bindings is not None:
+            self.bindings.load()
+        self.refresh()
+        return "station" in areas
+
+    def auto_backup_tick(self, now: datetime | None = None) -> bool:
+        """Einmal am Tag ab 3 Uhr eine Gerätesicherung (letzte 7 bleiben, 0.2.1.338)."""
+        now = now or datetime.now()
+        today = now.strftime("%Y-%m-%d")
+        if now.hour < 3 or getattr(self, "_auto_backup_day", today) == today:
+            return False
+        status = self._last_status
+        if status is not None and getattr(status, "transmitting", False):
+            return False
+        service = self.package_service()
+        if service is None:
+            return False
+        self._auto_backup_day = today
+        if service.last_auto_day() == today:
+            return False
+        try:
+            info = service.auto_backup()
+        except Exception as error:
+            _log.warning("Automatische Sicherung fehlgeschlagen: %s", error)
+            return False
+        _log.info("Automatische Sicherung: %s", info.path.name)
+        return True
 
     def apply_studio_settings(self, changes: dict) -> None:
         """Nach einer Änderung im Studio nachziehen, was am Gerät die Seite täte (Qt-Thread)."""
@@ -2011,6 +2118,11 @@ class DigiFunkWindow(QMainWindow):
             snapshot["link"] = {"color": report.color, "text": self.link_text(report, lang)}
         wifi = self._wifi_state
         snapshot["wifi"] = {"ssid": wifi.ssid, "profile": wifi.profile, "signal": wifi.signal}
+        journal = getattr(self, "studio_journal", None)
+        if journal is not None:
+            last = journal.last()
+            revisions["history"] = last["id"] if last else 0
+            snapshot["last_change"] = last
         return snapshot
 
     def publish_studio(self) -> None:
@@ -2020,6 +2132,9 @@ class DigiFunkWindow(QMainWindow):
             return
         self._studio_published = time.monotonic()
         try:
+            journal = getattr(self, "studio_journal", None)
+            if journal is not None:
+                journal.scan(self.language)           # Änderungen am Gerät in den Verlauf
             self.web_app.studio.hub.publish(self.studio_snapshot())
         except Exception as error:     # Anzeige im Browser darf den Funk nie stören
             _log.warning("Studio-Zustand: %s", error)
@@ -2525,6 +2640,9 @@ class DigiFunkWindow(QMainWindow):
         self.run_guard(status)
         self.web_bridge.run_pending()
         self.publish_studio()
+        if time.monotonic() - getattr(self, "_auto_backup_checked", 0.0) >= 60.0:
+            self._auto_backup_checked = time.monotonic()
+            self.auto_backup_tick()
         self.run_scanner(status)
         self.update_recording()
         if time.monotonic() - self._rounds_checked >= ROUNDS_CHECK_SECONDS:

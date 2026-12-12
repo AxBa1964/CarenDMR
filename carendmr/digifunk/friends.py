@@ -110,6 +110,10 @@ class FriendList:
         self._save(friends)
         self._set(friends)
 
+    def reload(self) -> None:
+        """Datei neu lesen (Rückgängig im Studio, 0.2.1.338)."""
+        self._set(self._load())
+
     # -------------------------------------------------------------- Lesen
     def entries(self) -> tuple[Friend, ...]:
         with self._lock:

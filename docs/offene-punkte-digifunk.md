@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 12.12.2026,
-Version 0.2.1.337. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.338. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
 `docs/DIGIFUNK_PI_EINRICHTUNG.md`, Entscheidungen in `docs/DECISIONS.md` (ADR-0021).
@@ -14,6 +14,12 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 ## 1. Pi-Tests (Nutzer)
 
+- [ ] **0.2.1.338 Studio Stufe 2:** Leute: Freund eintragen (Name kommt vorgeschlagen?), „Melden“ aus → am Gerät
+      gleich? Tasten: FN kurz = FAV 1 → F1 wird frei, Taste wirkt sofort? Einrichtung: WLAN „Netze suchen“,
+      Rangfolge ▲▼ → `nmcli -f NAME,AUTOCONNECT-PRIORITY connection` gleich? (ohne sudo?). Sicherung: „Gerät jetzt
+      sichern“ → Herunterladen (Kennwort nicht drin?), Paket hochladen → Vorschau stimmt? → Laden → „Rückgängig“.
+      Verlauf: am Gerät einen Favoriten löschen → steht als „Am Gerät“ drin, Rückgängig holt ihn zurück?
+      Nächster Morgen: `Pakete/Automatisch/` hat eine Sicherung von heute?
 - [ ] **0.2.1.337 DigiFunk Studio:** zuerst `.venv/bin/python -m pip install segno` (QR-Code). Web-Verwaltung ein
       → Einrichtung → „Handy oder PC koppeln (QR-Code) …“ → mit dem Handy scannen: Cockpit erscheint, angemeldet?
       Am PC `http://digifunk.local:8090/studio` → Code eintippen. Cockpit: spricht jemand → Rufzeichen groß, grün?
@@ -62,10 +68,10 @@ Keine offenen Fehler.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **DigiFunk Studio, Stufen 2–4** (Konzept `docs/DIGIFUNK_WEBAPP_KONZEPT.md`, Stufe 1 in 0.2.1.337):
-      2 Leute (Freunde, Ausguck, Sperren), Stationen, WLAN-Profile, Tasten, Sicherung/Pakete mit Vorschau,
-      Änderungsgeschichte; 3 Logbuch-Tabelle, Statistik, Karte (OSM ok, 12.12.), Aufnahmen, Codeplug-Import
-      (**offen: welche Handfunk-Software? Beispieldatei**), Abgleich mit dem Desktop, Strg+K; 4 Mithören im Browser.
+- [ ] **DigiFunk Studio, Stufen 3–4** (Konzept `docs/DIGIFUNK_WEBAPP_KONZEPT.md`, Stufe 1 in 0.2.1.337,
+      Stufe 2 in 0.2.1.338): 3 Logbuch-Tabelle, Statistik, Karte (OSM ok, 12.12.), Aufnahmen, Codeplug-Import
+      (**offen: welche Handfunk-Software? Beispieldatei**), Abgleich mit dem Desktop, Strg+K; 4 Mithören im Browser,
+      System-Seite. Tastenbild: echte Lage der Tasten am Gehäuse (heute Kacheln in Aufdruck-Reihenfolge).
       Hinweis: Als App installieren (PWA) geht nur über HTTPS – im Heimnetz mit HTTP nicht; Lesezeichen auf dem
       Startbildschirm geht.
 - [ ] **Recherche DE-Reflektoren mit Räumen (07.12.):** nur 26200 hat eine Raum-Schnittstelle (54 Räume); viele
