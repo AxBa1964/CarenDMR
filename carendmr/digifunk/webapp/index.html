@@ -7,6 +7,10 @@
 <meta name="theme-color" content="#111418">
 <title>DigiFunk Studio</title>
 <link rel="icon" href="icons/digifunk.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="DigiFunk">
 <link rel="stylesheet" href="studio.css">
 <script type="module" src="studio.js"></script>
 </head>
@@ -40,6 +44,7 @@
     <div class="brand"><img src="icons/digifunk.svg" alt=""><span>DigiFunk <b>Studio</b></span></div>
     <div id="top-status" class="top-status" aria-live="off"></div>
     <div class="top-actions">
+      <button id="palette-open" class="ghost" type="button" aria-keyshortcuts="Control+K" title="Befehle (Strg+K)">⌘ Befehle <kbd>Strg K</kbd></button>
       <button id="theme" class="ghost icon" type="button" aria-label="Hell oder dunkel" title="Hell oder dunkel">◐</button>
       <button id="logout" class="ghost" type="button">Abmelden</button>
     </div>
@@ -48,10 +53,13 @@
     <a href="#/cockpit" data-route="cockpit"><img src="icons/activity.svg" alt=""><span>Cockpit</span></a>
     <a href="#/gruppen" data-route="gruppen"><img src="icons/favorites.svg" alt=""><span>Gruppen</span></a>
     <a href="#/leute" data-route="leute"><img src="icons/friends.svg" alt=""><span>Leute</span></a>
+    <a href="#/logbuch" data-route="logbuch"><img src="icons/logbook.svg" alt=""><span>Logbuch</span></a>
+    <a href="#/aufnahmen" data-route="aufnahmen"><img src="icons/recordings.svg" alt=""><span>Aufnahmen</span></a>
     <a href="#/einstellungen" data-route="einstellungen"><img src="icons/settings.svg" alt=""><span>Einstellungen</span></a>
     <a href="#/tasten" data-route="tasten"><img src="icons/keys.svg" alt=""><span>Tasten</span></a>
     <a href="#/einrichtung" data-route="einrichtung"><img src="icons/setup.svg" alt=""><span>Einrichtung</span></a>
     <a href="#/sicherung" data-route="sicherung"><img src="icons/updates.svg" alt=""><span>Sicherung</span></a>
+    <a href="#/pc" data-route="pc"><img src="icons/display.svg" alt=""><span>PC-Abgleich</span></a>
     <a href="#/verlauf" data-route="verlauf"><img src="icons/rounds.svg" alt=""><span>Verlauf</span></a>
     <a href="/" class="classic"><img src="icons/system.svg" alt=""><span>Klassisch</span></a>
   </nav>
@@ -179,7 +187,15 @@
           <button id="keys-reset" type="button" class="ghost">Werkseinstellung …</button>
         </div>
       </div>
-      <p class="muted small">Jede Taste hat zwei Plätze: kurz drücken und lang drücken. Liegt eine Funktion schon auf einer anderen Taste, wandert sie hierher (der Letzte gewinnt – wie am Gerät). PTT und der Drehregler sind fest.</p>
+      <p class="muted small">Jede Taste hat zwei Plätze: kurz drücken und lang drücken. Taste im Bild anklicken, dann die Funktion wählen. Liegt eine Funktion schon auf einer anderen Taste, wandert sie hierher (der Letzte gewinnt – wie am Gerät). Ein/Aus, PTT und der Drehregler sind fest (grau).</p>
+      <div class="front-wrap" id="front-wrap" hidden>
+        <div class="front" id="front" role="group" aria-label="Bedienfeld von vorn"></div>
+        <article class="card key-editor" id="key-editor" aria-live="polite">
+          <h2>Taste</h2>
+          <p class="muted">Eine Taste im Bild anklicken.</p>
+        </article>
+      </div>
+      <h2 class="spaced" id="keypad-title" hidden>Tischaufbau und Handmikrofon</h2>
       <div class="keypad" id="keypad"></div>
     </section>
 
@@ -260,6 +276,122 @@
       </div>
     </section>
 
+
+    <section id="view-logbuch" class="view" hidden aria-labelledby="h-logbuch">
+      <div class="view-head">
+        <h1 id="h-logbuch" tabindex="-1">Logbuch</h1>
+        <div class="segmented" id="log-tabs" role="group" aria-label="Ansicht">
+          <button type="button" data-tab="table" aria-pressed="true">Tabelle</button>
+          <button type="button" data-tab="stats" aria-pressed="false">Statistik</button>
+          <button type="button" data-tab="map" aria-pressed="false">Karte</button>
+        </div>
+      </div>
+      <div id="log-table-panel">
+        <div class="row wrap toolbar">
+          <input id="log-search" type="search" class="grow" placeholder="Rufzeichen, Name, Ort, Land, TG …" aria-label="Logbuch durchsuchen">
+          <div class="segmented" id="log-network" role="group" aria-label="Netz">
+            <button type="button" data-net="" aria-pressed="true">Alle</button>
+            <button type="button" data-net="dmr" aria-pressed="false">DMR</button>
+            <button type="button" data-net="ysf" aria-pressed="false">YSF</button>
+          </div>
+          <a class="button" id="log-adif" href="/api/v1/logbook/adif" download>ADIF herunterladen</a>
+        </div>
+        <p class="muted small" id="log-summary" aria-live="polite"></p>
+        <div class="table-wrap">
+          <table class="logtable" id="logtable">
+            <caption class="sr">Geloggte QSOs</caption>
+            <thead><tr>
+              <th scope="col" aria-sort="descending"><button type="button" data-sort="worked_at">Datum</button></th>
+              <th scope="col"><button type="button" data-sort="callsign">Rufzeichen</button></th>
+              <th scope="col"><button type="button" data-sort="name">Name</button></th>
+              <th scope="col"><button type="button" data-sort="country">Ort, Land</button></th>
+              <th scope="col"><button type="button" data-sort="talkgroup">Kanal</button></th>
+              <th scope="col"><button type="button" data-sort="qrz">QRZ</button></th>
+              <th scope="col"><span class="sr">Aktionen</span></th>
+            </tr></thead>
+            <tbody id="logrows"></tbody>
+          </table>
+        </div>
+        <div class="row"><button type="button" id="log-more" hidden>Mehr zeigen …</button></div>
+      </div>
+      <div id="log-stats-panel" hidden></div>
+      <div id="log-map-panel" hidden>
+        <div class="grid map-grid">
+          <article class="card map-card">
+            <div class="map" id="map" role="region" aria-label="Karte der gearbeiteten Stationen (Ziehen zum Verschieben, Mausrad oder + und − zum Zoomen)" tabindex="0">
+              <div class="map-tiles" id="map-tiles"></div>
+              <div class="map-marks" id="map-marks"></div>
+            </div>
+            <div class="row wrap map-tools">
+              <button type="button" id="map-in" aria-label="Hineinzoomen">+</button>
+              <button type="button" id="map-out" aria-label="Herauszoomen">−</button>
+              <button type="button" id="map-fit">Alle zeigen</button>
+              <span class="muted small grow" id="map-hint" aria-live="polite"></span>
+              <span class="small attribution">© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>-Mitwirkende</span>
+            </div>
+          </article>
+          <article class="card">
+            <h2>Stationen auf der Karte</h2>
+            <ol class="rows map-list" id="map-list"></ol>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-aufnahmen" class="view" hidden aria-labelledby="h-aufnahmen">
+      <div class="view-head">
+        <h1 id="h-aufnahmen" tabindex="-1">Aufnahmen</h1>
+        <div class="segmented" id="rec-filter" role="group" aria-label="Art">
+          <button type="button" data-kind="" aria-pressed="true">Alle</button>
+          <button type="button" data-kind="recording" aria-pressed="false">Aufnahmen</button>
+          <button type="button" data-kind="round" aria-pressed="false">Funkrunden</button>
+          <button type="button" data-kind="clip" aria-pressed="false">Durchgänge</button>
+        </div>
+      </div>
+      <article class="card player" id="player-card" hidden>
+        <h2>Spielt</h2>
+        <div class="player-title" id="player-title"></div>
+        <audio id="player" controls preload="none"></audio>
+      </article>
+      <p class="muted small">Aufnahmen (roter Knopf) und Funkrunden liegen in „Mitschnitte“, die Durchgänge für „Nochmal hören“ in „Mitschnitte/Durchgaenge“ (werden nach der Löschfrist automatisch gelöscht). Textmarken: in Audacity über Datei → Importieren → Textmarken …</p>
+      <ul class="rows" id="recordings"></ul>
+    </section>
+
+    <section id="view-pc" class="view" hidden aria-labelledby="h-pc">
+      <h1 id="h-pc" tabindex="-1">Abgleich mit CarenDMR Desktop</h1>
+      <div class="grid backup-top">
+        <article class="card drop" id="pc-drop">
+          <h2>PC → Gerät</h2>
+          <p>Favoriten-Datei vom Desktop hierher ziehen – oder <label class="link" for="pc-upload">Datei wählen</label>.</p>
+          <input type="file" id="pc-upload" accept=".json,.csv,application/json,text/csv" class="sr">
+          <p class="muted small">Am PC im Favoriten-Bereich von CarenDMR auf „Exportieren“ (JSON oder CSV). Die Datei wird nur verglichen – übernommen wird erst, was du auswählst. Es geht um die DMR-Gruppen.</p>
+        </article>
+        <article class="card">
+          <h2>Gerät → PC</h2>
+          <p class="muted small">Die DMR-Gruppen dieses Geräts als Datei für den Desktop. Am PC im Favoriten-Bereich auf „Importieren“: Fehlende Gruppen kommen dazu, vorhandene bleiben.</p>
+          <div class="row"><a class="button" href="/api/v1/desktop/export" download>Gruppen für den PC herunterladen</a></div>
+        </article>
+      </div>
+      <article class="card" id="pc-result" hidden>
+        <div class="view-head">
+          <h2 id="pc-title">Vergleich</h2>
+          <div class="row tight wrap">
+            <button type="button" class="primary" id="pc-take-missing">Alle fehlenden übernehmen</button>
+            <button type="button" id="pc-take-selected">Auswahl übernehmen</button>
+          </div>
+        </div>
+        <p class="muted small" id="pc-counts" aria-live="polite"></p>
+        <div class="table-wrap">
+          <table class="logtable compare">
+            <caption class="sr">Gruppen: links Gerät, rechts PC</caption>
+            <thead><tr><th scope="col"><span class="sr">Auswahl</span></th><th scope="col">TG</th><th scope="col">Zeitschlitz, Ruf</th>
+              <th scope="col">Gerät</th><th scope="col">PC</th><th scope="col">Stand</th></tr></thead>
+            <tbody id="pc-rows"></tbody>
+          </table>
+        </div>
+      </article>
+    </section>
+
     <section id="view-verlauf" class="view" hidden aria-labelledby="h-verlauf">
       <div class="view-head">
         <h1 id="h-verlauf" tabindex="-1">Verlauf</h1>
@@ -281,9 +413,19 @@
 <dialog id="ask" aria-labelledby="ask-text">
   <form method="dialog" class="stack">
     <p id="ask-text"></p>
+    <label class="check" id="ask-check-label" hidden><input type="checkbox" id="ask-check"> <span id="ask-check-text"></span></label>
     <div class="row end"><button value="no" type="submit" class="ghost">Abbrechen</button>
       <button value="yes" type="submit" class="primary" id="ask-ok">OK</button></div>
   </form>
+</dialog>
+<dialog id="palette" class="palette" aria-label="Befehle">
+  <div class="palette-box">
+    <label class="sr" for="palette-input">Befehl eingeben</label>
+    <input id="palette-input" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list"
+           autocomplete="off" placeholder="z. B. TG 2623, Freund DL1ABC, Sicherung jetzt, Logbuch …">
+    <ul id="palette-list" role="listbox" class="palette-list" aria-label="Vorschläge"></ul>
+    <p class="muted small">↑↓ wählen · Enter ausführen · Esc schließen</p>
+  </div>
 </dialog>
 </body>
 </html>

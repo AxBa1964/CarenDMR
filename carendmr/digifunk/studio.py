@@ -1,4 +1,4 @@
-"""DigiFunk Studio – Schnittstelle der Web-App (Qt-frei, Stufe 1 0.2.1.337, Stufe 2 0.2.1.338).
+"""DigiFunk Studio – Schnittstelle der Web-App (Qt-frei, Stufe 1 0.2.1.337, Stufe 2 0.2.1.338, Stufe 3 0.2.1.339).
 
 Konzept: ``docs/DIGIFUNK_WEBAPP_KONZEPT.md``. Läuft im Server der Web-Verwaltung
 (``web.py``) und nutzt dessen Anmeldung, Sitzungen und Heimnetz-Sperre.
@@ -15,7 +15,11 @@ Konzept: ``docs/DIGIFUNK_WEBAPP_KONZEPT.md``. Läuft im Server der Web-Verwaltun
 - Kennwörter und Schlüssel kommen nie in den Browser.
 
 Alles, was DigiFunk ändert, läuft über ``WebBridge.call`` im Qt-Thread. Stufe 2 (Pflege:
-Leute, Stationen, WLAN, Tasten, Sicherung, Verlauf/Rückgängig) steht in ``studio_care``.
+Leute, Stationen, WLAN, Tasten, Sicherung, Verlauf/Rückgängig) steht in ``studio_care``,
+Stufe 3 (Logbuch, Statistik, Karte, Aufnahmen, Abgleich mit dem Desktop) in ``studio_desk``.
+
+Karte: Die Kartenkacheln lädt der Browser direkt von OpenStreetMap (``OSM_TILES``, Freigabe
+Axel 12.12.2026); DigiFunk selbst fragt dort nichts ab.
 """
 from __future__ import annotations
 
@@ -40,11 +44,13 @@ PAIR_DIGITS = 6
 EVENT_WAIT_SECONDS = 15.0          # spätestens dann ein Lebenszeichen an den Browser
 MAX_EVENT_CLIENTS = 8
 CSRF_HEADER = "x-csrf-token"
-CSP = ("default-src 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; "
+OSM_TILES = "https://tile.openstreetmap.org"
+CSP = ("default-src 'self'; img-src 'self' data: " + OSM_TILES + "; style-src 'self'; script-src 'self'; "
        "connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
 STATIC_TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=utf-8",
                 ".js": "text/javascript; charset=utf-8", ".svg": "image/svg+xml",
-                ".json": "application/json", ".png": "image/png", ".woff2": "font/woff2"}
+                ".json": "application/json", ".png": "image/png", ".woff2": "font/woff2",
+                ".webmanifest": "application/manifest+json"}
 FAVORITE_ACTIONS = ("add", "remove", "order", "timeslot", "call_type", "hotlist", "clear_hotlist", "rename")
 
 
@@ -167,6 +173,7 @@ class StudioBridge:
     tg_search: Callable[[str], list] | None = None
     version: str = ""
     care: Any = None                                        # Stufe 2: ``studio_care.CareBridge``
+    desk: Any = None                                        # Stufe 3: ``studio_desk.DeskBridge``
 
 
 def channel_dict(channel) -> dict | None:
@@ -196,8 +203,10 @@ class StudioApi:
         self.pairing = pairing or PairingCodes()
         self.webapp_dir = Path(webapp_dir)
         from carendmr.digifunk.studio_care import StudioCare
+        from carendmr.digifunk.studio_desk import StudioDesk
 
         self.care = StudioCare(self)
+        self.desk = StudioDesk(self)
 
     # ------------------------------------------------------------ Verteilen
     def handles(self, path: str) -> bool:
@@ -298,7 +307,7 @@ class StudioApi:
             "/snapshot": self._snapshot, "/events": self._events, "/settings": self._settings,
             "/favorites": self._favorites, "/tune": self._tune, "/network": self._network,
             "/volume": self._volume, "/tg-search": self._tg_search,
-            **self.care.routes(),
+            **self.care.routes(), **self.desk.routes(),
         }
         handler = handlers.get(route)
         if handler is None:

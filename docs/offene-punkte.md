@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM)
 
-Quelle für den Projektstand von CarenDMR. Stand: 12.12.2026, Version 0.2.1.338.
+Quelle für den Projektstand von CarenDMR. Stand: 12.12.2026, Version 0.2.1.339.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -50,6 +50,9 @@ Arbeitsweise mit `main` und Sitzungen: `CLAUDE.md`, Abschnitt „Git".
 - [ ] **BrandMeister-Testpasswort ändern** (wurde früher im Chat gezeigt).
 - [ ] Lokal aufräumen: `tests/test_release_zip.py`, `logs\tg_monitor.log`, alte Setups.
 - [ ] Tastenfeld am PC: `KeypadService` liegt auf `claude/lucid-dirac-3b4o0u`.
+- [ ] **Fehler Favoriten-CSV-Import (Desktop), gefunden 12.12.:** `FavoriteService.import_csv` liest Zeitschlitz
+      und TG als Text → jede Zeile wird still übersprungen („0 Favoriten importiert“). JSON-Import geht. Der
+      Abgleich im DigiFunk Studio liest CSV richtig (0.2.1.339). Korrektur nach „jetzt umsetzen“.
 - [ ] **macOS-Referenzhash mbelib neu erfassen** (seit 0.2.1.293 eigener Rauschgenerator): am Mac
   im Projektordner `python3 -m pytest tests/test_vocoder_native.py -rs` – die Skip-Zeile nennt
   „gemessen: …“; diesen Wert als `"Darwin"` in `SILENCE_PCM_SHA256` (`tests/test_vocoder_native.py`) eintragen.

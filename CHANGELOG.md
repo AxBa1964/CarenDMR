@@ -1,5 +1,40 @@
 # Changelog
 
+## 0.2.1.339 – DigiFunk Studio, Stufe 3: Logbuch mit Statistik und Karte, Aufnahmen, Abgleich mit dem Desktop, Befehle mit Strg+K – und das Tastenbild wie die echte Front
+
+- **Logbuch:** alle geloggten QSOs (DMR und YSF) als Tabelle – Suche über Rufzeichen, Name, Ort, Land und TG,
+  Filter DMR/YSF, Sortieren per Klick auf die Spalte. QSO löschen (auf Wunsch auch bei QRZ.com, wie am Gerät) und
+  nachträglich an QRZ.com senden. ADIF-Datei herunterladen. Löschen steht im Verlauf (ohne Rückgängig, der Browser
+  fragt vorher).
+- **Statistik:** QSOs, Stationen, Länder, diesen Monat, heute; QSOs je Monat (12 Monate), Uhrzeit, Wochentag,
+  Länder, „neue Länder“ (wann zuerst und mit wem), Talkgroups/Reflektoren, häufigste Stationen.
+- **Karte:** gearbeitete Stationen auf OpenStreetMap (Freigabe Axel 12.12.), eigener Standort als Haus, Liste mit
+  Entfernung daneben. Eigene kleine Karte ohne Bibliothek: Ziehen, Mausrad, Doppelklick, + und −, Pfeiltasten.
+  Standorte aus der QRZ.com-Abfrage, die DigiFunk schon für Entfernung und Richtung nutzt – höchstens 5 neue
+  Abfragen alle 5 s, gemerkt in `data/digifunk_orte.json`. Die Kacheln lädt nur der Browser (CSP erlaubt allein
+  `tile.openstreetmap.org`), DigiFunk selbst fragt dort nichts ab.
+- **Aufnahmen:** Aufnahmen (REC), Funkrunden und die Durchgänge für „Nochmal hören“ im Browser abspielen (mit
+  Spulen: der Server kann jetzt Dateien stückweise mit „Range“ senden), herunterladen, Textmarken für Audacity,
+  löschen. Eine laufende Aufnahme lässt sich nicht löschen.
+- **Abgleich mit CarenDMR Desktop:** Favoriten-Datei des Desktops (Favoriten → „Exportieren“, JSON oder CSV) per
+  Ziehen und Ablegen → Gerät und PC nebeneinander (gleich / Name anders / nur PC / nur Gerät). „Alle fehlenden
+  übernehmen“ oder Auswahl (auch Namen vom PC), mit Rückgängig. Umgekehrt: „Gruppen für den PC herunterladen“ →
+  am Desktop „Importieren“.
+- **Befehle mit Strg+K** (oder Knopf „Befehle“): z. B. „TG 2623“, „Freund DL1ABC“, „Sperren …“, „Beobachten …“,
+  „Logbuch DL1ABC“, „Einstellung Nacht“, „Sicherung jetzt“, Netz wechseln, Stumm, eigene Gruppen hören,
+  jeden Bereich öffnen.
+- **Tastenbild wie die echte Front** (Foto 12.12.): links Ein/Aus, Stumm, REC; Mitte das Display (zeigt live Kanal
+  und Sprecher); rechts LEDs RX/TX (leuchten live), Drehregler, ◀ ▶ / − + / Diskette Herz und darunter das Feld
+  5 × 3 (F1 F2 F3 DMR YSF · F4 F5 F6 FN AGC · F7 F8 F9 FUNC PTT). Taste anklicken → kurz/lang wählen; Ein/Aus, PTT
+  und Drehregler sind fest (grau). Auf jeder Taste steht klein, was sie tut. Der Tischaufbau bleibt als Liste.
+- **Startbildschirm:** Web-App-Manifest, damit „Zum Startbildschirm“ am Handy Name und Symbol hat. Echtes
+  Installieren als App bleibt wegen HTTP im Heimnetz nicht möglich (Browser verlangen HTTPS).
+- Codeplug-Import folgt, sobald die Beispieldatei der Anytone-CPS da ist.
+- Neu: `carendmr/digifunk/studio_desk.py`, `webapp/manifest.webmanifest`; `StationInfo.position()`,
+  `web.byte_range()`, `Response.file`.
+- Tests: `tests/test_digifunk_studio_021339.py` (auch HTTP-Range über den echten Server und der Rundweg
+  Gerät → Desktop-Import).
+
 ## 0.2.1.338 – DigiFunk Studio, Stufe 2: Pflege von Leuten, Stationen, WLAN, Tasten, Sicherung – mit Verlauf und Rückgängig
 
 - **Leute:** Funkfreunde (mit „Melden“-Schalter, Name wird aus den Kontaktdaten vorgeschlagen und ist direkt

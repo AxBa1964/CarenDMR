@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.338
+# CarenDMR 0.2.1.339
+
+DigiFunk Studio Stufe 3: Logbuch mit Statistik und Karte, Aufnahmen im Browser abspielen, Gruppen mit CarenDMR Desktop abgleichen, Befehle mit Strg+K und das Tastenbild wie die echte Front.
+
+Aus 0.2.1.338:
 
 DigiFunk Studio Stufe 2: Funkfreunde, Ausguck, Sperrliste, Stationen, WLAN, Tasten, Sicherung mit Vorschau und ein Verlauf, in dem jede Änderung rückgängig gemacht werden kann.
 

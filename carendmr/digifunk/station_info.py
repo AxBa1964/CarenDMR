@@ -364,6 +364,13 @@ class StationInfo:
         with self._lock:
             self._photos[call] = data or b""
 
+    def position(self, callsign: str) -> tuple[float, float] | None:
+        """Standort einer Station (Breite, Länge) aus QRZ.com oder None – nicht blockierend wie ``grid``.
+
+        Für die Karte im DigiFunk Studio (0.2.1.339); dieselbe Abfrage wie Entfernung und Richtung.
+        """
+        return self._position(callsign)
+
     def forget_worked(self) -> None:
         """Nach „QSO loggen“: gearbeitet neu lesen."""
         self._worked.clear()

@@ -1959,7 +1959,27 @@ class DigiFunkWindow(QMainWindow):
             favorites=favorites, networks=lambda: tuple(self.radio.networks), select=select,
             tune=self.radio.select_talkgroup, use_network=self.go_network,
             set_volume=self.radio.set_volume, set_muted=set_muted, tg_search=tg_search,
-            version=get_version(), care=self.studio_care_bridge())
+            version=get_version(), care=self.studio_care_bridge(), desk=self.studio_desk_bridge())
+
+    # ------------------------------------------------------ DigiFunk Studio Stufe 3 (0.2.1.339)
+    def studio_desk_bridge(self):
+        """PC und Logbuch im Browser: Logbuch, Statistik, Karte, Aufnahmen, Abgleich mit dem Desktop."""
+        from carendmr.digifunk.studio_desk import DeskBridge
+
+        def station_info():
+            logbook = self.radio.logbook()
+            return getattr(logbook, "station_info", None) if logbook is not None else None
+
+        def logbooks():
+            books = getattr(self.radio, "all_logbooks", None)
+            return books() if books is not None else ()
+
+        def recorder():
+            get = getattr(self.radio, "recorder", None)
+            return get() if get is not None else None
+
+        return DeskBridge(root=self.settings.path.parent.parent, logbooks=logbooks, station_info=station_info,
+                          recorder=recorder)
 
     # ------------------------------------------------------ DigiFunk Studio Stufe 2 (0.2.1.338)
     def studio_care_bridge(self):
