@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.331
+# CarenDMR 0.2.1.332
+
+DigiFunk: Meldungen auf den Seiten verschwinden nach einigen Sekunden; der QSO-Modus meldet das QRZ-Ergebnis.
+
+Aus 0.2.1.331:
 
 DigiFunk: Logbuch, QRZ.com, Aufnahme, Mitschnitte und Sperrliste gehen jetzt auch im YSF-Netz (C4FM).
 

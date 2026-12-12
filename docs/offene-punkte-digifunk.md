@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 12.12.2026,
-Version 0.2.1.331. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.332. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
 `docs/DIGIFUNK_PI_EINRICHTUNG.md`, Entscheidungen in `docs/DECISIONS.md` (ADR-0021).
@@ -14,6 +14,8 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 ## 1. Pi-Tests (Nutzer)
 
+- [ ] **0.2.1.332 Meldungen weg:** Logbuch → QSO löschen (auch QRZ.com) bzw. QSO-Modus → loggen: Meldung erscheint,
+      im QSO-Modus danach „bei QRZ.com gespeichert“, nach einigen Sekunden leer?
 - [ ] **0.2.1.331 YSF wie DMR:** im YSF-Netz an 26200: Station hören → Diskette „QSO loggen“ → Rückfrage
       „YSF 26200 · …“, Name/Ort? Bei QRZ.com angekommen, Betriebsart C4FM, Kommentar mit Raum, RST 59? Reiter
       „Logbuch“ zeigt DMR- und YSF-QSOs; Löschen geht. Roter Knopf: Aufnahme mit YSF-Stationen und eigener Stimme?

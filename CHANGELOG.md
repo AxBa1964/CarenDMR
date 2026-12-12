@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1.332 – DigiFunk: Meldungen verschwinden nach einigen Sekunden
+
+- **Seitenmeldungen blenden sich aus** (Axel 12.12.): Bisher blieb die letzte Meldung oben auf einer Seite stehen –
+  z. B. „QSO bei QRZ.com gelöscht“ im Logbuch oder „geloggt … UDP … QRZ.com läuft“ im QSO-Modus –, obwohl alles
+  längst erledigt war. Jetzt verschwindet jede Meldung nach 6 s (lange Texte bis 15 s, je 12 Zeichen 1 s);
+  eine neue Meldung startet die Zeit neu (`Page.show_message`, `dialogs.message_seconds`).
+- **QSO-Modus meldet das QRZ-Ergebnis** selbst („bei QRZ.com gespeichert …“ bzw. Fehler) statt „läuft …“ stehen
+  zu lassen.
+- Tests: `tests/test_digifunk_meldung_weg_021332.py`.
+
 ## 0.2.1.331 – DigiFunk: Logbuch, QRZ.com, Aufnahme, Mitschnitte und Sperrliste auch in YSF (C4FM)
 
 - **Netzübergreifend** (Axel 12.12.: „alles, was nicht netzspezifisch ist“): Was es bisher nur im DMR-Netz gab,

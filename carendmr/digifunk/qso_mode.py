@@ -252,11 +252,26 @@ class QsoPage(Page):
         head = tr("qso.title", lang, station=partner.label)
         tg = f" · TG {partner.talkgroup}" if partner.talkgroup else ""
         self.title_label.setText(f"{head}   {tr('qso.since', lang, time=f'{minutes}:{seconds:02d}')}{tg}")
+        self.poll_qrz()
         speaking = partner.matches(self.current_heard())
         self.speaking_label.setText(tr("qso.speaking", lang) if speaking else "")
         self.speaking_label.setProperty("active", "rx" if speaking else "")
         self.speaking_label.style().unpolish(self.speaking_label)
         self.speaking_label.style().polish(self.speaking_label)
+
+    def poll_qrz(self) -> None:
+        """QRZ-Ergebnis nach „QSO loggen“ hier melden statt „läuft …“ stehen zu lassen (0.2.1.332)."""
+        take = getattr(self.logbook, "take_result", None)
+        if not callable(take):
+            return
+        try:
+            done = take()
+        except Exception:
+            return
+        if done is not None:
+            from carendmr.digifunk.pages import qrz_result_text
+
+            self.show_message(qrz_result_text(done, self.language))
 
     def extra_text(self, profile) -> str:
         if profile is None:

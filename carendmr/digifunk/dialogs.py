@@ -634,6 +634,15 @@ class ChoiceDialog(FocusDialog):
         self.accept()
 
 
+MESSAGE_SECONDS = 6.0          # Mindestdauer einer Seitenmeldung (0.2.1.332)
+MESSAGE_SECONDS_MAX = 15.0
+
+
+def message_seconds(text: str) -> float:
+    """Anzeigedauer: mindestens 6 s, je 12 Zeichen eine Sekunde, höchstens 15 s."""
+    return max(MESSAGE_SECONDS, min(MESSAGE_SECONDS_MAX, len(str(text or "")) / 12.0))
+
+
 class Page(FocusDialog):
     """Menüseite im Vollbild-Format: Kopfzeile (Kachelfarbe + Symbol), Meldung, Inhalt, „Zurück“.
 
@@ -682,8 +691,22 @@ class Page(FocusDialog):
         """Kleine Zusatzknöpfe unten neben „Zurück“."""
         self.footer.addWidget(button)
 
-    def show_message(self, text: str) -> None:
+    def show_message(self, text: str, seconds: float | None = None) -> None:
+        """Meldung oben auf der Seite; verschwindet nach einigen Sekunden (Wunsch Axel 12.12., 0.2.1.332).
+
+        Vorher blieb die letzte Meldung stehen („wird an QRZ.com gesendet …“), obwohl alles
+        längst erledigt war. Lange Texte bleiben etwas länger (Lesezeit).
+        """
         self.message_label.setText(text)
+        if not text:
+            return
+        timer = getattr(self, "_message_timer", None)
+        if timer is None:
+            timer = QTimer(self)
+            timer.setSingleShot(True)
+            timer.timeout.connect(lambda: self.message_label.setText(""))
+            self._message_timer = timer
+        timer.start(int(1000 * (seconds if seconds is not None else message_seconds(text))))
 
     def show_fullscreen_like(self, parent: QWidget | None) -> None:
         if parent is not None and parent.isFullScreen():
