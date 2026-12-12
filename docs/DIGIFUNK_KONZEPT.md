@@ -777,10 +777,12 @@ fremdes Werk).
 - **SSM-75E** (Handmikrofon FTDX10): eigene Belegung nicht gefunden; gehört zum FTDX10, daher
   dieselbe Buchse. Tasten P1–P4 werden über die Buchse nicht einzeln geführt (nur UP/DOWN/FAST).
 - Die RJ45-Buchse in der Front ist eine Platine mit Stiftleiste 1–8 (siehe „RJ45-Buchse Mikrofon“
-  oben); ob Stift 1 = Kontakt 1 der Yaesu-Zählung, mit Durchgangsprüfer und Mikrofonkabel prüfen.
-  Die RT95-Belegung weiter unten gilt dafür nicht mehr.
+  oben). **Gemessen 12.12. (Axel):** von vorn in die Buchse geschaut (Rastnase unten) ist der linke
+  Kontakt mit Stift 1 verbunden. Das Yaesu-Bild (Rastnase links, Pin 1 oben) um 90° gedreht ergibt
+  ebenfalls Pin 1 links → **Stift 1–8 = Yaesu-Pin 1–8**. Die RT95-Belegung weiter unten gilt nicht mehr.
 - Relais HW-482 (= KY-019), aktiv high, schaltet mit 3,3 V (Probe Axel 12.12.):
   NC = eingebaute Kapsel, COM = MIC-Eingang Soundkarte, NO = Pin 5. Masse nicht schalten.
+  Klemmen gemessen 12.12.: von vorn auf die Schrauben links NO, Mitte COM, rechts NC.
 
 ### Handmikrofon RT95 (Recherche 04.12.2026)
 
