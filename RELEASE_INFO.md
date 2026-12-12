@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.327
+# CarenDMR 0.2.1.328
+
+DigiFunk: QSO im Logbuch löschen (auch bei QRZ.com), QRZ-Abo-Stand in den Logbuch-Einstellungen.
+
+Aus 0.2.1.327:
 
 Im Logbuch bleibt „Zurück“ nach dem Reiterwechsel im Bild.
 

@@ -95,6 +95,33 @@ def parse_adif_records(text: str) -> list[dict[str, str]]:
     return records
 
 
+def delete_qrz_logids(api_key: str, logids: list[str], *, timeout: float = 15.0) -> None:
+    """QSOs im QRZ-Logbuch löschen (``ACTION=DELETE``, ``LOGIDS``; Erfolg ``RESULT=OK``)."""
+    from urllib.error import HTTPError, URLError
+    from urllib.parse import parse_qs, urlencode
+    from urllib.request import Request, urlopen
+
+    from carendmr.qrz.logbook import QRZ_LOGBOOK_URL
+
+    if not api_key:
+        raise LogbookError("QRZ.com-Schlüssel fehlt.")
+    body = urlencode({"KEY": api_key, "ACTION": "DELETE", "LOGIDS": ",".join(logids)}).encode("utf-8")
+    request = Request(QRZ_LOGBOOK_URL, data=body, method="POST", headers={
+        "User-Agent": "CarenDMR", "Content-Type": "application/x-www-form-urlencoded"})
+    try:
+        with urlopen(request, timeout=timeout) as response:
+            text = response.read().decode("utf-8", errors="replace")
+    except (HTTPError, URLError, TimeoutError, OSError) as error:
+        raise LogbookError(f"QRZ.com ist nicht erreichbar: {error}") from error
+    values = {k.upper(): v[-1] for k, v in parse_qs(text, keep_blank_values=True).items()}
+    result = values.get("RESULT", "").upper()
+    if result != "OK":
+        reason = values.get("REASON", "") or result or "unbekannte Antwort"
+        if result == "AUTH":
+            reason = "Schlüssel ohne Berechtigung zum Löschen (QRZ-Abo nötig?)"
+        raise LogbookError(f"QRZ.com: {reason}")
+
+
 def is_callsign(text: str) -> bool:
     """Rufzeichen statt bloßer DMR-ID (unbekannte Stationen zeigen nur Ziffern)."""
     text = str(text or "").strip()
@@ -347,6 +374,95 @@ class DigiLogbook:
         return cfg
 
     # -------------------------------------------------------------- Loggen
+    # ------------------------------------------------- QSO löschen (0.2.1.328)
+    def delete_qso(self, entry: LoggedQso, *, qrz: bool = False) -> bool:
+        """Geloggtes QSO entfernen: Reiter „Logbuch“, ADIF-Datei, „gearbeitet“ (Wunsch 12.12.).
+
+        ``qrz``: auch im QRZ-Logbuch löschen (QRZ-Logbuch-API ``ACTION=DELETE`` mit der beim
+        Hochladen gespeicherten LOGID, im Hintergrund). Rückgabe: QRZ-Löschen gestartet.
+        Was per UDP an ein Logprogramm ging, lässt sich nicht zurückholen.
+        """
+        logid = self.entry_qrz_logid(entry) if qrz else ""
+        if qrz and not logid:
+            raise LogbookError("Dieses QSO ist nicht bei QRZ.com.")
+        if qrz and not self.qrz_has_key():
+            raise LogbookError("QRZ.com-Schlüssel fehlt (Logbuch → Einstellungen).")
+        self._drop_journal(entry)
+        self._drop_adif(entry)
+        still = [e for e in self.logged_qsos() if e.callsign == entry.callsign]
+        if not still and entry.source_id > 0:
+            try:
+                self.history.set_worked(entry.source_id, False)
+            except Exception as error:
+                _log.warning("„gearbeitet“ nicht zurückgesetzt: %s", error)
+        if self._station_info is not None:
+            self._station_info.forget_worked()
+        _log.info("QSO gelöscht: %s %s", entry.callsign, entry.worked_at)
+        if not logid:
+            return False
+        key = self.qrz_config().api_key
+
+        def work() -> str:
+            delete_qrz_logids(key, [logid])
+            return f"{entry.callsign}:{logid}"
+
+        return self.job.start("qrz_delete", work)
+
+    def _drop_journal(self, entry: LoggedQso) -> None:
+        path = self.journal_path
+        try:
+            lines = path.read_text(encoding="utf-8").splitlines()
+        except OSError:
+            return
+        kept, dropped = [], False
+        for line in lines:
+            try:
+                raw = json.loads(line) if line.strip() else {}
+            except ValueError:
+                raw = {}
+            if not dropped and raw.get("callsign") == entry.callsign and raw.get("worked_at") == entry.worked_at:
+                dropped = True
+                continue
+            if line.strip():
+                kept.append(line)
+        if dropped:
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text("".join(f"{line}\n" for line in kept), encoding="utf-8", newline="\n")
+            tmp.replace(path)
+
+    def _drop_adif(self, entry: LoggedQso) -> None:
+        """Datensatz mit gleichem Rufzeichen, Datum und Uhrzeit (Minute, UTC) aus der ADIF-Datei."""
+        path = self.adif_path
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError:
+            return
+        try:
+            at = datetime.fromisoformat(entry.worked_at)
+        except ValueError:
+            return
+        if at.tzinfo is None:
+            at = at.replace(tzinfo=timezone.utc)
+        at = at.astimezone(timezone.utc)
+        date, minute = at.strftime("%Y%m%d"), at.strftime("%H%M")
+        head_end = re.search(r"<eoh>", text, re.IGNORECASE)
+        start = head_end.end() if head_end else 0
+        header, body = text[:start], text[start:]
+        parts = re.split(r"(?<=<eor>)", body, flags=re.IGNORECASE)
+        kept, dropped = [], False
+        for part in parts:
+            records = parse_adif_records(part) if "<" in part else []
+            record = records[0] if records else {}
+            if (not dropped and record.get("CALL", "").upper() == entry.callsign
+                    and record.get("QSO_DATE") == date and record.get("TIME_ON", "")[:4] == minute):
+                dropped = True
+                continue
+            kept.append(part)
+        if dropped:
+            tmp = path.with_suffix(".tmp")
+            tmp.write_text(header + "".join(kept), encoding="utf-8", newline="\n")
+            tmp.replace(path)
+
     def _check(self, summary) -> str:
         callsign = str(summary.callsign or "").strip().upper()
         if not is_callsign(callsign):

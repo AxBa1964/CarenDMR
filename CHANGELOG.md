@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1.328 – DigiFunk: QSO löschen, QRZ-Abo-Stand
+
+- DigiFunk, Logbuch, Reiter „Logbuch“: neuer Knopf **„QSO löschen“** (Wunsch 12.12., Testeinträge). Rückfrage mit
+  Station und Zeit; entfernt das QSO aus der Liste (`data/digifunk_logbuch.jsonl`) und der ADIF-Datei
+  (`data/digifunk_qsos.adi`, gleiche Station, Datum, Minute) und setzt „gearbeitet“ zurück, wenn kein weiteres QSO mit
+  der Station bleibt. Haken **„auch bei QRZ.com löschen“** nur bei hochgeladenen QSOs: QRZ-Logbuch-API
+  `ACTION=DELETE` mit der gespeicherten LOGID, im Hintergrund, Ergebnis als Meldung. Ist UDP eingeschaltet, weist die
+  Rückfrage darauf hin, dass das Logprogramm von Hand bereinigt werden muss.
+- Logbuch-Einstellungen: der Knopf „QRZ-Abfrage“ zeigt den **Abo-Stand** aus der QRZ-Anmeldung (`SubExp`):
+  „XML-Abo bis TT.MM.JJJJ“ oder „ohne XML-Abo – kein Foto, kein Locator“; Abfrage einmal pro Programmlauf im
+  Hintergrund, Zugangsdaten werden nicht protokolliert.
+- Tests: `tests/test_digifunk_qso_loeschen_021328.py`.
+
 ## 0.2.1.327 – DigiFunk: Logbuch – „Zurück“ nach Reiterwechsel wieder sichtbar
 
 - **Logbuch: „Zurück“ wieder sichtbar** (Pi 12.12.): Nach dem Wechsel vom Reiter „Logbuch“ zurück zur

@@ -3365,10 +3365,12 @@ def log_result_text(result, language: str) -> str:
 
 def qrz_result_text(done, language: str) -> str:
     """Rückmeldung zur QRZ-Übertragung aus ``DigiLogbook.take_result``."""
-    _name, result, error = done
+    name, result, error = done
     if error:
-        return tr("log.qrz_failed", language, error=error)
+        return tr("log.qrz_delete_failed" if name == "qrz_delete" else "log.qrz_failed", language, error=error)
     call, _sep, logid = str(result).partition(":")
+    if name == "qrz_delete":
+        return tr("log.qrz_deleted", language, call=call)
     return tr("log.qrz_ok", language, call=call, logid=logid)
 
 
@@ -3487,6 +3489,9 @@ class LogbookPage(Page):
         self.log_watch_button.setVisible(callwatch is not None)
         log_side.addWidget(self.log_call_button)
         log_side.addWidget(self.log_watch_button)
+        self.delete_button = QPushButton(tr("log.delete", language))     # 0.2.1.328
+        self.delete_button.clicked.connect(self.delete_qso)
+        log_side.addWidget(self.delete_button)
         log_side.addStretch(1)
         side = QVBoxLayout()
         side.addWidget(self.heard_side, 1)
@@ -3500,7 +3505,7 @@ class LogbookPage(Page):
             button.style().unpolish(button)
             button.style().polish(button)
         order = (self.heard_tab, self.log_tab, self.log_button, self.qrz_button, self.log_call_button,
-                 self.log_watch_button, self.call_button, self.visit_button,
+                 self.log_watch_button, self.delete_button, self.call_button, self.visit_button,
                  self.watch_button, self.block_button, self.enter_button, self.blocklist_button,
                  self.settings_button, self.back_button)
         for first, second in zip(order, order[1:]):
@@ -3666,6 +3671,7 @@ class LogbookPage(Page):
                                        and not self.logbook.entry_qrz_logid(entry))
             self.log_call_button.setEnabled(entry is not None and self.radio is not None)
             self.log_watch_button.setEnabled(entry is not None)
+            self.delete_button.setEnabled(entry is not None and not busy)
             return
         summary = self.stations[self.selected] if self.selected is not None and self.stations else None
         self.log_button.setEnabled(summary is not None)
@@ -3829,6 +3835,37 @@ class LogbookPage(Page):
         if contact is not None:
             self._call(contact.dmr_id, contact.callsign, 2, contact_text(contact))
 
+    def delete_qso(self) -> None:
+        """Reiter „Logbuch“: markiertes QSO löschen, auf Wunsch auch bei QRZ.com (0.2.1.328)."""
+        from carendmr.digifunk.dialogs import StationDialog
+        from carendmr.digifunk.logbook import LogbookError
+
+        entry = self._current_qso()
+        if entry is None:
+            return
+        lang = self.language
+        at_qrz = bool(self.logbook.entry_qrz_logid(entry))
+        hints = []
+        if self.logbook.udp_enabled():
+            hints.append(tr("log.delete_udp", lang))
+        lines = [self.qso_text(entry)]
+        dialog = StationDialog(self, lang, tr("log.delete_title", lang), lines,
+                               qrz=True if at_qrz else None, qrz_hint=" ".join(hints),
+                               qrz_text=tr("log.delete_qrz", lang))
+        dialog.qrz_button.setEnabled(at_qrz and self.logbook.qrz_has_key())
+        if not dialog.ask():
+            return
+        try:
+            started = self.logbook.delete_qso(entry, qrz=dialog.use_qrz)
+        except LogbookError as error:
+            self.show_message(str(error))
+            return
+        text = tr("log.deleted", lang, call=entry.callsign)
+        if started:
+            text += " " + tr("log.qrz_deleting", lang)
+        self.show_message(text)
+        self.rebuild()
+
     def send_qrz(self) -> None:
         """Reiter „Logbuch“: markiertes QSO nachträglich an QRZ.com (0.2.1.317)."""
         from carendmr.digifunk.logbook import LogbookError
@@ -3978,11 +4015,27 @@ class LogbookSettingsPage(Page):
             self.show_message(tr("log.saved", self.language))
         self.update_texts()
 
+    def _refresh_subscription(self) -> None:
+        try:
+            if self.isVisible():
+                self.update_texts()
+        except RuntimeError:    # Seite schon geschlossen
+            pass
+
     def update_texts(self) -> None:
         lang = self.language
         info = self.logbook.station_info
         user = info.qrz_user()
-        self.lookup_button.setText(tr("sta.qrz_set", lang, user=user) if user else tr("sta.qrz_missing", lang))
+        text = tr("sta.qrz_set", lang, user=user) if user else tr("sta.qrz_missing", lang)
+        if user and hasattr(info, "qrz_subscription"):
+            from carendmr.digifunk.station_info import subscription_text
+            state = info.qrz_subscription()
+            extra = subscription_text(state, lang)
+            if extra:
+                text += "\n" + extra
+            if state is None:   # Abfrage läuft – gleich noch einmal nachsehen
+                QTimer.singleShot(1000, self._refresh_subscription)
+        self.lookup_button.setText(text)
         locator = info.locator()
         if locator:
             self.locator_button.setText(tr("sta.locator", lang, locator=locator))

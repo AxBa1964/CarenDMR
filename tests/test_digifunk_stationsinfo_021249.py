@@ -195,9 +195,12 @@ def test_settings_page_buttons(qt, tmp_path, monkeypatch):  # noqa: F811
     answers = iter(["dk7ee", "geheim", "jo62qm"])
     asked = []
     monkeypatch.setattr(page, "_ask_text", lambda title, *a, **k: asked.append((title, k.get("secret"))) or next(answers))
+    monkeypatch.setattr(book.station_info, "_run_async", lambda job: None)  # 0.2.1.328: Abo-Abfrage ohne Netz
     page.edit_qrz_lookup()
     assert asked[1] == ("QRZ.com-Passwort", True)                          # Passwort verdeckt
-    assert page.lookup_button.text() == "QRZ-Abfrage: dk7ee (ändern)" and "geheim" not in page.lookup_button.text()
+    first, second = page.lookup_button.text().split("\n")                 # 0.2.1.328: zweite Zeile Abo-Stand
+    assert first == "QRZ-Abfrage: dk7ee (ändern)" and second == "Abo wird geprüft …"
+    assert "geheim" not in page.lookup_button.text()
     page.edit_locator()
     assert page.locator_button.text() == "Eigener Locator: JO62QM"
     monkeypatch.setattr(page, "_ask_text", lambda *a, **k: "XX")

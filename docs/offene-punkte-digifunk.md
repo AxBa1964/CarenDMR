@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 12.12.2026,
-Version 0.2.1.327. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.328. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
 `docs/DIGIFUNK_PI_EINRICHTUNG.md`, Entscheidungen in `docs/DECISIONS.md` (ADR-0021).
@@ -200,14 +200,12 @@ Offen aus YSF: YSF Direct zu BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mit
       Einstellungen → Anzeige → „LED-Helligkeit“ (100/60/30/15/5 %, wirkt sofort, flackerfrei?); F5–F9, Griff F1 + F9 5 s.
       Pi 12.12. ✔: „Funktion wählen“ mit dem Finger schiebbar, Neubelegen (der Letzte gewinnt), QSO-Modus mit Foto,
       Richtung, Entfernung, eQSL, Foto groß/klein, „● spricht gerade“. Noch prüfen: Diskette/Herz im QSO-Modus.
-      **Wunsch 12.12.: QRZ-Abo-Stand anzeigen** (z. B. „QRZ-Abfrage: DK7EE · XML-Abo bis …“ bzw. „ohne XML-Abo – kein
-      Foto, kein Locator“; aus `SubExp` der Anmeldung) – erklärt Rückfragen späterer Nutzer.
       FN, FUNC, F5, F6 belegt Axel selbst (12.12., nichts fest vorgeben).
 - [ ] **Display-Helligkeit:** am Pi 11.12. geprüft – kein `/sys/class/backlight`, `ddcutil` „DDC communication failed“
       (MPI7002), nur Schalter Backlight → per Software nicht regelbar; dunkler nur als Bild-Abdunkeln (Nachtbetrieb).
-- [ ] **Wunsch 12.12.: Reiter „Logbuch“ – QSO löschen** (Testeinträge). Rückfrage; entfernt aus Liste und ADIF-Datei,
-      „gearbeitet“ zurück; Haken „auch bei QRZ.com löschen“ (QRZ-Logbuch-API mit gespeicherter LOGID – Befehl beim Bau
-      in der QRZ-Doku prüfen). UDP-Empfänger (Logprogramm) nicht löschbar → dort von Hand. (Privat anrufen/Beobachten ✔ Pi.)
+- [ ] **Prüfen 0.2.1.328:** Reiter „Logbuch“ → QSO wählen → „QSO löschen“: Rückfrage, Haken „auch bei QRZ.com löschen“
+      (nur bei hochgeladenen QSOs), danach weg aus Liste und ADIF-Datei; Meldung von QRZ.com? UDP-Logprogramm von Hand.
+      Logbuch-Einstellungen: unter „QRZ-Abfrage“ steht „XML-Abo bis …“ bzw. „ohne XML-Abo“.
 - [ ] **Logbuch neu (0.2.1.317/319) prüfen:** Menü → Logbuch: echte Reiter „Empfangshistorie“ / „Logbuch“ gut erkennbar? „QSO loggen“ (auch
       Diskette) → große Rückfrage mit Name, Ort, Locator, Land, TG, Uhrzeit, Haken ☑ QRZ.com / ☑ ADIF-Datei – Haken
       abwählen wirkt? Reiter „Logbuch“: alle geloggten QSOs, „An QRZ.com senden“ nur dort; „Sperrliste …“ öffnet;

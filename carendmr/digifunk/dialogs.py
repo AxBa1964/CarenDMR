@@ -403,7 +403,8 @@ class StationDialog(FocusDialog):
     """
 
     def __init__(self, parent: QWidget | None, language: str, title: str, lines: list[str], *,
-                 qrz: bool | None = None, adif: bool | None = None, qrz_hint: str = "") -> None:
+                 qrz: bool | None = None, adif: bool | None = None, qrz_hint: str = "",
+                 qrz_text: str = "") -> None:
         super().__init__(parent)
         self.language = language
         self.setModal(True)
@@ -428,12 +429,13 @@ class StationDialog(FocusDialog):
         self._qrz_shown = qrz is not None
         self.qrz_button = QPushButton()
         self.adif_button = QPushButton()
-        for button, value, key in ((self.qrz_button, qrz, "log.box_qrz"), (self.adif_button, adif, "log.box_adif")):
+        for button, value, text in ((self.qrz_button, qrz, qrz_text or tr("log.box_qrz", language)),
+                                    (self.adif_button, adif, tr("log.box_adif", language))):
             button.setCheckable(True)
             button.setChecked(bool(value))
             button.setVisible(value is not None)
-            button.toggled.connect(lambda on, b=button, k=key: b.setText(("☑ " if on else "☐ ") + tr(k, language)))
-            button.setText(("☑ " if value else "☐ ") + tr(key, language))
+            button.toggled.connect(lambda on, b=button, t=text: b.setText(("☑ " if on else "☐ ") + t))
+            button.setText(("☑ " if value else "☐ ") + text)
             boxes.addWidget(button)
         layout.addLayout(boxes)
         if qrz_hint:

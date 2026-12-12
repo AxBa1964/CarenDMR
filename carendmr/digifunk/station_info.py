@@ -111,6 +111,35 @@ def facts_text(facts: StationFacts, language: str) -> str:
     return " · ".join(parts)
 
 
+# ------------------------------------------------------------------ QRZ-Abo
+def parse_subscription(xml_bytes: bytes) -> str:
+    """SubExp aus der QRZ-Anmeldeantwort: Datum, "non-subscriber" oder ""."""
+    import xml.etree.ElementTree as ET
+    try:
+        root = ET.fromstring(xml_bytes)
+    except ET.ParseError:
+        return ""
+    node = root.find(".//{*}Session/{*}SubExp")
+    return (node.text or "").strip() if node is not None else ""
+
+
+def subscription_text(value: str | None, language: str) -> str:
+    """Kurztext für die Einstellungen; "" wenn nichts zu sagen ist."""
+    from carendmr.digifunk.i18n import tr
+
+    if value is None:
+        return tr("sta.qrz_sub_checking", language)
+    if not value:
+        return ""
+    if value.lower() == "non-subscriber":
+        return tr("sta.qrz_no_sub", language)
+    try:
+        date = datetime.strptime(" ".join(value.split()), "%a %b %d %H:%M:%S %Y")
+    except ValueError:
+        return tr("sta.qrz_sub_until", language, date=value)
+    return tr("sta.qrz_sub_until", language, date=date.strftime("%d.%m.%Y"))
+
+
 # ------------------------------------------------------------------ Dienst
 class StationInfo:
     """Fakten zur gehörten Station; QRZ-Abfragen laufen im Hintergrund und werden gemerkt."""
@@ -136,6 +165,8 @@ class StationInfo:
         self._retry_at: dict[str, float] = {}
         self._worked: dict[int, str] = {}
         self._setup: tuple[float, bool, tuple[float, float] | None] | None = None
+        self._subscription: str | None = None     # QRZ-Abo-Stand (0.2.1.328)
+        self._sub_pending = False
 
     # ------------------------------------------------------- Einrichtung
     def qrz_user(self) -> str:
@@ -156,6 +187,7 @@ class StationInfo:
         self._write(self.qrz_path, data)
         self._lookup = None
         self._setup = None
+        self._subscription = None
         with self._lock:
             self._positions.clear()
             self._retry_at.clear()
@@ -167,6 +199,37 @@ class StationInfo:
         self._write(self.qrz_path, data)
         self._lookup = None
         self._setup = None
+        self._subscription = None
+
+    # ------------------------------------------------------- QRZ-Abo (0.2.1.328)
+    def qrz_subscription(self) -> str | None:
+        """Abo-Stand laut QRZ.com: Datum, "non-subscriber" oder "" (unbekannt).
+
+        None heißt: wird gerade abgefragt. Blockiert nie; ein Ergebnis gilt bis zum
+        nächsten Ändern des Zugangs bzw. Programmende.
+        """
+        if not self.qrz_configured():
+            return ""
+        if self._subscription is not None:
+            return self._subscription
+        if not self._sub_pending:
+            self._sub_pending = True
+            self._run_async(self._fetch_subscription)
+        return None
+
+    def _fetch_subscription(self) -> None:
+        result = ""
+        try:
+            from carendmr.qrz.service import QrzLookupService
+            service = QrzLookupService(self.qrz_path)
+            config = service._load_config()
+            xml_bytes = service._post({"username": config.username,
+                                       "password": config.password, "agent": "CarenDMR-0.2"})
+            result = parse_subscription(xml_bytes)
+        except Exception as error:  # Netz/Zugang – nur Art des Fehlers loggen, nie Zugangsdaten
+            _log.info("QRZ.com: Abo-Stand nicht abrufbar (%s)", type(error).__name__)
+        self._subscription = result
+        self._sub_pending = False
 
     def locator(self) -> str:
         return str(self._read(self.station_path).get("locator", "")).strip().upper()
