@@ -88,6 +88,14 @@ Keine offenen Fehler.
 
 ## 4. Tischaufbau und Hardware
 
+- [ ] **Eigene Platine statt Kabel (Wunsch Axel 12.12., KiCad, fertigen lassen):** Expander, Verstärker, Mikrofon-
+      eingang auf eine Platine; Tasten über Flachbandstecker. Vorschlag Claude 12.12.: Audio-Codec **WM8960** per I2S
+      statt USB-Soundkarte + PAM8302 + Relais (Treiber `dtoverlay=wm8960-soundcard` in Pi OS, im Overlay-README
+      geprüft): 2 Mikrofoneingänge (Kapsel/RJ45 per Software umschalten → Relais entfällt), Lautsprecher-Endstufe,
+      Kopfhörer mit Buchsenerkennung. Dazu 2 × MCP23017 als Chip, Wannenstecker für Tasten, Stecker für Drehgeber,
+      LEDs, PTT, RJ45, J2. **Offen (Axel):** Platine auf den Pi (über dem Kühler, 24 hoch) oder daneben mit
+      40-pol. Flachkabel? Lautsprecher-Impedanz (Ohm)? SMD-Bestückung durch den Hersteller ok? Dann „jetzt umsetzen“.
+
 - [ ] **Labor-Tastenplatte** (0.2.1.219): Prüfschablone drucken, melden, dann Platte (`hardware/labor/cad/README.md`).
 - [ ] **Yaesu-Mikrofon an RJ45 (0.2.1.334/335)**, Verdrahtung `docs/DIGIFUNK_VERDRAHTUNG.md`, Abschnitt 6.
       Später: UP/DOWN (Pin 2/1) erst messen, dann an GPIO8/7. RT95-Ziffernfeld entfällt.
