@@ -71,14 +71,10 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       Fehlauslösungen? Einrichtung: `bash packaging/install_digifunk.sh --sprache`, Pi-Abschnitt 10.
 - [ ] **0.2.1.242 QSO loggen per Taste/Sprache:** Taste mit „QSO loggen“ belegen, drücken → Rückfrage → geloggt?
       „Hey Digi, QSO loggen“ – versteht Vosk „loggen“ (sonst „Logbuch“ probieren)? Bildschirmtastatur im Logbuch.
-- [ ] **0.2.1.243 Vorwarnung Sendezeit:** zum Test in `config/audio_send.local.json` am Pi
-      `"tx_safety_limit_seconds": 30` setzen (danach wieder 300), DigiFunk neu starten, PTT halten → nach 20 s Doppelton und „noch 10 s“? Ton laut genug, stört er die Gegenstation?
-- [ ] **0.2.1.244 Kurze Durchgänge:** auf einer belebten TG (z. B. 91) beobachten: tauchen kurz
-      angetastete Durchgänge nicht mehr unter „Zuletzt gehört“ auf? Einstellung „unter 1/2/3 s/aus“ wirkt?
-- [ ] **0.2.1.245 Rückruf:** Logbuch → Station markieren → „Privat anrufen“ / „Auf ihre TG“; „Station eingeben …“
-      mit Rufzeichen (z. B. eigenes zweites Gerät) und mit DMR-ID. Kommt der Privatruf an? „zurück“ führt zum vorigen Kanal?
-- [ ] **0.2.1.246 Rückruf per Sprache:** „Hey Digi, ruf Delta Oscar vier Alpha Delta Kilo“ (eigenes Zweitgerät),
-      „… Rückruf“, „… zurück“. Versteht Vosk die ICAO-Wörter? Leiden andere Befehle (mehr Fehlerkennungen)?
+- [ ] **0.2.1.243 Vorwarnung Sendezeit:** Test mit `tx_safety_limit_seconds` 30 → nach 20 s Doppelton, „noch 10 s“?
+- [ ] **0.2.1.244 Kurze Durchgänge:** kurz angetastete fehlen in „Zuletzt gehört“? Einstellung „unter 1/2/3 s“ wirkt?
+- [ ] **0.2.1.245 Rückruf:** „Privat anrufen“, „Auf ihre TG“, „Station eingeben …“ – Ruf kommt an, „zurück“ geht?
+- [ ] **0.2.1.246 Rückruf per Sprache:** „Hey Digi, ruf Delta Oscar …“ – versteht Vosk ICAO, mehr Fehlerkennungen?
 - [ ] **0.2.1.247 Funkrunden:** Testrunde in 7 Min. mit 5 Min. Erinnerung: Erinnerung, Umschalten (nicht senden),
       „zurück“ zum vorigen Kanal? Pi-Uhrzeit vorher mit `timedatectl` prüfen.
 - [ ] **0.2.1.248 Aufzeichnen:** Testrunde mit „Aufzeichnen: 30 Min.“: „● Aufnahme“ erscheint, Taste beendet,
@@ -86,18 +82,14 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 - [ ] **0.2.1.249 Mehr zur Station:** Beim Empfang zweite Zeile „noch nicht gearbeitet“ + Hinweis; nach QSO loggen
       „✓ gearbeitet“. Logbuch → Einstellungen: QRZ-Abfrage und Locator eintragen → Entfernung/Richtung plausibel?
       Liefert QRZ.com mit deinem Abo den Standort?
-- [ ] **0.2.1.250 Verbindungsüberwachung:** WLAN/Kabel 1 Minute trennen: nach ca. 30 s „Verbindung verloren …“
-      mit Grund, Statuszeile „neuer Versuch in … s“; wieder verbinden → „Wieder verbunden: …“, Empfang geht?
-- [ ] **0.2.1.251 Pakete:** Paket speichern/laden, Stick einstecken → „Weitergeben …“/„Holen …“ geht; Gerät
-      sichern, laden → Neustart, Passwort bleibt; Paket in Carens Box „Sicherung einspielen“ → FAV da, FM bleibt?
+- [ ] **0.2.1.250 Verbindungsüberwachung:** Netz 1 Min. trennen → „Verbindung verloren …“, danach „Wieder verbunden“?
+- [ ] **0.2.1.251 Pakete:** speichern/laden, USB-Stick, Gerät sichern/laden, Paket in Carens Box einspielen?
 - [ ] **0.2.1.252 Tastengriff zum Desktop:** R1 + R6 Pi 06.12. ok; offen nur Strg+Alt+D an der USB-Tastatur.
 - [ ] **0.2.1.253 Neustart/Herunterfahren:** geht jetzt, oder Meldung mit Grund? Ggf. Pi-Anleitung Abschnitt 16.
-- [ ] **0.2.1.254 Gerätebetrieb:** Pi 06.12.: nur DigiFunk, R1 + R6 → Desktop, Symbol, `status` ok.
-      Offen: Schalter unter System aus → nach Neustart Pi-Desktop + Autostart? Wieder ein → nur DigiFunk?
+- [ ] **0.2.1.254 Gerätebetrieb:** (Pi 06.12. ok) Offen: Schalter aus → Desktop + Autostart, wieder ein → nur DigiFunk?
 - [ ] **0.2.1.241 Kachel-Menü:** Menü als 4×2 Kacheln mit Symbolen, Kopfzeile mit Status. Drehen wandert
       Kachel für Kachel, Drücken öffnet; Pfeil hoch/runter springt eine Reihe. Lesbar, Farben ok?
-- [ ] **0.2.1.240 Logbuch:** „QSO loggen“ → steht in `data/digifunk_qsos.adi`? UDP ans Logbuchprogramm im
-      Heimnetz und QRZ.com (Schlüssel unter Logbuch-Einstellungen) angekommen? Pi-Abschnitt 11.
+- [ ] **0.2.1.240 Logbuch:** geloggtes QSO in `data/digifunk_qsos.adi`, per UDP und bei QRZ.com angekommen?
 - [ ] **0.2.1.230 Systeminfo:** WLAN/Signal, Speicher, Karte, CPU-Temperatur, Laufzeit, Pi-Modell, Pi OS stimmen?
 - [ ] **0.2.1.256 Oberfläche:** Hauptansicht ganz sichtbar? System/Einstellungen/Logbuch linksbündig ok? Einzelne Knöpfe anders?
 - [ ] **0.2.1.257 Sperrliste:** Logbuch → „Sperren“: Station stumm, „Gesperrte Station sendet“, nicht in „Zuletzt gehört“?
@@ -117,14 +109,10 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       Menü → Aktivität → „Spektrum-TGs …“: TG hinzufügen/entfernen; Zahlen hochkant lesbar? Pi-Last bei offenem Reiter?
 - [ ] **0.2.1.277 Menü in zwei Ebenen:** alle Kacheln öffnen; Zurück eine Ebene hoch, Drehregler lang → Hauptansicht?
       (Ältere Tests nennen alte Wege: „System → Einstellungen“ = jetzt Einstellungen → Sprachhilfe/Anzeige/…)
-- [ ] **0.2.1.276 Funkfreunde:** Menü → Funkfreunde → Hinzufügen (z. B. eigenes Zweitgerät): Name vorgeschlagen?
-      Freund spricht → Meldung „ist online“ mit „Hinwechseln“? 🔕 → keine Meldung? System → Kontakte aktualisieren geht?
-- [ ] **0.2.1.275 Aufnahme-Knopf:** roter Punkt → Stopp blinkt → Stopp: „gespeichert“? Datei in `Mitschnitte/` anhören:
-      Gegenstation und eigene Durchgänge drin, kein Raumgeräusch zwischen den Durchgängen?
-- [ ] **0.2.1.274 TG-Ansage:** Einstellungen → Quittung „Sprache“; TG wechseln (FAV, Ziffernfeld, Hinwechseln) → hörst du
-      „TG … Name“? Bei „Anzeige“ still? Stört die Ansage beim Empfang?
-- [ ] **0.2.1.273 Beobachten:** Meldung zeigt „Hinwechseln: TG …“ → wechselt, „zurück“ führt zurück?
-      Seite: „Ändern …“ korrigiert den Eintrag; Hinweis links ganz lesbar?
+- [ ] **0.2.1.276 Funkfreunde:** Hinzufügen mit Namensvorschlag; „ist online“ mit „Hinwechseln“, 🔕 → still?
+- [ ] **0.2.1.275 Aufnahme-Knopf:** Stopp → „gespeichert“, Datei mit beiden Seiten, ohne Raumgeräusch dazwischen?
+- [ ] **0.2.1.274 TG-Ansage:** Quittung „Sprache“ → beim TG-Wechsel „TG … Name“ hörbar, stört nicht beim Empfang?
+- [ ] **0.2.1.273 Beobachten:** „Hinwechseln: TG …“ wechselt, „zurück“ zurück; „Ändern …“ korrigiert den Eintrag?
 - [ ] **0.2.1.272 Hauptansicht:** bleibt sie nach Beobachten-Meldungen und Menü → zurück ganz sichtbar?
       FAV ohne Nummer; Knopf „TG …“ → Ziffernfeld → wechselt?
 - [ ] **0.2.1.271 Eingaben:** Beobachten/Sperren/Rückruf: tippt „do4adk“ als „DO4ADK“? Funkrunde/Nachtbetrieb:
