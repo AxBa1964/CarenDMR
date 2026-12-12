@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 12.12.2026,
-Version 0.2.1.326. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.327. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
 `docs/DIGIFUNK_PI_EINRICHTUNG.md`, Entscheidungen in `docs/DECISIONS.md` (ADR-0021).
@@ -200,8 +200,9 @@ Offen aus YSF: YSF Direct zu BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mit
       Einstellungen → Anzeige → „LED-Helligkeit“ (100/60/30/15/5 %, wirkt sofort, flackerfrei?); F5–F9, Griff F1 + F9 5 s.
       Pi 12.12. ✔: „Funktion wählen“ mit dem Finger schiebbar, Neubelegen (der Letzte gewinnt), QSO-Modus mit Foto,
       Richtung, Entfernung, eQSL, Foto groß/klein, „● spricht gerade“. Noch prüfen: Diskette/Herz im QSO-Modus.
-      Vorschlag offen: QRZ-Abo-Stand anzeigen.
-      Offen: FN, FUNC; **Doppelklick, Kombinationen** (s. Idee 21); F5 Info/F6 Wer war das? melden nur „Kommt später“.
+      **Wunsch 12.12.: QRZ-Abo-Stand anzeigen** (z. B. „QRZ-Abfrage: DK7EE · XML-Abo bis …“ bzw. „ohne XML-Abo – kein
+      Foto, kein Locator“; aus `SubExp` der Anmeldung) – erklärt Rückfragen späterer Nutzer.
+      FN, FUNC, F5, F6 belegt Axel selbst (12.12., nichts fest vorgeben).
 - [ ] **Display-Helligkeit:** am Pi 11.12. geprüft – kein `/sys/class/backlight`, `ddcutil` „DDC communication failed“
       (MPI7002), nur Schalter Backlight → per Software nicht regelbar; dunkler nur als Bild-Abdunkeln (Nachtbetrieb).
 - [ ] **Wunsch 12.12.: Reiter „Logbuch“ – QSO löschen** (Testeinträge). Rückfrage; entfernt aus Liste und ADIF-Datei,
@@ -243,6 +244,7 @@ Leitlinie: Barrierefreiheit, Update aus dem Menü und Bedienung ohne Codeplug si
 
 Vom Nutzer auf später verschoben – bei „offene Punkte“ nicht aufzählen, nur die Anzahl nennen (CLAUDE.md).
 
+- [ ] **Doppelklick, Tastenkombinationen, Abläufe/Workflows** (12.12.: noch kein Bedarf; Idee 21).
 - [ ] **Desktop-Symbol fragt nach** (06.12., 0.2.1.254): „Execute / Execute in Terminal / Open / Cancel“;
       „Execute“ startet. Kommt von `pcmanfm-pi`, auch ohne Ausführbar-Recht. Weg vielleicht `quick_exec`
       (libfm) – gilt aber für alle Dateien; am Pi erst prüfen, ob es die Einstellung gibt.

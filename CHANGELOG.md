@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1.327 – DigiFunk: Logbuch – „Zurück“ nach Reiterwechsel wieder sichtbar
+
+- **Logbuch: „Zurück“ wieder sichtbar** (Pi 12.12.): Nach dem Wechsel vom Reiter „Logbuch“ zurück zur
+  „Empfangshistorie“ waren kurz beide Knopfgruppen sichtbar. Seit 0.2.1.322 („Privat anrufen“, „Beobachten“ auch im
+  Reiter Logbuch) reichte das, um die Seite auf über 700 Pixel wachsen zu lassen – die Fußzeile mit „Zurück“ lag
+  unter dem Bildrand. Jetzt wird erst die Knopfgruppe des anderen Reiters ausgeblendet.
+- Test `test_tab_switch_keeps_page_on_600_pixel` in `tests/test_digifunk_qso_modus_021322.py`.
+
 ## 0.2.1.326 – DigiFunk: QSO-Modus – Foto antippen vergrößert
 
 - **QSO-Modus: Foto groß** (Wunsch 12.12.): Foto antippen → es füllt den Bildschirm (Seitenverhältnis bleibt,

@@ -326,3 +326,29 @@ def test_tap_photo_toggles_fullscreen(qt):  # noqa: F811
 def test_tap_without_photo_does_nothing(qt):  # noqa: F811
     page = make_page()
     assert page.toggle_photo() is False and not page.big_photo.isVisible()
+
+
+# ------------------------------------------------------------------ 0.2.1.327: Reiterwechsel
+def test_tab_switch_keeps_page_on_600_pixel(qt, tmp_path):  # noqa: F811
+    """Pi 12.12.: nach Logbuch → Empfangshistorie lag „Zurück“ unter dem Bildrand (Seite 726 px)."""
+    from PySide6.QtWidgets import QApplication
+
+    from carendmr.digifunk import pages
+    from carendmr.digifunk.blocklist import Blocklist
+    from tests.test_digifunk_logbuch_021240 import heard, window_with_logbook
+
+    window, book, history = window_with_logbook(tmp_path)
+    for index in range(12):
+        heard(history, source_id=2621000 + index, callsign=f"DL{index}ABC")
+    book.log_qso(book.stations()[0], adif=False, qrz=False)
+    page = pages.LogbookPage(window, "de", book, radio=window.radio, blocklist=Blocklist(tmp_path),
+                             callwatch=window.callwatch)
+    page.resize(1024, 600)
+    page.show()
+    QApplication.processEvents()
+    for tab in ("log", "heard", "log", "heard"):
+        page.show_tab(tab)
+        QApplication.processEvents()
+        assert page.height() <= 600, tab
+        assert page.back_button.mapTo(page, page.back_button.rect().bottomLeft()).y() < 600, tab
+    page.reject()

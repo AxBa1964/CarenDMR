@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.326
+# CarenDMR 0.2.1.327
+
+Im Logbuch bleibt „Zurück“ nach dem Reiterwechsel im Bild.
+
+Aus 0.2.1.326:
 
 Im QSO-Modus vergrößert Antippen das Foto auf den ganzen Bildschirm, nochmal antippen verkleinert.
 

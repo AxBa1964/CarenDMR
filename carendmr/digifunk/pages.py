@@ -3540,6 +3540,10 @@ class LogbookPage(Page):
 
     def _apply_tab(self) -> None:
         heard = self.mode == "heard"
+        # 0.2.1.327 (Pi 12.12.): erst die Knöpfe des anderen Reiters ausblenden, dann die eigenen
+        # zeigen. Waren kurz beide Gruppen sichtbar, wuchs die Seite über 600 px und blieb so –
+        # „Zurück“ lag unter dem Bildrand.
+        (self.log_side if heard else self.heard_side).setVisible(False)
         self.heard_tab.setChecked(heard)
         self.log_tab.setChecked(not heard)
         for name in self.HEARD_ONLY:
