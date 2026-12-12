@@ -171,6 +171,33 @@ zieht das Relais an (Mikrofon an der RJ45-Buchse), DigiFunk sendet; nach dem Los
 sobald das Senden beendet ist. PTT oben, Bildschirm und Leertaste senden immer über die eingebaute Kapsel.
 Ohne Strom und beim Booten ist immer die eingebaute Kapsel dran.
 
+### Drahtliste – ein Draht pro Zeile (Wunsch Axel 12.12.)
+
+R1 = 10-kΩ-Widerstand an der PTT, R2 = 10-kΩ-Widerstand am Relais, C = Kondensator 1 µF,
+Klinke = Stecker für die rote Buchse der Soundkarte. Zum Abhaken:
+
+| Nr. | Von | Nach |
+|---|---|---|
+| 1 | Pi Pin 4 (5 V) | RJ45 Stift 3 |
+| 2 | Pi Pin 4 (5 V) | Relais + |
+| 3 | Pi Pin 39 (GND) | RJ45 Stift 7 |
+| 4 | Pi Pin 39 (GND) | Relais − |
+| 5 | Pi Pin 39 (GND) | R2, Bein 1 |
+| 6 | Relais S | R2, Bein 2 |
+| 7 | Relais S | Pi Pin 37 (GPIO26) |
+| 8 | RJ45 Stift 6 | Pi Pin 22 (GPIO25) |
+| 9 | RJ45 Stift 6 | R1, Bein 1 |
+| 10 | Pi Pin 17 (3,3 V) | R1, Bein 2 |
+| 11 | RJ45 Stift 5 | C, Bein 1 |
+| 12 | C, Bein 2 | Relais Schraube links (NO) |
+| 13 | Relais Schraube Mitte (COM) | Klinke Spitze |
+| 14 | Relais Schraube rechts (NC) | Kapsel Plus |
+| 15 | Klinke Hülse | RJ45 Stift 4 |
+| 16 | Klinke Hülse | Kapsel Minus |
+
+Nicht anschließen: RJ45 Stift 1, 2, 8 und der Ring der Klinke. Pin 17 trägt schon den Drehgeber +.
+Elko statt Folie: Polung siehe „Achtung“ unten.
+
 ### RJ45-Platine (Stift = Yaesu-Pin)
 
 | Stift | Signal | Geht an |
