@@ -68,11 +68,14 @@ Keine offenen Fehler.
       Mikrofoneingang der Soundkarte, in Ruhe eingebaute Kapsel; PTT am RJ45-Mikrofon → Relais auf RJ45-MIC, senden,
       beim Loslassen zurück; PTT von Fronttaste/Bildschirm/Leertaste → eingebaute Kapsel. Schaltung: +5 V an den
       Versorgungs-Pin, Koppelkondensator 1–10 µF in MIC, PTT (ggf. UP/DOWN) an GPIO mit Pull-up 4,7–10 kΩ nach 3V3.
-      Relais (Axel 11.12.): **1-Kanal-Modul wie ELEGOO, 5 V, Optokoppler, Songle SRD-05VDC-SL-C** – Ruhekontakt (NC)
-      = eingebaute Kapsel, Arbeitskontakt (NO) = RJ45-MIC (stromlos/beim Booten immer eingebaute Kapsel). Prüfen:
-      schaltet das Modul sauber mit 3,3-V-GPIO (Eingang meist „aktiv low“, an 5 V kann es bei High halb anziehen →
-      Steuerseite an 3V3 oder Transistor); Leistungsrelais (10 A) für mV-Signale evtl. kratzig → sonst Reedrelais
-      oder Analogschalter. Foto des eigenen Moduls (Anschlüsse, Jumper) fehlt. **Offen vor dem Verdrahten:** Pin-Belegung
+      Relais (Foto Axel 12.12., `hardware/digifunk/relais_jqc3f_oben_2026-12-12.jpg`): **1-Kanal-Modul mit
+      HF JQC3F-05VDC-C** (Umschalter C/NO/NC, Schraubklemme 3-fach), Steuerseite **3 Stifte** (Beschriftung
+      unbekannt, vermutlich S/+/−), Transistor + Diode + LED, **kein Optokoppler und kein Jumper erkennbar**.
+      Ruhekontakt (NC) = eingebaute Kapsel, Arbeitskontakt (NO) = RJ45-MIC (stromlos/beim Booten immer eingebaute
+      Kapsel); geschaltet wird nur die MIC-Ader, Masse gemeinsam; RJ45-Mikrofone: SSM-75E (Hand) und M-70 (Tisch).
+      Prüfen: Beschriftung der 3 Stifte und Pegel (aktiv high/low) → Foto der Unterseite/Beschriftung fehlt;
+      schaltet es mit 3,3-V-GPIO bei +5 V an „+“; Leistungsrelais (10 A) für mV-Signale evtl. kratzig → sonst
+      Reedrelais oder Analogschalter. **Offen vor dem Verdrahten:** Pin-Belegung
       der Yaesu-Buchse aus dem Handbuch FT-991A/FTDX10 bzw. M-70 (Foto), Pegel an PTT messen.
 - [ ] **Gehäuse mit Display**: **Druckmodelle drucken und melden** (0.2.1.305, `hardware/digifunk/cad/README.md`,
       Abschnitt „Druckmodelle“; Maße und Entscheidungen vom 07./08.12. stehen in `gehaeuse.py` und im CHANGELOG).
