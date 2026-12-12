@@ -70,7 +70,7 @@ Keine offenen Fehler.
 
 - [ ] **DigiFunk Studio, Stufen 3–4** (Konzept `docs/DIGIFUNK_WEBAPP_KONZEPT.md`, Stufe 1 in 0.2.1.337,
       Stufe 2 in 0.2.1.338): 3 Logbuch-Tabelle, Statistik, Karte (OSM ok, 12.12.), Aufnahmen, Codeplug-Import
-      (Axel hat ein **Anytone**-Handfunkgerät, 12.12. – **offen: Modell und Beispiel-Export aus der CPS**, z. B.
+      (Axel hat ein **Anytone AT-D878UV**, 12.12. – **offen: Beispiel-Export aus der CPS (lädt Axel hoch)**, z. B.
       Talkgroups- und Kanalliste als CSV, ohne persönliche Daten), Abgleich mit dem Desktop, Strg+K; 4 Mithören im Browser,
       System-Seite.
 - [ ] **Studio: Tastenbild wie die echte Front** (Foto 12.12., `hardware/digifunk/frontblende_foto_tasten_2026-12-12.jpg`):
