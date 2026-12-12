@@ -186,7 +186,7 @@ Klinke = Stecker für die rote Buchse der Soundkarte. Zum Abhaken:
 | 6 | Relais S | R2, Bein 2 |
 | 7 | Relais S | Pi Pin 37 (GPIO26) |
 | 8 | RJ45 Stift 6 | Pi Pin 22 (GPIO25) |
-| 9 | RJ45 Stift 6 | R1, Bein 1 |
+| 9 | Pi Pin 22 (GPIO25) | R1, Bein 1 |
 | 10 | Pi Pin 17 (3,3 V) | R1, Bein 2 |
 | 11 | RJ45 Stift 5 | C, Bein 1 |
 | 12 | C, Bein 2 | Relais Schraube links (NO) |
@@ -195,6 +195,7 @@ Klinke = Stecker für die rote Buchse der Soundkarte. Zum Abhaken:
 | 15 | Klinke Hülse | RJ45 Stift 4 |
 | 16 | Klinke Hülse | Kapsel Minus |
 
+An der RJ45-Platine sind es damit **5 Drähte** (Stift 3, 4, 5, 6, 7), je einer.
 Nicht anschließen: RJ45 Stift 1, 2, 8 und der Ring der Klinke. Pin 17 trägt schon den Drehgeber +.
 Elko statt Folie: Polung siehe „Achtung“ unten.
 
