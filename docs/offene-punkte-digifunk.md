@@ -122,6 +122,11 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 Offen aus YSF: YSF Direct zu BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
 
+- [ ] **QRZ.com ohne RST (Axel 12.12., Bildschirmfoto QSO KK4JMW):** „RST Sent/Rcvd“ leer. Ursache:
+      `build_dmr_adif` in `carendmr/qrz/logbook.py` schickt kein `rst_sent`/`rst_rcvd` (ADIF-Datei/UDP über
+      `adif_udp.py` haben schon 59). Wunsch: fest **59/59** wie im Contest. Baustein wird auch vom Desktop genutzt –
+      dort ebenfalls 59 (gewollt, gleiche Werte wie UDP). Frequenz/Leistung bei QRZ leer – nur auf Wunsch ergänzen.
+
 ## 3. Wünsche (nach „jetzt umsetzen")
 
 - [ ] **Recherche DE-Reflektoren mit Räumen (07.12.):** nur 26200 hat eine Raum-Schnittstelle (54 Räume); viele
