@@ -202,8 +202,8 @@ Offen aus YSF: YSF Direct zu BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mit
       **Prüfen 0.2.1.322:** Neubelegen nimmt die Funktion von der alten Taste („von F8 · kurz entfernt“).
       **Prüfen 0.2.1.322 QSO-Modus:** Knopf „QSO“ im grünen Feld bzw. Taste „QSO-Modus“ → Vollbild mit Foto, QRZ-Daten,
       Kompass, „● spricht gerade“ nur bei dieser Station; Diskette/Herz wirken dort auf sie; „QSO beenden“ ohne Nachfrage.
-      **Pi 12.12.: kein Foto/Locator** – QRZ meldet `SubExp: non-subscriber` (kein XML-Abo) → QRZ liefert weder `image`
-      noch `grid`. Vorschlag: Abo-Stand anzeigen („ohne XML-Abo – kein Foto, kein Locator“), wartet auf Axel.
+      Pi 12.12.: Foto, Richtung, Entfernung, eQSL ✔ (nach Klärung des QRZ-Zugangs). Vorschlag offen: Abo-Stand anzeigen.
+      **Wunsch 12.12.: Foto antippen → bildschirmfüllend, nochmal antippen → wieder klein** (nur Umschalten).
       Offen: FN, FUNC; **Doppelklick, Kombinationen** (s. Idee 21); F5 Info/F6 Wer war das? melden nur „Kommt später“.
 - [ ] **Display-Helligkeit:** am Pi 11.12. geprüft – kein `/sys/class/backlight`, `ddcutil` „DDC communication failed“
       (MPI7002), nur Schalter Backlight → per Software nicht regelbar; dunkler nur als Bild-Abdunkeln (Nachtbetrieb).
