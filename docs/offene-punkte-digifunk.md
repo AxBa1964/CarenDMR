@@ -46,7 +46,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
-Offen aus YSF: YSF Direct zu BrandMeister prüfen, VW-Empfang.
+Offen aus YSF: VW-Empfang.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
