@@ -1,0 +1,11 @@
+{
+  "name": "DigiFunk Studio",
+  "short_name": "DigiFunk",
+  "lang": "de",
+  "start_url": "/studio/#/cockpit",
+  "scope": "/studio/",
+  "display": "standalone",
+  "background_color": "#0d1014",
+  "theme_color": "#111418",
+  "icons": [{"src": "icons/digifunk.svg", "sizes": "any", "type": "image/svg+xml"}]
+}

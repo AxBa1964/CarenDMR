@@ -1,10 +1,12 @@
-// DigiFunk Studio (Stufe 1 0.2.1.337, Stufe 2 0.2.1.338) – ohne Fremdbibliothek und ohne Internet.
+// DigiFunk Studio (Stufe 1 0.2.1.337, Stufe 2 0.2.1.338, Stufe 3 0.2.1.339) – ohne Fremdbibliothek und ohne Internet
+// (nur die Kartenkacheln kommen von OpenStreetMap).
 // Texte nur per textContent (nie innerHTML mit Daten). Senden (PTT) gibt es hier nicht.
 const API = "/api/v1";
 const $ = (sel, root = document) => root.querySelector(sel);
 const state = { csrf: "", snapshot: {}, rev: {}, route: "", favNetwork: "", favorites: null, settings: null, events: null,
   people: null, keys: null, stations: null, wifi: null, networks: null, backup: null, history: null, historyFilter: "",
-  seenChange: null };
+  seenChange: null, keySelected: "", log: null, logTab: "table", logSort: { key: "worked_at", dir: -1 }, logNet: "",
+  logLimit: 200, stats: null, mapData: null, recordings: null, recKind: "", pc: null, pcContent: "" };
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -52,9 +54,12 @@ function toast(text, { error = false, undo = null, seconds = 5 } = {}) {
 const fail = (error) => toast(error.message || String(error), { error: true, seconds: 8 });
 
 // Rückfrage (eigenes Fenster statt confirm(), damit es zum Design passt)
-function ask(text, ok = "OK", danger = false) {
+function ask(text, ok = "OK", danger = false, check = "") {
   const dialog = $("#ask");
   $("#ask-text").textContent = text;
+  $("#ask-check-label").hidden = !check;
+  $("#ask-check-text").textContent = check;
+  $("#ask-check").checked = false;
   const button = $("#ask-ok");
   button.textContent = ok;
   button.className = danger ? "danger" : "primary";
@@ -160,6 +165,7 @@ function onSnapshot(snap) {
   state.rev = snap.rev || {};
   renderTop();
   if (state.route === "cockpit") renderCockpit();
+  if (state.route === "tasten") renderFrontLive();
   // Am Gerät geändert → hier neu laden (und umgekehrt sieht das Gerät es sofort)
   if (state.route === "einstellungen" && old.settings && old.settings !== state.rev.settings) loadSettings(true);
   const net = state.favNetwork;
@@ -507,6 +513,7 @@ $("#settings-search").addEventListener("input", renderSettings);
 
 // ============================================================ Stufe 2: Pflege
 const CARE_ROUTES = ["leute", "tasten", "einrichtung", "sicherung", "verlauf"];
+const DESK_ROUTES = ["logbuch", "aufnahmen", "pc"];
 
 function since(unix) {
   if (!unix) return "";
@@ -605,7 +612,12 @@ function renderKeys() {
   reverse.previousElementSibling.hidden = data.knob_reverse === null;
   reverse.setAttribute("aria-checked", String(!!data.knob_reverse));
   const pressName = { short: "kurz", long: "lang" };
-  $("#keypad").replaceChildren(...data.buttons.map((button) => el("div", { class: "keycap" + (button.short.action === "none" && button.long.action === "none" ? " empty" : "") },
+  const front = data.buttons.some((b) => b.id === "F1");
+  $("#front-wrap").hidden = !front;
+  if (front) renderFront();
+  const rest = front ? data.buttons.filter((b) => !FRONT_KEYS.has(b.id)) : data.buttons;
+  $("#keypad-title").hidden = !front || !rest.length;
+  $("#keypad").replaceChildren(...rest.map((button) => el("div", { class: "keycap" + (button.short.action === "none" && button.long.action === "none" ? " empty" : "") },
     el("div", { class: "keycap-name", text: button.name }),
     ...data.presses.map((press) => {
       const id = `key-${button.id}-${press}`;
@@ -883,16 +895,574 @@ document.querySelectorAll("#history-filter button").forEach((button) => button.a
   renderHistory();
 }));
 
+// ============================================================ Stufe 3 (0.2.1.339): PC und Logbuch
+const OSM = "https://tile.openstreetmap.org";
+const SVG_NS = "http://www.w3.org/2000/svg";
+function icon(kind) {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  svg.setAttribute("class", "cap-icon");
+  const paths = {
+    power: ["M12 3v9", "M6.3 6.3a8 8 0 1 0 11.4 0"],
+    mute: ["M4 9h4l5-4v14l-5-4H4z", "M16 9l5 6", "M21 9l-5 6"],
+    save: ["M5 3h11l3 3v15H5z", "M8 3v5h7V3", "M8 13h8v8H8z"],
+    heart: ["M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"],
+  }[kind] || [];
+  for (const d of paths) {
+    const path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute("d", d);
+    svg.append(path);
+  }
+  return svg;
+}
+function dur(seconds) {
+  const s = Math.round(seconds || 0);
+  if (s < 3600) return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+  return `${Math.floor(s / 3600)}:${String(Math.floor((s % 3600) / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+function bytes(n) { return n >= 1e6 ? `${(n / 1e6).toFixed(1).replace(".", ",")} MB` : `${Math.max(1, Math.round(n / 1e3))} kB`; }
+function qsoChannel(q) {
+  if (q.network === "ysf") return `YSF ${q.talkgroup || "?"}${q.room != null ? ` · Raum ${q.room}` : ""}`;
+  return q.talkgroup ? `TG ${q.talkgroup} · TS ${q.timeslot}` : "DMR";
+}
+
+// ------------------------------------------------------------ Tastenbild (wie die echte Front, Foto 12.12.)
+// links: Ein/Aus (fest), Stumm, REC · Mitte: Display · rechts: LEDs, Drehregler (fest), ◀ ▶ / − + / Diskette Herz,
+// darunter 5 × 3: F1 F2 F3 DMR YSF · F4 F5 F6 FN AGC · F7 F8 F9 FUNC PTT (fest)
+const FRONT_LEFT = ["POWER", "MUTE", "REC"];
+const FRONT_SIDE = ["TG_PREV", "TG_NEXT", "VOL_DOWN", "VOL_UP", "SAVE", "BUDDY"];
+const FRONT_GRID = ["F1", "F2", "F3", "DMR", "YSF", "F4", "F5", "F6", "FN", "AGC", "F7", "F8", "F9", "FUNC", "PTT"];
+const FRONT_FIXED = { POWER: "Ein/Aus", PTT: "Senden (PTT)", KNOB: "Drehregler: Lautstärke, drücken = Menü" };
+const FRONT_KEYS = new Set([...FRONT_LEFT, ...FRONT_SIDE, ...FRONT_GRID]);
+const CAP_TEXT = { TG_PREV: "◀", TG_NEXT: "▶", VOL_DOWN: "−", VOL_UP: "+" };
+const CAP_ICON = { POWER: "power", MUTE: "mute", SAVE: "save", BUDDY: "heart" };
+
+function keyById(id) { return state.keys && state.keys.buttons.find((b) => b.id === id); }
+function actionShort(button) {
+  if (!button) return "";
+  const parts = [];
+  if (button.short.action !== "none") parts.push(button.short.label);
+  if (button.long.action !== "none") parts.push(`lang: ${button.long.label}`);
+  return parts.join(" · ") || "frei";
+}
+function frontCap(id, cls = "") {
+  const fixed = FRONT_FIXED[id];
+  const button = keyById(id);
+  if (!fixed && !button) return el("span", { class: "cap ghost-cap", "aria-hidden": "true" });
+  const face = CAP_ICON[id] ? icon(CAP_ICON[id]) : el("span", { class: "cap-text", text: CAP_TEXT[id] || id });
+  const name = fixed ? id : button.name;
+  const label = fixed ? `${name}: fest – ${fixed}` : `${name}: ${actionShort(button)}`;
+  const cap = el("button", { type: "button", class: `cap ${cls}${fixed ? " fixed" : ""}${state.keySelected === id ? " selected" : ""}`,
+    "aria-label": label, title: label, "data-key": id, "aria-pressed": fixed ? null : String(state.keySelected === id),
+    onclick: () => selectKey(id) }, face);
+  if (!fixed) cap.append(el("span", { class: "cap-fn", "aria-hidden": "true", text: button.short.action === "none" ? "" : button.short.label }));
+  return cap;
+}
+function renderFront() {
+  const knob = el("button", { type: "button", class: "knob fixed", "aria-label": `Drehregler: fest – ${FRONT_FIXED.KNOB}`,
+    title: FRONT_FIXED.KNOB, onclick: () => selectKey("KNOB") }, el("span", { class: "knob-mark", "aria-hidden": "true" }));
+  $("#front").replaceChildren(
+    el("div", { class: "front-left" }, ...FRONT_LEFT.map((id) => frontCap(id, "side"))),
+    el("div", { class: "front-display", "aria-hidden": "true" },
+      el("div", { class: "lcd", id: "front-lcd" }, el("div", { class: "lcd-top", id: "lcd-top" }), el("div", { class: "lcd-main", id: "lcd-main" }),
+        el("div", { class: "lcd-sub", id: "lcd-sub" })),
+      el("div", { class: "front-logo", text: "DigiFunk" }, el("small", { text: " by DK7EE" }))),
+    el("div", { class: "front-right" },
+      el("div", { class: "front-upper" },
+        el("div", { class: "knob-zone" },
+          el("div", { class: "leds" }, el("span", { class: "led rx", id: "led-rx", title: "RX" }, el("small", { text: "RX" })),
+            el("span", { class: "led tx", id: "led-tx", title: "TX" }, el("small", { text: "TX" }))),
+          knob),
+        el("div", { class: "side-keys" }, ...FRONT_SIDE.map((id) => frontCap(id, "small")))),
+      el("div", { class: "grid-keys" }, ...FRONT_GRID.map((id) => frontCap(id)))));
+  renderFrontLive();
+  renderKeyEditor();
+}
+function renderFrontLive() {
+  if (!$("#front-lcd")) return;
+  const s = state.snapshot;
+  $("#led-rx").classList.toggle("on", !!s.current && !s.transmitting);
+  $("#led-tx").classList.toggle("on", !!s.transmitting);
+  $("#lcd-top").textContent = `${(s.network || "").toUpperCase()} · ${s.state_text || ""}`;
+  $("#lcd-main").textContent = channelText(s.channel, s.network);
+  $("#lcd-sub").textContent = s.transmitting ? "sendet …" : s.current ? `▶ ${s.current.callsign} ${s.current.name || ""}` : "";
+}
+function selectKey(id) {
+  state.keySelected = id;
+  document.querySelectorAll("#front .cap, #front .knob").forEach((cap) => {
+    const on = cap.dataset.key === id || (id === "KNOB" && cap.classList.contains("knob"));
+    cap.classList.toggle("selected", on);
+    if (cap.hasAttribute("aria-pressed")) cap.setAttribute("aria-pressed", String(on));
+  });
+  renderKeyEditor();
+  const first = $("#key-editor select");
+  if (first) first.focus();
+}
+function renderKeyEditor() {
+  const box = $("#key-editor");
+  const id = state.keySelected;
+  if (!id) { box.replaceChildren(el("h2", { text: "Taste" }), el("p", { class: "muted", text: "Eine Taste im Bild anklicken." })); return; }
+  if (FRONT_FIXED[id]) {
+    box.replaceChildren(el("h2", { text: "Taste" }), el("h3", { class: "big", text: id === "KNOB" ? "Drehregler" : id }),
+      el("p", { text: `Fest belegt: ${FRONT_FIXED[id]}.` }),
+      el("p", { class: "muted small", text: id === "PTT" ? "Senden geht nur am Gerät – nie aus dem Browser." : "Diese Taste lässt sich nicht umbelegen." }));
+    return;
+  }
+  const button = keyById(id);
+  if (!button) return;
+  const data = state.keys;
+  const pressName = { short: "Kurz drücken", long: "Lang drücken" };
+  box.replaceChildren(el("h2", { text: "Taste" }), el("h3", { class: "big", text: button.name }),
+    ...data.presses.map((press) => {
+      const sid = `front-${id}-${press}`;
+      const select = el("select", { id: sid },
+        ...data.actions.map((a) => el("option", { value: a.value, text: a.label, selected: a.value === button[press].action })));
+      select.addEventListener("change", () => keyAction({ action: "assign", button: id, press, value: select.value }));
+      return el("label", { class: "keyslot wide", for: sid }, el("span", { text: pressName[press] }), select);
+    }));
+}
+
+// ------------------------------------------------------------ Logbuch: Tabelle
+async function loadLogTab(quiet = false) {
+  if (state.logTab === "stats") return loadStats(quiet);
+  if (state.logTab === "map") return loadMap(quiet);
+  return loadLog(quiet);
+}
+async function loadLog(quiet = false) {
+  try { state.log = await api("/logbook"); renderLog(); } catch (error) { if (!quiet) fail(error); }
+}
+function logMatches(q, words) {
+  const hay = `${q.callsign} ${q.name} ${q.city} ${q.country} ${q.talkgroup} ${q.network}`.toLowerCase();
+  return words.every((w) => hay.includes(w));
+}
+function renderLog() {
+  const data = state.log;
+  if (!data) return;
+  const words = $("#log-search").value.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const { key, dir } = state.logSort;
+  const rows = data.qsos.filter((q) => (!state.logNet || q.network === state.logNet) && logMatches(q, words));
+  rows.sort((a, b) => {
+    const x = key === "country" ? `${a.country} ${a.city}` : a[key], y = key === "country" ? `${b.country} ${b.city}` : b[key];
+    if (typeof x === "number" || typeof x === "boolean") return (Number(x) - Number(y)) * dir;
+    return String(x || "").localeCompare(String(y || ""), "de") * dir;
+  });
+  document.querySelectorAll("#logtable th").forEach((th) => {
+    const b = th.querySelector("button");
+    if (!b) return;
+    if (b.dataset.sort === key) th.setAttribute("aria-sort", dir > 0 ? "ascending" : "descending"); else th.removeAttribute("aria-sort");
+  });
+  const shown = rows.slice(0, state.logLimit);
+  $("#log-summary").textContent = `${rows.length} von ${data.qsos.length} QSOs${data.qsos.length >= data.limit ? ` (die neuesten ${data.limit})` : ""}`
+    + (data.qrz_ready ? " · QRZ.com eingerichtet" : "");
+  $("#logrows").replaceChildren(...(shown.length ? shown.map((q) => el("tr", {},
+    el("td", { class: "nowrap", text: dateText(q.worked_at) }),
+    el("th", { scope: "row" }, el("b", { class: "call", text: q.callsign })),
+    el("td", { text: q.name || "" }),
+    el("td", { text: [q.city, q.country].filter(Boolean).join(", ") }),
+    el("td", { class: "nowrap" }, el("span", { class: "badge" + (q.network === "ysf" ? "" : " dim"), text: q.network.toUpperCase() }), " ", qsoChannel(q)),
+    el("td", {}, q.qrz ? el("span", { class: "ok", text: "✓", title: "bei QRZ.com", "aria-label": "bei QRZ.com" })
+      : data.qrz_ready ? el("button", { type: "button", class: "mini", text: "senden", "aria-label": `${q.callsign} an QRZ.com senden`,
+        onclick: () => logAction({ action: "send_qrz", id: q.id }) }) : el("span", { class: "muted", text: "–" })),
+    el("td", {}, el("button", { type: "button", class: "mini danger", text: "Löschen", "aria-label": `QSO mit ${q.callsign} löschen`,
+      onclick: () => deleteQso(q) })))) : [el("tr", {}, el("td", { colspan: "7", class: "muted", text: data.qsos.length ? "Nichts gefunden." : "Noch kein QSO geloggt – am Gerät mit der Diskette." }))]));
+  $("#log-more").hidden = rows.length <= shown.length;
+}
+async function logAction(body) {
+  try {
+    const data = await api("/logbook", body);
+    state.log = data; renderLog();
+    if (data.change) changed(data.change, data.message); else if (data.message) toast(data.message);
+    return true;
+  } catch (error) { fail(error); return false; }
+}
+async function deleteQso(q) {
+  const data = state.log;
+  const udp = data.udp ? " Was per UDP an ein Logprogramm ging, bleibt dort." : "";
+  const check = q.qrz && data.qrz_key ? "auch bei QRZ.com löschen" : "";
+  if (await ask(`QSO mit ${q.callsign} vom ${dateText(q.worked_at)} löschen? Das geht nicht rückgängig.${udp}`, "Löschen", true, check)) {
+    logAction({ action: "delete", id: q.id, qrz: !!check && $("#ask-check").checked });
+  }
+}
+$("#log-search").addEventListener("input", () => { state.logLimit = 200; renderLog(); });
+$("#log-more").addEventListener("click", () => { state.logLimit += 500; renderLog(); });
+document.querySelectorAll("#logtable th button").forEach((b) => b.addEventListener("click", () => {
+  const key = b.dataset.sort;
+  state.logSort = { key, dir: state.logSort.key === key ? -state.logSort.dir : (key === "worked_at" ? -1 : 1) };
+  renderLog();
+}));
+document.querySelectorAll("#log-network button").forEach((b) => b.addEventListener("click", () => {
+  state.logNet = b.dataset.net;
+  document.querySelectorAll("#log-network button").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+  renderLog();
+}));
+function setLogTab(tab) {
+  state.logTab = tab;
+  document.querySelectorAll("#log-tabs button").forEach((o) => o.setAttribute("aria-pressed", String(o.dataset.tab === tab)));
+  $("#log-table-panel").hidden = tab !== "table";
+  $("#log-stats-panel").hidden = tab !== "stats";
+  $("#log-map-panel").hidden = tab !== "map";
+  loadLogTab();
+}
+document.querySelectorAll("#log-tabs button").forEach((b) => b.addEventListener("click", () => setLogTab(b.dataset.tab)));
+
+// ------------------------------------------------------------ Logbuch: Statistik
+async function loadStats(quiet = false) {
+  try { state.stats = await api("/logbook/stats"); renderStats(); } catch (error) { if (!quiet) fail(error); }
+}
+const WEEKDAYS = ["Mo", "Di", "Mi", "Do", "Fr", "Sa", "So"];
+const MONTHS = ["Jan", "Feb", "Mär", "Apr", "Mai", "Jun", "Jul", "Aug", "Sep", "Okt", "Nov", "Dez"];
+function barChart(title, items, { vertical = false, every = 1 } = {}) {
+  const max = Math.max(1, ...items.map((i) => i.value));
+  return el("article", { class: "card" }, el("h2", { text: title }),
+    el("ol", { class: vertical ? "vbars" : "hbars", "aria-label": title }, ...items.map((i, n) => {
+      const bar = el("span", { class: "bar", "aria-hidden": "true" });
+      if (vertical) bar.style.height = `${(i.value / max) * 100}%`; else bar.style.width = `${(i.value / max) * 100}%`;
+      const shown = !vertical || n % every === 0;          // senkrecht: Beschriftung nur jede n-te
+      return el("li", { title: `${i.label}: ${i.value}`, "aria-label": `${i.label}: ${i.value}` },
+        el("span", { class: "bar-label", "aria-hidden": "true", text: shown ? (i.short || i.label) : "" }),
+        el("span", { class: "bar-track" }, bar),
+        el("span", { class: "bar-value", "aria-hidden": "true", text: vertical && !i.value ? "" : String(i.value) }));
+    })));
+}
+function tile(value, label) { return el("div", { class: "stat" }, el("b", { text: String(value) }), el("span", { text: label })); }
+function renderStats() {
+  const s = state.stats;
+  if (!s) return;
+  const box = $("#log-stats-panel");
+  if (!s.total) { box.replaceChildren(el("p", { class: "muted", text: "Noch kein QSO geloggt – dann gibt es hier Zahlen." })); return; }
+  const months = s.by_month.map((m) => ({ label: `${MONTHS[Number(m.month.slice(5)) - 1]} ${m.month.slice(0, 4)}`,
+    short: MONTHS[Number(m.month.slice(5)) - 1].slice(0, 1), value: m.qsos }));
+  const hours = s.by_hour.map((v, h) => ({ label: `${h} Uhr`, short: String(h), value: v }));
+  box.replaceChildren(
+    el("div", { class: "stats-tiles" }, tile(s.total, "QSOs"), tile(s.stations, "Stationen"), tile(s.countries, "Länder"),
+      tile(s.this_month, "diesen Monat"), tile(s.today, "heute")),
+    el("p", { class: "muted small", text: `Erstes QSO ${dateText(s.first)} · letztes ${dateText(s.last)}` + Object.entries(s.networks).map(([n, c]) => ` · ${n.toUpperCase()} ${c}`).join("") }),
+    el("div", { class: "grid stats-grid" },
+      barChart("QSOs je Monat", months, { vertical: true }),
+      barChart("Uhrzeit (Ortszeit)", hours, { vertical: true, every: 3 }),
+      s.new_countries.length ? el("article", { class: "card" }, el("h2", { text: "Neue Länder" }),
+        el("ol", { class: "rows" }, ...s.new_countries.map((c) => el("li", { class: "line" },
+          el("div", { class: "who" }, el("b", { text: c.country }), el("span", { class: "muted small", text: `zuerst ${c.callsign} · ${dateText(c.first)}` })))))) : null,
+      barChart("Länder", s.by_country.slice(0, 15).map((c) => ({ label: c.country, value: c.qsos }))),
+      barChart("Talkgroups und Reflektoren", s.by_talkgroup.map((t) => ({ label: `${t.network === "ysf" ? "YSF" : "TG"} ${t.talkgroup}`, value: t.qsos }))),
+      barChart("Häufigste Stationen", s.top_stations.map((t) => ({ label: t.name ? `${t.callsign} ${t.name}` : t.callsign, value: t.qsos }))),
+      barChart("Wochentag", s.by_weekday.map((v, i) => ({ label: WEEKDAYS[i], value: v })))));
+}
+
+// ------------------------------------------------------------ Logbuch: Karte (OpenStreetMap, ohne Bibliothek)
+const TILE = 256;
+const mapView = { zoom: 2, cx: 0, cy: 0, fitted: false, polls: 0, timer: 0 };
+function project(lat, lon, zoom) {
+  const size = TILE * 2 ** zoom, r = Math.max(-85, Math.min(85, lat)) * Math.PI / 180;
+  return [(lon + 180) / 360 * size, (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / Math.PI) / 2 * size];
+}
+function km(a, b) {
+  const rad = Math.PI / 180, dLat = (b.lat - a.lat) * rad, dLon = (b.lon - a.lon) * rad;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLon / 2) ** 2;
+  return 2 * 6371 * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+async function loadMap(quiet = false) {
+  clearTimeout(mapView.timer);
+  try { state.mapData = await api("/logbook/map"); } catch (error) { if (!quiet) fail(error); return; }
+  if (!mapView.fitted) fitMap(); else drawMap();
+  renderMapList();
+  const d = state.mapData;
+  if (d.pending && mapView.polls < 60 && state.route === "logbuch" && state.logTab === "map") {
+    mapView.polls += 1;
+    mapView.timer = setTimeout(() => loadMap(true), 5000);
+  }
+}
+function mapPoints() {
+  const d = state.mapData || { points: [] };
+  return d.own ? [...d.points, d.own] : d.points;
+}
+function fitMap() {
+  const box = $("#map"), w = box.clientWidth || 800, h = box.clientHeight || 480, pts = mapPoints();
+  if (!pts.length) { mapView.zoom = 2; [mapView.cx, mapView.cy] = project(30, 10, 2); drawMap(); return; }
+  let zoom = 12;
+  for (; zoom > 1; zoom -= 1) {
+    const xy = pts.map((p) => project(p.lat, p.lon, zoom));
+    const xs = xy.map((p) => p[0]), ys = xy.map((p) => p[1]);
+    if (Math.max(...xs) - Math.min(...xs) < w - 80 && Math.max(...ys) - Math.min(...ys) < h - 80) {
+      mapView.cx = (Math.max(...xs) + Math.min(...xs)) / 2; mapView.cy = (Math.max(...ys) + Math.min(...ys)) / 2; break;
+    }
+  }
+  if (zoom === 1) [mapView.cx, mapView.cy] = project(30, 10, 1);
+  mapView.zoom = Math.min(zoom, pts.length === 1 ? 8 : 12);
+  if (pts.length === 1) [mapView.cx, mapView.cy] = project(pts[0].lat, pts[0].lon, mapView.zoom);
+  mapView.fitted = true;
+  drawMap();
+}
+function zoomTo(zoom, mx = null, my = null) {
+  const box = $("#map"), w = box.clientWidth, h = box.clientHeight;
+  zoom = Math.max(1, Math.min(17, zoom));
+  if (zoom === mapView.zoom) return;
+  const ax = mx === null ? w / 2 : mx, ay = my === null ? h / 2 : my;
+  const f = 2 ** (zoom - mapView.zoom);
+  const wx = mapView.cx - w / 2 + ax, wy = mapView.cy - h / 2 + ay;
+  mapView.cx = wx * f - ax + w / 2; mapView.cy = wy * f - ay + h / 2;
+  mapView.zoom = zoom;
+  drawMap();
+}
+function drawMap() {
+  const box = $("#map");
+  const w = box.clientWidth || 800, h = box.clientHeight || 480, z = mapView.zoom, n = 2 ** z;
+  mapView.cy = Math.max(0, Math.min(n * TILE, mapView.cy));
+  const left = mapView.cx - w / 2, top = mapView.cy - h / 2;
+  const tiles = [];
+  for (let ty = Math.floor(top / TILE); ty <= Math.floor((top + h) / TILE); ty++) {
+    if (ty < 0 || ty >= n) continue;
+    for (let tx = Math.floor(left / TILE); tx <= Math.floor((left + w) / TILE); tx++) {
+      const wrapped = ((tx % n) + n) % n;
+      const img = el("img", { src: `${OSM}/${z}/${wrapped}/${ty}.png`, alt: "", draggable: "false", referrerpolicy: "strict-origin-when-cross-origin", class: "tile" });
+      img.style.left = `${Math.round(tx * TILE - left)}px`; img.style.top = `${Math.round(ty * TILE - top)}px`;
+      tiles.push(img);
+    }
+  }
+  $("#map-tiles").replaceChildren(...tiles);
+  const d = state.mapData || { points: [] };
+  const marks = d.points.map((p) => mapMark(p, left, top, false));
+  if (d.own) marks.push(mapMark({ ...d.own, callsign: state.snapshot.station || "Ich", name: d.own.locator || "" }, left, top, true));
+  $("#map-marks").replaceChildren(...marks.filter(Boolean));
+  const hint = d.hint === "qrz" ? "Standorte kommen aus QRZ.com – dafür am Gerät den QRZ.com-Zugang (XML) einrichten."
+    : d.pending ? `${d.points.length} von ${d.stations} Stationen auf der Karte – weitere werden bei QRZ.com nachgeschlagen …`
+    : `${d.points.length} von ${d.stations} Stationen auf der Karte.`;
+  $("#map-hint").textContent = hint + (d.own ? "" : " Eigener Standort fehlt (Locator am Gerät eintragen).");
+}
+function mapMark(p, left, top, own) {
+  const [x, y] = project(p.lat, p.lon, mapView.zoom);
+  const size = TILE * 2 ** mapView.zoom;
+  let px = x - left;
+  if (px < -size / 2) px += size; else if (px > size / 2 + ($("#map").clientWidth || 0)) px -= size;
+  const label = own ? `Eigener Standort ${p.name || ""}` : `${p.callsign}${p.name ? " " + p.name : ""} · ${p.qsos} QSO${p.qsos > 1 ? "s" : ""}`;
+  const mark = el("button", { type: "button", class: own ? "mark own" : "mark", title: label, "aria-label": label, tabindex: "-1",
+    onclick: () => toast(own ? label : `${label}${p.country ? " · " + p.country : ""}${p.grid ? " · " + p.grid : ""} · zuletzt ${dateText(p.last)}`) },
+    el("span", { text: own ? "⌂" : p.callsign }));
+  mark.style.left = `${Math.round(px)}px`; mark.style.top = `${Math.round(y - top)}px`;
+  return mark;
+}
+function renderMapList() {
+  const d = state.mapData;
+  if (!d) return;
+  const items = d.points.map((p) => ({ ...p, km: d.own ? km(d.own, p) : null }));
+  items.sort((a, b) => (b.km ?? 0) - (a.km ?? 0) || b.qsos - a.qsos);
+  $("#map-list").replaceChildren(...(items.length ? items.map((p) => el("li", { class: "line" },
+    el("div", { class: "who" }, el("b", { class: "call", text: p.callsign }), el("span", { text: p.name || "" }),
+      el("span", { class: "muted small", text: [p.country, p.km != null ? `${Math.round(p.km).toLocaleString("de-DE")} km` : ""].filter(Boolean).join(" · ") })),
+    el("button", { type: "button", class: "mini", text: "Zeigen", "aria-label": `${p.callsign} auf der Karte zeigen`, onclick: () => {
+      mapView.zoom = Math.max(mapView.zoom, 7); [mapView.cx, mapView.cy] = project(p.lat, p.lon, mapView.zoom); drawMap(); $("#map").focus();
+    } }))) : [el("li", { class: "muted", text: "Noch keine Station mit bekanntem Standort." })]));
+}
+(() => {
+  const box = $("#map");
+  let drag = null;
+  box.addEventListener("pointerdown", (e) => { if (e.target.closest(".mark")) return; drag = { x: e.clientX, y: e.clientY }; box.setPointerCapture(e.pointerId); box.classList.add("dragging"); });
+  box.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    mapView.cx -= e.clientX - drag.x; mapView.cy -= e.clientY - drag.y; drag = { x: e.clientX, y: e.clientY };
+    requestAnimationFrame(drawMap);
+  });
+  const end = () => { drag = null; box.classList.remove("dragging"); };
+  box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
+  box.addEventListener("wheel", (e) => {
+    e.preventDefault();
+    const r = box.getBoundingClientRect();
+    zoomTo(mapView.zoom + (e.deltaY < 0 ? 1 : -1), e.clientX - r.left, e.clientY - r.top);
+  }, { passive: false });
+  box.addEventListener("dblclick", (e) => { const r = box.getBoundingClientRect(); zoomTo(mapView.zoom + 1, e.clientX - r.left, e.clientY - r.top); });
+  box.addEventListener("keydown", (e) => {
+    const step = { ArrowLeft: [-120, 0], ArrowRight: [120, 0], ArrowUp: [0, -120], ArrowDown: [0, 120] }[e.key];
+    if (step) { mapView.cx += step[0]; mapView.cy += step[1]; drawMap(); e.preventDefault(); }
+    else if (e.key === "+" || e.key === "=") { zoomTo(mapView.zoom + 1); e.preventDefault(); }
+    else if (e.key === "-") { zoomTo(mapView.zoom - 1); e.preventDefault(); }
+  });
+  $("#map-in").addEventListener("click", () => zoomTo(mapView.zoom + 1));
+  $("#map-out").addEventListener("click", () => zoomTo(mapView.zoom - 1));
+  $("#map-fit").addEventListener("click", fitMap);
+  window.addEventListener("resize", () => { if (state.logTab === "map" && state.route === "logbuch") drawMap(); });
+})();
+
+// ------------------------------------------------------------ Aufnahmen
+async function loadRecordings(quiet = false) {
+  try { state.recordings = await api("/recordings"); renderRecordings(); } catch (error) { if (!quiet) fail(error); }
+}
+const REC_KIND = { recording: "Aufnahme", round: "Funkrunde", clip: "Durchgang" };
+function recUrl(item, extra = "") { return `${API}/recordings/file?id=${encodeURIComponent(item.id)}${extra}`; }
+function renderRecordings() {
+  const data = state.recordings;
+  if (!data) return;
+  const items = data.items.filter((i) => !state.recKind || i.kind === state.recKind);
+  $("#recordings").replaceChildren(...(items.length ? items.map((item) => el("li", { class: "line" + (state.playing === item.id ? " current" : "") },
+    el("div", { class: "who" }, el("span", { class: "badge" + (item.kind === "clip" ? " dim" : ""), text: REC_KIND[item.kind] }),
+      el("b", { text: item.kind === "clip" ? `${item.title} · TG ${item.talkgroup}` : item.title }),
+      el("span", { class: "muted small", text: `${dateText(item.started)} · ${dur(item.seconds)} · ${bytes(item.bytes)}` }),
+      item.active ? el("span", { class: "badge", text: "läuft gerade" }) : null),
+    el("div", { class: "fav-tools" },
+      el("button", { type: "button", class: "primary", text: state.playing === item.id ? "Spielt" : "Abspielen", onclick: () => play(item) }),
+      el("a", { class: "button", href: recUrl(item, "&download=1"), download: "", text: "Herunterladen" }),
+      item.labels ? el("a", { class: "button", href: recUrl(item, "&labels=1"), download: "", text: "Textmarken" }) : null,
+      item.active ? null : el("button", { type: "button", class: "danger", text: "Löschen", "aria-label": `${REC_KIND[item.kind]} vom ${dateText(item.started)} löschen`,
+        onclick: async () => {
+          if (await ask(`${REC_KIND[item.kind]} vom ${dateText(item.started)} löschen? Das geht nicht rückgängig.`, "Löschen", true)) {
+            try { const d = await api("/recordings", { action: "remove", id: item.id }); state.recordings = d; renderRecordings(); changed(d.change); }
+            catch (error) { fail(error); }
+          }
+        } })))) : [el("li", { class: "muted", text: data.items.length ? "Nichts von dieser Art." : "Noch keine Aufnahme – am Gerät mit REC oder bei einer Funkrunde." })]));
+}
+function play(item) {
+  const player = $("#player");
+  state.playing = item.id;
+  $("#player-card").hidden = false;
+  $("#player-title").textContent = `${REC_KIND[item.kind]} · ${item.kind === "clip" ? item.title : item.title} · ${dateText(item.started)}`;
+  player.src = recUrl(item);
+  player.play().catch(() => { /* Browser will erst eine Geste – Knopf im Spieler */ });
+  renderRecordings();
+}
+document.querySelectorAll("#rec-filter button").forEach((b) => b.addEventListener("click", () => {
+  state.recKind = b.dataset.kind;
+  document.querySelectorAll("#rec-filter button").forEach((o) => o.setAttribute("aria-pressed", String(o === b)));
+  renderRecordings();
+}));
+
+// ------------------------------------------------------------ Abgleich mit dem Desktop
+const PC_STATE = { same: "gleich", names: "Name anders", device: "nur Gerät", pc: "nur PC" };
+async function compareDesktop(content, fileName) {
+  try {
+    state.pc = await api("/desktop/compare", { content, file_name: fileName });
+    state.pcContent = content; state.pcFile = fileName;
+    renderPc();
+  } catch (error) { fail(error); }
+}
+function renderPc() {
+  const d = state.pc;
+  if (!d) return;
+  $("#pc-result").hidden = false;
+  const c = d.counts;
+  $("#pc-title").textContent = `Vergleich mit „${d.file_name || "Datei"}“`;
+  $("#pc-counts").textContent = `${c.same || 0} gleich · ${c.names || 0} mit anderem Namen · ${c.pc || 0} nur am PC · ${c.device || 0} nur am Gerät`;
+  $("#pc-take-missing").disabled = !c.pc;
+  const fmt = (r) => `TS ${r.timeslot} · ${r.call_type === "private" ? "Privat" : "Gruppe"}`;
+  $("#pc-rows").replaceChildren(...d.rows.map((r, i) => {
+    const pick = r.state === "pc" || r.state === "names";
+    return el("tr", { class: `cmp-${r.state}` },
+      el("td", {}, pick ? el("input", { type: "checkbox", class: "pc-pick", "data-row": String(i),
+        "aria-label": `${r.talkgroup} ${r.state === "pc" ? "aufs Gerät übernehmen" : "Namen vom PC übernehmen"}` }) : null),
+      el("th", { scope: "row", text: String(r.talkgroup) }),
+      el("td", { class: "nowrap", text: fmt(r) }),
+      el("td", { text: r.device === null ? "–" : (r.device || "(ohne Name)") }),
+      el("td", { text: r.pc === null ? "–" : (r.pc || "(ohne Name)") }),
+      el("td", {}, el("span", { class: `badge state-${r.state}`, text: PC_STATE[r.state] })));
+  }));
+}
+async function takeDesktop(rows) {
+  if (!rows.length) { toast("Nichts ausgewählt.", { error: true }); return; }
+  try {
+    const d = await api("/desktop/take", { items: rows.map((r) => ({ talkgroup: r.talkgroup, timeslot: r.timeslot, call_type: r.call_type,
+      name: r.pc || "", rename: r.state === "names" })) });
+    changed(d.change, d.message);
+    compareDesktop(state.pcContent, state.pcFile);
+  } catch (error) { fail(error); }
+}
+$("#pc-take-missing").addEventListener("click", () => takeDesktop(state.pc.rows.filter((r) => r.state === "pc")));
+$("#pc-take-selected").addEventListener("click", () => takeDesktop([...document.querySelectorAll(".pc-pick:checked")].map((b) => state.pc.rows[Number(b.dataset.row)])));
+async function desktopFile(file) {
+  if (!file) return;
+  if (file.size > 60_000) { toast("Die Datei ist zu groß für eine Favoriten-Liste.", { error: true }); return; }
+  compareDesktop(await file.text(), file.name);
+}
+$("#pc-upload").addEventListener("change", (e) => { desktopFile(e.target.files[0]); e.target.value = ""; });
+const pcDrop = $("#pc-drop");
+pcDrop.addEventListener("dragover", (e) => { e.preventDefault(); pcDrop.classList.add("over"); });
+pcDrop.addEventListener("dragleave", () => pcDrop.classList.remove("over"));
+pcDrop.addEventListener("drop", (e) => { e.preventDefault(); pcDrop.classList.remove("over"); desktopFile(e.dataTransfer.files[0]); });
+
+// ------------------------------------------------------------ Befehlspalette (Strg+K)
+const NAV_NAMES = { cockpit: "Cockpit", gruppen: "Gruppen", leute: "Leute", logbuch: "Logbuch", aufnahmen: "Aufnahmen",
+  einstellungen: "Einstellungen", tasten: "Tasten", einrichtung: "Einrichtung", sicherung: "Sicherung", pc: "PC-Abgleich", verlauf: "Verlauf" };
+function go(routeName, after) { location.hash = `#/${routeName}`; if (after) setTimeout(after, 60); }
+function peopleCommand(kind, station) {
+  const body = kind === "friend" ? { action: "friend_add", station, name: "" } : { action: `${kind}_add`, station };
+  return () => api("/people", body).then((d) => { changed(d.change); if (state.route === "leute") { state.people = d; renderPeople(); } }).catch(fail);
+}
+function paletteCommands(text) {
+  const q = text.trim();
+  const list = [];
+  let m;
+  if ((m = /^(?:tg\s*)?(\d{1,8})$/i.exec(q))) list.push({ label: `TG ${m[1]} wählen`, run: () => api("/tune", { talkgroup: Number(m[1]) }).then(() => toast(`TG ${m[1]} gewählt`)).catch(fail) });
+  if ((m = /^(?:freund|funkfreund|friend)\s+(\S+)/i.exec(q))) list.push({ label: `Funkfreund ${m[1].toUpperCase()} eintragen`, run: peopleCommand("friend", m[1]) });
+  if ((m = /^(?:beobachten|ausguck|watch)\s+(\S+)/i.exec(q))) list.push({ label: `${m[1].toUpperCase()} beobachten (Ausguck)`, run: peopleCommand("watch", m[1]) });
+  if ((m = /^(?:sperren|block)\s+(\S+)/i.exec(q))) list.push({ label: `${m[1].toUpperCase()} sperren`, run: peopleCommand("block", m[1]) });
+  if ((m = /^(?:log|logbuch|qso)\s+(\S.*)$/i.exec(q))) list.push({ label: `Logbuch: „${m[1]}“ suchen`, run: () => {
+    $("#log-search").value = m[1]; if (state.logTab !== "table") setLogTab("table"); go("logbuch", renderLog); } });
+  if ((m = /^(?:einstellung|setting)\s+(\S.*)$/i.exec(q))) list.push({ label: `Einstellung „${m[1]}“ suchen`, run: () => {
+    $("#settings-search").value = m[1]; go("einstellungen", renderSettings); } });
+  const fixed = [
+    ...Object.entries(NAV_NAMES).map(([r, name]) => ({ label: `Gehe zu ${name}`, run: () => go(r) })),
+    { label: "Sicherung jetzt (Gerät sichern)", run: () => api("/backup", { action: "save_backup" }).then((d) => toast(d.message || "Gesichert")).catch(fail) },
+    ...(state.snapshot.networks || []).map((n) => ({ label: `Netz ${n.toUpperCase()}`, run: () => api("/network", { network: n }).then(() => toast(`Netz ${n.toUpperCase()}`)).catch(fail) })),
+    { label: state.snapshot.muted ? "Stumm aus" : "Stumm ein", run: () => api("/volume", { muted: !state.snapshot.muted }).catch(fail) },
+    { label: "Logbuch: Statistik", run: () => { go("logbuch"); setLogTab("stats"); } },
+    { label: "Logbuch: Karte", run: () => { go("logbuch"); setLogTab("map"); } },
+    { label: "ADIF herunterladen", run: () => { location.href = `${API}/logbook/adif`; } },
+    { label: "Gruppen für den PC herunterladen", run: () => { location.href = `${API}/desktop/export`; } },
+    { label: "Hell oder dunkel umschalten", run: () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark") },
+    { label: "Abmelden", run: () => $("#logout").click() },
+    ...((state.quick && state.quick.items) || []).map((ch, index) => ({ label: `Hören: ${channelText(ch, state.quick.network)}`,
+      run: () => api("/tune", { network: state.quick.network, index }).then(() => toast(`${channelText(ch, state.quick.network)} gewählt`)).catch(fail) })),
+  ];
+  const words = q.toLowerCase().split(/\s+/).filter(Boolean);
+  return [...list, ...fixed.filter((c) => words.every((w) => c.label.toLowerCase().includes(w)))].slice(0, 12);
+}
+let paletteItems = [], paletteActive = 0;
+function renderPalette() {
+  paletteItems = paletteCommands($("#palette-input").value);
+  paletteActive = Math.min(paletteActive, Math.max(0, paletteItems.length - 1));
+  $("#palette-list").replaceChildren(...(paletteItems.length ? paletteItems.map((c, i) => el("li", { role: "option", id: `pal-${i}`,
+    "aria-selected": String(i === paletteActive), text: c.label, onmousedown: (e) => { e.preventDefault(); runPalette(i); } }))
+    : [el("li", { class: "muted", text: "Kein Befehl – z. B. „TG 2623“, „Freund DL1ABC“, „Sicherung“." })]));
+  if (paletteItems.length) $("#palette-input").setAttribute("aria-activedescendant", `pal-${paletteActive}`);
+  else $("#palette-input").removeAttribute("aria-activedescendant");
+}
+function openPalette() {
+  if ($("#app").hidden) return;
+  const dialog = $("#palette");
+  if (dialog.open) return;
+  $("#palette-input").value = "";
+  paletteActive = 0;
+  if (!state.quick && state.snapshot.network) loadQuick();
+  renderPalette();
+  dialog.showModal();
+  $("#palette-input").focus();
+}
+function runPalette(i) {
+  const command = paletteItems[i];
+  $("#palette").close();
+  if (command) command.run();
+}
+$("#palette-input").addEventListener("input", () => { paletteActive = 0; renderPalette(); });
+$("#palette-input").addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown") { paletteActive = Math.min(paletteItems.length - 1, paletteActive + 1); renderPalette(); e.preventDefault(); }
+  else if (e.key === "ArrowUp") { paletteActive = Math.max(0, paletteActive - 1); renderPalette(); e.preventDefault(); }
+  else if (e.key === "Enter") { runPalette(paletteActive); e.preventDefault(); }
+});
+$("#palette").addEventListener("click", (e) => { if (e.target === $("#palette")) $("#palette").close(); });
+$("#palette-open").addEventListener("click", openPalette);
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); }
+});
+
 function reloadView(quiet = false) {
   const loaders = { gruppen: () => loadFavorites(state.favNetwork, quiet), einstellungen: () => loadSettings(quiet),
     leute: () => loadPeople(quiet), tasten: () => loadKeys(quiet), einrichtung: () => { loadStations(quiet); loadWifi(quiet); },
-    sicherung: () => loadBackup(quiet), verlauf: () => loadHistory(quiet) };
+    sicherung: () => loadBackup(quiet), verlauf: () => loadHistory(quiet), logbuch: () => loadLogTab(quiet),
+    aufnahmen: () => loadRecordings(quiet) };
   const load = loaders[state.route];
   if (load) load();
 }
 
 // ------------------------------------------------------------ Bereiche
-const ROUTES = ["cockpit", "gruppen", "einstellungen", ...CARE_ROUTES];
+const ROUTES = ["cockpit", "gruppen", "einstellungen", ...CARE_ROUTES, ...DESK_ROUTES];
 function route() {
   if ($("#app").hidden) return;
   const name = (location.hash.match(/^#\/(\w+)/) || [])[1];
@@ -912,6 +1482,8 @@ function route() {
   if (target === "einrichtung") { loadStations(); loadWifi(); }
   if (target === "sicherung") loadBackup();
   if (target === "verlauf") loadHistory();
+  if (target === "logbuch") loadLogTab();
+  if (target === "aufnahmen") loadRecordings();
   if (changed) $(`#h-${target}`).focus();
 }
 window.addEventListener("hashchange", () => {

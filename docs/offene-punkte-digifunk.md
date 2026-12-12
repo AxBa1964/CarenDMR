@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 12.12.2026,
-Version 0.2.1.338. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.339. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
 `docs/DIGIFUNK_PI_EINRICHTUNG.md`, Entscheidungen in `docs/DECISIONS.md` (ADR-0021).
@@ -14,6 +14,12 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 ## 1. Pi-Tests (Nutzer)
 
+- [ ] **0.2.1.339 Studio Stufe 3:** Logbuch → Tabelle: QSOs da (DMR und YSF), Suche/Sortieren, ein QSO löschen
+      (QRZ-Häkchen nur, wenn bei QRZ.com)? Statistik plausibel? Karte: Kacheln erscheinen, Stationen nach und nach
+      (QRZ.com), Haus = eigener Standort? Aufnahmen: abspielen und spulen, Textmarken laden? PC-Abgleich: am Desktop
+      Favoriten → „Exportieren“ (JSON), Datei aufs Studio ziehen → Vergleich stimmt, „Alle fehlenden übernehmen“ →
+      am Gerät da, „Rückgängig“? „Gruppen für den PC herunterladen“ → am Desktop „Importieren“. Strg+K → „TG 262“.
+      Tasten: Bild wie die Front, F1 anklicken → kurz/lang ändern → am Gerät gleich? LEDs RX/TX leuchten live?
 - [ ] **0.2.1.338 Studio Stufe 2:** Leute: Freund eintragen (Name kommt vorgeschlagen?), „Melden“ aus → am Gerät
       gleich? Tasten: FN kurz = FAV 1 → F1 wird frei, Taste wirkt sofort? Einrichtung: WLAN „Netze suchen“,
       Rangfolge ▲▼ → `nmcli -f NAME,AUTOCONNECT-PRIORITY connection` gleich? (ohne sudo?). Sicherung: „Gerät jetzt
@@ -68,17 +74,12 @@ Keine offenen Fehler.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **DigiFunk Studio, Stufen 3–4** (Konzept `docs/DIGIFUNK_WEBAPP_KONZEPT.md`, Stufe 1 in 0.2.1.337,
-      Stufe 2 in 0.2.1.338): 3 Logbuch-Tabelle, Statistik, Karte (OSM ok, 12.12.), Aufnahmen, Codeplug-Import
-      (Axel hat ein **Anytone AT-D878UV**, 12.12. – **offen: Beispiel-Export aus der CPS (lädt Axel hoch)**, z. B.
-      Talkgroups- und Kanalliste als CSV, ohne persönliche Daten), Abgleich mit dem Desktop, Strg+K; 4 Mithören im Browser,
-      System-Seite.
-- [ ] **Studio: Tastenbild wie die echte Front** (Foto 12.12., `hardware/digifunk/frontblende_foto_tasten_2026-12-12.jpg`):
-      links senkrecht Ein/Aus (fest), Stumm, REC; Mitte Display; rechts oben Drehregler mit LEDs RX/TX, daneben
-      zwei Spalten ◀ ▶ / − + / Diskette Herz; darunter 5 × 3: F1 F2 F3 DMR YSF · F4 F5 F6 FN AGC · F7 F8 F9 FUNC PTT.
-      Taste anklicken → kurz/lang wählen; PTT, Ein/Aus und Drehregler fest (grau). Tischaufbau weiter als Liste.
+- [ ] **DigiFunk Studio, Rest** (Konzept `docs/DIGIFUNK_WEBAPP_KONZEPT.md`, Stufen 1–3 in 0.2.1.337–339):
+      **Codeplug-Import** (Axel hat ein **Anytone AT-D878UV**, 12.12. – **offen: Beispiel-Export aus der CPS (lädt
+      Axel hoch)**, z. B. Talkgroups- und Kanalliste als CSV, ohne persönliche Daten); Stufe 4: Mithören im Browser,
+      System-Seite. Ideen: QSO im Logbuch bearbeiten, ADIF-Import (Grenze 64 KB je Aufruf beachten).
       Hinweis: Als App installieren (PWA) geht nur über HTTPS – im Heimnetz mit HTTP nicht; Lesezeichen auf dem
-      Startbildschirm geht.
+      Startbildschirm geht (Manifest seit 0.2.1.339).
 - [ ] **Recherche DE-Reflektoren mit Räumen (07.12.):** nur 26200 hat eine Raum-Schnittstelle (54 Räume); viele
       DE-Reflektoren sind dort Räume. Ungeprüft: 26201 YCS262, 26203 DL-Test; PEGASUS 74154 nicht abfragen („gehackt“).
 - [ ] **YSF-Räume, Rest (nach 0.2.1.302):** Raumliste für YCS262 (`roomlist.html`, Format ungeprüft).

@@ -120,6 +120,29 @@ class Response:
     headers: dict = field(default_factory=dict)
     # Live-Strom (Server-Sent Events, Studio): schreibt, bis der Browser geht
     stream: Callable[[Callable[[bytes], None]], None] | None = None
+    # Datei stückweise senden, mit „Range“ (Aufnahmen im Studio abspielen, 0.2.1.339)
+    file: Path | None = None
+
+
+def byte_range(header: str, size: int) -> tuple[int | None, int]:
+    """„bytes=100-199“ → (100, 199); ohne Kopf die ganze Datei; (None, 0) = nicht erfüllbar."""
+    import re
+
+    if size <= 0:
+        return 0, -1
+    match = re.fullmatch(r"\s*bytes=(\d*)-(\d*)\s*", header or "")
+    if not header or match is None:
+        return 0, size - 1
+    first, last = match.groups()
+    if not first and not last:
+        return 0, size - 1
+    if not first:                               # „bytes=-500“: die letzten 500 Byte
+        return max(0, size - int(last)), size - 1
+    start = int(first)
+    end = min(int(last), size - 1) if last else size - 1
+    if start >= size or start > end:
+        return None, 0
+    return start, end
 
 
 class WebBridge:
@@ -420,7 +443,8 @@ class _Handler(BaseHTTPRequestHandler):
         else:
             raw = parsed.query
         form = {k: v[-1] for k, v in urllib.parse.parse_qs(raw, keep_blank_values=True).items()}
-        headers = {"content-type": content_type, "x-csrf-token": self.headers.get("X-CSRF-Token", "") or ""}
+        headers = {"content-type": content_type, "x-csrf-token": self.headers.get("X-CSRF-Token", "") or "",
+                   "range": self.headers.get("Range", "") or ""}
         cookies = {}
         header = self.headers.get("Cookie")
         if header:
@@ -436,6 +460,9 @@ class _Handler(BaseHTTPRequestHandler):
     def _send(self, response: Response) -> None:
         if response.stream is not None:
             self._send_stream(response)
+            return
+        if response.file is not None:
+            self._send_file(response)
             return
         body = response.body.encode("utf-8") if isinstance(response.body, str) else response.body
         if response.location is not None:
@@ -461,6 +488,50 @@ class _Handler(BaseHTTPRequestHandler):
         self.end_headers()
         if body:
             self.wfile.write(body)
+
+    def _send_file(self, response: Response) -> None:
+        """Datei in Stücken senden; „Range“ erlaubt Spulen im Browser (Studio-Aufnahmen)."""
+        path = Path(response.file)
+        try:
+            size = path.stat().st_size
+            handle = path.open("rb")
+        except OSError:
+            self._send(Response("Nicht gefunden.", status=404, content_type="text/plain; charset=utf-8"))
+            return
+        with handle:
+            start, end = byte_range(self.headers.get("Range", "") or "", size)
+            if start is None:
+                self.send_response(416)
+                self.send_header("Content-Range", f"bytes */{size}")
+                self.send_header("Content-Length", "0")
+                self.end_headers()
+                return
+            partial = (start, end) != (0, size - 1) or bool(self.headers.get("Range"))
+            self.send_response(206 if partial and size else 200)
+            self.send_header("Content-Type", response.content_type)
+            self.send_header("Accept-Ranges", "bytes")
+            if partial and size:
+                self.send_header("Content-Range", f"bytes {start}-{end}/{size}")
+            length = max(0, end - start + 1) if size else 0
+            self.send_header("Content-Length", str(length))
+            if response.download_name:
+                self.send_header("Content-Disposition", f'attachment; filename="{response.download_name}"')
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Referrer-Policy", "no-referrer")
+            for name, value in response.headers.items():
+                self.send_header(name, value)
+            self.end_headers()
+            handle.seek(start)
+            try:
+                while length > 0:
+                    chunk = handle.read(min(65536, length))
+                    if not chunk:
+                        break
+                    self.wfile.write(chunk)
+                    length -= len(chunk)
+            except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+                self.close_connection = True
 
     def _send_stream(self, response: Response) -> None:
         """Server-Sent Events (Studio): offen halten, bis der Browser geht oder DigiFunk endet."""
