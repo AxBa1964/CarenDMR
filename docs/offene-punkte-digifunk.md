@@ -40,7 +40,19 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
-Offen aus YSF: YSF Direct zu BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mitschnitte, VW-Empfang.
+Offen aus YSF: YSF Direct zu BrandMeister prüfen, VW-Empfang.
+
+- [ ] **Netzübergreifende Funktionen auch in YSF/C4FM (Axel 12.12.: „alles, was nicht netzspezifisch ist“).**
+      Befund Code 12.12.: `ysf_backend.py` setzt `logbook`, `recorder`, `clips` auf `None` („bisher nur DMR“).
+      **Fehlt in YSF:** QSO loggen (Taste/Diskette/Sprache: „nicht verfügbar“), Logbuch-Seite, ADIF-Datei/UDP,
+      QRZ.com-Upload, „schon gearbeitet?“, QRZ-Abfrage (Name, Ort, Foto, Locator, Entfernung im QSO-Modus),
+      Aufnahme-Knopf und Funkrunden-Aufzeichnung, Mitschnitte/„Nochmal hören“, Sperrliste (wirkt nicht).
+      **Geht schon:** Zuletzt gehört, Verlauf, Herz → Funkfreunde, QSO-Modus (nur Rufzeichen), Spektrum (Räume).
+      **Netzspezifisch, bleibt so:** Rückruf privat/TG, Zeitschlitz, TG-Wächter, Scanner; Funkfreunde-/Ausguck-
+      „online“ kommt aus dem BM-Feed (YSF-Stationen nur, wenn sie auch über BM laufen).
+      **Vorschlag:** Logbuch, QRZ, Aufnahme, Mitschnitte, Sperrliste netzunabhängig; YSF liefert nur Rufzeichen
+      (keine DMR-ID) → Schlüssel Rufzeichen. ADIF: `MODE DIGITALVOICE`, `SUBMODE C4FM`, Kommentar „YSF 26200
+      Raum 63“; QRZ-Upload ebenso mit RST 59/59. Reihenfolge: 1. Logbuch + QRZ, 2. Aufnahme/Mitschnitte, 3. Sperrliste.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
