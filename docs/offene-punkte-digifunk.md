@@ -1,8 +1,7 @@
 # DigiFunk – offene Punkte
 
-Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 11.12.2026,
+Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 12.12.2026,
 Version 0.2.1.321. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
-
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
 `docs/DIGIFUNK_PI_EINRICHTUNG.md`, Entscheidungen in `docs/DECISIONS.md` (ADR-0021).
@@ -201,8 +200,9 @@ Offen aus YSF: YSF Direct zu BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mit
       seitlich schiebbar; Ausguck/Funkfreunde „DO4ADK   Andreas, Ort (Locator)“;
       Einstellungen → Anzeige → „LED-Helligkeit“ (100/60/30/15/5 %, wirkt sofort, flackerfrei?); F5–F9, Griff F1 + F9 5 s.
       **Wunsch 12.12.:** Funktion neu belegt (QSO loggen F8 → Diskette) bleibt auf alter Taste – **der Letzte gewinnt**, ohne Rückfrage.
-      **Wunsch 12.12.: Knopf „QRZ“ im grünen Sprecher-Feld** (nur wenn QRZ die Station kennt) → Seite wie Desktop
-      `ui_qt/qrz_window.py`; Abfrage läuft schon je Sprecher, Cache je Rufzeichen. **Keine Karte**; Foto ja, kleiner Kompass (Richtung eigener → deren Locator).
+      **Idee 12.12. QSO-Modus** (Ablauf noch offen, Vorschlag im Chat): Knopf im grünen Sprecher-Feld → Vollbild,
+      fest auf diese Station: QRZ-Daten wie `ui_qt/qrz_window.py`, Foto, kleiner Kompass, **keine Karte**; Knöpfe QSO
+      loggen, Funkfreund, Beobachten, Privat anrufen, Zurück (= Modus Ende). Andere Sprecher hörbar, dort nicht gezeigt.
       Offen: FN, FUNC; **Doppelklick, Kombinationen** (s. Idee 21); F5 Info/F6 Wer war das? melden nur „Kommt später“.
 - [ ] **Display-Helligkeit:** am Pi 11.12. geprüft – kein `/sys/class/backlight`, `ddcutil` „DDC communication failed“
       (MPI7002), nur Schalter Backlight → per Software nicht regelbar; dunkler nur als Bild-Abdunkeln (Nachtbetrieb).
