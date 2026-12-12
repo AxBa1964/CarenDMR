@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.324
+# CarenDMR 0.2.1.325
+
+Texteingaben öffnen im Vollbild, „OK“ ist nicht mehr angeschnitten.
+
+Aus 0.2.1.324:
 
 Bei Texteingaben (z. B. QRZ-Schlüssel) sind „OK“ und „Abbrechen“ wieder sichtbar.
 

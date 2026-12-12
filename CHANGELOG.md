@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.325 – DigiFunk: Eingabefenster im Vollbild
+
+- **Eingabefenster im Vollbild** (Pi 12.12.): Trotz 0.2.1.324 war „OK“ unten noch leicht angeschnitten – die
+  Titelleiste des Fensters kostete Platz. Texteingaben (Schlüssel, Rufzeichen, Adressen) öffnen jetzt im Vollbild,
+  wenn die Seite darunter Vollbild ist, wie „Funktion wählen“ seit 0.2.1.318.
+- Test in `tests/test_digifunk_eingabe_passt_021324.py` ergänzt.
+
 ## 0.2.1.324 – DigiFunk: Eingabefenster passen aufs Display
 
 - **Eingabefenster passen auf 600 Pixel** (Pi 12.12.): Beim QRZ-Schlüssel lagen „OK“ und „Abbrechen“ unter dem

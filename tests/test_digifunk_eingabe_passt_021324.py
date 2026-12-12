@@ -28,3 +28,16 @@ def test_every_hint_fits(qt):  # noqa: F811
             dialog = TextDialog(None, "de", "Titel", secret=True, hint=text["de"])
             dialog.resize(1024, DISPLAY_HEIGHT)
             assert dialog.minimumSizeHint().height() <= DISPLAY_HEIGHT - 10, key
+
+
+def test_text_dialog_fullscreen_like_parent(qt):  # noqa: F811
+    from PySide6.QtCore import Qt
+    from PySide6.QtWidgets import QDialog
+
+    page = QDialog()
+    page.setWindowState(Qt.WindowState.WindowFullScreen)
+    dialog = TextDialog(page, "de", "Schlüssel", secret=True)
+    assert dialog.windowState() & Qt.WindowState.WindowFullScreen
+    normal = QDialog()
+    plain = TextDialog(normal, "de", "Schlüssel")
+    assert not plain.windowState() & Qt.WindowState.WindowFullScreen

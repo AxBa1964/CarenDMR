@@ -546,6 +546,11 @@ class TextDialog(QDialog):
         self.edit.setFocus()
         if clock:
             self.edit.selectAll()   # „1900“ tippen ersetzt die alte Uhrzeit
+        # 0.2.1.325 (Pi 12.12.): im Vollbild wie die Seiten – sonst kostet die Titelleiste des
+        # Fensters Platz und „OK“ wird unten angeschnitten.
+        owner = parent.window() if parent is not None else None
+        if owner is not None and owner.isFullScreen():
+            self.setWindowState(Qt.WindowState.WindowFullScreen)
 
     def showEvent(self, event) -> None:  # noqa: N802
         apply_look(self, self.language)
