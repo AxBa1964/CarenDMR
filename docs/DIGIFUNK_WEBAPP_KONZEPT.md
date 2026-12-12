@@ -3,7 +3,8 @@
 Wunsch Axel 12.12.2026: moderne Web-App zur Datenpflege, Administration und Zusammenarbeit
 mit dem PC. Alles, was am Gerät einstellbar ist, soll auch im Browser gehen; dazu Backup und
 Pflege von Favoriten, Talkgroups usw. – „etwas richtig Feines, was es so noch nie gab“.
-Status: **Konzept, nicht umgesetzt** (erst nach „jetzt umsetzen“). Arbeitsname „DigiFunk Studio“.
+Status: **Stufe 1 umgesetzt in 0.2.1.337** (Cockpit, alle Einstellungen, Gruppen-Editor, Koppeln per QR-Code).
+Name „DigiFunk Studio“ bestätigt 12.12.; Senden aus dem Browser nie; Karte (OpenStreetMap) ok.
 
 ## Ausgangslage
 
@@ -53,7 +54,8 @@ Sicherung.
 6. **Befehlspalette (Strg+K):** „TG 2623“, „Freund DL1ABC“, „Sicherung jetzt“ – tippen und fertig.
    So arbeiten Profi-Werkzeuge.
 7. **Als App installierbar (PWA):** Am PC und am Handy erscheint die Web-App mit eigenem Symbol wie
-   eine App, im Vollbild.
+   eine App, im Vollbild. **Einschränkung (erkannt bei Stufe 1):** Browser installieren Web-Apps nur über
+   HTTPS; im Heimnetz mit HTTP geht nur ein Lesezeichen auf dem Startbildschirm.
 8. **Später: im Browser mithören.** Den Empfang der Station am PC oder Handy hören, zum Beispiel aus
    dem Nebenraum. Nur Hören, kein Senden (siehe Sicherheit).
 

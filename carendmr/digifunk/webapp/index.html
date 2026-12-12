@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#111418">
+<title>DigiFunk Studio</title>
+<link rel="icon" href="icons/digifunk.svg" type="image/svg+xml">
+<link rel="stylesheet" href="studio.css">
+<script type="module" src="studio.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt springen</a>
+
+<div id="login" class="login" hidden>
+  <div class="login-card">
+    <img src="icons/digifunk.svg" alt="" class="login-logo">
+    <h1>DigiFunk <span class="accent">Studio</span></h1>
+    <p id="login-intro" class="muted">Mit dem Code vom Gerät anmelden – oder mit dem Kennwort der Web-Verwaltung.</p>
+    <form id="pair-form" class="stack" autocomplete="off">
+      <label for="pair-code">Code vom Gerät
+        <span class="muted small">(Einstellungen → Einrichtung → „Handy oder PC koppeln“)</span></label>
+      <input id="pair-code" name="code" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7"
+             placeholder="123 456" class="code-input" autocomplete="one-time-code">
+      <button type="submit" class="primary">Koppeln</button>
+    </form>
+    <div class="divider"><span>oder</span></div>
+    <form id="password-form" class="stack">
+      <label for="password">Kennwort</label>
+      <input id="password" name="password" type="password" autocomplete="current-password">
+      <button type="submit">Anmelden</button>
+    </form>
+    <p id="login-error" class="error" role="alert"></p>
+  </div>
+</div>
+
+<div id="app" class="app" hidden>
+  <header class="topbar">
+    <div class="brand"><img src="icons/digifunk.svg" alt=""><span>DigiFunk <b>Studio</b></span></div>
+    <div id="top-status" class="top-status" aria-live="off"></div>
+    <div class="top-actions">
+      <button id="theme" class="ghost icon" type="button" aria-label="Hell oder dunkel" title="Hell oder dunkel">◐</button>
+      <button id="logout" class="ghost" type="button">Abmelden</button>
+    </div>
+  </header>
+  <nav class="nav" aria-label="Bereiche">
+    <a href="#/cockpit" data-route="cockpit"><img src="icons/activity.svg" alt=""><span>Cockpit</span></a>
+    <a href="#/gruppen" data-route="gruppen"><img src="icons/favorites.svg" alt=""><span>Gruppen</span></a>
+    <a href="#/einstellungen" data-route="einstellungen"><img src="icons/settings.svg" alt=""><span>Einstellungen</span></a>
+    <a href="/" class="classic"><img src="icons/system.svg" alt=""><span>Klassisch</span></a>
+  </nav>
+  <main id="main" tabindex="-1">
+
+    <section id="view-cockpit" class="view" hidden aria-labelledby="h-cockpit">
+      <h1 id="h-cockpit" tabindex="-1">Cockpit</h1>
+      <div class="grid cockpit">
+        <article class="card now" id="now" aria-live="polite" aria-atomic="true">
+          <div class="now-label">Jetzt</div>
+          <div class="now-call" id="now-call">–</div>
+          <div class="now-name" id="now-name"></div>
+          <div class="now-meta" id="now-meta"></div>
+          <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+        </article>
+        <article class="card channel">
+          <h2>Kanal</h2>
+          <div class="channel-big" id="channel-big">–</div>
+          <div class="muted" id="channel-meta"></div>
+          <div class="segmented" id="networks" role="group" aria-label="Netz"></div>
+          <form id="tune-form" class="row">
+            <label class="sr" for="tune-tg">TG-Nummer</label>
+            <input id="tune-tg" inputmode="numeric" pattern="[0-9]{1,8}" maxlength="8" placeholder="TG-Nummer, z. B. 262">
+            <button class="primary" type="submit">Wählen</button>
+          </form>
+          <div class="chips" id="quick" aria-label="Meine Gruppen"></div>
+        </article>
+        <article class="card sound">
+          <h2>Ton</h2>
+          <div class="row">
+            <label for="volume" class="grow">Lautstärke <b id="volume-text"></b></label>
+            <button id="mute" type="button" class="ghost" aria-pressed="false">Stumm</button>
+          </div>
+          <input type="range" id="volume" min="0" max="400" step="5">
+          <p class="muted small">Senden geht nur am Gerät – nie aus dem Browser.</p>
+        </article>
+        <article class="card link">
+          <h2>Verbindung</h2>
+          <dl class="facts" id="facts"></dl>
+        </article>
+        <article class="card recent wide">
+          <h2>Zuletzt gehört</h2>
+          <ol class="heard" id="recent"></ol>
+        </article>
+      </div>
+    </section>
+
+    <section id="view-gruppen" class="view" hidden aria-labelledby="h-gruppen">
+      <div class="view-head">
+        <h1 id="h-gruppen" tabindex="-1">Meine Gruppen</h1>
+        <div class="segmented" id="fav-networks" role="group" aria-label="Netz"></div>
+      </div>
+      <form id="add-form" class="card add" autocomplete="off">
+        <div class="add-search">
+          <label for="add-tg">Neue Gruppe – Nummer oder Name suchen</label>
+          <input id="add-tg" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="tg-results"
+                 placeholder="z. B. 2623 oder Hessen">
+          <ul id="tg-results" class="suggest" role="listbox" hidden></ul>
+        </div>
+        <div class="add-options" id="add-options">
+          <label>Zeitschlitz <select id="add-ts"><option value="2">TS 2</option><option value="1">TS 1</option></select></label>
+          <label>Ruf <select id="add-call"><option value="group">Gruppe</option><option value="private">Privat</option></select></label>
+        </div>
+        <button class="primary" type="submit">Hinzufügen</button>
+      </form>
+      <p class="muted small" id="fav-hint">Ziehen zum Sortieren (oder mit den Pfeilen). FAV 1–4 sind die vier Schnelltasten am Gerät. Namen anklicken zum Ändern.</p>
+      <ol class="favlist" id="favlist" aria-label="Gruppen"></ol>
+    </section>
+
+    <section id="view-einstellungen" class="view" hidden aria-labelledby="h-einstellungen">
+      <div class="view-head">
+        <h1 id="h-einstellungen" tabindex="-1">Einstellungen</h1>
+        <input id="settings-search" type="search" placeholder="Einstellung suchen …" aria-label="Einstellung suchen">
+      </div>
+      <div id="settings" class="settings"></div>
+    </section>
+
+  </main>
+  <footer class="foot muted small" id="foot"></footer>
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

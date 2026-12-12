@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.2.1.337 – DigiFunk Studio, Stufe 1: neue Web-Oberfläche mit Live-Cockpit, allen Einstellungen und Gruppen-Editor
+
+- **DigiFunk Studio** (Wunsch Axel 12.12., Konzept `docs/DIGIFUNK_WEBAPP_KONZEPT.md`): im Browser unter
+  `http://<gerät>:8090/studio/` – modern, dunkel/hell, für PC, Tablet und Handy, ohne Internet und ohne Fremdbibliothek.
+- **Koppeln per QR-Code:** Einstellungen → Einrichtung → „Handy oder PC koppeln (QR-Code) …“ zeigt einen QR-Code
+  und einen sechsstelligen Einmal-Code (2 min gültig). Scannen = angemeldet; am PC den Code eintippen. Das
+  Kennwort der Web-Verwaltung geht weiter. Fehlversuche sperren wie falsche Kennwörter (fünf, dann 1 min).
+- **Cockpit (live):** wer gerade spricht (groß, mit Name, Ort, TG, Dauer), Sendeanzeige, Kanal, Netz DMR/YSF
+  wechseln, TG wählen, eigene Gruppen als Knöpfe, Lautstärke und Stumm, Verbindungsampel, WLAN, „Zuletzt gehört“.
+  Live per Server-Sent Events (jede Sekunde, nur bei Änderung).
+- **Gruppen-Editor:** DMR und YSF, **Ziehen zum Sortieren** (oder ▲/▼), Namen direkt ändern, Zeitschlitz und
+  Rufart umschalten, FAV 1–4 belegen/leeren, „Hören“, Löschen mit **Rückgängig**; neue Gruppe mit **Suche nach
+  Nummer oder Name** aus der BrandMeister-Liste am Gerät.
+- **Alle Einstellungen** des Geräts in Gruppen (Klang, Sprachhilfe, Anzeige, Funkbetrieb, Ausguck und Spektrum,
+  Einrichtung, Tasten), mit Suche; jede Änderung wird sofort gespeichert und lässt sich **rückgängig** machen.
+  Grundlage ist der neue **Einstellungs-Katalog** (`carendmr/digifunk/settings_catalog.py`) – ein Test meldet jede
+  Einstellung, die dort fehlt. Die Web-Verwaltung selbst schaltet man weiter nur am Gerät.
+- **Gerät und Browser zeigen dasselbe:** Am Gerät geänderte Einstellungen und Gruppen erscheinen im Browser von selbst.
+- **Sicherheit:** nur Heimnetz, Anmeldung wie bisher, ändernde Aufrufe nur als JSON mit Sitzungs-Schlüssel
+  (CSRF), Content-Security-Policy; **kein Senden aus dem Browser** (Entscheidung Axel 12.12.) – es gibt keinen
+  PTT-Aufruf, ein Test wacht darüber. Kennwörter kommen nie in den Browser.
+- Die bisherige Web-Verwaltung bleibt unter `/` erreichbar (Logbuch-Download, Sperr-/Beobachtungsliste), mit
+  Verweis auf das Studio.
+- Neu: `carendmr/digifunk/studio.py`, `settings_catalog.py`, `webapp/` (HTML/CSS/JS); `segno` (QR-Code) in
+  `requirements-digifunk.txt` – fehlt es, zeigt das Gerät nur den Code. `TalkgroupBook.search`,
+  `FavoritesEditor.reorder/rename`.
+- Tests: `tests/test_digifunk_studio_021337.py`.
+
 ## 0.2.1.336 – DigiFunk: WLAN wechseln, mehrere WLAN-Profile (Zuhause, Handy, OV)
 
 - **Menü → Einstellungen → Einrichtung → „WLAN: Zuhause …“** (Wunsch Axel 12.12.): gespeicherte Netze mit

@@ -1314,7 +1314,9 @@ class SettingsPage(Page):
         self.web_label = QLabel()
         self.web_label.setObjectName("hint")
         self.web_label.setWordWrap(True)
-        for widget in (self.web_button, self.web_password_button, self.web_label):
+        self.web_pair_button = QPushButton(tr("set.web_pair", language))    # Studio koppeln (0.2.1.337)
+        self.web_pair_button.clicked.connect(self.open_pairing)
+        for widget in (self.web_button, self.web_pair_button, self.web_password_button, self.web_label):
             widget.setVisible(web is not None)
             column.addWidget(widget)
         self.bluetooth_button = QPushButton(tr("set.bluetooth", language))   # Headset (0.2.1.268)
@@ -1373,13 +1375,13 @@ class SettingsPage(Page):
         "assist": ("voice_button", "wake_button", "echo_button", "feedback_button", "voice_hint", "state_label"),
         "display": ("language_button", "night_button", "led_button"),
         "setup": ("wifi_button", "stations_button", "setup_button", "contacts_button", "tg_names_button", "position_button", "position_hint", "server_button",
-                  "server_hint", "web_button", "web_password_button", "web_label"),
+                  "server_hint", "web_button", "web_pair_button", "web_password_button", "web_label"),
         "operation": ("tx_warning_button", "tx_limit_label", "min_call_button", "blocklist_button"),
     }
     ALL_WIDGETS = ("language_button", "voice_button", "wake_button", "echo_button", "feedback_button",
                    "voice_hint", "state_label", "tx_warning_button", "tx_limit_label", "min_call_button",
                    "night_button", "led_button", "blocklist_button", "watch_button", "web_button", "web_password_button",
-                   "web_label", "bluetooth_button", "position_button", "position_hint", "server_button",
+                   "web_pair_button", "web_label", "bluetooth_button", "position_button", "position_hint", "server_button",
                    "server_hint", "setup_button", "contacts_button", "stations_button", "wifi_button")
 
     def _apply_section(self, column) -> None:
@@ -1580,6 +1582,16 @@ class SettingsPage(Page):
             self.show_message(tr("web.failed", self.language, error=self.web.error()))
         self.update_texts()
 
+    def open_pairing(self) -> None:
+        """Handy oder PC per QR-Code mit DigiFunk Studio koppeln (0.2.1.337)."""
+        if self.web is None or not self.web.running():
+            return
+        page = PairPage(self, self.language, self.web.pair)
+        if self.isFullScreen():
+            page.show_fullscreen_like(self)
+        page.exec()
+        self.web_pair_button.setFocus()
+
     def open_bluetooth(self) -> None:
         if self.bluetooth is None:
             return
@@ -1638,6 +1650,7 @@ class SettingsPage(Page):
             running = self.web.running()
             self.web_button.setChecked(running)
             self.web_button.setText(tr("set.web_on" if running else "set.web_off", lang))
+            self.web_pair_button.setVisible(running and id(self.web_pair_button) not in self._hidden)
             self.web_password_button.setVisible(self.web.configured()
                                                 and id(self.web_password_button) not in self._hidden)
             self.web_label.setText(tr("set.web_hint", lang, address=" · ".join(self.web.addresses()))
@@ -3411,6 +3424,114 @@ class WifiPage(Page):
         self._start("add", self._then_load(
             lambda: self.manager.add(ssid, password, name, priority, security=security, hidden=hidden)),
             tr("wifi.testing", lang, ssid=ssid))
+
+    def done(self, result: int) -> None:
+        self._timer.stop()
+        super().done(result)
+
+
+class QrView(QWidget):
+    """Zeichnet einen QR-Code (schwarz auf weiß, gut lesbar auch bei dunklem Design)."""
+
+    def __init__(self, matrix: list[list[bool]] | None = None) -> None:
+        super().__init__()
+        self.matrix = matrix or []
+        self.setMinimumSize(300, 300)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
+
+    def set_matrix(self, matrix) -> None:
+        self.matrix = matrix or []
+        self.update()
+
+    def paintEvent(self, _event) -> None:  # noqa: N802
+        from PySide6.QtGui import QColor, QPainter
+
+        if not self.matrix:
+            return
+        count = len(self.matrix)
+        size = min(self.width(), self.height())
+        cell = max(1, size // count)
+        left = (self.width() - cell * count) // 2
+        top = (self.height() - cell * count) // 2
+        painter = QPainter(self)
+        painter.fillRect(left, top, cell * count, cell * count, QColor("white"))
+        black = QColor("black")
+        for y, row in enumerate(self.matrix):
+            for x, dark in enumerate(row):
+                if dark:
+                    painter.fillRect(left + x * cell, top + y * cell, cell, cell, black)
+        painter.end()
+
+
+class PairPage(Page):
+    """Einstellungen → Einrichtung → „Handy oder PC koppeln“: QR-Code mit Einmal-Code (0.2.1.337).
+
+    ``pair()`` liefert (Code, Adressen); der Code gilt zwei Minuten und nur einmal.
+    """
+
+    TILE = "settings"
+
+    def __init__(self, parent: QWidget | None, language: str, pair: Callable[[], tuple[str, list[str]]],
+                 *, remaining: Callable[[str], float] | None = None) -> None:
+        super().__init__(parent, language, tr("page.pair", language))
+        self.pair = pair
+        self.remaining = remaining
+        self.code = ""
+        self.url = ""
+        self.qr = QrView()
+        self.body.addWidget(self.qr, 3)
+        side = QVBoxLayout()
+        self.code_label = QLabel()
+        self.code_label.setObjectName("title")
+        self.code_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.info_label = QLabel()
+        self.info_label.setWordWrap(True)
+        self.left_label = QLabel()
+        self.left_label.setObjectName("hint")
+        self.new_button = QPushButton(tr("pair.new", language))
+        self.new_button.clicked.connect(self.new_code)
+        for widget in (self.code_label, self.info_label, self.left_label, self.new_button):
+            side.addWidget(widget)
+        side.addStretch(1)
+        self.body.addLayout(side, 2)
+        self._started = 0.0
+        self._timer = QTimer(self)
+        self._timer.timeout.connect(self.tick)
+        self._timer.start(1000)
+        self.new_code()
+
+    def new_code(self) -> None:
+        import time
+
+        from carendmr.digifunk.studio import PAIR_SECONDS, pair_url, qr_matrix
+
+        self.code, addresses = self.pair()
+        base = next((a for a in addresses if a.split("//")[-1][:1].isdigit()), addresses[0] if addresses else "")
+        self.url = pair_url(base, self.code) if base else ""
+        matrix = qr_matrix(self.url) if self.url else None
+        self.qr.set_matrix(matrix)
+        self.qr.setVisible(matrix is not None)
+        self.code_label.setText(f"{self.code[:3]} {self.code[3:]}")
+        self.code_label.setAccessibleName(tr("pair.code_name", self.language, code=" ".join(self.code)))
+        studio = " · ".join(f"{a.rstrip('/')}/studio" for a in addresses)
+        key = "pair.info" if matrix is not None else "pair.info_no_qr"
+        self.info_label.setText(tr(key, self.language, address=studio))
+        self._started = time.monotonic()
+        self._seconds = PAIR_SECONDS
+        self.tick()
+
+    def tick(self) -> None:
+        import time
+
+        left = int(self._seconds - (time.monotonic() - self._started))
+        if self.remaining is not None and self.code:
+            left = int(self.remaining(self.code))
+        if left <= 0:
+            self.left_label.setText(tr("pair.expired", self.language))
+            self.qr.setVisible(False)
+            self.new_button.setFocus()
+        else:
+            self.left_label.setText(tr("pair.left", self.language, seconds=left))
 
     def done(self, result: int) -> None:
         self._timer.stop()

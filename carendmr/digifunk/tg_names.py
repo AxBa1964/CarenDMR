@@ -109,6 +109,24 @@ class TalkgroupBook:
             name = self._bm_names().get(key, "") or self._catalog_names().get(key, "")
         return " ".join(str(name).split())
 
+    def search(self, text: str, limit: int = 30) -> list[tuple[int, str]]:
+        """TG suchen (DigiFunk Studio, 0.2.1.337): Nummer beginnt mit … oder Name enthält …"""
+        query = " ".join(str(text or "").split()).lower()
+        if not query:
+            return []
+        with self._lock:
+            names = dict(self._catalog_names())
+            names.update(self._bm_names())
+        found = []
+        for key, name in names.items():
+            if not key.isdigit():
+                continue
+            name = " ".join(str(name).split())
+            if key.startswith(query) or query in name.lower():
+                found.append((int(key), name))
+        found.sort(key=lambda item: (not str(item[0]).startswith(query), len(str(item[0])), item[0]))
+        return found[:max(1, int(limit))]
+
     def state(self) -> NamesState:
         with self._lock:
             names = self._bm_names()

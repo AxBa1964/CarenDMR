@@ -159,6 +159,16 @@ class FavoritesEditor:
         self._service.move_favorite(self.network, index, delta)
         return max(0, min(index + delta, count - 1))
 
+    def reorder(self, order: list[int]) -> None:
+        """Neue Reihenfolge (Ziehen mit der Maus im Studio, 0.2.1.337); ``order`` = alte Indizes."""
+        self._service.reorder(self.network, [int(i) for i in order])
+
+    def rename(self, index: int, name: str) -> Channel:
+        """Anzeigename eines Favoriten ändern (Studio, 0.2.1.337)."""
+        from dataclasses import replace
+
+        return self._update(index, replace(self.favorites()[index], name=" ".join(str(name).split())[:40]))
+
     def put_on_hotlist(self, slot: int, index: int) -> None:
         try:
             self._service.assign_hotlist(self.network, slot, index)

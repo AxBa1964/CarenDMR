@@ -1917,7 +1917,112 @@ class DigiFunkWindow(QMainWindow):
                                     settings=self.settings, on_settings=on_settings, adif_path=adif_path)
         self.web_app = DigiFunkWebApp(root, self.web_bridge)
         self.web_server = WebServer(self.web_app)
+        self.setup_studio()
         self.sync_web()
+
+    # ------------------------------------------------------ DigiFunk Studio (0.2.1.337)
+    def setup_studio(self) -> None:
+        from carendmr.digifunk.studio import StudioBridge
+        from carendmr.digifunk.menu_services import FavoritesEditor
+
+        self._studio_published = 0.0
+        try:
+            active = self.station_book().active()
+            self._studio_station = active.callsign if active is not None else ""
+        except Exception:
+            self._studio_station = ""
+
+        def favorites(network: str):
+            service = self.radio.favorites_service
+            if service is None:
+                raise RuntimeError("Favoriten sind nicht verfügbar.")
+            lookup = self.radio.backend.channel_name if network == self.radio.network else None
+            defaults = self.radio.default_channels() if network == self.radio.network else None
+            return FavoritesEditor(service, network, lookup, defaults=defaults)
+
+        def select(network: str, index: int) -> None:
+            channels = favorites(network).favorites()
+            if not 0 <= index < len(channels):
+                raise ValueError("Diesen Favoriten gibt es nicht mehr.")
+            self.radio.select(channels[index], network=network)
+
+        def set_muted(muted: bool) -> None:
+            if self.radio.backend.muted() != muted:
+                self.radio.toggle_mute()
+
+        def tg_search(text: str) -> list:
+            names = self.tg_names
+            return names.search(text) if names is not None and hasattr(names, "search") else []
+
+        self.web_app.studio.bridge = StudioBridge(
+            call=self.web_bridge.call, settings=self.settings, apply_settings=self.apply_studio_settings,
+            favorites=favorites, networks=lambda: tuple(self.radio.networks), select=select,
+            tune=self.radio.select_talkgroup, use_network=self.go_network,
+            set_volume=self.radio.set_volume, set_muted=set_muted, tg_search=tg_search,
+            version=get_version())
+
+    def apply_studio_settings(self, changes: dict) -> None:
+        """Nach einer Änderung im Studio nachziehen, was am Gerät die Seite täte (Qt-Thread)."""
+        keys = set(changes)
+        if keys & {"voice_enabled", "voice_wake_word", "voice_echo", "voice_feedback"}:
+            try:
+                self.voice_settings_changed()
+            except Exception as error:      # gespeichert ist es trotzdem
+                _log.warning("Sprachassistent: %s", error)
+        if keys & {"rx_bass_db", "rx_treble_db"}:
+            from carendmr.digifunk import rx_output
+
+            rx_output.set_tone(self.settings.settings.rx_bass_db, self.settings.settings.rx_treble_db)
+        if "watch_enabled" in keys:
+            self.callwatch.sync()
+        if "activity_always" in keys:
+            self.sync_activity_feed()
+        if "main_tab" in keys:
+            self.set_main_tab(self.settings.settings.main_tab)
+        _log.info("Studio: Einstellungen geändert: %s", ", ".join(sorted(keys)))
+
+    def studio_snapshot(self) -> dict:
+        """Live-Zustand für den Browser (Qt-Thread, höchstens einmal je Sekunde)."""
+        from carendmr.digifunk.studio import channel_dict, heard_dict
+
+        lang = self.language
+        status = self._last_status
+        root = self.settings.path.parent
+        revisions = {}
+        for key, name in (("settings", self.settings.path.name), ("dmr", "box_favorites.local.json"),
+                          ("ysf", "digifunk_ysf_favorites.local.json")):
+            try:
+                revisions[key] = (root / name).stat().st_mtime_ns
+            except OSError:
+                revisions[key] = 0
+        snapshot = {"version": get_version(), "station": self._studio_station,
+                    "networks": list(self.radio.networks), "rev": revisions}
+        if status is not None:
+            state_text = tr(f"state.{status.state}", lang) if status.state in (
+                "disconnected", "connecting", "connected", "transmitting", "error") else status.state
+            snapshot.update({
+                "network": status.network, "state": status.state, "state_text": state_text,
+                "message": status.message, "channel": channel_dict(status.channel),
+                "transmitting": bool(status.transmitting), "current": heard_dict(status.current),
+                "recent": [heard_dict(h) for h in status.recent], "volume": int(status.volume),
+                "muted": bool(status.muted), "blocked": bool(status.blocked)})
+        report = self.link_report
+        if report is not None:
+            snapshot["link"] = {"color": report.color, "text": self.link_text(report, lang)}
+        wifi = self._wifi_state
+        snapshot["wifi"] = {"ssid": wifi.ssid, "profile": wifi.profile, "signal": wifi.signal}
+        return snapshot
+
+    def publish_studio(self) -> None:
+        import time
+
+        if not self.web_server.running or time.monotonic() - self._studio_published < 1.0:
+            return
+        self._studio_published = time.monotonic()
+        try:
+            self.web_app.studio.hub.publish(self.studio_snapshot())
+        except Exception as error:     # Anzeige im Browser darf den Funk nie stören
+            _log.warning("Studio-Zustand: %s", error)
 
     def web_control(self):
         """Für die Einstellungsseite: Zustand, Adressen, Kennwort, ein/aus."""
@@ -1932,7 +2037,9 @@ class DigiFunkWindow(QMainWindow):
                                configured=self.web_app.auth.is_configured,
                                addresses=lambda: addresses(self.web_server.port),
                                error=lambda: self.web_server.error,
-                               set_password=set_password, sync=self.sync_web)
+                               set_password=set_password, sync=self.sync_web,
+                               pair=lambda: (self.web_app.studio.pairing.create(),
+                                             addresses(self.web_server.port)))
 
     def sync_web(self) -> bool:
         """Web-Verwaltung nach Einstellung starten/stoppen; True = läuft."""
@@ -2417,6 +2524,7 @@ class DigiFunkWindow(QMainWindow):
         self.report_watch()
         self.run_guard(status)
         self.web_bridge.run_pending()
+        self.publish_studio()
         self.run_scanner(status)
         self.update_recording()
         if time.monotonic() - self._rounds_checked >= ROUNDS_CHECK_SECONDS:

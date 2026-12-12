@@ -8,3 +8,5 @@
 PySide6>=6.8,<7
 # Rufzeichen beobachten (0.2.1.263): BrandMeister-Last-Heard-Feed (Socket.IO).
 python-socketio[client]>=5.12,<6
+# DigiFunk Studio (0.2.1.337): QR-Code zum Koppeln von Handy/PC (optional, sonst nur Code).
+segno>=1.6,<2

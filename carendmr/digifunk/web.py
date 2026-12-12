@@ -103,6 +103,9 @@ class Request:
     path: str
     form: dict = field(default_factory=dict)
     cookies: dict = field(default_factory=dict)
+    headers: dict = field(default_factory=dict)     # Kleinbuchstaben (Studio, 0.2.1.337)
+    body: bytes = b""
+    query: str = ""
 
 
 @dataclass
@@ -114,6 +117,9 @@ class Response:
     clear_cookie: bool = False
     content_type: str = "text/html; charset=utf-8"
     download_name: str | None = None
+    headers: dict = field(default_factory=dict)
+    # Live-Strom (Server-Sent Events, Studio): schreibt, bis der Browser geht
+    stream: Callable[[Callable[[bytes], None]], None] | None = None
 
 
 class WebBridge:
@@ -191,8 +197,28 @@ class DigiFunkWebApp:
         self.bridge = bridge
         self.auth = auth or WebAuth(self.project_root)
         self.sessions = sessions or SessionStore()
+        from carendmr.digifunk.studio import StudioApi
+
+        self.studio = StudioApi(self)       # DigiFunk Studio (0.2.1.337), Brücke setzt DigiFunk
+
+    def check_login(self, verify: Callable[[], bool], *, wrong: str = "Kennwort falsch.") -> tuple[bool, str]:
+        """Anmeldung prüfen mit Sperre nach ``MAX_FAILED_LOGINS`` Fehlversuchen (Kennwort und Code)."""
+        now = self._clock()
+        if now < self._locked_until:
+            return False, "Zu viele Fehlversuche – bitte eine Minute warten."
+        if not verify():
+            self._failed += 1
+            if self._failed >= MAX_FAILED_LOGINS:
+                self._failed = 0
+                self._locked_until = now + LOCK_SECONDS
+                _log.warning("Web-Verwaltung: %s Fehlversuche – Anmeldung kurz gesperrt", MAX_FAILED_LOGINS)
+            return False, wrong
+        self._failed = 0
+        return True, ""
 
     def handle(self, request: Request) -> Response:
+        if self.studio.handles(request.path):
+            return self.studio.handle(request)
         token = request.cookies.get(COOKIE)
         path = request.path.rstrip("/") or "/"
         if not self.auth.is_configured():
@@ -233,17 +259,9 @@ class DigiFunkWebApp:
     def _login(self, request: Request) -> Response:
         if request.method != "POST":
             return Response(self._login_page())
-        now = self._clock()
-        if now < self._locked_until:
-            return Response(self._login_page("Zu viele Fehlversuche – bitte eine Minute warten."), status=429)
-        if not self.auth.verify(request.form.get("password", "")):
-            self._failed += 1
-            if self._failed >= MAX_FAILED_LOGINS:
-                self._failed = 0
-                self._locked_until = now + LOCK_SECONDS
-                _log.warning("Web-Verwaltung: %s Fehlversuche – Anmeldung kurz gesperrt", MAX_FAILED_LOGINS)
-            return Response(self._login_page("Kennwort falsch."), status=403)
-        self._failed = 0
+        ok, error = self.check_login(lambda: self.auth.verify(request.form.get("password", "")))
+        if not ok:
+            return Response(self._login_page(error), status=429 if "warten" in error else 403)
         return Response(location="/", set_cookie=self.sessions.create())
 
     # ------------------------------------------------------------ Seiten
@@ -258,7 +276,9 @@ class DigiFunkWebApp:
                 message = f"TG {text} gewählt."
         status = self.bridge.call(self.bridge.status)
         items = "".join(f"<dt>{escape(k)}</dt><dd>{escape(str(v))}</dd>" for k, v in status.items())
-        body = (error_box(error) + ok_box(message) + f"<dl>{items}</dl>\n<h2>TG wählen</h2>\n"
+        body = (error_box(error) + ok_box(message)
+                + '<p><a href="/studio/">Zu DigiFunk Studio – die neue Oberfläche</a></p>\n'
+                + f"<dl>{items}</dl>\n<h2>TG wählen</h2>\n"
                 + _form("/", csrf, _masked_field("talkgroup", "TG-Nummer", kind="talkgroup"),
                         "Wählen"))
         return Response(page("Übersicht", body))
@@ -385,15 +405,22 @@ class _Handler(BaseHTTPRequestHandler):
             self._send(Response("Nur aus dem Heimnetz.", status=403, content_type="text/plain; charset=utf-8"))
             return
         parsed = urllib.parse.urlparse(self.path)
+        body = b""
+        content_type = self.headers.get("Content-Type", "") or ""
         if method == "POST":
-            length = int(self.headers.get("Content-Length", "0") or "0")
-            if length > MAX_BODY_BYTES:
+            try:
+                length = int(self.headers.get("Content-Length", "0") or "0")
+            except ValueError:
+                length = -1
+            if not 0 <= length <= MAX_BODY_BYTES:
                 self._send(Response("Zu viele Daten.", status=413, content_type="text/plain; charset=utf-8"))
                 return
-            raw = self.rfile.read(length).decode("utf-8", errors="replace")
+            body = self.rfile.read(length)
+            raw = "" if content_type.startswith("application/json") else body.decode("utf-8", errors="replace")
         else:
             raw = parsed.query
         form = {k: v[-1] for k, v in urllib.parse.parse_qs(raw, keep_blank_values=True).items()}
+        headers = {"content-type": content_type, "x-csrf-token": self.headers.get("X-CSRF-Token", "") or ""}
         cookies = {}
         header = self.headers.get("Cookie")
         if header:
@@ -403,9 +430,13 @@ class _Handler(BaseHTTPRequestHandler):
                 cookies = {key: morsel.value for key, morsel in jar.items()}
             except http.cookies.CookieError:
                 cookies = {}
-        self._send(self.server.digifunk_app.handle(Request(method, parsed.path, form, cookies)))  # type: ignore[attr-defined]
+        request = Request(method, parsed.path, form, cookies, headers, body, parsed.query)
+        self._send(self.server.digifunk_app.handle(request))  # type: ignore[attr-defined]
 
     def _send(self, response: Response) -> None:
+        if response.stream is not None:
+            self._send_stream(response)
+            return
         body = response.body.encode("utf-8") if isinstance(response.body, str) else response.body
         if response.location is not None:
             self.send_response(303)
@@ -420,6 +451,9 @@ class _Handler(BaseHTTPRequestHandler):
         self.send_header("Cache-Control", "no-store")
         self.send_header("X-Content-Type-Options", "nosniff")
         self.send_header("X-Frame-Options", "DENY")
+        self.send_header("Referrer-Policy", "no-referrer")
+        for name, value in response.headers.items():
+            self.send_header(name, value)
         if response.set_cookie is not None:
             self.send_header("Set-Cookie", f"{COOKIE}={response.set_cookie}; Path=/; HttpOnly; SameSite=Strict")
         elif response.clear_cookie:
@@ -427,6 +461,25 @@ class _Handler(BaseHTTPRequestHandler):
         self.end_headers()
         if body:
             self.wfile.write(body)
+
+    def _send_stream(self, response: Response) -> None:
+        """Server-Sent Events (Studio): offen halten, bis der Browser geht oder DigiFunk endet."""
+        self.send_response(200)
+        self.send_header("Content-Type", response.content_type)
+        self.send_header("Cache-Control", "no-store")
+        self.send_header("X-Content-Type-Options", "nosniff")
+        self.send_header("Connection", "close")
+        self.end_headers()
+        self.close_connection = True
+
+        def write(data: bytes) -> None:
+            self.wfile.write(data)
+            self.wfile.flush()
+
+        try:
+            response.stream(write)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError, OSError):
+            pass
 
     def log_message(self, *args) -> None:
         pass
@@ -457,6 +510,7 @@ class WebServer:
             return False
         server.daemon_threads = True
         server.digifunk_app = self.app  # type: ignore[attr-defined]
+        self.app.studio.hub.reopen()
         self._server = server
         self.port = server.server_address[1]
         self.error = ""
@@ -466,6 +520,7 @@ class WebServer:
 
     def stop(self) -> None:
         server, self._server = self._server, None
+        self.app.studio.hub.close()           # offene Live-Verbindungen beenden
         if server is not None:
             server.shutdown()
             server.server_close()

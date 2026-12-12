@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 12.12.2026,
-Version 0.2.1.336. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.337. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
 `docs/DIGIFUNK_PI_EINRICHTUNG.md`, Entscheidungen in `docs/DECISIONS.md` (ADR-0021).
@@ -14,6 +14,12 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 ## 1. Pi-Tests (Nutzer)
 
+- [ ] **0.2.1.337 DigiFunk Studio:** zuerst `.venv/bin/python -m pip install segno` (QR-Code). Web-Verwaltung ein
+      → Einrichtung → „Handy oder PC koppeln (QR-Code) …“ → mit dem Handy scannen: Cockpit erscheint, angemeldet?
+      Am PC `http://digifunk.local:8090/studio` → Code eintippen. Cockpit: spricht jemand → Rufzeichen groß, grün?
+      TG wählen, Gruppen-Knopf, DMR/YSF, Lautstärke wirken am Gerät? Gruppen: ziehen → Reihenfolge am Gerät gleich?
+      FAV 1–4, Name ändern, Suche „Hessen“. Einstellungen: z. B. Nachtbetrieb ein → am Gerät sichtbar, „Rückgängig“?
+      Am Gerät etwas ändern → Browser zieht nach? Ruckelt der Funk, solange das Studio offen ist?
 - [ ] **0.2.1.336 WLAN-Profile:** Einstellungen → Einrichtung → „WLAN: … …“: Liste zeigt das Heimnetz „✓ verbunden“?
       Erst prüfen, ob es ohne sudo geht (Meldung „Insufficient privileges“?) – Umbenennen in „Zuhause“.
       „Neues Netz …“ → Handy-Hotspot (iPhone: Seite „Persönlicher Hotspot“ offen) → Art „Handy-Hotspot“ → Kennwort
@@ -56,10 +62,12 @@ Keine offenen Fehler.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **Web-App „DigiFunk Studio“ (12.12.):** moderne Oberfläche für Datenpflege, Verwaltung und PC: alle
-      Einstellungen (Einstellungs-Katalog), Gruppen-Editor, Sicherung/Pakete, Logbuch, Live-Cockpit, QR-Anmeldung,
-      Codeplug-Import, Abgleich mit dem Desktop. Konzept `docs/DIGIFUNK_WEBAPP_KONZEPT.md`, Fragen dort am Ende
-      offen (Name, Handfunk-Software, PTT nie, Karte, Zuschnitt Stufe 1).
+- [ ] **DigiFunk Studio, Stufen 2–4** (Konzept `docs/DIGIFUNK_WEBAPP_KONZEPT.md`, Stufe 1 in 0.2.1.337):
+      2 Leute (Freunde, Ausguck, Sperren), Stationen, WLAN-Profile, Tasten, Sicherung/Pakete mit Vorschau,
+      Änderungsgeschichte; 3 Logbuch-Tabelle, Statistik, Karte (OSM ok, 12.12.), Aufnahmen, Codeplug-Import
+      (**offen: welche Handfunk-Software? Beispieldatei**), Abgleich mit dem Desktop, Strg+K; 4 Mithören im Browser.
+      Hinweis: Als App installieren (PWA) geht nur über HTTPS – im Heimnetz mit HTTP nicht; Lesezeichen auf dem
+      Startbildschirm geht.
 - [ ] **Recherche DE-Reflektoren mit Räumen (07.12.):** nur 26200 hat eine Raum-Schnittstelle (54 Räume); viele
       DE-Reflektoren sind dort Räume. Ungeprüft: 26201 YCS262, 26203 DL-Test; PEGASUS 74154 nicht abfragen („gehackt“).
 - [ ] **YSF-Räume, Rest (nach 0.2.1.302):** Raumliste für YCS262 (`roomlist.html`, Format ungeprüft).

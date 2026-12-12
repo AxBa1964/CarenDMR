@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.336
+# CarenDMR 0.2.1.337
+
+DigiFunk Studio: neue Web-Oberfläche – Anmelden per QR-Code, Live-Cockpit, alle Einstellungen, Gruppen sortieren per Maus.
+
+Aus 0.2.1.336:
 
 DigiFunk: WLAN wechseln und mehrere WLAN-Netze speichern (Zuhause, Handy-Hotspot, Ortsverband).
 
