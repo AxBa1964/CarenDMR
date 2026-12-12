@@ -44,8 +44,11 @@ wird aber nicht gebraucht).
 | 32 | GPIO12 | LED grün (RX), Anode über 330 Ω | wie Tischaufbau |
 | 36 | GPIO16 | LED rot (TX), Anode über 330 Ω | wie Tischaufbau |
 | 34 | GND | beide LED-Kathoden (kurzes Bein) | |
-| 22 | GPIO25 | frei – Reserve PTT-Klinke hinten | Software: „PTT_MIC“ |
-| 2 / 4 | 5V | PAM8302 VIN | nur falls der Verstärker am Pi hängt |
+| 22 | GPIO25 | RJ45-Mikrofon **Pin 6 (PTT)**, dazu 10 kΩ nach 3V3 (Pin 17) | Software: „PTT_MIC“, schaltet das Relais (Abschnitt 6) |
+| 37 | GPIO26 | Relais HW-482 **S**, dazu 10 kΩ nach GND (Pin 39) | aktiv high; beim Booten aus (Abschnitt 6) |
+| 39 | GND | Relais **−**, RJ45-Mikrofon **Pin 7 (GND)** | |
+| 4 | 5V | Relais **+**, RJ45-Mikrofon **Pin 3 (+5V)** | Relais ca. 71 mA, M-70 15 mA |
+| 2 | 5V | PAM8302 VIN | nur falls der Verstärker am Pi hängt |
 | 14 | GND | PAM8302 GND | |
 
 Zu hell? Ab 0.2.1.316 unter **Einstellungen → Anzeige → „LED-Helligkeit“** dimmen (PWM, 100/60/30/15/5 %).
@@ -58,7 +61,7 @@ Nicht an die Stiftleiste:
   bzw. einschalten, lange halten = hart aus.
 - Display: HDMI (Micro-HDMI am Pi) + **ein** USB (Touch); Soundkarte: USB.
 
-Frei bleiben: GPIO7–11 (SPI aus lassen), 14/15 (UART), 18–21 (I2S), 22–24, 26.
+Frei bleiben: GPIO7–11 (SPI aus lassen; GPIO8/7 = Mikrofon UP/DOWN, später), 14/15 (UART), 18–21 (I2S), 22–24.
 
 ## 3. Expander (CJMCU-Platine MCP23017)
 
@@ -156,3 +159,54 @@ und zeigt jede Expander-Taste an, z. B. „gedrückt     Stumm · E1 GPB2“.
 F7 Talkgroup eingeben, F8 QSO loggen, F9 Nochmal hören; Stumm, REC, TG zurück/vor, leiser/lauter wie
 aufgedruckt; seit 0.2.1.314 Speichern = QSO loggen, Buddy (Herz) = Station zu Funkfreunden, DMR/YSF = direkt
 ins Netz, AGC = ein/aus. FN, FUNC: noch ohne Funktion.
+
+## 6. Mikrofon an RJ45 (Yaesu) mit Relais – ab 0.2.1.334
+
+Für **Yaesu M-70** (Tischmikrofon) und **SSM-75E** (Handmikrofon des FTDX10). Belegung und Messungen:
+Konzept, Abschnitt „Mikrofon an RJ45 mit Yaesu-Belegung“. Die Stiftleiste der RJ45-Platine zählt
+gleich wie Yaesu (Stift 1 = Pin 1, gemessen 12.12.).
+
+**Umschaltung:** In Ruhe hört die Soundkarte die **eingebaute Kapsel**. Drückst du PTT am RJ45-Mikrofon,
+zieht das Relais an (Mikrofon an der RJ45-Buchse), DigiFunk sendet; nach dem Loslassen fällt es zurück,
+sobald das Senden beendet ist. PTT oben, Bildschirm und Leertaste senden immer über die eingebaute Kapsel.
+Ohne Strom und beim Booten ist immer die eingebaute Kapsel dran.
+
+### RJ45-Platine (Stift = Yaesu-Pin)
+
+| Stift | Signal | Geht an |
+|---|---|---|
+| 1 | DOWN | frei (später GPIO7, Pin 26 – vorher Pegel messen) |
+| 2 | UP | frei (später GPIO8, Pin 24 – vorher Pegel messen) |
+| 3 | +5V | Pi **Pin 4** (5 V) |
+| 4 | MIC GND | Masse der Mikrofonleitung zur Soundkarte (Schirm/Hülse des Klinkensteckers) |
+| 5 | MIC | Kondensator **4,7 µF ungepolt** (bipolar oder Folie, 1–10 µF geht) → Relais **NO** |
+| 6 | PTT | Pi **Pin 22** (GPIO25) + 10 kΩ nach 3V3 (Pin 17) |
+| 7 | GND | Pi **Pin 39** (GND) |
+| 8 | FAST | frei |
+
+### Relais HW-482 (von vorn auf die Schrauben, links → rechts)
+
+| Anschluss | Geht an |
+|---|---|
+| Schraube links **NO** | Kondensator von RJ45-Stift 5 (MIC) |
+| Schraube Mitte **COM** | Mikrofoneingang der Soundkarte (Spitze des Steckers in der roten Buchse) |
+| Schraube rechts **NC** | eingebaute Kapsel, Plus-Seite (bisher an der Spitze) |
+| Stift **S** | Pi **Pin 37** (GPIO26) + 10 kΩ von S nach GND |
+| Stift **+** | Pi **Pin 4** (5 V) |
+| Stift **−** | Pi **Pin 39** (GND) |
+
+Masse wird **nicht** geschaltet: Kapsel-Minus, RJ45-Stift 4 und die Hülse des Soundkarten-Steckers
+liegen zusammen. Praktisch: ein Stück Klinkenkabel (3,5 mm) für die rote Buchse abschneiden – Spitze → COM,
+Hülse → Masse; der Ring bleibt frei.
+
+**Warum der Kondensator:** Die Soundkarte legt Vorspannung für die Kapsel auf die Leitung, das M-70 hat
+eigene 5 V. Der Kondensator lässt nur den Ton durch, nicht die Gleichspannung.
+
+### Prüfen
+
+1. `python main.py --digifunk-gpio-test`: Nach den LEDs klickt das Relais 1 s („Mikrofon-Relais (GPIO26) an“).
+   PTT am Mikrofon drücken → „gedrückt … PTT Mikrofon · GPIO25“ und das Relais klickt mit.
+2. DigiFunk, Papagei (TG 9990): einmal mit PTT oben sprechen (eingebaute Kapsel), einmal mit PTT am M-70.
+   Ist das M-70 zu leise oder zu laut: Menü → Klang, Regler „Mikrofon … dB“ (gilt für beide Mikrofone).
+3. Kratzt es beim Umschalten oder im Ton: Das Relais ist für Netzstrom gebaut; dann gegen ein Reedrelais
+   tauschen (gleiche Verdrahtung).

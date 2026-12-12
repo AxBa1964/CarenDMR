@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 12.12.2026,
-Version 0.2.1.333. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.334. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
 `docs/DIGIFUNK_PI_EINRICHTUNG.md`, Entscheidungen in `docs/DECISIONS.md` (ADR-0021).
@@ -60,30 +60,10 @@ Keine offenen Fehler.
 ## 4. Tischaufbau und Hardware
 
 - [ ] **Labor-Tastenplatte** (0.2.1.219): Prüfschablone drucken, melden, dann Platte (`hardware/labor/cad/README.md`).
-- [ ] **Handmikrofon QHM-05 zurückgestellt** (06.12., zu fummelig): PTT über Taste 9/10. Nächster
-      Schritt (Pull-up 4,7–10 kΩ nach 3V3): Konzept, „Handmikrofon RT95“. RT95-Ziffernfeld zum Schluss.
-- [ ] **Nächstes Thema (Axel 12.12., eigene Sitzung): Mikrofon an RJ45 mit Yaesu-Belegung (11.12., ersetzt RT95/QHM-05 als Ziel):** Mikrofon **Yaesu M-70**
-      (Standmikrofon, Kondensator, laut Händlerangaben 5 V / 15 mA, 600 Ω, Kabel rund 8-polig → RJ45); auch die
-      Handmikrofone von FT-991A/FTDX10 sollen passen. **Umschaltung: PTT wählt das Mikrofon** – Relais vor dem
-      Mikrofoneingang der Soundkarte, in Ruhe eingebaute Kapsel; PTT am RJ45-Mikrofon → Relais auf RJ45-MIC, senden,
-      beim Loslassen zurück; PTT von Fronttaste/Bildschirm/Leertaste → eingebaute Kapsel. Schaltung: +5 V an den
-      Versorgungs-Pin, Koppelkondensator 1–10 µF in MIC, PTT (ggf. UP/DOWN) an GPIO mit Pull-up 4,7–10 kΩ nach 3V3.
-      Relais (Foto Axel 12.12., `hardware/digifunk/relais_jqc3f_oben_2026-12-12.jpg`): **1-Kanal-Modul mit
-      HF JQC3F-05VDC-C**, Platine **HW-482 V2.0.1** (Umschalter, Schraubklemme 3-fach, Aufdruck schlecht
-      lesbar, vermutlich NO/COM/NC), Steuerseite **3 Stifte S, +, −** (Axel 12.12.), Transistor + Diode + LED,
-      **kein Optokoppler und kein Jumper erkennbar**. Passt zu **KY-019** (arduinomodules.info, nennt HW-482 als
-      anderen Namen): **aktiv high** (S high → Relais zieht an), NPN-Transistor SS8050, Freilaufdiode, 3,3 V an S
-      reichen laut Seite, + an 5 V, Spule ca. 71 mA aus 5 V; Klemmen NC–COM–NO, COM in der Mitte. Beim Booten
-      darf S nicht high werden → GPIO mit Pull-down beim Start wählen, zusätzlich 10 kΩ von S nach GND.
-      Ruhekontakt (NC) = eingebaute Kapsel, Arbeitskontakt (NO) = RJ45-MIC (stromlos/beim Booten immer eingebaute
-      Kapsel); geschaltet wird nur die MIC-Ader, Masse gemeinsam; RJ45-Mikrofone: SSM-75E (Hand) und M-70 (Tisch).
-      **Geprüft 12.12. (Axel): S an 3V3 → klickt, LED an** (aktiv high, 3,3 V reicht). Klemmen gemessen 12.12.:
-      von vorn auf die Schrauben, links → rechts: **links NO, Mitte COM, rechts NC** (stromlos Mitte–rechts); Leistungsrelais (10 A) für mV-Signale evtl. kratzig → sonst
-      Reedrelais oder Analogschalter. Pin-Belegung (FTDX10-Handbuch S. 10) und
-      M-70-Daten stehen im Konzept, „Mikrofon an RJ45 mit Yaesu-Belegung“. PTT gemessen 12.12.: Durchgang Pin 6–7
-      bei gedrückter Taste. RJ45-Platine gemessen 12.12.: von vorn in die
-      Buchse (Rastnase unten) linker Kontakt = Stift 1 → **Stift 1–8 = Yaesu-Pin 1–8**. Alles geprüft, wartet auf
-      „jetzt umsetzen“.
+- [ ] **Yaesu-Mikrofon an RJ45 (0.2.1.334): Axel verdrahten und prüfen** nach `docs/DIGIFUNK_VERDRAHTUNG.md`,
+      Abschnitt 6 (Relais HW-482 an GPIO26, PTT an GPIO25, Kondensator 4,7 µF ungepolt). Dann
+      `--digifunk-gpio-test` und Papagei mit M-70 und SSM-75E; melden: Pegel, Kratzen beim Umschalten?
+      Später: UP/DOWN (Pin 2/1) erst messen, dann an GPIO8/7. RT95-Ziffernfeld entfällt.
 - [ ] **Gehäuse mit Display**: **Druckmodelle drucken und melden** (0.2.1.305, `hardware/digifunk/cad/README.md`,
       Abschnitt „Druckmodelle“; Maße und Entscheidungen vom 07./08.12. stehen in `gehaeuse.py` und im CHANGELOG).
       Reihenfolge: Prüfteile (Kappen, `pruef_knopf`, `pruef_pi_sockel`) → Drehknopf →

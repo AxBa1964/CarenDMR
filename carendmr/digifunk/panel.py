@@ -17,6 +17,10 @@ Aufbau:
 - ``run_gpio_test`` ist das Prüfwerkzeug ``python main.py --digifunk-gpio-test``.
 - Gehäuse (0.2.1.312): 22 Tasten an zwei MCP23017 (``expander``). Antworten die
   Expander, liest das Bedienfeld GPIO17/27 nicht mehr als Tasten (dort hängt INTA).
+- Mikrofon-Relais (0.2.1.334): Yaesu-Mikrofon (M-70, SSM-75E) an der RJ45-Buchse.
+  PTT am Mikrofon (GPIO25) schaltet das Relais an GPIO26 auf das RJ45-Mikrofon;
+  es fällt erst zurück, wenn losgelassen **und** das Senden beendet ist. Jede andere
+  PTT sendet über die eingebaute Kapsel (Relais in Ruhe, NC).
 """
 from __future__ import annotations
 
@@ -34,9 +38,13 @@ _log = logging.getLogger("carendmr.digifunk")
 BUTTON_PINS: dict[str, int] = {
     "R1": 17, "R2": 27, "R3": 22, "R4": 10, "R5": 9, "R6": 11,
     "L1": 23, "L2": 24,
-    "MU": 8, "MD": 7,          # Mikrofon UP / DOWN (RT95 Pin 5/6)
+    "MU": 8, "MD": 7,          # Mikrofon UP / DOWN (Yaesu-RJ45 Pin 2/1)
 }
-PTT_PINS: dict[str, int] = {"PTT_TOP": 4, "PTT_MIC": 25}
+PTT_PINS: dict[str, int] = {"PTT_TOP": 4, "PTT_MIC": 25}   # PTT_MIC = Yaesu-RJ45 Pin 6
+# Relais HW-482 (KY-019, aktiv high): S an GPIO26 (Pin 37). In Ruhe NC = eingebaute Kapsel,
+# angezogen NO = RJ45-Mikrofon. GPIO26 hat beim Booten Pull-down, dazu 10 kΩ S → GND.
+MIC_RELAY_PIN = 26
+MIC_PTT = "PTT_MIC"
 KNOB = "KNOB"
 KNOB_PINS = {"clk": 5, "dt": 6, "sw": 13}
 LED_PINS = {"rx": 12, "tx": 16}   # grün = Empfang, rot = Senden
@@ -261,7 +269,7 @@ class GpioPanelHardware:
     def __init__(self, on_input: Callable[[str, bool, float], None],
                  on_rotate: Callable[[int], None], *, bounce_time: float = 0.05,
                  expander_factory=None) -> None:
-        from gpiozero import LED, PWMLED, RotaryEncoder  # nur auf dem Pi
+        from gpiozero import LED, PWMLED, DigitalOutputDevice, RotaryEncoder  # nur auf dem Pi
 
         from carendmr.box.keypad.gpio_source import GpioButtonSource
         from carendmr.digifunk.expander import ExpanderKeySource
@@ -303,6 +311,11 @@ class GpioPanelHardware:
                 except Exception as error2:
                     self.errors.append((f"LED {name}", pin, str(error2)))
         self._lit = (False, False)
+        self.mic_relay = None
+        try:
+            self.mic_relay = DigitalOutputDevice(MIC_RELAY_PIN, active_high=True, initial_value=False)
+        except Exception as error:  # pragma: no cover - hardwareabhängig
+            self.errors.append(("Mikrofon-Relais", MIC_RELAY_PIN, str(error)))
 
     @property
     def working(self) -> bool:
@@ -316,6 +329,11 @@ class GpioPanelHardware:
             if led is not None:
                 led.value = led_value(on, self.brightness, pwm=led.__class__.__name__ == "PWMLED")
 
+    def set_mic_relay(self, on: bool) -> None:
+        """Relais an = RJ45-Mikrofon, aus = eingebaute Kapsel."""
+        if self.mic_relay is not None:
+            self.mic_relay.value = 1 if on else 0
+
     def set_brightness(self, percent: int) -> None:
         """LED-Helligkeit in Prozent; wirkt sofort auf leuchtende LEDs."""
         self.brightness = max(1, min(100, int(percent))) / 100
@@ -323,10 +341,11 @@ class GpioPanelHardware:
 
     def close(self) -> None:
         self.set_leds(False, False)
+        self.set_mic_relay(False)
         self.buttons.close()
         if self.expander is not None:
             self.expander.close()
-        for part in (self.encoder, *self.leds.values()):
+        for part in (self.encoder, self.mic_relay, *self.leds.values()):
             try:
                 if part is not None:
                     part.close()
@@ -349,9 +368,33 @@ class Panel:
         self.hardware = hardware
         self._alert_until = 0.0
         self._leds: tuple[bool, bool] | None = None
+        self._mic_wanted = False      # PTT am RJ45-Mikrofon hat das Senden begonnen
+        self._transmitting = False
+        self.mic_relay_on = False
 
     def poll(self, now: float | None = None) -> list[PanelEvent]:
-        return self.logic.poll(now)
+        events = self.logic.poll(now)
+        for event in events:
+            if event.kind != "ptt":
+                continue
+            if event.press == "down":
+                # Vor dem Senden umschalten (das Ereignis läuft erst danach zum Funk).
+                self._mic_wanted = event.name == MIC_PTT
+            else:
+                self._mic_wanted = False
+        self._update_relay()
+        return events
+
+    def _update_relay(self) -> None:
+        """An, solange die Mikrofon-PTT gilt; zurück erst, wenn das Senden vorbei ist."""
+        on = self._mic_wanted or (self.mic_relay_on and self._transmitting)
+        if on == self.mic_relay_on:
+            return
+        self.mic_relay_on = on
+        _log.info("Mikrofon-Relais: %s", "RJ45-Mikrofon" if on else "eingebaute Kapsel")
+        setter = getattr(self.hardware, "set_mic_relay", None)
+        if setter is not None:
+            setter(on)
 
     def alert(self, now: float | None = None) -> None:
         self._alert_until = (time.monotonic() if now is None else now) + ALERT_SECONDS
@@ -359,6 +402,8 @@ class Panel:
     def update_leds(self, state: str, transmitting: bool, receiving: bool,
                     now: float | None = None) -> tuple[bool, bool]:
         now = time.monotonic() if now is None else now
+        self._transmitting = bool(transmitting or state == "transmitting")
+        self._update_relay()
         leds = led_pattern(state, transmitting, receiving, now, self._alert_until)
         if leds != self._leds and self.hardware is not None:
             self.hardware.set_leds(*leds)
@@ -371,6 +416,8 @@ class Panel:
             setter(percent)
 
     def close(self) -> None:
+        self._mic_wanted = self._transmitting = False
+        self._update_relay()
         if self.hardware is not None:
             self.hardware.close()
 
@@ -442,12 +489,19 @@ def run_gpio_test(*, out=print, sleep=time.sleep, stop: threading.Event | None =
     red = [False]
     hardware_box: list = []
 
+    def relay(on: bool) -> None:
+        setter = getattr(hardware_box[0], "set_mic_relay", None) if hardware_box else None
+        if setter is not None:
+            setter(on)
+
     def on_input(name: str, pressed: bool, _now: float = 0.0) -> None:
         if pressed:
             held.add(name)
         else:
             held.discard(name)
         out(f"{'gedrückt   ' if pressed else 'losgelassen'}  {describe(name)}")
+        if name == MIC_PTT:
+            relay(pressed)          # Mikrofon-PTT: Relais klickt mit
         if hardware_box:
             hardware_box[0].set_leds(bool(held), red[0])
 
@@ -493,6 +547,12 @@ def run_gpio_test(*, out=print, sleep=time.sleep, stop: threading.Event | None =
             hardware.set_leds(*leds)
             sleep(1.0)
         hardware.set_leds(False, False)
+        if getattr(hardware, "set_mic_relay", None) is not None:
+            out(f"Mikrofon-Relais (GPIO{MIC_RELAY_PIN}) an – es klickt, LED am Relais leuchtet")
+            relay(True)
+            sleep(1.0)
+            relay(False)
+            out("Mikrofon-Relais aus – PTT am Mikrofon schaltet es jetzt mit.")
         out("Jetzt jede Taste drücken und den Drehregler drehen und drücken.")
         out("Rechts herum muss +1 ergeben – sonst im Menü „Tasten belegen“ die Drehrichtung umkehren.")
         while not stop.is_set():

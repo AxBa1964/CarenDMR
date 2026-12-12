@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.333
+# CarenDMR 0.2.1.334
+
+DigiFunk: Yaesu-Mikrofon (M-70, SSM-75E) an RJ45 – PTT am Mikrofon schaltet per Relais auf dieses Mikrofon.
+
+Aus 0.2.1.333:
 
 DigiFunk: Aufstell-Rampe (2 Keile) neigt das Gehäuse 22° nach hinten.
 

@@ -28,31 +28,31 @@ NAMEN = {
 TASTE, PTT, MIC, DREH, STROM = "#3f6fc9", "#e07b00", "#8e44ad", "#2e9e8f", "#d12a2a"
 BELEGT = {
     2: ("Verstärker PAM8302 Vin (+ SD)", STROM),
-    4: ("RT95 Pin 7 +5 V (Mikrofon-Versorgung)", STROM),
+    4: ("5 V: RJ45-Mikrofon Pin 3 (Yaesu) und Relais +", STROM),
     6: ("Verstärker PAM8302 Gnd", "#222222"),
     7: ("PTT oben (Labor 9)", PTT),
     9: ("GND Tasten", "#222222"),
-    10: ("RT95 Pin 8 Ziffernfeld, UART-RX – erst nach Pegelmessung!", MIC),
     11: ("Taste T1 (Labor 1)", TASTE),
     13: ("Taste T2 (Labor 2)", TASTE),
-    14: ("GND Mikrofon (RT95 Pin 1)", "#222222"),
     15: ("Taste T3 (Labor 3)", TASTE),
     16: ("Taste T7 links (Labor 7)", TASTE),
     17: ("Drehgeber + (3,3 V, nicht 5 V)", STROM),
     18: ("Taste T8 links (Labor 8)", TASTE),
     19: ("Taste T4 (Labor 4)", TASTE),
     21: ("Taste T5 (Labor 5)", TASTE),
-    22: ("PTT Mikrofon, RT95 Pin 2 (Labor 10)", PTT),
+    22: ("PTT Mikrofon, Yaesu-RJ45 Pin 6 + 10 kΩ nach 3,3 V (Labor 10)", PTT),
     23: ("Taste T6 (Labor 6)", TASTE),
-    24: ("Mikrofon UP, RT95 Pin 5 – erst nach Pegelmessung! (Labor 11)", MIC),
+    24: ("Mikrofon UP, Yaesu-RJ45 Pin 2 – erst nach Pegelmessung! (Labor 11)", MIC),
     25: ("GND Tasten und Drehgeber", "#222222"),
-    26: ("Mikrofon DOWN, RT95 Pin 6 – erst nach Pegelmessung! (Labor 12)", MIC),
+    26: ("Mikrofon DOWN, Yaesu-RJ45 Pin 1 – erst nach Pegelmessung! (Labor 12)", MIC),
     29: ("Drehgeber CLK", DREH),
     31: ("Drehgeber DT", DREH),
     32: ("LED grün Empfang, über 330 Ω (Labor L1)", "#2fa84f"),
     33: ("Drehgeber SW", DREH),
     34: ("GND LEDs", "#222222"),
     36: ("LED rot Senden, über 330 Ω (Labor L2)", "#d12a2a"),
+    37: ("Relais HW-482 S (Mikrofon umschalten) + 10 kΩ nach GND", MIC),
+    39: ("GND Relais − und Yaesu-RJ45 Pin 7", "#222222"),
 }
 
 
@@ -136,7 +136,7 @@ def zeichnen() -> str:
     o.append(f'<text x="{bx-100}" y="{my}" class="b">Merkhilfe</text>')
     for k, t in enumerate(("Gerade Pins (2, 4, 6 …) liegen an der Platinenkante, ungerade (1, 3, 5 …) innen.",
                            "Pin 1/2 ist das Ende weg von USB/LAN. Tasten gegen GND (interner Pull-up, kein Widerstand).",
-                           "GPIO vertragen nur 3,3 V: RT95-Leitungen erst nach der Pegelmessung anschließen.")):
+                           "GPIO vertragen nur 3,3 V: Mikrofon-UP/DOWN erst nach der Pegelmessung anschließen.")):
         o.append(f'<text x="{bx-100}" y="{my+24+k*22}" class="m">{t}</text>')
     o.append("</svg>")
     return "\n".join(o)

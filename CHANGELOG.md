@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1.334 – DigiFunk: Yaesu-Mikrofon an RJ45, Relais schaltet die Mikrofonquelle
+
+- **Yaesu M-70 und SSM-75E an der RJ45-Buchse** (Axel 12.12.): Belegung aus dem FTDX10-Handbuch (S. 10),
+  von Axel gemessen: PTT Pin 6 gegen Pin 7, RJ45-Platine Stift 1–8 = Yaesu-Pin 1–8.
+- **PTT wählt das Mikrofon:** PTT am Mikrofon (GPIO25) zieht das Relais HW-482 an GPIO26 an (NO = RJ45-Mikrofon),
+  bevor gesendet wird; es fällt erst zurück, wenn losgelassen und das Senden beendet ist. PTT oben, Bildschirm und
+  Leertaste senden über die eingebaute Kapsel (NC). Beim Booten und ohne Strom immer eingebaute Kapsel
+  (`carendmr/digifunk/panel.py`, `MIC_RELAY_PIN`).
+- **Prüfwerkzeug** `--digifunk-gpio-test`: Relais klickt 1 s, danach klickt es mit der Mikrofon-PTT.
+- **Verdrahtung:** `docs/DIGIFUNK_VERDRAHTUNG.md`, Abschnitt 6 (Kondensator 4,7 µF ungepolt in MIC, 10 kΩ an S
+  und PTT); Pin-Bild `hardware/digifunk/pinleiste_pi5.png` auf Yaesu umgestellt (RT95-UART entfällt).
+- Tests: `tests/test_digifunk_mic_relais_021334.py`.
+
 ## 0.2.1.333 – DigiFunk: Aufstell-Rampe für das Gehäuse
 
 - **Rampe unter den Füßen** (Axel 12.12.): zwei gleiche Keile (2 × drucken), je einer unter dem linken und rechten

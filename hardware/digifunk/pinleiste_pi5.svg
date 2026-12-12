@@ -48,10 +48,10 @@
 <circle cx="324" cy="336" r="16" fill="#e07b00" stroke="#ffd400" stroke-width="5"/>
 <text x="324" y="340" text-anchor="middle" class="n">7</text>
 <text x="328" y="366" class="l" style="fill:#fff" transform="rotate(60 328 366)">7 · GPIO4</text>
-<circle cx="362" cy="298" r="16" fill="#8e44ad" stroke="#ffd400" stroke-width="5"/>
+<circle cx="362" cy="298" r="14" fill="#4f8fd8" stroke="#fff" stroke-width="1.5"/>
 <text x="362" y="302" text-anchor="middle" class="n">10</text>
 <line x1="362" y1="282" x2="362" y2="260" stroke="#bbb" stroke-width="1"/>
-<text x="366" y="256" class="l" style="font-weight:700;fill:#c00" transform="rotate(-60 366 256)">10 · GPIO15 RXD</text>
+<text x="366" y="256" class="l" style="" transform="rotate(-60 366 256)">10 · GPIO15 RXD</text>
 <circle cx="362" cy="336" r="16" fill="#222222" stroke="#ffd400" stroke-width="5"/>
 <text x="362" y="340" text-anchor="middle" class="n">9</text>
 <text x="366" y="366" class="l" style="fill:#fff" transform="rotate(60 366 366)">9 · GND</text>
@@ -62,10 +62,10 @@
 <circle cx="400" cy="336" r="16" fill="#3f6fc9" stroke="#ffd400" stroke-width="5"/>
 <text x="400" y="340" text-anchor="middle" class="n">11</text>
 <text x="404" y="366" class="l" style="fill:#fff" transform="rotate(60 404 366)">11 · GPIO17</text>
-<circle cx="438" cy="298" r="16" fill="#222222" stroke="#ffd400" stroke-width="5"/>
+<circle cx="438" cy="298" r="14" fill="#555555" stroke="#fff" stroke-width="1.5"/>
 <text x="438" y="302" text-anchor="middle" class="n">14</text>
 <line x1="438" y1="282" x2="438" y2="260" stroke="#bbb" stroke-width="1"/>
-<text x="442" y="256" class="l" style="font-weight:700;fill:#c00" transform="rotate(-60 442 256)">14 · GND</text>
+<text x="442" y="256" class="l" style="" transform="rotate(-60 442 256)">14 · GND</text>
 <circle cx="438" cy="336" r="16" fill="#3f6fc9" stroke="#ffd400" stroke-width="5"/>
 <text x="438" y="340" text-anchor="middle" class="n">13</text>
 <text x="442" y="366" class="l" style="fill:#fff" transform="rotate(60 442 366)">13 · GPIO27</text>
@@ -150,14 +150,14 @@
 <text x="894" y="302" text-anchor="middle" class="n">38</text>
 <line x1="894" y1="282" x2="894" y2="260" stroke="#bbb" stroke-width="1"/>
 <text x="898" y="256" class="l" style="" transform="rotate(-60 898 256)">38 · GPIO20</text>
-<circle cx="894" cy="336" r="14" fill="#4f8fd8" stroke="#fff" stroke-width="1.5"/>
+<circle cx="894" cy="336" r="16" fill="#8e44ad" stroke="#ffd400" stroke-width="5"/>
 <text x="894" y="340" text-anchor="middle" class="n">37</text>
 <text x="898" y="366" class="l" style="fill:#fff" transform="rotate(60 898 366)">37 · GPIO26</text>
 <circle cx="932" cy="298" r="14" fill="#4f8fd8" stroke="#fff" stroke-width="1.5"/>
 <text x="932" y="302" text-anchor="middle" class="n">40</text>
 <line x1="932" y1="282" x2="932" y2="260" stroke="#bbb" stroke-width="1"/>
 <text x="936" y="256" class="l" style="" transform="rotate(-60 936 256)">40 · GPIO21</text>
-<circle cx="932" cy="336" r="14" fill="#555555" stroke="#fff" stroke-width="1.5"/>
+<circle cx="932" cy="336" r="16" fill="#222222" stroke="#ffd400" stroke-width="5"/>
 <text x="932" y="340" text-anchor="middle" class="n">39</text>
 <text x="936" y="366" class="l" style="fill:#fff" transform="rotate(60 936 366)">39 · GND</text>
 <text x="136" y="303" text-anchor="end" class="m">Kante →</text>
@@ -166,57 +166,57 @@
 <circle cx="62" cy="945" r="9" fill="#d12a2a" stroke="#ffd400" stroke-width="3"/>
 <text x="80" y="950" class="l"><tspan style="font-weight:700">Pin 2 (5 V)</tspan> → Verstärker PAM8302 Vin (+ SD)</text>
 <circle cx="62" cy="969" r="9" fill="#d12a2a" stroke="#ffd400" stroke-width="3"/>
-<text x="80" y="974" class="l"><tspan style="font-weight:700">Pin 4 (5 V)</tspan> → RT95 Pin 7 +5 V (Mikrofon-Versorgung)</text>
+<text x="80" y="974" class="l"><tspan style="font-weight:700">Pin 4 (5 V)</tspan> → 5 V: RJ45-Mikrofon Pin 3 (Yaesu) und Relais +</text>
 <circle cx="62" cy="993" r="9" fill="#222222" stroke="#ffd400" stroke-width="3"/>
 <text x="80" y="998" class="l"><tspan style="font-weight:700">Pin 6 (GND)</tspan> → Verstärker PAM8302 Gnd</text>
 <circle cx="62" cy="1017" r="9" fill="#e07b00" stroke="#ffd400" stroke-width="3"/>
 <text x="80" y="1022" class="l"><tspan style="font-weight:700">Pin 7 (GPIO4)</tspan> → PTT oben (Labor 9)</text>
 <circle cx="62" cy="1041" r="9" fill="#222222" stroke="#ffd400" stroke-width="3"/>
 <text x="80" y="1046" class="l"><tspan style="font-weight:700">Pin 9 (GND)</tspan> → GND Tasten</text>
-<circle cx="62" cy="1065" r="9" fill="#8e44ad" stroke="#ffd400" stroke-width="3"/>
-<text x="80" y="1070" class="l"><tspan style="font-weight:700">Pin 10 (GPIO15 RXD)</tspan> → RT95 Pin 8 Ziffernfeld, UART-RX – erst nach Pegelmessung!</text>
+<circle cx="62" cy="1065" r="9" fill="#3f6fc9" stroke="#ffd400" stroke-width="3"/>
+<text x="80" y="1070" class="l"><tspan style="font-weight:700">Pin 11 (GPIO17)</tspan> → Taste T1 (Labor 1)</text>
 <circle cx="62" cy="1089" r="9" fill="#3f6fc9" stroke="#ffd400" stroke-width="3"/>
-<text x="80" y="1094" class="l"><tspan style="font-weight:700">Pin 11 (GPIO17)</tspan> → Taste T1 (Labor 1)</text>
+<text x="80" y="1094" class="l"><tspan style="font-weight:700">Pin 13 (GPIO27)</tspan> → Taste T2 (Labor 2)</text>
 <circle cx="62" cy="1113" r="9" fill="#3f6fc9" stroke="#ffd400" stroke-width="3"/>
-<text x="80" y="1118" class="l"><tspan style="font-weight:700">Pin 13 (GPIO27)</tspan> → Taste T2 (Labor 2)</text>
-<circle cx="62" cy="1137" r="9" fill="#222222" stroke="#ffd400" stroke-width="3"/>
-<text x="80" y="1142" class="l"><tspan style="font-weight:700">Pin 14 (GND)</tspan> → GND Mikrofon (RT95 Pin 1)</text>
-<circle cx="62" cy="1161" r="9" fill="#3f6fc9" stroke="#ffd400" stroke-width="3"/>
-<text x="80" y="1166" class="l"><tspan style="font-weight:700">Pin 15 (GPIO22)</tspan> → Taste T3 (Labor 3)</text>
+<text x="80" y="1118" class="l"><tspan style="font-weight:700">Pin 15 (GPIO22)</tspan> → Taste T3 (Labor 3)</text>
+<circle cx="62" cy="1137" r="9" fill="#3f6fc9" stroke="#ffd400" stroke-width="3"/>
+<text x="80" y="1142" class="l"><tspan style="font-weight:700">Pin 16 (GPIO23)</tspan> → Taste T7 links (Labor 7)</text>
+<circle cx="62" cy="1161" r="9" fill="#d12a2a" stroke="#ffd400" stroke-width="3"/>
+<text x="80" y="1166" class="l"><tspan style="font-weight:700">Pin 17 (3,3 V)</tspan> → Drehgeber + (3,3 V, nicht 5 V)</text>
 <circle cx="62" cy="1185" r="9" fill="#3f6fc9" stroke="#ffd400" stroke-width="3"/>
-<text x="80" y="1190" class="l"><tspan style="font-weight:700">Pin 16 (GPIO23)</tspan> → Taste T7 links (Labor 7)</text>
-<circle cx="62" cy="1209" r="9" fill="#d12a2a" stroke="#ffd400" stroke-width="3"/>
-<text x="80" y="1214" class="l"><tspan style="font-weight:700">Pin 17 (3,3 V)</tspan> → Drehgeber + (3,3 V, nicht 5 V)</text>
+<text x="80" y="1190" class="l"><tspan style="font-weight:700">Pin 18 (GPIO24)</tspan> → Taste T8 links (Labor 8)</text>
+<circle cx="62" cy="1209" r="9" fill="#3f6fc9" stroke="#ffd400" stroke-width="3"/>
+<text x="80" y="1214" class="l"><tspan style="font-weight:700">Pin 19 (GPIO10 MOSI)</tspan> → Taste T4 (Labor 4)</text>
 <circle cx="62" cy="1233" r="9" fill="#3f6fc9" stroke="#ffd400" stroke-width="3"/>
-<text x="80" y="1238" class="l"><tspan style="font-weight:700">Pin 18 (GPIO24)</tspan> → Taste T8 links (Labor 8)</text>
-<circle cx="622" cy="945" r="9" fill="#3f6fc9" stroke="#ffd400" stroke-width="3"/>
-<text x="640" y="950" class="l"><tspan style="font-weight:700">Pin 19 (GPIO10 MOSI)</tspan> → Taste T4 (Labor 4)</text>
+<text x="80" y="1238" class="l"><tspan style="font-weight:700">Pin 21 (GPIO9 MISO)</tspan> → Taste T5 (Labor 5)</text>
+<circle cx="622" cy="945" r="9" fill="#e07b00" stroke="#ffd400" stroke-width="3"/>
+<text x="640" y="950" class="l"><tspan style="font-weight:700">Pin 22 (GPIO25)</tspan> → PTT Mikrofon, Yaesu-RJ45 Pin 6 + 10 kΩ nach 3,3 V (Labor 10)</text>
 <circle cx="622" cy="969" r="9" fill="#3f6fc9" stroke="#ffd400" stroke-width="3"/>
-<text x="640" y="974" class="l"><tspan style="font-weight:700">Pin 21 (GPIO9 MISO)</tspan> → Taste T5 (Labor 5)</text>
-<circle cx="622" cy="993" r="9" fill="#e07b00" stroke="#ffd400" stroke-width="3"/>
-<text x="640" y="998" class="l"><tspan style="font-weight:700">Pin 22 (GPIO25)</tspan> → PTT Mikrofon, RT95 Pin 2 (Labor 10)</text>
-<circle cx="622" cy="1017" r="9" fill="#3f6fc9" stroke="#ffd400" stroke-width="3"/>
-<text x="640" y="1022" class="l"><tspan style="font-weight:700">Pin 23 (GPIO11 SCLK)</tspan> → Taste T6 (Labor 6)</text>
+<text x="640" y="974" class="l"><tspan style="font-weight:700">Pin 23 (GPIO11 SCLK)</tspan> → Taste T6 (Labor 6)</text>
+<circle cx="622" cy="993" r="9" fill="#8e44ad" stroke="#ffd400" stroke-width="3"/>
+<text x="640" y="998" class="l"><tspan style="font-weight:700">Pin 24 (GPIO8 CE0)</tspan> → Mikrofon UP, Yaesu-RJ45 Pin 2 – erst nach Pegelmessung! (Labor 11)</text>
+<circle cx="622" cy="1017" r="9" fill="#222222" stroke="#ffd400" stroke-width="3"/>
+<text x="640" y="1022" class="l"><tspan style="font-weight:700">Pin 25 (GND)</tspan> → GND Tasten und Drehgeber</text>
 <circle cx="622" cy="1041" r="9" fill="#8e44ad" stroke="#ffd400" stroke-width="3"/>
-<text x="640" y="1046" class="l"><tspan style="font-weight:700">Pin 24 (GPIO8 CE0)</tspan> → Mikrofon UP, RT95 Pin 5 – erst nach Pegelmessung! (Labor 11)</text>
-<circle cx="622" cy="1065" r="9" fill="#222222" stroke="#ffd400" stroke-width="3"/>
-<text x="640" y="1070" class="l"><tspan style="font-weight:700">Pin 25 (GND)</tspan> → GND Tasten und Drehgeber</text>
-<circle cx="622" cy="1089" r="9" fill="#8e44ad" stroke="#ffd400" stroke-width="3"/>
-<text x="640" y="1094" class="l"><tspan style="font-weight:700">Pin 26 (GPIO7 CE1)</tspan> → Mikrofon DOWN, RT95 Pin 6 – erst nach Pegelmessung! (Labor 12)</text>
-<circle cx="622" cy="1113" r="9" fill="#2e9e8f" stroke="#ffd400" stroke-width="3"/>
-<text x="640" y="1118" class="l"><tspan style="font-weight:700">Pin 29 (GPIO5)</tspan> → Drehgeber CLK</text>
+<text x="640" y="1046" class="l"><tspan style="font-weight:700">Pin 26 (GPIO7 CE1)</tspan> → Mikrofon DOWN, Yaesu-RJ45 Pin 1 – erst nach Pegelmessung! (Labor 12)</text>
+<circle cx="622" cy="1065" r="9" fill="#2e9e8f" stroke="#ffd400" stroke-width="3"/>
+<text x="640" y="1070" class="l"><tspan style="font-weight:700">Pin 29 (GPIO5)</tspan> → Drehgeber CLK</text>
+<circle cx="622" cy="1089" r="9" fill="#2e9e8f" stroke="#ffd400" stroke-width="3"/>
+<text x="640" y="1094" class="l"><tspan style="font-weight:700">Pin 31 (GPIO6)</tspan> → Drehgeber DT</text>
+<circle cx="622" cy="1113" r="9" fill="#2fa84f" stroke="#ffd400" stroke-width="3"/>
+<text x="640" y="1118" class="l"><tspan style="font-weight:700">Pin 32 (GPIO12)</tspan> → LED grün Empfang, über 330 Ω (Labor L1)</text>
 <circle cx="622" cy="1137" r="9" fill="#2e9e8f" stroke="#ffd400" stroke-width="3"/>
-<text x="640" y="1142" class="l"><tspan style="font-weight:700">Pin 31 (GPIO6)</tspan> → Drehgeber DT</text>
-<circle cx="622" cy="1161" r="9" fill="#2fa84f" stroke="#ffd400" stroke-width="3"/>
-<text x="640" y="1166" class="l"><tspan style="font-weight:700">Pin 32 (GPIO12)</tspan> → LED grün Empfang, über 330 Ω (Labor L1)</text>
-<circle cx="622" cy="1185" r="9" fill="#2e9e8f" stroke="#ffd400" stroke-width="3"/>
-<text x="640" y="1190" class="l"><tspan style="font-weight:700">Pin 33 (GPIO13)</tspan> → Drehgeber SW</text>
-<circle cx="622" cy="1209" r="9" fill="#222222" stroke="#ffd400" stroke-width="3"/>
-<text x="640" y="1214" class="l"><tspan style="font-weight:700">Pin 34 (GND)</tspan> → GND LEDs</text>
-<circle cx="622" cy="1233" r="9" fill="#d12a2a" stroke="#ffd400" stroke-width="3"/>
-<text x="640" y="1238" class="l"><tspan style="font-weight:700">Pin 36 (GPIO16)</tspan> → LED rot Senden, über 330 Ω (Labor L2)</text>
+<text x="640" y="1142" class="l"><tspan style="font-weight:700">Pin 33 (GPIO13)</tspan> → Drehgeber SW</text>
+<circle cx="622" cy="1161" r="9" fill="#222222" stroke="#ffd400" stroke-width="3"/>
+<text x="640" y="1166" class="l"><tspan style="font-weight:700">Pin 34 (GND)</tspan> → GND LEDs</text>
+<circle cx="622" cy="1185" r="9" fill="#d12a2a" stroke="#ffd400" stroke-width="3"/>
+<text x="640" y="1190" class="l"><tspan style="font-weight:700">Pin 36 (GPIO16)</tspan> → LED rot Senden, über 330 Ω (Labor L2)</text>
+<circle cx="622" cy="1209" r="9" fill="#8e44ad" stroke="#ffd400" stroke-width="3"/>
+<text x="640" y="1214" class="l"><tspan style="font-weight:700">Pin 37 (GPIO26)</tspan> → Relais HW-482 S (Mikrofon umschalten) + 10 kΩ nach GND</text>
+<circle cx="622" cy="1233" r="9" fill="#222222" stroke="#ffd400" stroke-width="3"/>
+<text x="640" y="1238" class="l"><tspan style="font-weight:700">Pin 39 (GND)</tspan> → GND Relais − und Yaesu-RJ45 Pin 7</text>
 <text x="50" y="1282" class="b">Merkhilfe</text>
 <text x="50" y="1306" class="m">Gerade Pins (2, 4, 6 …) liegen an der Platinenkante, ungerade (1, 3, 5 …) innen.</text>
 <text x="50" y="1328" class="m">Pin 1/2 ist das Ende weg von USB/LAN. Tasten gegen GND (interner Pull-up, kein Widerstand).</text>
-<text x="50" y="1350" class="m">GPIO vertragen nur 3,3 V: RT95-Leitungen erst nach der Pegelmessung anschließen.</text>
+<text x="50" y="1350" class="m">GPIO vertragen nur 3,3 V: Mikrofon-UP/DOWN erst nach der Pegelmessung anschließen.</text>
 </svg>
