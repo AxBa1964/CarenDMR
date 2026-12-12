@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1.320 – DigiFunk: Logbuch passt wieder aufs Display
+
+Pi-Test Axel 12.12.2026: Reiter „sehr gut erkennbar“, aber die drei Knöpfe unten (Sperrliste, Logbuch-Einstellungen,
+Zurück) waren auf dem Display unten abgeschnitten.
+
+- Logbuch-Seite niedriger: Reiter 46 px, Knöpfe in der Reiter-Fläche 54 px, Fußzeile 52 px (sonst 64 px).
+  Mindesthöhe der Seite 504 statt 578 Pixel – Luft für die 600 Pixel des Displays.
+- Tests: `tests/test_digifunk_logbuch_reiter_021317.py` ergänzt.
+
 ## 0.2.1.319 – DigiFunk: Logbuch mit echten Reitern
 
 Axel 11.12.2026 („jetzt umsetzen“: Logbuch-Seite wirkte „hingeklatscht“):

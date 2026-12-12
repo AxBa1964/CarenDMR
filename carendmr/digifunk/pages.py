@@ -3468,6 +3468,10 @@ class LogbookPage(Page):
         # Für beide Reiter: unten neben „Zurück“
         self.footer.insertWidget(0, self.settings_button, 1)
         self.footer.insertWidget(0, self.blocklist_button, 1)
+        for button in (self.blocklist_button, self.settings_button, self.back_button):
+            button.setProperty("compact", "true")    # Pi 12.12.: Fußzeile war unten abgeschnitten
+            button.style().unpolish(button)
+            button.style().polish(button)
         order = (self.heard_tab, self.log_tab, self.log_button, self.qrz_button, self.call_button, self.visit_button,
                  self.watch_button, self.block_button, self.enter_button, self.blocklist_button,
                  self.settings_button, self.back_button)

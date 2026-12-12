@@ -113,10 +113,12 @@ QLabel#section { font-size: 17px; font-weight: bold; color: #9fb4c8; padding: 4p
 QFrame#powerbar QPushButton { font-size: 18px; padding: 4px 8px; }
 QPushButton#tab { background: #161a20; color: #9aa4ae; border: 2px solid #2c3540; border-bottom: 2px solid #4a6a8a;
                   border-top-left-radius: 12px; border-top-right-radius: 12px; border-bottom-left-radius: 0px;
-                  border-bottom-right-radius: 0px; padding: 4px 26px; min-width: 190px; }
+                  border-bottom-right-radius: 0px; padding: 2px 26px; min-width: 190px; min-height: 46px; }
 QPushButton#tab:checked { background: #1e2530; color: #ffffff; font-weight: bold; border-color: #4a6a8a;
                           border-bottom: 2px solid #1e2530; }
 QPushButton#tab:focus { border-top: 3px solid %(gold)s; border-left: 3px solid %(gold)s; border-right: 3px solid %(gold)s; }
+QWidget#tabside QPushButton { min-height: 54px; }
+QPushButton[compact="true"] { min-height: 52px; }
 QFrame#tabrest { background: transparent; border: none; border-bottom: 2px solid #4a6a8a; }
 QFrame#tabrest QLabel { background: transparent; }
 QFrame#tabpanel { background: #1e2530; border: 2px solid #4a6a8a; border-top: none;

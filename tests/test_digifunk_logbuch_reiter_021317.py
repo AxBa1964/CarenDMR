@@ -119,3 +119,18 @@ def test_reiter_flaeche_0_2_1_319(qt, tmp_path):  # noqa: F811
     assert page.heard_side.isHidden() and not page.log_side.isHidden()
     assert page.list_buttons == [] or page.list_buttons[0].text().startswith("DO4ADK")
     page.reject()
+
+
+def test_logbuch_passt_auf_600_pixel(qt, tmp_path):  # noqa: F811
+    """0.2.1.320: Pi 12.12. – Fußzeile war unten abgeschnitten; Mindesthöhe deutlich unter 600."""
+    from carendmr.digifunk import pages
+    from carendmr.digifunk.blocklist import Blocklist
+
+    window, book, history = window_with_logbook(tmp_path)
+    heard(history)
+    page = pages.LogbookPage(window, "de", book, radio=window.radio, blocklist=Blocklist(tmp_path),
+                             callwatch=window.callwatch)
+    page.show()
+    assert page.minimumSizeHint().height() <= 530
+    assert page.back_button.property("compact") == "true"
+    page.reject()

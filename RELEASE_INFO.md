@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.319
+# CarenDMR 0.2.1.320
+
+DigiFunk: Logbuch-Seite niedriger, die Knöpfe unten sind wieder ganz sichtbar.
+
+Aus 0.2.1.319:
 
 DigiFunk: Logbuch mit echten Reitern; Knöpfe in der Reiter-Fläche, Sperrliste und Einstellungen unten.
 
