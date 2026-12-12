@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 12.12.2026,
-Version 0.2.1.335. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.336. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
 `docs/DIGIFUNK_PI_EINRICHTUNG.md`, Entscheidungen in `docs/DECISIONS.md` (ADR-0021).
@@ -14,6 +14,12 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 ## 1. Pi-Tests (Nutzer)
 
+- [ ] **0.2.1.336 WLAN-Profile:** Einstellungen → Einrichtung → „WLAN: … …“: Liste zeigt das Heimnetz „✓ verbunden“?
+      Erst prüfen, ob es ohne sudo geht (Meldung „Insufficient privileges“?) – Umbenennen in „Zuhause“.
+      „Neues Netz …“ → Handy-Hotspot (iPhone: Seite „Persönlicher Hotspot“ offen) → Art „Handy-Hotspot“ → Kennwort
+      → verbunden, BM meldet sich neu an? „Jetzt verbinden“ auf „Zuhause“ → Rückfrage, Wechsel, BM wieder da?
+      Falsches Kennwort → Meldung, kein Eintrag. Statuszeile: Balken vor der Uhr, antippen öffnet die Seite?
+      Heimnetz aus (oder außer Reichweite) und Neustart → nach 45 s „Kein bekanntes WLAN – Netz wählen?“
 - [ ] **0.2.1.332 Meldungen weg:** Logbuch → QSO löschen (auch QRZ.com) bzw. QSO-Modus → loggen: Meldung erscheint,
       im QSO-Modus danach „bei QRZ.com gespeichert“, nach einigen Sekunden leer?
 - [ ] **0.2.1.331 YSF wie DMR:** im YSF-Netz an 26200: Station hören → Diskette „QSO loggen“ → Rückfrage
@@ -50,13 +56,6 @@ Keine offenen Fehler.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **WLAN wechseln, mehrere WLAN-Profile (12.12.):** Station mitnehmen (Zuhause, Handy-Hotspot, OV-WLAN).
-      Konzept im Chat 12.12.: Seite Menü → Einrichtung → „WLAN …“ (gespeicherte Netze mit Anzeigename und
-      Rangfolge = NM `autoconnect-priority`, Neues Netz mit Scan + Bildschirmtastatur, Testverbindung vor dem
-      Speichern, Wechsel gesperrt bei PTT, Rückfrage bei BM-Verbindung), „Kein bekanntes WLAN“ nach 45 s beim
-      Start, Kennwörter nur in NetworkManager. Neues Modul `digifunk/wifi_profiles.py`, `box/wifi.py` bleibt.
-      Ändert Entscheidung 04.12. („WLAN über Pi-Desktop“). **Offen:** Zustimmung Axel, Rangfolge-Vorschlag,
-      am Pi prüfen, ob `nmcli connection modify` ohne sudo geht.
 - [ ] **Recherche DE-Reflektoren mit Räumen (07.12.):** nur 26200 hat eine Raum-Schnittstelle (54 Räume); viele
       DE-Reflektoren sind dort Räume. Ungeprüft: 26201 YCS262, 26203 DL-Test; PEGASUS 74154 nicht abfragen („gehackt“).
 - [ ] **YSF-Räume, Rest (nach 0.2.1.302):** Raumliste für YCS262 (`roomlist.html`, Format ungeprüft).

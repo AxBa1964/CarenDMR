@@ -11,7 +11,8 @@ dauerhaft installiert** (kein Autostart, kein Dienst).
 ## Schnell: Einrichtung mit einem Befehl (ab 0.2.1.224)
 
 Für einen neuen Pi 5 mit Raspberry Pi OS 64 Bit **mit Desktop** (Gerätename und
-WLAN im Raspberry Pi Imager bzw. am Pi-Desktop einstellen). Im Terminal am Pi oder
+WLAN im Raspberry Pi Imager bzw. am Pi-Desktop einstellen; weitere Netze wie Handy-Hotspot oder
+OV-WLAN ab 0.2.1.336 in DigiFunk unter Einstellungen → Einrichtung → WLAN). Im Terminal am Pi oder
 per SSH, als normaler Benutzer (nicht mit `sudo`):
 
 ```bash

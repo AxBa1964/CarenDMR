@@ -616,6 +616,9 @@ Kommandozeile einrichten können:
 Entscheidung 04.12.2026 zur Ersteinrichtung: **eigene Bildschirmtastatur** in DigiFunk
    (Rufzeichen, Kennwort), **WLAN über den Pi-Desktop** (nicht in DigiFunk), **eine Station**
    (Umschalten nach E7 später), **Installationsskript als eigener Schritt danach**.
+   **Geändert 12.12.2026 (0.2.1.336):** WLAN jetzt **in DigiFunk** (Einstellungen → Einrichtung → WLAN, mehrere
+   Netze mit Rangfolge Zuhause → OV → Handy, Wechsel am Gerät, Statuszeile antippen), weil der Desktop im
+   Gerätebetrieb (E11) nicht zu sehen ist und die Station mitgenommen wird.
    Autostart nach der Desktop-Anmeldung, abschaltbar unter Menü → System; Mechanismus erst
    nach Prüfung der Desktop-Oberfläche am Pi festlegen.
 4. Einstellungen direkt am Gerät (Stufe 1). Web-Verwaltung optional als Stufe 2

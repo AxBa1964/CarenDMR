@@ -1228,13 +1228,18 @@ class SettingsPage(Page):
                  contacts_text: Callable[[], str] | None = None,
                  on_tg_names: Callable[[], None] | None = None,
                  tg_names_text: Callable[[], str] | None = None,
-                 stations=None, on_station_switch: Callable[[object], None] | None = None) -> None:
+                 stations=None, on_station_switch: Callable[[object], None] | None = None,
+                 wifi=None, wifi_guard: Callable[[], bool] | None = None,
+                 wifi_state: Callable[[], object] | None = None) -> None:
         # 0.2.1.277: ``section`` zeigt nur die Einträge einer Einstellungs-Kachel
         # (Sprachhilfe, Anzeige, Einrichtung, Funkbetrieb); leer = alles (wie bisher).
         self.section = section
         super().__init__(parent, language, tr(f"tile.{section}" if section else "page.settings", language),
                          tile=section or None)
         self.on_setup = on_setup
+        self.wifi = wifi
+        self.wifi_guard = wifi_guard
+        self.wifi_state = wifi_state
         self.stations = stations
         self.on_station_switch = on_station_switch
         self.on_contacts = on_contacts
@@ -1333,6 +1338,10 @@ class SettingsPage(Page):
         for widget in (self.server_button, self.server_hint):
             widget.setVisible(server_switch is not None)
             column.addWidget(widget)
+        self.wifi_button = QPushButton()                # WLAN-Profile (0.2.1.336)
+        self.wifi_button.clicked.connect(self.open_wifi)
+        self.wifi_button.setVisible(wifi is not None)
+        column.addWidget(self.wifi_button)
         self.stations_button = QPushButton()            # Mehrere Stationen (E7, 0.2.1.329)
         self.stations_button.clicked.connect(self.open_stations)
         self.stations_button.setVisible(stations is not None)
@@ -1357,12 +1366,13 @@ class SettingsPage(Page):
         self._timer.start(JOB_POLL_MS)
         self.update_texts()
         self.update_station_text()
+        self.update_wifi_text()
         self._first_visible().setFocus()
 
     SECTIONS = {
         "assist": ("voice_button", "wake_button", "echo_button", "feedback_button", "voice_hint", "state_label"),
         "display": ("language_button", "night_button", "led_button"),
-        "setup": ("stations_button", "setup_button", "contacts_button", "tg_names_button", "position_button", "position_hint", "server_button",
+        "setup": ("wifi_button", "stations_button", "setup_button", "contacts_button", "tg_names_button", "position_button", "position_hint", "server_button",
                   "server_hint", "web_button", "web_password_button", "web_label"),
         "operation": ("tx_warning_button", "tx_limit_label", "min_call_button", "blocklist_button"),
     }
@@ -1370,7 +1380,7 @@ class SettingsPage(Page):
                    "voice_hint", "state_label", "tx_warning_button", "tx_limit_label", "min_call_button",
                    "night_button", "led_button", "blocklist_button", "watch_button", "web_button", "web_password_button",
                    "web_label", "bluetooth_button", "position_button", "position_hint", "server_button",
-                   "server_hint", "setup_button", "contacts_button", "stations_button")
+                   "server_hint", "setup_button", "contacts_button", "stations_button", "wifi_button")
 
     def _apply_section(self, column) -> None:
         """Einträge einer Kachel in deren Reihenfolge zeigen, alle anderen verbergen."""
@@ -1496,6 +1506,23 @@ class SettingsPage(Page):
         active = self.stations.active()
         self.stations_button.setText(tr("set.stations", self.language, station=active.label())
                                      if active is not None else tr("set.stations_none", self.language))
+
+    def update_wifi_text(self) -> None:
+        """Knopf „WLAN: Zuhause …“ aus dem zuletzt gemerkten Zustand (kein nmcli im Takt)."""
+        state = self.wifi_state() if self.wifi_state is not None else None
+        name = (getattr(state, "profile", "") or getattr(state, "ssid", "")) if state is not None else ""
+        self.wifi_button.setText(tr("set.wifi", self.language, name=name) if name
+                                 else tr("set.wifi_none", self.language))
+
+    def open_wifi(self) -> None:
+        if self.wifi is None:
+            return
+        page = WifiPage(self, self.language, self.wifi, guard=self.wifi_guard)
+        if self.isFullScreen():
+            page.show_fullscreen_like(self)
+        page.exec()
+        self.update_wifi_text()
+        self.wifi_button.setFocus()
 
     def open_stations(self) -> None:
         if self.stations is None:
@@ -3030,6 +3057,360 @@ class BluetoothPage(Page):
         on = self.settings.settings.headset_ptt == "toggle"
         self.settings.update(headset_ptt="off" if on else "toggle")
         self.update_buttons()
+
+    def done(self, result: int) -> None:
+        self._timer.stop()
+        super().done(result)
+
+
+
+HIDDEN_CHOICE = "\x00hidden"     # Auswahl „Verstecktes Netz …“ (kein echter Netzname)
+
+
+def wifi_profile_text(profile, index: int, language: str, signal: int | None = None) -> str:
+    """„1. Zuhause · FritzBox · ✓ verbunden ▂▄▆“ für die Liste der gespeicherten Netze."""
+    from carendmr.digifunk.wifi_profiles import signal_bars
+
+    if profile.active:
+        where = f"✓ {tr('wifi.state_active', language)} {signal_bars(signal)}".rstrip()
+    elif profile.in_range:
+        where = tr("wifi.state_in_range", language)
+    else:
+        where = "–"
+    name = profile.name if profile.name == profile.ssid else f"{profile.name} · {profile.ssid}"
+    return f"{index + 1}. {name} · {where}"
+
+
+def wifi_network_text(network, language: str) -> str:
+    from carendmr.digifunk.wifi_profiles import signal_bars
+
+    parts = [network.ssid, signal_bars(network.signal)]
+    if network.security == "open":
+        parts.append(tr("wifi.open", language))
+    if network.known:
+        parts.append(tr("wifi.known", language))
+    return "  ".join(p for p in parts if p)
+
+
+class WifiPage(Page):
+    """Einstellungen → Einrichtung → WLAN: mehrere gespeicherte Netze, Rangfolge, wechseln (0.2.1.336).
+
+    ``guard()`` fragt vor allem, was die laufende Verbindung trennt (nicht beim Senden,
+    Rückfrage bei BrandMeister-/YSF-Verbindung); False = abbrechen.
+    """
+
+    TILE = "settings"
+
+    def __init__(self, parent: QWidget | None, language: str, manager, *,
+                 guard: Callable[[], bool] | None = None, job=None, start_new: bool = False) -> None:
+        from carendmr.digifunk.menu_services import BackgroundJob
+
+        super().__init__(parent, language, tr("page.wifi", language))
+        self.manager = manager
+        self.guard = guard or (lambda: True)
+        self.job = job or BackgroundJob()
+        self.profiles: list = []
+        self.networks: list = []
+        self.signal: int | None = None
+        self.selected: int | None = None
+        self._start_new = start_new
+        left = QVBoxLayout()
+        self.current_label = QLabel()
+        self.current_label.setWordWrap(True)
+        left.addWidget(self.current_label)
+        self.list_area, self.list_column = make_scroll(left)
+        self.state_label = QLabel()
+        self.state_label.setWordWrap(True)
+        hint = QLabel(tr("wifi.hint", language))
+        hint.setObjectName("hint")
+        hint.setWordWrap(True)
+        left.addWidget(self.state_label)
+        left.addWidget(hint)
+        self.body.addLayout(left, 3)
+        side = QVBoxLayout()
+        self.connect_button = QPushButton(tr("wifi.connect", language))
+        self.connect_button.clicked.connect(self.connect_current)
+        self.up_button = QPushButton(tr("wifi.up", language))
+        self.up_button.clicked.connect(lambda: self.move_current(-1))
+        self.down_button = QPushButton(tr("wifi.down", language))
+        self.down_button.clicked.connect(lambda: self.move_current(1))
+        self.edit_button = QPushButton(tr("wifi.edit", language))       # Name oder Kennwort
+        self.edit_button.clicked.connect(self.edit_current)
+        self.remove_button = QPushButton(tr("wifi.remove", language))
+        self.remove_button.clicked.connect(self.remove_current)
+        self.add_button = QPushButton(tr("wifi.add", language))
+        self.add_button.clicked.connect(self.add_network)
+        for widget in (self.add_button, self.connect_button, self.up_button, self.down_button,
+                       self.edit_button, self.remove_button):
+            side.addWidget(widget)
+        side.addStretch(1)
+        self.body.addLayout(side, 2)
+        self.list_buttons: list[QPushButton] = []
+        self._timer = QTimer(self)
+        self._timer.timeout.connect(self.poll)
+        self._timer.start(JOB_POLL_MS)
+        self.rebuild()
+        if manager.available():
+            self._start("list", lambda: self.load(rescan=True), tr("wifi.loading", language))
+        else:
+            self.state_label.setText(tr("wifi.missing", language))
+        self.add_button.setFocus()
+
+    # ------------------------------------------------------------ Hintergrund
+    def load(self, rescan: bool = False):
+        """(Profile, Netze in Reichweite, Signal) – läuft im Hintergrund."""
+        from carendmr.digifunk.wifi_profiles import WifiError
+
+        networks = self.networks
+        if rescan:
+            try:
+                networks = self.manager.scan()
+            except WifiError:
+                networks = []
+        state = self.manager.state()
+        return self.manager.profiles(networks), networks, state.signal
+
+    def _start(self, name: str, work, text: str) -> bool:
+        if self.job.start(name, work):
+            self.state_label.setText(text)
+            self.update_buttons()
+            return True
+        return False
+
+    def _then_load(self, work):
+        return lambda: (work(), self.load())[1]
+
+    def poll(self) -> None:
+        done = self.job.take_result()
+        if done is None:
+            return
+        name, result, error = done
+        lang = self.language
+        if error:
+            self.state_label.setText(error)
+            self.show_message(error)
+            if name != "list":
+                self._start("list", self.load, tr("wifi.loading", lang))
+            self.update_buttons()
+            return
+        if name == "scan":
+            self.networks = list(result or [])
+            self.state_label.setText("")
+            self.update_buttons()
+            self.choose_network()
+            return
+        self.profiles, self.networks, self.signal = result
+        uuid = getattr(self, "_keep_uuid", None)
+        if name == "add":                        # das neue Netz ist jetzt verbunden
+            uuid = next((p.uuid for p in self.profiles if p.active), uuid)
+        uuids = [p.uuid for p in self.profiles]
+        if uuid in uuids:
+            self.selected = uuids.index(uuid)
+        elif self.selected is None or self.selected >= len(self.profiles):
+            self.selected = 0 if self.profiles else None
+        self._keep_uuid = None
+        texts = {"list": "", "add": "wifi.added", "connect": "wifi.connected", "remove": "wifi.removed",
+                 "rename": "wifi.renamed", "password": "wifi.password_saved", "order": ""}
+        key = texts.get(name, "")
+        self.state_label.setText(tr(key, lang) if key else "")
+        if key:
+            self.show_message(tr(key, lang))
+        self.rebuild()
+        if name == "list" and self._start_new:
+            self._start_new = False
+            self.add_network()
+
+    # ------------------------------------------------------------ Anzeige
+    def rebuild(self) -> None:
+        for button in self.list_buttons:
+            button.setParent(None)
+            button.deleteLater()
+        self.list_buttons = []
+        while self.list_column.count():
+            item = self.list_column.takeAt(0)
+            widget = item.widget() if item is not None else None
+            if widget is not None:
+                widget.setParent(None)
+        active = next((p for p in self.profiles if p.active), None)
+        self.current_label.setText(
+            tr("wifi.current", self.language, name=active.name, ssid=active.ssid) if active is not None
+            else tr("wifi.current_none", self.language))
+        if not self.profiles:
+            label = QLabel(tr("wifi.none", self.language))
+            label.setWordWrap(True)
+            self.list_column.addWidget(label)
+        for index, profile in enumerate(self.profiles):
+            button = QPushButton(wifi_profile_text(profile, index, self.language,
+                                                   self.signal if profile.active else None))
+            button.setCheckable(True)
+            button.setChecked(index == self.selected)
+            button.clicked.connect(lambda _=False, i=index: self.mark(i))
+            self.list_column.addWidget(button)
+            self.list_buttons.append(button)
+        self.list_column.addStretch(1)
+        self.update_buttons()
+
+    def mark(self, index: int) -> None:
+        self.selected = index
+        for i, button in enumerate(self.list_buttons):
+            button.setChecked(i == index)
+        self.update_buttons()
+
+    def _current(self):
+        if self.selected is None or self.selected >= len(self.profiles):
+            return None
+        return self.profiles[self.selected]
+
+    def update_buttons(self) -> None:
+        busy = self.job.running
+        usable = self.manager.available()
+        current = self._current()
+        some = current is not None and not busy
+        self.add_button.setEnabled(usable and not busy)
+        self.connect_button.setEnabled(some and not current.active)
+        self.up_button.setEnabled(some and self.selected > 0)
+        self.down_button.setEnabled(some and self.selected < len(self.profiles) - 1)
+        for button in (self.edit_button, self.remove_button):
+            button.setEnabled(some)
+
+    # ------------------------------------------------------------ Aktionen
+    def _ask(self, key: str, value: str = "", *, secret: bool = False, hint: str = "", **values) -> str | None:
+        from carendmr.digifunk.dialogs import TextDialog
+
+        dialog = TextDialog(self, self.language, tr(key, self.language, **values), value,
+                            secret=secret, hint=hint)
+        if dialog.exec() != TextDialog.DialogCode.Accepted:
+            return None
+        return dialog.text
+
+    def _choose(self, title: str, options: list[tuple[str, str]], hint: str = "") -> str:
+        dialog = ChoiceDialog(self, self.language, title, options, hint=hint)
+        if dialog.exec() != ChoiceDialog.DialogCode.Accepted:
+            return ""
+        return dialog.choice
+
+    def connect_current(self) -> None:
+        current = self._current()
+        if current is None or current.active or not self.guard():
+            return
+        self._keep_uuid = current.uuid
+        self._start("connect", self._then_load(lambda: self.manager.connect(current.uuid)),
+                    tr("wifi.connecting", self.language, name=current.name))
+
+    def move_current(self, delta: int) -> None:
+        from carendmr.digifunk.wifi_profiles import move
+
+        current = self._current()
+        if current is None:
+            return
+        order = move([p.uuid for p in self.profiles], current.uuid, delta)
+        self._keep_uuid = current.uuid
+        self._start("order", self._then_load(lambda: self.manager.set_order(order)),
+                    tr("wifi.saving", self.language))
+
+    def edit_current(self) -> None:
+        current = self._current()
+        if current is None:
+            return
+        lang = self.language
+        choice = self._choose(tr("wifi.edit_title", lang, name=current.name),
+                              [("name", tr("wifi.rename", lang)), ("password", tr("wifi.password", lang))])
+        if choice == "name":
+            self.rename_current()
+        elif choice == "password":
+            self.change_password()
+
+    def rename_current(self) -> None:
+        current = self._current()
+        if current is None:
+            return
+        name = self._ask("wifi.name_title", current.name, ssid=current.ssid)
+        if not name or name == current.name:
+            return
+        self._keep_uuid = current.uuid
+        self._start("rename", self._then_load(lambda: self.manager.rename(current.uuid, name)),
+                    tr("wifi.saving", self.language))
+
+    def change_password(self) -> None:
+        current = self._current()
+        if current is None:
+            return
+        password = self._ask("wifi.password_title", secret=True, ssid=current.ssid,
+                             hint=tr("wifi.password_hint", self.language))
+        if not password:
+            return
+        if current.active and not self.guard():
+            return
+        self._keep_uuid = current.uuid
+        self._start("password", self._then_load(
+            lambda: self.manager.set_password(current.uuid, password, reconnect=current.active)),
+            tr("wifi.saving", self.language))
+
+    def remove_current(self) -> None:
+        current = self._current()
+        if current is None:
+            return
+        key = "wifi.confirm_remove_active" if current.active else "wifi.confirm_remove"
+        if not ConfirmDialog.ask(self, self.language, tr(key, self.language, name=current.name)):
+            return
+        if current.active and not self.guard():
+            return
+        self.selected = None
+        self._start("remove", self._then_load(lambda: self.manager.remove(current.uuid)),
+                    tr("wifi.removing", self.language, name=current.name))
+
+    def add_network(self) -> None:
+        """Neues Netz: suchen → wählen → Art → Name → Kennwort → Testverbindung."""
+        self._start("scan", self.manager.scan, tr("wifi.scanning", self.language))
+
+    def choose_network(self) -> None:
+        lang = self.language
+        options = [(n.ssid, wifi_network_text(n, lang)) for n in self.networks]
+        options.append((HIDDEN_CHOICE, tr("wifi.hidden", lang)))
+        choice = self._choose(tr("wifi.choose_title", lang), options,
+                              hint=tr("wifi.choose_hint", lang) if not self.networks else "")
+        if not choice:
+            return
+        if choice == HIDDEN_CHOICE:
+            ssid = self._ask("wifi.ssid_title")
+            if not ssid:
+                return
+            self.ask_details(ssid, "psk", hidden=True)
+            return
+        network = next(n for n in self.networks if n.ssid == choice)
+        if network.known:
+            self.show_message(tr("wifi.already_known", lang, ssid=network.ssid))
+            return
+        if network.security == "enterprise":
+            self.show_message(tr("wifi.enterprise", lang))
+            return
+        self.ask_details(network.ssid, network.security)
+
+    def ask_details(self, ssid: str, security: str, *, hidden: bool = False) -> None:
+        from carendmr.digifunk.wifi_profiles import KIND_PRIORITY, KINDS, suggested_name
+
+        lang = self.language
+        kind = self._choose(tr("wifi.kind_title", lang, ssid=ssid),
+                            [(k, tr(f"wifi.kind.{k}", lang)) for k in KINDS], hint=tr("wifi.kind_hint", lang))
+        if not kind:
+            return
+        name = self._ask("wifi.name_title", suggested_name(kind, ssid, lang, [p.name for p in self.profiles]),
+                         ssid=ssid)
+        if not name:
+            return
+        password = ""
+        if security != "open":
+            password = self._ask("wifi.password_title", secret=True, ssid=ssid,
+                                 hint=tr("wifi.password_hint", lang))
+            if not password:
+                return
+        if not self.guard():
+            return
+        priority = KIND_PRIORITY[kind]
+        self._keep_uuid = None
+        self._start("add", self._then_load(
+            lambda: self.manager.add(ssid, password, name, priority, security=security, hidden=hidden)),
+            tr("wifi.testing", lang, ssid=ssid))
 
     def done(self, result: int) -> None:
         self._timer.stop()

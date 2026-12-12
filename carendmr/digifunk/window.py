@@ -98,6 +98,9 @@ def tg_names_label(state, language: str) -> str:
     return f"{tr('tgnames_update', language)} ({detail})"
 
 
+WIFI_TICK_MS = 1000             # WLAN-Zustand: Ergebnis abholen (0.2.1.336)
+WIFI_REFRESH_SECONDS = 10.0    # … und so oft nmcli fragen
+WIFI_START_WAIT_MS = 45000     # nach dem Start so lange auf ein bekanntes WLAN warten (wie die Box)
 STATE_MAX_WIDTH = 440          # Statusleiste: Zustandstext höchstens so breit (0.2.1.282)
 LINK_MAX_WIDTH = 230           # Verbindungsampel
 
@@ -368,6 +371,14 @@ class DigiFunkWindow(QMainWindow):
         self.headset_ptt = HeadsetPtt(lambda: self.settings.settings.headset_ptt,
                                       lambda: bool(getattr(self._last_status, "transmitting", False)),
                                       self.ptt_down, self.ptt_up)
+        from carendmr.digifunk.menu_services import BackgroundJob
+        from carendmr.digifunk.wifi_profiles import WifiProfiles, WifiState
+
+        # WLAN-Profile (0.2.1.336): Zustand im Hintergrund, nie nmcli im Anzeigetakt
+        self.wifi = WifiProfiles()
+        self._wifi_state = WifiState()
+        self._wifi_job = BackgroundJob()
+        self._wifi_checked = 0.0
         from carendmr.digifunk.tx_noise import TxNoiseFilter
 
         # Rauschunterdrückung beim Senden (0.2.1.267): nur am Mikrofon des eigenen Backends
@@ -425,6 +436,13 @@ class DigiFunkWindow(QMainWindow):
             self._panel_timer = QTimer(self)
             self._panel_timer.timeout.connect(self.panel_tick)
             self._panel_timer.start(PANEL_MS)
+        self._wifi_timer: QTimer | None = None
+        if self.wifi.available():
+            self._wifi_timer = QTimer(self)
+            self._wifi_timer.timeout.connect(self.wifi_tick)
+            self._wifi_timer.start(WIFI_TICK_MS)
+            self.wifi_tick()
+            QTimer.singleShot(WIFI_START_WAIT_MS, self.check_wifi_at_start)
         self._tg_names_manual = False
         if self.tg_names is not None:
             try:
@@ -496,6 +514,10 @@ class DigiFunkWindow(QMainWindow):
         self.log_button.clicked.connect(lambda: self.trigger(Action.LOG_QSO))
         top.addWidget(self.log_button)
         top.addSpacing(8)
+        # WLAN-Balken vor der Uhr; antippen = Seite WLAN (0.2.1.336)
+        self.clock_label.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.clock_label.setToolTip(tr("wifi.tap_hint", self.language))
+        self.clock_label.mousePressEvent = lambda event: self.open_wifi()   # noqa: E731
         top.addWidget(self.clock_label)
         top.addWidget(self.menu_button)
         layout.addWidget(top_bar)
@@ -1538,7 +1560,9 @@ class DigiFunkWindow(QMainWindow):
                                   contacts_text=self.contacts_text,
                                   on_tg_names=self.update_tg_names if self.tg_names is not None else None,
                                   tg_names_text=self.tg_names_text,
-                                  stations=self.station_book(), on_station_switch=self.switch_station)
+                                  stations=self.station_book(), on_station_switch=self.switch_station,
+                                  wifi=self.wifi if self.wifi.available() else None,
+                                  wifi_guard=self.wifi_guard, wifi_state=self.wifi_state)
 
     def station_book(self):
         """Mehrere Stationen am Gerät (Konzept E7, 0.2.1.329)."""
@@ -2027,6 +2051,78 @@ class DigiFunkWindow(QMainWindow):
         self.refresh()
         return result == QDialog.DialogCode.Rejected
 
+    # ------------------------------------------------------------- WLAN (0.2.1.336)
+    def wifi_tick(self) -> None:
+        """Ergebnis der WLAN-Abfrage abholen, alle ``WIFI_REFRESH_SECONDS`` neu fragen."""
+        import time
+
+        done = self._wifi_job.take_result()
+        if done is not None and not done[2] and done[1] is not None:
+            self._wifi_state = done[1]
+        now = time.monotonic()
+        if now - self._wifi_checked >= WIFI_REFRESH_SECONDS and self._wifi_job.start("wifi", self.wifi.state):
+            self._wifi_checked = now
+
+    def wifi_state(self):
+        return self._wifi_state
+
+    def wifi_text(self, lang: str) -> tuple[str, str]:
+        """(Balken für die Statuszeile, Name für den Screenreader)."""
+        from carendmr.digifunk.wifi_profiles import signal_bars
+
+        state = self._wifi_state
+        if not self.wifi.available():
+            return "", ""
+        if not state.ssid:
+            return "✕", tr("wifi.status_none", lang)
+        name = state.profile or state.ssid
+        signal = f"{state.signal} %" if state.signal is not None else "?"
+        return signal_bars(state.signal), tr("wifi.status", lang, name=name, signal=signal)
+
+    def render_clock(self, lang: str) -> None:
+        bars, name = self.wifi_text(lang)
+        clock = datetime.now().strftime("%H:%M")
+        self.clock_label.setText(f"{bars}  {clock}" if bars else clock)
+        self.clock_label.setAccessibleName(f"{name}, {clock}" if name else clock)
+
+    def wifi_guard(self) -> bool:
+        """Vor einem WLAN-Wechsel: nicht beim Senden; bei Funkverbindung nachfragen."""
+        status = self._last_status
+        if status is not None and getattr(status, "transmitting", False):
+            self.show_message(tr("wifi.busy", self.language))
+            modal = QApplication.activeModalWidget()
+            if modal is not None and hasattr(modal, "show_message"):
+                modal.show_message(tr("wifi.busy", self.language))
+            return False
+        if status is not None and status.state in ("connected", "connecting"):
+            parent = QApplication.activeModalWidget() or self
+            return ConfirmDialog.ask(parent, self.language,
+                                     tr("wifi.confirm_switch", self.language, network=status.network.upper()))
+        return True
+
+    def open_wifi(self, start_new: bool = False) -> None:
+        from carendmr.digifunk import pages
+
+        if not self.wifi.available():
+            self.show_message(tr("wifi.missing", self.language))
+            return
+        if QApplication.activeModalWidget() is not None:
+            return
+        page = pages.WifiPage(self, self.language, self.wifi, guard=self.wifi_guard, start_new=start_new)
+        page.show_fullscreen_like(self)
+        page.exec()
+        self._wifi_checked = 0.0              # gleich neu fragen
+        self.refresh()
+
+    def check_wifi_at_start(self) -> None:
+        """45 s nach dem Start ohne Netz: „Kein bekanntes WLAN – Netz wählen?“ (wie die Box)."""
+        state = self._wifi_state
+        if state.connected or state.ssid or QApplication.activeModalWidget() is not None:
+            return
+        _log.info("Kein bekanntes WLAN nach dem Start – frage nach einem Netz")
+        if ConfirmDialog.ask(self, self.language, tr("wifi.ask_at_start", self.language)):
+            self.open_wifi(start_new=True)
+
     def device_mode_switch(self):
         """Schalter Gerätebetrieb (E11); teilt sich den Autostart mit der Seite System."""
         from carendmr.digifunk.device_mode import DeviceMode
@@ -2469,7 +2565,7 @@ class DigiFunkWindow(QMainWindow):
             self.state_label.setAccessibleDescription(hint)
         self.render_link(status, lang)
         self.render_record_button()
-        self.clock_label.setText(datetime.now().strftime("%H:%M"))
+        self.render_clock(lang)
         self.menu_button.setText(tr("menu", lang))
 
         channel = status.channel
@@ -2579,6 +2675,8 @@ class DigiFunkWindow(QMainWindow):
         if self.voice is not None:
             self.voice.close()
         self.night.stop()                  # Display wieder hell
+        if self._wifi_timer is not None:
+            self._wifi_timer.stop()
         self.feed_hub.stop()
         self.web_server.stop()
         if self.clip_player is not None:

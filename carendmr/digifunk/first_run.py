@@ -138,7 +138,22 @@ class FirstRunWizard(FocusDialog):
         hint = QLabel(self.t("setup.wifi_hint"))
         hint.setWordWrap(True)
         column.addWidget(hint)
+        # WLAN gleich hier wählen (0.2.1.336) – für den Verbindungstest der Station nötig
+        from carendmr.digifunk.wifi_profiles import WifiProfiles
+
+        self.wifi = WifiProfiles()
+        self.wifi_button = QPushButton(self.t("setup.wifi_button"))
+        self.wifi_button.clicked.connect(self.open_wifi)
+        self.wifi_button.setVisible(self.wifi.available())
+        column.addWidget(self.wifi_button)
         column.addStretch(1)
+
+    def open_wifi(self) -> None:
+        from carendmr.digifunk.pages import WifiPage
+
+        page = WifiPage(self, self.language, self.wifi)
+        page.show_fullscreen_like(self)
+        page.exec()
 
     def _build_station(self, column: QVBoxLayout) -> None:
         hint = QLabel(self.t("setup.station_hint"))

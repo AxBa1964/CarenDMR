@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.335
+# CarenDMR 0.2.1.336
+
+DigiFunk: WLAN wechseln und mehrere WLAN-Netze speichern (Zuhause, Handy-Hotspot, Ortsverband).
+
+Aus 0.2.1.335:
 
 DigiFunk: eigener Mikrofon-Pegel für das RJ45-Mikrofon (Menü → Klang), Bereich bis +30 dB.
 

@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.2.1.336 – DigiFunk: WLAN wechseln, mehrere WLAN-Profile (Zuhause, Handy, OV)
+
+- **Menü → Einstellungen → Einrichtung → „WLAN: Zuhause …“** (Wunsch Axel 12.12.): gespeicherte Netze mit
+  Anzeigename und Rangfolge, „Neues Netz …“ (Suche nach Signalstärke, auch verstecktes Netz), „Jetzt verbinden“,
+  „▲ Bevorzugen“/„▼ Weiter nach hinten“, „Ändern …“ (Name oder Kennwort), „Entfernen“.
+- **Neues Netz:** Art wählen (Zuhause, Ortsverband, Handy-Hotspot, Sonstiges) → Vorschlag für Name und Rang
+  (Zuhause vor OV vor Sonstiges vor Handy), Kennwort über die Bildschirmtastatur, dann **Testverbindung** – nur
+  wenn sie klappt, bleibt das Netz gespeichert. WPA2/WPA3 und offene Netze; 802.1X nur am Pi-Desktop.
+- **NetworkManager macht die Arbeit:** Profilname = Anzeigename, Rangfolge = `autoconnect-priority`; er verbindet
+  sich von selbst mit dem besten erreichbaren Netz. Kennwörter liegen nur im System, DigiFunk zeigt sie nie.
+  Der Einrichtungs-Hotspot der Box (Modus „ap“) erscheint nicht in der Liste.
+- **Funkbetrieb geschützt:** Während des Sendens kein Wechsel; bei Verbindung zu BrandMeister/YSF Rückfrage,
+  danach baut der Verbindungswächter neu auf.
+- **Statuszeile:** WLAN-Balken vor der Uhr (✕ = kein WLAN), Screenreader liest „WLAN Zuhause, Signal 70 %“;
+  antippen öffnet die WLAN-Seite. Abfrage alle 10 s im Hintergrund.
+- **Kein bekanntes WLAN** 45 s nach dem Start → „Jetzt ein Netz wählen?“ → gleich „Neues Netz …“.
+- **Ersteinrichtung:** Knopf „WLAN einrichten …“ auf der ersten Seite.
+- Ändert die Entscheidung vom 04.12. („WLAN über den Pi-Desktop“): seit dem Gerätebetrieb (E11) ist der Desktop
+  im Betrieb nicht zu sehen. Ohne sudo-Recht wiederholt DigiFunk einen abgelehnten nmcli-Aufruf mit `sudo -n`
+  (ob nötig, am Pi prüfen).
+- Neu: `carendmr/digifunk/wifi_profiles.py`; `carendmr/box/wifi.py` unverändert.
+- Tests: `tests/test_digifunk_wlan_021336.py`.
+
 ## 0.2.1.335 – DigiFunk: eigener Mikrofon-Pegel für das RJ45-Mikrofon, Bereich bis +30 dB
 
 - **Zwei Regler unter Menü → Klang** (Wunsch Axel 12.12.): „Mikrofon eingebaut“ (wie bisher, gespeichert im
