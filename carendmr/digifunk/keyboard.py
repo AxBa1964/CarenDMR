@@ -21,7 +21,7 @@ from PySide6.QtWidgets import (
 from carendmr.digifunk.i18n import tr
 from carendmr.digifunk.style import STYLE
 
-KEY_HEIGHT = 58
+KEY_HEIGHT = 46        # Pi 12.12.: bei 58 rutschten OK/Abbrechen unter den Rand (636 > 600 px)
 LETTER_ROWS = {
     "de": ("1234567890", "qwertzuiopü", "asdfghjklöä", "yxcvbnm-."),
     "en": ("1234567890", "qwertyuiop", "asdfghjkl", "zxcvbnm-."),

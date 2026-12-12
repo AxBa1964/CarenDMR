@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1.324 – DigiFunk: Eingabefenster passen aufs Display
+
+- **Eingabefenster passen auf 600 Pixel** (Pi 12.12.): Beim QRZ-Schlüssel lagen „OK“ und „Abbrechen“ unter dem
+  Bildrand – das Fenster brauchte 636 Pixel, das Display hat 600. Die Tasten der Bildschirmtastatur sind jetzt
+  mindestens 46 statt 58 Pixel hoch; sie wachsen weiter mit dem verfügbaren Platz. Alle Eingabefenster mit Hinweis
+  brauchen jetzt höchstens 576 Pixel.
+- Test: `tests/test_digifunk_eingabe_passt_021324.py` (prüft alle Hinweistexte).
+
 ## 0.2.1.323 – DigiFunk: QSO-Modus – Foto auch über http, Grund sichtbar
 
 - **QSO-Modus: Foto fehlte** (Pi 12.12., z. B. ZL1STAR – auf QRZ.com mit Bild):

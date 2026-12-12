@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.323
+# CarenDMR 0.2.1.324
+
+Bei Texteingaben (z. B. QRZ-Schlüssel) sind „OK“ und „Abbrechen“ wieder sichtbar.
+
+Aus 0.2.1.323:
 
 QSO-Modus lädt das Foto auch von http-Adressen und zeigt, warum es fehlt.
 
