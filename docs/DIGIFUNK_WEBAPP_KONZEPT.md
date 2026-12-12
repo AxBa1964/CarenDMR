@@ -141,7 +141,7 @@ im Katalog steht. Die Seiten am Gerät bleiben wie sie sind und können den Kata
 ## Offene Fragen an Axel
 
 1. Name „DigiFunk Studio“ – passt das?
-2. Welche Handfunk-Software hast du, damit ich deren Export als Erstes einlese (Anytone, OpenGD77,
+2. *(Antwort 12.12.: Anytone – Modell und Beispiel-Export fehlen noch)* Welche Handfunk-Software hast du, damit ich deren Export als Erstes einlese (Anytone, OpenGD77,
    Yaesu, andere)? Am besten eine Beispieldatei ins Repo legen (ohne persönliche Daten).
 3. TG-Wahl und Netzwechsel aus dem Browser erlauben, PTT nie – einverstanden?
 4. Die Karte im Logbuch braucht Kartenkacheln aus dem Internet (OpenStreetMap). Ist das in Ordnung,
