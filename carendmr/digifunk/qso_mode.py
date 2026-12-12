@@ -122,6 +122,21 @@ class CompassWidget(QWidget):
         painter.drawEllipse(center, 3.5, 3.5)
 
 
+class TapLabel(QLabel):
+    """Bild, das auf Antippen reagiert (Foto groß/klein, Wunsch 12.12.)."""
+
+    def __init__(self, text: str = "", on_tap=None) -> None:
+        super().__init__(text)
+        self.on_tap = on_tap
+
+    def mouseReleaseEvent(self, event) -> None:  # noqa: N802
+        if self.on_tap is not None and event.button() == Qt.MouseButton.LeftButton:
+            self.on_tap()
+            event.accept()
+            return
+        super().mouseReleaseEvent(event)
+
+
 class QsoPage(Page):
     """Vollbild „QSO mit …“ – bleibt offen, bis „QSO beenden“ gedrückt wird."""
 
@@ -141,7 +156,7 @@ class QsoPage(Page):
         content = QVBoxLayout()
         top = QHBoxLayout()
         top.setSpacing(18)
-        self.photo_label = QLabel(tr("qso.no_photo", language))
+        self.photo_label = TapLabel(tr("qso.no_photo", language), self.toggle_photo)
         self.photo_label.setObjectName("qsophoto")
         self.photo_label.setFixedSize(PHOTO_SIZE, PHOTO_SIZE)
         self.photo_label.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -199,6 +214,14 @@ class QsoPage(Page):
         self.log_button.setFocus()
 
         self._photo_shown = False
+        self.photo_pixmap: QPixmap | None = None
+        # Foto groß (0.2.1.326): liegt über der ganzen Seite, antippen = wieder klein
+        self.big_photo = TapLabel("", self.toggle_photo)
+        self.big_photo.setParent(self)
+        self.big_photo.setObjectName("qsobigphoto")
+        self.big_photo.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.big_photo.setAccessibleName(tr("qso.photo_big", language))
+        self.big_photo.hide()
         self.refresh()
         self._timer = QTimer(self)
         self._timer.timeout.connect(self.refresh)
@@ -297,12 +320,33 @@ class QsoPage(Page):
             return
         pixmap = QPixmap()
         if pixmap.loadFromData(data):
+            self.photo_pixmap = pixmap
             self.photo_label.setPixmap(pixmap.scaled(PHOTO_SIZE, PHOTO_SIZE, Qt.AspectRatioMode.KeepAspectRatio,
                                                      Qt.TransformationMode.SmoothTransformation))
         else:                                        # Bildformat, das Qt nicht lesen kann
             _log.info("QSO-Modus: Bild von %s nicht lesbar (%d Byte)", self.partner.callsign, len(data))
             self.photo_label.setText(tr("qso.photo_failed", self.language))
         self._photo_shown = True
+
+    def toggle_photo(self) -> bool:
+        """Foto bildschirmfüllend ein/aus; ohne geladenes Foto passiert nichts. True = jetzt groß."""
+        if self.big_photo.isVisible():
+            self.big_photo.hide()
+            return False
+        if self.photo_pixmap is None:
+            return False
+        self.big_photo.setGeometry(self.rect())
+        self.big_photo.setPixmap(self.photo_pixmap.scaled(self.big_photo.size(), Qt.AspectRatioMode.KeepAspectRatio,
+                                                          Qt.TransformationMode.SmoothTransformation))
+        self.big_photo.show()
+        self.big_photo.raise_()
+        return True
+
+    def resizeEvent(self, event) -> None:  # noqa: N802
+        super().resizeEvent(event)
+        if self.big_photo.isVisible():          # Vollbild nachträglich: Bild neu einpassen
+            self.big_photo.hide()
+            self.toggle_photo()
 
     def current_heard(self):
         try:

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.326 – DigiFunk: QSO-Modus – Foto antippen vergrößert
+
+- **QSO-Modus: Foto groß** (Wunsch 12.12.): Foto antippen → es füllt den Bildschirm (Seitenverhältnis bleibt,
+  schwarzer Rand); nochmal antippen → wieder klein. Ohne geladenes Foto passiert nichts. Funk, PTT, lauter/leiser
+  laufen weiter.
+- Tests in `tests/test_digifunk_qso_modus_021322.py` ergänzt.
+
 ## 0.2.1.325 – DigiFunk: Eingabefenster im Vollbild
 
 - **Eingabefenster im Vollbild** (Pi 12.12.): Trotz 0.2.1.324 war „OK“ unten noch leicht angeschnitten – die

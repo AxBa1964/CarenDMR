@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.325
+# CarenDMR 0.2.1.326
+
+Im QSO-Modus vergrößert Antippen das Foto auf den ganzen Bildschirm, nochmal antippen verkleinert.
+
+Aus 0.2.1.325:
 
 Texteingaben öffnen im Vollbild, „OK“ ist nicht mehr angeschnitten.
 

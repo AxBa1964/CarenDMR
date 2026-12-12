@@ -155,6 +155,7 @@ TEXTS: dict[str, dict[str, str]] = {
     "qso.no_photo": {"de": "kein Foto", "en": "no photo"},
     "qso.photo_loading": {"de": "Foto wird geladen …", "en": "loading photo …"},
     "qso.photo_failed": {"de": "Foto nicht ladbar", "en": "photo not loadable"},
+    "qso.photo_big": {"de": "Foto groß – antippen zum Verkleinern", "en": "large photo – tap to shrink"},
     "qso.no_qrz": {"de": "Mehr Angaben mit QRZ.com-Abfrage (Logbuch-Einstellungen).", "en": "More details with QRZ.com lookup (logbook settings)."},
     "qso.no_locator": {"de": "eigener Locator fehlt", "en": "own locator missing"},
     "qso.no_direction": {"de": "Richtung unbekannt", "en": "direction unknown"},

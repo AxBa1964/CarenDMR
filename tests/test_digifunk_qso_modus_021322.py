@@ -276,3 +276,53 @@ def test_unreadable_image_does_not_crash(qt):  # noqa: F811
 
     page = make_page(Info())
     assert page.photo_label.text() == "Foto nicht ladbar"
+
+
+# ------------------------------------------------------------------ 0.2.1.326: Foto groß
+def _png_bytes(width=120, height=90):
+    from PySide6.QtCore import QBuffer, QByteArray
+    from PySide6.QtGui import QColor, QPixmap
+
+    pixmap = QPixmap(width, height)
+    pixmap.fill(QColor("#806040"))
+    data = QByteArray()
+    buffer = QBuffer(data)
+    buffer.open(QBuffer.OpenModeFlag.WriteOnly)
+    pixmap.save(buffer, "PNG")
+    return bytes(data)
+
+
+def test_tap_photo_toggles_fullscreen(qt):  # noqa: F811
+    from PySide6.QtCore import QPointF, Qt
+    from PySide6.QtGui import QMouseEvent
+    from PySide6.QtWidgets import QApplication
+
+    image = _png_bytes()
+
+    class Info(FakeInfo):
+        def photo(self, _call):
+            return image
+
+    page = make_page(Info())
+    page.resize(1024, 600)
+    page.show()
+    QApplication.processEvents()
+    assert page.photo_pixmap is not None and not page.big_photo.isVisible()
+
+    def tap(widget):
+        for kind in (QMouseEvent.Type.MouseButtonPress, QMouseEvent.Type.MouseButtonRelease):
+            QApplication.sendEvent(widget, QMouseEvent(kind, QPointF(5, 5), QPointF(5, 5), Qt.MouseButton.LeftButton,
+                                                       Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier))
+
+    tap(page.photo_label)
+    assert page.big_photo.isVisible() and page.big_photo.geometry() == page.rect()
+    shown = page.big_photo.pixmap()
+    assert shown.height() == page.height() or shown.width() == page.width()     # füllt den Schirm
+    tap(page.big_photo)
+    assert not page.big_photo.isVisible()
+    page.close()
+
+
+def test_tap_without_photo_does_nothing(qt):  # noqa: F811
+    page = make_page()
+    assert page.toggle_photo() is False and not page.big_photo.isVisible()

@@ -116,6 +116,7 @@ QPushButton#qsobutton { background: rgba(0, 0, 0, 60); color: #ffffff; font-size
                         padding: 2px 14px; }
 QPushButton#qsobutton:pressed { background: rgba(0, 0, 0, 120); }
 QLabel#qsophoto { background: #1e2530; border: 2px solid #4a6a8a; border-radius: 10px; color: #8a94a0; }
+QLabel#qsobigphoto { background: #000000; }
 QLabel#qsocall { font-size: 40px; font-weight: bold; color: #ffffff; }
 QLabel#qsoname { font-size: 26px; color: #e8edf2; }
 QLabel#qsoextra { color: #c8d0da; }
