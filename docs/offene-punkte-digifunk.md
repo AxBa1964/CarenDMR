@@ -46,7 +46,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
-Offen aus YSF: VW-Empfang.
+Keine offenen Fehler.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
@@ -156,3 +156,6 @@ Vom Nutzer auf später verschoben – bei „offene Punkte“ nicht aufzählen, 
 - [ ] **Desktop-Symbol fragt nach** (06.12., 0.2.1.254): „Execute / Execute in Terminal / Open / Cancel“;
       „Execute“ startet. Kommt von `pcmanfm-pi`, auch ohne Ausführbar-Recht. Weg vielleicht `quick_exec`
       (libfm) – gilt aber für alle Dateien; am Pi erst prüfen, ob es die Einstellung gibt.
+- [ ] **YSF VW-Empfang (Vollrate, IMBE)** (12.12.): VW-Rahmen werden erkannt und angesagt, aber nicht abgespielt –
+      MD380-Codec kann nur AMBE+2 (DN). Bräuchte eigenen IMBE-Decoder (Herkunft/Lizenz prüfen). Aufnehmen, wenn VW
+      im Betrieb tatsächlich auftaucht (Ansage beim Empfang). Details `docs/YSF.md`.

@@ -121,4 +121,4 @@ cd C:\ABDevelop\CarenDMR
 
 ## Nächste Schritte
 
-Einbau in die Box (Netzwechsel), VW-Empfang (IMBE). YSF Direct zu BrandMeister gestrichen (Axel 12.12.: wird nicht vermisst, macht es nur komplizierter; bei Bedarf neu aufnehmen). Offene Punkte: `docs/offene-punkte.md`, Abschnitt „5. YSF/C4FM“.
+Einbau in die Box (Netzwechsel). VW-Empfang (IMBE) zurückgestellt (Axel 12.12.: erst, wenn VW im Betrieb auftaucht). YSF Direct zu BrandMeister gestrichen (Axel 12.12.: wird nicht vermisst, macht es nur komplizierter; bei Bedarf neu aufnehmen). Offene Punkte: `docs/offene-punkte.md`, Abschnitt „5. YSF/C4FM“.
