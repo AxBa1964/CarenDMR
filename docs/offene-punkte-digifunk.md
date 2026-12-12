@@ -52,12 +52,12 @@ Offen aus YSF: YSF Direct zu BrandMeister prüfen, YSF für Logbuch/Aufnahme/Mit
 - [ ] **Sprachassistent, später (06.12.):** Befehle nach dem Pi-Test erweitern; openWakeWord nur bei vielen Fehlauslösungen.
 - [ ] **Mehrere Stationen am Gerät umschaltbar (Konzept E7, Axel 12.12. will umsetzen):** z. B. Funkpaar an einem Gerät.
       **Vorschlag Ort (Entscheidung offen):** Menü → Einstellungen → Einrichtung, oberster Knopf „Station: DK7EE
-      (2632198) …“ → Seite „Stationen“ (Liste, aktive mit Haken; Neu / Ändern / Löschen / „Diese Station nehmen“).
+      (DMR-ID) …“ → Seite „Stationen“ (Liste, aktive mit Haken; Neu / Ändern / Löschen / „Diese Station nehmen“).
       Schnell: Rufzeichen in der Statuszeile antippen → Auswahl; frei belegbare Taste „Station wechseln“; Sprache
       „Hey Digi, Station …“ später. Wechsel nur ohne Senden, mit Rückfrage, danach Neuanmeldung bei BM (und YSF).
       **Je Station:** Rufzeichen, DMR-ID, Hotspot-Kennwort, Locator, YSF-Rufzeichen, QRZ-Schlüssel, eigene ADIF-Datei.
       **Gemeinsam:** Audio, Tasten, Anzeige, Server. Offen: Meine Gruppen/Funkfreunde/Ausguck je Station oder gemeinsam?
-      Test mit einem Rufzeichen: DK7EE zweimal mit verschiedenem ID-Zusatz (z. B. 263219801 / 263219802, BM erlaubt das).
+      Test mit einem Rufzeichen: DK7EE zweimal mit verschiedenem ID-Zusatz (DMR-ID + 01 / + 02; BM erlaubt solche Zusätze).
 
 ## 4. Tischaufbau und Hardware
 
