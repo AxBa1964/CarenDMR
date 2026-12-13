@@ -81,6 +81,24 @@ def split_terse(line: str) -> list[str]:
     return fields
 
 
+_NETPLAN = re.compile(r"^netplan-[^-]+-(.+)$")
+
+
+def display_name(name: str, ssid: str = "") -> str:
+    """Anzeigename eines Profils (0.2.1.340).
+
+    Richtet man das WLAN schon beim Bespielen der Karte ein (Raspberry Pi Imager),
+    heißt das Profil „netplan-wlan0-Minimaus24“ – zu lang für die Anzeige (Pi 13.12.:
+    „Zurück“ rutschte aus dem Bild). Solche technischen Namen zeigt DigiFunk als
+    Netznamen; umbenennen geht mit „Ändern …“.
+    """
+    text = str(name or "")
+    found = _NETPLAN.match(text)
+    if found:
+        return ssid or found.group(1)
+    return text or ssid
+
+
 def signal_bars(signal: int | None) -> str:
     """Signal 0–100 → „▂“ … „▂▄▆█“ (leer = kein WLAN)."""
     if signal is None:
@@ -176,7 +194,7 @@ class WifiProfiles:
                     ssid = fields[1]
                     signal = int(fields[2]) if fields[2].isdigit() else None
                     break
-            profile = next((p.name for p in self._profile_rows() if p.active), "") if ssid else ""
+            profile = next((display_name(p.name, ssid) for p in self._profile_rows() if p.active), "") if ssid else ""
         except WifiError:
             return WifiState()
         return WifiState(general.startswith("connected"), ssid, signal, profile)
@@ -209,7 +227,7 @@ class WifiProfiles:
             if details.get(f"{WIFI_TYPE}.mode", "infrastructure") == "ap":
                 continue                      # Hotspot der Box / „CarenDMR-Setup“
             ssid = details.get(f"{WIFI_TYPE}.ssid", "")
-            result.append(WifiProfile(row.uuid, row.name, ssid, row.priority, row.active,
+            result.append(WifiProfile(row.uuid, display_name(row.name, ssid), ssid, row.priority, row.active,
                                       row.active or ssid in seen))
         result.sort(key=lambda p: (-p.priority, p.name.lower()))
         return result

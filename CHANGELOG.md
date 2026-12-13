@@ -1,5 +1,33 @@
 # Changelog
 
+## 0.2.1.340 – DigiFunk nach dem Pi-Test 13.12.: WLAN-Seite passt wieder, Symbole vor allen Knöpfen, Einrichtung in Gruppen, Update holt DigiFunk-Pakete, „digifunk.local“ kommt nach WLAN-Wechsel zurück
+
+- **WLAN-Seite – „Zurück“ halb abgeschnitten (Ursache von Axel gefunden):** Die Zeile „Verbunden mit
+  „netplan-wlan0-Minimaus24“ (Minimaus24)“ brach um und schob die Seite über 600 px. Solche technischen Namen, die
+  das Pi-System beim Einrichten mit dem Raspberry Pi Imager vergibt, zeigt DigiFunk jetzt als Netznamen
+  („Minimaus24“) – am Gerät, in der Statuszeile und im Studio. Ist der Name gleich dem Netznamen, fällt die Klammer
+  weg. Die Zeile bleibt einzeilig, zu lange Namen werden mit „…“ gekürzt. Meldungen oben auf jeder Menüseite
+  höchstens zwei Zeilen.
+- **WLAN-Seite – Knöpfe paarweise** (Vorschlag Axel): „Bevorzugen | Nach hinten“ und „Ändern … | Entfernen“
+  nebeneinander, 4 statt 6 Zeilen; Pfeil-Symbole statt ▲/▼.
+- **WLAN-Seite – kein falsches „kein WLAN“ mehr beim Öffnen:** bis zum ersten Ergebnis steht „WLAN wird gelesen –
+  einen Moment …“, Knöpfe gesperrt. Die gespeicherten Netze kommen jetzt sofort, die Suche nach Netzen in
+  Reichweite läuft danach.
+- **Symbole vor allen Knöpfen** (Wunsch Axel): rund 20 Knöpfe hatten keins, u. a. „WLAN: …“, „Station: …“,
+  „Handy oder PC koppeln“, „Kontakte/TG-Liste aktualisieren“, „Neues Netz …“, „Jetzt verbinden“, „QSO löschen“.
+  Neue Symbole WLAN, QR-Code, Station. Ein Test prüft jetzt alle Knöpfe der Menüseiten.
+- **Einstellungen → Einrichtung in Gruppen** wie am Handy: Verbindungen (WLAN, Web-Verwaltung, Koppeln,
+  Kennwort) · Station und BrandMeister (Station, Standort, Serverwechsel) · Daten aktualisieren (Kontakte,
+  TG-Liste) · Neu beginnen (Ersteinrichtung, zuletzt). Leere Gruppen werden ausgeblendet.
+- **Fehler: Update am Gerät installierte neue DigiFunk-Pakete nicht** (darum fehlte `segno` → kein QR-Code). Nach
+  jedem Update läuft jetzt auch `pip install -r requirements-digifunk.txt` (schnell, wenn alles da ist).
+  `carendmr/box/` bleibt unverändert.
+- **Fehler: „digifunk.local“ nach WLAN-Wechsel weg** (Pi 13.12.: avahi meldete „Host name conflict“ und blieb bei
+  `digifunk-2.local`). DigiFunk prüft den gemeldeten Namen nach dem Start, nach jedem WLAN-Wechsel und alle
+  10 Minuten (Prozesstitel von avahi oder D-Bus, ohne Rechte) und startet avahi bei Abweichung neu (`systemctl`,
+  sonst `sudo -n`), höchstens dreimal je Stunde. Hilft das nicht (zweites Gerät gleichen Namens), meldet das Gerät
+  den tatsächlichen Namen und zeigt ihn bei den Adressen an.
+
 ## 0.2.1.339 – DigiFunk Studio, Stufe 3: Logbuch mit Statistik und Karte, Aufnahmen, Abgleich mit dem Desktop, Befehle mit Strg+K – und das Tastenbild wie die echte Front
 
 - **Logbuch:** alle geloggten QSOs (DMR und YSF) als Tabelle – Suche über Rufzeichen, Name, Ort, Land und TG,

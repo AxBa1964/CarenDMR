@@ -667,6 +667,8 @@ class Page(FocusDialog):
         self.message_label = QLabel()
         self.message_label.setObjectName("message")
         self.message_label.setWordWrap(True)
+        # Höchstens zwei Zeilen: eine lange Meldung darf die Seite nie über den Bildschirm schieben (0.2.1.340)
+        self.message_label.setMaximumHeight(2 * self.message_label.fontMetrics().lineSpacing() + 4)
         self.header = page_header(self.TILE, self.title_label, self.message_label)
         outer.addWidget(self.header)
         # Inhalt in eigenem Bereich: Knöpfe darin stehen linksbündig (Symbol, dann Text;
@@ -697,6 +699,8 @@ class Page(FocusDialog):
         Vorher blieb die letzte Meldung stehen („wird an QRZ.com gesendet …“), obwohl alles
         längst erledigt war. Lange Texte bleiben etwas länger (Lesezeit).
         """
+        self.message_label.ensurePolished()        # Schrift aus dem Stil, dann zwei Zeilen messen
+        self.message_label.setMaximumHeight(2 * self.message_label.fontMetrics().lineSpacing() + 4)
         self.message_label.setText(text)
         if not text:
             return

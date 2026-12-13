@@ -82,9 +82,18 @@ KEY_ICONS: dict[str, str] = {
     "guard.alert_on": "bell", "guard.alert_off": "bell", "guard.home_on": "home", "guard.home_off": "home",
     "guard.speech_on": "voice", "guard.speech_off": "voice",
     "spec.confirm_on": "question", "spec.confirm_off": "question",
+    # 0.2.1.340 (Wunsch Axel 13.12.): jeder Knopf mit Symbol – so erkennt man ihn als Knopf
+    "set.wifi": "wifi", "set.wifi_none": "wifi", "setup.wifi_button": "wifi", "wifi.add": "add",
+    "wifi.connect": "wifi", "wifi.up": "up", "wifi.down": "down", "wifi.edit": "edit", "wifi.remove": "delete",
+    "set.stations": "station", "set.stations_none": "station", "stn.use": "ok", "stn.add": "add",
+    "stn.edit": "edit", "stn.remove": "delete", "set.web_pair": "qr", "pair.new": "reset",
+    "set.led": "monitor", "contacts_update": "download", "tgnames_update": "download",
+    "page.packages": "box", "pkg.folder": "folder", "friends.add": "add",
+    "friends.notify_on": "bell", "friends.notify_off": "bell", "log.delete": "delete",
+    "log.qrz_key_set": "key", "rec.clips": "replay", "kbd.show": "keyboard", "audio.mic_stop": "cancel",
 }
 DANGER = {"sys.shutdown", "sys.reboot", "quit", "delete", "fav.remove", "pkg.remove", "rnd.remove",
-          "clip.remove"}
+          "clip.remove", "log.delete"}
 PRIMARY = {"ok", "yes", "fav.select", "log.log", "rnd.save", "clip.play"}
 TOGGLES = {
     "autostart.on", "autostart.off", "device.on", "device.off", "audio.agc_on", "audio.agc_off",

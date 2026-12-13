@@ -1374,8 +1374,9 @@ class SettingsPage(Page):
     SECTIONS = {
         "assist": ("voice_button", "wake_button", "echo_button", "feedback_button", "voice_hint", "state_label"),
         "display": ("language_button", "night_button", "led_button"),
-        "setup": ("wifi_button", "stations_button", "setup_button", "contacts_button", "tg_names_button", "position_button", "position_hint", "server_button",
-                  "server_hint", "web_button", "web_pair_button", "web_password_button", "web_label"),
+        "setup": ("wifi_button", "web_button", "web_pair_button", "web_password_button", "web_label",
+                  "stations_button", "position_button", "position_hint", "server_button", "server_hint",
+                  "contacts_button", "tg_names_button", "setup_button"),
         "operation": ("tx_warning_button", "tx_limit_label", "min_call_button", "blocklist_button"),
     }
     ALL_WIDGETS = ("language_button", "voice_button", "wake_button", "echo_button", "feedback_button",
@@ -1383,6 +1384,16 @@ class SettingsPage(Page):
                    "night_button", "led_button", "blocklist_button", "watch_button", "web_button", "web_password_button",
                    "web_pair_button", "web_label", "bluetooth_button", "position_button", "position_hint", "server_button",
                    "server_hint", "setup_button", "contacts_button", "stations_button", "wifi_button")
+
+    # Gruppen mit Überschrift wie am Handy (Wunsch Axel 13.12., 0.2.1.340); Reihenfolge = SECTIONS
+    GROUPS = {
+        "setup": (("grp.connect", ("wifi_button", "web_button", "web_pair_button", "web_password_button",
+                                   "web_label")),
+                  ("grp.station", ("stations_button", "position_button", "position_hint", "server_button",
+                                   "server_hint")),
+                  ("grp.data", ("contacts_button", "tg_names_button")),
+                  ("grp.restart", ("setup_button",))),
+    }
 
     def _apply_section(self, column) -> None:
         """Einträge einer Kachel in deren Reihenfolge zeigen, alle anderen verbergen."""
@@ -1395,8 +1406,32 @@ class SettingsPage(Page):
                 widget.setVisible(False)
                 self._hidden.add(id(widget))
             column.removeWidget(widget)
-        for index, name in enumerate(shown):
-            column.insertWidget(index, getattr(self, name))
+        groups = self.GROUPS.get(self.section)
+        if not groups:
+            for index, name in enumerate(shown):
+                column.insertWidget(index, getattr(self, name))
+            return
+        self.group_frames: dict[str, QFrame] = {}
+        for index, (title, names) in enumerate(groups):
+            frame = QFrame()
+            frame.setObjectName("group")
+            box = QVBoxLayout(frame)
+            box.setContentsMargins(12, 8, 12, 12)
+            box.setSpacing(8)
+            label = QLabel(tr(title, self.language))
+            label.setObjectName("grouptitle")
+            box.addWidget(label)
+            for name in names:
+                box.addWidget(getattr(self, name))
+            column.insertWidget(index, frame)
+            self.group_frames[title] = frame
+
+    def _update_groups(self) -> None:
+        """Gruppe ohne sichtbaren Eintrag ausblenden (z. B. ohne Stationen und Serverwechsel)."""
+        for title, names in self.GROUPS.get(self.section, ()):
+            frame = getattr(self, "group_frames", {}).get(title)
+            if frame is not None:
+                frame.setVisible(any(not getattr(self, name).isHidden() for name in names))
 
     def _first_visible(self) -> QWidget:
         names = self.SECTIONS.get(self.section, ()) if self.section else ("language_button",)
@@ -1635,6 +1670,7 @@ class SettingsPage(Page):
         self.watch_button.setFocus()
 
     def update_texts(self) -> None:
+        self._update_groups()
         current = self.settings.settings
         lang = self.language
         if self.contacts_text is not None:
@@ -3007,6 +3043,7 @@ class BluetoothPage(Page):
         name, result, error = done
         lang = self.language
         if error:
+            self.loaded = True
             self.state_label.setText(error)
         elif name in ("list", "scan", "remove"):
             self.devices = list(result or [])
@@ -3080,6 +3117,12 @@ class BluetoothPage(Page):
 HIDDEN_CHOICE = "\x00hidden"     # Auswahl „Verstecktes Netz …“ (kein echter Netzname)
 
 
+def short_text(text: str, limit: int) -> str:
+    """Text auf ``limit`` Zeichen kürzen, mit „…“ (0.2.1.340)."""
+    text = str(text or "")
+    return text if len(text) <= limit else text[:limit - 1].rstrip() + "…"
+
+
 def wifi_profile_text(profile, index: int, language: str, signal: int | None = None) -> str:
     """„1. Zuhause · FritzBox · ✓ verbunden ▂▄▆“ für die Liste der gespeicherten Netze."""
     from carendmr.digifunk.wifi_profiles import signal_bars
@@ -3090,7 +3133,8 @@ def wifi_profile_text(profile, index: int, language: str, signal: int | None = N
         where = tr("wifi.state_in_range", language)
     else:
         where = "–"
-    name = profile.name if profile.name == profile.ssid else f"{profile.name} · {profile.ssid}"
+    name = (short_text(profile.name, 30) if profile.name == profile.ssid or not profile.ssid
+            else f"{short_text(profile.name, 20)} · {short_text(profile.ssid, 20)}")
     return f"{index + 1}. {name} · {where}"
 
 
@@ -3128,9 +3172,11 @@ class WifiPage(Page):
         self.selected: int | None = None
         self._start_new = start_new
         left = QVBoxLayout()
-        self.current_label = QLabel()
-        self.current_label.setWordWrap(True)
+        self.current_label = QLabel()          # immer einzeilig (0.2.1.340: lange Namen schoben „Zurück“ raus)
+        self.current_label.setWordWrap(False)
+        self.current_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
         left.addWidget(self.current_label)
+        self.loaded = False                    # erst nach dem ersten Ergebnis „kein WLAN“ zeigen
         self.list_area, self.list_column = make_scroll(left)
         self.state_label = QLabel()
         self.state_label.setWordWrap(True)
@@ -3153,9 +3199,14 @@ class WifiPage(Page):
         self.remove_button.clicked.connect(self.remove_current)
         self.add_button = QPushButton(tr("wifi.add", language))
         self.add_button.clicked.connect(self.add_network)
-        for widget in (self.add_button, self.connect_button, self.up_button, self.down_button,
-                       self.edit_button, self.remove_button):
-            side.addWidget(widget)
+        # Paarweise nebeneinander (Wunsch Axel 13.12., 0.2.1.340): 4 statt 6 Zeilen
+        side.addWidget(self.add_button)
+        side.addWidget(self.connect_button)
+        for pair in ((self.up_button, self.down_button), (self.edit_button, self.remove_button)):
+            row = QHBoxLayout()
+            for widget in pair:
+                row.addWidget(widget, 1)
+            side.addLayout(row)
         side.addStretch(1)
         self.body.addLayout(side, 2)
         self.list_buttons: list[QPushButton] = []
@@ -3164,7 +3215,8 @@ class WifiPage(Page):
         self._timer.start(JOB_POLL_MS)
         self.rebuild()
         if manager.available():
-            self._start("list", lambda: self.load(rescan=True), tr("wifi.loading", language))
+            # Gespeicherte Netze sofort (ohne Neusuche), Netze in Reichweite danach (0.2.1.340)
+            self._start("list", self.load, "")
         else:
             self.state_label.setText(tr("wifi.missing", language))
         self.add_button.setFocus()
@@ -3228,10 +3280,16 @@ class WifiPage(Page):
         self.state_label.setText(tr(key, lang) if key else "")
         if key:
             self.show_message(tr(key, lang))
+        first = not self.loaded
+        self.loaded = True
         self.rebuild()
+        if first and self.back_button.hasFocus():
+            self.add_button.setFocus()
         if name == "list" and self._start_new:
             self._start_new = False
             self.add_network()
+        elif name == "list" and first:
+            self._start("rescan", lambda: self.load(rescan=True), tr("wifi.loading", lang))
 
     # ------------------------------------------------------------ Anzeige
     def rebuild(self) -> None:
@@ -3245,10 +3303,20 @@ class WifiPage(Page):
             if widget is not None:
                 widget.setParent(None)
         active = next((p for p in self.profiles if p.active), None)
-        self.current_label.setText(
-            tr("wifi.current", self.language, name=active.name, ssid=active.ssid) if active is not None
-            else tr("wifi.current_none", self.language))
-        if not self.profiles:
+        if not self.loaded and self.manager.available():
+            text = tr("wifi.reading", self.language)
+        elif active is None:
+            text = tr("wifi.current_none", self.language)
+        elif active.name == active.ssid or not active.ssid:
+            text = tr("wifi.current_same", self.language, name=short_text(active.name, 40))
+        else:
+            text = tr("wifi.current", self.language, name=short_text(active.name, 24),
+                      ssid=short_text(active.ssid, 24))
+        self.current_label.setText(text)
+        self.current_label.setAccessibleName(text)
+        if not self.loaded and self.manager.available():
+            pass                                # „WLAN wird gelesen …“ steht oben, Liste bleibt leer
+        elif not self.profiles:
             label = QLabel(tr("wifi.none", self.language))
             label.setWordWrap(True)
             self.list_column.addWidget(label)
@@ -3276,7 +3344,7 @@ class WifiPage(Page):
 
     def update_buttons(self) -> None:
         busy = self.job.running
-        usable = self.manager.available()
+        usable = self.manager.available() and self.loaded
         current = self._current()
         some = current is not None and not busy
         self.add_button.setEnabled(usable and not busy)

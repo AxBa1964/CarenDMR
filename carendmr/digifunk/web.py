@@ -597,9 +597,13 @@ class WebServer:
             server.server_close()
 
 
-def addresses(port: int) -> list[str]:
-    """Adressen für die Anzeige am Gerät (Name.local und IPv4 des Heimnetzes)."""
-    found = [f"http://{socket.gethostname()}.local:{port}"]
+def addresses(port: int, mdns_name: str = "") -> list[str]:
+    """Adressen für die Anzeige am Gerät (Name.local und IPv4 des Heimnetzes).
+
+    ``mdns_name``: der Name, den avahi tatsächlich meldet (z. B. ``digifunk-2.local``
+    nach einem Namenskonflikt, 0.2.1.340); leer = Gerätename.
+    """
+    found = [f"http://{mdns_name or socket.gethostname() + '.local'}:{port}"]
     try:
         probe = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         try:

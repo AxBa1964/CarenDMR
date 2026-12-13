@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.339
+# CarenDMR 0.2.1.340
+
+DigiFunk: WLAN-Seite passt wieder aufs Display, Symbole vor allen Knöpfen, Einrichtung in Gruppen, das Update holt die DigiFunk-Pakete und „digifunk.local“ kommt nach einem WLAN-Wechsel zurück.
+
+Aus 0.2.1.339:
 
 DigiFunk Studio Stufe 3: Logbuch mit Statistik und Karte, Aufnahmen im Browser abspielen, Gruppen mit CarenDMR Desktop abgleichen, Befehle mit Strg+K und das Tastenbild wie die echte Front.
 

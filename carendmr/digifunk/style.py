@@ -110,6 +110,9 @@ QWidget#body QPushButton[center="true"] { text-align: center; padding-left: 14px
 QPushButton[role="toggle"] { padding-right: 76px; }
 QLabel#switch { background: transparent; }
 QLabel#section { font-size: 17px; font-weight: bold; color: #9fb4c8; padding: 4px 2px 0 2px; }
+QFrame#group { background: #181d24; border: 2px solid #2a3440; border-radius: 14px; }
+QFrame#group QLabel { background: transparent; }
+QLabel#grouptitle { font-size: 19px; font-weight: bold; color: #9fc4e8; padding: 0 4px; }
 QFrame#powerbar QPushButton { font-size: 18px; padding: 4px 8px; }
 QPushButton#qsobutton { background: rgba(0, 0, 0, 60); color: #ffffff; font-size: 22px; font-weight: bold;
                         border: 2px solid #c8f0d2; border-radius: 10px; min-height: 40px; min-width: 96px;

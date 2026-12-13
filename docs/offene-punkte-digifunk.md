@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
-Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 12.12.2026,
-Version 0.2.1.339. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 13.12.2026,
+Version 0.2.1.340. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
 `docs/DIGIFUNK_PI_EINRICHTUNG.md`, Entscheidungen in `docs/DECISIONS.md` (ADR-0021).
@@ -14,6 +14,11 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 ## 1. Pi-Tests (Nutzer)
 
+- [ ] **0.2.1.340 Pi-Test 13.12.:** WLAN-Seite: „Verbunden mit „Minimaus24““ (ohne netplan-…), „Zurück“ ganz zu
+      sehen, Knöpfe paarweise; beim Öffnen „WLAN wird gelesen – einen Moment …“ statt „kein WLAN“? Symbole vor allen
+      Knöpfen (sonst Seite und Knopf melden)? Einstellungen → Einrichtung in vier Gruppen? WLAN auf Hotspot und zurück
+      → nach etwa 10 s geht `digifunk.local` wieder (sonst `journalctl -u avahi-daemon -n 20`)? Nächstes Update über
+      Menü → System meldet ggf. „DigiFunk-Pakete nachinstalliert“.
 - [ ] **0.2.1.339 Studio Stufe 3:** Logbuch → Tabelle: QSOs da (DMR und YSF), Suche/Sortieren, ein QSO löschen
       (QRZ-Häkchen nur, wenn bei QRZ.com)? Statistik plausibel? Karte: Kacheln erscheinen, Stationen nach und nach
       (QRZ.com), Haus = eigener Standort? Aufnahmen: abspielen und spulen, Textmarken laden? PC-Abgleich: am Desktop
@@ -70,65 +75,10 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
-- [ ] **Update am Gerät installiert neue DigiFunk-Pakete nicht (13.12.):** Das Update (Menü → System) nutzt den
-      Updater der Box und installiert nur `requirements-box.txt` nach, nicht `requirements-digifunk.txt`. Darum
-      fehlte nach dem Update `segno` → kein QR-Code beim Koppeln (Code geht). Abhilfe von Hand:
-      `.venv/bin/python -m pip install -r requirements-digifunk.txt`. Korrektur: `SystemPanel`
-      (`carendmr/digifunk/menu_services.py`) soll bei Änderung auch `requirements-digifunk.txt` installieren –
-      ohne `carendmr/box/` zu ändern (eigene Unterklasse oder Parameter nur in DigiFunk).
-
-- [ ] **Nach WLAN-Wechsel ist „digifunk.local“ nicht mehr erreichbar (Pi 13.12., Axel):** WLAN Minimaus24 →
-      Handy-Hotspot → zurück. Studio über die IP (`http://192.168.68.86:8090/studio`) geht, Server wartet auf
-      0.0.0.0:8090, `ping digifunk.local` am PC findet den Namen nicht. **Ursache belegt** (`journalctl -u
-      avahi-daemon`, 08:05:18): beim Wiederverbinden „Host name conflict, retrying with digifunk-2“ → „Host name is
-      digifunk-2.local“. avahi hält beim Netzwechsel die eigene, noch nachhallende Meldung für ein fremdes Gerät
-      (bekanntes avahi-Verhalten) und bleibt dann bei `digifunk-2.local`. Abhilfe von Hand:
-      `sudo systemctl restart avahi-daemon` – **von Axel bestätigt, danach geht digifunk.local wieder**. Korrektur: DigiFunk prüft nach jedem WLAN-Wechsel (und beim Start, dann
-      selten im Hintergrund) den gemeldeten Namen über D-Bus (`org.freedesktop.Avahi.Server.GetHostNameFqdn`, ohne
-      Rechte); weicht er vom Gerätenamen ab (`…-2.local`), avahi neu starten (`sudo -n systemctl restart
-      avahi-daemon`, wie bei nmcli) und erneut prüfen, höchstens wenige Versuche. Geht es trotzdem nicht: am Gerät
-      den tatsächlichen Namen anzeigen. Zusätzlich Kopplung/QR-Code und Anzeige „Im Browser öffnen“ immer auch mit
-      IP-Adresse. Tests mit vorgetäuschten Aufrufen.
+(zurzeit keine)
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **WLAN-Seite: „Zurück“ halb abgeschnitten (Pi 13.12., Axel):** **Ursache gefunden (Axel):** die Zeile über der
-      Liste „Verbunden mit „netplan-wlan0-Minimaus24“ (Minimaus24)“ ist zu lang, bricht in zwei Zeilen um → Seite höher
-      als 600 px. Mit dem kurzen Hotspot-Namen passt sie. Den Namen „netplan-wlan0-…“ hat das Pi-System beim ersten
-      Einrichten (Raspberry Pi Imager) vergeben, nicht DigiFunk (Text `wifi.current`, `WifiPage.rebuild()` in
-      `pages.py`). Korrektur: (1) technische Namen „netplan-<Gerät>-<Netz>“ überall (Zeile, Liste, Studio) nur als
-      Netzname zeigen, und den Netznamen in Klammern weglassen, wenn er gleich ist; (2) die Zeile bleibt einzeilig
-      (zu lange Namen mit „…“ gekürzt); (3) Seiten generell nie höher als der Bildschirm (`Page` in `dialogs.py`);
-      (4) Vorschlag Axel: Knöpfe paarweise nebeneinander, „▲ Bevorzugen | ▼ Nach hinten“ und „Ändern … | Entfernen“
-      → 4 statt 6 Zeilen. Test: Seite mit sehr langem Netznamen passt in 1024 × 600. (Umbenennen geht schon heute über
-      „Ändern …“.)
-- [ ] **WLAN-Seite: beim Öffnen kurz „kein WLAN“ (Pi 13.12., Axel):** Beim Öffnen steht einige Sekunden „Zurzeit kein
-      WLAN verbunden“ und „Noch kein WLAN gespeichert. „Neues Netz …“ wählen.“, erst dann kommen die Netze – wirkt wie
-      ein Fehler, man drückt nervös weiter. Ursache: `WifiPage.rebuild()` zeichnet die leere Liste, während `load()`
-      (nmcli mit Neusuche) im Hintergrund läuft; „Suche Netze …“ steht nur klein darunter. Korrektur: bis zum ersten
-      Ergebnis statt der Leer-Texte deutlich „WLAN wird gelesen – einen Moment …“ (mit laufender Anzeige), Knöpfe so
-      lange gesperrt; erst danach „kein WLAN“, falls wirklich keins. Schneller: gespeicherte Netze und Zustand sofort
-      zeigen, Neusuche danach. Test.
-- [ ] **Einstellungen → Einrichtung in Gruppen mit Überschrift (Pi 13.12., Axel):** Die Seite hat viele Knöpfe
-      untereinander ohne Ordnung. Wie am Handy („Verbindungen“ → WLAN, Hotspot, Bluetooth …) in Gruppen mit
-      Überschrift zusammenfassen, Gruppe optisch als zusammengehörig erkennbar (Rahmen/Abstand). Vorschlag:
-      **Verbindungen**: WLAN …, Web-Verwaltung ein/aus, Handy oder PC koppeln (QR-Code) …, Kennwort der
-      Web-Verwaltung ändern … · **Station und BrandMeister**: Station …, Standort an BrandMeister, Automatischer
-      Serverwechsel · **Daten aktualisieren**: Kontakte aktualisieren, TG-Liste aktualisieren · **Neu beginnen**:
-      Ersteinrichtung (zuletzt, damit man sie nicht aus Versehen drückt). Hinweistexte kürzen und direkt unter den
-      zugehörigen Knopf. Umsetzung zentral in `SettingsPage.SECTIONS` (`pages.py`) mit Gruppen statt flacher Liste,
-      damit die anderen Kacheln (Bedienung, Assistent, Anzeige) dieselbe Darstellung bekommen, wo es sich lohnt;
-      Bildschirmleser-/Tastenreihenfolge bleibt die der Gruppen. Muss in 1024 × 600 passen (sonst blätterbar). Vor
-      dem Umsetzen Bild zeigen.
-- [ ] **Symbole vor allen Knöpfen (Pi 13.12., Axel):** Knöpfe mit Symbol erkennt man als Knopf, das ist bisher nicht
-      einheitlich, z. B. Einstellungen → Einrichtung „WLAN: Handy …“ ohne Symbol. Die Symbole kommen zentral aus
-      `KEY_ICONS` in `carendmr/digifunk/look.py` (nach Textanfang). Prüfung 13.12.: ca. 20 Knopftexte ohne Symbol, u. a.
-      „WLAN: …“, „Station: …“, „Handy oder PC koppeln (QR-Code) …“, „LED-Helligkeit“, „Heimnetz-Ordner“, „Pakete und
-      Sicherung“, „Kontakte aktualisieren“, „TG-Liste aktualisieren“, „Neuer Code“, „Neues Netz …“, „Jetzt verbinden“,
-      „▲ Bevorzugen“/„▼ Weiter nach hinten“, „Hinzufügen …“, „Diese Station nehmen“, „QSO löschen“, „QRZ-Schlüssel
-      ändern“, „Einzelne Durchgänge …“, „Zeigen“, „Test beenden“, „Melden, wenn online“. Korrektur: fehlende Symbole
-      (SVG in `icons/ui`) ergänzen, ▲/▼ durch Pfeil-Symbole ersetzen; Test, der alle Knopftexte der Menüseiten gegen
-      `KEY_ICONS` prüft, damit neue Knöpfe nicht wieder ohne Symbol kommen. Vor dem Umsetzen Bild aller Seiten zeigen.
 - [ ] **DigiFunk Studio, Rest** (Konzept `docs/DIGIFUNK_WEBAPP_KONZEPT.md`, Stufen 1–3 in 0.2.1.337–339):
       **Codeplug-Import** (Axel hat ein **Anytone AT-D878UV**, 12.12. – **offen: Beispiel-Export aus der CPS (lädt
       Axel hoch)**, z. B. Talkgroups- und Kanalliste als CSV, ohne persönliche Daten); Stufe 4: Mithören im Browser,

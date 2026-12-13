@@ -470,15 +470,52 @@ def ip_address() -> str:
         return ""
 
 
+DIGIFUNK_REQUIREMENTS = "requirements-digifunk.txt"
+
+
+def digifunk_updater(project_root: Path, **kwargs):
+    """Updater der Box, der nach jedem Update auch die DigiFunk-Pakete prüft (0.2.1.340).
+
+    Der Box-Updater installiert nur ``requirements-box.txt`` nach. Darum fehlte am Pi
+    nach dem Update auf 0.2.1.337 das Paket ``segno`` (kein QR-Code). Hier läuft nach
+    jedem Update ``pip install -r requirements-digifunk.txt`` – sind alle Pakete da,
+    dauert das nur Sekunden und braucht kein Netz. ``carendmr/box/`` bleibt unverändert.
+    """
+    import subprocess
+
+    from carendmr.box.updater import PIP_TIMEOUT, BoxUpdater
+
+    class DigiFunkUpdater(BoxUpdater):
+        def _install_digifunk(self) -> str:
+            if not (self.root / DIGIFUNK_REQUIREMENTS).is_file():
+                return ""
+            try:
+                code, out, err = self._run([self._python, "-m", "pip", "install", "-r", DIGIFUNK_REQUIREMENTS],
+                                           self.root, PIP_TIMEOUT)
+            except (OSError, subprocess.TimeoutExpired) as error:
+                code, out, err = 1, "", str(error)
+            if code != 0:
+                return ("Achtung: Die DigiFunk-Pakete konnten nicht nachinstalliert werden "
+                        f"({(err or '').strip()[-200:]}).")
+            return "DigiFunk-Pakete nachinstalliert." if "Successfully installed" in (out or "") else ""
+
+        def install(self) -> str:
+            text = super().install()
+            if text.startswith("Update von"):
+                extra = self._install_digifunk()
+                text = f"{text} {extra}" if extra else text
+            return text
+
+    return DigiFunkUpdater(project_root, **kwargs)
+
+
 class SystemPanel:
     """Update (Updater der Box, nur benutzt), Neustart und Herunterfahren (``digifunk.power``)."""
 
     def __init__(self, project_root: Path, *, updater=None, system=None, run_async=None) -> None:
         self.root = Path(project_root)
         if updater is None:
-            from carendmr.box.updater import BoxUpdater
-
-            updater = BoxUpdater(self.root, branch=UPDATE_BRANCH)
+            updater = digifunk_updater(self.root, branch=UPDATE_BRANCH)
         if system is None:
             from carendmr.digifunk import power as system   # prüft das Ergebnis (0.2.1.253)
         self._updater = updater

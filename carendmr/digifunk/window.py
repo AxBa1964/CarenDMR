@@ -7,6 +7,7 @@ Bedienfeld (GPIO, ``panel``) nutzt dieselben Aktionen (0.2.1.225).
 from __future__ import annotations
 
 import logging
+import time
 from datetime import datetime
 from pathlib import Path
 from typing import Callable
@@ -100,6 +101,9 @@ def tg_names_label(state, language: str) -> str:
 
 WIFI_TICK_MS = 1000             # WLAN-Zustand: Ergebnis abholen (0.2.1.336)
 WIFI_REFRESH_SECONDS = 10.0    # … und so oft nmcli fragen
+MDNS_START_SECONDS = 20.0      # Name im Heimnetz (avahi) prüfen: nach dem Start …
+MDNS_AFTER_SWITCH_SECONDS = 8.0  # … nach einem WLAN-Wechsel …
+MDNS_EVERY_SECONDS = 600.0     # … und sonst alle 10 Minuten (0.2.1.340)
 WIFI_START_WAIT_MS = 45000     # nach dem Start so lange auf ein bekanntes WLAN warten (wie die Box)
 STATE_MAX_WIDTH = 440          # Statusleiste: Zustandstext höchstens so breit (0.2.1.282)
 LINK_MAX_WIDTH = 230           # Verbindungsampel
@@ -379,6 +383,14 @@ class DigiFunkWindow(QMainWindow):
         self._wifi_state = WifiState()
         self._wifi_job = BackgroundJob()
         self._wifi_checked = 0.0
+        from carendmr.digifunk.mdns import MdnsGuard
+
+        # Name im Heimnetz (0.2.1.340): nach WLAN-Wechsel „digifunk-2.local“ → avahi neu starten
+        self.mdns = MdnsGuard()
+        self._mdns_job = BackgroundJob()
+        self._mdns_due = time.monotonic() + MDNS_START_SECONDS
+        self._mdns_ssid: str | None = None
+        self._mdns_warned = False
         from carendmr.digifunk.tx_noise import TxNoiseFilter
 
         # Rauschunterdrückung beim Senden (0.2.1.267): nur am Mikrofon des eigenen Backends
@@ -2170,11 +2182,11 @@ class DigiFunkWindow(QMainWindow):
 
         return SimpleNamespace(running=lambda: self.web_server.running,
                                configured=self.web_app.auth.is_configured,
-                               addresses=lambda: addresses(self.web_server.port),
+                               addresses=lambda: addresses(self.web_server.port, self.mdns.name),
                                error=lambda: self.web_server.error,
                                set_password=set_password, sync=self.sync_web,
                                pair=lambda: (self.web_app.studio.pairing.create(),
-                                             addresses(self.web_server.port)))
+                                             addresses(self.web_server.port, self.mdns.name)))
 
     def sync_web(self) -> bool:
         """Web-Verwaltung nach Einstellung starten/stoppen; True = läuft."""
@@ -2304,6 +2316,28 @@ class DigiFunkWindow(QMainWindow):
         now = time.monotonic()
         if now - self._wifi_checked >= WIFI_REFRESH_SECONDS and self._wifi_job.start("wifi", self.wifi.state):
             self._wifi_checked = now
+        self.mdns_tick(now)
+
+    def mdns_tick(self, now: float) -> None:
+        """Name im Heimnetz prüfen: nach Start, nach WLAN-Wechsel, sonst selten (0.2.1.340)."""
+        ssid = self._wifi_state.ssid or ""
+        if self._mdns_ssid is not None and ssid != self._mdns_ssid and ssid:
+            self._mdns_due = min(self._mdns_due, now + MDNS_AFTER_SWITCH_SECONDS)
+        self._mdns_ssid = ssid
+        done = self._mdns_job.take_result()
+        if done is not None and not done[2]:
+            result = done[1]
+            if result == "fixed":
+                _log.info("Name im Heimnetz wiederhergestellt: %s", self.mdns.name)
+                self._mdns_warned = False
+            elif result == "conflict" and not self._mdns_warned:
+                self._mdns_warned = True
+                _log.warning("Name im Heimnetz ist %s statt %s", self.mdns.name, self.mdns.expected())
+                self.show_message(tr("mdns.conflict", self.language, name=self.mdns.name))
+            elif result == "ok":
+                self._mdns_warned = False
+        if ssid and now >= self._mdns_due and self._mdns_job.start("mdns", self.mdns.check):
+            self._mdns_due = now + MDNS_EVERY_SECONDS
 
     def wifi_state(self):
         return self._wifi_state
