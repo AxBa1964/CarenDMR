@@ -87,6 +87,22 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       halten) – gilt für alle Menüseiten (`Page` in `carendmr/digifunk/dialogs.py`); (2) Vorschlag Axel: Knöpfe
       paarweise nebeneinander, „▲ Bevorzugen | ▼ Nach hinten“ und „Ändern … | Entfernen“ → 4 statt 6 Zeilen
       (`WifiPage` in `pages.py`). Test: Seite mit langer Meldung passt in 1024 × 600.
+- [ ] **WLAN-Seite: beim Öffnen kurz „kein WLAN“ (Pi 13.12., Axel):** Beim Öffnen steht einige Sekunden „Zurzeit kein
+      WLAN verbunden“ und „Noch kein WLAN gespeichert. „Neues Netz …“ wählen.“, erst dann kommen die Netze – wirkt wie
+      ein Fehler, man drückt nervös weiter. Ursache: `WifiPage.rebuild()` zeichnet die leere Liste, während `load()`
+      (nmcli mit Neusuche) im Hintergrund läuft; „Suche Netze …“ steht nur klein darunter. Korrektur: bis zum ersten
+      Ergebnis statt der Leer-Texte deutlich „WLAN wird gelesen – einen Moment …“ (mit laufender Anzeige), Knöpfe so
+      lange gesperrt; erst danach „kein WLAN“, falls wirklich keins. Schneller: gespeicherte Netze und Zustand sofort
+      zeigen, Neusuche danach. Test.
+- [ ] **Symbole vor allen Knöpfen (Pi 13.12., Axel):** Knöpfe mit Symbol erkennt man als Knopf, das ist bisher nicht
+      einheitlich, z. B. Einstellungen → Einrichtung „WLAN: Handy …“ ohne Symbol. Die Symbole kommen zentral aus
+      `KEY_ICONS` in `carendmr/digifunk/look.py` (nach Textanfang). Prüfung 13.12.: ca. 20 Knopftexte ohne Symbol, u. a.
+      „WLAN: …“, „Station: …“, „Handy oder PC koppeln (QR-Code) …“, „LED-Helligkeit“, „Heimnetz-Ordner“, „Pakete und
+      Sicherung“, „Kontakte aktualisieren“, „TG-Liste aktualisieren“, „Neuer Code“, „Neues Netz …“, „Jetzt verbinden“,
+      „▲ Bevorzugen“/„▼ Weiter nach hinten“, „Hinzufügen …“, „Diese Station nehmen“, „QSO löschen“, „QRZ-Schlüssel
+      ändern“, „Einzelne Durchgänge …“, „Zeigen“, „Test beenden“, „Melden, wenn online“. Korrektur: fehlende Symbole
+      (SVG in `icons/ui`) ergänzen, ▲/▼ durch Pfeil-Symbole ersetzen; Test, der alle Knopftexte der Menüseiten gegen
+      `KEY_ICONS` prüft, damit neue Knöpfe nicht wieder ohne Symbol kommen. Vor dem Umsetzen Bild aller Seiten zeigen.
 - [ ] **DigiFunk Studio, Rest** (Konzept `docs/DIGIFUNK_WEBAPP_KONZEPT.md`, Stufen 1–3 in 0.2.1.337–339):
       **Codeplug-Import** (Axel hat ein **Anytone AT-D878UV**, 12.12. – **offen: Beispiel-Export aus der CPS (lädt
       Axel hoch)**, z. B. Talkgroups- und Kanalliste als CSV, ohne persönliche Daten); Stufe 4: Mithören im Browser,
