@@ -185,6 +185,14 @@ Bewertung **Nutzen / Aufwand**; (N) = Nutzer, (C) = Claude. Analysen: `docs/DIGI
         z. B. „aktuelles Rufzeichen in die Freundesliste, beobachten, melden wenn online“. Baut auf dem
         Funktionskatalog („Frei belegbare Tasten“, Konzept) auf; braucht viele Tasten → Portexpander.
 
+22. [ ] **Echte HF statt nur WLAN (2 m/70 cm, DMR-Relais + FM)** (N, 13.12.) – **ohne Prio** (Nutzer 13.12.: erst
+        Funknetz und Carens Box). DigiFunk bleibt einzige Oberfläche, ein kompaktes Funkmodul liefert die HF.
+        Favorit: **NiceRF DMR858** (5/1 W, DMR Tier II + FM, AMBE++ im Modul, UART-Steuerung, Ton analog über
+        USB-Soundkarte, ein Band je Modul). Verworfen: FM-Gerät + MMDVM (kein DMR-Relais, Zeitschlitz),
+        RTL-Stick-Mitlesen (zu fummelig). Ausweg: TYT MD-9600 mit RadioFoundry. Vor Kauf/Bau Tischtest mit einem
+        UHF-Modul – **Knackpunkt: meldet das Modul die Sprecher-ID oder nur die Sprechgruppe?**
+        Analyse und Testliste: `docs/DIGIFUNK_IDEEN_ANALYSE.md`, Abschnitt 22.
+
 Ohne Nummer (Aufgabe Nutzer): eigene Kachel-Symbole als `carendmr/digifunk/icons/<name>.png` (ersetzt SVG).
 
 Leitlinie: Barrierefreiheit, Update aus dem Menü und Bedienung ohne Codeplug sind der Vorsprung – immer mitdenken.
