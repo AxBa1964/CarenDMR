@@ -77,6 +77,15 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       (`carendmr/digifunk/menu_services.py`) soll bei Änderung auch `requirements-digifunk.txt` installieren –
       ohne `carendmr/box/` zu ändern (eigene Unterklasse oder Parameter nur in DigiFunk).
 
+- [ ] **Nach WLAN-Wechsel ist „digifunk.local“ nicht mehr erreichbar (Pi 13.12., Axel):** WLAN Minimaus24 →
+      Handy-Hotspot → zurück. Danach: Studio über `http://192.168.68.86:8090/studio` (IP) geht, Server wartet auf
+      0.0.0.0:8090 (`ss -ltn`), aber `ping digifunk.local` am PC findet den Namen nicht (auch nach
+      `ipconfig /flushdns`). Also Namensmeldung (mDNS) und nicht der Server. Vermutung, **noch nicht belegt**: avahi am
+      Pi meldet nach dem Wechsel nicht neu oder weicht nach „Host name conflict“ auf `digifunk-2.local` aus – offen:
+      `journalctl -u avahi-daemon` und ob `sudo systemctl restart avahi-daemon` hilft. Korrektur je nach Ergebnis:
+      nach einem WLAN-Wechsel durch DigiFunk avahi neu anstoßen; Kopplung/QR-Code und Anzeige „Im Browser öffnen“
+      immer auch mit IP-Adresse, damit man ohne Namen ins Studio kommt.
+
 ## 3. Wünsche (nach „jetzt umsetzen")
 
 - [ ] **WLAN-Seite: „Zurück“ halb abgeschnitten (Pi 13.12., Axel):** **Ursache gefunden (Axel):** die Zeile über der
