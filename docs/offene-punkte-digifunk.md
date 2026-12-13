@@ -14,10 +14,6 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 ## 1. Pi-Tests (Nutzer)
 
-- [ ] **0.2.1.342 Hauptansicht und Spektrum im Studio:** Hauptansicht bleibt ganz im Bild (Menü-Knopf, PTT, FAV 4,
-      „QSO“ immer zu sehen), auch nach Neuverbinden oder WLAN-Wechsel; langer Statustext endet auf „…“? Studio
-      Cockpit: „Spektrum“ → Balken wie am Gerät, grün = spricht, Name darüber; Balken anklicken → Gerät wechselt
-      vorübergehend auf die TG, „zurück“ am Gerät? Umschalter bleibt nach Neuladen gemerkt?
 - [ ] **0.2.1.341 Studio Runden, Aktivität, QSO:** Navigation heißt wie die Kacheln am Gerät? Runden: neue Runde
       anlegen, ändern, aus/ein, löschen → am Gerät gleich, Verlauf „Rückgängig“? Aktivität: TGs mit Funkverkehr
       erscheinen live (grün = spricht gerade), „Hinhören“ wählt die TG am Gerät, Scanner ein/aus? Spektrum: TG
