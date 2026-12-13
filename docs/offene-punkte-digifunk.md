@@ -79,6 +79,10 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
+- [ ] **WLAN-Seite: „Zurück“ halb abgeschnitten (Pi 13.12., Axel):** rechts stehen 6 Knöpfe untereinander, die
+      Seite ist so 642 statt 600 px hoch (nachgemessen mit `WifiPage` in 1024 × 600). Vorschlag Axel: paarweise
+      nebeneinander und etwas schmaler – „▲ Bevorzugen | ▼ Nach hinten“ und „Ändern … | Entfernen“ → 4 Zeilen,
+      Zurück passt. Danach im Test prüfen, dass die Seite in 600 px passt (`carendmr/digifunk/pages.py`).
 - [ ] **DigiFunk Studio, Rest** (Konzept `docs/DIGIFUNK_WEBAPP_KONZEPT.md`, Stufen 1–3 in 0.2.1.337–339):
       **Codeplug-Import** (Axel hat ein **Anytone AT-D878UV**, 12.12. – **offen: Beispiel-Export aus der CPS (lädt
       Axel hoch)**, z. B. Talkgroups- und Kanalliste als CSV, ohne persönliche Daten); Stufe 4: Mithören im Browser,
