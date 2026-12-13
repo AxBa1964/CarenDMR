@@ -1,15 +1,15 @@
 """Web-Verwaltung von DigiFunk (Qt-frei, Idee 17, 0.2.1.269).
 
-Kleine Verwaltung im Browser (Handy, PC) für das, was am 7-Zoll-Gerät mühsam ist:
-Favoriten, Sperr- und Beobachtungsliste, einige Schalter, Logbuch herunterladen,
-TG wählen. Python-Standardbibliothek, kein Zusatzpaket.
+Server, Anmeldung und Sitzungen für DigiFunk Studio (``studio.py``, ``webapp/``). Die frühere
+klassische Web-Verwaltung (eigene HTML-Seiten) ist seit 0.2.1.343 ausgebaut – jede andere Adresse
+führt ins Studio. Python-Standardbibliothek, kein Zusatzpaket.
 
 Sicherheit (Konzept, Idee 17):
 - Vorgabe **aus**; eingeschaltet wird am Gerät (Einstellungen → Web-Verwaltung),
   dort wird auch das Kennwort festgelegt – nie über das Netz.
 - Nur aus dem Heimnetz: Anfragen von öffentlichen Adressen werden abgewiesen (403).
 - Kennwort nur als PBKDF2-Hash (``config/digifunk_web.local.json``), Sitzung per
-  Cookie (HttpOnly, SameSite=Strict), jedes Formular mit CSRF-Token. Kennwort-Prüfung
+  Cookie (HttpOnly, SameSite=Strict), jede Änderung mit CSRF-Token. Kennwort-Prüfung
   und Sitzungen kommen aus der Box-Verwaltung (``box/web/auth.py``, nur benutzt).
 - **Keine Zugangsdaten im Browser**: Hotspot-Kennwort, QRZ-Schlüssel o. Ä. werden
   weder gezeigt noch geändert.
@@ -28,13 +28,11 @@ import socket
 import threading
 import urllib.parse
 from dataclasses import dataclass, field
-from html import escape
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Callable
 
 from carendmr.box.web.auth import AdminAuth, SessionStore
-from carendmr.box.web.pages import _STYLE, _field, error_box, ok_box
 
 _log = logging.getLogger("carendmr.digifunk")
 
@@ -45,35 +43,7 @@ MAX_BODY_BYTES = 64 * 1024
 CALL_TIMEOUT = 5.0
 MAX_FAILED_LOGINS = 5            # danach Anmeldung für LOCK_SECONDS gesperrt (gegen Raten)
 LOCK_SECONDS = 60.0
-SWITCHES = (                                  # (Einstellung, Beschriftung) – nur harmlose Schalter
-    ("watch_enabled", "Beobachtete Rufzeichen melden"),
-    ("clips_enabled", "Mitschnitte je Durchgang"),
-    ("tx_noise", "Sende-Rauschfilter"),
-    ("activity_always", "Aktivität immer mitschreiben (Wasserfall)"),
-    ("night_enabled", "Nachtbetrieb"),
-)
-
-
-def _masked_field(name: str, label: str, *, kind: str, hint: str = "") -> str:
-    """Eingabefeld mit fester Form (0.2.1.271), ohne JavaScript.
-
-    ``callsign``: wird beim Tippen groß angezeigt (CSS), das Handy schlägt Großbuchstaben
-    vor, gespeichert wird groß. ``talkgroup``: Handy zeigt das Ziffernfeld, der Browser
-    lässt nur Ziffern absenden.
-    """
-    if kind == "callsign":
-        attrs = ('maxlength="10" pattern="[A-Za-z0-9\\/\\-]{3,10}" autocapitalize="characters" '
-                 'autocomplete="off" autocorrect="off" spellcheck="false" '
-                 'style="text-transform: uppercase" '
-                 'title="Rufzeichen (z. B. DO4ADK) oder DMR-ID, nur Buchstaben und Ziffern"')
-    elif kind == "talkgroup":
-        attrs = 'maxlength="7" pattern="[0-9]{1,7}" inputmode="numeric" title="Nur Ziffern, z. B. 262"'
-    else:
-        raise ValueError(kind)
-    hint_html = f' <span class="hint">{escape(hint)}</span>' if hint else ""
-    return (f'<label for="{escape(name)}">{escape(label)}{hint_html}</label>\n'
-            f'<input type="text" id="{escape(name)}" name="{escape(name)}" value="" required {attrs}>')
-
+STUDIO_PATH = "/studio/"                # Startseite: DigiFunk Studio (0.2.1.343)
 
 class WebAuth(AdminAuth):
     """Kennwort der DigiFunk-Web-Verwaltung (eigene Datei, gleiches Verfahren wie die Box)."""
@@ -189,24 +159,6 @@ class WebBridge:
             count += 1
 
 
-# ---------------------------------------------------------------- HTML
-def page(title: str, body: str, *, nav: bool = True) -> str:
-    navigation = ('<nav aria-label="Hauptmenü"><a href="/">Übersicht</a><a href="/favoriten">Favoriten</a>'
-                  '<a href="/listen">Sperren und Beobachten</a><a href="/einstellungen">Einstellungen</a>'
-                  '<a href="/logbuch">Logbuch</a><a href="/abmelden">Abmelden</a></nav>' if nav else "")
-    return ("<!doctype html>\n<html lang=\"de\">\n<head>\n<meta charset=\"utf-8\">\n"
-            '<meta name="viewport" content="width=device-width, initial-scale=1">\n'
-            f"<title>{escape(title)} – DigiFunk</title>\n<style>{_STYLE}</style>\n</head>\n<body>\n"
-            '<header class="topbar"><span class="brand">DigiFunk</span></header>\n'
-            f"{navigation}\n<main>\n<h1>{escape(title)}</h1>\n{body}\n</main>\n</body>\n</html>\n")
-
-
-def _form(action: str, csrf: str, inner: str, button: str) -> str:
-    return (f'<form method="post" action="{escape(action)}">\n'
-            f'<input type="hidden" name="csrf" value="{escape(csrf)}">\n{inner}\n'
-            f'<button type="submit">{escape(button)}</button>\n</form>')
-
-
 # ---------------------------------------------------------------- App
 class DigiFunkWebApp:
     def __init__(self, project_root: Path, bridge: WebBridge, *, auth: WebAuth | None = None,
@@ -240,176 +192,13 @@ class DigiFunkWebApp:
         return True, ""
 
     def handle(self, request: Request) -> Response:
+        """Alles läuft über DigiFunk Studio (0.2.1.343): jede andere Adresse – auch die der früheren
+        klassischen Web-Verwaltung (``/``, ``/favoriten`` …) – führt ins Studio."""
         if self.studio.handles(request.path):
             return self.studio.handle(request)
-        token = request.cookies.get(COOKIE)
-        path = request.path.rstrip("/") or "/"
-        if not self.auth.is_configured():
-            return Response(page("Nicht eingerichtet", "<p>Die Web-Verwaltung hat noch kein Kennwort. "
-                                 "Bitte am Gerät unter Einstellungen → Web-Verwaltung festlegen.</p>",
-                                 nav=False), status=503)
-        if path == "/anmelden":
-            return self._login(request)
-        if not self.sessions.is_valid(token):
-            return Response(self._login_page())
-        if request.method == "POST" and not self.sessions.check_csrf(token, request.form.get("csrf")):
-            return Response(page("Abgelehnt", error_box("Formular abgelaufen – Seite neu laden."), nav=True),
-                            status=403)
-        csrf = self.sessions.csrf_token(token) or ""
-        routes = {"/": self._overview, "/favoriten": self._favorites, "/listen": self._lists,
-                  "/einstellungen": self._settings, "/logbuch": self._logbook}
-        if path == "/abmelden":
-            self.sessions.destroy(token)
-            return Response(location="/", clear_cookie=True)
-        handler = routes.get(path)
-        if handler is None:
-            return Response(page("Nicht gefunden", "<p>Diese Seite gibt es nicht.</p>"), status=404)
-        try:
-            return handler(request, csrf)
-        except Exception as error:                  # Klartext statt Absturz
-            _log.warning("Web-Verwaltung %s: %s", path, error)
-            return Response(page("Fehler", error_box(str(error) or error.__class__.__name__)), status=500)
-
-    # ------------------------------------------------------------ Anmeldung
-    @staticmethod
-    def _login_page(error: str = "") -> str:
-        body = (error_box(error) + "<p>Bitte mit dem Kennwort der Web-Verwaltung anmelden "
-                "(festgelegt am Gerät).</p>\n<form method=\"post\" action=\"/anmelden\">\n"
-                + _field("password", "Kennwort", kind="password", required=True)
-                + '\n<button type="submit">Anmelden</button>\n</form>')
-        return page("Anmelden", body, nav=False)
-
-    def _login(self, request: Request) -> Response:
-        if request.method != "POST":
-            return Response(self._login_page())
-        ok, error = self.check_login(lambda: self.auth.verify(request.form.get("password", "")))
-        if not ok:
-            return Response(self._login_page(error), status=429 if "warten" in error else 403)
-        return Response(location="/", set_cookie=self.sessions.create())
-
-    # ------------------------------------------------------------ Seiten
-    def _overview(self, request: Request, csrf: str) -> Response:
-        message = error = ""
-        if request.method == "POST":
-            text = request.form.get("talkgroup", "").strip()
-            if not text.isdigit() or int(text) <= 0:
-                error = "Bitte eine TG-Nummer eingeben."
-            else:
-                self.bridge.call(lambda: self.bridge.select_talkgroup(int(text)))
-                message = f"TG {text} gewählt."
-        status = self.bridge.call(self.bridge.status)
-        items = "".join(f"<dt>{escape(k)}</dt><dd>{escape(str(v))}</dd>" for k, v in status.items())
-        body = (error_box(error) + ok_box(message)
-                + '<p><a href="/studio/">Zu DigiFunk Studio – die neue Oberfläche</a></p>\n'
-                + f"<dl>{items}</dl>\n<h2>TG wählen</h2>\n"
-                + _form("/", csrf, _masked_field("talkgroup", "TG-Nummer", kind="talkgroup"),
-                        "Wählen"))
-        return Response(page("Übersicht", body))
-
-    def _favorites(self, request: Request, csrf: str) -> Response:
-        editor_source = self.bridge.favorites
-        message = error = ""
-        if request.method == "POST":
-            action = request.form.get("action", "")
-            try:
-                if action == "add":
-                    text = request.form.get("talkgroup", "").strip()
-                    if not text.isdigit():
-                        raise ValueError("Bitte eine TG-Nummer eingeben.")
-                    channel = self.bridge.call(lambda: editor_source().add(int(text)))
-                    message = f"{channel.label()} hinzugefügt."
-                elif action == "remove":
-                    index = int(request.form.get("index", "-1"))
-                    self.bridge.call(lambda: editor_source().remove(index))
-                    message = "Favorit gelöscht."
-            except (ValueError, RuntimeError) as exc:
-                error = str(exc)
-        channels = self.bridge.call(lambda: editor_source().favorites())
-        rows = []
-        for index, channel in enumerate(channels):
-            kind = "privat" if channel.call_type == "private" else "Gruppe"
-            rows.append(f"<li>{escape(channel.label())} · TS{channel.timeslot} · {kind} "
-                        + _form("/favoriten", csrf, '<input type="hidden" name="action" value="remove">'
-                                f'<input type="hidden" name="index" value="{index}">', "Löschen") + "</li>")
-        body = (error_box(error) + ok_box(message) + "<ul>\n" + "\n".join(rows) + "\n</ul>\n"
-                + "<h2>Neuer Favorit</h2>\n"
-                + _form("/favoriten", csrf, '<input type="hidden" name="action" value="add">'
-                        + _masked_field("talkgroup", "TG-Nummer", kind="talkgroup",
-                                        hint="9990 wird automatisch Privatruf"), "Hinzufügen")
-                + "<p class=\"hint\">Sortieren und FAV 1–4 am Gerät (Favoriten).</p>")
-        return Response(page("Favoriten", body))
-
-    def _lists(self, request: Request, csrf: str) -> Response:
-        message = error = ""
-        lists = {"sperre": (self.bridge.blocklist, "Sperrliste"),
-                 "beobachten": (self.bridge.watchlist, "Beobachtungsliste")}
-        if request.method == "POST":
-            target, _label = lists.get(request.form.get("list", ""), (None, ""))
-            try:
-                if target is None:
-                    raise ValueError("Unbekannte Liste.")
-                if request.form.get("action") == "add":
-                    entry = self.bridge.call(lambda: target.add_text(request.form.get("station", "")))
-                    message = f"{entry.label()} eingetragen."
-                else:
-                    index = int(request.form.get("index", "-1"))
-                    entry = self.bridge.call(lambda: target.remove(index))
-                    message = f"{entry.label()} entfernt."
-            except (ValueError, RuntimeError) as exc:
-                error = str(exc)
-        parts = [error_box(error), ok_box(message)]
-        for key, (target, label) in lists.items():
-            if target is None:
-                continue
-            entries = [e.label() for e in target.entries()]
-            parts.append(f"<h2>{escape(label)}</h2>")
-            rows = [f"<li>{escape(text)} " + _form(
-                "/listen", csrf, f'<input type="hidden" name="list" value="{key}">'
-                '<input type="hidden" name="action" value="remove">'
-                f'<input type="hidden" name="index" value="{index}">', "Entfernen") + "</li>"
-                for index, text in enumerate(entries)]
-            parts.append("<ul>\n" + "\n".join(rows) + "\n</ul>" if rows else "<p>Leer.</p>")
-            parts.append(_form("/listen", csrf, f'<input type="hidden" name="list" value="{key}">'
-                               '<input type="hidden" name="action" value="add">'
-                               + _masked_field(f"station_{key}", "Rufzeichen oder DMR-ID", kind="callsign")
-                               .replace(f'name="station_{key}"', 'name="station"'), "Eintragen"))
-        parts.append('<p class="hint">Sperrliste: nur an diesem Gerät stumm. Beobachten: Meldung, '
-                     "sobald die Station irgendwo bei BrandMeister spricht.</p>")
-        return Response(page("Sperren und Beobachten", "\n".join(p for p in parts if p)))
-
-    def _settings(self, request: Request, csrf: str) -> Response:
-        store = self.bridge.settings
-        message = ""
-        if request.method == "POST" and store is not None:
-            changes = {name: request.form.get(name) == "1" for name, _label in SWITCHES}
-
-            def apply() -> None:
-                store.update(**changes)
-                if self.bridge.on_settings is not None:
-                    self.bridge.on_settings()
-
-            self.bridge.call(apply)
-            message = "Gespeichert."
-        current = store.settings if store is not None else None
-        boxes = []
-        for name, label in SWITCHES:
-            checked = " checked" if current is not None and getattr(current, name, False) else ""
-            boxes.append(f'<label><input type="checkbox" name="{name}" value="1"{checked}> {escape(label)}</label>')
-        body = (ok_box(message) + _form("/einstellungen", csrf, "\n".join(boxes), "Speichern")
-                + '<p class="hint">Station, Kennwörter und Schlüssel nur am Gerät.</p>')
-        return Response(page("Einstellungen", body))
-
-    def _logbook(self, request: Request, csrf: str) -> Response:
-        path = self.bridge.adif_path() if self.bridge.adif_path is not None else None
-        if request.form.get("download") == "1":
-            if path is None or not Path(path).is_file():
-                return Response(page("Logbuch", error_box("Noch kein QSO geloggt.")), status=404)
-            return Response(Path(path).read_bytes(), content_type="text/plain; charset=utf-8",
-                            download_name=Path(path).name)
-        exists = path is not None and Path(path).is_file()
-        body = ('<p><a href="/logbuch?download=1">ADIF-Datei herunterladen</a></p>' if exists
-                else "<p>Noch kein QSO geloggt.</p>")
-        return Response(page("Logbuch", body))
+        if request.method not in ("GET", "HEAD"):
+            return Response("Nicht gefunden.", status=404, content_type="text/plain; charset=utf-8")
+        return Response(location=STUDIO_PATH)
 
 
 # ---------------------------------------------------------------- Server

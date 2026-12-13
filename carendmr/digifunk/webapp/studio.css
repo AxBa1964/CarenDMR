@@ -75,7 +75,6 @@ label { display: block; font-weight: 500; }
 .nav a img { width: 26px; height: 26px; }
 .nav a:hover { background: var(--card2); }
 .nav a[aria-current="page"] { background: var(--card2); box-shadow: inset 3px 0 0 var(--gold); }
-.nav a.classic { margin-top: auto; opacity: .7; font-size: .9rem; }
 main { padding: 24px clamp(16px, 3vw, 40px); max-width: 1300px; width: 100%; }
 .foot { grid-column: 2; padding: 12px 40px 20px; }
 .view-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: var(--gap); }
@@ -184,7 +183,6 @@ main { padding: 24px clamp(16px, 3vw, 40px); max-width: 1300px; width: 100%; }
   .nav { position: fixed; left: 0; right: 0; bottom: 0; flex-direction: row; justify-content: space-around; border-right: 0;
     border-top: 1px solid var(--line); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); z-index: 10; }
   .nav a { flex-direction: column; gap: 2px; padding: 6px 8px; font-size: .75rem; }
-  .nav a.classic { margin-top: 0; }
   .nav a[aria-current="page"] { box-shadow: inset 0 3px 0 var(--gold); }
   .foot { grid-column: 1; padding: 8px 16px; }
   .cockpit { grid-template-columns: 1fr; }

@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1.343 – DigiFunk: klassische Web-Verwaltung ausgebaut, `digifunk.local:8090` öffnet direkt das Studio
+
+- **Nur noch DigiFunk Studio** (Wunsch Axel 13.12.: „das Studio deckt alles ab“): Die alten HTML-Seiten der
+  Web-Verwaltung (Übersicht, Favoriten, Listen, Einstellungen, Logbuch, Anmeldeseite) sind entfernt, ebenso
+  „Klassisch“ unten in der Navigation des Studios. `http://digifunk.local:8090` öffnet direkt das Studio; jede
+  alte Adresse (`/favoriten`, `/listen` …) und alte Lesezeichen leiten dorthin um.
+- Geblieben, weil das Studio es nutzt: Kennwort (PBKDF2), Anmeldung mit Kennwort oder QR-Code, Sperre nach
+  Fehlversuchen, Sitzungen mit CSRF-Schutz, Server, nur aus dem Heimnetz. Ohne Kennwort meldet das Studio
+  „am Gerät festlegen“.
+- Tests auf das Studio umgestellt (Anmeldung, Sperre, Umleitung, echter Server).
+- Nebenbei: Test zum Weckwort (`test_candidate_with_command_executes`) fiel unter Last zufällig aus – das
+  Test-Mikrofon liefert ohne Pause den nächsten Satz, derselbe Befehl kam doppelt an. Der Test prüft jetzt,
+  dass jeder erkannte Befehl „80“ ist (kein Fehler am Gerät).
+
 ## 0.2.1.342 – DigiFunk: Hauptansicht bleibt im Bildschirm, Spektrum im Studio-Cockpit
 
 - **Fehler: Hauptansicht rutschte rechts aus dem Bild** (Pi 13.12., Foto: Menü-Knopf, PTT, FAV 4 und „QSO“

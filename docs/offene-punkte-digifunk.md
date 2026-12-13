@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 13.12.2026,
-Version 0.2.1.342. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.343. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
 `docs/DIGIFUNK_PI_EINRICHTUNG.md`, Entscheidungen in `docs/DECISIONS.md` (ADR-0021).
@@ -14,6 +14,8 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 ## 1. Pi-Tests (Nutzer)
 
+- [ ] **0.2.1.343 Nur noch Studio:** `http://digifunk.local:8090` (ohne `/studio`) öffnet direkt das Studio? Alte
+      Lesezeichen (z. B. `/favoriten`) landen auch dort? Unten links kein „Klassisch“ mehr?
 - [ ] **0.2.1.341 Studio Runden, Aktivität, QSO:** Navigation heißt wie die Kacheln am Gerät? Runden: neue Runde
       anlegen, ändern, aus/ein, löschen → am Gerät gleich, Verlauf „Rückgängig“? Aktivität: TGs mit Funkverkehr
       erscheinen live (grün = spricht gerade), „Hinhören“ wählt die TG am Gerät, Scanner ein/aus? Spektrum: TG
@@ -81,14 +83,6 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **Klassische Web-Verwaltung ausbauen, `http://digifunk.local:8090` öffnet direkt das Studio (Axel 13.12.):**
-      Das Studio deckt alles ab. Raus: die alten Seiten in `carendmr/digifunk/web.py` (Übersicht, Favoriten, Listen,
-      Einstellungen, Logbuch, Anmeldeseite, `page()`/`_form()`), Navigationspunkt „Klassisch“ in
-      `webapp/index.html`, die Tests dazu (`test_digifunk_web_021269.py`, Web-Teil von
-      `test_digifunk_eingaben_021271.py`) anpassen. Bleiben (nutzt das Studio): Kennwort/`WebAuth`, Sitzungen,
-      Sperre nach Fehlversuchen, `WebBridge`, Server, Heimnetz-Schutz. Jede alte Adresse (`/`, `/favoriten` …)
-      leitet auf `/studio/` um, alte Lesezeichen gehen weiter. Kennwort noch nicht gesetzt → Studio zeigt den
-      Hinweis „am Gerät festlegen“. Texte am Gerät und Hilfe („Im Browser öffnen …“) prüfen.
 - [ ] **DigiFunk Studio, Rest** (Konzept `docs/DIGIFUNK_WEBAPP_KONZEPT.md`, Stufen 1–3 in 0.2.1.337–339, Runden/Aktivität/QSO in 0.2.1.341):
       **Codeplug-Import** (Axel hat ein **Anytone AT-D878UV**, 12.12. – **offen: Beispiel-Export aus der CPS (lädt
       Axel hoch)**, z. B. Talkgroups- und Kanalliste als CSV, ohne persönliche Daten); Stufe 4: Mithören im Browser,

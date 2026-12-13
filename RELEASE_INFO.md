@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.342
+# CarenDMR 0.2.1.343
+
+DigiFunk: Die klassische Web-Verwaltung ist ausgebaut – http://digifunk.local:8090 öffnet direkt DigiFunk Studio.
+
+Aus 0.2.1.342:
 
 DigiFunk: Die Hauptansicht bleibt immer ganz im Bildschirm, und das Studio-Cockpit zeigt das Spektrum wie am Gerät.
 

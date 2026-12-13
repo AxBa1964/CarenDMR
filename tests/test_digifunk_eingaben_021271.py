@@ -1,11 +1,10 @@
-"""0.2.1.271: Rufzeichen nur groß, Uhrzeit mit Maske – am Gerät und in der Web-Verwaltung."""
+"""0.2.1.271: Rufzeichen nur groß, Uhrzeit mit Maske – am Gerät (die klassische Web-Verwaltung ist seit
+0.2.1.343 ausgebaut, das Studio prüft Eingaben selbst)."""
 from __future__ import annotations
 
-import re
 from pathlib import Path
 
 from tests.test_digifunk_panel_021225 import qt  # noqa: F401
-from tests.test_digifunk_web_021269 import Pump, login, make_app
 
 ROOT = Path(__file__).resolve().parents[1]
 PAGES = (ROOT / "carendmr" / "digifunk" / "pages.py").read_text(encoding="utf-8")
@@ -89,49 +88,3 @@ def test_hinweis_zur_uhrzeit():
     from carendmr.digifunk.i18n import tr
 
     assert tr("rnd.time_hint", "de") == "Nur Ziffern: 1930 für 19:30 Uhr"
-
-
-# --- Web-Verwaltung -----------------------------------------------------------------
-
-def _pattern(html: str) -> str:
-    return re.search(r'pattern="([^"]+)"', html).group(1)
-
-
-def test_web_rufzeichenfeld():
-    from carendmr.digifunk.web import _masked_field
-
-    html = _masked_field("station", "Rufzeichen oder DMR-ID", kind="callsign")
-    assert 'autocapitalize="characters"' in html and "text-transform: uppercase" in html
-    pattern = _pattern(html)
-    # Browser prüfen mit dem v-Flag: „/“ und „-“ müssen in der Klasse maskiert sein.
-    assert "\\/" in pattern and "\\-" in pattern
-    for ok in ("DO4ADK", "dl1abc", "DL1ABC/P", "2621234"):
-        assert re.fullmatch(pattern, ok), ok
-    for bad in ("DO 4ADK", "D!", "AB"):
-        assert not re.fullmatch(pattern, bad), bad
-
-
-def test_web_tg_feld_nur_ziffern():
-    from carendmr.digifunk.web import _masked_field
-
-    html = _masked_field("talkgroup", "TG-Nummer", kind="talkgroup")
-    assert 'inputmode="numeric"' in html
-    assert re.fullmatch(_pattern(html), "262") and not re.fullmatch(_pattern(html), "26a")
-
-
-def test_web_seiten_nutzen_die_felder(tmp_path):
-    app, bridge, *_ = make_app(tmp_path)
-    pump = Pump(bridge)
-    try:
-        from carendmr.digifunk.web import Request
-
-        cookies, csrf = login(app)
-        assert 'inputmode="numeric"' in app.handle(Request("GET", "/", cookies=cookies)).body
-        assert 'inputmode="numeric"' in app.handle(Request("GET", "/favoriten", cookies=cookies)).body
-        body = app.handle(Request("GET", "/listen", cookies=cookies)).body
-        assert body.count('autocapitalize="characters"') == 2
-        body = app.handle(Request("POST", "/listen", {"list": "beobachten", "action": "add",
-                                                      "station": "do4adk", "csrf": csrf}, cookies)).body
-        assert "DO4ADK eingetragen." in body
-    finally:
-        pump.stop()

@@ -86,51 +86,25 @@ def test_home_network_only():
 
 
 def test_without_password_nothing_works(tmp_path):
+    from tests.test_digifunk_studio_021337 import call
+
     app, *_rest = make_app(tmp_path)
-    response = app.handle(Request("GET", "/"))
-    assert response.status == 503 and "am Gerät" in response.body
+    response, data = call(app, "/api/v1/login", {"password": "egal"})
+    assert response.status == 503 and "am Gerät" in data["error"]
     assert not (tmp_path / "config" / "digifunk_web.local.json").exists()
 
 
-def test_login_csrf_and_pages(tmp_path):
-    app, bridge, editor, selected, store = make_app(tmp_path)
-    pump = Pump(bridge)
-    try:
-        app.auth.set_password("geheim123")
-        assert "Anmelden" in app.handle(Request("GET", "/")).body
-        assert app.handle(Request("POST", "/anmelden", {"password": "falsch"})).status == 403
-        cookies, csrf = login(app)
-        assert "262 Deutschland" in app.handle(Request("GET", "/", cookies=cookies)).body
-        assert app.handle(Request("POST", "/", {"talkgroup": "91", "csrf": "x"}, cookies)).status == 403
-        body = app.handle(Request("POST", "/", {"talkgroup": "91", "csrf": csrf}, cookies)).body
-        assert selected == [91] and "TG 91 gewählt." in body
-        body = app.handle(Request("POST", "/favoriten", {"action": "add", "talkgroup": "2623", "csrf": csrf},
-                                  cookies)).body
-        assert "2623 TG2623 hinzugefügt." in body and len(editor.items) == 3
-        body = app.handle(Request("POST", "/favoriten", {"action": "add", "talkgroup": "91", "csrf": csrf},
-                                  cookies)).body
-        assert "Schon vorhanden." in body
-        app.handle(Request("POST", "/favoriten", {"action": "remove", "index": "0", "csrf": csrf}, cookies))
-        assert [c.talkgroup for c in editor.items] == [262, 2623]
-        body = app.handle(Request("POST", "/listen", {"list": "sperre", "action": "add", "station": "dl1abc",
-                                                      "csrf": csrf}, cookies)).body
-        assert "DL1ABC eingetragen." in body and bridge.blocklist.blocked(0, "DL1ABC")
-        app.handle(Request("POST", "/listen", {"list": "beobachten", "action": "add", "station": "2621234",
-                                               "csrf": csrf}, cookies))
-        assert bridge.watchlist.matches(2621234)
-        app.handle(Request("POST", "/listen", {"list": "sperre", "action": "remove", "index": "0",
-                                               "csrf": csrf}, cookies))
-        assert len(bridge.blocklist) == 0
-        app.handle(Request("POST", "/einstellungen", {"tx_noise": "1", "csrf": csrf}, cookies))
-        assert store.settings.tx_noise and not store.settings.watch_enabled
-        download = app.handle(Request("GET", "/logbuch", {"download": "1"}, cookies))
-        assert download.download_name == "digifunk_qsos.adi" and b"DL1ABC" in download.body
-        body = app.handle(Request("GET", "/einstellungen", cookies=cookies)).body
-        assert "geheim123" not in body and 'type="password"' not in body   # keine Zugangsdaten
-        assert app.handle(Request("GET", "/abmelden", cookies=cookies)).clear_cookie
-        assert "Anmelden" in app.handle(Request("GET", "/", cookies=cookies)).body
-    finally:
-        pump.stop()
+def test_alte_adressen_fuehren_ins_studio(tmp_path):
+    """0.2.1.343: Die klassische Web-Verwaltung ist ausgebaut – jede alte Adresse öffnet das Studio."""
+    app, *_rest = make_app(tmp_path)
+    app.auth.set_password("geheim123")
+    for path in ("/", "/favoriten", "/listen", "/einstellungen", "/logbuch", "/anmelden", "/abmelden", "/irgendwas"):
+        response = app.handle(Request("GET", path))
+        assert response.location == "/studio/", path
+    assert app.handle(Request("POST", "/anmelden", {"password": "geheim123"})).status == 404
+    assert app.handle(Request("GET", "/studio")).location == "/studio/"
+    body = app.handle(Request("GET", "/studio/")).body
+    assert "DigiFunk Studio" in (body.decode("utf-8") if isinstance(body, bytes) else body)
 
 
 def test_bridge_times_out_without_ui():
@@ -150,14 +124,18 @@ def test_real_server_on_loopback(tmp_path):
     assert server.start() and server.running and server.port > 0
     pump = Pump(bridge)
     try:
-        with urllib.request.urlopen(f"http://127.0.0.1:{server.port}/") as answer:
+        with urllib.request.urlopen(f"http://127.0.0.1:{server.port}/") as answer:   # folgt der Umleitung
             page = answer.read().decode("utf-8")
-            assert "Anmelden" in page and answer.headers["X-Frame-Options"] == "DENY"
+            assert answer.url.endswith("/studio/") and "DigiFunk Studio" in page
+            assert answer.headers["X-Frame-Options"] == "DENY"
         try:
-            urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{server.port}/anmelden",
-                                                          data=b"password=falsch"))
+            urllib.request.urlopen(urllib.request.Request(
+                f"http://127.0.0.1:{server.port}/api/v1/login", data=b'{"password": "falsch"}',
+                headers={"Content-Type": "application/json"}))
         except urllib.error.HTTPError as error:
             assert error.code == 403
+        else:
+            raise AssertionError("falsches Kennwort angenommen")
     finally:
         pump.stop()
         server.stop()
@@ -196,8 +174,10 @@ def test_login_lock_after_failures(tmp_path):
     app, *_rest = make_app(tmp_path)
     app = DigiFunkWebApp(tmp_path, app.bridge, clock=lambda: now[0])
     app.auth.set_password("geheim123")
+    from tests.test_digifunk_studio_021337 import call
+
     for _ in range(MAX_FAILED_LOGINS):
-        assert app.handle(Request("POST", "/anmelden", {"password": "falsch"})).status == 403
-    assert app.handle(Request("POST", "/anmelden", {"password": "geheim123"})).status == 429
+        assert call(app, "/api/v1/login", {"password": "falsch"})[0].status == 403
+    assert call(app, "/api/v1/login", {"password": "geheim123"})[0].status == 429
     now[0] += LOCK_SECONDS
-    assert app.handle(Request("POST", "/anmelden", {"password": "geheim123"})).set_cookie
+    assert call(app, "/api/v1/login", {"password": "geheim123"})[0].set_cookie
