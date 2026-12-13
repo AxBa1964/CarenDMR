@@ -96,6 +96,17 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       Ergebnis statt der Leer-Texte deutlich „WLAN wird gelesen – einen Moment …“ (mit laufender Anzeige), Knöpfe so
       lange gesperrt; erst danach „kein WLAN“, falls wirklich keins. Schneller: gespeicherte Netze und Zustand sofort
       zeigen, Neusuche danach. Test.
+- [ ] **Einstellungen → Einrichtung in Gruppen mit Überschrift (Pi 13.12., Axel):** Die Seite hat viele Knöpfe
+      untereinander ohne Ordnung. Wie am Handy („Verbindungen“ → WLAN, Hotspot, Bluetooth …) in Gruppen mit
+      Überschrift zusammenfassen, Gruppe optisch als zusammengehörig erkennbar (Rahmen/Abstand). Vorschlag:
+      **Verbindungen**: WLAN …, Web-Verwaltung ein/aus, Handy oder PC koppeln (QR-Code) …, Kennwort der
+      Web-Verwaltung ändern … · **Station und BrandMeister**: Station …, Standort an BrandMeister, Automatischer
+      Serverwechsel · **Daten aktualisieren**: Kontakte aktualisieren, TG-Liste aktualisieren · **Neu beginnen**:
+      Ersteinrichtung (zuletzt, damit man sie nicht aus Versehen drückt). Hinweistexte kürzen und direkt unter den
+      zugehörigen Knopf. Umsetzung zentral in `SettingsPage.SECTIONS` (`pages.py`) mit Gruppen statt flacher Liste,
+      damit die anderen Kacheln (Bedienung, Assistent, Anzeige) dieselbe Darstellung bekommen, wo es sich lohnt;
+      Bildschirmleser-/Tastenreihenfolge bleibt die der Gruppen. Muss in 1024 × 600 passen (sonst blätterbar). Vor
+      dem Umsetzen Bild zeigen.
 - [ ] **Symbole vor allen Knöpfen (Pi 13.12., Axel):** Knöpfe mit Symbol erkennt man als Knopf, das ist bisher nicht
       einheitlich, z. B. Einstellungen → Einrichtung „WLAN: Handy …“ ohne Symbol. Die Symbole kommen zentral aus
       `KEY_ICONS` in `carendmr/digifunk/look.py` (nach Textanfang). Prüfung 13.12.: ca. 20 Knopftexte ohne Symbol, u. a.
