@@ -70,7 +70,12 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
-Keine offenen Fehler.
+- [ ] **Update am Gerät installiert neue DigiFunk-Pakete nicht (13.12.):** Das Update (Menü → System) nutzt den
+      Updater der Box und installiert nur `requirements-box.txt` nach, nicht `requirements-digifunk.txt`. Darum
+      fehlte nach dem Update `segno` → kein QR-Code beim Koppeln (Code geht). Abhilfe von Hand:
+      `.venv/bin/python -m pip install -r requirements-digifunk.txt`. Korrektur: `SystemPanel`
+      (`carendmr/digifunk/menu_services.py`) soll bei Änderung auch `requirements-digifunk.txt` installieren –
+      ohne `carendmr/box/` zu ändern (eigene Unterklasse oder Parameter nur in DigiFunk).
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
