@@ -79,14 +79,16 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **WLAN-Seite: „Zurück“ halb abgeschnitten (Pi 13.12., Axel):** nur nach einer Aktion (Hotspot eingerichtet),
-      nach Verlassen und neu Öffnen passt alles. Wahrscheinliche Ursache: Die Meldung steht in der Kopfzeile neben
-      dem Titel und bricht bei langem Text um → Kopfzeile höher → Seite wächst über 600 px; nach dem Verschwinden der
-      Meldung schrumpft das Fenster nicht zurück. Die rechte Spalte (6 Knöpfe untereinander) ist ohnehin knapp.
-      Korrektur: (1) Seiten nie höher als der Bildschirm (Meldung höchstens 2 Zeilen, Seite auf Bildschirmhöhe
-      halten) – gilt für alle Menüseiten (`Page` in `carendmr/digifunk/dialogs.py`); (2) Vorschlag Axel: Knöpfe
-      paarweise nebeneinander, „▲ Bevorzugen | ▼ Nach hinten“ und „Ändern … | Entfernen“ → 4 statt 6 Zeilen
-      (`WifiPage` in `pages.py`). Test: Seite mit langer Meldung passt in 1024 × 600.
+- [ ] **WLAN-Seite: „Zurück“ halb abgeschnitten (Pi 13.12., Axel):** **Ursache gefunden (Axel):** die Zeile über der
+      Liste „Verbunden mit „netplan-wlan0-Minimaus24“ (Minimaus24)“ ist zu lang, bricht in zwei Zeilen um → Seite höher
+      als 600 px. Mit dem kurzen Hotspot-Namen passt sie. Den Namen „netplan-wlan0-…“ hat das Pi-System beim ersten
+      Einrichten (Raspberry Pi Imager) vergeben, nicht DigiFunk (Text `wifi.current`, `WifiPage.rebuild()` in
+      `pages.py`). Korrektur: (1) technische Namen „netplan-<Gerät>-<Netz>“ überall (Zeile, Liste, Studio) nur als
+      Netzname zeigen, und den Netznamen in Klammern weglassen, wenn er gleich ist; (2) die Zeile bleibt einzeilig
+      (zu lange Namen mit „…“ gekürzt); (3) Seiten generell nie höher als der Bildschirm (`Page` in `dialogs.py`);
+      (4) Vorschlag Axel: Knöpfe paarweise nebeneinander, „▲ Bevorzugen | ▼ Nach hinten“ und „Ändern … | Entfernen“
+      → 4 statt 6 Zeilen. Test: Seite mit sehr langem Netznamen passt in 1024 × 600. (Umbenennen geht schon heute über
+      „Ändern …“.)
 - [ ] **WLAN-Seite: beim Öffnen kurz „kein WLAN“ (Pi 13.12., Axel):** Beim Öffnen steht einige Sekunden „Zurzeit kein
       WLAN verbunden“ und „Noch kein WLAN gespeichert. „Neues Netz …“ wählen.“, erst dann kommen die Netze – wirkt wie
       ein Fehler, man drückt nervös weiter. Ursache: `WifiPage.rebuild()` zeichnet die leere Liste, während `load()`
