@@ -174,6 +174,7 @@ class StudioBridge:
     version: str = ""
     care: Any = None                                        # Stufe 2: ``studio_care.CareBridge``
     desk: Any = None                                        # Stufe 3: ``studio_desk.DeskBridge``
+    more: Any = None                                        # Runden, Aktivität, QSO: ``studio_more.MoreBridge``
 
 
 def channel_dict(channel) -> dict | None:
@@ -187,7 +188,7 @@ def channel_dict(channel) -> dict | None:
 def heard_dict(heard) -> dict | None:
     if heard is None:
         return None
-    return {"callsign": heard.callsign, "name": heard.name, "city": heard.city, "country": heard.country,
+    return {"callsign": heard.callsign, "source_id": int(getattr(heard, "source_id", 0) or 0), "name": heard.name, "city": heard.city, "country": heard.country,
             "talkgroup": int(heard.talkgroup or 0), "seconds": round(float(heard.seconds or 0), 1),
             "duration": None if heard.duration is None else round(float(heard.duration), 1),
             "room": heard.room}
@@ -204,9 +205,11 @@ class StudioApi:
         self.webapp_dir = Path(webapp_dir)
         from carendmr.digifunk.studio_care import StudioCare
         from carendmr.digifunk.studio_desk import StudioDesk
+        from carendmr.digifunk.studio_more import StudioMore
 
         self.care = StudioCare(self)
         self.desk = StudioDesk(self)
+        self.more = StudioMore(self)
 
     # ------------------------------------------------------------ Verteilen
     def handles(self, path: str) -> bool:
@@ -307,7 +310,7 @@ class StudioApi:
             "/snapshot": self._snapshot, "/events": self._events, "/settings": self._settings,
             "/favorites": self._favorites, "/tune": self._tune, "/network": self._network,
             "/volume": self._volume, "/tg-search": self._tg_search,
-            **self.care.routes(), **self.desk.routes(),
+            **self.care.routes(), **self.desk.routes(), **self.more.routes(),
         }
         handler = handlers.get(route)
         if handler is None:

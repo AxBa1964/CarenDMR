@@ -408,9 +408,13 @@ def test_oberflaeche_hat_alle_bereiche():
     webapp = Path(__file__).resolve().parents[1] / "carendmr" / "digifunk" / "webapp"
     html = (webapp / "index.html").read_text(encoding="utf-8")
     script = (webapp / "studio.js").read_text(encoding="utf-8")
-    for route in ("leute", "tasten", "einrichtung", "sicherung", "verlauf"):
+    for route in ("tasten", "einrichtung", "sicherung", "verlauf"):
         assert f'href="#/{route}"' in html and f'id="view-{route}"' in html
         assert f'"{route}"' in script
+    # 0.2.1.341: „Leute“ heißt jetzt wie die Kacheln am Gerät – Funkfreunde und Ausguck (eine Ansicht)
+    for route in ("funkfreunde", "ausguck"):
+        assert f'href="#/{route}"' in html and f'"{route}"' in script
+    assert 'id="view-leute"' in html
     assert ".innerHTML" not in script and "/undo" in script
     assert '"/ptt"' not in script and "/transmit" not in script
 

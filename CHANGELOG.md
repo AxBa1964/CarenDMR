@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.1.341 – DigiFunk Studio: Navigation wie am Gerät, Runden und Aktivität mit Spektrum pflegen, QSO-Ansicht im Cockpit
+
+- **Navigation wie die Kacheln am Gerät** (Wunsch Axel 13.12.): Cockpit · Meine Gruppen · Logbuch · Runden ·
+  Funkfreunde · Ausguck · Aufnahmen · Aktivität · Einstellungen, darunter Tasten, Einrichtung, Sicherung,
+  PC-Abgleich, Verlauf. „Leute“ ist aufgeteilt in Funkfreunde (mit Sperrliste) und Ausguck; alte Lesezeichen
+  `#/leute` führen zu Funkfreunde.
+- **Runden pflegen:** Liste mit nächster Runde, neu/ändern/löschen, aus/ein – Name, TG, Zeitschlitz, Wochentage,
+  Beginn, Erinnerung, Aufnahme-Minuten, automatisch wechseln. Gleiche Prüfungen wie am Gerät, jede Änderung im
+  Verlauf mit „Rückgängig“.
+- **Aktivität mit Spektrum:** live, welche Gruppen gerade Funkverkehr haben (wer spricht, seit wann, zuletzt
+  gehört, Anzahl), „Hinhören“ wählt die TG am Gerät, Scanner ein/aus. Der TG-Feed läuft nur, solange die Seite
+  offen ist (30 s Nachlauf). Spektrum-Liste pflegen: TGs hinzufügen, sortieren, entfernen, Alarm- und Heimat-TG,
+  Ansage, „erst fragen“, Startansicht; über die Einstellungen, also auch mit „Rückgängig“.
+- **Cockpit – Knopf „QSO“ (nur am PC):** zum aktuellen oder letzten Sprecher (auch in der Liste „Zuletzt
+  gehört“) Foto, Name, Ort, Locator, CQ/ITU/LoTW, Entfernung und Richtung mit Windrose wie am Gerät; „Ins Logbuch“
+  (ADIF, optional QRZ.com), „Als Funkfreund“, „Beobachten“. Daten und Foto liefert das Gerät, der Browser fragt
+  QRZ.com nicht selbst. Keine Karte (Axel).
+
 ## 0.2.1.340 – DigiFunk nach dem Pi-Test 13.12.: WLAN-Seite passt wieder, Symbole vor allen Knöpfen, Einrichtung in Gruppen, Update holt DigiFunk-Pakete, „digifunk.local“ kommt nach WLAN-Wechsel zurück
 
 - **WLAN-Seite – „Zurück“ halb abgeschnitten (Ursache von Axel gefunden):** Die Zeile „Verbunden mit

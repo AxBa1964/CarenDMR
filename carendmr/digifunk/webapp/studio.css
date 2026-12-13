@@ -429,3 +429,59 @@ button.mini { min-height: 34px; padding: 4px 10px; font-size: .9rem; }
   #palette-open::before { content: "⌘"; position: absolute; inset: 0; display: grid; place-items: center; text-indent: 0; }
 }
 .vbars .bar-label, .vbars .bar-value { display: block; min-height: 1.1em; line-height: 1.1em; }
+
+/* ---------------------------------------------- Runden, Aktivität, QSO (0.2.1.341) */
+.nav-sep { height: 1px; background: var(--line); margin: 8px 6px; }
+.heard li { grid-template-columns: 7.5em 1fr auto auto; }
+button.small { min-height: 32px; padding: 4px 10px; font-size: .85rem; }
+.qso-open { position: absolute; right: 16px; top: 16px; font-weight: 700; letter-spacing: .05em;
+  background: rgba(0,0,0,.25); border-color: #c8f0d2; }
+.rounds-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; }
+.round-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.round { display: flex; gap: 12px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 14px; }
+.round.off { opacity: .6; }
+.round.selected { border-color: var(--gold); }
+.round-main { flex: 1; display: flex; flex-direction: column; align-items: flex-start; gap: 2px; background: transparent; border: 0; text-align: left; padding: 4px; }
+.round-toggle input { width: 22px; height: 22px; accent-color: var(--green); }
+.round-edit { display: grid; gap: 12px; }
+.round-edit label { display: grid; gap: 4px; }
+.round-edit label.check { display: flex; }
+.days { display: flex; flex-wrap: wrap; gap: 6px; border: 1px solid var(--line); border-radius: 12px; padding: 8px 10px; }
+.days legend { padding: 0 6px; color: var(--muted); font-size: .85rem; }
+.days .day { display: flex; align-items: center; gap: 4px; padding: 4px 8px; border: 1px solid var(--line2); border-radius: 10px; }
+.activity-grid { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); align-items: start; }
+.act-list, .spec-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.act { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; }
+.act > div { display: flex; flex-direction: column; min-width: 0; }
+.act.live { border-color: var(--green); background: rgba(46, 204, 113, .12); }
+.spec { display: flex; gap: 4px; align-items: center; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.spec-tg { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.spec button.icon { min-height: 36px; min-width: 36px; padding: 2px 6px; }
+.spec button.on { border-color: var(--gold); background: rgba(240, 192, 64, .18); }
+.danger-text { color: var(--red); }
+.stack.tight { gap: 6px; margin: 12px 0; }
+dialog.qso-dialog { width: min(880px, 96vw); max-width: 96vw; }
+.qso-top { display: grid; grid-template-columns: 200px 1fr 170px; gap: 20px; align-items: start; }
+.qso-photo { width: 200px; height: 200px; border-radius: 14px; border: 2px solid var(--line2); background: var(--card2);
+  display: flex; align-items: center; justify-content: center; overflow: hidden; }
+.qso-photo img { width: 100%; height: 100%; object-fit: cover; cursor: zoom-in; }
+.qso-photo img.big { position: fixed; inset: 4vh 4vw; width: 92vw; height: 92vh; object-fit: contain; background: #000; z-index: 50; cursor: zoom-out; border-radius: 14px; }
+.qso-call { font-size: 2.4rem; font-weight: 800; letter-spacing: .02em; }
+.qso-name { font-size: 1.4rem; }
+.qso-facts { display: grid; gap: 4px; }
+.qso-speaking { display: inline-block; justify-self: start; background: #237a3d; color: #fff; padding: 2px 10px; border-radius: 8px; }
+.qso-compass svg { width: 150px; height: 150px; }
+.rose-ring { fill: var(--card2); stroke: var(--line2); stroke-width: 2; }
+.rose-letter { fill: var(--muted); font-size: 13px; font-weight: 700; }
+.rose-needle { fill: var(--gold); }
+.rose-hub { fill: var(--text); }
+.qso-distance { text-align: center; font-weight: 600; }
+.qso-actions { flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+@media (max-width: 900px) {
+  .pc-only { display: none !important; }
+  .nav { overflow-x: auto; justify-content: flex-start; }
+  .nav a { flex: none; }
+  .nav-sep { display: none; }
+  .rounds-grid, .activity-grid { grid-template-columns: 1fr; }
+  .heard li { grid-template-columns: 7.5em 1fr auto; }
+}

@@ -50,18 +50,22 @@
     </div>
   </header>
   <nav class="nav" aria-label="Bereiche">
-    <a href="#/cockpit" data-route="cockpit"><img src="icons/activity.svg" alt=""><span>Cockpit</span></a>
-    <a href="#/gruppen" data-route="gruppen"><img src="icons/favorites.svg" alt=""><span>Gruppen</span></a>
-    <a href="#/leute" data-route="leute"><img src="icons/friends.svg" alt=""><span>Leute</span></a>
+    <a href="#/cockpit" data-route="cockpit"><img src="icons/operation.svg" alt=""><span>Cockpit</span></a>
+    <a href="#/gruppen" data-route="gruppen"><img src="icons/favorites.svg" alt=""><span>Meine Gruppen</span></a>
     <a href="#/logbuch" data-route="logbuch"><img src="icons/logbook.svg" alt=""><span>Logbuch</span></a>
+    <a href="#/runden" data-route="runden"><img src="icons/rounds.svg" alt=""><span>Runden</span></a>
+    <a href="#/funkfreunde" data-route="funkfreunde"><img src="icons/friends.svg" alt=""><span>Funkfreunde</span></a>
+    <a href="#/ausguck" data-route="ausguck"><img src="icons/watch.svg" alt=""><span>Ausguck</span></a>
     <a href="#/aufnahmen" data-route="aufnahmen"><img src="icons/recordings.svg" alt=""><span>Aufnahmen</span></a>
+    <a href="#/aktivitaet" data-route="aktivitaet"><img src="icons/activity.svg" alt=""><span>Aktivität</span></a>
     <a href="#/einstellungen" data-route="einstellungen"><img src="icons/settings.svg" alt=""><span>Einstellungen</span></a>
+    <span class="nav-sep" role="separator" aria-hidden="true"></span>
     <a href="#/tasten" data-route="tasten"><img src="icons/keys.svg" alt=""><span>Tasten</span></a>
     <a href="#/einrichtung" data-route="einrichtung"><img src="icons/setup.svg" alt=""><span>Einrichtung</span></a>
     <a href="#/sicherung" data-route="sicherung"><img src="icons/updates.svg" alt=""><span>Sicherung</span></a>
     <a href="#/pc" data-route="pc"><img src="icons/display.svg" alt=""><span>PC-Abgleich</span></a>
-    <a href="#/verlauf" data-route="verlauf"><img src="icons/rounds.svg" alt=""><span>Verlauf</span></a>
-    <a href="/" class="classic"><img src="icons/system.svg" alt=""><span>Klassisch</span></a>
+    <a href="#/verlauf" data-route="verlauf"><img src="icons/system.svg" alt=""><span>Verlauf</span></a>
+    <a href="/" class="classic"><img src="icons/digifunk.svg" alt=""><span>Klassisch</span></a>
   </nav>
   <main id="main" tabindex="-1">
 
@@ -74,6 +78,7 @@
           <div class="now-name" id="now-name"></div>
           <div class="now-meta" id="now-meta"></div>
           <div class="wave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+          <button id="now-qso" class="qso-open pc-only" type="button" hidden title="QRZ.com-Angaben, Richtung, ins Logbuch">QSO</button>
         </article>
         <article class="card channel">
           <h2>Kanal</h2>
@@ -139,7 +144,7 @@
 
     <section id="view-leute" class="view" hidden aria-labelledby="h-leute">
       <div class="view-head">
-        <h1 id="h-leute" tabindex="-1">Leute</h1>
+        <h1 id="h-leute" tabindex="-1">Funkfreunde</h1>
         <input id="people-search" type="search" placeholder="Rufzeichen oder Name suchen …" aria-label="In allen Listen suchen">
       </div>
       <div class="grid people">
@@ -156,7 +161,7 @@
           <ul class="people-list" id="list-friends" aria-label="Funkfreunde"></ul>
         </article>
         <article class="card" id="card-watch">
-          <h2>Ausguck</h2>
+          <h2>Rufzeichen beobachten</h2>
           <p class="muted small">Rufzeichen beobachten (Diplome, Sonderstationen): Meldung, sobald sie irgendwo sprechen.</p>
           <form class="person-add" data-list="watch" autocomplete="off">
             <label class="sr" for="watch-station">Rufzeichen oder DMR-ID</label>
@@ -338,6 +343,70 @@
       </div>
     </section>
 
+    <section id="view-runden" class="view" hidden aria-labelledby="h-runden">
+      <div class="view-head">
+        <h1 id="h-runden" tabindex="-1">Runden</h1>
+        <button id="round-new" class="primary" type="button">Neue Runde</button>
+      </div>
+      <p class="muted small" id="round-next"></p>
+      <div class="grid rounds-grid">
+        <ul class="round-list" id="round-list" aria-label="Funkrunden"></ul>
+        <form class="card round-edit" id="round-form" hidden autocomplete="off">
+          <h2 id="round-form-title">Neue Runde</h2>
+          <label>Name <input id="r-name" maxlength="40" placeholder="z. B. OV-Runde C08"></label>
+          <div class="row">
+            <label class="grow">TG <input id="r-tg" inputmode="numeric" maxlength="8" required placeholder="z. B. 2623"></label>
+            <label>Zeitschlitz <select id="r-ts"><option value="2">TS 2</option><option value="1">TS 1</option></select></label>
+            <label>Beginn <input id="r-start" type="time" required value="19:30"></label>
+          </div>
+          <fieldset class="days" id="r-days"><legend>Wochentage</legend></fieldset>
+          <div class="row">
+            <label>Erinnerung <select id="r-remind"></select></label>
+            <label>Aufnahme <select id="r-record"></select></label>
+          </div>
+          <label class="check"><input type="checkbox" id="r-switch"> Zum Beginn auf die TG wechseln</label>
+          <label class="check"><input type="checkbox" id="r-enabled"> Aktiv</label>
+          <div class="row end">
+            <button type="button" class="danger" id="r-remove" hidden>Löschen</button>
+            <button type="button" class="ghost" id="r-cancel">Abbrechen</button>
+            <button type="submit" class="primary">Speichern</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <section id="view-aktivitaet" class="view" hidden aria-labelledby="h-aktivitaet">
+      <div class="view-head">
+        <h1 id="h-aktivitaet" tabindex="-1">Aktivität</h1>
+        <label class="check"><input type="checkbox" id="scan-on"> Scanner</label>
+      </div>
+      <div class="grid activity-grid">
+        <article class="card">
+          <h2>Wer spricht wo</h2>
+          <p class="muted small" id="act-state"></p>
+          <ul class="act-list" id="act-list" aria-live="polite" aria-label="Aktivität auf Meine Gruppen"></ul>
+          <p class="muted small">Aus dem Last-Heard von BrandMeister. Hören geht immer nur auf einer Gruppe – „Hinhören“ wechselt dorthin.
+            Der Scanner springt von selbst hin, wenn es auf deinem Kanal ruhig ist.</p>
+        </article>
+        <article class="card">
+          <h2>Spektrum</h2>
+          <p class="muted small" id="spec-hint"></p>
+          <form id="spec-add" class="row" autocomplete="off">
+            <label class="sr" for="spec-tg">TG hinzufügen</label>
+            <input id="spec-tg" inputmode="numeric" maxlength="8" placeholder="TG-Nummer, z. B. 262" class="grow">
+            <button class="primary" type="submit">Hinzufügen</button>
+          </form>
+          <ol class="spec-list" id="spec-list" aria-label="TGs im Spektrum"></ol>
+          <div class="stack tight">
+            <label class="check"><input type="checkbox" id="spec-speech"> Meldung sprechen (Glocke)</label>
+            <label class="check"><input type="checkbox" id="spec-confirm"> Balken antippen: erst fragen</label>
+            <label class="check"><input type="checkbox" id="spec-main"> Spektrum unten in der Hauptansicht zeigen</label>
+          </div>
+          <button type="button" class="ghost" id="spec-reset">Zurücksetzen (wie Meine Gruppen)</button>
+        </article>
+      </div>
+    </section>
+
     <section id="view-aufnahmen" class="view" hidden aria-labelledby="h-aufnahmen">
       <div class="view-head">
         <h1 id="h-aufnahmen" tabindex="-1">Aufnahmen</h1>
@@ -417,6 +486,33 @@
     <div class="row end"><button value="no" type="submit" class="ghost">Abbrechen</button>
       <button value="yes" type="submit" class="primary" id="ask-ok">OK</button></div>
   </form>
+</dialog>
+<dialog id="qso" class="qso-dialog" aria-labelledby="qso-call">
+  <div class="qso-box">
+    <div class="qso-top">
+      <div class="qso-photo" id="qso-photo"><span class="muted">kein Foto</span></div>
+      <div class="qso-facts">
+        <div class="qso-call" id="qso-call">–</div>
+        <div class="qso-name" id="qso-name"></div>
+        <div id="qso-place"></div>
+        <div class="muted" id="qso-extra"></div>
+        <div class="qso-speaking" id="qso-speaking" hidden>spricht gerade</div>
+      </div>
+      <div class="qso-compass">
+        <svg id="qso-rose" viewBox="-60 -60 120 120" role="img" aria-label="Richtung"></svg>
+        <div id="qso-distance" class="qso-distance"></div>
+      </div>
+    </div>
+    <p class="muted small" id="qso-hint"></p>
+    <div class="row qso-actions">
+      <label class="check"><input type="checkbox" id="qso-adif" checked> ADIF</label>
+      <label class="check"><input type="checkbox" id="qso-qrz"> an QRZ.com</label>
+      <button type="button" class="primary" id="qso-log">Ins Logbuch</button>
+      <button type="button" class="ghost" id="qso-friend">Funkfreund</button>
+      <button type="button" class="ghost" id="qso-watch">Beobachten</button>
+      <button type="button" class="ghost" id="qso-close">Schließen</button>
+    </div>
+  </div>
 </dialog>
 <dialog id="palette" class="palette" aria-label="Befehle">
   <div class="palette-box">

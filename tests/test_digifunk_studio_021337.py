@@ -319,7 +319,7 @@ def test_hub_meldet_nur_aenderungen():
 
 def test_heard_als_daten():
     heard = Heard("DK7EE", "Axel", "Hanau", "Germany", 262, 3.14, 7.0, 2631234)
-    assert heard_dict(heard) == {"callsign": "DK7EE", "name": "Axel", "city": "Hanau", "country": "Germany",
+    assert heard_dict(heard) == {"callsign": "DK7EE", "source_id": 2631234, "name": "Axel", "city": "Hanau", "country": "Germany",
                                  "talkgroup": 262, "seconds": 3.1, "duration": 7.0, "room": None}
 
 

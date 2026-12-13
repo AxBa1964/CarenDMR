@@ -1,4 +1,4 @@
-// DigiFunk Studio (Stufe 1 0.2.1.337, Stufe 2 0.2.1.338, Stufe 3 0.2.1.339) – ohne Fremdbibliothek und ohne Internet
+// DigiFunk Studio (Stufe 1 0.2.1.337, Stufe 2 0.2.1.338, Stufe 3 0.2.1.339, Runden/Aktivität/QSO 0.2.1.341) – ohne Fremdbibliothek und ohne Internet
 // (nur die Kartenkacheln kommen von OpenStreetMap).
 // Texte nur per textContent (nie innerHTML mit Daten). Senden (PTT) gibt es hier nicht.
 const API = "/api/v1";
@@ -6,7 +6,8 @@ const $ = (sel, root = document) => root.querySelector(sel);
 const state = { csrf: "", snapshot: {}, rev: {}, route: "", favNetwork: "", favorites: null, settings: null, events: null,
   people: null, keys: null, stations: null, wifi: null, networks: null, backup: null, history: null, historyFilter: "",
   seenChange: null, keySelected: "", log: null, logTab: "table", logSort: { key: "worked_at", dir: -1 }, logNet: "",
-  logLimit: 200, stats: null, mapData: null, recordings: null, recKind: "", pc: null, pcContent: "" };
+  logLimit: 200, stats: null, mapData: null, recordings: null, recKind: "", pc: null, pcContent: "",
+  rounds: null, roundEdit: null, activity: null };
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -235,6 +236,7 @@ function renderCockpit() {
     $("#now-name").textContent = s.channel ? `auf ${channelText(s.channel, s.network)}` : "";
     $("#now-meta").textContent = s.message || "";
   }
+  $("#now-qso").hidden = !qsoTarget();
   $("#channel-big").textContent = channelText(s.channel, s.network);
   const ch = s.channel;
   $("#channel-meta").textContent = ch ? (s.network === "ysf" ? (ch.room_name || "YSF")
@@ -259,7 +261,9 @@ function renderCockpit() {
   $("#recent").replaceChildren(...(recent.length ? recent.map((h) => el("li", {},
     el("b", { text: h.callsign }),
     el("span", { text: [h.name, heardPlace(h), h.talkgroup ? `TG ${h.talkgroup}` : ""].filter(Boolean).join(" · ") }),
-    el("span", { class: "age", text: ago(h.seconds) }))) : [el("li", { class: "muted", text: "Noch niemand gehört." })]));
+    el("span", { class: "age", text: ago(h.seconds) }),
+    el("button", { type: "button", class: "ghost small pc-only", text: "QSO", title: `QSO mit ${h.callsign}`, onclick: () => openQso(h) })))
+    : [el("li", { class: "muted", text: "Noch niemand gehört." })]));
   renderQuick();
 }
 
@@ -512,7 +516,11 @@ function renderSettings() {
 $("#settings-search").addEventListener("input", renderSettings);
 
 // ============================================================ Stufe 2: Pflege
-const CARE_ROUTES = ["leute", "tasten", "einrichtung", "sicherung", "verlauf"];
+const CARE_ROUTES = ["funkfreunde", "ausguck", "runden", "tasten", "einrichtung", "sicherung", "verlauf"];
+// Navigation wie die Kacheln am Gerät (Wunsch Axel 13.12., 0.2.1.341): Funkfreunde und Ausguck teilen sich eine Ansicht
+const VIEW_OF = { funkfreunde: "leute", ausguck: "leute" };
+const PEOPLE_CARDS = { funkfreunde: ["friends"], ausguck: ["watch", "block"] };
+const isPeople = (r) => r === "funkfreunde" || r === "ausguck";
 const DESK_ROUTES = ["logbuch", "aufnahmen", "pc"];
 
 function since(unix) {
@@ -547,7 +555,7 @@ function renderPeople() {
   const lists = { friends: "friend", watch: "watch", block: "block" };
   for (const [key, kind] of Object.entries(lists)) {
     const card = $(`#card-${key}`);
-    card.hidden = data[key] === null;
+    card.hidden = data[key] === null || !(PEOPLE_CARDS[state.route] || ["friends", "watch", "block"]).includes(key);
     if (data[key] === null) continue;
     const items = data[key].filter(match);
     $(`#list-${key}`).replaceChildren(...(items.length ? items.map((item) => personRow(kind, item))
@@ -1378,12 +1386,13 @@ pcDrop.addEventListener("dragleave", () => pcDrop.classList.remove("over"));
 pcDrop.addEventListener("drop", (e) => { e.preventDefault(); pcDrop.classList.remove("over"); desktopFile(e.dataTransfer.files[0]); });
 
 // ------------------------------------------------------------ Befehlspalette (Strg+K)
-const NAV_NAMES = { cockpit: "Cockpit", gruppen: "Gruppen", leute: "Leute", logbuch: "Logbuch", aufnahmen: "Aufnahmen",
-  einstellungen: "Einstellungen", tasten: "Tasten", einrichtung: "Einrichtung", sicherung: "Sicherung", pc: "PC-Abgleich", verlauf: "Verlauf" };
+const NAV_NAMES = { cockpit: "Cockpit", gruppen: "Meine Gruppen", logbuch: "Logbuch", runden: "Runden", funkfreunde: "Funkfreunde",
+  ausguck: "Ausguck", aufnahmen: "Aufnahmen", aktivitaet: "Aktivität", einstellungen: "Einstellungen", tasten: "Tasten",
+  einrichtung: "Einrichtung", sicherung: "Sicherung", pc: "PC-Abgleich", verlauf: "Verlauf" };
 function go(routeName, after) { location.hash = `#/${routeName}`; if (after) setTimeout(after, 60); }
 function peopleCommand(kind, station) {
   const body = kind === "friend" ? { action: "friend_add", station, name: "" } : { action: `${kind}_add`, station };
-  return () => api("/people", body).then((d) => { changed(d.change); if (state.route === "leute") { state.people = d; renderPeople(); } }).catch(fail);
+  return () => api("/people", body).then((d) => { changed(d.change); if (isPeople(state.route)) { state.people = d; renderPeople(); } }).catch(fail);
 }
 function paletteCommands(text) {
   const q = text.trim();
@@ -1452,9 +1461,269 @@ document.addEventListener("keydown", (e) => {
   if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "k") { e.preventDefault(); openPalette(); }
 });
 
+// ============================================================ Runden, Aktivität, QSO (0.2.1.341)
+// ------------------------------------------------------------ Runden
+const MINUTES_TEXT = (m, off) => (m ? `${m} min` : off);
+async function loadRounds(quiet = false) {
+  try { state.rounds = await api("/rounds"); renderRounds(); } catch (error) { if (!quiet) fail(error); }
+}
+function renderRounds() {
+  const data = state.rounds;
+  if (!data) return;
+  $("#round-next").textContent = data.next ? `Nächste Runde: ${data.next.label} am ${data.next.at}` : "Keine aktive Runde geplant.";
+  const list = $("#round-list");
+  list.replaceChildren(...(data.rounds.length ? data.rounds.map((r) => {
+    const toggle = el("input", { type: "checkbox", "aria-label": `${r.label} aktiv` });
+    toggle.checked = r.enabled;
+    toggle.addEventListener("change", () => roundAction({ action: "enabled", id: r.id, enabled: toggle.checked }));
+    const meta = [`${r.days_text} · ${r.start} Uhr`, `TG ${r.talkgroup} · TS ${r.timeslot}`,
+      r.remind_minutes ? `Erinnerung ${r.remind_minutes} min vorher` : "ohne Erinnerung",
+      r.switch ? "wechselt" : "wechselt nicht", r.record_minutes ? `Aufnahme ${r.record_minutes} min` : ""].filter(Boolean);
+    return el("li", { class: `round${r.enabled ? "" : " off"}${state.roundEdit === r.id ? " selected" : ""}` },
+      el("label", { class: "round-toggle", title: "aktiv" }, toggle),
+      el("button", { type: "button", class: "round-main", onclick: () => editRound(r) },
+        el("b", { text: r.label }), el("span", { class: "muted", text: meta.join(" · ") })));
+  }) : [el("li", { class: "muted", text: "Noch keine Runde – „Neue Runde“ anlegen." })]));
+}
+function roundOptions(select, values, off) {
+  select.replaceChildren(...values.map((v) => el("option", { value: String(v), text: MINUTES_TEXT(v, off) })));
+}
+function editRound(r) {
+  const data = state.rounds;
+  if (!data) return;
+  state.roundEdit = r ? r.id : "";
+  const form = $("#round-form");
+  form.hidden = false;
+  $("#round-form-title").textContent = r ? `Runde ${r.label} ändern` : "Neue Runde";
+  $("#r-name").value = r ? r.name : "";
+  $("#r-tg").value = r ? r.talkgroup : "";
+  $("#r-ts").value = String(r ? r.timeslot : 2);
+  $("#r-start").value = r ? r.start : "19:30";
+  roundOptions($("#r-remind"), data.remind_choices, "keine");
+  roundOptions($("#r-record"), data.record_choices, "aus");
+  $("#r-remind").value = String(r ? r.remind_minutes : 5);
+  $("#r-record").value = String(r ? r.record_minutes : 0);
+  $("#r-switch").checked = r ? r.switch : true;
+  $("#r-enabled").checked = r ? r.enabled : true;
+  const days = r ? r.days : [0, 1, 2, 3, 4, 5, 6];
+  $("#r-days").replaceChildren(el("legend", { text: "Wochentage" }), ...data.weekdays.map((name, i) => {
+    const box = el("input", { type: "checkbox", value: String(i) });
+    box.checked = days.includes(i);
+    return el("label", { class: "day" }, box, el("span", { text: name }));
+  }));
+  $("#r-remove").hidden = !r;
+  renderRounds();
+  $("#r-name").focus();
+}
+async function roundAction(body) {
+  try {
+    const data = await api("/rounds", body);
+    state.rounds = data;
+    changed(data.change);
+    renderRounds();
+    return true;
+  } catch (error) { fail(error); loadRounds(true); return false; }
+}
+$("#round-new").addEventListener("click", () => editRound(null));
+$("#r-cancel").addEventListener("click", () => { $("#round-form").hidden = true; state.roundEdit = null; renderRounds(); });
+$("#round-form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const days = [...$("#r-days").querySelectorAll("input:checked")].map((b) => Number(b.value));
+  const body = { action: "put", id: state.roundEdit || "", name: $("#r-name").value.trim(), talkgroup: $("#r-tg").value.trim(),
+    timeslot: Number($("#r-ts").value), start: $("#r-start").value, days, remind_minutes: Number($("#r-remind").value),
+    record_minutes: Number($("#r-record").value), switch: $("#r-switch").checked, enabled: $("#r-enabled").checked };
+  if (await roundAction(body)) { $("#round-form").hidden = true; state.roundEdit = null; renderRounds(); }
+});
+$("#r-remove").addEventListener("click", async () => {
+  const r = (state.rounds.rounds || []).find((x) => x.id === state.roundEdit);
+  if (!r || !(await ask(`Runde ${r.label} löschen?`, "Löschen", true))) return;
+  if (await roundAction({ action: "remove", id: r.id })) { $("#round-form").hidden = true; state.roundEdit = null; renderRounds(); }
+});
+
+// ------------------------------------------------------------ Aktivität
+let activityTimer = 0;
+function startActivity() { loadActivity(); clearInterval(activityTimer); activityTimer = setInterval(() => loadActivity(true), 2000); }
+function stopActivity() { clearInterval(activityTimer); activityTimer = 0; }
+async function loadActivity(quiet = false) {
+  try { state.activity = await api("/activity"); renderActivity(); } catch (error) { if (!quiet) fail(error); }
+}
+const FEED_TEXT = { on: "Verbunden mit dem Last-Heard von BrandMeister.", connecting: "Verbinde mit dem Last-Heard …",
+  off: "Last-Heard aus.", error: "Last-Heard nicht erreichbar – später noch einmal." };
+function renderActivity() {
+  const a = state.activity;
+  if (!a) return;
+  const scan = $("#scan-on");
+  if (document.activeElement !== scan) scan.checked = a.scanner;
+  scan.disabled = !a.dmr;
+  $("#act-state").textContent = a.dmr ? (FEED_TEXT[a.feed] || a.feed) : "Aktivität gibt es nur im DMR-Netz (BrandMeister).";
+  $("#act-list").replaceChildren(...(a.rows.length ? a.rows.map((row) => {
+    let text, cls = "act";
+    if (row.active) { text = `${row.active.station} spricht seit ${row.active.seconds} s`; cls += " live"; }
+    else if (row.last) text = `zuletzt ${row.last.station} ${ago(row.last.ago)} · ${row.count} Durchgänge in der letzten Stunde`;
+    else text = "ruhig";
+    return el("li", { class: cls },
+      el("div", {}, el("b", { text: row.label }), el("span", { class: "muted", text })),
+      el("button", { type: "button", class: "ghost", text: "Hinhören", onclick: () => activityAction({ action: "go", talkgroup: row.talkgroup }) }));
+  }) : [el("li", { class: "muted", text: a.dmr ? "Keine Gruppen in „Meine Gruppen“." : "–" })]));
+  renderSpectrum();
+}
+async function activityAction(body) {
+  try { const data = await api("/activity", body); state.activity = data; renderActivity(); if (data.message) toast(data.message); }
+  catch (error) { fail(error); }
+}
+$("#scan-on").addEventListener("change", (e) => activityAction({ action: "scan", on: e.target.checked }));
+
+function renderSpectrum() {
+  const sp = state.activity && state.activity.spectrum;
+  if (!sp) return;
+  $("#spec-hint").textContent = sp.own.length ? `Eigene Liste, ${sp.effective.length} von höchstens ${sp.max} TGs.`
+    : `Leer heißt: wie „Meine Gruppen“ (${sp.effective.length} TGs). Eine Änderung legt eine eigene Liste an.`;
+  const list = $("#spec-list");
+  const n = sp.effective.length;
+  list.replaceChildren(...(n ? sp.effective.map((tg, i) => {
+    const name = sp.names[String(tg)] || "";
+    const home = sp.home === tg, alert = sp.alerts.includes(tg);
+    return el("li", { class: "spec" },
+      el("span", { class: "spec-tg" }, el("b", { text: `TG ${tg}` }), el("span", { class: "muted", text: name })),
+      el("button", { type: "button", class: `ghost icon${alert ? " on" : ""}`, "aria-pressed": String(alert), title: "Melden (Glocke)",
+        "aria-label": `TG ${tg} melden`, text: "🔔", onclick: () => specToggleAlert(tg) }),
+      el("button", { type: "button", class: `ghost icon${home ? " on" : ""}`, "aria-pressed": String(home), title: "Hauskanal",
+        "aria-label": `TG ${tg} als Hauskanal`, text: "⌂", onclick: () => specSave({ spectrum_home: home ? 0 : tg }) }),
+      el("button", { type: "button", class: "ghost icon", title: "nach oben", "aria-label": `TG ${tg} nach oben`, text: "↑",
+        disabled: i === 0, onclick: () => specMove(i, -1) }),
+      el("button", { type: "button", class: "ghost icon", title: "nach unten", "aria-label": `TG ${tg} nach unten`, text: "↓",
+        disabled: i === n - 1, onclick: () => specMove(i, 1) }),
+      el("button", { type: "button", class: "ghost icon danger-text", title: "entfernen", "aria-label": `TG ${tg} entfernen`, text: "✕",
+        disabled: n <= 1, onclick: () => specRemove(tg) }));
+  }) : [el("li", { class: "muted", text: "Keine TGs." })]));
+  for (const [id, key] of [["#spec-speech", "speech"], ["#spec-confirm", "confirm"]]) if (document.activeElement !== $(id)) $(id).checked = !!sp[key];
+  if (document.activeElement !== $("#spec-main")) $("#spec-main").checked = sp.main_tab === "spectrum";
+  $("#spec-reset").disabled = !sp.own.length;
+}
+async function specSave(changes) {
+  try {
+    const data = await api("/settings", { changes });
+    changed(data.change);
+    await loadActivity(true);
+  } catch (error) { fail(error); }
+}
+function specList() { return [...state.activity.spectrum.effective]; }
+function specMove(i, step) {
+  const list = specList();
+  const j = i + step;
+  if (j < 0 || j >= list.length) return;
+  [list[i], list[j]] = [list[j], list[i]];
+  specSave({ spectrum_talkgroups: list });
+}
+function specRemove(tg) {
+  const sp = state.activity.spectrum;
+  const list = specList().filter((x) => x !== tg);
+  const changes = { spectrum_talkgroups: list };
+  if (sp.alerts.includes(tg)) changes.spectrum_alerts = sp.alerts.filter((x) => x !== tg);
+  if (sp.home === tg) changes.spectrum_home = 0;
+  specSave(changes);
+}
+function specToggleAlert(tg) {
+  const alerts = state.activity.spectrum.alerts;
+  specSave({ spectrum_alerts: alerts.includes(tg) ? alerts.filter((x) => x !== tg) : [...alerts, tg] });
+}
+$("#spec-add").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const tg = Number($("#spec-tg").value.replace(/\D/g, ""));
+  if (!tg) return;
+  const list = specList();
+  if (list.includes(tg)) { toast(`TG ${tg} ist schon drin`); return; }
+  if (list.length >= state.activity.spectrum.max) { toast("Das Spektrum ist voll – erst eine TG entfernen.", { error: true }); return; }
+  $("#spec-tg").value = "";
+  specSave({ spectrum_talkgroups: [...list, tg] });
+});
+$("#spec-speech").addEventListener("change", (e) => specSave({ spectrum_alert_speech: e.target.checked }));
+$("#spec-confirm").addEventListener("change", (e) => specSave({ spectrum_confirm: e.target.checked }));
+$("#spec-main").addEventListener("change", (e) => specSave({ main_tab: e.target.checked ? "spectrum" : "recent" }));
+$("#spec-reset").addEventListener("click", async () => {
+  if (await ask("Spektrum wieder wie „Meine Gruppen“?", "Zurücksetzen")) specSave({ spectrum_talkgroups: [] });
+});
+
+// ------------------------------------------------------------ QSO (nur am PC)
+let qsoTimer = 0, qsoPartner = null, qsoPhotoTries = 0;
+function qsoTarget() {
+  const s = state.snapshot;
+  if (s.current && !s.transmitting) return s.current;
+  return (s.recent || [])[0] || null;
+}
+function openQso(heard) {
+  if (!heard) { toast("Noch niemand gehört."); return; }
+  qsoPartner = { callsign: heard.callsign || "", source_id: heard.source_id || 0 };
+  qsoPhotoTries = 0;
+  $("#qso-photo").replaceChildren(el("span", { class: "muted", text: "Foto wird geladen …" }));
+  $("#qso-qrz").checked = false;
+  const dialog = $("#qso");
+  if (!dialog.open) dialog.showModal();
+  loadQso();
+  clearInterval(qsoTimer);
+  qsoTimer = setInterval(loadQso, 2000);
+  $("#qso-log").focus();
+}
+function closeQso() { clearInterval(qsoTimer); qsoTimer = 0; if ($("#qso").open) $("#qso").close(); }
+async function loadQso(body) {
+  if (!qsoPartner) return;
+  const query = `?callsign=${encodeURIComponent(qsoPartner.callsign)}&source_id=${qsoPartner.source_id}`;
+  try {
+    const data = body ? await api("/qso", { ...qsoPartner, ...body }) : await api(`/qso${query}`);
+    renderQso(data);
+    if (data.message) toast(data.message, { seconds: 8 });
+  } catch (error) { if (body) fail(error); }
+}
+function compassSvg(bearing) {
+  const ns = "http://www.w3.org/2000/svg";
+  const make = (tag, attrs) => { const n = document.createElementNS(ns, tag); for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v); return n; };
+  const parts = [make("circle", { r: "52", class: "rose-ring" })];
+  for (const [text, x, y] of [["N", 0, -38], ["O", 40, 5], ["S", 0, 47], ["W", -40, 5]]) {
+    const t = make("text", { x, y, class: "rose-letter", "text-anchor": "middle" }); t.textContent = text; parts.push(t);
+  }
+  if (bearing != null) {
+    const g = make("g", { transform: `rotate(${bearing})` });
+    g.append(make("path", { d: "M0,-44 L9,4 L0,-4 L-9,4 Z", class: "rose-needle" }));
+    parts.push(g);
+  }
+  parts.push(make("circle", { r: "4", class: "rose-hub" }));
+  $("#qso-rose").replaceChildren(...parts);
+}
+function renderQso(q) {
+  $("#qso-call").textContent = q.callsign;
+  $("#qso-name").textContent = q.name || "";
+  $("#qso-place").textContent = q.place || "";
+  $("#qso-extra").textContent = [q.grid, ...(q.extra || [])].filter(Boolean).join(" · ");
+  const h = state.snapshot.current;
+  $("#qso-speaking").hidden = !(h && !state.snapshot.transmitting && ((q.source_id && h.source_id === q.source_id) || h.callsign === q.callsign));
+  compassSvg(q.bearing);
+  $("#qso-rose").setAttribute("aria-label", q.bearing != null ? `Richtung ${q.compass}, ${q.bearing} Grad` : "keine Richtung");
+  $("#qso-distance").textContent = q.distance_km != null ? `${q.distance_km.toLocaleString("de-DE")} km · ${q.compass} · ${q.bearing}°` : "";
+  $("#qso-hint").textContent = q.hint || "";
+  $("#qso-log").disabled = !q.loggable;
+  $("#qso-log").title = q.loggable ? "" : "Steht nicht in der Empfangshistorie";
+  $("#qso-qrz").disabled = !q.qrz_ready;
+  const box = $("#qso-photo");
+  if (q.photo_url && !box.querySelector("img") && qsoPhotoTries < 15) {
+    qsoPhotoTries += 1;
+    const img = el("img", { alt: `Foto ${q.callsign}`, src: `${q.photo_url}&t=${qsoPhotoTries}` });
+    img.addEventListener("load", () => box.replaceChildren(img));
+    img.addEventListener("click", () => img.classList.toggle("big"));
+  } else if (!q.photo_url && !box.querySelector("img")) {
+    box.replaceChildren(el("span", { class: "muted", text: q.qrz ? "kein Foto" : "ohne QRZ.com kein Foto" }));
+  }
+}
+$("#now-qso").addEventListener("click", () => openQso(qsoTarget()));
+$("#qso-close").addEventListener("click", closeQso);
+$("#qso").addEventListener("close", () => { clearInterval(qsoTimer); qsoTimer = 0; });
+$("#qso-log").addEventListener("click", () => loadQso({ action: "log", adif: $("#qso-adif").checked, qrz: $("#qso-qrz").checked }));
+$("#qso-friend").addEventListener("click", () => peopleCommand("friend", qsoPartner.callsign || String(qsoPartner.source_id))());
+$("#qso-watch").addEventListener("click", () => peopleCommand("watch", qsoPartner.callsign || String(qsoPartner.source_id))());
+
 function reloadView(quiet = false) {
   const loaders = { gruppen: () => loadFavorites(state.favNetwork, quiet), einstellungen: () => loadSettings(quiet),
-    leute: () => loadPeople(quiet), tasten: () => loadKeys(quiet), einrichtung: () => { loadStations(quiet); loadWifi(quiet); },
+    funkfreunde: () => loadPeople(quiet), ausguck: () => loadPeople(quiet), runden: () => loadRounds(quiet),
+    aktivitaet: () => loadActivity(quiet), tasten: () => loadKeys(quiet), einrichtung: () => { loadStations(quiet); loadWifi(quiet); },
     sicherung: () => loadBackup(quiet), verlauf: () => loadHistory(quiet), logbuch: () => loadLogTab(quiet),
     aufnahmen: () => loadRecordings(quiet) };
   const load = loaders[state.route];
@@ -1462,29 +1731,35 @@ function reloadView(quiet = false) {
 }
 
 // ------------------------------------------------------------ Bereiche
-const ROUTES = ["cockpit", "gruppen", "einstellungen", ...CARE_ROUTES, ...DESK_ROUTES];
+const ROUTES = ["cockpit", "gruppen", "einstellungen", "aktivitaet", ...CARE_ROUTES, ...DESK_ROUTES];
 function route() {
   if ($("#app").hidden) return;
-  const name = (location.hash.match(/^#\/(\w+)/) || [])[1];
+  let name = (location.hash.match(/^#\/(\w+)/) || [])[1];
+  if (name === "leute") name = "funkfreunde";              // alte Lesezeichen (bis 0.2.1.340)
   const target = ROUTES.includes(name) ? name : "cockpit";
   const changed = state.route !== target;
   state.route = target;
-  for (const view of ROUTES) $(`#view-${view}`).hidden = view !== target;
+  const view = VIEW_OF[target] || target;
+  document.querySelectorAll("main > section.view").forEach((section) => { section.hidden = section.id !== `view-${view}`; });
+  if (view === "leute") $("#h-leute").textContent = NAV_NAMES[target];
+  stopActivity();
   document.querySelectorAll(".nav a[data-route]").forEach((a) => {
     if (a.dataset.route === target) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
-  document.title = `${$(`#h-${target}`).textContent} – DigiFunk Studio`;
+  document.title = `${$(`#h-${view}`).textContent} – DigiFunk Studio`;
   if (target === "cockpit") renderCockpit();
   if (target === "gruppen") loadFavorites(state.favNetwork || state.snapshot.network);
   if (target === "einstellungen") loadSettings();
-  if (target === "leute") loadPeople();
+  if (isPeople(target)) { renderPeople(); loadPeople(); }
+  if (target === "runden") loadRounds();
+  if (target === "aktivitaet") startActivity();
   if (target === "tasten") loadKeys();
   if (target === "einrichtung") { loadStations(); loadWifi(); }
   if (target === "sicherung") loadBackup();
   if (target === "verlauf") loadHistory();
   if (target === "logbuch") loadLogTab();
   if (target === "aufnahmen") loadRecordings();
-  if (changed) $(`#h-${target}`).focus();
+  if (changed) $(`#h-${view}`).focus();
 }
 window.addEventListener("hashchange", () => {
   const pair = /pair=(\d{6})/.exec(location.hash);

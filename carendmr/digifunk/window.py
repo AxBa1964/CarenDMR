@@ -391,6 +391,8 @@ class DigiFunkWindow(QMainWindow):
         self._mdns_due = time.monotonic() + MDNS_START_SECONDS
         self._mdns_ssid: str | None = None
         self._mdns_warned = False
+        self._studio_feed_on = False          # Aktivität im Studio braucht den Feed (0.2.1.341)
+        self._studio_feed_until = 0.0
         from carendmr.digifunk.tx_noise import TxNoiseFilter
 
         # Rauschunterdrückung beim Senden (0.2.1.267): nur am Mikrofon des eigenen Backends
@@ -1971,7 +1973,8 @@ class DigiFunkWindow(QMainWindow):
             favorites=favorites, networks=lambda: tuple(self.radio.networks), select=select,
             tune=self.radio.select_talkgroup, use_network=self.go_network,
             set_volume=self.radio.set_volume, set_muted=set_muted, tg_search=tg_search,
-            version=get_version(), care=self.studio_care_bridge(), desk=self.studio_desk_bridge())
+            version=get_version(), care=self.studio_care_bridge(), desk=self.studio_desk_bridge(),
+            more=self.studio_more_bridge())
 
     # ------------------------------------------------------ DigiFunk Studio Stufe 3 (0.2.1.339)
     def studio_desk_bridge(self):
@@ -1992,6 +1995,48 @@ class DigiFunkWindow(QMainWindow):
 
         return DeskBridge(root=self.settings.path.parent.parent, logbooks=logbooks, station_info=station_info,
                           recorder=recorder)
+
+    # ------------------------------------------------------ Studio: Runden, Aktivität, QSO (0.2.1.341)
+    def studio_more_bridge(self):
+        """Wie die Kacheln am Gerät: Runden, Aktivität mit Spektrum, QSO-Ansicht im Cockpit."""
+        from carendmr.digifunk.studio_more import FEED_LEASE_SECONDS, MoreBridge
+
+        def need_feed() -> None:          # Feed, solange der Browser „Aktivität“ abfragt
+            self._studio_feed_until = time.monotonic() + FEED_LEASE_SECONDS
+            if not self._studio_feed_on:
+                self._studio_feed_on = True
+                self.update_board_talkgroups(force=True)
+                self.feed_hub.need("studio", True)
+
+        def network() -> str:
+            status = self._last_status
+            return str(getattr(status, "network", "") or "")
+
+        def current():
+            status = self._last_status
+            if status is None:
+                return None
+            if status.current is not None and not status.transmitting:
+                return status.current
+            return status.recent[0] if status.recent else None
+
+        def station_info():
+            logbook = self.radio.logbook()
+            return getattr(logbook, "station_info", None) if logbook is not None else None
+
+        return MoreBridge(rounds_store=self.rounds.store, rounds_next=self.rounds.next_start, board=self.board,
+                          channels=self.radio.favorites, network=network,
+                          scanner_enabled=lambda: self.scanner.enabled, set_scanner=self.set_scanner,
+                          select=self.radio.select, feed_state=lambda: self.feed_hub.state, need_feed=need_feed,
+                          spectrum=lambda: tuple(self.spectrum_talkgroups(self.radio.favorites())),
+                          channel_name=self.radio.backend.channel_name, logbook=self.radio.logbook,
+                          station_info=station_info, current=current)
+
+    def studio_feed_tick(self) -> None:
+        """Feed für die Aktivität im Browser wieder abschalten, wenn niemand mehr fragt."""
+        if self._studio_feed_on and time.monotonic() > self._studio_feed_until:
+            self._studio_feed_on = False
+            self.feed_hub.need("studio", False)
 
     # ------------------------------------------------------ DigiFunk Studio Stufe 2 (0.2.1.338)
     def studio_care_bridge(self):
@@ -2680,6 +2725,7 @@ class DigiFunkWindow(QMainWindow):
         import time
 
         self.apply_call_filter()
+        self.studio_feed_tick()
         status = self.radio.status(recent_count=HISTORY_ROWS)
         self._last_status = status
         self._tx_remaining = self.tx_warning.update(status.transmitting)

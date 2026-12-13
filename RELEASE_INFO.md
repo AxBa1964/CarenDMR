@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.340
+# CarenDMR 0.2.1.341
+
+DigiFunk Studio: Navigation wie die Kacheln am Gerät, Runden und Aktivität mit Spektrum pflegen, QSO-Ansicht mit Foto und Windrose im Cockpit.
+
+Aus 0.2.1.340:
 
 DigiFunk: WLAN-Seite passt wieder aufs Display, Symbole vor allen Knöpfen, Einrichtung in Gruppen, das Update holt die DigiFunk-Pakete und „digifunk.local“ kommt nach einem WLAN-Wechsel zurück.
 

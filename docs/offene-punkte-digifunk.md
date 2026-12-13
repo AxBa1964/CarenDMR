@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 13.12.2026,
-Version 0.2.1.340. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.341. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
 `docs/DIGIFUNK_PI_EINRICHTUNG.md`, Entscheidungen in `docs/DECISIONS.md` (ADR-0021).
@@ -14,6 +14,11 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 ## 1. Pi-Tests (Nutzer)
 
+- [ ] **0.2.1.341 Studio Runden, Aktivität, QSO:** Navigation heißt wie die Kacheln am Gerät? Runden: neue Runde
+      anlegen, ändern, aus/ein, löschen → am Gerät gleich, Verlauf „Rückgängig“? Aktivität: TGs mit Funkverkehr
+      erscheinen live (grün = spricht gerade), „Hinhören“ wählt die TG am Gerät, Scanner ein/aus? Spektrum: TG
+      hinzufügen, sortieren, Alarm/Heimat setzen → am Gerät unter Aktivität gleich? Cockpit am PC: Knopf „QSO“ →
+      Foto, Name, Ort, Entfernung, Windrose plausibel? „Ins Logbuch“ → QSO im Logbuch? Am Handy kein QSO-Knopf?
 - [ ] **0.2.1.340 Pi-Test 13.12.:** WLAN-Seite: „Verbunden mit „Minimaus24““ (ohne netplan-…), „Zurück“ ganz zu
       sehen, Knöpfe paarweise; beim Öffnen „WLAN wird gelesen – einen Moment …“ statt „kein WLAN“? Symbole vor allen
       Knöpfen (sonst Seite und Knopf melden)? Einstellungen → Einrichtung in vier Gruppen? WLAN auf Hotspot und zurück
@@ -79,20 +84,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **Studio: alles aus dem Gerätemenü auch im Studio pflegen (Axel 13.12.):** fehlt noch:
-      **Runden** (Liste, neu/ändern/löschen: Name, TG, Zeitschlitz, Wochentage, Beginn, Erinnerung, automatisch
-      wechseln, aktiv, Aufnahme-Minuten; `carendmr/digifunk/rounds.py`, Verlauf/Rückgängig über Bereich „rounds“) und
-      **Aktivität mit Spektrum** (live, welche TGs gerade aktiv sind; Spektrum-Liste pflegen wie am Gerät: TGs
-      hinzufügen/entfernen/sortieren, Alarm-TGs, Heimat-TG, „erst fragen“, Ansage; Einstellungen `spectrum_*`).
-      Funkfreunde und Ausguck gibt es schon unter „Leute“ – Vorschlag: Navigation des Studios nach den Kacheln des
-      Geräts benennen (Meine Gruppen, Logbuch, Runden, Funkfreunde, Ausguck, Aufnahmen, Aktivität, Einstellungen …),
-      damit man sich sofort zurechtfindet.
-- [ ] **Studio-Cockpit: Knopf „QSO“ wie am Gerät (Axel 13.12.):** nur am PC (am Handy ausgeblendet, zu klein).
-      Zeigt zum aktuellen bzw. letzten Sprecher die QRZ.com-Daten: Foto, Rufzeichen, Name, Ort, Land, Locator,
-      Entfernung und Richtung (Windrose wie am Gerät); dazu „ins Logbuch“ und „an QRZ.com“. Daten und Foto liefert
-      das Gerät (es fragt QRZ.com ohnehin, `qso_mode.py`), der Browser lädt nichts von QRZ.com selbst (CSP bleibt
-      zu). Karte ausdrücklich nicht (Axel: zu aufwendig).
-- [ ] **DigiFunk Studio, Rest** (Konzept `docs/DIGIFUNK_WEBAPP_KONZEPT.md`, Stufen 1–3 in 0.2.1.337–339):
+- [ ] **DigiFunk Studio, Rest** (Konzept `docs/DIGIFUNK_WEBAPP_KONZEPT.md`, Stufen 1–3 in 0.2.1.337–339, Runden/Aktivität/QSO in 0.2.1.341):
       **Codeplug-Import** (Axel hat ein **Anytone AT-D878UV**, 12.12. – **offen: Beispiel-Export aus der CPS (lädt
       Axel hoch)**, z. B. Talkgroups- und Kanalliste als CSV, ohne persönliche Daten); Stufe 4: Mithören im Browser,
       System-Seite. Ideen: QSO im Logbuch bearbeiten, ADIF-Import (Grenze 64 KB je Aufruf beachten).
