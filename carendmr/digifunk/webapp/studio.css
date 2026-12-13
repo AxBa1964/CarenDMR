@@ -485,3 +485,19 @@ dialog.qso-dialog { width: min(880px, 96vw); max-width: 96vw; }
   .rounds-grid, .activity-grid { grid-template-columns: 1fr; }
   .heard li { grid-template-columns: 7.5em 1fr auto; }
 }
+
+/* Cockpit: Zuletzt gehört | Spektrum (0.2.1.342) */
+.card-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; background: transparent; color: var(--muted); padding: 6px 12px; min-height: 0; }
+.seg button[aria-selected="true"] { background: var(--accent); color: #fff; }
+.bars-live { margin: 4px 0 6px; color: var(--green); font-weight: 600; min-height: 1.3em; }
+.bars { display: flex; gap: 4px; align-items: flex-end; overflow-x: auto; padding: 4px 0 2px; min-height: 175px; }
+.bar { flex: 1 1 0; min-width: 22px; max-width: 64px; overflow: hidden; display: grid; grid-template-rows: 140px auto; gap: 4px; padding: 3px;
+  background: transparent; border: 1px solid transparent; border-radius: 8px; color: inherit; cursor: pointer; min-height: 0; }
+.bar:hover, .bar:focus-visible { border-color: var(--line); }
+.bar.here { border-color: var(--accent); }
+.bar .track { position: relative; display: block; height: 140px; border-radius: 6px; background: var(--line); overflow: hidden; }
+.bar .fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--muted); border-radius: 6px; transition: height .4s; }
+.bar.live .fill { background: var(--green); }
+.bar .tg { writing-mode: vertical-rl; transform: rotate(180deg); justify-self: center; height: 4.6em; font-size: .75rem; font-variant-numeric: tabular-nums; text-align: center; }

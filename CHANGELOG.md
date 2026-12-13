@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1.342 – DigiFunk: Hauptansicht bleibt im Bildschirm, Spektrum im Studio-Cockpit
+
+- **Fehler: Hauptansicht rutschte rechts aus dem Bild** (Pi 13.12., Foto: Menü-Knopf, PTT, FAV 4 und „QSO“
+  abgeschnitten). Ursache: Die Statusleiste durfte zusammen bis ~1130 px breit werden (Zustandstext bis 440 px,
+  Ampel bis 230 px, dazu Knöpfe, Uhr, Menü), z. B. bei langem Text beim Neuverbinden; das Fenster wurde breiter und
+  blieb so. Jetzt kürzen sich Zustand und Ampel mit „…“ (kurze Texte stehen wie bisher, Ampel direkt dahinter),
+  und die Hauptansicht gibt nie eine Mindestgröße über den Bildschirm hinaus vor – das Fenster bleibt 1024 × 600.
+  Test mit allen Texten maximal lang.
+- **Studio-Cockpit: Spektrum wie am Gerät** (Wunsch Axel 13.12.): Umschalter „Zuletzt gehört | Spektrum“ (wird
+  gemerkt). Balken der Spektrum-TGs live, grün = spricht, darüber wer auf welcher TG spricht, die eingestellte TG
+  umrandet. Balken anklicken = vorübergehend auf die TG wechseln wie am Gerät (Rückfrage, wenn „erst fragen“ an
+  ist; zurück mit „zurück“). Nur DMR; der TG-Feed läuft nur, solange das Spektrum offen ist.
+
 ## 0.2.1.341 – DigiFunk Studio: Navigation wie am Gerät, Runden und Aktivität mit Spektrum pflegen, QSO-Ansicht im Cockpit
 
 - **Navigation wie die Kacheln am Gerät** (Wunsch Axel 13.12.): Cockpit · Meine Gruppen · Logbuch · Runden ·

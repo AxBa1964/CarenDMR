@@ -106,8 +106,19 @@
           <dl class="facts" id="facts"></dl>
         </article>
         <article class="card recent wide">
-          <h2>Zuletzt gehört</h2>
+          <div class="card-head">
+            <h2 id="lower-title">Zuletzt gehört</h2>
+            <div class="seg" role="tablist" aria-label="Unten im Cockpit">
+              <button type="button" role="tab" id="tab-recent" aria-selected="true">Zuletzt gehört</button>
+              <button type="button" role="tab" id="tab-spectrum" aria-selected="false">Spektrum</button>
+            </div>
+          </div>
           <ol class="heard" id="recent"></ol>
+          <div id="spectrum-box" hidden>
+            <p class="bars-live" id="bars-live" aria-live="polite"></p>
+            <div class="bars" id="bars" role="list" aria-label="Spektrum: Aktivität der eigenen TGs"></div>
+            <p class="muted small" id="bars-hint">Balken anklicken = vorübergehend auf diese TG wechseln, am Gerät zurück mit „zurück“.</p>
+          </div>
         </article>
       </div>
     </section>

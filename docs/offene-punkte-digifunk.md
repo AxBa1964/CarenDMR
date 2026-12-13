@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 13.12.2026,
-Version 0.2.1.341. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.342. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
 `docs/DIGIFUNK_PI_EINRICHTUNG.md`, Entscheidungen in `docs/DECISIONS.md` (ADR-0021).
@@ -14,6 +14,10 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 ## 1. Pi-Tests (Nutzer)
 
+- [ ] **0.2.1.342 Hauptansicht und Spektrum im Studio:** Hauptansicht bleibt ganz im Bild (Menü-Knopf, PTT, FAV 4,
+      „QSO“ immer zu sehen), auch nach Neuverbinden oder WLAN-Wechsel; langer Statustext endet auf „…“? Studio
+      Cockpit: „Spektrum“ → Balken wie am Gerät, grün = spricht, Name darüber; Balken anklicken → Gerät wechselt
+      vorübergehend auf die TG, „zurück“ am Gerät? Umschalter bleibt nach Neuladen gemerkt?
 - [ ] **0.2.1.341 Studio Runden, Aktivität, QSO:** Navigation heißt wie die Kacheln am Gerät? Runden: neue Runde
       anlegen, ändern, aus/ein, löschen → am Gerät gleich, Verlauf „Rückgängig“? Aktivität: TGs mit Funkverkehr
       erscheinen live (grün = spricht gerade), „Hinhören“ wählt die TG am Gerät, Scanner ein/aus? Spektrum: TG
@@ -77,19 +81,10 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
-- [ ] **Hauptansicht rutscht rechts aus dem Bild (Pi 13.12., Foto):** Menü-Knopf, PTT, FAV 4 und „QSO“ rechts
-      abgeschnitten. Nachgemessen: die Statusleiste darf zusammen bis ~1130 px breit werden (Zustandstext bis
-      440 px + Ampel bis 230 px + Knöpfe, Uhr, Menü 150 px), z. B. bei langem Text beim Neuverbinden oder hoher
-      Laufzeit; das Fenster wird breiter und bleibt so, auch wenn der Text wieder kurz ist. Korrektur: Fenster nie
-      breiter/höher als der Bildschirm (Höchstgröße = Bildschirm, nach jeder Änderung wieder einpassen), Statustexte
-      mit „…“ kürzen statt zu wachsen, auch „STUMM“/Netz-Zeile (YSF-Reflektorname) begrenzen; Test: Hauptansicht mit
-      allen Texten maximal lang passt in 1024 × 600. Bis dahin hilft DigiFunk neu starten.
+(zurzeit keine)
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **Studio-Cockpit: Spektrum wie am Gerät (Axel 13.12.):** im Cockpit neben/unter „Zuletzt gehört“ die
-      Spektrum-Balken der eigenen TGs live (wer spricht, Pegel), Antippen = Hinhören; Daten wie die Seite Aktivität
-      (`/api/v1/activity`, Feed nur solange offen). Umschalter „Zuletzt gehört | Spektrum“ wie am Gerät.
 - [ ] **DigiFunk Studio, Rest** (Konzept `docs/DIGIFUNK_WEBAPP_KONZEPT.md`, Stufen 1–3 in 0.2.1.337–339, Runden/Aktivität/QSO in 0.2.1.341):
       **Codeplug-Import** (Axel hat ein **Anytone AT-D878UV**, 12.12. – **offen: Beispiel-Export aus der CPS (lädt
       Axel hoch)**, z. B. Talkgroups- und Kanalliste als CSV, ohne persönliche Daten); Stufe 4: Mithören im Browser,

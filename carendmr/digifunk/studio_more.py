@@ -25,7 +25,7 @@ from datetime import datetime
 from typing import Any, Callable
 
 ROUND_ACTIONS = ("put", "remove", "enabled")
-ACTIVITY_ACTIONS = ("scan", "go")
+ACTIVITY_ACTIONS = ("scan", "go", "visit")
 FEED_LEASE_SECONDS = 30.0
 
 
@@ -48,6 +48,7 @@ class MoreBridge:
     logbook: Callable[[], Any] | None = None                    # Qt: DigiLogbook oder None
     station_info: Callable[[], Any] | None = None               # StationInfo oder None (thread-sicher)
     current: Callable[[], Any] | None = None                    # Qt: wer spricht / zuletzt gehört
+    visit: Callable[[int], str] | None = None                   # Qt: Spektrum-Balken → vorübergehend hin (0.2.1.342)
 
 
 def _error(message: str, status: int = 400):
@@ -294,7 +295,14 @@ class StudioMore:
             except Exception:
                 return ""
 
-        return {"network": network, "dmr": network == "dmr",
+        bars = []
+        if more.board is not None and network == "dmr":   # Spektrum wie im Cockpit am Gerät (0.2.1.342)
+            from carendmr.digifunk.spectrum import spectrum_bars
+
+            bars = [{"talkgroup": bar.talkgroup, "name": name(bar.talkgroup), "level": round(bar.level, 3),
+                     "active": bool(bar.active), "station": bar.station}
+                    for bar in spectrum_bars(more.board, spectrum)]
+        return {"network": network, "dmr": network == "dmr", "bars": bars,
                 "rows": activity_rows(more.board, channels) if more.board is not None and network == "dmr" else [],
                 "scanner": bool(more.scanner_enabled()), "feed": more.feed_state(),
                 "spectrum": {"own": list(settings.spectrum_talkgroups), "effective": spectrum,
@@ -316,6 +324,13 @@ class StudioMore:
                 on = data.get("on") is True
                 self.call(lambda: more.set_scanner(on))
                 message = "Scanner ein" if on else "Scanner aus"
+            elif action == "visit":
+                talkgroup = _talkgroup(data.get("talkgroup"))
+                if more.visit is None:
+                    raise _error("Hinwechseln gibt es hier nicht.", 404)
+                if more.network() != "dmr":
+                    raise _error("Das Spektrum gibt es im Browser nur im DMR-Netz.", 409)
+                message = self.call(lambda: more.visit(talkgroup))
             else:
                 talkgroup = int(data.get("talkgroup", 0) or 0)
 
@@ -409,3 +424,13 @@ class StudioMore:
         kind = ("image/png" if photo[:8] == b"\x89PNG\r\n\x1a\n" else "image/gif" if photo[:4] == b"GIF8"
                 else "image/webp" if photo[8:12] == b"WEBP" else "image/jpeg")
         return Response(photo, content_type=kind, headers={"Cache-Control": "private, max-age=3600"})
+
+
+def _talkgroup(raw) -> int:
+    try:
+        talkgroup = int(raw)
+    except (TypeError, ValueError):
+        talkgroup = 0
+    if not 1 <= talkgroup <= 99_999_999:
+        raise _error("Bitte eine gültige TG angeben.")
+    return talkgroup

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.341
+# CarenDMR 0.2.1.342
+
+DigiFunk: Die Hauptansicht bleibt immer ganz im Bildschirm, und das Studio-Cockpit zeigt das Spektrum wie am Gerät.
+
+Aus 0.2.1.341:
 
 DigiFunk Studio: Navigation wie die Kacheln am Gerät, Runden und Aktivität mit Spektrum pflegen, QSO-Ansicht mit Foto und Windrose im Cockpit.
 

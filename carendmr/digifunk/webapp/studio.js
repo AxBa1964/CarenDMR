@@ -1545,13 +1545,13 @@ let activityTimer = 0;
 function startActivity() { loadActivity(); clearInterval(activityTimer); activityTimer = setInterval(() => loadActivity(true), 2000); }
 function stopActivity() { clearInterval(activityTimer); activityTimer = 0; }
 async function loadActivity(quiet = false) {
-  try { state.activity = await api("/activity"); renderActivity(); } catch (error) { if (!quiet) fail(error); }
+  try { state.activity = await api("/activity"); renderActivity(); renderBars(); } catch (error) { if (!quiet) fail(error); }
 }
 const FEED_TEXT = { on: "Verbunden mit dem Last-Heard von BrandMeister.", connecting: "Verbinde mit dem Last-Heard …",
   off: "Last-Heard aus.", error: "Last-Heard nicht erreichbar – später noch einmal." };
 function renderActivity() {
   const a = state.activity;
-  if (!a) return;
+  if (!a || state.route !== "aktivitaet") return;
   const scan = $("#scan-on");
   if (document.activeElement !== scan) scan.checked = a.scanner;
   scan.disabled = !a.dmr;
@@ -1568,7 +1568,7 @@ function renderActivity() {
   renderSpectrum();
 }
 async function activityAction(body) {
-  try { const data = await api("/activity", body); state.activity = data; renderActivity(); if (data.message) toast(data.message); }
+  try { const data = await api("/activity", body); state.activity = data; renderActivity(); renderBars(); if (data.message) toast(data.message); }
   catch (error) { fail(error); }
 }
 $("#scan-on").addEventListener("change", (e) => activityAction({ action: "scan", on: e.target.checked }));
@@ -1743,6 +1743,7 @@ function route() {
   document.querySelectorAll("main > section.view").forEach((section) => { section.hidden = section.id !== `view-${view}`; });
   if (view === "leute") $("#h-leute").textContent = NAV_NAMES[target];
   stopActivity();
+  if (target === "cockpit" && lowerTab() === "spectrum") startActivity();
   document.querySelectorAll(".nav a[data-route]").forEach((a) => {
     if (a.dataset.route === target) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
@@ -1771,3 +1772,54 @@ window.addEventListener("hashchange", () => {
   route();
 });
 start();
+
+// ------------------------------------------------------------ Cockpit: Zuletzt gehört | Spektrum (0.2.1.342)
+function lowerTab() { return localStorage.getItem("digifunk-lower") === "spectrum" ? "spectrum" : "recent"; }
+function showLowerTab(tab) {
+  localStorage.setItem("digifunk-lower", tab);
+  const spectrum = tab === "spectrum";
+  $("#tab-recent").setAttribute("aria-selected", String(!spectrum));
+  $("#tab-spectrum").setAttribute("aria-selected", String(spectrum));
+  $("#lower-title").textContent = spectrum ? "Spektrum" : "Zuletzt gehört";
+  $("#recent").hidden = spectrum;
+  $("#spectrum-box").hidden = !spectrum;
+  if (state.route === "cockpit") { if (spectrum) startActivity(); else stopActivity(); }
+  renderBars();
+}
+$("#tab-recent").addEventListener("click", () => showLowerTab("recent"));
+$("#tab-spectrum").addEventListener("click", () => showLowerTab("spectrum"));
+showLowerTab(lowerTab());
+
+function renderBars() {
+  const a = state.activity;
+  const box = $("#bars");
+  if (!a || $("#spectrum-box").hidden) return;
+  if (!a.dmr) {
+    $("#bars-live").textContent = "";
+    box.replaceChildren(el("p", { class: "muted", text: "Das Spektrum gibt es im Browser nur im DMR-Netz (BrandMeister)." }));
+    return;
+  }
+  if (!a.bars.length) { $("#bars-live").textContent = ""; box.replaceChildren(el("p", { class: "muted", text: "Keine TGs im Spektrum." })); return; }
+  const here = state.snapshot && state.snapshot.channel;
+  const live = a.bars.filter((bar) => bar.active);
+  $("#bars-live").textContent = live.length
+    ? live.map((bar) => `${bar.station || "jemand"} auf TG ${bar.talkgroup}`).join(" · ") : "Gerade spricht niemand.";
+  box.replaceChildren(...a.bars.map((bar) => {
+    const name = bar.name ? ` ${bar.name}` : "";
+    const label = bar.active ? `TG ${bar.talkgroup}${name}: ${bar.station || "jemand"} spricht`
+      : `TG ${bar.talkgroup}${name}: ${bar.level > 0.2 ? "eben noch aktiv" : "ruhig"}`;
+    const isHere = here && here.call_type === "group" && Number(here.talkgroup) === bar.talkgroup;
+    const fill = el("span", { class: "fill" });
+    fill.style.height = `${Math.round(Math.max(0.06, Math.min(1, bar.level)) * 100)}%`;
+    const button = el("button", { type: "button", role: "listitem", title: label, "aria-label": label,
+      class: "bar" + (bar.active ? " live" : "") + (isHere ? " here" : ""), onclick: () => visitBar(bar) },
+      el("span", { class: "track" }, fill),
+      el("span", { class: "tg", text: String(bar.talkgroup) }));
+    return button;
+  }));
+}
+async function visitBar(bar) {
+  const sp = state.activity && state.activity.spectrum;
+  if (sp && sp.confirm && !window.confirm(`Auf TG ${bar.talkgroup} wechseln?`)) return;
+  await activityAction({ action: "visit", talkgroup: bar.talkgroup });
+}

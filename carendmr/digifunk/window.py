@@ -13,7 +13,7 @@ from pathlib import Path
 from typing import Callable
 
 from PySide6.QtCore import QEvent, QSize, Qt, QTimer
-from PySide6.QtGui import QIcon, QKeyEvent
+from PySide6.QtGui import QIcon, QKeyEvent, QPainter
 from PySide6.QtWidgets import (
     QAbstractButton,
     QApplication,
@@ -295,6 +295,36 @@ def restart_process() -> None:
     os.execv(sys.executable, [sys.executable, *sys.argv])
 
 
+
+class ElideLabel(QLabel):
+    """Einzeiliger Text, der mit „…“ gekürzt wird statt das Fenster zu verbreitern (0.2.1.342).
+
+    Ohne Platzmangel so breit wie der Text (Statusleiste: Ampel steht direkt dahinter), sonst bis
+    ``min_width`` schmaler – der Text endet dann auf „…“.
+    """
+
+    def __init__(self, min_width: int = 40) -> None:
+        super().__init__()
+        self._min_width = min_width
+        self.setMinimumWidth(min_width)
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802
+        hint = super().minimumSizeHint()
+        return QSize(min(hint.width(), self._min_width), hint.height())
+
+    def elided_text(self) -> str:
+        return self.fontMetrics().elidedText(self.text(), Qt.TextElideMode.ElideRight,
+                                             max(0, self.contentsRect().width()))
+
+    def paintEvent(self, event) -> None:  # noqa: N802
+        if self.fontMetrics().horizontalAdvance(self.text()) <= self.contentsRect().width():
+            super().paintEvent(event)
+            return
+        painter = QPainter(self)
+        self.style().drawItemText(painter, self.contentsRect(), int(self.alignment()), self.palette(),
+                                  self.isEnabled(), self.elided_text(), self.foregroundRole())
+
+
 class DigiFunkWindow(QMainWindow):
     def __init__(self, radio: DigiFunkRadio, settings: SettingsStore,
                  contacts: ContactUpdater | None = None, *,
@@ -484,8 +514,10 @@ class DigiFunkWindow(QMainWindow):
         top_bar.setObjectName("topbar")
         top = QHBoxLayout(top_bar)
         top.setContentsMargins(12, 4, 4, 4)
-        self.state_label = QLabel()
-        self.link_label = QLabel()               # Verbindungsampel (0.2.1.260)
+        # 0.2.1.342 (Pi 13.12.): beide Texte kürzen sich mit „…“ – zusammen mit Knöpfen, Uhr und Menü
+        # wurde die Leiste sonst bis ~1130 px breit und schob die Hauptansicht rechts aus dem Bild.
+        self.state_label = ElideLabel(120)
+        self.link_label = ElideLabel(60)         # Verbindungsampel (0.2.1.260)
         self.link_label.setObjectName("link")
         self.clock_label = QLabel()
         self.menu_button = QPushButton()
@@ -722,6 +754,9 @@ class DigiFunkWindow(QMainWindow):
         bottom.addWidget(self.ptt_button)
         layout.addLayout(bottom)
 
+        # 0.2.1.342: Die Hauptansicht gibt nie eine Mindestgröße über den Bildschirm hinaus vor – zu viel
+        # Inhalt wird gekürzt, das Fenster bleibt so groß wie der Bildschirm (nach oben, unten, links, rechts).
+        root.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Ignored)
         self.setCentralWidget(root)
 
     def showEvent(self, event) -> None:  # noqa: N802
@@ -2030,7 +2065,24 @@ class DigiFunkWindow(QMainWindow):
                           select=self.radio.select, feed_state=lambda: self.feed_hub.state, need_feed=need_feed,
                           spectrum=lambda: tuple(self.spectrum_talkgroups(self.radio.favorites())),
                           channel_name=self.radio.backend.channel_name, logbook=self.radio.logbook,
-                          station_info=station_info, current=current)
+                          station_info=station_info, current=current, visit=self.studio_visit)
+
+    def studio_visit(self, talkgroup: int) -> str:
+        """Spektrum-Balken im Browser angeklickt (0.2.1.342): wie am Gerät vorübergehend hinwechseln.
+
+        Der Klick im Browser ist die Rückfrage (dort per Nachfrage, wenn „erst fragen“ an ist)."""
+        from carendmr.digifunk.pages import back_label
+
+        lang = self.language
+        current = self.radio.channel
+        if current is not None and current.call_type == "group" and current.talkgroup == talkgroup:
+            return tr("spec.here", lang, tg=talkgroup)
+        self.radio.visit_talkgroup(talkgroup)
+        back = self.radio.return_channel
+        text = (tr("cb.visiting", lang, talkgroup=talkgroup, back=back_label(back))
+                if back is not None else f"TG {talkgroup}")
+        self.show_message(text)
+        return text
 
     def studio_feed_tick(self) -> None:
         """Feed für die Aktivität im Browser wieder abschalten, wenn niemand mehr fragt."""
