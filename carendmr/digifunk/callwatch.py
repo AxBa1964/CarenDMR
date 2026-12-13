@@ -80,14 +80,20 @@ class CallWatch:
     def __init__(self, watchlist: Watchlist, *, enabled: Callable[[], bool] = lambda: True,
                  hub: FeedHub | None = None, feed_factory: Callable[..., object] | None = None,
                  clock: Callable[[], float] = time.time, need: str = "watch",
-                 repeat_seconds: float = REPEAT_SECONDS, per_talkgroup: bool = True) -> None:
+                 repeat_seconds: float = REPEAT_SECONDS, per_talkgroup: bool = True,
+                 listening: Callable[[], int] | None = None) -> None:
         """``need``/``repeat_seconds``/``per_talkgroup``: auch für die Funkfreunde (0.2.1.276) –
-        die melden je Station (nicht je TG) und seltener."""
+        die melden je Station (nicht je TG) und seltener.
+
+        ``listening``: TG, auf der man gerade zuhört (0 = keine Gruppe). Spricht die Station dort, gibt es
+        keine Meldung – man hört sie ja schon (Axel 13.12., 0.2.1.344); die Sperrzeit wird dabei nicht
+        verbraucht, später auf einer anderen TG meldet es wie gewohnt."""
         self.watchlist = watchlist
         self._need = need
         self._repeat = float(repeat_seconds)
         self._per_talkgroup = per_talkgroup
         self._enabled = enabled
+        self._listening = listening
         self.hub = hub if hub is not None else FeedHub(feed_factory)
         self.hub.add_listener(self.on_activity)
         self._clock = clock
@@ -144,6 +150,8 @@ class CallWatch:
             return
         if not self.watchlist.matches(seen.source_id, seen.callsign):
             return
+        if self.listening_on(seen.talkgroup):
+            return
         key = (seen.callsign or str(seen.source_id), seen.talkgroup if self._per_talkgroup else 0)
         with self._lock:
             last = self._reported.get(key)
@@ -153,11 +161,21 @@ class CallWatch:
             self._hits.append(seen)
         _log.info("%s: %s spricht auf TG %s", self.watchlist.LABEL, seen.station(), seen.talkgroup)
 
+    def listening_on(self, talkgroup: int) -> bool:
+        """Hört man gerade auf genau dieser TG zu?"""
+        if self._listening is None or talkgroup <= 0:
+            return False
+        try:
+            return int(self._listening() or 0) == int(talkgroup)
+        except Exception:
+            return False
+
     def take_hits(self) -> list[Sighting]:
+        """Neue Meldungen – ohne die auf der TG, auf die man inzwischen gewechselt ist."""
         with self._lock:
             hits = list(self._hits)
             self._hits.clear()
-        return hits
+        return [hit for hit in hits if not self.listening_on(hit.talkgroup)]
 
     # ------------------------------------------------------------ Suchen
     def last_seen(self, callsign: str = "", source_id: int = 0) -> Sighting | None:

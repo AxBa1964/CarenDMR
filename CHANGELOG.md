@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1.344 – DigiFunk: keine Meldung für Funkfreunde und Ausguck auf der eigenen TG
+
+- **Fehler (Axel 13.12.):** Stand man schon auf der TG (z. B. 26538 Nordharz) und ein Funkfreund sprach dort,
+  kam trotzdem Text und Ansage – das QSO wurde leiser und die Ansage lag darüber. Jetzt gibt es auf der TG, auf
+  der man gerade zuhört, **gar keine Meldung** (auch nicht im Studio), für Funkfreunde und „Rufzeichen
+  beobachten“ (Ausguck). Die Sperrzeit wird dabei nicht verbraucht: spricht der Freund später, während man auf
+  einer anderen TG ist, meldet es wie gewohnt. Wer vor dem Abholen der Meldung auf die TG wechselt, bekommt sie
+  ebenfalls nicht mehr.
+
 ## 0.2.1.343 – DigiFunk: klassische Web-Verwaltung ausgebaut, `digifunk.local:8090` öffnet direkt das Studio
 
 - **Nur noch DigiFunk Studio** (Wunsch Axel 13.12.: „das Studio deckt alles ab“): Die alten HTML-Seiten der

@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 13.12.2026,
-Version 0.2.1.343. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.344. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
 `docs/DIGIFUNK_PI_EINRICHTUNG.md`, Entscheidungen in `docs/DECISIONS.md` (ADR-0021).
@@ -14,6 +14,8 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 ## 1. Pi-Tests (Nutzer)
 
+- [ ] **0.2.1.344 Meldung auf eigener TG:** auf TG 26538 stehen, ein Funkfreund (🔔) spricht dort → keine Ansage,
+      kein Text, QSO bleibt laut? Auf einer anderen TG → Meldung wie bisher? Gleiches mit „Rufzeichen beobachten“?
 - [ ] **0.2.1.343 Nur noch Studio:** `http://digifunk.local:8090` (ohne `/studio`) öffnet direkt das Studio? Alte
       Lesezeichen (z. B. `/favoriten`) landen auch dort? Unten links kein „Klassisch“ mehr?
 - [ ] **0.2.1.341 Studio Runden, Aktivität, QSO:** Navigation heißt wie die Kacheln am Gerät? Runden: neue Runde
@@ -79,13 +81,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
-- [ ] **Funkfreund-Meldung, obwohl man schon auf dessen TG ist (Axel 13.12.):** z. B. auf TG 26538 Nordharz, DC3AN
-      spricht dort → Ansage drückt das QSO leiser und liegt darüber. Gewünscht: steht man schon auf der TG, auf der
-      der Funkfreund spricht, **gar keine Meldung** – weder Text noch Ansage. Ursache: `window.py` (Abholen der
-      Treffer von `friendwatch`/`callwatch`) meldet immer; nur der Knopf „Hinwechseln“ prüft die eigene TG
-      (`offer_talkgroup`). Korrektur: Treffer auf der eingestellten Gruppen-TG still verwerfen (auch nicht im
-      Studio melden), gleiches für „Rufzeichen beobachten“ (Ausguck). Wechselt man später weg und der Freund
-      spricht wieder, meldet es wie bisher (Sperrzeit nicht verbrauchen). Test.
+(zurzeit keine)
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 

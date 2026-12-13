@@ -436,7 +436,8 @@ class DigiFunkWindow(QMainWindow):
             _log.warning("Rauschunterdrückung nicht eingehängt: %s", error)
         # Rufzeichen beobachten (0.2.1.263): Feed nur, wenn die Liste Einträge hat
         self.callwatch = CallWatch(Watchlist(self.settings.path.parent.parent),
-                                   enabled=lambda: self.settings.settings.watch_enabled, hub=self.feed_hub)
+                                   enabled=lambda: self.settings.settings.watch_enabled, hub=self.feed_hub,
+                                   listening=self.listening_talkgroup)
         try:
             self.callwatch.sync()
         except Exception as error:
@@ -446,7 +447,7 @@ class DigiFunkWindow(QMainWindow):
         # Funkfreunde (0.2.1.276): gleiche Technik, eigene Liste, Meldung je Freund alle 30 Min.
         self.friendwatch = CallWatch(FriendList(self.settings.path.parent.parent), hub=self.feed_hub,
                                      need="friends", repeat_seconds=FRIEND_REPEAT_SECONDS,
-                                     per_talkgroup=False)
+                                     per_talkgroup=False, listening=self.listening_talkgroup)
         try:
             self.friendwatch.sync()
         except Exception as error:
@@ -2359,6 +2360,17 @@ class DigiFunkWindow(QMainWindow):
             self.round_notice(tr("friends.hit", self.language, station=name, tg=seen.talkgroup,
                                  tgname=f" {seen.talkgroup_name}" if seen.talkgroup_name else ""))
             self.offer_talkgroup(seen.talkgroup)
+
+    def listening_talkgroup(self) -> int:
+        """TG, auf der man gerade zuhört (0 = keine Gruppe, YSF). Auch aus dem Feed-Thread gelesen:
+        nur ein Blick auf den eingestellten Kanal, nichts wird verändert (0.2.1.344)."""
+        radio = getattr(self, "radio", None)
+        channel = getattr(radio, "channel", None) if radio is not None else None
+        if channel is None or getattr(channel, "call_type", "") != "group":
+            return 0
+        if getattr(radio, "network", "dmr") != "dmr":
+            return 0
+        return int(getattr(channel, "talkgroup", 0) or 0)
 
     def offer_talkgroup(self, talkgroup: int) -> None:
         """Knopf „Hinwechseln: TG …“ zeigen, solange die Meldung steht (nicht, wenn schon dort)."""

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.343
+# CarenDMR 0.2.1.344
+
+DigiFunk: Keine Meldung für Funkfreunde und Ausguck mehr, wenn man schon auf deren TG zuhört.
+
+Aus 0.2.1.343:
 
 DigiFunk: Die klassische Web-Verwaltung ist ausgebaut – http://digifunk.local:8090 öffnet direkt DigiFunk Studio.
 
