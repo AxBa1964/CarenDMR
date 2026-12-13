@@ -42,6 +42,9 @@ Arbeitsweise mit `main` und Sitzungen: `CLAUDE.md`, Abschnitt „Git".
       Keine fremde Software-Kennung vortäuschen. Name **CarenFM** gilt für alle Varianten (ADR-0023).
 - [ ] Danach: Senden, Box-Netzwechsel, `libopus-0.dll` ins Setup; Test nur TG 20,
       Papageien 9990/9998; Protokollversion beim Betreiber klären.
+- [ ] **Key bereinigen**: `auth_key` in `svxreflector/config.py` (`load_fm_config`) mit
+      `.strip()` einlesen – Leerzeichen/Zeilenumbruch aus der Mail verfälschen sonst den
+      HMAC („Access denied“). Test dazu.
 
 ## 4. Desktop-Client und Release (Nutzer)
 
