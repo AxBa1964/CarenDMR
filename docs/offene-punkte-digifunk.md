@@ -81,6 +81,14 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
+- [ ] **Klassische Web-Verwaltung ausbauen, `http://digifunk.local:8090` öffnet direkt das Studio (Axel 13.12.):**
+      Das Studio deckt alles ab. Raus: die alten Seiten in `carendmr/digifunk/web.py` (Übersicht, Favoriten, Listen,
+      Einstellungen, Logbuch, Anmeldeseite, `page()`/`_form()`), Navigationspunkt „Klassisch“ in
+      `webapp/index.html`, die Tests dazu (`test_digifunk_web_021269.py`, Web-Teil von
+      `test_digifunk_eingaben_021271.py`) anpassen. Bleiben (nutzt das Studio): Kennwort/`WebAuth`, Sitzungen,
+      Sperre nach Fehlversuchen, `WebBridge`, Server, Heimnetz-Schutz. Jede alte Adresse (`/`, `/favoriten` …)
+      leitet auf `/studio/` um, alte Lesezeichen gehen weiter. Kennwort noch nicht gesetzt → Studio zeigt den
+      Hinweis „am Gerät festlegen“. Texte am Gerät und Hilfe („Im Browser öffnen …“) prüfen.
 - [ ] **DigiFunk Studio, Rest** (Konzept `docs/DIGIFUNK_WEBAPP_KONZEPT.md`, Stufen 1–3 in 0.2.1.337–339, Runden/Aktivität/QSO in 0.2.1.341):
       **Codeplug-Import** (Axel hat ein **Anytone AT-D878UV**, 12.12. – **offen: Beispiel-Export aus der CPS (lädt
       Axel hoch)**, z. B. Talkgroups- und Kanalliste als CSV, ohne persönliche Daten); Stufe 4: Mithören im Browser,
