@@ -78,13 +78,17 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       ohne `carendmr/box/` zu ändern (eigene Unterklasse oder Parameter nur in DigiFunk).
 
 - [ ] **Nach WLAN-Wechsel ist „digifunk.local“ nicht mehr erreichbar (Pi 13.12., Axel):** WLAN Minimaus24 →
-      Handy-Hotspot → zurück. Danach: Studio über `http://192.168.68.86:8090/studio` (IP) geht, Server wartet auf
-      0.0.0.0:8090 (`ss -ltn`), aber `ping digifunk.local` am PC findet den Namen nicht (auch nach
-      `ipconfig /flushdns`). Also Namensmeldung (mDNS) und nicht der Server. Vermutung, **noch nicht belegt**: avahi am
-      Pi meldet nach dem Wechsel nicht neu oder weicht nach „Host name conflict“ auf `digifunk-2.local` aus – offen:
-      `journalctl -u avahi-daemon` und ob `sudo systemctl restart avahi-daemon` hilft. Korrektur je nach Ergebnis:
-      nach einem WLAN-Wechsel durch DigiFunk avahi neu anstoßen; Kopplung/QR-Code und Anzeige „Im Browser öffnen“
-      immer auch mit IP-Adresse, damit man ohne Namen ins Studio kommt.
+      Handy-Hotspot → zurück. Studio über die IP (`http://192.168.68.86:8090/studio`) geht, Server wartet auf
+      0.0.0.0:8090, `ping digifunk.local` am PC findet den Namen nicht. **Ursache belegt** (`journalctl -u
+      avahi-daemon`, 08:05:18): beim Wiederverbinden „Host name conflict, retrying with digifunk-2“ → „Host name is
+      digifunk-2.local“. avahi hält beim Netzwechsel die eigene, noch nachhallende Meldung für ein fremdes Gerät
+      (bekanntes avahi-Verhalten) und bleibt dann bei `digifunk-2.local`. Abhilfe von Hand:
+      `sudo systemctl restart avahi-daemon`. Korrektur: DigiFunk prüft nach jedem WLAN-Wechsel (und beim Start, dann
+      selten im Hintergrund) den gemeldeten Namen über D-Bus (`org.freedesktop.Avahi.Server.GetHostNameFqdn`, ohne
+      Rechte); weicht er vom Gerätenamen ab (`…-2.local`), avahi neu starten (`sudo -n systemctl restart
+      avahi-daemon`, wie bei nmcli) und erneut prüfen, höchstens wenige Versuche. Geht es trotzdem nicht: am Gerät
+      den tatsächlichen Namen anzeigen. Zusätzlich Kopplung/QR-Code und Anzeige „Im Browser öffnen“ immer auch mit
+      IP-Adresse. Tests mit vorgetäuschten Aufrufen.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
