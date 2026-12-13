@@ -83,7 +83,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       avahi-daemon`, 08:05:18): beim Wiederverbinden „Host name conflict, retrying with digifunk-2“ → „Host name is
       digifunk-2.local“. avahi hält beim Netzwechsel die eigene, noch nachhallende Meldung für ein fremdes Gerät
       (bekanntes avahi-Verhalten) und bleibt dann bei `digifunk-2.local`. Abhilfe von Hand:
-      `sudo systemctl restart avahi-daemon`. Korrektur: DigiFunk prüft nach jedem WLAN-Wechsel (und beim Start, dann
+      `sudo systemctl restart avahi-daemon` – **von Axel bestätigt, danach geht digifunk.local wieder**. Korrektur: DigiFunk prüft nach jedem WLAN-Wechsel (und beim Start, dann
       selten im Hintergrund) den gemeldeten Namen über D-Bus (`org.freedesktop.Avahi.Server.GetHostNameFqdn`, ohne
       Rechte); weicht er vom Gerätenamen ab (`…-2.local`), avahi neu starten (`sudo -n systemctl restart
       avahi-daemon`, wie bei nmcli) und erneut prüfen, höchstens wenige Versuche. Geht es trotzdem nicht: am Gerät
