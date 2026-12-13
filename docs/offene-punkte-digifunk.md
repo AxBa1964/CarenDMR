@@ -19,11 +19,8 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
       erscheinen live (grün = spricht gerade), „Hinhören“ wählt die TG am Gerät, Scanner ein/aus? Spektrum: TG
       hinzufügen, sortieren, Alarm/Heimat setzen → am Gerät unter Aktivität gleich? Cockpit am PC: Knopf „QSO“ →
       Foto, Name, Ort, Entfernung, Windrose plausibel? „Ins Logbuch“ → QSO im Logbuch? Am Handy kein QSO-Knopf?
-- [ ] **0.2.1.340 Pi-Test 13.12.:** WLAN-Seite: „Verbunden mit „Minimaus24““ (ohne netplan-…), „Zurück“ ganz zu
-      sehen, Knöpfe paarweise; beim Öffnen „WLAN wird gelesen – einen Moment …“ statt „kein WLAN“? Symbole vor allen
-      Knöpfen (sonst Seite und Knopf melden)? Einstellungen → Einrichtung in vier Gruppen? WLAN auf Hotspot und zurück
-      → nach etwa 10 s geht `digifunk.local` wieder (sonst `journalctl -u avahi-daemon -n 20`)? Nächstes Update über
-      Menü → System meldet ggf. „DigiFunk-Pakete nachinstalliert“.
+- [ ] **0.2.1.340 Rest:** WLAN-Seite, Symbole, Gruppen, `digifunk.local` nach WLAN-Wechsel ok (Axel 13.12.). Offen
+      nur: nächstes Update über Menü → System meldet ggf. „DigiFunk-Pakete nachinstalliert“ (segno usw.)?
 - [ ] **0.2.1.339 Studio Stufe 3:** Logbuch → Tabelle: QSOs da (DMR und YSF), Suche/Sortieren, ein QSO löschen
       (QRZ-Häkchen nur, wenn bei QRZ.com)? Statistik plausibel? Karte: Kacheln erscheinen, Stationen nach und nach
       (QRZ.com), Haus = eigener Standort? Aufnahmen: abspielen und spulen, Textmarken laden? PC-Abgleich: am Desktop
