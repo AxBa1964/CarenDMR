@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.344
+# CarenDMR 0.2.1.345
+
+FM-Funknetz: Der Key wird ohne versehentlich mitkopierte Leerzeichen oder Zeilenumbrüche eingelesen.
+
+Aus 0.2.1.344:
 
 DigiFunk: Keine Meldung für Funkfreunde und Ausguck mehr, wenn man schon auf deren TG zuhört.
 

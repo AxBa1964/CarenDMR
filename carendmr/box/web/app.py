@@ -853,7 +853,7 @@ class BoxWebApp:
             return ""
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
-            return str(data.get("auth_key", "")) if isinstance(data, dict) else ""
+            return str(data.get("auth_key", "")).strip() if isinstance(data, dict) else ""
         except (OSError, ValueError):
             return ""
 

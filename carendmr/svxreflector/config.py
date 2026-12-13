@@ -84,7 +84,7 @@ def load_fm_config(project_root: Path) -> FmFunknetzConfig:
     try:
         config = FmFunknetzConfig(
             callsign=str(data.get("callsign", "")).strip().upper(),
-            auth_key=str(data.get("auth_key", "")),
+            auth_key=str(data.get("auth_key", "")).strip(),
             host=str(data.get("host", DEFAULT_HOST)).strip(),
             port=int(data.get("port", DEFAULT_PORT)),
             talkgroup=int(data.get("talkgroup", DEFAULT_TALKGROUP)),
@@ -139,7 +139,7 @@ def save_fm_config(
                 current = json.loads(path.read_text(encoding="utf-8"))
             except (OSError, json.JSONDecodeError):
                 current = {}
-        key = str(current.get("auth_key", "")) if isinstance(current, dict) else ""
+        key = str(current.get("auth_key", "")).strip() if isinstance(current, dict) else ""
     config = FmFunknetzConfig(
         callsign=callsign.strip().upper(), auth_key=key, host=host.strip(),
         port=int(port), talkgroup=int(talkgroup), software_name=software_name.strip(),

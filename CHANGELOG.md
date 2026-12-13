@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1.345 – FM-Funknetz: Key wird bereinigt eingelesen
+
+- Der Key aus `config/fm_funknetz.local.json` wird jetzt ohne Leerzeichen, Tabs und Zeilenumbrüche am Anfang
+  und Ende gelesen (`load_fm_config`, gespeicherter Key in `save_fm_config` und im FM-Formular der Box). Beim
+  Kopieren aus der Mail rutscht so etwas leicht mit hinein; der HMAC passte dann nicht und der Server hätte
+  „Access denied“ gemeldet. Rufzeichen, Host und Software-Name wurden schon bereinigt.
+- Tests: `tests/test_fm_key_strip_021345.py`.
+
 ## 0.2.1.344 – DigiFunk: keine Meldung für Funkfreunde und Ausguck auf der eigenen TG
 
 - **Fehler (Axel 13.12.):** Stand man schon auf der TG (z. B. 26538 Nordharz) und ein Funkfreund sprach dort,
