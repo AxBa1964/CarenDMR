@@ -77,10 +77,19 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 2. Fehler (nach „jetzt umsetzen")
 
-(zurzeit keine)
+- [ ] **Hauptansicht rutscht rechts aus dem Bild (Pi 13.12., Foto):** Menü-Knopf, PTT, FAV 4 und „QSO“ rechts
+      abgeschnitten. Nachgemessen: die Statusleiste darf zusammen bis ~1130 px breit werden (Zustandstext bis
+      440 px + Ampel bis 230 px + Knöpfe, Uhr, Menü 150 px), z. B. bei langem Text beim Neuverbinden oder hoher
+      Laufzeit; das Fenster wird breiter und bleibt so, auch wenn der Text wieder kurz ist. Korrektur: Fenster nie
+      breiter/höher als der Bildschirm (Höchstgröße = Bildschirm, nach jeder Änderung wieder einpassen), Statustexte
+      mit „…“ kürzen statt zu wachsen, auch „STUMM“/Netz-Zeile (YSF-Reflektorname) begrenzen; Test: Hauptansicht mit
+      allen Texten maximal lang passt in 1024 × 600. Bis dahin hilft DigiFunk neu starten.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
+- [ ] **Studio-Cockpit: Spektrum wie am Gerät (Axel 13.12.):** im Cockpit neben/unter „Zuletzt gehört“ die
+      Spektrum-Balken der eigenen TGs live (wer spricht, Pegel), Antippen = Hinhören; Daten wie die Seite Aktivität
+      (`/api/v1/activity`, Feed nur solange offen). Umschalter „Zuletzt gehört | Spektrum“ wie am Gerät.
 - [ ] **DigiFunk Studio, Rest** (Konzept `docs/DIGIFUNK_WEBAPP_KONZEPT.md`, Stufen 1–3 in 0.2.1.337–339, Runden/Aktivität/QSO in 0.2.1.341):
       **Codeplug-Import** (Axel hat ein **Anytone AT-D878UV**, 12.12. – **offen: Beispiel-Export aus der CPS (lädt
       Axel hoch)**, z. B. Talkgroups- und Kanalliste als CSV, ohne persönliche Daten); Stufe 4: Mithören im Browser,
