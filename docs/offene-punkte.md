@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM)
 
-Quelle für den Projektstand von CarenDMR. Stand: 14.12.2026, Version 0.2.1.346.
+Quelle für den Projektstand von CarenDMR. Stand: 14.12.2026, Version 0.2.1.347.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -38,8 +38,6 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 - [ ] **Nutzer liefert nach (für Stückliste/Verdrahtung):** Fotos der fertigen Box (innen, GPIO-Leiste,
       Rückseite, Mikrofon), Kabelfarben, Bezugsquellen, microSD/Netzteil. Platzhalter „(nachtragen)“ in
       `docs/CARENDMR_BOX_STUECKLISTE.md`; Fotos nach `hardware/box/fotos/`.
-- [ ] **Hostname prüfen:** Box im Netz als `CarenDMR.local` erreichbar, Ansagen/Handbuch nennen fest
-      `carendmr-box.local`. Auf der Box `hostname` prüfen und Doku oder Ansage angleichen.
 
 ## 2a. Doku aufräumen (Phase 2, nach der Übergabe 15.12.)
 

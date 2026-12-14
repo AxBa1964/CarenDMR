@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.346
+# CarenDMR 0.2.1.347
+
+Offene Punkte: Hostname der Box geklärt (carendmr-box, wie im Handbuch).
+
+Aus 0.2.1.346:
 
 Box-Dokumentation auf den gebauten Stand gebracht (Ton über I2S), dazu Stückliste, Abnahme-Checkliste und eine Übersicht, welche Doku wohin gehört.
 

@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.347 – Offene Punkte: Hostname der Box geklärt
+
+Nur Dokumentation. Der Hostname der Box ist unverändert `carendmr-box` (Shell auf der Box: `axel@carendmr-box`);
+Handbuch und Ansage (`carendmr-box.local`) stimmen. Der Prüfpunkt aus 0.2.1.346 ist aus `docs/offene-punkte.md`
+entfernt.
+
 ## 0.2.1.346 – Box-Doku: Stand I2S, Stückliste, Abnahme-Checkliste, Doku-Übersicht
 
 Nur Dokumentation, kein Code. Betrifft die Box nicht (`box-stabil` bleibt 0.2.1.345).
