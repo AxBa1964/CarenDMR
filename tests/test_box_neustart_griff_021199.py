@@ -144,4 +144,4 @@ def test_aktion_fehler_wird_angesagt():
 
 def test_runner_nutzt_system_neustart():
     runner = (ROOT / "carendmr" / "box" / "keypad" / "runner.py").read_text(encoding="utf-8")
-    assert "reboot_action=system_control.reboot," in runner
+    assert "reboot_action=system_control.reboot if hw.reboot else None," in runner
