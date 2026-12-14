@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.355
+# CarenDMR 0.2.1.356
+
+FM-Funknetz: Empfangstest gegen den eigenen Testreflektor bestanden (nur Doku).
+
+Aus 0.2.1.355:
 
 FM-Funknetz: eigener Test-SvxReflector auf dem DigiFunk-Pi (TG 20) mit Testsender und eigener Zugangsdatei für den Empfangstest.
 

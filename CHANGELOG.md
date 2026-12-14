@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.356 – FM: Empfangstest gegen den eigenen Testreflektor bestanden
+
+- 14.12.2026: PC (Windows 11) hat über den Test-SvxReflector 24.02 auf dem DigiFunk-Pi die Pieptöne des
+  Testsenders empfangen (3 × 3 gehört). Ergebnis und Opus-Hinweis für Windows in `docs/FM_TESTREFLEKTOR.md`;
+  offener Punkt „Empfangstest“ erledigt, als Nächstes Senden zuerst gegen den Testreflektor erproben.
+- Nur Doku, kein Code geändert.
+
 ## 0.2.1.355 – FM: eigener Test-SvxReflector auf dem DigiFunk-Pi
 
 - **Wunsch Axel 14.12.:** Ein eigener SvxReflector (Original-SvxLink, Debian-Paket 24.02 auf Trixie) läuft im
