@@ -47,8 +47,8 @@ Fehlt `config\box_favorites.local.json`, legt der Simulator sie einmal an:
 
 - **DMR:** die Favoriten des PC-Clients (`config\favorites.local.json`, sonst die Vorgabe
   91, 9990 Papagei privat, 262, 2623), die ersten vier auf den Plätzen 1–4.
-- **FM:** TG 20 „Test“, 21 „Test 2“, 9990 „Papagei“ auf den Plätzen 1–3. Das passiert auch,
-  wenn die Datei schon da ist, aber noch keine FM-Favoriten hat.
+- **FM:** TG 20 „Test“, 21 „Test 2“, 9990 „Papagei“ auf den Plätzen 1–3. Fehlen sie in einer
+  vorhandenen Datei, werden sie angehängt und auf freie Plätze gelegt.
 - **YSF:** braucht nichts, ohne eigene Datei gelten 26200 Raum 63 (Platz 1) und Raum 99 Echo (Platz 2).
 
 Vorhandene Favoriten bleiben unberührt. Neu anlegen lassen: Datei löschen und den

@@ -6,6 +6,8 @@
   eine Zeile 📏 „FM gesendet: Dauer, Rahmen, Spitze … dBFS, Mittel … dBFS (Grund fürs Ende)“. Gemessen werden die
   gesendeten int16-Werte nach Pegel und Begrenzung: Spitze 20·log10(max|x|/32768), Mittel als RMS in dBFS. Wie oft
   begrenzt wurde, zählt ebenfalls mit. Gleiche Definition wie die Messung am Reflektor (Testreflektor-Thread).
+- Testdaten: fehlende FM-Test-TGs (20, 21, 9990) werden auch in eine vorhandene Favoriten-Datei ergänzt, auf freie
+  Plätze, Belegtes bleibt (Axels Datei vom ersten Start hatte nur TG 20).
 - Netzabbruch beim Senden: Senden hört sofort auf („Verbindung unterbrochen“), kein Flush ins tote Netz.
 - Client-Prüfungen fürs Prüfprotokoll: `tests/test_carenfm_senden_021365.py` (PTT-Ende, Zeitlimit 120 s,
   Netzabbruch, kein Selbstauftasten, Pegel, Übersteuerung). Box auf dem Pi unverändert (FM dort nur Empfang).

@@ -5,8 +5,8 @@ Fehlt ``config/box_favorites.local.json``, legt der Simulator sie einmal an:
   ``favorites.default.json``: 91, 9990 Papagei privat, 262, 2623), die ersten vier
   auf den Plätzen 1–4.
 - FM: TG 20 „Test“, TG 21 „Test 2“ und TG 9990 „Papagei“ auf den Plätzen 1–3 (eigener
-  Testreflektor; der Reflektor legt Talkgroups beim ersten Gebrauch selbst an). Das
-  geschieht auch, wenn die Datei schon da ist, aber noch keine FM-Favoriten enthält.
+  Testreflektor; der Reflektor legt Talkgroups beim ersten Gebrauch selbst an). Fehlen
+  sie in einer vorhandenen Datei, werden sie angehängt und auf freie Plätze gelegt.
 YSF braucht nichts: Ohne eigene Datei gelten dort 26200 Raum 63 und 99.
 
 Vorhandene Favoriten werden nie verändert. Auf dem Pi läuft das nicht.
@@ -44,11 +44,24 @@ def _pc_favorites(project_root: Path) -> list[BoxChannel]:
     return []
 
 
-def _seed_fm(service: BoxFavoritesService) -> int:
-    for index, channel in enumerate(FM_TEST_TALKGROUPS):
-        service.add_favorite("fm", channel)
-        service.assign_hotlist("fm", index + 1, index)
-    return len(FM_TEST_TALKGROUPS)
+def _seed_fm(service: BoxFavoritesService) -> list[int]:
+    """Fehlende FM-Test-TGs anhängen und auf freie Plätze legen; Vorhandenes bleibt."""
+    added: list[int] = []
+    for channel in FM_TEST_TALKGROUPS:
+        known = [int(fav.talkgroup) for fav in service.favorites("fm")]
+        if int(channel.talkgroup) in known:
+            index = known.index(int(channel.talkgroup))
+        else:
+            service.add_favorite("fm", channel)
+            index = len(known)
+            added.append(int(channel.talkgroup))
+        hotlist = service.hotlist("fm")
+        if any(slot is not None and int(slot.talkgroup) == int(channel.talkgroup) for slot in hotlist):
+            continue
+        free = [number for number, slot in enumerate(hotlist, start=1) if slot is None]
+        if free:
+            service.assign_hotlist("fm", free[0], index)
+    return added
 
 
 def seed_box_test_data(project_root: Path, *, say: Callable[[str], None] = print) -> bool:
@@ -56,10 +69,10 @@ def seed_box_test_data(project_root: Path, *, say: Callable[[str], None] = print
     exists = (Path(project_root) / "config" / FAVORITES_FILE).exists()
     service = BoxFavoritesService(project_root)
     if exists:
-        if service.favorites("fm"):
+        added = _seed_fm(service)
+        if not added:
             return False
-        _seed_fm(service)
-        say("Testdaten angelegt: FM TG 20, 21 und 9990 (Papagei) auf den Plätzen 1–3.")
+        say(f"FM-Testfavoriten ergänzt: TG {', '.join(map(str, added))} (freie Plätze).")
         return True
     added = 0
     for channel in _pc_favorites(project_root):

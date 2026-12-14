@@ -143,3 +143,24 @@ def test_box_fm_schreibt_messwerte_in_eigenen_logger():
     source = (Path(__file__).resolve().parents[1] / "carendmr/box/fm_operation.py").read_text(encoding="utf-8")
     assert '_tx_log = logging.getLogger("carendmr.box.fm.tx")' in source
     assert "on_report=lambda report: _tx_log.info" in source
+
+
+def test_fehlende_fm_test_tgs_auf_freie_plaetze(tmp_path):
+    """Axels Datei vom ersten Start hatte nur TG 20 – 21 und 9990 kommen dazu, Belegtes bleibt."""
+    from carendmr.box.favorites import BoxChannel, BoxFavoritesService
+    from carendmr.box.simulator.testdata import seed_box_test_data
+
+    service = BoxFavoritesService(tmp_path)
+    service.add_favorite("dmr", BoxChannel(262, "Deutschland"))
+    service.add_favorite("fm", BoxChannel(20, "Test"))
+    service.assign_hotlist("fm", 1, 0)
+    service.add_favorite("fm", BoxChannel(77, "Eigen"))
+    service.assign_hotlist("fm", 2, 1)
+    said = []
+    assert seed_box_test_data(tmp_path, say=said.append) is True
+    again = BoxFavoritesService(tmp_path)
+    assert [c.talkgroup for c in again.favorites("fm")] == [20, 77, 21, 9990]
+    assert [c.talkgroup if c else None for c in again.hotlist("fm")] == [20, 77, 21, 9990]
+    assert [c.talkgroup for c in again.favorites("dmr")] == [262]
+    assert "21, 9990" in said[0]
+    assert seed_box_test_data(tmp_path, say=said.append) is False
