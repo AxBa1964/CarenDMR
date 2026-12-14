@@ -6,7 +6,9 @@
   Durchgang „1 Pakete verloren“, auch beim Echo im LAN. Ursache: Stationen zählen Audio, Heartbeat und Flush mit
   einem gemeinsamen UDP-Zähler (SvxLink `m_next_udp_tx_seq`, CarenFM ebenso); ein UDP-Heartbeat mitten im
   Durchgang sah im Mitschnitt wie eine Lücke aus. Jetzt führt der Mitschnitt die letzte Folgenummer je Station
-  über alle UDP-Nachrichten. Tests: `tests/test_fm_testreflektor_pegel_021366.py`.
+  über alle UDP-Nachrichten. Zur Kontrolle nennen die Hinweise jetzt die fehlenden Folgenummern
+  („1 Pakete verloren (seq 1300)“) und andere UDP-Nachrichten im Durchgang („dazwischen: Heartbeat seq 1200“);
+  ein echter Verlust steht zusätzlich im Reflektor-Log („UDP frame(s) lost“). Tests: `tests/test_fm_testreflektor_pegel_021366.py`.
 
 ## 0.2.1.366 – FM-Testreflektor: Pegel und Verhalten je Durchgang, Prüfprotokoll für Jens
 

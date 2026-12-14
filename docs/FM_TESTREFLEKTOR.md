@@ -146,7 +146,7 @@ Prüfprotokoll: `http://digifunk.local:8096/api/durchgaenge.csv` (Semikolon, deu
 | Spitze dBFS | Opus dekodiert (16 kHz, int16), `20·log10(max abs(x) / 32768)` |
 | Mittel dBFS | RMS über den ganzen Durchgang, `20·log10(RMS / 32768)` |
 | Dauer, Pakete | erstes bis letztes Audiopaket (+20 ms), Anzahl Pakete |
-| verloren | Lücken in den UDP-Folgenummern. Eine Station zählt Audio, Heartbeat und Flush mit einem gemeinsamen Zähler (wie SvxLink); ein Heartbeat mitten im Durchgang ist daher kein Verlust (ab 0.2.1.369) |
+| verloren | Lücken in den UDP-Folgenummern. Eine Station zählt Audio, Heartbeat und Flush mit einem gemeinsamen Zähler (wie SvxLink); ein Heartbeat mitten im Durchgang ist daher kein Verlust (ab 0.2.1.369). Die Hinweise nennen fehlende Nummern und andere UDP-Nachrichten im Durchgang; echten Verlust meldet auch das Reflektor-Log („UDP frame(s) lost“) |
 | Ende | „sauber“ = Station schickt `FlushSamples`; „ohne Flush“ = nach 1 s Ruhe beendet |
 | Hinweise | länger als 120 s, Pakete verloren, Ende ohne FlushSamples, Übersteuerung (Spitze ≥ −0,5 dBFS), sehr leise (Mittel < −50 dBFS) |
 

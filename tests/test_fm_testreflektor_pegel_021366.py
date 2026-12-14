@@ -74,7 +74,7 @@ def test_pass_without_flush_lost_packets_and_long():
     m.tick(t + 2.0)
     x = m.snapshot()["passes"][0]
     assert x["lost"] == 3 and x["end"] == "ohne FlushSamples"
-    assert "3 Pakete verloren" in x["notes"] and "sehr leise" in x["notes"]
+    assert "3 Pakete verloren (seq 5, 6, 7)" in x["notes"] and "sehr leise" in x["notes"]
     assert "Ende ohne FlushSamples" in x["notes"]
     t += 5.0
     for seq in range(250):  # 125 s, alle 0,5 s ein Paket (Lücken egal)
@@ -137,3 +137,15 @@ def test_heartbeat_in_pass_is_not_counted_as_lost():
     m.udp_datagram(UDP_CLIENT, REFL, p.encode_udp(p.UDP_FLUSH_SAMPLES, 9, seq), t)
     x = m.snapshot()["passes"][0]
     assert x["packets"] == 300 and x["lost"] == 0 and "Pakete verloren" not in ", ".join(x["notes"])
+    assert "dazwischen: Heartbeat seq 1213" in x["notes"]
+
+
+def test_missing_sequence_numbers_are_named():
+    m = wire.Monitor(decoder_factory=FakeDecoder)
+    _login(m)
+    pcm = struct.pack(">h", 1000)
+    for i, seq in enumerate([10, 11, 13, 14]):
+        m.udp_datagram(UDP_CLIENT, REFL, p.encode_udp(p.UDP_AUDIO, 9, seq, pcm), 2.0 + i * 0.02)
+    m.udp_datagram(UDP_CLIENT, REFL, p.encode_udp(p.UDP_FLUSH_SAMPLES, 9, 15), 2.2)
+    x = m.snapshot()["passes"][0]
+    assert x["lost"] == 1 and "1 Pakete verloren (seq 12)" in x["notes"]

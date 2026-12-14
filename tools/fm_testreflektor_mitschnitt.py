@@ -156,6 +156,8 @@ class AudioBurst:
     sum_squares: float = 0.0
     samples: int = 0
     decode_errors: int = 0
+    missing: list = field(default_factory=list)  # fehlende Folgenummern (höchstens 10)
+    between: list = field(default_factory=list)  # andere UDP-Nachrichten im Durchgang
 
     def measure(self, opus: bytes) -> None:
         if self.decoder is None:
@@ -177,7 +179,10 @@ class AudioBurst:
         if seconds > TX_LIMIT_SECONDS + 1:
             notes.append(f"länger als {TX_LIMIT_SECONDS:.0f} s")
         if self.lost:
-            notes.append(f"{self.lost} Pakete verloren")
+            shown = ", ".join(str(n) for n in self.missing)
+            notes.append(f"{self.lost} Pakete verloren (seq {shown}{' …' if self.lost > len(self.missing) else ''})")
+        if self.between:
+            notes.append("dazwischen: " + ", ".join(self.between[:5]))
         if ended != "FlushSamples":
             notes.append("Ende ohne FlushSamples")
         peak = dbfs(self.peak) if self.samples else None
@@ -332,6 +337,9 @@ class Monitor:
                     gap = (seq - previous - 1) & 0xFFFF
                     if gap < 0x8000:
                         burst.lost += gap
+                        for n in range(gap):
+                            if len(burst.missing) < 10:
+                                burst.missing.append((previous + 1 + n) & 0xFFFF)
                 burst.packets += 1
                 burst.last_seq = seq
                 burst.bytes_total += len(payload)
@@ -341,6 +349,8 @@ class Monitor:
                     burst.measure(payload[8:8 + length])
                 self._update_burst(burst)
             else:
+                if msg_type != 102 and key in self._bursts:
+                    self._bursts[key].between.append(f"{name} seq {seq}")
                 if msg_type == 102 and key in self._bursts:
                     self._end_burst(key, "FlushSamples")
                 self._add(when, "UDP", direction, station, name, f"seq={seq}", len(payload))
