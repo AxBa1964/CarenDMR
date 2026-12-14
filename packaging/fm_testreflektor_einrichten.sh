@@ -21,6 +21,7 @@ PORT=5300
 STATUS_PORT=8095
 DASH_PORT=8096
 DASH_DIENST=carendmr-fm-dashboard
+ECHO_DIENST=carendmr-fm-echo
 SVX_TAG=24.02
 QUELL_DIR="$HOME/svxlink-quellcode"
 OPT=/opt/carendmr-svxreflector
@@ -166,6 +167,9 @@ After=network-online.target $DIENST.service
 
 [Service]
 User=$(id -un)
+# nur zum passiven Mitlesen von Port 5300 (Abschnitt „Leitung“)
+AmbientCapabilities=CAP_NET_RAW
+CapabilityBoundingSet=CAP_NET_RAW
 ExecStart=/usr/bin/python3 $REPO/tools/fm_testreflektor_dashboard.py --port $DASH_PORT
 Restart=on-failure
 RestartSec=5
@@ -176,6 +180,25 @@ UNIT
 sudo systemctl daemon-reload
 sudo systemctl enable "$DASH_DIENST"
 sudo systemctl restart "$DASH_DIENST"
+
+echo "== Echo (Papagei) DK7EE-ECHO auf TG 9990"
+sudo tee /etc/systemd/system/$ECHO_DIENST.service >/dev/null <<UNIT
+[Unit]
+Description=CarenDMR Echo TG 9990 für den Test-SvxReflector (docs/FM_TESTREFLEKTOR.md)
+After=network-online.target $DIENST.service
+
+[Service]
+User=$(id -un)
+ExecStart=/usr/bin/python3 $REPO/tools/fm_testecho.py
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+sudo systemctl daemon-reload
+sudo systemctl enable "$ECHO_DIENST"
+sudo systemctl restart "$ECHO_DIENST"
 
 echo "== Ports danach"
 sudo ss -tulpn | grep -E ":($PORT|$STATUS_PORT|$DASH_PORT)\b" || echo "WARNUNG: Port $PORT/$STATUS_PORT/$DASH_PORT nicht offen – Log: $LOG"
@@ -190,6 +213,7 @@ Fertig. Testreflektor ($DIENST) läuft auf Port $PORT (TCP/UDP), TG 20.
 Log: $LOG
 Status: http://$NAME:$STATUS_PORT/status
 Dashboard: http://$NAME:$DASH_PORT/
+Echo: TG 9990 (DK7EE-ECHO) spielt jede Sendung zurück
 
 Für den PC – Datei config\\fm_testreflektor.local.json:
 {

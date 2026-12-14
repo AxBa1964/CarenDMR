@@ -34,6 +34,12 @@
   pre { margin:0; max-height:320px; overflow:auto; font:12.5px/1.4 ui-monospace, Consolas, monospace; white-space:pre-wrap; }
   details summary { cursor:pointer; color:var(--accent); }
   .empty { color:var(--muted); font-style:italic; }
+  .scroll { max-height:480px; overflow:auto; }
+  .in { color:var(--accent); font-weight:600; }
+  .out { color:var(--on); font-weight:600; }
+  .role { display:block; font-weight:400; font-size:13px; color:var(--muted); }
+  #wire td { font-size:13.5px; }
+  #wire pre { max-height:200px; }
 </style>
 </head>
 <body>
@@ -72,6 +78,19 @@
     </table>
   </section>
 
+  <section class="wide" aria-labelledby="h-wire">
+    <h2 id="h-wire">Leitung – was zwischen Stationen und Reflektor läuft</h2>
+    <p class="muted"><span id="wire-status">–</span> · <span id="wire-counters"></span>
+      · <label><input type="checkbox" id="hide-hb" checked> Heartbeats ausblenden</label>
+      · <label><input type="checkbox" id="pause"> anhalten</label></p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Zeit</th><th>Richtung</th><th>Station</th><th>Weg</th><th>Nachricht</th><th>Inhalt</th><th>Bytes</th></tr></thead>
+      <tbody id="wire"></tbody>
+    </table>
+    </div>
+  </section>
+
   <section aria-labelledby="h-log">
     <h2 id="h-log">Reflektor-Log</h2>
     <pre id="log" class="muted">–</pre>
@@ -82,7 +101,7 @@
 let last = null;
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
-const clock = (t) => t ? new Date(t * 1000).toLocaleTimeString("de-DE") : "–";
+const clock = (t) => t ? new Date(t * 1000).toLocaleTimeString("de-DE") + "," + String(Math.floor((t % 1) * 10)) : "–";
 const secs = (s) => s.toFixed(1).replace(".", ",") + " s";
 const list = (a) => a && a.length ? a.map(esc).join(", ") : "<span class='empty'>niemand</span>";
 
@@ -106,7 +125,8 @@ function render(state) {
   $("nodes").innerHTML = state.nodes.length ? state.nodes.map((n) => {
     const extra = Object.keys(n.info).length
       ? `<details><summary>Nodeinfo</summary><pre>${esc(JSON.stringify(n.info, null, 2))}</pre></details>` : "";
-    return `<tr><td class="call">${esc(n.callsign)}${extra}</td><td class="num">${n.tg || "–"}</td>
+    const role = n.role ? `<span class="role">${esc(n.role)}</span>` : "";
+    return `<tr><td class="call">${esc(n.callsign)}${role}${extra}</td><td class="num">${n.tg || "–"}</td>
       <td>${n.monitoredTGs.length ? n.monitoredTGs.join(", ") : "–"}</td><td>${esc(n.software)}</td>
       <td class="num">${esc(n.protocol)}</td>
       <td>${n.isTalker ? "<span class='badge on'>spricht</span>" : "bereit"}</td></tr>`;
@@ -121,7 +141,26 @@ function render(state) {
       `<tr><td class="num">${clock(e.time)}</td><td>${esc(e.text)}</td></tr>`).join("")
     : "<tr><td colspan='2' class='empty'>Noch keine Ereignisse.</td></tr>";
 
+  renderWire(state.wire || {status: "aus", counters: {}, lines: []});
   $("log").textContent = state.log.length ? state.log.join("\n") : "Log nicht lesbar oder leer.";
+}
+
+function renderWire(wire) {
+  $("wire-status").textContent = "Mitschnitt: " + wire.status;
+  const c = wire.counters || {};
+  $("wire-counters").textContent = Object.keys(c).length
+    ? `TCP rein ${c.tcp_in} / raus ${c.tcp_out} · UDP rein ${c.udp_in} / raus ${c.udp_out}` : "";
+  if ($("pause").checked) return;
+  const hide = $("hide-hb").checked;
+  const rows = wire.lines.filter((l) => !(hide && l.name === "Heartbeat")).slice(0, 150).map((l) => {
+    const dir = l.dir === "rein" ? "<span class='in'>→ Reflektor</span>" : "<span class='out'>← Reflektor</span>";
+    const more = l.fields && Object.keys(l.fields).length
+      ? `<details><summary>${esc(l.text || "Felder")}</summary><pre>${esc(JSON.stringify(l.fields, null, 2))}</pre></details>`
+      : esc(l.text);
+    return `<tr><td class="num">${clock(l.time)}</td><td>${dir}</td><td class="call">${esc(l.station)}</td>
+      <td>${esc(l.proto)}</td><td>${esc(l.name)}</td><td>${more}</td><td class="num">${l.bytes}</td></tr>`;
+  });
+  $("wire").innerHTML = rows.length ? rows.join("") : "<tr><td colspan='7' class='empty'>Noch nichts mitgelesen.</td></tr>";
 }
 
 function connect() {

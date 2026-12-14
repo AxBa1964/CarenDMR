@@ -1,6 +1,6 @@
 # CarenDMR-Box-Simulator (PC)
 
-Stand 0.2.1.362 (14.12.2026). Mit dem Simulator lässt sich die Bedienung der
+Stand 0.2.1.363 (14.12.2026). Mit dem Simulator lässt sich die Bedienung der
 CarenDMR-Box am Windows-PC testen, ohne Box-Hardware. Er startet **denselben
 Box-Code wie auf dem Pi** (`run_box_keypad`), ersetzt wird nur die Hardware-Schicht
 (`carendmr/box/hardware.py`):
@@ -89,8 +89,8 @@ Vorgaben des Funknetzes:
 
 **Talkgroups:** Der SvxReflector legt eine TG beim ersten Gebrauch selbst an. Am Reflektor
 muss dafür nichts eingestellt werden. Die Testdaten belegen die FM-Plätze 1–3 mit TG 20
-„Test“, TG 21 „Test 2“ und TG 9990 „Papagei“ (Echo-Station auf dem Pi, kommt mit dem
-Testreflektor). Die eigene Sendung schickt der Reflektor nicht an den Sender zurück. Zum
+„Test“, TG 21 „Test 2“ und TG 9990 „Papagei“ (Echo auf dem Pi, Dienst `carendmr-fm-echo` ab 0.2.1.361, spielt
+jede Sendung bis 60 s eine Sekunde nach dem Ende zurück). Die eigene Sendung schickt der Reflektor nicht an den Sender zurück. Zum
 Selbsthören braucht es deshalb den Papagei oder eine zweite Station
 (`--fm-listen --fm-config …` mit DK7EE-SENDER).
 
@@ -122,4 +122,4 @@ Ohne Piper spricht die Windows-Sprachausgabe (deutsche Stimme, falls installiert
 - Die DigiFunk-Simulation kommt später, getrennt davon.
 
 Code: `carendmr/box/simulator/` (Brücke `hardware.py`, Stimmen `voice.py`, Fenster
-`window.py`, Start `run.py`), Tests `tests/test_box_simulator_021362.py`.
+`window.py`, Start `run.py`), Tests `tests/test_box_simulator_021363.py`.

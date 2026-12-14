@@ -1,4 +1,4 @@
-"""FM-Senden zum SvxReflector – vorerst NUR gegen den eigenen Testreflektor (0.2.1.362).
+"""FM-Senden zum SvxReflector – vorerst NUR gegen den eigenen Testreflektor (0.2.1.363).
 
 Vorgaben des FM-Funknetzes (DJ1JAY) gelten auch hier: nur PTT (kein VOX, kein
 Selbstauftasten – gesendet wird nur zwischen ``start`` und ``stop``), Zeitlimit,

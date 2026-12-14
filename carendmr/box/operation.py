@@ -149,7 +149,7 @@ class BoxOperation:
     def stream_microphone(self, stop_event: threading.Event, max_seconds: float, block_callback) -> None:
         """Mikrofon blockweise an ``block_callback`` (16 kHz mono, float, ohne Gain).
 
-        Für das FM-Senden gegen den Testreflektor (0.2.1.362); gleiches Mikrofon
+        Für das FM-Senden gegen den Testreflektor (0.2.1.363); gleiches Mikrofon
         wie bei DMR. Endet bei ``stop_event`` oder nach ``max_seconds``.
         """
         audio = self._core.audio_send_service

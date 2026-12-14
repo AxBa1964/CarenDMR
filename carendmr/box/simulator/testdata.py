@@ -1,4 +1,4 @@
-"""Testdaten für den ersten Simulatorstart (0.2.1.362).
+"""Testdaten für den ersten Simulatorstart (0.2.1.363).
 
 Fehlt ``config/box_favorites.local.json``, legt der Simulator sie einmal an:
 - DMR: die Favoriten des PC-Clients (``favorites.local.json``, sonst die Vorgabe

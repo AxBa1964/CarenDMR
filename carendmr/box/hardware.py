@@ -1,4 +1,4 @@
-"""Hardware-Schicht des Box-Tastenbetriebs (0.2.1.362).
+"""Hardware-Schicht des Box-Tastenbetriebs (0.2.1.363).
 
 ``run_box_keypad`` bekommt optional ein ``BoxHardware``. Ohne Angabe (der Normalfall
 auf dem Pi) gilt ``PI_HARDWARE``: Jedes Feld ist dann ``None`` bzw. ``True`` und der
@@ -39,7 +39,7 @@ class BoxHardware:
     second_network: str | None = None
     # Andere FM-Zugangsdatei (z. B. Testreflektor); ``None`` = fm_funknetz.local.json.
     fm_config_path: Path | None = None
-    # FM-Senden erlauben – nur gegen einen Reflektor im Heimnetz (Simulator, 0.2.1.362).
+    # FM-Senden erlauben – nur gegen einen Reflektor im Heimnetz (Simulator, 0.2.1.363).
     # Auf dem Pi aus: FM bleibt dort nur Empfang, bis CarenFM freigegeben ist.
     fm_transmit: bool = False
     # Von außen beenden (Fenster geschlossen); ``None`` = nur Strg+C/Aus-Taste.

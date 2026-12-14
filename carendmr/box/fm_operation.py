@@ -7,7 +7,7 @@ Lautstärke, Stummschaltung und AGC gelten für beide Netze gemeinsam: Der FM-To
 läuft durch dieselbe Empfangs-Lane des Box-Mischers, deshalb werden diese Werte
 an die DMR-Seite weitergereicht.
 
-Senden ist gesperrt, bis CarenFM vom Betreiber freigegeben ist. Ausnahme ab 0.2.1.362: der
+Senden ist gesperrt, bis CarenFM vom Betreiber freigegeben ist. Ausnahme ab 0.2.1.363: der
 PC-Simulator mit einem Reflektor im Heimnetz (``transmitter_factory``, ``svxreflector/transmit.py``).
 
 ``BoxNetworkSwitcher`` wechselt DMR ↔ zweites Netz (Taste X doppelt, bis 0.2.1.200 X lang): erst
@@ -73,7 +73,7 @@ class BoxFmOperation:
         self._lock = threading.Lock()
         self.talkgroup: int | None = None
         self._last_talker = ""
-        # Senden nur mit Sendeweg (Simulator gegen den Testreflektor, 0.2.1.362);
+        # Senden nur mit Sendeweg (Simulator gegen den Testreflektor, 0.2.1.363);
         # ohne bleibt FM wie bisher nur Empfang.
         self._transmitter_factory = transmitter_factory
         self._transmitter = None
@@ -221,7 +221,7 @@ def make_fm_operation(project_root: Path, *, dmr, mixer,
                       transmit: bool = False) -> BoxFmOperation:
     """Baut den FM-Empfang aus der gespeicherten Konfiguration (wirft ``FmUnavailable``).
 
-    ``config_path`` wählt eine andere Zugangsdatei (Simulator: Testreflektor, 0.2.1.362).
+    ``config_path`` wählt eine andere Zugangsdatei (Simulator: Testreflektor, 0.2.1.363).
     ``transmit`` (nur Simulator): Senden erlauben – aber nur, wenn der Reflektor im
     Heimnetz liegt; sonst bleibt FM nur Empfang."""
     from carendmr.app_paths import native_dir

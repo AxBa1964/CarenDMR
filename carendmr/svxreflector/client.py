@@ -47,14 +47,25 @@ class Disconnected:
 
 EventCallback = Callable[[object], None]
 
+# SvxLink kennt repeater|simplex|hotspot|bridge; CarenDMR ist ein Einzelzugang wie ein Hotspot.
+NODE_CLASS = "hotspot"
 
-def node_info(callsign: str, software_name: str = "CarenFM") -> dict:
-    return {
+
+def node_info(callsign: str, software_name: str = "CarenFM", location: str = "") -> dict:
+    """Nodeinfo nach der SvxLink-Vorlage ``node_info.json``.
+
+    ``sw``/``swVer`` setzt SvxLink selbst; dazu ``nodeClass``, ``sysop`` und – wenn
+    eingetragen – ``nodeLocation``.
+    """
+    info = {
         "sw": software_name,
         "swVer": __version__,
-        "callsign": callsign,
-        "Website": "https://dk7ee.de/carendmr.html",
+        "nodeClass": NODE_CLASS,
+        "sysop": p.base_callsign(callsign),
     }
+    if location.strip():
+        info["nodeLocation"] = location.strip()
+    return info
 
 
 class SvxReflectorClient:
@@ -114,7 +125,8 @@ class SvxReflectorClient:
             udp.settimeout(0.5)
             self._udp = udp
             self._client_id = info.client_id
-            self._send(p.encode_node_info(node_info(cfg.callsign, cfg.software_name)))
+            self._send(p.encode_node_info(node_info(
+                cfg.callsign, cfg.software_name, cfg.node_location)))
             self._send(p.encode_select_tg(self.talkgroup))
             self._send(p.encode_tg_monitor(cfg.monitor_talkgroups))
             self._send_udp_heartbeat()

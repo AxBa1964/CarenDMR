@@ -12,8 +12,11 @@ Netzbetreibers: `docs/CARENDMR_BOX_KONZEPT.md`, Abschnitt „FM-Funknetz zusätz
 - Anmeldung: Challenge/Response mit HMAC-SHA1; der Key geht nie über das Netz.
 - Sprache: Opus, 16 kHz, 20-ms-Rahmen; verlorene Pakete werden verschleiert.
 - Heartbeats: TCP alle 10 s, UDP alle 15 s (Werte aus SvxLink).
-- Quellen: SvxLink `src/svxlink/reflector/ReflectorMsg.h` (GPLv2+), Latry
-  `android/ReflectorClientProtocol.cpp` (GPLv3); in Python neu umgesetzt.
+- Grundlage: Original-SvxLink `src/svxlink/reflector/ReflectorMsg.h` und
+  `src/svxlink/svxlink/ReflectorLogic.cpp/.h` (GPLv2+); in Python neu umgesetzt.
+- Nodeinfo nach der SvxLink-Vorlage `node_info.json`: `sw` (CarenFM), `swVer`,
+  `nodeClass` (`hotspot`), `sysop` (Rufzeichen ohne Zusatz), `nodeLocation`
+  (optional, Eintrag `node_location`).
 
 ## Einrichten (Windows)
 

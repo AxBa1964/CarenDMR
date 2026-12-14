@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1.362 – Box-Simulator am PC (Box-Bedienung ohne Hardware testen)
+## 0.2.1.363 – Box-Simulator am PC (Box-Bedienung ohne Hardware testen)
 
 - **Wunsch Axel 14.12.:** `python main.py --box-sim` (bzw. `.\start_box_sim.bat`) startet die Box-Software
   am PC, mit demselben Code wie auf dem Pi. Fenster mit dem Box-Tastenfeld (Plätze 1–4, ◀ ▶, + −, X, Info,
@@ -25,8 +25,34 @@
   anderen Bildschirm, `make_fm_operation` optional eine andere Zugangsdatei, die IP für die Ansage wird nur
   übernommen, wenn sie eine Adresse ist (Windows liefert bei `hostname -I` eine Fehlermeldung), und die
   Ausgabe wird fest als UTF-8 gelesen (sonst Absturz des Lese-Threads an der OEM-Codepage, Axels Test 14.12.).
-- Doku `docs/BOX_SIMULATOR.md` (in DOKU_UEBERSICHT eingetragen). Tests: `tests/test_box_simulator_021362.py`
+- Doku `docs/BOX_SIMULATOR.md` (in DOKU_UEBERSICHT eingetragen). Tests: `tests/test_box_simulator_021363.py`
   (auch ein ganzer Box-Start mit Simulator-Hardware und das Fenster).
+## 0.2.1.362 – FM-Funknetz: Nodeinfo nach SvxLink-Vorlage, Quellen nur SvxLink
+
+- **Wunsch Axel 14.12.** (Vorgaben des FM-Funknetzes für Apps): Die Nodeinfo folgt jetzt der Vorlage
+  `node_info.json` des Original-SvxLink: `sw` (CarenFM), `swVer`, `nodeClass` (`hotspot`), `sysop`
+  (Rufzeichen ohne Zusatz) und – wenn in `fm_funknetz.local.json` als `node_location` eingetragen –
+  `nodeLocation`. Die Felder `callsign` und `Website` entfallen. Ein gespeicherter Standort bleibt beim
+  Speichern über die Box-Web-Seite erhalten.
+- Quellenangaben (`carendmr/svxreflector/__init__.py`, `docs/FM_FUNKNETZ.md`, Box-Konzept) nennen nur
+  noch das Original-SvxLink als Grundlage.
+- Box und DigiFunk: kein Bedienunterschied (FM in der Box weiterhin ausgeblendet, nur Empfang).
+- Test `tests/test_fm_node_info_021362.py`.
+
+## 0.2.1.361 – FM-Testreflektor: Echo TG 9990 und Leitungs-Monitor im Dashboard
+
+- **Wunsch Axel 14.12.:** Echo (Papagei) für den Testreflektor: `DK7EE-ECHO` auf TG 9990 nimmt jede Sendung auf
+  (höchstens 60 s) und spielt sie eine Sekunde nach dem Ende unverändert zurück. Dienst `carendmr-fm-echo`,
+  sendet nur ins Heimnetz. Im Dashboard steht unter dem Rufzeichen „Echo TG 9990 (Testreflektor)“.
+- **Wunsch Axel 14.12.:** Neuer Dashboard-Abschnitt „Leitung“: was zwischen Stationen und Reflektor über
+  Port 5300 läuft – TCP-Nachrichten mit Namen und Feldern (ProtoVer, AuthResponse, ServerInfo, NodeInfo,
+  SelectTG, TalkerStart/Stop …; Challenge und HMAC nie im Klartext), UDP-Sprache je Durchgang zusammengefasst
+  (Pakete, Folgenummern, Größe, Rate), Richtung, Station, Zähler; Heartbeats ausblendbar, Anhalten möglich.
+- Passiver Mitschnitt per Linux-Raw-Socket (`tools/fm_testreflektor_mitschnitt.py`, nur Standardbibliothek);
+  nur der Dashboard-Dienst bekommt dafür `CAP_NET_RAW`. Einrichtungs- und Entfernen-Skript ergänzt,
+  Benutzer `DK7EE-ECHO` in der Reflektor-Vorlage. DigiFunk- und Box-Code unverändert.
+- Tests: `tests/test_fm_testreflektor_echo_mitschnitt_021361.py`.
+
 ## 0.2.1.359 – FM: Dashboard für den eigenen Testreflektor
 
 - **Wunsch Axel 14.12.:** Wie bei anderen Reflektoren zeigt eine Webseite, was im Testreflektor passiert:
