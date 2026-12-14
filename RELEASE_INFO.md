@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.347
+# CarenDMR 0.2.1.349
+
+Box-Stückliste vervollständigt; Platinen-Layout nach der Pilotphase vorgemerkt.
+
+Aus 0.2.1.347:
 
 Offene Punkte: Hostname der Box geklärt (carendmr-box, wie im Handbuch).
 

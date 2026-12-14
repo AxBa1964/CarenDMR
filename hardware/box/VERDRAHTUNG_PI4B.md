@@ -349,4 +349,5 @@ Pi stecken, dann den Pi von vorne einschieben).
 - **Verstärker stumm zwischen Tönen:** Pin 38 (GPIO20) ist jetzt fürs Mikrofon
   reserviert. Falls der MAX98357A in Pausen rauscht, SD an einen anderen freien
   GPIO (z. B. Pin 26, GPIO7) legen; braucht dann Software.
-- **Kabelfarben**: in der Tastentabelle nachtragen.
+- **Kabelfarben:** werden beim Prototyp nicht erfasst (Spalte bleibt leer). Nach der
+  Pilotphase ersetzt ein Platinen-Layout (KiCad) die freie Verdrahtung.

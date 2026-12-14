@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM)
 
-Quelle für den Projektstand von CarenDMR. Stand: 14.12.2026, Version 0.2.1.347.
+Quelle für den Projektstand von CarenDMR. Stand: 14.12.2026, Version 0.2.1.349.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -33,11 +33,10 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
       (`hardware/mikrofon/cad/README.md`), Deckel `box2_deckel_mikrofonhalter.stl`. **Nutzer:** drucken,
       montieren, Papagei-Test. Danach ggf. 33–47 Ω an Pin 12; 74HC125 nur bei Bedarf.
 - [ ] **Tastenfeld-Blende** drucken, Spiel der Kappen prüfen (`bezel_clear`).
-- [ ] **Verdrahtungsplan**: Kabelfarben wie gebaut nachtragen (Nutzer).
 - [ ] **Einschalten per Taste**: geht nur über GPIO3/Pin 5; vorerst Stromstecker.
-- [ ] **Nutzer liefert nach (für Stückliste/Verdrahtung):** Fotos der fertigen Box (innen, GPIO-Leiste,
-      Rückseite, Mikrofon), Kabelfarben, Bezugsquellen, microSD/Netzteil. Platzhalter „(nachtragen)“ in
-      `docs/CARENDMR_BOX_STUECKLISTE.md`; Fotos nach `hardware/box/fotos/`.
+- [ ] **Nach bestandener Pilotphase: Platinen-Layout (KiCad)** für die Box statt freier Verdrahtung
+      (Grundlage `hardware/box/VERDRAHTUNG_PI4B.md`, Stückliste `docs/CARENDMR_BOX_STUECKLISTE.md`).
+      Kabelfarben und Innenfotos des Prototyps werden nicht erfasst (Nutzer 14.12.2026).
 
 ## 2a. Doku aufräumen (Phase 2, nach der Übergabe 15.12.)
 

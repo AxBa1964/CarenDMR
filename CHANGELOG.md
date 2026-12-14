@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.349 – Box-Stückliste: Angaben von Axel, Platinen-Layout als nächster Schritt
+
+Nur Dokumentation. Stückliste: Bezugsquelle aller Teile Amazon, Netzteil Standard-USB-C 5 V / 5 A, microSD
+Standard 32 GB. Kabelfarben und Innenfotos werden beim Prototyp nicht erfasst (Box ist verschraubt); die
+Platzhalter sind entfernt. Neuer offener Punkt: nach bestandener Pilotphase Platinen-Layout (KiCad).
+
 ## 0.2.1.347 – Offene Punkte: Hostname der Box geklärt
 
 Nur Dokumentation. Der Hostname der Box ist unverändert `carendmr-box` (Shell auf der Box: `axel@carendmr-box`);
