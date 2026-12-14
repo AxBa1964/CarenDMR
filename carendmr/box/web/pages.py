@@ -806,8 +806,8 @@ def fm_page(values: dict, csrf: str, *, error: str = "", message: str = "", key_
     key_hint = "gesetzt – leer lassen, um ihn zu behalten" if key_set else "noch nicht gesetzt"
     body = (
         error_box(error) + ok_box(message)
-        + '<p>Zugang zum FM-Funknetz (SvxLink-Reflektor). Für die Box gilt das '
-        + 'Rufzeichen <strong>DK7EE-TRX</strong>.</p>'
+        + '<p>Zugang zum FM-Funknetz (SvxLink-Reflektor). Rufzeichen und Key vergibt der '
+        + 'Betreiber des FM-Funknetzes.</p>'
         + '<form method="post" action="/fm">'
         + f'<input type="hidden" name="csrf" value="{escape(csrf)}">'
         + _field("callsign", "Rufzeichen", str(values.get("callsign", "")), required=True,

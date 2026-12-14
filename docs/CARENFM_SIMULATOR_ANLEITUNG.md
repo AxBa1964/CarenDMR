@@ -1,6 +1,8 @@
 # CarenFM im Box-Simulator – Kurzanleitung (Windows)
 
-Diese Anleitung liegt dem ZIP `CarenDMR-Box-Simulator-<Version>.zip` als `Anleitung.txt` bei.
+Textfassung. Dem ZIP `CarenDMR-Box-Simulator-<Version>.zip` liegt ab 0.2.1.373 die gestaltete Fassung
+`CarenFM-Anleitung.pdf` bei (`docs/CarenFM-Simulator_Anleitung.pdf`, erzeugt mit
+`packaging/make_carenfm_anleitung.py`). Inhaltliche Änderungen in beiden pflegen.
 Der Simulator zeigt am Windows-PC, wie sich die CarenDMR-Box für blinde Nutzer bedienen
 lässt. Er startet denselben Box-Code wie auf dem Raspberry Pi. Ersetzt sind nur die Tasten
 (Bildschirm und PC-Tastatur) und der Ton (Lautsprecher und Mikrofon des PCs).

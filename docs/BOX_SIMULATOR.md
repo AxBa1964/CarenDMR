@@ -129,7 +129,8 @@ Ergebnis ist `release\CarenDMR-Box-Simulator-<Version>.zip` (SHA-256 in der Ausg
 prüft wie das Setup, dass die Bridge keine Firmware enthält, nimmt Opus (`libopus-0.dll`) aus MSYS2
 mit, lässt Hauptfenster, DigiFunk und QtWebEngine weg und bricht ab, wenn `*.local.json` oder
 Firmware-Dateien im Paket landen würden. Dazu legt es die Start-Datei „CarenFM-Simulator
-starten.bat“ und die Kurzanleitung (`docs/CARENFM_SIMULATOR_ANLEITUNG.md` als `Anleitung.txt`).
+starten.bat“ und die gestaltete Anleitung `CarenFM-Anleitung.pdf` (aus `docs/CarenFM-Simulator_Anleitung.pdf`,
+erzeugt mit `packaging/make_carenfm_anleitung.py`, Bilder mit `packaging/make_carenfm_screenshots.py`).
 
 Die Start-Datei ruft `--nur-fm --fm-config config\fm_funknetz.local.json` auf. Die Box startet
 dann gleich im FM-Netz und braucht keine DMR-Station. Die Daten liegen neben der Exe im Ordner

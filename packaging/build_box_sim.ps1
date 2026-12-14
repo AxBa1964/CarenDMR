@@ -68,7 +68,9 @@ if ($bad) { throw "Unzulässige Dateien im Paket: $($bad.FullName -join ', ')" }
 
 # --- Start-Datei und Anleitung dazulegen ----------------------------------
 Copy-Item (Join-Path $root "packaging\box_sim\CarenFM-Simulator starten.bat") $app -Force
-Copy-Item (Join-Path $root "docs\CARENFM_SIMULATOR_ANLEITUNG.md") (Join-Path $app "Anleitung.txt") -Force
+$guide = Join-Path $root "docs\CarenFM-Simulator_Anleitung.pdf"
+if (-not (Test-Path $guide)) { throw "docs\CarenFM-Simulator_Anleitung.pdf fehlt (python packaging\make_carenfm_anleitung.py)." }
+Copy-Item $guide (Join-Path $app "CarenFM-Anleitung.pdf") -Force
 
 $sizeMb = [math]::Round((Get-ChildItem $app -Recurse -File | Measure-Object Length -Sum).Sum / 1MB)
 Write-Host "Größe des Programmordners: $sizeMb MB"

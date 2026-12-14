@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1.373 – CarenFM-Anleitung als gestaltetes PDF für Jens
+
+- **Wunsch Axel 14.12.:** Statt `Anleitung.txt` liegt dem Simulator-ZIP jetzt `CarenFM-Anleitung.pdf` bei (3 Seiten
+  A4): Worum es geht, was CarenFM im FM-Funknetz einhält, Messwerte vom eigenen Testreflektor, drei bebilderte
+  Schritte (Starten, Zugang eintragen, Bedienen), Quellcode und Bitte um Freigabe.
+- Erzeugt mit `packaging/make_carenfm_anleitung.py` (reportlab, wie die Box-Kurzanleitung); Bildschirmfotos aus dem
+  echten Programm mit `packaging/make_carenfm_screenshots.py` (Web-Seiten), dazu Axels Fotos: echte Box (Prototyp,
+  so zugeschnitten, dass nur die Box zu sehen ist), Simulator unter Windows, Dashboard-Durchgänge ohne Verlust.
+  Beispielwerte, keine Zugangsdaten.
+- Box-Web-Seite „FM-Funknetz“: statt „Für die Box gilt das Rufzeichen DK7EE-TRX“ steht jetzt „Rufzeichen und Key
+  vergibt der Betreiber des FM-Funknetzes“ (galt nur für Carens Box und verwirrte Prüfer).
+- Tests: `tests/test_carenfm_anleitung_021373.py`.
+
 ## 0.2.1.372 – Box-Simulator als Windows-ZIP für FM-Prüfer
 
 - **Entscheidung Axel 14.12.:** Jens (DJ1JAY) bekommt den Simulator als eigenes Windows-ZIP ohne Python.

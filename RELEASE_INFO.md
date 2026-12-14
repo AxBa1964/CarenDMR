@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.372
+# CarenDMR 0.2.1.373
+
+CarenFM-Simulator: gestaltete PDF-Anleitung mit Bildschirmfotos im ZIP (statt Textdatei).
+
+Aus 0.2.1.372:
 
 CarenDMR-Box-Simulator als Windows-ZIP (ohne Python) für FM-Prüfer: entpacken, Start-Datei doppelklicken, startet gleich im FM-Funknetz (nur Empfang). Messwerte jeder FM-Sendung zusätzlich als CSV.
 
