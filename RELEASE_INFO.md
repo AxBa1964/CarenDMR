@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.351
+# CarenDMR 0.2.1.352
+
+CarenDMR-Box: Info lang sagt zuerst das Rufzeichen der Station buchstabiert an.
+
+Aus 0.2.1.351:
 
 Box-Doku: Freigabestand für Caren ist 0.2.1.350.
 
