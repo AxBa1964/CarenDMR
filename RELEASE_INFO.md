@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.353
+# CarenDMR 0.2.1.354
+
+FM-Funknetz: Die Anmeldung meldet die Stationsdaten jetzt in der Form, die das Original-SvxLink vorsieht.
+
+Aus 0.2.1.353:
 
 CarenDMR-Box: YSF statt FM – X doppelt wechselt zwischen DMR und YSF 26200 (Räume Deutschland und Echo vorbelegt), Räume in der Web-Verwaltung ankreuzen.
 

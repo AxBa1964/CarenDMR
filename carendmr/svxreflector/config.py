@@ -35,6 +35,7 @@ class FmFunknetzConfig:
     monitor_talkgroups: tuple[int, ...] = ()
     timeout_seconds: float = 10.0
     software_name: str = DEFAULT_SOFTWARE_NAME
+    node_location: str = ""  # Nodeinfo „nodeLocation“, z. B. Ort; leer = weglassen
 
     def validate(self) -> None:
         callsign = self.callsign.strip()
@@ -60,6 +61,8 @@ class FmFunknetzConfig:
                 f"„{name}“ ist ein anderes Programm. CarenDMR meldet sich nur unter "
                 "eigenem Namen an (z. B. CarenFM oder CarenDMR)."
             )
+        if len(self.node_location.strip()) > 64:
+            raise FmConfigError("Der Standort darf höchstens 64 Zeichen haben.")
         if not 1.0 <= self.timeout_seconds <= 60.0:
             raise FmConfigError("Die Wartezeit muss zwischen 1 und 60 Sekunden liegen.")
 
@@ -91,6 +94,7 @@ def load_fm_config(project_root: Path) -> FmFunknetzConfig:
             monitor_talkgroups=tuple(int(tg) for tg in data.get("monitor_talkgroups", [])),
             timeout_seconds=float(data.get("timeout_seconds", 10.0)),
             software_name=str(data.get("software_name", DEFAULT_SOFTWARE_NAME)).strip(),
+            node_location=str(data.get("node_location", "")).strip(),
         )
     except (TypeError, ValueError) as error:
         raise FmConfigError(f"{CONFIG_FILE} enthält ungültige Werte: {error}") from error
@@ -140,10 +144,19 @@ def save_fm_config(
             except (OSError, json.JSONDecodeError):
                 current = {}
         key = str(current.get("auth_key", "")).strip() if isinstance(current, dict) else ""
+    location = ""
+    if path.is_file():
+        try:
+            stored = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(stored, dict):
+                location = str(stored.get("node_location", "")).strip()
+        except (OSError, json.JSONDecodeError):
+            location = ""
     config = FmFunknetzConfig(
         callsign=callsign.strip().upper(), auth_key=key, host=host.strip(),
         port=int(port), talkgroup=int(talkgroup), software_name=software_name.strip(),
         monitor_talkgroups=tuple(int(tg) for tg in monitor_talkgroups),
+        node_location=location,
     )
     config.validate()
     payload = {
@@ -155,6 +168,7 @@ def save_fm_config(
         "monitor_talkgroups": list(config.monitor_talkgroups),
         "timeout_seconds": config.timeout_seconds,
         "software_name": config.software_name,
+        "node_location": config.node_location,
     }
     path.parent.mkdir(parents=True, exist_ok=True)
     tmp = path.with_suffix(".tmp")
