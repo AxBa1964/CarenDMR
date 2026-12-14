@@ -460,7 +460,7 @@ Ziel: dieselbe Box wahlweise im BrandMeister-DMR-Netz oder im FM-Funknetz
 Lautsprecher, PTT, Talkgroup-Wahl, Ansagen).
 
 Recherche (Quellen: SvxLink `src/svxlink/reflector/ReflectorMsg.h`,
-FUNKAMATEUR-Ergänzung zu FA 2/26 „HamLink und Latry“, Latry-Projektseite):
+FUNKAMATEUR-Ergänzung zu FA 2/26):
 
 - Zugang für Apps: Host `fm-funknetz.de`, **Port 5308** (nicht 5300),
   Rufzeichen mit Zusatz (Beispiel im Artikel: `DL1YBL-APP`), persönliches
@@ -474,9 +474,7 @@ FUNKAMATEUR-Ergänzung zu FA 2/26 „HamLink und Latry“, Latry-Projektseite):
   Version 2 mit Passwort. Welche Version das FM-Funknetz verlangt: offen.
 - Sprach-Codec: **Opus** – frei, ohne Firmware-Emulation; auf dem Pi über
   `libopus` verfügbar. Deutlich einfacher als der DMR-Codec.
-- Vorbild: **Latry** (YO6SAY), quelloffen unter GPLv3, C++/Qt
-  (github.com/s1lviu/Latry) – Lizenz passt zu CarenDMR; Protokoll in Python
-  nachbauen.
+- Grundlage: Original-SvxLink (GPLv2+); Protokoll in Python nachbauen.
 - Betrieb: nach PTT ca. 1 s warten, bis die Relais aufgetastet haben.
 
 ### Zusammenfassung DMR + FM (entschieden 27.11.2026)

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.1.362 – FM-Funknetz: Nodeinfo nach SvxLink-Vorlage, Quellen nur SvxLink
+
+- **Wunsch Axel 14.12.** (Vorgaben des FM-Funknetzes für Apps): Die Nodeinfo folgt jetzt der Vorlage
+  `node_info.json` des Original-SvxLink: `sw` (CarenFM), `swVer`, `nodeClass` (`hotspot`), `sysop`
+  (Rufzeichen ohne Zusatz) und – wenn in `fm_funknetz.local.json` als `node_location` eingetragen –
+  `nodeLocation`. Die Felder `callsign` und `Website` entfallen. Ein gespeicherter Standort bleibt beim
+  Speichern über die Box-Web-Seite erhalten.
+- Quellenangaben (`carendmr/svxreflector/__init__.py`, `docs/FM_FUNKNETZ.md`, Box-Konzept) nennen nur
+  noch das Original-SvxLink als Grundlage.
+- Box und DigiFunk: kein Bedienunterschied (FM in der Box weiterhin ausgeblendet, nur Empfang).
+- Test `tests/test_fm_node_info_021362.py`.
+
 ## 0.2.1.361 – FM-Testreflektor: Echo TG 9990 und Leitungs-Monitor im Dashboard
 
 - **Wunsch Axel 14.12.:** Echo (Papagei) für den Testreflektor: `DK7EE-ECHO` auf TG 9990 nimmt jede Sendung auf
