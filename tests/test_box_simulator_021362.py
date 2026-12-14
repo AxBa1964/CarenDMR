@@ -396,6 +396,9 @@ def test_fenster_tasten_maus_tastatur_und_einrasten(monkeypatch):
     assert not window._buttons["ptt"].isEnabled()
     window.close()
     assert bridge.stop_event.is_set()
+    assert not window._timer.isActive()
+    window.deleteLater()
+    app.processEvents()
 
 
 def test_status_runner_liest_utf8_und_stuerzt_bei_fremder_codepage_nicht_ab(monkeypatch):

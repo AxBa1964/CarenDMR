@@ -304,6 +304,7 @@ class BoxSimulatorWindow(QMainWindow):
         self._signals.log.emit(text)
 
     def closeEvent(self, event) -> None:
+        self._timer.stop()
         logging.getLogger("carendmr.box").removeHandler(self._log_handler)
         self._closing = True
         self._bridge.release_all()
