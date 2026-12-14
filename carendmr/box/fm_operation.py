@@ -247,7 +247,8 @@ def make_fm_operation(project_root: Path, *, dmr, mixer,
     except (OpusUnavailableError, OpusError) as error:
         raise FmUnavailable("Für das FM-Funknetz fehlt die Opus-Bibliothek. Auf dem Pi: "
                             "sudo apt install libopus0.") from error
-    transmitter = _home_transmitter_factory(config, dmr, native) if transmit else None
+    transmitter = (_home_transmitter_factory(config, dmr, native, project_root=project_root)
+                   if transmit else None)
     operation = BoxFmOperation(config, dmr=dmr, output=_MixerFmOutput(mixer),
                                decoder_factory=decoder, on_disconnect=on_disconnect,
                                transmitter_factory=transmitter)
@@ -258,10 +259,18 @@ def make_fm_operation(project_root: Path, *, dmr, mixer,
     return operation
 
 
-def _home_transmitter_factory(config, dmr, native):
+TX_CSV = Path("logs") / "fm_tx_messwerte.csv"
+
+
+def _home_transmitter_factory(config, dmr, native, *, project_root: Path | None = None):
     """Sendeweg zum Testreflektor – None (nur Empfang), wenn nicht im Heimnetz."""
     from carendmr.svxreflector.opus import OpusEncoder, OpusError, OpusUnavailableError
-    from carendmr.svxreflector.transmit import FmTransmitError, FmTransmitter, ensure_home_network
+    from carendmr.svxreflector.transmit import (
+        FmTransmitError,
+        FmTransmitter,
+        append_report_csv,
+        ensure_home_network,
+    )
 
     try:
         ensure_home_network(config.host)
@@ -270,6 +279,18 @@ def _home_transmitter_factory(config, dmr, native):
         return None
 
     def factory(receiver):
+        def report(result) -> None:
+            _tx_log.info("%s", result.text())
+            if project_root is None:
+                return
+            client = getattr(receiver, "_client", None)
+            try:
+                # Gleiche Spalten wie der Dashboard-Export (Prüfprotokoll).
+                append_report_csv(Path(project_root) / TX_CSV, result, station=config.callsign,
+                                  talkgroup=getattr(client, "talkgroup", config.talkgroup))
+            except OSError as error:
+                _log.warning("Messwerte nicht gespeichert: %s", error)
+
         try:
             encoder = OpusEncoder(FM_SAMPLE_RATE, native_dir=native)
         except (OpusUnavailableError, OpusError) as error:
@@ -277,7 +298,7 @@ def _home_transmitter_factory(config, dmr, native):
         return FmTransmitter(send_audio=receiver.send_audio, flush_audio=receiver.flush_audio,
                              encoder=encoder, microphone=dmr.stream_microphone,
                              gain=lambda: dmr.microphone_gain,
-                             on_report=lambda report: _tx_log.info("%s", report.text()))
+                             on_report=report)
     return factory
 
 

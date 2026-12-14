@@ -42,6 +42,8 @@ class BoxHardware:
     # FM-Senden erlauben – nur gegen einen Reflektor im Heimnetz (Simulator, 0.2.1.363).
     # Auf dem Pi aus: FM bleibt dort nur Empfang, bis CarenFM freigegeben ist.
     fm_transmit: bool = False
+    # Gleich im zweiten Netz starten, ohne DMR-Station (Simulator --nur-fm).
+    start_in_second_network: bool = False
     # Von außen beenden (Fenster geschlossen); ``None`` = nur Strg+C/Aus-Taste.
     stop_event: threading.Event | None = None
     # Wird aufgerufen, sobald die Box läuft (Simulator: Status/Anzeige anbinden).

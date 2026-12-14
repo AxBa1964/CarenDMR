@@ -17,6 +17,7 @@ import math
 import socket
 import threading
 import time
+from pathlib import Path
 from dataclasses import dataclass
 from typing import Callable
 
@@ -54,6 +55,35 @@ class TxReport:
         return (f"FM gesendet: {self.seconds:.1f} s".replace(".", ",")
                 + f", {self.frames} Rahmen, Spitze {db(self.peak_dbfs)}, Mittel {db(self.rms_dbfs)}"
                 + f"{clip} ({self.reason}).")
+
+
+# Gleiche Spalten wie der CSV-Export des Testreflektor-Dashboards (/api/durchgaenge.csv),
+# damit Sende- und Empfangsseite im Prüfprotokoll nebeneinander passen.
+CSV_HEADER = "Zeit;Station;TG;Dauer s;Pakete;verloren;Spitze dBFS;Mittel dBFS;Ende;Hinweise"
+
+
+def report_csv_row(report: TxReport, *, station: str, talkgroup, when: float | None = None) -> str:
+    """Eine CSV-Zeile (Semikolon, deutsches Komma). „Pakete“ = gesendete Opus-Rahmen,
+    „verloren“ bleibt leer (sieht nur der Reflektor)."""
+    def num(value: float) -> str:
+        return "" if math.isinf(value) else f"{value:.1f}".replace(".", ",")
+    notes = f"{report.clipped_samples} Werte begrenzt" if report.clipped_samples else ""
+    stamp = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(when if when is not None else time.time()))
+    return ";".join([stamp, station, "" if talkgroup is None else str(talkgroup),
+                     f"{report.seconds:.1f}".replace(".", ","), str(report.frames), "",
+                     num(report.peak_dbfs), num(report.rms_dbfs), report.reason, notes])
+
+
+def append_report_csv(path, report: TxReport, *, station: str, talkgroup,
+                      when: float | None = None) -> None:
+    """Hängt einen Durchgang an die CSV an (legt sie mit Kopfzeile und BOM für Excel an)."""
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    new = not path.is_file() or path.stat().st_size == 0
+    with path.open("a", encoding="utf-8-sig" if new else "utf-8", newline="") as handle:
+        if new:
+            handle.write(CSV_HEADER + "\r\n")
+        handle.write(report_csv_row(report, station=station, talkgroup=talkgroup, when=when) + "\r\n")
 
 
 def _dbfs(value: float) -> float:

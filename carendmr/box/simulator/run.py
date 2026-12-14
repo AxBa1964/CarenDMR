@@ -1,4 +1,4 @@
-"""Start des Box-Simulators: ``python main.py --box-sim [--fm] [--fm-config DATEI]``."""
+"""Start des Box-Simulators: ``python main.py --box-sim [--fm] [--nur-fm] [--fm-config DATEI]``."""
 from __future__ import annotations
 
 import sys
@@ -7,19 +7,21 @@ from pathlib import Path
 from typing import Callable
 
 
-def simulator_settings(project_root: Path, *, fm: bool, fm_config: str | None
-                       ) -> tuple[str | None, Path | None, str]:
+def simulator_settings(project_root: Path, *, fm: bool, fm_config: str | None,
+                       only_fm: bool = False) -> tuple[str | None, Path | None, str]:
     """(zweites Netz, FM-Zugangsdatei, Titelzusatz) aus den Startschaltern."""
     from .hardware import resolve_fm_config
 
-    if not fm and not fm_config:
+    if not fm and not fm_config and not only_fm:
         return None, None, ""
     path = resolve_fm_config(project_root, fm_config)
+    if only_fm:
+        return "fm", path, f"nur FM ({path.name})"
     return "fm", path, f"zweites Netz FM ({path.name})"
 
 
 def run_box_simulator(project_root: Path, *, fm: bool = False, fm_config: str | None = None,
-                      say: Callable[[str], None] = print) -> int:
+                      only_fm: bool = False, say: Callable[[str], None] = print) -> int:
     try:
         from PySide6.QtWidgets import QApplication
     except ImportError:
@@ -31,10 +33,11 @@ def run_box_simulator(project_root: Path, *, fm: bool = False, fm_config: str | 
     from .hardware import SimBridge, build_sim_hardware
     from .window import BoxSimulatorWindow
 
-    second, fm_path, extra = simulator_settings(project_root, fm=fm, fm_config=fm_config)
+    second, fm_path, extra = simulator_settings(project_root, fm=fm, fm_config=fm_config,
+                                               only_fm=only_fm)
     bridge = SimBridge()
     hardware = build_sim_hardware(project_root, bridge, second_network=second,
-                                  fm_config_path=fm_path)
+                                  fm_config_path=fm_path, only_fm=only_fm)
 
     app = QApplication.instance() or QApplication(sys.argv[:1])
     window = BoxSimulatorWindow(bridge, title_extra=extra)
