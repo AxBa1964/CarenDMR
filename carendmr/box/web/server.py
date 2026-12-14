@@ -7,6 +7,7 @@ erreichbar ist.
 from __future__ import annotations
 
 import http.cookies
+import sys
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -104,14 +105,19 @@ def make_server(project_root: Path, *, host: str = "0.0.0.0", port: int = DEFAUL
     return server
 
 
-def start_message(host: str, port: int, hostname: str | None = None) -> str:
+def start_message(host: str, port: int, hostname: str | None = None,
+                  platform: str | None = None) -> str:
     """Startmeldung mit Adressen, die auf diesem Rechner wirklich gehen (0.2.1.346).
 
     Früher stand fest „carendmr-box.local“ da – auf dem PC ist das aber die Box,
-    nicht der eigene Rechner.
+    nicht der eigene Rechner. Am Windows-PC nur localhost: dort löst „<PC>.local“
+    bei installiertem Tailscale oft auf die Tailscale-Adresse auf, und Anfragen aus
+    dem Tailscale-Netz sperrt die Web-Verwaltung („Fernwartung aus“).
     """
     if host not in ("0.0.0.0", ""):
         return f"Web-Verwaltung läuft: http://{host}:{port}  (Ende mit Strg+C)"
+    if (platform or sys.platform).startswith("win"):
+        return f"Web-Verwaltung läuft: http://localhost:{port}  (Ende mit Strg+C)"
     if hostname is None:
         import socket
 

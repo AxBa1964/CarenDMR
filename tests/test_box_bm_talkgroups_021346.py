@@ -237,8 +237,16 @@ def test_query_is_escaped(tmp_path):
 def test_start_message_names_localhost_and_own_host():
     from carendmr.box.web.server import start_message
 
-    text = start_message("0.0.0.0", 8080, hostname="AB-PC")
+    text = start_message("0.0.0.0", 8080, hostname="AB-PC", platform="linux")
     assert "http://localhost:8080" in text
     assert "http://ab-pc.local:8080" in text
     assert "carendmr-box.local" not in text
-    assert "http://carendmr-box.local:8080" in start_message("0.0.0.0", 8080, hostname="carendmr-box")
+    assert "http://carendmr-box.local:8080" in start_message("0.0.0.0", 8080, hostname="carendmr-box",
+                                                          platform="linux")
+
+
+def test_start_message_windows_only_localhost():
+    from carendmr.box.web.server import start_message
+
+    text = start_message("0.0.0.0", 8080, hostname="SHACK", platform="win32")
+    assert "http://localhost:8080" in text and ".local" not in text

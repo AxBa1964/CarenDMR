@@ -12,8 +12,10 @@
   `config/bm_talkgroups.local.json`, höchstens wöchentlich neu). Neu: „BrandMeister-Liste jetzt neu laden“.
   Ohne Suchbegriff wird nichts heruntergeladen; ohne Internet gilt die gespeicherte Liste.
 - Ohne JavaScript bedienbar, Ankreuzfelder mit Nummer und Namen beschriftet, Trefferzahl als Statusmeldung.
-- `--box-web` nennt beim Start jetzt `http://localhost:8080` und den eigenen Rechnernamen statt fest
-  `carendmr-box.local` (am PC war das irreführend – es ist die Adresse der Box).
+- `--box-web` nennt beim Start jetzt `http://localhost:8080` statt fest `carendmr-box.local` (am PC war das
+  irreführend – es ist die Adresse der Box). Am Windows-PC bewusst nur localhost: `<PC-Name>.local` löst bei
+  installiertem Tailscale auf die Tailscale-Adresse auf, und die Web-Verwaltung zeigt dann „Fernwartung aus“
+  (Schutz der Box, gewollt). Unter Linux zusätzlich `http://<Rechnername>.local:8080`.
 - Tests: `tests/test_box_bm_talkgroups_021346.py`.
 
 ## 0.2.1.345 – FM-Funknetz: Key wird bereinigt eingelesen
