@@ -9,8 +9,9 @@ an die DMR-Seite weitergereicht.
 
 Senden ist gesperrt, bis CarenFM vom Betreiber freigegeben ist.
 
-``BoxNetworkSwitcher`` wechselt DMR ↔ FM (Taste X doppelt, bis 0.2.1.200 X lang): erst das eine Netz
-trennen, dann das andere verbinden; klappt FM nicht, zurück zu DMR.
+``BoxNetworkSwitcher`` wechselt DMR ↔ zweites Netz (Taste X doppelt, bis 0.2.1.200 X lang): erst
+das eine Netz trennen, dann das andere verbinden; klappt es nicht, zurück zu DMR. Seit 0.2.1.353
+ist das zweite Netz einstellbar (YSF als Vorgabe, FM ausgeblendet, Code bleibt).
 """
 from __future__ import annotations
 
@@ -216,26 +217,61 @@ def make_fm_operation(project_root: Path, *, dmr, mixer,
 
 
 class BoxNetworkSwitcher:
-    """X doppelt: DMR ↔ FM. Liefert nach dem Wechsel (Netz, Operation, Ansage)."""
+    """X doppelt: DMR ↔ zweites Netz. Liefert nach dem Wechsel (Netz, Operation, Ansage).
+
+    Das zweite Netz ist einstellbar (Web-Verwaltung → Bedienung, 0.2.1.353): YSF
+    (Vorgabe), FM-Funknetz oder keins. FM bleibt eingebaut, ist aber ausgeblendet,
+    bis es wieder gewählt wird. Ohne ``second_network`` gilt wie bisher FM.
+    """
 
     def __init__(self, dmr, fm_factory: Callable[[], Any], *,
-                 dmr_default_talkgroup: Callable[[], int]) -> None:
+                 dmr_default_talkgroup: Callable[[], int],
+                 ysf_factory: Callable[[], Any] | None = None,
+                 second_network: Callable[[], str] | None = None,
+                 ysf_default: Callable[[], tuple[int, int]] | None = None,
+                 ysf_spoken: Callable[[int, int], str] | None = None) -> None:
         self._dmr = dmr
         self._fm_factory = fm_factory
+        self._ysf_factory = ysf_factory
+        self._second = second_network
+        self._ysf_default = ysf_default
+        self._ysf_spoken = ysf_spoken
         self._dmr_default = dmr_default_talkgroup
         self._fm = None
+        self._ysf = None
         self.network = "dmr"
         self._lock = threading.Lock()
 
     @property
     def operation(self):
-        return self._fm if self.network == "fm" and self._fm is not None else self._dmr
+        if self.network == "fm" and self._fm is not None:
+            return self._fm
+        if self.network == "ysf" and self._ysf is not None:
+            return self._ysf
+        return self._dmr
+
+    def second_network(self) -> str:
+        """„ysf“, „fm“ oder „aus“ – live aus der Einstellung."""
+        if self._second is None:
+            return "fm"
+        try:
+            value = str(self._second() or "").lower()
+        except Exception:
+            value = "ysf"
+        if value == "ysf" and self._ysf_factory is None:
+            return "aus"
+        return value if value in ("ysf", "fm", "aus") else "ysf"
 
     def toggle(self) -> tuple[str, Any, str]:
         with self._lock:
-            if self.network == "dmr":
+            if self.network != "dmr":
+                return self._to_dmr("Netz DMR")
+            target = self.second_network()
+            if target == "ysf":
+                return self._to_ysf()
+            if target == "fm":
                 return self._to_fm()
-            return self._to_dmr("Netz DMR")
+            return "dmr", self._dmr, "Kein zweites Funknetz eingestellt. Netz DMR."
 
     def _to_fm(self) -> tuple[str, Any, str]:
         try:
@@ -256,9 +292,47 @@ class BoxNetworkSwitcher:
         self.network = "fm"
         return "fm", self._fm, (f"Netz FM-Funknetz, Talkgroup {talkgroup}. Nur Empfang.")
 
+    def _to_ysf(self) -> tuple[str, Any, str]:
+        from carendmr.box.ysf_operation import YsfUnavailable, spoken_reflector
+
+        try:
+            if self._ysf is None:
+                self._ysf = self._ysf_factory()
+        except YsfUnavailable as error:
+            return "dmr", self._dmr, str(error)
+        if self._ysf.talkgroup is not None:
+            reflector, room = int(self._ysf.talkgroup), int(self._ysf.room or 0)
+        elif self._ysf_default is not None:
+            reflector, room = self._ysf_default()
+        else:
+            reflector, room = 26200, 0
+        try:
+            self._dmr.disconnect()
+        except Exception as error:
+            _log.warning("DMR trennen vor YSF: %s", error)
+        try:
+            self._ysf.connect(reflector, room=room)
+        except YsfUnavailable as error:
+            self._reconnect_dmr()
+            return "dmr", self._dmr, f"{error} Zurück zu DMR."
+        except Exception as error:      # Netzwechsel darf die Box nie ohne Funk lassen
+            _log.exception("YSF verbinden")
+            self._reconnect_dmr()
+            return "dmr", self._dmr, f"YSF nicht möglich: {error}. Zurück zu DMR."
+        self.network = "ysf"
+        where = ""
+        if self._ysf_spoken is not None:
+            try:
+                where = self._ysf_spoken(reflector, room) or ""
+            except Exception:
+                where = ""
+        return "ysf", self._ysf, f"Netz YSF, {where or spoken_reflector(reflector, room)}."
+
     def _to_dmr(self, text: str) -> tuple[str, Any, str]:
         if self._fm is not None:
             self._fm.close()
+        if self._ysf is not None:
+            self._ysf.close()
         self.network = "dmr"
         self._reconnect_dmr()
         tg = self._dmr.talkgroup
@@ -270,6 +344,13 @@ class BoxNetworkSwitcher:
             if self.network != "fm":
                 return None
             return self._to_dmr("FM-Verbindung beendet. Netz DMR")
+
+    def ysf_lost(self) -> tuple[str, Any, str] | None:
+        """YSF-Verbindung abgerissen → zurück zu DMR (vom Empfangs-Thread gemeldet)."""
+        with self._lock:
+            if self.network != "ysf":
+                return None
+            return self._to_dmr("YSF-Verbindung beendet. Netz DMR")
 
     def _reconnect_dmr(self) -> None:
         tg = self._dmr.talkgroup
@@ -284,3 +365,5 @@ class BoxNetworkSwitcher:
     def close(self) -> None:
         if self._fm is not None:
             self._fm.close()
+        if self._ysf is not None:
+            self._ysf.close()

@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM)
 
-Quelle für den Projektstand von CarenDMR. Stand: 14.12.2026, Version 0.2.1.352.
+Quelle für den Projektstand von CarenDMR. Stand: 14.12.2026, Version 0.2.1.353.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -19,6 +19,10 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 - Desktop: letztes Setup 0.2.1.92 unter dk7ee.de/download. Sicherungszweige `stand/0.2.1.103`, `…158`, `…159`.
 
 ## 1. Box: Fehler und Wünsche (nach „jetzt umsetzen")
+
+- [ ] **YSF in der Box (0.2.1.353) an der Box testen:** X doppelt → „Netz YSF, Deutschland, Raum 63“?
+      Platz 2 = Echo (Raum 99): PTT, eigene Stimme zurück? Info, X kurz, Web „Talkgroups → YSF“, Bedienung
+      „zweites Netz“. Danach Handbuch/Kurzanleitung/Abnahme nachziehen und erst dann `box-stabil` freigeben.
 
 - [ ] **Wunsch 04.12.: Anzeige zeigt, was die Box sagt** – jede Ansage als Textfeld über der
       Statusmaske, nach der Ansage zurück. Am Ansager einhängen (`box/display/`); `free -m` prüfen.
@@ -69,7 +73,7 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 
 - [ ] **Nutzer: Empfang am echten Reflektor testen** (0.2.1.270): `config\ysf.local.json`
       anlegen, `--ysf-listen`; melden, ob Ansage und Ton passen (DN) und ob FICH-Fehler auftreten.
-- [ ] Danach: Senden (DN), Reflektorliste, Box-Netzwechsel und DigiFunk, VW-Empfang (IMBE).
+- [ ] Danach: VW-Empfang (IMBE). Senden, Reflektorliste, DigiFunk und Box (0.2.1.353) sind eingebaut.
 
 ## Offene Entscheidungen
 

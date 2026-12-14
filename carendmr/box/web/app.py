@@ -60,6 +60,7 @@ class BoxWebApp:
         maintenance=None,
         diagnostics=None,
         talkgroup_names_factory=None,
+        ysf_rooms_factory=None,
     ) -> None:
         self.project_root = Path(project_root)
         self._auth = auth or AdminAuth(self.project_root)
@@ -86,6 +87,8 @@ class BoxWebApp:
         self._diagnostics = diagnostics  # für Tests: () -> list[(Bezeichnung, Wert)]
         # BrandMeister-Talkgroup-Liste für „Aus BrandMeister übernehmen“ (0.2.1.350).
         self._talkgroup_names_factory = talkgroup_names_factory or self._default_talkgroup_names
+        # Raumliste von YSF 26200 für „Räume übernehmen“ (0.2.1.353), gespeichert in config/.
+        self._ysf_rooms_factory = ysf_rooms_factory or self._default_ysf_rooms
 
     def attach_receive_service(self, receive_service) -> None:
         """Reicht den Funkkern nach (Web-Verwaltung lief schon vor dem Funk, 0.2.1.188)."""
@@ -99,9 +102,15 @@ class BoxWebApp:
 
     @staticmethod
     def _default_favorites(project_root: Path):
-        from carendmr.box.favorites import BoxFavoritesService
+        from carendmr.box.ysf_favorites import BoxFavorites
 
-        return BoxFavoritesService(project_root)
+        return BoxFavorites(project_root)   # DMR/FM wie bisher, YSF eigene Datei (0.2.1.353)
+
+    @staticmethod
+    def _default_ysf_rooms(project_root: Path):
+        from carendmr.ysf.rooms import YsfRoomBook
+
+        return YsfRoomBook(project_root)
 
     @staticmethod
     def _default_talkgroup_names(project_root: Path):
@@ -386,7 +395,8 @@ class BoxWebApp:
         ))
 
     def _talkgroups(self, request: Request, token: str | None) -> Response:
-        from carendmr.box.favorites import BoxChannel, BoxFavoritesError, BoxFavoritesService, NETWORKS
+        from carendmr.box.favorites import BoxChannel, BoxFavoritesError, BoxFavoritesService
+        from carendmr.box.ysf_favorites import NETWORKS
 
         service = self._favorites_factory(self.project_root)
         network = request.form.get("netz", "dmr")
@@ -400,6 +410,7 @@ class BoxWebApp:
                 network, service.favorites(network), service.hotlist(network),
                 csrf, error=error, message=message, edit=edit, focus=focus,
                 brandmeister=self._brandmeister_view(network, bm_query, service),
+                ysf=self._ysf_view(network),
             ))
 
         if request.method != "POST":
@@ -425,7 +436,11 @@ class BoxWebApp:
 
         action = request.form.get("aktion", "")
         try:
-            if action in ("bm_add", "bm_refresh"):
+            if action in ("ysf_add", "ysf_refresh"):
+                if network != "ysf":
+                    raise BoxFavoritesError("Räume gibt es nur im YSF-Netz.")
+                message = self._ysf_action(service, action, request.form)
+            elif action in ("bm_add", "bm_refresh"):
                 if network != "dmr":
                     raise BoxFavoritesError("BrandMeister-Talkgroups gibt es nur für DMR.")
                 message = self._brandmeister_action(service, action, request.form)
@@ -454,6 +469,58 @@ class BoxWebApp:
             "query": query, "hits": hits, "total": total, "count": len(names),
             "stored_at": names_service.stored_at(), "present": present,
         }
+
+    def _ysf_view(self, network: str) -> dict | None:
+        """Daten für YSF-Favoriten: Reflektor 26200 und seine Räume (nur YSF)."""
+        if network != "ysf":
+            return None
+        from carendmr.box.ysf_favorites import YSF_DEFAULT_REFLECTOR
+
+        book = self._ysf_rooms_factory(self.project_root)
+        try:
+            # Einmal laden (höchstens wenige Sekunden), danach 30 Tage aus der Datei.
+            rooms = book.rooms(YSF_DEFAULT_REFLECTOR)
+        except Exception as error:
+            rooms = ()
+            book.error = str(error)
+        named = tuple(r for r in rooms if r.name and r.name != f"DGID {r.dgid}")
+        return {"reflector": YSF_DEFAULT_REFLECTOR, "rooms": named,
+                "error": getattr(book, "error", "")}
+
+    def _ysf_action(self, service, action: str, form: dict) -> str:
+        from carendmr.box.favorites import BoxFavoritesError
+        from carendmr.box.ysf_favorites import YSF_DEFAULT_REFLECTOR, BoxYsfChannel
+
+        book = self._ysf_rooms_factory(self.project_root)
+        if action == "ysf_refresh":
+            try:
+                book.path.unlink(missing_ok=True)
+            except OSError:
+                pass
+            rooms = book.rooms(YSF_DEFAULT_REFLECTOR)
+            if not rooms:
+                raise BoxFavoritesError(
+                    f"Raumliste konnte nicht geladen werden ({book.error or 'kein Internet?'}).")
+            return f"Raumliste neu geladen: {len(rooms)} Räume."
+        names = {r.dgid: r.name for r in book.cached(YSF_DEFAULT_REFLECTOR)}
+        selected = sorted({int(key[5:]) for key, value in form.items()
+                           if key.startswith("room_") and value and key[5:].isdigit()})
+        if not selected:
+            raise BoxFavoritesError("Kein Raum angekreuzt.")
+        added: list[str] = []
+        skipped: list[str] = []
+        for room in selected:
+            name = str(names.get(room, "") or "").strip()
+            try:
+                service.add_favorite("ysf", BoxYsfChannel(YSF_DEFAULT_REFLECTOR, name, room))
+                added.append(str(room))
+            except BoxFavoritesError:
+                skipped.append(str(room))
+        parts = [f"{len(added)} {'Raum' if len(added) == 1 else 'Räume'} übernommen "
+                 f"({', '.join(added)})." if added else "Nichts übernommen."]
+        if skipped:
+            parts.append(f"Schon in der Liste: {', '.join(skipped)}.")
+        return " ".join(parts)
 
     def _brandmeister_action(self, service, action: str, form: dict) -> str:
         from carendmr.box.favorites import BoxChannel, BoxFavoritesError
@@ -507,22 +574,25 @@ class BoxWebApp:
             except ValueError as error:
                 raise BoxFavoritesError(f"„{name}“ muss eine Zahl sein.") from error
 
-        if action == "add":
-            channel = BoxChannel(
+        def make_channel():
+            if network == "ysf":   # Reflektor + Raum (0.2.1.353)
+                from carendmr.box.ysf_favorites import BoxYsfChannel
+
+                room = to_int("room") if str(form.get("room", "")).strip() else 0
+                return BoxYsfChannel(to_int("talkgroup"), form.get("name", ""), room)
+            return BoxChannel(
                 talkgroup=to_int("talkgroup"),
                 name=form.get("name", ""),
                 timeslot=int(form.get("timeslot", 2) or 2),
                 call_type=form.get("call_type", "group"),
             )
+
+        if action == "add":
+            channel = make_channel()
             service.add_favorite(network, channel)
             return "Favorit hinzugefügt."
         if action == "update":
-            channel = BoxChannel(
-                talkgroup=to_int("talkgroup"),
-                name=form.get("name", ""),
-                timeslot=int(form.get("timeslot", 2) or 2),
-                call_type=form.get("call_type", "group"),
-            )
+            channel = make_channel()
             service.update_favorite(network, to_int("index"), channel)
             return "Favorit geändert."
         if action == "remove":
@@ -648,6 +718,7 @@ class BoxWebApp:
                 "espeak_wpm": config.tts.espeak_wpm,
                 "callsign_announce": "alphabet" if config.behavior.callsign_phonetic else "kurzform",
                 "contact_update_days": config.behavior.contact_update_days,
+                "second_network": config.behavior.second_network,
             }
 
         def show(values: dict | None = None, error: str = "", message: str = "") -> Response:
@@ -668,13 +739,14 @@ class BoxWebApp:
             "espeak_wpm": form.get("espeak_wpm", "160"),
             "callsign_announce": form.get("rufzeichen_ansage", "alphabet"),
             "contact_update_days": form.get("kontakt_update_tage", "7"),
+            "second_network": form.get("zweites_netz", "ysf"),
         }
         try:
             save_behavior(self.project_root, **values)
         except ValueError as error:
             return show(values=values, error=str(error))
         return show(message='Bedienung gespeichert. Signaltöne, Talkgroup- und '
-                            'Rufzeichen-Ansage sowie Lautstärke-Stufen wirken sofort; '
+                            'Rufzeichen-Ansage, Lautstärke-Stufen und das zweite Netz wirken sofort; '
                             'das Ansagetempo und der Kontakt-Update-Rhythmus nach '
                             '„System → Betrieb neu starten“.')
 

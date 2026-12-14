@@ -1,5 +1,28 @@
 # Changelog
 
+## 0.2.1.353 – Box: YSF statt FM – X doppelt wechselt zwischen DMR und YSF
+
+- **Wunsch Axel 14.12.:** Die Box kann jetzt auch YSF (C4FM), hören und senden. „X doppelt“ wechselt
+  zwischen DMR und YSF; das FM-Funknetz ist ausgeblendet, bleibt aber eingebaut. Neue Einstellung in der
+  Web-Verwaltung unter **Bedienung → Funknetze**: zweites Netz YSF (Vorgabe), FM-Funknetz oder keins –
+  wirkt sofort.
+- **Vorbelegt:** Reflektor YSF 26200 „DE-Deutschland“ mit den Räumen „Deutschland“ (63, Platz 1) und „Echo“
+  (99, Platz 2). Jeder Raum ist ein eigener Favorit; Blättern, Plätze 1–4, Speichern und Löschen wie bei DMR.
+- **Ansagen:** „Netz YSF, Deutschland, Raum 63.“ beim Wechsel; Info kurz „Netz YSF. Reflektor 26200, Raum 63
+  Deutschland. Lautstärke …“; X kurz sagt das Rufzeichen der sprechenden bzw. zuletzt gehörten Station
+  (Buchstabieralphabet je nach Einstellung, Zusatz wie „-APP“ entfällt). Klappt YSF nicht, sagt die Box den
+  Grund und bleibt bei DMR; reißt die Verbindung ab, geht sie zurück zu DMR.
+- **Senden:** PTT sendet im DN-Modus in den Raum des Favoriten (Mikrofon und Sprach-Codec wie bei DMR,
+  gleiches Sendezeitlimit), der Empfang ist dabei stumm. Beim Wechsel in einen anderen Raum schickt die Box
+  einmal kurz Kopf und Ende ohne Sprache – wie der kurze PTT-Druck am Yaesu-Gerät.
+- **Web-Verwaltung:** Talkgroups → „zu YSF wechseln“: Favoriten mit Reflektor und Raum (Auswahlliste mit
+  Namen), neuer Abschnitt „Räume von YSF 26200 übernehmen“ zum Ankreuzen (Raumliste aus dem Dashboard von
+  ysf-deutschland.de, einmal geladen und 30 Tage gespeichert). Statusanzeige zeigt „YSF 26200“ und den Raum.
+- YSF-Favoriten liegen in `config/box_ysf_favorites.local.json`; die DMR/FM-Datei bleibt unverändert (DigiFunk
+  nutzt sie mit). Die Sicherung enthält die YSF-Favoriten. Nur der gemeinsame Kern `carendmr/ysf`, DigiFunk
+  war Vorbild und ist nicht geändert. VW-Rahmen (Vollrate) sind weiterhin nicht hörbar.
+- Tests: `tests/test_box_ysf_021353.py`.
+
 ## 0.2.1.352 – Box: Info lang sagt das Rufzeichen der Station an
 
 - **Wunsch Axel 14.12.:** Der volle Status (Info-Taste lang) beginnt jetzt mit dem Rufzeichen der eingetragenen

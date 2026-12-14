@@ -1,6 +1,6 @@
 """Sicherung der Box-Einstellungen – ohne Kennwörter und Keys.
 
-Enthält Favoriten beider Netze, DMR-Station (ohne Hotspot-Passwort),
+Enthält Favoriten aller Netze (DMR, YSF ab 0.2.1.353, FM), DMR-Station (ohne Hotspot-Passwort),
 FM-Zugang (ohne Key) und die Audio-Lautstärken. Zum Übertragen auf eine
 andere Box oder nach einer Neuinstallation.
 
@@ -20,9 +20,9 @@ def build_backup(project_root: Path) -> dict:
     root = Path(project_root)
     backup: dict = {"carendmr_box_backup": 1, "version": __version__}
 
-    from carendmr.box.favorites import BoxFavoritesService, NETWORKS
+    from carendmr.box.ysf_favorites import NETWORKS, BoxFavorites
 
-    favorites = BoxFavoritesService(root)
+    favorites = BoxFavorites(root)
     backup["favorites"] = {
         network: {
             "favorites": [c.to_dict(network) for c in favorites.favorites(network)],
@@ -93,9 +93,9 @@ def restore_backup(project_root: Path, data: dict) -> list[str]:
 
     favorites = data.get("favorites")
     if isinstance(favorites, dict):
-        from carendmr.box.favorites import BoxFavoritesService, NETWORKS
+        from carendmr.box.ysf_favorites import NETWORKS, BoxFavorites
 
-        service = BoxFavoritesService(root)
+        service = BoxFavorites(root)
         for network in NETWORKS:
             section = favorites.get(network)
             if isinstance(section, dict) and isinstance(section.get("favorites"), list):

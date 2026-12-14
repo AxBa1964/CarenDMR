@@ -53,6 +53,8 @@ class Text:
 def _call_type_text(status: DisplayStatus) -> str:
     if status.network == "FM":
         return "FM-Funknetz · nur Empfang"
+    if status.network == "YSF":
+        return f"YSF · Raum {status.room}" if status.room else "YSF"
     art = "Privatruf" if status.call_type == "private" else "Gruppenruf"
     slot = f" · Zeitschlitz {status.timeslot}" if status.timeslot else ""
     return art + slot
@@ -107,7 +109,7 @@ def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT) -> l
 
     # --- Kopfzeile
     ops.append(Box(0, 0, width, 64, PANEL))
-    badge = PURPLE if status.network == "FM" else BLUE
+    badge = PURPLE if status.network in ("FM", "YSF") else BLUE
     ops.append(Box(pad, 10, 96, 44, badge))
     ops.append(Text(pad + 48, 32, status.network, 30, TEXT, True, "mm"))
     state, color = _state_text(status)
@@ -122,7 +124,8 @@ def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT) -> l
     if status.talkgroup is None:
         ops.append(Text(pad, y, "Keine Talkgroup", 56, MUTED_TEXT, True))
     else:
-        ops.append(Text(pad, y, f"TG {status.talkgroup}", 60, TEXT, True))
+        prefix = "YSF" if status.network == "YSF" else "TG"
+        ops.append(Text(pad, y, f"{prefix} {status.talkgroup}", 60, TEXT, True))
         if status.talkgroup_name:
             ops.append(Text(pad, y + 68, status.talkgroup_name[:40], 34, TEXT))
     ops.append(Text(width - pad, y + 20, _call_type_text(status), 28, MUTED_TEXT, False, "ra"))
