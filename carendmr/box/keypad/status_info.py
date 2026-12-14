@@ -28,7 +28,10 @@ def _default_runner(command: list[str]) -> str:
     import subprocess
 
     try:
-        result = subprocess.run(command, capture_output=True, text=True, timeout=5.0)
+        # UTF-8 fest (Pi-Ausgabe ist UTF-8); am Windows-PC (Simulator) kommt die
+        # Fehlermeldung von ``hostname`` in der OEM-Codepage – nie abstürzen.
+        result = subprocess.run(command, capture_output=True, text=True, timeout=5.0,
+                                encoding="utf-8", errors="replace")
     except (OSError, subprocess.SubprocessError):
         return ""
     return (result.stdout or "").strip()

@@ -16,7 +16,8 @@
   (TG 20), eigene Datei mit `--fm-config`. FM bleibt in der Box nur Empfang.
 - Kleinere Box-Anpassungen ohne Verhaltensänderung auf dem Pi: `start_status_display` nimmt optional einen
   anderen Bildschirm, `make_fm_operation` optional eine andere Zugangsdatei, die IP für die Ansage wird nur
-  übernommen, wenn sie eine Adresse ist (Windows liefert bei `hostname -I` eine Fehlermeldung).
+  übernommen, wenn sie eine Adresse ist (Windows liefert bei `hostname -I` eine Fehlermeldung), und die
+  Ausgabe wird fest als UTF-8 gelesen (sonst Absturz des Lese-Threads an der OEM-Codepage, Axels Test 14.12.).
 - Doku `docs/BOX_SIMULATOR.md` (in DOKU_UEBERSICHT eingetragen). Tests: `tests/test_box_simulator_021358.py`
   (auch ein ganzer Box-Start mit Simulator-Hardware und das Fenster).
 

@@ -392,3 +392,23 @@ def test_fenster_tasten_maus_tastatur_und_einrasten(monkeypatch):
     assert not window._buttons["ptt"].isEnabled()
     window.close()
     assert bridge.stop_event.is_set()
+
+
+def test_status_runner_liest_utf8_und_stuerzt_bei_fremder_codepage_nicht_ab(monkeypatch):
+    """Windows: ``hostname -I`` antwortet in cp850 (0x81 = ü) – darf keinen Fehler werfen."""
+    import subprocess
+
+    from carendmr.box.keypad import status_info
+
+    seen = {}
+
+    def fake_run(command, **kwargs):
+        seen.update(kwargs)
+        raw = b"sethostname: Verwenden Sie die Systemsteuerung zum \x81ndern."
+        return SimpleNamespace(stdout=raw.decode(kwargs["encoding"], kwargs["errors"]))
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    out = status_info._default_runner(["hostname", "-I"])
+    assert seen["encoding"] == "utf-8" and seen["errors"] == "replace"
+    assert out.startswith("sethostname")
+    assert status_info.box_status().ip_address == ""
