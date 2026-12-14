@@ -164,7 +164,7 @@ Ohne Piper spricht die Windows-Sprachausgabe (deutsche Stimme, falls installiert
   Sonst sagt die Box den Grund an.
 - Der Ton geht über die PC-Geräte, nicht über I2S. Pegel und Klang der echten Box prüft
   weiter die Abnahme an der Box (`docs/CARENDMR_BOX_ABNAHME.md`).
-- Für Testende ohne Entwicklungsumgebung gibt es ab 0.2.1.368 ein Windows-ZIP ohne Python,
+- Für Testende ohne Entwicklungsumgebung gibt es ab 0.2.1.372 ein Windows-ZIP ohne Python,
   siehe unten „Windows-ZIP für FM-Prüfer“.
 - Die DigiFunk-Simulation kommt später, getrennt davon.
 

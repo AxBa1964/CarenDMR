@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1.368 – Box-Simulator als Windows-ZIP für FM-Prüfer
+## 0.2.1.372 – Box-Simulator als Windows-ZIP für FM-Prüfer
 
 - **Entscheidung Axel 14.12.:** Jens (DJ1JAY) bekommt den Simulator als eigenes Windows-ZIP ohne Python.
   Neu `packaging/build_box_sim.ps1` und `packaging/BoxSimulator.spec` (Startpunkt `packaging/box_sim_entry.py`):
@@ -15,9 +15,9 @@
   Empfangsseite fürs Prüfprotokoll nebeneinander.
 - FM-Client: UDP-Folgenummer unter Sperre. Heartbeat- und Sende-Thread konnten dieselbe Nummer vergeben, der
   Reflektor verwirft dann das zweite Paket (Hinweis aus der Testreflektor-Prüfung).
-- Tests: `tests/test_box_sim_zip_021368.py`.
+- Tests: `tests/test_box_sim_zip_021372.py`.
 
-## 0.2.1.367 – CarenFM-Senden: Pegel je Durchgang und Client-Prüfungen
+## 0.2.1.371 – CarenFM-Senden: Pegel je Durchgang und Client-Prüfungen
 
 - **Wunsch Axel 14.12. („1 - 4 umsetzen“), Client-Seite:** Nach jeder FM-Sendung im Simulator steht im Protokoll
   eine Zeile 📏 „FM gesendet: Dauer, Rahmen, Spitze … dBFS, Mittel … dBFS (Grund fürs Ende)“. Gemessen werden die
@@ -28,6 +28,30 @@
 - Netzabbruch beim Senden: Senden hört sofort auf („Verbindung unterbrochen“), kein Flush ins tote Netz.
 - Client-Prüfungen fürs Prüfprotokoll: `tests/test_carenfm_senden_021367.py` (PTT-Ende, Zeitlimit 120 s,
   Netzabbruch, kein Selbstauftasten, Pegel, Übersteuerung). Box auf dem Pi unverändert (FM dort nur Empfang).
+
+## 0.2.1.370 – FM-Funknetz: höchstens 30 Monitor-TGs, Software-Name fest CarenFM
+
+- **Wunsch Axel 14.12.** (Vorgaben des FM-Funknetzes für Apps): Es werden höchstens **30 Talkgroups
+  mitgehört** (TgMonitor). Mehr Einträge in `fm_funknetz.local.json` werden mit Klartext abgelehnt
+  („Höchstens 30 mitgehörte Talkgroups …“); doppelte zählen einmal. Auch die Protokollschicht sendet nie mehr als 30.
+- **Software-Kennung zentral fest:** eine Konstante `SOFTWARE_NAME` in `carendmr/svxreflector/config.py`, derzeit
+  „CarenFM“ (beim FM-Funknetz beantragt; ob der Name allgemeiner wird, entscheidet Axel noch). Das Eingabefeld auf der Box-Web-Seite „FM-Funknetz“ ist weg, dort steht
+  die Kennung nur noch als Text. Ein anderer Eintrag `software_name` in der Datei wird ignoriert; Namen anderer
+  Programme bleiben gesperrt.
+- Box und DigiFunk: kein Bedienunterschied (FM in der Box ausgeblendet, nur Empfang). `box-stabil` unverändert.
+- Tests `tests/test_fm_monitor_grenze_021370.py`, angepasst `test_fm_software_name_02196.py`,
+  `test_box_fm_page_021100.py`. Ursprünglich als 0.2.1.364 vorbereitet.
+
+## 0.2.1.369 – FM-Testreflektor: kein falscher „1 Paket verloren“ mehr
+
+- **Befund Axel 14.12. (16:16–16:18, Simulator gegen Testreflektor, TG 9990):** Das Dashboard meldete bei jedem
+  Durchgang „1 Pakete verloren“, auch beim Echo im LAN. Ursache: Stationen zählen Audio, Heartbeat und Flush mit
+  einem gemeinsamen UDP-Zähler (SvxLink `m_next_udp_tx_seq`, CarenFM ebenso); ein UDP-Heartbeat mitten im
+  Durchgang sah im Mitschnitt wie eine Lücke aus. Jetzt führt der Mitschnitt die letzte Folgenummer je Station
+  über alle UDP-Nachrichten. Zur Kontrolle nennen die Hinweise jetzt die fehlenden Folgenummern
+  („1 Pakete verloren (seq 1300)“) und andere UDP-Nachrichten im Durchgang („dazwischen: Heartbeat seq 1200“);
+  ein echter Verlust steht zusätzlich im Reflektor-Log („UDP frame(s) lost“). Tests: `tests/test_fm_testreflektor_pegel_021366.py`.
+
 ## 0.2.1.366 – FM-Testreflektor: Pegel und Verhalten je Durchgang, Prüfprotokoll für Jens
 
 - **Axel 14.12. („1 - 4 umsetzen“), Reflektor-Seite:** Neue Dashboard-Tabelle „Durchgänge“ – jede beim Reflektor

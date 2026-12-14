@@ -1,4 +1,4 @@
-"""0.2.1.368: Box-Simulator als Windows-ZIP für FM-Prüfer (--nur-fm, tragbare Daten)."""
+"""0.2.1.372: Box-Simulator als Windows-ZIP für FM-Prüfer (--nur-fm, tragbare Daten)."""
 from __future__ import annotations
 
 import importlib.util
