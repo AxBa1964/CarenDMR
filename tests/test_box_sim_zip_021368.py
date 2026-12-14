@@ -179,3 +179,30 @@ def test_box_schreibt_messwerte_in_logs():
     source = (ROOT / "carendmr" / "box" / "fm_operation.py").read_text(encoding="utf-8")
     assert 'TX_CSV = Path("logs") / "fm_tx_messwerte.csv"' in source
     assert "append_report_csv(" in source
+
+
+def test_udp_folgenummern_auch_bei_zwei_threads_eindeutig():
+    """Heartbeat- und Sende-Thread dürfen keine Folgenummer doppelt vergeben."""
+    import struct
+
+    from carendmr.svxreflector import client as client_module
+
+    sent = []
+
+    class Udp:
+        def send(self, datagram):
+            time.sleep(0)   # Thread-Wechsel provozieren
+            sent.append(struct.unpack(">HHH", datagram[:6])[2])
+
+    client = client_module.SvxReflectorClient.__new__(client_module.SvxReflectorClient)
+    client._udp = Udp()
+    client._client_id = 1
+    client._udp_sequence = 0
+    client._udp_lock = threading.Lock()
+    threads = [threading.Thread(target=lambda: [client.send_audio(b"x") for _ in range(500)])
+               for _ in range(4)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join()
+    assert sorted(sent) == list(range(2000))

@@ -13,6 +13,8 @@
 - **Wunsch Axel 14.12.:** Messwerte jeder Sendung zusätzlich in `logs\fm_tx_messwerte.csv`, mit denselben Spalten wie
   der Dashboard-Export `/api/durchgaenge.csv` (Pakete = gesendete Rahmen, „verloren“ leer). So liegen Sende- und
   Empfangsseite fürs Prüfprotokoll nebeneinander.
+- FM-Client: UDP-Folgenummer unter Sperre. Heartbeat- und Sende-Thread konnten dieselbe Nummer vergeben, der
+  Reflektor verwirft dann das zweite Paket (Hinweis aus der Testreflektor-Prüfung).
 - Tests: `tests/test_box_sim_zip_021368.py`.
 
 ## 0.2.1.367 – CarenFM-Senden: Pegel je Durchgang und Client-Prüfungen

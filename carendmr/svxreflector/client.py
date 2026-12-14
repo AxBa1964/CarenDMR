@@ -99,6 +99,9 @@ class SvxReflectorClient:
         self._frames = p.FrameBuffer()
         self._client_id = 0
         self._udp_sequence = 0
+        # Heartbeat-Thread und Sende-Thread teilen sich die Folgenummer: ohne Sperre
+        # könnten beide dieselbe Nummer vergeben (Reflektor verwirft das zweite Paket).
+        self._udp_lock = threading.Lock()
         self._last_rx_sequence: int | None = None
         self._last_tcp_rx = 0.0
         self.talkgroup = config.talkgroup
@@ -198,9 +201,10 @@ class SvxReflectorClient:
         udp = self._udp
         if udp is None:
             return
-        datagram = p.encode_udp(msg_type, self._client_id, self._udp_sequence, audio)
-        self._udp_sequence = (self._udp_sequence + 1) & 0xFFFF
-        udp.send(datagram)
+        with self._udp_lock:
+            datagram = p.encode_udp(msg_type, self._client_id, self._udp_sequence, audio)
+            self._udp_sequence = (self._udp_sequence + 1) & 0xFFFF
+            udp.send(datagram)
 
     def send_audio(self, opus_frame: bytes) -> None:
         """Ein Opus-Rahmen (20 ms) senden – nur über ``svxreflector.transmit``."""
