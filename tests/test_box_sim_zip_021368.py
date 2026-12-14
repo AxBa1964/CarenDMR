@@ -151,3 +151,30 @@ def test_startdatei_und_anleitung():
     assert "github.com/AxBa1964/CarenDMR" in GUIDE
     overview = (ROOT / "docs" / "DOKU_UEBERSICHT.md").read_text(encoding="utf-8")
     assert "CARENFM_SIMULATOR_ANLEITUNG.md" in overview
+
+
+# ------------------------------------------- Messwerte als CSV (Prüfprotokoll)
+def test_messwerte_csv_wie_dashboard(tmp_path):
+    from carendmr.svxreflector.transmit import CSV_HEADER, TxReport, append_report_csv
+
+    dashboard = (ROOT / "tools" / "fm_testreflektor_mitschnitt.py").read_text(encoding="utf-8")
+    assert f'"{CSV_HEADER}"' in dashboard   # gleiche Spalten wie /api/durchgaenge.csv
+    path = tmp_path / "logs" / "fm_tx_messwerte.csv"
+    append_report_csv(path, TxReport(4.25, 212, -9.84, -27.31, 0, "PTT losgelassen"),
+                      station="DK7EE-TEST", talkgroup=20, when=0)
+    append_report_csv(path, TxReport(120.0, 6000, float("-inf"), float("-inf"), 3, "Zeitlimit 120 Sekunden"),
+                      station="DK7EE-TEST", talkgroup=9990, when=0)
+    raw = path.read_bytes()
+    assert raw.startswith(b"\xef\xbb\xbf") and raw.count(b"\xef\xbb\xbf") == 1
+    lines = raw.decode("utf-8-sig").split("\r\n")
+    assert lines[0] == CSV_HEADER
+    first = lines[1].split(";")
+    assert first[1:] == ["DK7EE-TEST", "20", "4,2", "212", "", "-9,8", "-27,3", "PTT losgelassen", ""]
+    second = lines[2].split(";")
+    assert second[2] == "9990" and second[6] == "" and second[9] == "3 Werte begrenzt"
+
+
+def test_box_schreibt_messwerte_in_logs():
+    source = (ROOT / "carendmr" / "box" / "fm_operation.py").read_text(encoding="utf-8")
+    assert 'TX_CSV = Path("logs") / "fm_tx_messwerte.csv"' in source
+    assert "append_report_csv(" in source

@@ -69,6 +69,7 @@ Zielpegel laut Jens: [offen – bei Jens erfragen].
 ## 4. Anlagen
 
 - CSV der Durchgänge (`http://digifunk.local:8096/api/durchgaenge.csv`)
+- CSV der Sendeseite aus dem Simulator (`logs\fm_tx_messwerte.csv`, gleiche Spalten, ab 0.2.1.368)
 - Auszug Reflektor-Log (`sudo tail -n 200 /var/log/svxreflector`)
 - Pegel der Client-Seite: Simulator-Protokoll, Zeilen „📏 FM gesendet: …“ (ab 0.2.1.367, `docs/BOX_SIMULATOR.md`)
 - Automatische Client-Prüfungen (ab 0.2.1.367):

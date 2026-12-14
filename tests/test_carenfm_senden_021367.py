@@ -142,7 +142,7 @@ def test_box_fm_schreibt_messwerte_in_eigenen_logger():
 
     source = (Path(__file__).resolve().parents[1] / "carendmr/box/fm_operation.py").read_text(encoding="utf-8")
     assert '_tx_log = logging.getLogger("carendmr.box.fm.tx")' in source
-    assert "on_report=lambda report: _tx_log.info" in source
+    assert "on_report=report" in source and "_tx_log.info(\"%s\", result.text())" in source
 
 
 def test_fehlende_fm_test_tgs_auf_freie_plaetze(tmp_path):

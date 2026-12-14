@@ -101,6 +101,10 @@ Zeile wie
 📏 FM gesendet: 4,2 s, 210 Rahmen, Spitze -9,8 dBFS, Mittel -27,3 dBFS (PTT losgelassen).
 ```
 
+Dieselben Werte schreibt der Simulator in `logs\fm_tx_messwerte.csv` (Semikolon, für Excel), mit denselben
+Spalten wie der Dashboard-Export `http://digifunk.local:8096/api/durchgaenge.csv`. „Pakete“ sind hier die
+gesendeten Rahmen, „verloren“ bleibt leer, weil das nur der Reflektor sieht.
+
 Gemessen wird, was tatsächlich gesendet wurde, also nach Pegel und Begrenzung. Die Spitze
 ist 20·log10(max|x|/32768), das Mittel ist der RMS-Wert in dBFS. Wurde begrenzt, steht die
 Zahl der begrenzten Werte dabei. Mögliche Gründe fürs Ende sind „PTT losgelassen“,

@@ -10,6 +10,9 @@
 - Neuer Schalter `--nur-fm` (nur mit `--box-sim`): Die Box startet gleich im FM-Netz, ohne DMR-Station
   (`BoxHardware.start_in_second_network`, auf dem Pi aus). Die Exe legt ihre Daten tragbar in `daten` neben sich.
 - FM-Senden bleibt auf Heimnetz-Reflektoren beschränkt; gegen fm-funknetz.de nur Empfang.
+- **Wunsch Axel 14.12.:** Messwerte jeder Sendung zusätzlich in `logs\fm_tx_messwerte.csv`, mit denselben Spalten wie
+  der Dashboard-Export `/api/durchgaenge.csv` (Pakete = gesendete Rahmen, „verloren“ leer). So liegen Sende- und
+  Empfangsseite fürs Prüfprotokoll nebeneinander.
 - Tests: `tests/test_box_sim_zip_021368.py`.
 
 ## 0.2.1.367 – CarenFM-Senden: Pegel je Durchgang und Client-Prüfungen
