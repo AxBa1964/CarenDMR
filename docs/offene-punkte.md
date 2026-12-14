@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM)
 
-Quelle für den Projektstand von CarenDMR. Stand: 14.12.2026, Version 0.2.1.349.
+Quelle für den Projektstand von CarenDMR. Stand: 14.12.2026, Version 0.2.1.350.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -20,6 +20,9 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 
 ## 1. Box: Fehler und Wünsche (nach „jetzt umsetzen")
 
+- [ ] **Test 0.2.1.350 (PR, noch nicht auf box-stabil):** Web-Verwaltung → Talkgroups → „Aus BrandMeister
+      übernehmen“: „262“ suchen, einige ankreuzen, übernehmen; mit Screenreader prüfen. Erst nach Carens
+      Auslieferung auf die Box.
 - [ ] **Wunsch 04.12.: Anzeige zeigt, was die Box sagt** – jede Ansage als Textfeld über der
       Statusmaske, nach der Ansage zurück. Am Ansager einhängen (`box/display/`); `free -m` prüfen.
 - [ ] **Fernwartung (0.2.1.310) am Pi testen:** Tailscale einrichten (`docs/CARENDMR_BOX_PI_EINRICHTUNG.md` 12),

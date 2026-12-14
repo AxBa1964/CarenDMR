@@ -78,3 +78,65 @@ class TalkgroupNames:
             except Exception as error:  # ohne Internet: alte Liste oder leer
                 _log.warning("Talkgroup-Liste nicht geladen: %s", error)
         return str(names.get(str(int(talkgroup)), "")).strip()
+
+    # ------------------------------------------- Auswahl in der Web-Verwaltung (0.2.1.350)
+    def catalog(self) -> dict:
+        """Ganze Liste ``{"Nummer": "Name"}``; lädt nach, wenn sie fehlt oder älter als eine Woche ist.
+
+        Ohne Internet gilt die gespeicherte Liste (oder ``{}``). Nie eine Ausnahme.
+        """
+        names = self._read()
+        if not names or self._stale():
+            try:
+                names = self._refresh()
+            except Exception as error:
+                _log.warning("Talkgroup-Liste nicht geladen: %s", error)
+        return names
+
+    def stored(self) -> dict:
+        """Gespeicherte Liste ohne Download (oder ``{}``)."""
+        return self._read()
+
+    def refresh_now(self) -> int:
+        """Liste sofort neu laden (Knopf in der Web-Verwaltung). Gibt die Anzahl zurück.
+
+        Fehler (kein Internet, leere Antwort) gehen als Ausnahme an den Aufrufer;
+        die gespeicherte Liste bleibt dann unverändert.
+        """
+        return len(self._refresh())
+
+    def stored_at(self) -> float | None:
+        """Zeitpunkt der gespeicherten Liste (Unix-Zeit) oder ``None``."""
+        try:
+            return self._path.stat().st_mtime
+        except OSError:
+            return None
+
+
+SEARCH_LIMIT = 200
+
+
+def search_talkgroups(names: dict, query: str, *, limit: int = SEARCH_LIMIT) -> tuple[list[tuple[int, str]], int]:
+    """Sucht in der BrandMeister-Liste.
+
+    Nur Ziffern: Talkgroups, deren Nummer so beginnt (``262`` → Deutschland mit allen
+    Untergruppen). Sonst: Name enthält den Text (Groß-/Kleinschreibung egal), oder die
+    Nummer enthält ihn. Ergebnis nach Nummer sortiert, höchstens ``limit`` Treffer,
+    dazu die Gesamtzahl der Treffer.
+    """
+    text = " ".join(str(query or "").split())
+    if not text:
+        return [], 0
+    hits: list[tuple[int, str]] = []
+    if text.isdigit():
+        prefix = str(int(text)) if text.strip("0") else text
+        for key, name in names.items():
+            if str(key).startswith(prefix):
+                hits.append((int(key), str(name)))
+    else:
+        needle = text.casefold()
+        for key, name in names.items():
+            if needle in str(name).casefold() or needle in str(key):
+                hits.append((int(key), str(name)))
+    hits.sort()
+    return hits[:limit], len(hits)

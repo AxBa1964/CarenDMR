@@ -59,6 +59,7 @@ class BoxWebApp:
         restart_later=None,
         maintenance=None,
         diagnostics=None,
+        talkgroup_names_factory=None,
     ) -> None:
         self.project_root = Path(project_root)
         self._auth = auth or AdminAuth(self.project_root)
@@ -83,6 +84,8 @@ class BoxWebApp:
         # Fernwartung (0.2.1.310): RemoteMaintenance oder None (z. B. reines --box-web).
         self._maintenance = maintenance
         self._diagnostics = diagnostics  # für Tests: () -> list[(Bezeichnung, Wert)]
+        # BrandMeister-Talkgroup-Liste für „Aus BrandMeister übernehmen“ (0.2.1.350).
+        self._talkgroup_names_factory = talkgroup_names_factory or self._default_talkgroup_names
 
     def attach_receive_service(self, receive_service) -> None:
         """Reicht den Funkkern nach (Web-Verwaltung lief schon vor dem Funk, 0.2.1.188)."""
@@ -99,6 +102,12 @@ class BoxWebApp:
         from carendmr.box.favorites import BoxFavoritesService
 
         return BoxFavoritesService(project_root)
+
+    @staticmethod
+    def _default_talkgroup_names(project_root: Path):
+        from carendmr.box.talkgroup_names import TalkgroupNames
+
+        return TalkgroupNames(project_root)
 
     @staticmethod
     def _default_audio(project_root: Path):
@@ -384,11 +393,13 @@ class BoxWebApp:
         if network not in NETWORKS:
             network = "dmr"
         csrf = self._sessions.csrf_token(token) or ""
+        bm_query = " ".join(str(request.form.get("bm", "")).split())[:40] if network == "dmr" else ""
 
         def show(error: str = "", message: str = "", edit=None, focus=None) -> Response:
             return self._render(pages.favorites_page(
                 network, service.favorites(network), service.hotlist(network),
                 csrf, error=error, message=message, edit=edit, focus=focus,
+                brandmeister=self._brandmeister_view(network, bm_query, service),
             ))
 
         if request.method != "POST":
@@ -414,11 +425,76 @@ class BoxWebApp:
 
         action = request.form.get("aktion", "")
         try:
-            message = self._favorites_action(service, network, action, request.form)
+            if action in ("bm_add", "bm_refresh"):
+                if network != "dmr":
+                    raise BoxFavoritesError("BrandMeister-Talkgroups gibt es nur für DMR.")
+                message = self._brandmeister_action(service, action, request.form)
+            else:
+                message = self._favorites_action(service, network, action, request.form)
         except BoxFavoritesError as error:
             return show(error=str(error))
         return show(message=message, focus=_moved_focus(action, request.form,
                                                         len(service.favorites(network))))
+
+    def _brandmeister_view(self, network: str, query: str, service) -> dict | None:
+        """Daten für den Abschnitt „Aus BrandMeister übernehmen“ (nur DMR)."""
+        if network != "dmr":
+            return None
+        from carendmr.box.talkgroup_names import search_talkgroups
+
+        names_service = self._talkgroup_names_factory(self.project_root)
+        # Ohne Suchbegriff nichts herunterladen – die Seite soll sofort da sein.
+        names = names_service.catalog() if query else names_service.stored()
+        hits, total = search_talkgroups(names, query) if query else ([], 0)
+        from carendmr.application.channel_rules import required_call_type
+
+        keys = {fav.key("dmr") for fav in service.favorites("dmr")}
+        present = {tg for tg, _ in hits if (tg, 2, required_call_type(tg, "group")[0]) in keys}
+        return {
+            "query": query, "hits": hits, "total": total, "count": len(names),
+            "stored_at": names_service.stored_at(), "present": present,
+        }
+
+    def _brandmeister_action(self, service, action: str, form: dict) -> str:
+        from carendmr.box.favorites import BoxChannel, BoxFavoritesError
+        from carendmr.application.channel_rules import required_call_type
+
+        names_service = self._talkgroup_names_factory(self.project_root)
+        if action == "bm_refresh":
+            try:
+                count = names_service.refresh_now()
+            except Exception as error:  # kein Internet o. Ä. – alte Liste bleibt
+                raise BoxFavoritesError(
+                    f"BrandMeister-Liste konnte nicht geladen werden ({error}). "
+                    "Die bisher gespeicherte Liste gilt weiter.") from error
+            return f"BrandMeister-Liste neu geladen: {count} Talkgroups."
+
+        selected: list[int] = []
+        for key, value in form.items():
+            if key.startswith("tg_") and value and key[3:].isdigit():
+                selected.append(int(key[3:]))
+        if not selected:
+            raise BoxFavoritesError("Keine Talkgroup angekreuzt.")
+        names = names_service.stored()
+        added: list[str] = []
+        skipped: list[str] = []
+        for talkgroup in sorted(set(selected)):
+            name = str(names.get(str(talkgroup), "")).strip()
+            try:
+                call_type, _ = required_call_type(talkgroup, "group")  # 9990 Papagei → privat
+                service.add_favorite("dmr", BoxChannel(talkgroup, name, 2, call_type))
+                added.append(str(talkgroup))
+            except BoxFavoritesError:
+                skipped.append(str(talkgroup))
+        parts = []
+        if added:
+            parts.append(f"{len(added)} {'Favorit' if len(added) == 1 else 'Favoriten'} übernommen "
+                         f"({', '.join(added)}).")
+        else:
+            parts.append("Nichts übernommen.")
+        if skipped:
+            parts.append(f"Schon in der Liste: {', '.join(skipped)}.")
+        return " ".join(parts)
 
     @staticmethod
     def _favorites_action(service, network: str, action: str, form: dict) -> str:

@@ -7,6 +7,7 @@ erreichbar ist.
 from __future__ import annotations
 
 import http.cookies
+import sys
 import urllib.parse
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -104,14 +105,37 @@ def make_server(project_root: Path, *, host: str = "0.0.0.0", port: int = DEFAUL
     return server
 
 
+def start_message(host: str, port: int, hostname: str | None = None,
+                  platform: str | None = None) -> str:
+    """Startmeldung mit Adressen, die auf diesem Rechner wirklich gehen (0.2.1.350).
+
+    Früher stand fest „carendmr-box.local“ da – auf dem PC ist das aber die Box,
+    nicht der eigene Rechner. Am Windows-PC nur localhost: dort löst „<PC>.local“
+    bei installiertem Tailscale oft auf die Tailscale-Adresse auf, und Anfragen aus
+    dem Tailscale-Netz sperrt die Web-Verwaltung („Fernwartung aus“).
+    """
+    if host not in ("0.0.0.0", ""):
+        return f"Web-Verwaltung läuft: http://{host}:{port}  (Ende mit Strg+C)"
+    if (platform or sys.platform).startswith("win"):
+        return f"Web-Verwaltung läuft: http://localhost:{port}  (Ende mit Strg+C)"
+    if hostname is None:
+        import socket
+
+        hostname = socket.gethostname()
+    name = (hostname or "").split(".")[0].strip()
+    lines = [f"Web-Verwaltung läuft: http://localhost:{port}  (auf diesem Rechner, Ende mit Strg+C)"]
+    if name:
+        lines.append(f"Im Heimnetz: http://{name.lower()}.local:{port}")
+    return "\n".join(lines)
+
+
 def run_box_web(project_root: Path, *, host: str = "0.0.0.0", port: int = DEFAULT_PORT) -> int:
     try:
         server = make_server(project_root, host=host, port=port)
     except OSError as error:
         print(f"Webserver konnte nicht starten: {error}")
         return 2
-    shown = "carendmr-box.local" if host == "0.0.0.0" else host
-    print(f"Web-Verwaltung läuft: http://{shown}:{port}  (Ende mit Strg+C)")
+    print(start_message(host, port))
     try:
         server.serve_forever()
     except KeyboardInterrupt:

@@ -301,7 +301,7 @@ _FAV_SCROLL_SCRIPT = """
 
 def favorites_page(
     network: str, favorites, hotlist, csrf: str, *, error: str = "", message: str = "",
-    edit=None, focus: tuple[int, str] | None = None,
+    edit=None, focus: tuple[int, str] | None = None, brandmeister: dict | None = None,
 ) -> str:
     net_label = "DMR" if network == "dmr" else "FM-Funknetz"
     other = "fm" if network == "dmr" else "dmr"
@@ -475,8 +475,90 @@ def favorites_page(
     )
 
     body = (error_box(error) + ok_box(message) + switch + edit_html
-            + hotlist_html + list_html + add_html + io_html + "\n" + _FAV_SCROLL_SCRIPT)
+            + hotlist_html + list_html + _brandmeister_section(
+                brandmeister, csrf, focus is None and not message and not error)
+            + add_html + io_html + "\n" + _FAV_SCROLL_SCRIPT)
     return page(f"Talkgroups {net_label}", body)
+
+
+def _brandmeister_section(view: dict | None, csrf: str, may_focus: bool) -> str:
+    """Abschnitt „Aus BrandMeister übernehmen“: suchen, ankreuzen, übernehmen (0.2.1.350).
+
+    Ohne JavaScript: Suche per GET, Übernahme per POST. Jede Talkgroup hat ein
+    eigenes Ankreuzfeld (Name ``tg_<Nummer>``) mit Nummer und Namen als Beschriftung.
+    """
+    if not view:
+        return ""
+    import time as _time
+
+    query = str(view.get("query", ""))
+    hits = view.get("hits", [])
+    total = int(view.get("total", 0))
+    count = int(view.get("count", 0))
+    present = view.get("present", set())
+    stored_at = view.get("stored_at")
+    if count and stored_at:
+        stand = _time.strftime("%d.%m.%Y", _time.localtime(stored_at))
+        info = f"Gespeicherte BrandMeister-Liste: {count} Talkgroups, Stand {stand}."
+    else:
+        info = "Noch keine BrandMeister-Liste gespeichert – sie wird bei der ersten Suche geladen."
+    search_form = (
+        '<form method="get" action="/talkgroups#bm">'
+        '<input type="hidden" name="netz" value="dmr">'
+        + _field("bm", "Suchen nach Nummer oder Name", query,
+                 hint="z. B. 262 für alle deutschen Talkgroups oder „Sachsen“")
+        + '\n<button type="submit">Suchen</button></form>'
+    )
+    results = ""
+    if query:
+        focus_attr = ' tabindex="-1" data-focus' if may_focus else ""
+        if not hits:
+            reason = (f"Keine Talkgroup gefunden für „{escape(query)}“." if count
+                      else "Die BrandMeister-Liste ist nicht verfügbar (kein Internet?).")
+            results = f'<p role="status"{focus_attr}>{reason}</p>'
+        else:
+            more = (f" Gezeigt werden die ersten {len(hits)} – bitte genauer suchen."
+                    if total > len(hits) else "")
+            summary = (f'<p role="status"{focus_attr}>{total} Treffer für „{escape(query)}“. '
+                       f"Gewünschte ankreuzen und übernehmen.{more}</p>")
+            rows = []
+            for talkgroup, name in hits:
+                label = escape(f"{talkgroup} {name}".strip())
+                if talkgroup in present:
+                    box = (f'<input type="checkbox" id="bm_tg_{talkgroup}" disabled checked '
+                           f'aria-label="{label}, schon in der Favoritenliste">')
+                    state = "schon Favorit"
+                else:
+                    box = (f'<input type="checkbox" id="bm_tg_{talkgroup}" name="tg_{talkgroup}" '
+                           f'value="1" aria-label="{label}">')
+                    state = ""
+                rows.append(f"<tr><td>{box}</td><td>{talkgroup}</td>"
+                            f"<td>{escape(name)}</td><td>{state}</td></tr>")
+            button = ('<button type="submit" name="aktion" value="bm_add">'
+                      "Ausgewählte als Favoriten übernehmen</button>")
+            results = (
+                summary
+                + '<form method="post" action="/talkgroups#bm">'
+                + _hidden(csrf, "dmr")
+                + f'<input type="hidden" name="bm" value="{escape(query)}">'
+                + (button if len(hits) > 10 else "")
+                + '<table class="fav"><caption>Übernommen wird mit dem BrandMeister-Namen, '
+                "Zeitschlitz 2 und Gruppenruf (9990 Papagei als Privatruf).</caption>\n"
+                "<thead><tr><th>Auswahl</th><th>Talkgroup</th><th>Name</th><th>Status</th></tr></thead>\n"
+                "<tbody>\n" + "\n".join(rows) + "\n</tbody></table>"
+                + button + "</form>"
+            )
+    refresh = (
+        '<form method="post" action="/talkgroups#bm">' + _hidden(csrf, "dmr")
+        + f'<input type="hidden" name="bm" value="{escape(query)}">'
+        '<button type="submit" name="aktion" value="bm_refresh">BrandMeister-Liste jetzt neu laden</button>'
+        "</form>"
+    )
+    return (
+        '<h2 id="bm">Aus BrandMeister übernehmen</h2>\n'
+        f'<p class="hint">{escape(info)}</p>\n'
+        + search_form + "\n" + results + "\n" + refresh
+    )
 
 
 def _slider(name: str, label: str, value: int, *, minimum: int, maximum: int, step: int,

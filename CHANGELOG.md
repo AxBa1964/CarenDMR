@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.1.350 – Box: Talkgroups aus der BrandMeister-Liste übernehmen
+
+- **Wunsch Axel 14.12.:** Auf der Seite „Talkgroups“ der Web-Verwaltung (nur DMR) gibt es den neuen Abschnitt
+  „Aus BrandMeister übernehmen“. Suche nach Nummer oder Name (z. B. „262“ zeigt alle deutschen Talkgroups samt
+  Untergruppen, „Sachsen“ sucht im Namen), höchstens 200 Treffer als Tabelle mit Ankreuzfeldern. „Ausgewählte
+  als Favoriten übernehmen“ hängt die angekreuzten TGs mit dem BrandMeister-Namen, Zeitschlitz 2 und
+  Gruppenruf an (9990 Papagei als Privatruf). Was schon in der Liste steht, ist als „schon Favorit“ markiert
+  und wird übersprungen; eigene Namen bleiben.
+- Quelle ist dieselbe Liste wie für die Namensansage (`api.brandmeister.network/v2/talkgroup`, gespeichert in
+  `config/bm_talkgroups.local.json`, höchstens wöchentlich neu). Neu: „BrandMeister-Liste jetzt neu laden“.
+  Ohne Suchbegriff wird nichts heruntergeladen; ohne Internet gilt die gespeicherte Liste.
+- Ohne JavaScript bedienbar, Ankreuzfelder mit Nummer und Namen beschriftet, Trefferzahl als Statusmeldung.
+- `--box-web` nennt beim Start jetzt `http://localhost:8080` statt fest `carendmr-box.local` (am PC war das
+  irreführend – es ist die Adresse der Box). Am Windows-PC bewusst nur localhost: `<PC-Name>.local` löst bei
+  installiertem Tailscale auf die Tailscale-Adresse auf, und die Web-Verwaltung zeigt dann „Fernwartung aus“
+  (Schutz der Box, gewollt). Unter Linux zusätzlich `http://<Rechnername>.local:8080`.
+- Tests: `tests/test_box_bm_talkgroups_021350.py`.
+
 ## 0.2.1.349 – Box-Stückliste: Angaben von Axel, Platinen-Layout als nächster Schritt
 
 Nur Dokumentation. Stückliste: Bezugsquelle aller Teile Amazon, Netzteil Standard-USB-C 5 V / 5 A, microSD
