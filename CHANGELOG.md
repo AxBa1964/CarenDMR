@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1.370 – FM-Funknetz: höchstens 30 Monitor-TGs, Software-Name fest CarenFM
+
+- **Wunsch Axel 14.12.** (Vorgaben des FM-Funknetzes für Apps): Es werden höchstens **30 Talkgroups
+  mitgehört** (TgMonitor). Mehr Einträge in `fm_funknetz.local.json` werden mit Klartext abgelehnt
+  („Höchstens 30 mitgehörte Talkgroups …“); doppelte zählen einmal. Auch die Protokollschicht sendet nie mehr als 30.
+- **Software-Kennung zentral fest:** eine Konstante `SOFTWARE_NAME` in `carendmr/svxreflector/config.py`, derzeit
+  „CarenFM“ (beim FM-Funknetz beantragt; ob der Name allgemeiner wird, entscheidet Axel noch). Das Eingabefeld auf der Box-Web-Seite „FM-Funknetz“ ist weg, dort steht
+  die Kennung nur noch als Text. Ein anderer Eintrag `software_name` in der Datei wird ignoriert; Namen anderer
+  Programme bleiben gesperrt.
+- Box und DigiFunk: kein Bedienunterschied (FM in der Box ausgeblendet, nur Empfang). `box-stabil` unverändert.
+- Tests `tests/test_fm_monitor_grenze_021370.py`, angepasst `test_fm_software_name_02196.py`,
+  `test_box_fm_page_021100.py`. Ursprünglich als 0.2.1.364 vorbereitet.
+
 ## 0.2.1.369 – FM-Testreflektor: kein falscher „1 Paket verloren“ mehr
 
 - **Befund Axel 14.12. (16:16–16:18, Simulator gegen Testreflektor, TG 9990):** Das Dashboard meldete bei jedem

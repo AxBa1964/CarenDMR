@@ -751,7 +751,9 @@ class BoxWebApp:
                             '„System → Betrieb neu starten“.')
 
     def _fm(self, request: Request, token: str | None) -> Response:
-        from carendmr.svxreflector.config import FmConfigError, FmFunknetzConfig, fm_draft, save_fm_config
+        from carendmr.svxreflector.config import (
+            SOFTWARE_NAME, FmConfigError, FmFunknetzConfig, fm_draft, save_fm_config,
+        )
 
         draft = fm_draft(self.project_root)
         csrf = self._sessions.csrf_token(token) or ""
@@ -776,7 +778,7 @@ class BoxWebApp:
         values = {
             "callsign": form.get("callsign", "").strip().upper(),
             "host": form.get("host", draft["host"]).strip(),
-            "software_name": form.get("software_name", "").strip() or "CarenFM",
+            "software_name": SOFTWARE_NAME,  # fest (0.2.1.370), Formularwert zählt nicht
         }
         try:
             port = int(form.get("port", draft["port"]) or draft["port"])

@@ -38,8 +38,9 @@ Netzbetreibers: `docs/CARENDMR_BOX_KONZEPT.md`, Abschnitt „FM-Funknetz zusätz
    ```
 
    `callsign`: `DK7EE-APP` (PC-Client), `auth_key`: Key vom Netzbetreiber.
-   `software_name`: Kennung gegenüber dem Reflektor, Vorgabe `CarenFM` (so beim
-   Netzbetreiber beantragt); Namen fremder Programme werden abgelehnt.
+   Die Kennung gegenüber dem Reflektor ist fest `CarenFM` (so beim Netzbetreiber
+   beantragt); ein anderer Eintrag `software_name` wird ignoriert.
+   `monitor_talkgroups`: höchstens 30 Talkgroups (Vorgabe FM-Funknetz).
    Die Datei ist gitignored und wird nie eingecheckt.
 
 ## Einrichten (Raspberry Pi / Linux)
