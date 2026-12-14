@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.356
+# CarenDMR 0.2.1.359
+
+FM-Funknetz: Dashboard für den eigenen Testreflektor – wer spricht, wer hört, verbundene Stationen, Last Heard, Log.
+
+Aus 0.2.1.356:
 
 FM-Funknetz: Empfangstest gegen den eigenen Testreflektor bestanden (nur Doku).
 

@@ -1,6 +1,6 @@
 # Test-SvxReflector auf dem DigiFunk-Pi
 
-Stand 0.2.1.355. Eigener SvxReflector (Original-SvxLink, Debian-Paket) im Heimnetz,
+Stand 0.2.1.359. Eigener SvxReflector (Original-SvxLink, Debian-Paket) im Heimnetz,
 damit der FM-Client (`carendmr/svxreflector`, Kennung CarenFM, Protokoll 2.0) getestet
 werden kann, ohne das echte FM-Funknetz zu belasten (Vorgabe DJ1JAY: Tests nur TG 20,
 eigener Testreflektor empfohlen). Allgemeines zum FM-Client: `docs/FM_FUNKNETZ.md`.
@@ -17,6 +17,7 @@ eigener Testreflektor empfohlen). Allgemeines zum FM-Client: `docs/FM_FUNKNETZ.m
 | Passwort | zufällig beim Einrichten erzeugt, steht nur auf dem Pi in `/etc/svxlink/svxreflector.conf` und `~/CarenDMR/config/fm_testreflektor.local.json` |
 | Vorlage | `packaging/fm_testreflektor.conf` |
 | Log | `/var/log/svxreflector` |
+| Dashboard | `http://digifunk.local:8096/` – Dienst `carendmr-fm-dashboard` (ab 0.2.1.359) |
 
 DigiFunk bleibt unberührt: Der Reflektor nutzt kein Audio, keine GPIO und keinen
 DigiFunk-Dienst. DigiFunk belegt 8080 (Verwaltung) und 8090 (Studio) – daher 8095 für
@@ -88,6 +89,34 @@ systemctl status svxreflector --no-pager
 sudo tail -n 30 /var/log/svxreflector
 curl -s http://localhost:8095/status
 ```
+
+## Dashboard (ab 0.2.1.359)
+
+`tools/fm_testreflektor_dashboard.py` zeigt im Browser, was im Testreflektor passiert:
+
+- **Jetzt:** wer spricht (Eingang) auf welcher TG und seit wann, und an wen der Ton geht
+  (Ausgang = alle Stationen auf derselben TG oder mit dieser TG als Mithör-TG).
+- **Verbundene Stationen:** Rufzeichen, TG, Mithör-TGs, Software und Version, Protokoll,
+  dazu die vollständige Nodeinfo zum Aufklappen.
+- **Zuletzt gehört:** Zeit, Rufzeichen, TG, Dauer, gehört von.
+- **Ereignisse:** verbunden, getrennt, TG-Wechsel, spricht, fertig.
+- **Reflektor-Log:** die letzten 100 Zeilen aus `/var/log/svxreflector` (Anmeldungen, abgelehnte Zugänge).
+
+Datenquellen nur lokal: Status-Schnittstelle `http://127.0.0.1:8095/status` (einmal pro
+Sekunde) und das Log. Der Browser wird per Server-Sent Events sofort aktualisiert. Nur
+Python-Standardbibliothek, läuft mit dem System-Python als Benutzer des Pi; das
+Einrichtungsskript legt den Dienst `carendmr-fm-dashboard` an. Ist der Reflektor schon
+eingerichtet, reicht für das Dashboard:
+
+```bash
+cd ~/CarenDMR
+git pull
+bash packaging/fm_testreflektor_einrichten.sh --installieren
+```
+
+Das Passwort bleibt dabei erhalten. Prüfen: `systemctl status carendmr-fm-dashboard --no-pager`.
+Bleibt der Log-Kasten leer, ist das Log für den Benutzer nicht lesbar
+(`ls -l /var/log/svxreflector`).
 
 ## Ergebnis Empfangstest 14.12.2026 (0.2.1.355)
 
