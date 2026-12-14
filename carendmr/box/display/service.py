@@ -123,8 +123,14 @@ def make_tap_handler(feed: Callable[[str, bool, float], None], *,
     return on_tap
 
 
-def start_status_display(project_root, actions, controller=None) -> Callable[[str], None]:
-    """Startet Anzeige (und Touch, wenn ``controller``); gibt eine Stopp-Funktion zurück."""
+def start_status_display(project_root, actions, controller=None, *,
+                         framebuffer_factory: Callable[[], object] | None = None,
+                         connected: Callable[[], bool] | None = None,
+                         touch: bool = True) -> Callable[[str], None]:
+    """Startet Anzeige (und Touch, wenn ``controller``); gibt eine Stopp-Funktion zurück.
+
+    ``framebuffer_factory``/``connected``/``touch`` ersetzen den HDMI-Bildschirm
+    (PC-Simulator, 0.2.1.358); ohne Angabe gilt der Framebuffer des Pi."""
     if os.environ.get("CARENDMR_BOX_DISPLAY", "").strip() == "0":
         _log.info("Statusanzeige abgeschaltet (CARENDMR_BOX_DISPLAY=0)")
         return lambda message="": None
@@ -159,11 +165,13 @@ def start_status_display(project_root, actions, controller=None) -> Callable[[st
         return collect_status(actions, talkgroup_name=names.cached, ip_address=ip_address,
                               reload_hotlist=reload)
 
-    display = StatusDisplay(collect)
+    display = StatusDisplay(collect, framebuffer_factory=framebuffer_factory, connected=connected)
     display.start()
 
+    with_touch = touch
     touch = None
-    if controller is not None and os.environ.get("CARENDMR_BOX_TOUCH", "").strip() != "0":
+    if (with_touch and controller is not None
+            and os.environ.get("CARENDMR_BOX_TOUCH", "").strip() != "0"):
         from .render import HEIGHT, WIDTH
         from .touch import TouchReader
 

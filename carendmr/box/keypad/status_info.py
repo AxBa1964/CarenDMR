@@ -48,9 +48,21 @@ class BoxStatus:
                 f"IP-Adresse {ip}. Web-Verwaltung {self.web_address}.")
 
 
+def _is_ip(text: str) -> bool:
+    import ipaddress
+
+    try:
+        ipaddress.ip_address(text)
+    except ValueError:
+        return False
+    return True
+
+
 def box_status(*, runner: Runner | None = None) -> BoxStatus:
     run = runner or _default_runner
-    ip = run(["hostname", "-I"]).split()
+    # Nur echte Adressen übernehmen: am Windows-PC (Simulator) antwortet
+    # ``hostname -I`` mit einer Fehlermeldung statt einer IP (0.2.1.358).
+    ip = [token for token in run(["hostname", "-I"]).split() if _is_ip(token)]
     wifi = run(["iwgetid", "-r"])
     return BoxStatus(
         version=__version__,

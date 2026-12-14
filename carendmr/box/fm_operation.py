@@ -191,15 +191,20 @@ class BoxFmOperation:
 
 
 def make_fm_operation(project_root: Path, *, dmr, mixer,
-                      on_disconnect: Callable[[str], None] | None = None) -> BoxFmOperation:
-    """Baut den FM-Empfang aus der gespeicherten Konfiguration (wirft ``FmUnavailable``)."""
+                      on_disconnect: Callable[[str], None] | None = None,
+                      config_path: Path | None = None) -> BoxFmOperation:
+    """Baut den FM-Empfang aus der gespeicherten Konfiguration (wirft ``FmUnavailable``).
+
+    ``config_path`` wählt eine andere Zugangsdatei (Simulator: Testreflektor, 0.2.1.358)."""
     from carendmr.app_paths import native_dir
     from carendmr.svxreflector.config import FmConfigError, load_fm_config
     from carendmr.svxreflector.opus import OpusDecoder, OpusError, OpusUnavailableError
 
     try:
-        config = load_fm_config(project_root)
+        config = load_fm_config(project_root, config_path)
     except FmConfigError as error:
+        if config_path is not None:
+            raise FmUnavailable(f"FM-Zugangsdatei nicht nutzbar: {error}") from error
         raise FmUnavailable("Das FM-Funknetz ist noch nicht eingerichtet. Bitte in der "
                             "Web-Verwaltung unter FM-Funknetz eintragen.") from error
     native = native_dir(project_root)

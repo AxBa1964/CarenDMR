@@ -101,6 +101,16 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Box-Betriebsart mit GPIO-Tasten und Sprachansagen (Raspberry Pi)",
     )
     parser.add_argument(
+        "--box-sim",
+        action="store_true",
+        help="Box-Simulator am PC: Bildschirm-Tastenfeld statt GPIO, PC-Ton statt I2S (gleicher Box-Code)",
+    )
+    parser.add_argument(
+        "--fm",
+        action="store_true",
+        help="mit --box-sim: zweites Netz FM-Funknetz (Vorgabe Testreflektor, nur Empfang)",
+    )
+    parser.add_argument(
         "--box-shutdown-signal",
         action="store_true",
         help=argparse.SUPPRESS,  # intern: Abschalt-Ton für den Dienst-Wrapper
@@ -343,6 +353,17 @@ def run(argv: Sequence[str] | None = None) -> int:
             return 2
         from carendmr.digifunk.window import run_digifunk
         return run_digifunk(project_root, windowed=args.fenster)
+    if args.fm and not args.box_sim:
+        print("--fm ist nur zusammen mit --box-sim zulässig.", file=sys.stderr)
+        return 2
+    if args.box_sim:
+        if any((args.gui, args.easy, args.listen, args.tg_monitor, args.fm_listen, args.ysf_listen,
+                args.codec_benchmark, args.box, args.box_web, args.box_keypad,
+                args.tg is not None, args.duration is not None, args.port is not None)):
+            print("--box-sim kann nicht mit einer anderen Betriebsart kombiniert werden.", file=sys.stderr)
+            return 2
+        from carendmr.box.simulator.run import run_box_simulator
+        return run_box_simulator(project_root, fm=args.fm, fm_config=args.fm_config)
     if args.tg_monitor and (args.gui or args.easy or args.listen):
         print("--tg-monitor kann nicht mit einer anderen Betriebsart kombiniert werden.", file=sys.stderr)
         return 2
@@ -358,7 +379,7 @@ def run(argv: Sequence[str] | None = None) -> int:
         print("--ysf-listen kann nicht mit einer anderen Betriebsart kombiniert werden.", file=sys.stderr)
         return 2
     if args.fm_config is not None and not args.fm_listen:
-        print("--fm-config ist nur zusammen mit --fm-listen zulässig.", file=sys.stderr)
+        print("--fm-config ist nur zusammen mit --fm-listen oder --box-sim zulässig.", file=sys.stderr)
         return 2
     if args.tg is not None and not (args.fm_listen or args.box):
         print("--tg ist nur zusammen mit --fm-listen oder --box zulässig.", file=sys.stderr)

@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.1.358 – Box-Simulator am PC (Box-Bedienung ohne Hardware testen)
+
+- **Wunsch Axel 14.12.:** `python main.py --box-sim` (bzw. `.\start_box_sim.bat`) startet die Box-Software
+  am PC, mit demselben Code wie auf dem Pi. Fenster mit dem Box-Tastenfeld (Plätze 1–4, ◀ ▶, + −, X, Info,
+  PTT, großer Kreis), kurz, lang und doppelt aus der echten Drückzeit; Kombinationen über die PC-Tastatur
+  oder Einrasten per Rechtsklick. Daneben das HDMI-Statusbild der Box und ein Protokoll aller Ansagen.
+- Neue Hardware-Schicht `carendmr/box/hardware.py`: `run_box_keypad(..., hardware=…)` ersetzt
+  GPIO-Tasten, Vibration, Stimme, Statusanzeige und Ausschalten und schaltet WLAN-Einrichtung, Neustart,
+  Fernwartung und Selbst-Update ab. Ohne Angabe läuft auf dem Pi unverändert der bisherige Code
+  (`--box-keypad` unverändert, `box-stabil` nicht berührt, DigiFunk-Code nicht geändert).
+- Stimme am PC: Piper mit dem Box-Modell (`voices\de_DE-thorsten-medium.onnx`), wenn vorhanden, sonst
+  Windows-Sprachausgabe (eine geladene PowerShell), sonst espeak-ng oder nur Text.
+- `--box-sim --fm`: zweites Netz FM-Funknetz, Vorgabe Testreflektor `config\fm_testreflektor.local.json`
+  (TG 20), eigene Datei mit `--fm-config`. FM bleibt in der Box nur Empfang.
+- Kleinere Box-Anpassungen ohne Verhaltensänderung auf dem Pi: `start_status_display` nimmt optional einen
+  anderen Bildschirm, `make_fm_operation` optional eine andere Zugangsdatei, die IP für die Ansage wird nur
+  übernommen, wenn sie eine Adresse ist (Windows liefert bei `hostname -I` eine Fehlermeldung).
+- Doku `docs/BOX_SIMULATOR.md` (in DOKU_UEBERSICHT eingetragen). Tests: `tests/test_box_simulator_021358.py`
+  (auch ein ganzer Box-Start mit Simulator-Hardware und das Fenster).
+
 ## 0.2.1.356 – FM: Empfangstest gegen den eigenen Testreflektor bestanden
 
 - 14.12.2026: PC (Windows 11) hat über den Test-SvxReflector 24.02 auf dem DigiFunk-Pi die Pieptöne des

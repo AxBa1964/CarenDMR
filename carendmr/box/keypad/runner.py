@@ -405,16 +405,21 @@ def announce_update_before_connect(update_offer, announcer, *,
     return True
 
 
-def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) -> int:
+def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print,
+                   hardware=None) -> int:
+    """Box-Tastenbetrieb. ``hardware`` (``BoxHardware``) ersetzt die Pi-Bausteine,
+    z. B. im PC-Simulator (0.2.1.358); ohne Angabe gilt unverändert der Pi."""
     from carendmr.application.station_settings_service import StationSettingsService
     from carendmr.box import system_control
+    from carendmr.box.hardware import PI_HARDWARE, NoTailscale
     from carendmr.box.operation import BoxOperation, default_talkgroup
 
     from .actions import BoxKeypadActions
     from .gpio_source import GpioButtonSource
 
+    hw = hardware or PI_HARDWARE
     _setup_logging(project_root)
-    _log.info("Box-Tastenbetrieb startet")
+    _log.info("Box-Tastenbetrieb startet%s", "" if hardware is None else " (andere Hardware-Schicht)")
 
     # WLAN-Ansagen (Onboarding/Datei) mit der schönen Stimme (Piper) sprechen, nicht
     # mit dem roboterhaften espeak. Die Stimme wird nur bei Bedarf geladen (auf
@@ -440,26 +445,28 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         from carendmr.box.wifi import _speak_best_effort
         _speak_best_effort(text)
 
-    # Sicherheitsnetz / Onboarding: Liegt eine WLAN-Datei auf der Boot-Partition
-    # (am PC editierbar), damit verbinden und die Datei löschen. Läuft vor allem
-    # anderen, blockiert nie.
-    try:
-        from carendmr.box.wifi import apply_boot_wifi_file
+    # Nur auf der echten Box (im Simulator aus, 0.2.1.358).
+    if hw.network_setup:
+        # Sicherheitsnetz / Onboarding: Liegt eine WLAN-Datei auf der Boot-Partition
+        # (am PC editierbar), damit verbinden und die Datei löschen. Läuft vor allem
+        # anderen, blockiert nie.
+        try:
+            from carendmr.box.wifi import apply_boot_wifi_file
 
-        apply_boot_wifi_file(speak=wlan_announce, out=lambda m: _log.info("WLAN-Datei: %s", m))
-    except Exception as error:
-        _log.warning("WLAN-Datei konnte nicht angewendet werden: %s", error)
+            apply_boot_wifi_file(speak=wlan_announce, out=lambda m: _log.info("WLAN-Datei: %s", m))
+        except Exception as error:
+            _log.warning("WLAN-Datei konnte nicht angewendet werden: %s", error)
 
-    # Automatisches WLAN-Onboarding: ist nach kurzer Wartezeit kein WLAN da, öffnet
-    # die Box den Einrichtungs-Hotspot + Setup-Seite und wartet, bis verbunden ist.
-    # Blockiert nur bei fehlendem WLAN; mit WLAN kehrt es sofort zurück.
-    try:
-        from carendmr.box.onboarding import run_box_onboarding
+        # Automatisches WLAN-Onboarding: ist nach kurzer Wartezeit kein WLAN da, öffnet
+        # die Box den Einrichtungs-Hotspot + Setup-Seite und wartet, bis verbunden ist.
+        # Blockiert nur bei fehlendem WLAN; mit WLAN kehrt es sofort zurück.
+        try:
+            from carendmr.box.onboarding import run_box_onboarding
 
-        run_box_onboarding(project_root, announce=wlan_announce,
-                           out=lambda m: _log.info("Onboarding: %s", m))
-    except Exception as error:
-        _log.warning("WLAN-Onboarding übersprungen: %s", error)
+            run_box_onboarding(project_root, announce=wlan_announce,
+                               out=lambda m: _log.info("Onboarding: %s", m))
+        except Exception as error:
+            _log.warning("WLAN-Onboarding übersprungen: %s", error)
 
     # Web-Verwaltung früh anlegen: Fehlt die DMR-Station (frische Karte), läuft sie
     # schon jetzt, damit man die Station im Browser eintragen kann (0.2.1.188).
@@ -469,6 +476,8 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
 
     def _wait(seconds: float) -> bool:
         try:
+            if hw.stop_event is not None:
+                return hw.stop_event.wait(seconds)
             return stop_waiting.wait(seconds)
         except KeyboardInterrupt:
             return True
@@ -500,8 +509,11 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         # früher sd.wait): so arbeitet der Ansager seine Texte nacheinander ab.
         mixer.play_announcement(samples, src_rate, stop=stop, block=True)
 
-    voice = build_voice(config.tts, device_index=None, say=say, player=box_player)
-    vib_pulse, vib_close = _make_vibration(config.vibration_gpio)
+    if hw.voice is not None:
+        voice = hw.voice(config.tts, box_player, say)
+    else:
+        voice = build_voice(config.tts, device_index=None, say=say, player=box_player)
+    vib_pulse, vib_close = (hw.vibration or _make_vibration)(config.vibration_gpio)
     announcer = Announcer(voice, tone=_make_confirm_tone(box_player), vibration=vib_pulse)
 
     try:
@@ -574,7 +586,13 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
     # zuverlässig, nachdem die Box-Software beendet ist.
     managed = os.environ.get("CARENDMR_BOX_MANAGED") == "1"
     shutdown_requested = threading.Event()
-    if managed:
+    if hw.shutdown is not None:
+        # Andere Hardware-Schicht (Simulator): eigenes „Ausschalten“, Ton wie an der Box.
+        from .actions import DEFAULT_SHUTDOWN_MESSAGE
+        shutdown_action = hw.shutdown
+        shutdown_tone = _make_shutdown_tone(box_player)
+        shutdown_message = DEFAULT_SHUTDOWN_MESSAGE
+    elif managed:
         shutdown_action: Callable[[], None] = shutdown_requested.set
         shutdown_tone = None  # übernimmt das Startscript nach dem Beenden
         # Das Startscript sichert die Daten (sync) VOR dem Ton – nach dem Ton darf
@@ -652,6 +670,8 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
             announcer.announce(result[2])
 
     def _second_network() -> str:
+        if hw.second_network is not None:
+            return hw.second_network
         return load_keypad_config(project_root).behavior.second_network
 
     def _ysf_default() -> tuple[int, int]:
@@ -675,7 +695,8 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
 
     switcher = BoxNetworkSwitcher(
         operation,
-        lambda: make_fm_operation(project_root, dmr=operation, mixer=mixer, on_disconnect=_fm_lost),
+        lambda: make_fm_operation(project_root, dmr=operation, mixer=mixer, on_disconnect=_fm_lost,
+                                  config_path=hw.fm_config_path),
         dmr_default_talkgroup=lambda: default_talkgroup(project_root),
         ysf_factory=lambda: make_ysf_operation(
             project_root, dmr=operation, mixer=mixer, callsign=station.station_callsign,
@@ -697,13 +718,14 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
             active.close()
 
     maintenance = RemoteMaintenance(announce=announcer.announce, before=_radio_off,
-                                    after=lambda: _reconnect_radio("Fernwartung"))
+                                    after=lambda: _reconnect_radio("Fernwartung"),
+                                    tailscale=None if hw.remote_maintenance else NoTailscale())
     admin_attach(maintenance=maintenance)
     # Wartung überlebt keinen Neustart: Tailscale beim Start sicher aus.
     threading.Thread(target=maintenance.ensure_closed, name="CarenDMR-Fernwartung-Aus",
                      daemon=True).start()
     voice_service = _make_voice_service(project_root, config.voice, operation, actions_ref)
-    update_offer = _make_update_offer(project_root, announcer)
+    update_offer = _make_update_offer(project_root, announcer) if hw.self_update else None
     actions = BoxKeypadActions(
         operation, favorites, announcer,
         volume_step_percent=config.volume_step_percent,
@@ -721,8 +743,8 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         shutdown_message=shutdown_message,
         # Bedienung live aus der Datei lesen: Web-Änderungen wirken sofort.
         behavior_provider=lambda: load_keypad_config(project_root).behavior,
-        wifi_setup_action=hotspot.toggle,
-        reboot_action=system_control.reboot,
+        wifi_setup_action=hotspot.toggle if hw.network_setup else None,
+        reboot_action=system_control.reboot if hw.reboot else None,
         network_switch=switcher.toggle,
         talkgroup_name=TalkgroupNames(project_root).lookup,
         voice=voice_service,
@@ -738,7 +760,10 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
     # Statusanzeige auf einem HDMI-Display (0.2.1.204, für Sehende). Ohne Display
     # oder ohne Pillow bleibt sie still aus; der Funk ist davon nie betroffen.
     try:
-        from carendmr.box.display.service import start_status_display
+        if hw.status_display is not None:
+            start_status_display = hw.status_display
+        else:
+            from carendmr.box.display.service import start_status_display
 
         stop_display = start_status_display(project_root, actions, controller)
     except Exception as error:
@@ -746,7 +771,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         stop_display = lambda message="": None  # noqa: E731
 
     try:
-        source = GpioButtonSource(config.gpio, controller.feed)
+        source = (hw.button_source or GpioButtonSource)(config.gpio, controller.feed)
     except Exception as error:
         say(f"GPIO-Tasten nicht verfügbar: {error}. "
             "Auf dem Pi installieren: .venv/bin/pip install gpiozero lgpio")
@@ -773,7 +798,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
     # Erst nach einem Update sehen und es ansagen, dann verbinden (0.2.1.213):
     # sonst spräche die Update-Ansage in den schon laufenden Empfang. Nur mit
     # Spracherkennung (Bestätigung per „Ja“).
-    if voice_service is not None:
+    if voice_service is not None and update_offer is not None:
         try:
             announce_update_before_connect(update_offer, announcer)
         except Exception as error:
@@ -844,15 +869,29 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
     threading.Thread(target=_watch_connection, name="CarenDMR-Verbindungswaechter",
                      daemon=True).start()
 
+    if hw.on_started is not None:
+        try:
+            hw.on_started({"actions": actions, "controller": controller, "operation": operation,
+                           "switcher": switcher, "announcer": announcer, "mixer": mixer})
+        except Exception as error:
+            _log.warning("Hardware-Schicht nicht angebunden: %s", error)
+
+    stop_external = hw.stop_event
     say("CarenDMR-Box läuft (Tasten aktiv). Beenden mit Strg+C.")
     try:
-        while not shutdown_requested.is_set():
+        while not shutdown_requested.is_set() and not (
+                stop_external is not None and stop_external.is_set()):
             controller.tick(time.monotonic())
             maintenance.tick()
             time.sleep(TICK_INTERVAL)
     except KeyboardInterrupt:
         pass
     finally:
+        power_off = shutdown_requested.is_set()
+        if stop_external is not None:
+            # Von außen beendet (Simulator): Hintergrund-Threads (Wächter, Kontakte)
+            # mit beenden; auf dem Pi (ohne stop_event) bleibt alles wie bisher.
+            shutdown_requested.set()
         stop_display("CarenDMR-Box beendet")
         source.close()
         admin_close()
@@ -863,4 +902,4 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         vib_close()
         say("Box-Tastenbetrieb beendet.")
     # Im verwalteten Modus über die Aus-Taste beendet → Startscript übernimmt.
-    return SHUTDOWN_EXIT_CODE if shutdown_requested.is_set() else 0
+    return SHUTDOWN_EXIT_CODE if power_off else 0
