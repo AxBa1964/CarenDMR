@@ -2,6 +2,10 @@
 
 FM-Funknetz: höchstens 30 mitgehörte Talkgroups, Software-Kennung fest CarenFM (auf der Box-Web-Seite nicht mehr änderbar).
 
+Aus 0.2.1.363:
+
+CarenDMR-Box-Simulator: Box-Bedienung am PC testen, ohne Box-Hardware (`main.py --box-sim`). Mit `--fm` geht auch FM, gegen den eigenen Testreflektor im Heimnetz mit Senden per PTT.
+
 Aus 0.2.1.362:
 
 FM-Funknetz: Die Anmeldung meldet die Stationsdaten jetzt in der Form, die das Original-SvxLink vorsieht.

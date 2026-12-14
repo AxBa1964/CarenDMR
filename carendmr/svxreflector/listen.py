@@ -70,6 +70,12 @@ class FmReceiver:
         self._output.start()
         return connected
 
+    def send_audio(self, opus_frame: bytes) -> None:
+        self._client.send_audio(opus_frame)
+
+    def flush_audio(self) -> None:
+        self._client.flush_audio()
+
     def process(self, timeout: float = 0.2) -> None:
         """Verarbeitet anstehende Ereignisse (im Haupt-Thread aufrufen)."""
         try:

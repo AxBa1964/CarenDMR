@@ -202,6 +202,14 @@ class SvxReflectorClient:
         self._udp_sequence = (self._udp_sequence + 1) & 0xFFFF
         udp.send(datagram)
 
+    def send_audio(self, opus_frame: bytes) -> None:
+        """Ein Opus-Rahmen (20 ms) senden – nur über ``svxreflector.transmit``."""
+        self._send_udp(p.UDP_AUDIO, opus_frame)
+
+    def flush_audio(self) -> None:
+        """Ende eines Durchgangs melden."""
+        self._send_udp(p.UDP_FLUSH_SAMPLES)
+
     def _send_udp_heartbeat(self) -> None:
         self._send_udp(p.UDP_HEARTBEAT)
 
