@@ -89,6 +89,14 @@ sudo tail -n 30 /var/log/svxreflector
 curl -s http://localhost:8095/status
 ```
 
+## Ergebnis Empfangstest 14.12.2026 (0.2.1.355)
+
+Bestanden: Reflektor 24.02 auf dem DigiFunk-Pi (Trixie), PC (Windows 11) mit
+`--fm-listen --fm-config config\fm_testreflektor.local.json`, Testsender auf dem Pi –
+3 × 3 Pieptöne am PC gehört. Am PC war vorher Opus nachzuinstallieren
+(`docs/FM_FUNKNETZ.md`, Schritt 1: `pacman … mingw-w64-ucrt-x86_64-opus`, DLL in
+`C:\msys64\ucrt64\bin`).
+
 ## 4. Entfernen
 
 ```bash
