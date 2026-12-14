@@ -1,6 +1,6 @@
 # Test-SvxReflector auf dem DigiFunk-Pi
 
-Stand 0.2.1.361. Eigener SvxReflector (Original-SvxLink, Debian-Paket) im Heimnetz,
+Stand 0.2.1.366. Eigener SvxReflector (Original-SvxLink, Debian-Paket) im Heimnetz,
 damit der FM-Client (`carendmr/svxreflector`, Kennung CarenFM, Protokoll 2.0) getestet
 werden kann, ohne das echte FM-Funknetz zu belasten (Vorgabe DJ1JAY: Tests nur TG 20,
 eigener Testreflektor empfohlen). Allgemeines zum FM-Client: `docs/FM_FUNKNETZ.md`.
@@ -13,7 +13,7 @@ eigener Testreflektor empfohlen). Allgemeines zum FM-Client: `docs/FM_FUNKNETZ.m
 | Programm | Paket `svxreflector` 24.02 (Protokoll 2.0, Passwort/HMAC), Dienst `svxreflector` |
 | Port | 5300 TCP und UDP; Status `http://digifunk.local:8095/status` (JSON) |
 | Talkgroup | 20 |
-| Benutzer | `DK7EE-TEST` (PC, Empfang), `DK7EE-SENDER` (Testsender auf dem Pi), `DK7EE-ECHO` (Echo TG 9990), Gruppe `CarenTest` |
+| Benutzer | `DK7EE-TEST` (PC, Empfang), `DK7EE-SENDER` (Testsender auf dem Pi), `DK7EE-ECHO` (Echo TG 9990), `DK7EE-REF` (Referenzstation Original-SvxLink, ab 0.2.1.366), Gruppe `CarenTest` |
 | Echo | TG 9990, Dienst `carendmr-fm-echo` (ab 0.2.1.361) |
 | Passwort | zufällig beim Einrichten erzeugt, steht nur auf dem Pi in `/etc/svxlink/svxreflector.conf` und `~/CarenDMR/config/fm_testreflektor.local.json` |
 | Vorlage | `packaging/fm_testreflektor.conf` |
@@ -135,6 +135,47 @@ Technik: `tools/fm_testreflektor_mitschnitt.py` liest passiv über einen Linux-R
 `CAP_NET_RAW`; er läuft weiter als normaler Benutzer und greift nicht in den Verkehr ein.
 Ohne diese Fähigkeit steht dort „Mitschnitt nicht möglich“, der Rest des Dashboards geht.
 
+## Messung am Reflektor (ab 0.2.1.366)
+
+Die Tabelle „Durchgänge“ im Dashboard misst jede Sendung, die beim Reflektor ankommt –
+egal von welcher Station (CarenFM, Echo, Testsender, Referenzstation). Export für das
+Prüfprotokoll: `http://digifunk.local:8096/api/durchgaenge.csv` (Semikolon, deutsches Komma).
+
+| Spalte | Bedeutung |
+|---|---|
+| Spitze dBFS | Opus dekodiert (16 kHz, int16), `20·log10(max abs(x) / 32768)` |
+| Mittel dBFS | RMS über den ganzen Durchgang, `20·log10(RMS / 32768)` |
+| Dauer, Pakete | erstes bis letztes Audiopaket (+20 ms), Anzahl Pakete |
+| verloren | Lücken in den UDP-Folgenummern |
+| Ende | „sauber“ = Station schickt `FlushSamples`; „ohne Flush“ = nach 1 s Ruhe beendet |
+| Hinweise | länger als 120 s, Pakete verloren, Ende ohne FlushSamples, Übersteuerung (Spitze ≥ −0,5 dBFS), sehr leise (Mittel < −50 dBFS) |
+
+Gleiche Definition wie die Pegelanzeige im Box-Simulator (Client-Seite), damit beide
+Seiten vergleichbar sind. Die Spitze enthält Einschwingvorgänge des Opus-Codecs; für
+Vergleiche zählt vor allem das Mittel. Geprüft: Sinus 800 Hz mit Amplitude 6000 ergibt
+Spitze ≈ −14,7 und Mittel ≈ −17,7 dBFS (Test `tests/test_fm_testreflektor_pegel_021366.py`).
+Braucht `libopus0` auf dem Pi (DigiFunk hat es); ohne Opus steht „ohne Pegel“ da.
+
+**Zielpegel:** nennt Jens (DJ1JAY) – hier wird nichts angenommen. Zum Vergleich dient eine
+**Referenzstation mit Original-SvxLink** (`svxlink-server`, Trixie 24.02) an einem anderen
+Rechner mit Funkgerät oder Soundkarte, angemeldet als `DK7EE-REF` (steht schon in der
+Reflektor-Vorlage, gleiches Passwort). Ausschnitt aus deren `/etc/svxlink/svxlink.conf`
+(Schlüssel laut SvxLink-24.02-Vorlage):
+
+```ini
+[ReflectorLogic]
+TYPE=Reflector
+HOSTS=digifunk.local
+HOST_PORT=5300
+CALLSIGN="DK7EE-REF"
+AUTH_KEY="<Passwort aus config/fm_testreflektor.local.json>"
+DEFAULT_TG=20
+```
+
+Dieselbe Ansage (z. B. die Pieptöne oder ein gesprochener Satz) einmal über die
+Referenzstation und einmal über CarenFM senden und die Mittel-Werte in der Tabelle
+vergleichen. Alternativ kann ein Sysop mit Original-SvxLink-Relais sich kurz anmelden.
+
 ## Echo TG 9990 (ab 0.2.1.361)
 
 `tools/fm_testecho.py` (Dienst `carendmr-fm-echo`) meldet sich als `DK7EE-ECHO` auf TG 9990 an,
@@ -152,6 +193,10 @@ cd C:\ABDevelop\CarenDMR
 cd ~/CarenDMR
 .venv/bin/python tools/fm_testsender.py --tg 9990 --durchgaenge 2 --pause 8
 ```
+
+## Prüfprotokoll für Jens
+
+Vorlage und Ablauf: `docs/FM_PRUEFPROTOKOLL.md`.
 
 ## Ergebnis Empfangstest 14.12.2026 (0.2.1.355)
 
