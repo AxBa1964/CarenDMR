@@ -111,6 +111,11 @@ def _build_parser() -> argparse.ArgumentParser:
         help="mit --box-sim: zweites Netz FM-Funknetz (Vorgabe Testreflektor, nur Empfang)",
     )
     parser.add_argument(
+        "--nur-fm",
+        action="store_true",
+        help="mit --box-sim: gleich im FM-Netz starten, ohne DMR-Station (für FM-Prüfer)",
+    )
+    parser.add_argument(
         "--box-shutdown-signal",
         action="store_true",
         help=argparse.SUPPRESS,  # intern: Abschalt-Ton für den Dienst-Wrapper
@@ -356,6 +361,9 @@ def run(argv: Sequence[str] | None = None) -> int:
     if args.fm and not args.box_sim:
         print("--fm ist nur zusammen mit --box-sim zulässig.", file=sys.stderr)
         return 2
+    if args.nur_fm and not args.box_sim:
+        print("--nur-fm ist nur zusammen mit --box-sim zulässig.", file=sys.stderr)
+        return 2
     if args.box_sim:
         if any((args.gui, args.easy, args.listen, args.tg_monitor, args.fm_listen, args.ysf_listen,
                 args.codec_benchmark, args.box, args.box_web, args.box_keypad,
@@ -363,7 +371,8 @@ def run(argv: Sequence[str] | None = None) -> int:
             print("--box-sim kann nicht mit einer anderen Betriebsart kombiniert werden.", file=sys.stderr)
             return 2
         from carendmr.box.simulator.run import run_box_simulator
-        return run_box_simulator(project_root, fm=args.fm, fm_config=args.fm_config)
+        return run_box_simulator(project_root, fm=args.fm, fm_config=args.fm_config,
+                                 only_fm=args.nur_fm)
     if args.tg_monitor and (args.gui or args.easy or args.listen):
         print("--tg-monitor kann nicht mit einer anderen Betriebsart kombiniert werden.", file=sys.stderr)
         return 2

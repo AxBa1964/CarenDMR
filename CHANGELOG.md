@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.1.368 – Box-Simulator als Windows-ZIP für FM-Prüfer
+
+- **Entscheidung Axel 14.12.:** Jens (DJ1JAY) bekommt den Simulator als eigenes Windows-ZIP ohne Python.
+  Neu `packaging/build_box_sim.ps1` und `packaging/BoxSimulator.spec` (Startpunkt `packaging/box_sim_entry.py`):
+  Bridge-Firmwareprüfung wie beim Setup, Opus aus MSYS2, ohne Hauptfenster/DigiFunk/QtWebEngine, Abbruch bei
+  `*.local.json` oder Firmware im Paket, Abhängigkeitsprüfung, ZIP mit SHA-256.
+- Im ZIP: „CarenFM-Simulator starten.bat“ und `Anleitung.txt` (aus `docs/CARENFM_SIMULATOR_ANLEITUNG.md`).
+- Neuer Schalter `--nur-fm` (nur mit `--box-sim`): Die Box startet gleich im FM-Netz, ohne DMR-Station
+  (`BoxHardware.start_in_second_network`, auf dem Pi aus). Die Exe legt ihre Daten tragbar in `daten` neben sich.
+- FM-Senden bleibt auf Heimnetz-Reflektoren beschränkt; gegen fm-funknetz.de nur Empfang.
+- Tests: `tests/test_box_sim_zip_021368.py`.
+
 ## 0.2.1.367 – CarenFM-Senden: Pegel je Durchgang und Client-Prüfungen
 
 - **Wunsch Axel 14.12. („1 - 4 umsetzen“), Client-Seite:** Nach jeder FM-Sendung im Simulator steht im Protokoll

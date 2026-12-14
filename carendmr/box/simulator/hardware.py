@@ -173,7 +173,8 @@ def resolve_fm_config(project_root: Path, fm_config: str | None) -> Path | None:
 
 def build_sim_hardware(project_root: Path, bridge: SimBridge, *,
                        second_network: str | None = None,
-                       fm_config_path: Path | None = None) -> BoxHardware:
+                       fm_config_path: Path | None = None,
+                       only_fm: bool = False) -> BoxHardware:
     from .voice import LoggingVoice, build_pc_voice
 
     def voice(tts, player, say):
@@ -194,6 +195,8 @@ def build_sim_hardware(project_root: Path, bridge: SimBridge, *,
         fm_config_path=fm_config_path,
         # Senden nur, wenn der FM-Reflektor im Heimnetz liegt (Prüfung beim Aufbau).
         fm_transmit=fm_config_path is not None,
+        # Nur FM: gleich im FM-Netz starten, keine DMR-Station nötig (Prüfer ohne DMR).
+        start_in_second_network=only_fm and fm_config_path is not None,
         stop_event=bridge.stop_event,
         on_started=bridge.started,
     )

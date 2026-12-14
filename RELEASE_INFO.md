@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.367
+# CarenDMR 0.2.1.368
+
+CarenDMR-Box-Simulator als Windows-ZIP (ohne Python) für FM-Prüfer: entpacken, Start-Datei doppelklicken, startet gleich im FM-Funknetz (nur Empfang).
+
+Aus 0.2.1.367:
 
 CarenFM (Simulator): Nach jeder FM-Sendung zum Testreflektor stehen Dauer und Pegel (Spitze/Mittel in dBFS) im Protokoll.
 

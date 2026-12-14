@@ -26,6 +26,7 @@ Entwickelt wird alles in `main`. Die Box bekommt einen Stand erst nach Pi-Test u
 | Konzept und Entscheidungen | `docs/CARENDMR_BOX_KONZEPT.md` (enthält auch überholte Entwicklungsstände, gekennzeichnet) |
 | Spracherkennung | `docs/CARENDMR_BOX_SPRACHERKENNUNG.md` |
 | Simulator am PC (Bedienung ohne Hardware testen) | `docs/BOX_SIMULATOR.md`, `start_box_sim.bat`, Code `carendmr/box/simulator/` |
+| Simulator als Windows-ZIP für FM-Prüfer (ohne Python) | `docs/CARENFM_SIMULATOR_ANLEITUNG.md` (liegt dem ZIP bei), Bau `packaging/build_box_sim.ps1`, `packaging/BoxSimulator.spec` |
 | Code | `carendmr/box/`, Dienst `packaging/carendmr-box.service`, `packaging/install_box_service.sh` |
 | Update-Hinweis, Freigabe | `box_update.json`, `tools/box_freigeben.py` |
 | Offene Punkte | `docs/offene-punkte.md`, Abschnitte 1 und 2 |

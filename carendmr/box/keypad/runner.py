@@ -483,7 +483,9 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print,
             return True
 
     try:
-        station.load()
+        # Nur FM (Simulator für Prüfer ohne DMR-Zugang): keine DMR-Station nötig.
+        if not hw.start_in_second_network:
+            station.load()
     except Exception:
         _log.warning("DMR-Station nicht eingerichtet – Web-Verwaltung läuft, warte")
         say("Die DMR-Station ist noch nicht eingerichtet. Web-Verwaltung: "
@@ -808,11 +810,21 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print,
         operation.warm_up_microphone()
     except Exception:
         pass
-    try:
-        operation.connect(default_talkgroup(project_root))
-    except Exception as error:
-        _log.exception("Startverbindung fehlgeschlagen")
-        say(f"Startverbindung fehlgeschlagen: {error}")
+    if hw.start_in_second_network:
+        # Direkt im zweiten Netz starten (Simulator „nur FM“): DMR bleibt getrennt.
+        try:
+            network, active, text = switcher.toggle()
+            actions.set_network(network, active)
+            announcer.announce(text)
+        except Exception as error:
+            _log.exception("Start im zweiten Netz fehlgeschlagen")
+            say(f"Start im zweiten Netz fehlgeschlagen: {error}")
+    else:
+        try:
+            operation.connect(default_talkgroup(project_root))
+        except Exception as error:
+            _log.exception("Startverbindung fehlgeschlagen")
+            say(f"Startverbindung fehlgeschlagen: {error}")
 
     # Kontaktdaten bei Bedarf automatisch (im Hintergrund) aktualisieren – blockiert
     # den Funk nie. Rhythmus aus der Bedienung (Standard wöchentlich; 0 = aus).

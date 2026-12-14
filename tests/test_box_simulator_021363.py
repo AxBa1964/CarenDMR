@@ -278,9 +278,9 @@ def test_kommandozeile_box_sim(monkeypatch, tmp_path, capsys):
     monkeypatch.setattr("carendmr.box.simulator.run.run_box_simulator",
                         lambda root, **kw: calls.append(kw) or 0)
     assert app.run(["--box-sim", "--fm"]) == 0
-    assert calls[-1] == {"fm": True, "fm_config": None}
+    assert calls[-1] == {"fm": True, "fm_config": None, "only_fm": False}
     assert app.run(["--box-sim", "--fm-config", "config/x.local.json"]) == 0
-    assert calls[-1] == {"fm": False, "fm_config": "config/x.local.json"}
+    assert calls[-1] == {"fm": False, "fm_config": "config/x.local.json", "only_fm": False}
     assert app.run(["--fm"]) == 2
     assert "--fm ist nur zusammen mit --box-sim" in capsys.readouterr().err
     assert app.run(["--box-sim", "--gui"]) == 2

@@ -111,6 +111,34 @@ Jens steht in `docs/FM_PRUEFPROTOKOLL.md`, die Client-Prüfungen dazu in
 
 Für Opus braucht Windows `libopus-0.dll` (MSYS2, `C:\msys64\ucrt64\bin`), wie bei `--fm-listen`.
 
+## Windows-ZIP für FM-Prüfer (ohne Python)
+
+Für Prüfer wie das FM-Funknetz (Jens, DJ1JAY) baut ein eigenes Skript den Simulator als
+tragbaren Ordner mit Exe:
+
+```powershell
+cd C:\ABDevelop\CarenDMR
+.\packaging\build_box_sim.ps1
+```
+
+Ergebnis ist `release\CarenDMR-Box-Simulator-<Version>.zip` (SHA-256 in der Ausgabe). Das Skript
+prüft wie das Setup, dass die Bridge keine Firmware enthält, nimmt Opus (`libopus-0.dll`) aus MSYS2
+mit, lässt Hauptfenster, DigiFunk und QtWebEngine weg und bricht ab, wenn `*.local.json` oder
+Firmware-Dateien im Paket landen würden. Dazu legt es die Start-Datei „CarenFM-Simulator
+starten.bat“ und die Kurzanleitung (`docs/CARENFM_SIMULATOR_ANLEITUNG.md` als `Anleitung.txt`).
+
+Die Start-Datei ruft `--nur-fm --fm-config config\fm_funknetz.local.json` auf. Die Box startet
+dann gleich im FM-Netz und braucht keine DMR-Station. Die Daten liegen neben der Exe im Ordner
+`daten`, nicht in `%LOCALAPPDATA%\CarenDMR`. Gegen fm-funknetz.de bleibt FM nur Empfang. Den
+Zugang trägt der Prüfer in der Web-Verwaltung (http://localhost:8080, „FM-Funknetz“) ein.
+
+Am Quellcode geht dasselbe so:
+
+```powershell
+cd C:\ABDevelop\CarenDMR
+.\start_box_sim.bat --nur-fm
+```
+
 ## Stimme wie auf der Box (optional)
 
 Damit die Ansagen genau wie an der Box klingen: Piper installieren und das
@@ -132,8 +160,8 @@ Ohne Piper spricht die Windows-Sprachausgabe (deutsche Stimme, falls installiert
   Sonst sagt die Box den Grund an.
 - Der Ton geht über die PC-Geräte, nicht über I2S. Pegel und Klang der echten Box prüft
   weiter die Abnahme an der Box (`docs/CARENDMR_BOX_ABNAHME.md`).
-- Ein Windows-Paket ohne Python (für Testende ohne Entwicklungsumgebung) gibt es noch
-  nicht, siehe `docs/offene-punkte.md`.
+- Für Testende ohne Entwicklungsumgebung gibt es ab 0.2.1.368 ein Windows-ZIP ohne Python,
+  siehe unten „Windows-ZIP für FM-Prüfer“.
 - Die DigiFunk-Simulation kommt später, getrennt davon.
 
 Code: `carendmr/box/simulator/` (Brücke `hardware.py`, Stimmen `voice.py`, Fenster
