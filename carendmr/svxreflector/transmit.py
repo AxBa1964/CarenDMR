@@ -35,8 +35,13 @@ class FmTransmitError(RuntimeError):
 
 def ensure_home_network(host: str, *, resolve=None) -> None:
     """Nur private Adressen oder localhost – schützt das echte FM-Funknetz."""
-    if "fm-funknetz" in host.casefold():
+    name = host.strip().rstrip(".").casefold()
+    if "fm-funknetz" in name:
         raise FmTransmitError(HOME_ONLY_TEXT)
+    # mDNS-Namen (*.local) gibt es nur im eigenen Netz. Windows liefert für sie oft
+    # auch die öffentliche IPv6 des Pi – die darf hier nicht sperren (Axels Test 14.12.).
+    if name.endswith(".local") or name == "localhost":
+        return
     try:
         infos = (resolve or socket.getaddrinfo)(host, None)
     except OSError as error:

@@ -611,3 +611,11 @@ def test_make_fm_operation_sperrt_senden_ausserhalb_heimnetz(tmp_path, monkeypat
 def test_runner_reicht_senden_nur_mit_hardware_flag_durch():
     assert "config_path=hw.fm_config_path, transmit=hw.fm_transmit" in RUNNER
     assert PI_HARDWARE.fm_transmit is False
+
+
+def test_mdns_name_mit_oeffentlicher_ipv6_gilt_als_heimnetz():
+    from carendmr.svxreflector.transmit import FmTransmitError, ensure_home_network
+
+    ensure_home_network("digifunk.local", resolve=_resolver("2a02:810d:1234::5"))
+    with pytest.raises(FmTransmitError):
+        ensure_home_network("digifunk.example.org", resolve=_resolver("2a02:810d:1234::5"))

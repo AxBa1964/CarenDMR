@@ -21,6 +21,8 @@
   `svxreflector/transmit.py`, aber nur an Reflektoren im Heimnetz (gegen fm-funknetz.de gesperrt). Es gelten die
   Funknetz-Vorgaben: nur PTT, Zeitlimit 120 s, Pegel −6 dB unter der DMR-Mikrofonverstärkung. Auf der echten Box
   bleibt FM nur Empfang (`BoxHardware.fm_transmit` ist dort aus). FM-Testfavoriten: TG 20, 21, 9990 Papagei.
+  `*.local`-Namen (mDNS) gelten als Heimnetz, auch wenn Windows dafür die öffentliche IPv6 des Pi liefert; ist
+  Senden trotzdem gesperrt, sagt die Box den Grund mit Rechnernamen an.
 - Kleinere Box-Anpassungen ohne Verhaltensänderung auf dem Pi: `start_status_display` nimmt optional einen
   anderen Bildschirm, `make_fm_operation` optional eine andere Zugangsdatei, die IP für die Ansage wird nur
   übernommen, wenn sie eine Adresse ist (Windows liefert bei `hostname -I` eine Fehlermeldung), und die

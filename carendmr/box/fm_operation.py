@@ -246,9 +246,14 @@ def make_fm_operation(project_root: Path, *, dmr, mixer,
         raise FmUnavailable("Für das FM-Funknetz fehlt die Opus-Bibliothek. Auf dem Pi: "
                             "sudo apt install libopus0.") from error
     transmitter = _home_transmitter_factory(config, dmr, native) if transmit else None
-    return BoxFmOperation(config, dmr=dmr, output=_MixerFmOutput(mixer),
-                          decoder_factory=decoder, on_disconnect=on_disconnect,
-                          transmitter_factory=transmitter)
+    operation = BoxFmOperation(config, dmr=dmr, output=_MixerFmOutput(mixer),
+                               decoder_factory=decoder, on_disconnect=on_disconnect,
+                               transmitter_factory=transmitter)
+    if transmit and transmitter is None:
+        # Simulator: Grund ansagen, warum der Testreflektor nicht als Heimnetz gilt.
+        operation.tx_blocked_reason = (f"Senden gesperrt: {config.host} gilt nicht als Heimnetz. "
+                                       "Gesendet wird nur zum eigenen Testreflektor.")
+    return operation
 
 
 def _home_transmitter_factory(config, dmr, native):
