@@ -107,7 +107,7 @@ def make_server(project_root: Path, *, host: str = "0.0.0.0", port: int = DEFAUL
 
 def start_message(host: str, port: int, hostname: str | None = None,
                   platform: str | None = None) -> str:
-    """Startmeldung mit Adressen, die auf diesem Rechner wirklich gehen (0.2.1.348).
+    """Startmeldung mit Adressen, die auf diesem Rechner wirklich gehen (0.2.1.350).
 
     Früher stand fest „carendmr-box.local“ da – auf dem PC ist das aber die Box,
     nicht der eigene Rechner. Am Windows-PC nur localhost: dort löst „<PC>.local“

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1.348 – Box: Talkgroups aus der BrandMeister-Liste übernehmen
+## 0.2.1.350 – Box: Talkgroups aus der BrandMeister-Liste übernehmen
 
 - **Wunsch Axel 14.12.:** Auf der Seite „Talkgroups“ der Web-Verwaltung (nur DMR) gibt es den neuen Abschnitt
   „Aus BrandMeister übernehmen“. Suche nach Nummer oder Name (z. B. „262“ zeigt alle deutschen Talkgroups samt
@@ -16,7 +16,13 @@
   irreführend – es ist die Adresse der Box). Am Windows-PC bewusst nur localhost: `<PC-Name>.local` löst bei
   installiertem Tailscale auf die Tailscale-Adresse auf, und die Web-Verwaltung zeigt dann „Fernwartung aus“
   (Schutz der Box, gewollt). Unter Linux zusätzlich `http://<Rechnername>.local:8080`.
-- Tests: `tests/test_box_bm_talkgroups_021348.py`.
+- Tests: `tests/test_box_bm_talkgroups_021350.py`.
+
+## 0.2.1.349 – Box-Stückliste: Angaben von Axel, Platinen-Layout als nächster Schritt
+
+Nur Dokumentation. Stückliste: Bezugsquelle aller Teile Amazon, Netzteil Standard-USB-C 5 V / 5 A, microSD
+Standard 32 GB. Kabelfarben und Innenfotos werden beim Prototyp nicht erfasst (Box ist verschraubt); die
+Platzhalter sind entfernt. Neuer offener Punkt: nach bestandener Pilotphase Platinen-Layout (KiCad).
 
 ## 0.2.1.347 – Offene Punkte: Hostname der Box geklärt
 

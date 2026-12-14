@@ -79,7 +79,7 @@ class TalkgroupNames:
                 _log.warning("Talkgroup-Liste nicht geladen: %s", error)
         return str(names.get(str(int(talkgroup)), "")).strip()
 
-    # ------------------------------------------- Auswahl in der Web-Verwaltung (0.2.1.348)
+    # ------------------------------------------- Auswahl in der Web-Verwaltung (0.2.1.350)
     def catalog(self) -> dict:
         """Ganze Liste ``{"Nummer": "Name"}``; lädt nach, wenn sie fehlt oder älter als eine Woche ist.
 
