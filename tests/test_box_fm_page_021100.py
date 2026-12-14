@@ -94,14 +94,17 @@ def test_fm_connection_test_uses_injected(tmp_path):
     assert seen["callsign"] == "DK7EE-TRX"
 
 
-def test_fm_foreign_name_shown_as_error(tmp_path):
+def test_fm_software_name_is_fixed(tmp_path):
+    # 0.2.1.364: kein Eingabefeld mehr, ein untergeschobener Formularwert zählt nicht.
     app, token = _app(tmp_path)
     csrf = _csrf(app, token)
     page = app.handle(Request("POST", "/fm", {
         "csrf": csrf, "aktion": "speichern", "callsign": "DK7EE-TRX", "auth_key": "k",
         "software_name": "SvxLink", "host": "fm-funknetz.de", "port": "5308", "talkgroup": "20"},
         {SESSION_COOKIE: token})).body
-    assert "anderes Programm" in page and 'role="alert"' in page
+    assert 'name="software_name"' not in page and "CarenFM" in page
+    data = json.loads((tmp_path / "config" / "fm_funknetz.local.json").read_text())
+    assert data["software_name"] == "CarenFM"
 
 
 def test_fm_bad_port_shown(tmp_path):

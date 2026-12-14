@@ -21,6 +21,8 @@ PROTO_MAJOR = 2
 PROTO_MINOR = 0
 
 MAX_FRAME_SIZE = 32768  # MAX_POSTAUTH_FRAME_SIZE im Server
+# Vorgabe FM-Funknetz: höchstens 30 Talkgroups im TgMonitor.
+MAX_MONITOR_TALKGROUPS = 30
 
 # TCP-Nachrichtentypen
 MSG_HEARTBEAT = 1
@@ -170,6 +172,8 @@ def encode_select_tg(talkgroup: int) -> bytes:
 
 def encode_tg_monitor(talkgroups: tuple[int, ...] | list[int]) -> bytes:
     unique = sorted({int(tg) for tg in talkgroups if int(tg) > 0})
+    if len(unique) > MAX_MONITOR_TALKGROUPS:
+        raise ProtocolError(f"Höchstens {MAX_MONITOR_TALKGROUPS} mitgehörte Talkgroups.")
     return struct.pack(">HH", MSG_TG_MONITOR, len(unique)) + b"".join(
         struct.pack(">I", tg) for tg in unique
     )

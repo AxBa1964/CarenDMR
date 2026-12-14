@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.362
+# CarenDMR 0.2.1.364
+
+FM-Funknetz: höchstens 30 mitgehörte Talkgroups, Software-Kennung fest CarenFM (auf der Box-Web-Seite nicht mehr änderbar).
+
+Aus 0.2.1.362:
 
 FM-Funknetz: Die Anmeldung meldet die Stationsdaten jetzt in der Form, die das Original-SvxLink vorsieht.
 

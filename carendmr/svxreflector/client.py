@@ -13,7 +13,7 @@ from typing import Callable
 from carendmr.version import __version__
 
 from . import protocol as p
-from .config import FmFunknetzConfig
+from .config import SOFTWARE_NAME, FmFunknetzConfig
 
 
 class FmConnectionError(RuntimeError):
@@ -51,7 +51,7 @@ EventCallback = Callable[[object], None]
 NODE_CLASS = "hotspot"
 
 
-def node_info(callsign: str, software_name: str = "CarenFM", location: str = "") -> dict:
+def node_info(callsign: str, software_name: str = SOFTWARE_NAME, location: str = "") -> dict:
     """Nodeinfo nach der SvxLink-Vorlage ``node_info.json``.
 
     ``sw``/``swVer`` setzt SvxLink selbst; dazu ``nodeClass``, ``sysop`` und – wenn

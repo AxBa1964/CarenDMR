@@ -8,6 +8,8 @@ import json
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from .protocol import MAX_MONITOR_TALKGROUPS as MAX_MONITOR_TGS
+
 CONFIG_FILE = "fm_funknetz.local.json"
 EXAMPLE_FILE = "fm_funknetz.example.json"
 PLACEHOLDER_KEY = "KEY_VOM_NETZBETREIBER"
@@ -15,8 +17,13 @@ PLACEHOLDER_CALLSIGN = "RUFZEICHEN-APP"
 DEFAULT_HOST = "fm-funknetz.de"
 DEFAULT_PORT = 5308  # Port für Apps laut FUNKAMATEUR 2/26; Relais nutzen 5300
 DEFAULT_TALKGROUP = 20  # „Testarea“ laut FM-Funknetz-Admin-Team
-# Software-Kennung in der NodeInfo; beim FM-Funknetz als „CarenFM“ beantragt.
-DEFAULT_SOFTWARE_NAME = "CarenFM"
+# Software-Kennung in der NodeInfo; beim FM-Funknetz als „CarenFM“ beantragt. Seit 0.2.1.364 fest
+# (Vorgabe FM-Funknetz: keine falsche Softwarekennung) – ein Eintrag in der Datei wird ignoriert.
+# Einzige Stelle für den Namen; ob er allgemeiner wird (Box, PC, DigiFunk), ist noch offen (Axel 14.12.).
+SOFTWARE_NAME = "CarenFM"
+DEFAULT_SOFTWARE_NAME = SOFTWARE_NAME
+# Vorgabe FM-Funknetz: höchstens 30 mitgehörte Talkgroups (TgMonitor).
+MAX_MONITOR_TALKGROUPS = MAX_MONITOR_TGS
 # Fremde Programme dürfen nicht vorgetäuscht werden.
 FOREIGN_SOFTWARE_NAMES = {"svxlink", "latry", "hamlink", "qsolink", "qso link", "svxconnect", "svxportal"}
 
@@ -53,13 +60,20 @@ class FmFunknetzConfig:
             raise FmConfigError("Die Talkgroup muss eine positive Zahl sein.")
         if any(not 1 <= tg <= 0xFFFFFFFF for tg in self.monitor_talkgroups):
             raise FmConfigError("Mitgehörte Talkgroups müssen positive Zahlen sein.")
+        if len(set(self.monitor_talkgroups)) > MAX_MONITOR_TALKGROUPS:
+            raise FmConfigError(
+                f"Höchstens {MAX_MONITOR_TALKGROUPS} mitgehörte Talkgroups "
+                f"(Vorgabe FM-Funknetz), eingetragen sind {len(set(self.monitor_talkgroups))}."
+            )
         name = self.software_name.strip()
-        if not name or len(name) > 32:
-            raise FmConfigError("Der Software-Name muss 1 bis 32 Zeichen haben.")
         if name.casefold() in FOREIGN_SOFTWARE_NAMES:
             raise FmConfigError(
-                f"„{name}“ ist ein anderes Programm. CarenDMR meldet sich nur unter "
-                "eigenem Namen an (z. B. CarenFM oder CarenDMR)."
+                f"„{name}“ ist ein anderes Programm. CarenDMR meldet sich nur als "
+                f"{SOFTWARE_NAME} an."
+            )
+        if name != SOFTWARE_NAME:
+            raise FmConfigError(
+                f"Der Software-Name ist fest „{SOFTWARE_NAME}“ (so beim FM-Funknetz angemeldet)."
             )
         if len(self.node_location.strip()) > 64:
             raise FmConfigError("Der Standort darf höchstens 64 Zeichen haben.")
@@ -101,7 +115,7 @@ def load_fm_config(project_root: Path, path: Path | None = None) -> FmFunknetzCo
             talkgroup=int(data.get("talkgroup", DEFAULT_TALKGROUP)),
             monitor_talkgroups=tuple(int(tg) for tg in data.get("monitor_talkgroups", [])),
             timeout_seconds=float(data.get("timeout_seconds", 10.0)),
-            software_name=str(data.get("software_name", DEFAULT_SOFTWARE_NAME)).strip(),
+            software_name=SOFTWARE_NAME,  # fest, Dateieintrag zählt nicht
             node_location=str(data.get("node_location", "")).strip(),
         )
     except (TypeError, ValueError) as error:
@@ -126,7 +140,7 @@ def fm_draft(project_root: Path) -> dict:
         "host": str(data.get("host", DEFAULT_HOST)),
         "port": int(data.get("port", DEFAULT_PORT) or DEFAULT_PORT),
         "talkgroup": int(data.get("talkgroup", DEFAULT_TALKGROUP) or DEFAULT_TALKGROUP),
-        "software_name": str(data.get("software_name", DEFAULT_SOFTWARE_NAME) or DEFAULT_SOFTWARE_NAME),
+        "software_name": SOFTWARE_NAME,
         "monitor_talkgroups": list(data.get("monitor_talkgroups", [])),
         "key_set": bool(data.get("auth_key")),
     }

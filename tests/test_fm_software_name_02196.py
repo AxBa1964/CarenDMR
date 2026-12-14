@@ -1,4 +1,4 @@
-"""0.2.1.96: Software-Kennung im FM-Funknetz einstellbar, Vorgabe „CarenFM“."""
+"""0.2.1.96: Software-Kennung „CarenFM“ (seit 0.2.1.364 fest)."""
 from __future__ import annotations
 
 import json
@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 
 from carendmr.svxreflector.client import node_info
-from carendmr.svxreflector.config import FmConfigError, load_fm_config
+from carendmr.svxreflector.config import FmConfigError, FmFunknetzConfig, load_fm_config
 from carendmr.version import __version__
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -25,23 +25,22 @@ def test_default_software_name_is_carenfm(tmp_path):
     assert load_fm_config(tmp_path).software_name == "CarenFM"
 
 
-def test_software_name_can_be_set(tmp_path):
-    _write(tmp_path, software_name="CarenDMR")
-    assert load_fm_config(tmp_path).software_name == "CarenDMR"
+@pytest.mark.parametrize("name", ["CarenDMR", "SvxLink", "", "X" * 33])
+def test_file_software_name_is_ignored(tmp_path, name):
+    _write(tmp_path, software_name=name)  # 0.2.1.364: fest CarenFM
+    assert load_fm_config(tmp_path).software_name == "CarenFM"
 
 
 @pytest.mark.parametrize("name", ["SvxLink", "svxlink", "Latry", "HamLink", "QSO Link"])
-def test_foreign_software_names_are_refused(tmp_path, name):
-    _write(tmp_path, software_name=name)
+def test_foreign_software_names_are_refused(name):
     with pytest.raises(FmConfigError, match="anderes Programm"):
-        load_fm_config(tmp_path)
+        FmFunknetzConfig("DK7EE-APP", "k", software_name=name).validate()
 
 
-@pytest.mark.parametrize("name", ["", " ", "X" * 33])
-def test_invalid_software_names(tmp_path, name):
-    _write(tmp_path, software_name=name)
+@pytest.mark.parametrize("name", ["", " ", "CarenDMR", "X" * 33])
+def test_other_software_names_are_refused(name):
     with pytest.raises(FmConfigError, match="Software-Name"):
-        load_fm_config(tmp_path)
+        FmFunknetzConfig("DK7EE-APP", "k", software_name=name).validate()
 
 
 def test_node_info_uses_name_and_own_version():
