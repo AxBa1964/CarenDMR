@@ -72,7 +72,8 @@ _QT_UNUSED_PREFIXES = (
 # Qt-Plugins, die nur die weggelassenen Module brauchen (gemeldet von
 # check_dependencies.py beim ersten Bau von 0.2.1.91).
 _QT_UNUSED_PLUGIN_DIRS = ("pyside6/plugins/qmltooling/",)
-_QT_UNUSED_PLUGINS = ("qtvirtualkeyboardplugin", "qtposition_nmea")
+# qpdf (Bildformat-Plugin) braucht Qt6Pdf, das der Simulator weglässt.
+_QT_UNUSED_PLUGINS = ("qtvirtualkeyboardplugin", "qtposition_nmea", "qpdf")
 
 
 def _keep(entry) -> bool:

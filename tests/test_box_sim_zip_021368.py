@@ -131,6 +131,7 @@ def test_bauplan_ohne_firmware_zugangsdaten_und_webengine():
     for module in ("carendmr.ui_qt", "carendmr.digifunk", "PySide6.QtWebEngineCore"):
         assert f'"{module}"' in SPEC
     assert "libopus-0.dll" in SPEC
+    assert '"qpdf")' in SPEC   # Plugin braucht das weggelassene Qt6Pdf
     assert 'name="CarenDMR-Box-Simulator"' in SPEC
 
 
