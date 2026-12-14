@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.1.355 – FM: eigener Test-SvxReflector auf dem DigiFunk-Pi
+
+- **Wunsch Axel 14.12.:** Ein eigener SvxReflector (Original-SvxLink, Debian-Paket 24.02 auf Trixie) läuft im
+  Heimnetz auf dem DigiFunk-Pi, damit der FM-Client getestet werden kann, ohne das FM-Funknetz zu belasten
+  (Vorgabe DJ1JAY: nur TG 20, eigener Testreflektor). Port 5300 TCP/UDP, Status auf 8095, Benutzer
+  DK7EE-TEST und DK7EE-SENDER, Passwort wird beim Einrichten zufällig erzeugt und bleibt auf dem Pi.
+- `packaging/fm_testreflektor_einrichten.sh` prüft ohne Zusatz nur (Paketversion, freie Ports, DigiFunk-Dienste),
+  `--installieren` richtet ein, `--aus-quellcode` baut 24.02 für Bookworm (noch nicht erprobt);
+  `packaging/fm_testreflektor_entfernen.sh` entfernt alles wieder. Geprüft: Das Bookworm-Paket 19.09.2 spricht
+  nur Protokoll 1.0 und lehnt CarenFM ab.
+- `--fm-listen --fm-config DATEI`: eigene Zugangsdatei (z. B. `config/fm_testreflektor.local.json`), die echte
+  `fm_funknetz.local.json` bleibt unberührt.
+- `tools/fm_testsender.py`: sendet Pieptöne als zweite Station auf TG 20 – nur an Adressen im Heimnetz, nie ins
+  FM-Funknetz.
+- DigiFunk- und Box-Code unverändert. Doku: `docs/FM_TESTREFLEKTOR.md` (in DOKU_UEBERSICHT eingetragen).
+- Tests: `tests/test_fm_testreflektor_021355.py`.
+
 ## 0.2.1.353 – Box: YSF statt FM – X doppelt wechselt zwischen DMR und YSF
 
 - **Wunsch Axel 14.12.:** Die Box kann jetzt auch YSF (C4FM), hören und senden. „X doppelt“ wechselt

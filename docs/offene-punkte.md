@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM)
 
-Quelle für den Projektstand von CarenDMR. Stand: 14.12.2026, Version 0.2.1.353.
+Quelle für den Projektstand von CarenDMR. Stand: 14.12.2026, Version 0.2.1.355.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -52,6 +52,7 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 - [ ] **CarenFM wartet auf Jens (DJ1JAY)**: freigeschalteter Name/Versionsformat
       („Software/Version nicht zugelassen"). Danach `fm_funknetz.local.json`, `--fm-listen`.
       Keine fremde Software-Kennung vortäuschen. Name **CarenFM** gilt für alle Varianten (ADR-0023).
+- [ ] **Nutzer: Empfangstest gegen den eigenen Testreflektor** (0.2.1.355, `docs/FM_TESTREFLEKTOR.md`).
 - [ ] Danach: Senden, Box-Netzwechsel, `libopus-0.dll` ins Setup; Test nur TG 20,
       Papageien 9990/9998; Protokollversion beim Betreiber klären.
 

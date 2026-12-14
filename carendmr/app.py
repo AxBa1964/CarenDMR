@@ -169,6 +169,14 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Talkgroup für --fm-listen (Vorgabe aus der Konfiguration, sonst 20)",
     )
     parser.add_argument(
+        "--fm-config",
+        metavar="DATEI",
+        help=(
+            "andere Zugangsdatei für --fm-listen, z. B. config/fm_testreflektor.local.json "
+            "(Testreflektor, docs/FM_TESTREFLEKTOR.md)"
+        ),
+    )
+    parser.add_argument(
         "--codec-benchmark",
         action="store_true",
         help="misst die Rechenzeit des Sprach-Codecs (CarenDMR.box, Raspberry Pi)",
@@ -349,6 +357,9 @@ def run(argv: Sequence[str] | None = None) -> int:
                                 args.tg is not None)):
         print("--ysf-listen kann nicht mit einer anderen Betriebsart kombiniert werden.", file=sys.stderr)
         return 2
+    if args.fm_config is not None and not args.fm_listen:
+        print("--fm-config ist nur zusammen mit --fm-listen zulässig.", file=sys.stderr)
+        return 2
     if args.tg is not None and not (args.fm_listen or args.box):
         print("--tg ist nur zusammen mit --fm-listen oder --box zulässig.", file=sys.stderr)
         return 2
@@ -440,7 +451,10 @@ def run(argv: Sequence[str] | None = None) -> int:
             print("--tg muss eine positive Zahl sein.", file=sys.stderr)
             return 2
         from carendmr.svxreflector.listen import run_fm_listen
-        return run_fm_listen(project_root, seconds=args.duration, talkgroup=args.tg)
+        return run_fm_listen(
+            project_root, seconds=args.duration, talkgroup=args.tg,
+            config_file=Path(args.fm_config) if args.fm_config else None,
+        )
     if args.ysf_listen:
         from carendmr.ysf.listen import run_ysf_listen
         return run_ysf_listen(project_root, seconds=args.duration)

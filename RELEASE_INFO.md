@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.353
+# CarenDMR 0.2.1.355
+
+FM-Funknetz: eigener Test-SvxReflector auf dem DigiFunk-Pi (TG 20) mit Testsender und eigener Zugangsdatei für den Empfangstest.
+
+Aus 0.2.1.353:
 
 CarenDMR-Box: YSF statt FM – X doppelt wechselt zwischen DMR und YSF 26200 (Räume Deutschland und Echo vorbelegt), Räume in der Web-Verwaltung ankreuzen.
 
