@@ -44,6 +44,12 @@ def run_box_simulator(project_root: Path, *, fm: bool = False, fm_config: str | 
     if fm_path is not None:
         window.log(f"X doppelt wechselt ins FM-Funknetz über {fm_path} – nur Empfang, "
                    "Senden ist in FM gesperrt.")
+    try:
+        from .testdata import seed_box_test_data
+
+        seed_box_test_data(project_root, say=window.log)
+    except Exception as error:
+        window.log(f"Testdaten nicht angelegt: {error}")
     result = {"code": 0}
 
     def box_main() -> None:

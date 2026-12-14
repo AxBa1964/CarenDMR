@@ -12,6 +12,8 @@
   (`--box-keypad` unverändert, `box-stabil` nicht berührt, DigiFunk-Code nicht geändert).
 - Stimme am PC: Piper mit dem Box-Modell (`voices\de_DE-thorsten-medium.onnx`), wenn vorhanden, sonst
   Windows-Sprachausgabe (eine geladene PowerShell), sonst espeak-ng oder nur Text.
+- Testdaten beim ersten Start (Wunsch Axel 14.12.): fehlt `box_favorites.local.json`, übernimmt der Simulator
+  die DMR-Favoriten des PC-Clients (Plätze 1–4) und legt FM TG 20 „Test“ auf Platz 1; vorhandene Dateien bleiben.
 - `--box-sim --fm`: zweites Netz FM-Funknetz, Vorgabe Testreflektor `config\fm_testreflektor.local.json`
   (TG 20), eigene Datei mit `--fm-config`. FM bleibt in der Box nur Empfang.
 - Kleinere Box-Anpassungen ohne Verhaltensänderung auf dem Pi: `start_status_display` nimmt optional einen

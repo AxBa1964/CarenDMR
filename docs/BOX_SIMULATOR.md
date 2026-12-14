@@ -41,6 +41,19 @@ Die Daten kommen aus dem normalen Projektordner: DMR-Station
 Web-Verwaltung läuft unter http://localhost:8080. Wenn der Port belegt ist, meldet das
 Fenster das, und die Box läuft trotzdem.
 
+## Testdaten beim ersten Start
+
+Fehlt `config\box_favorites.local.json`, legt der Simulator sie einmal an:
+
+- **DMR:** die Favoriten des PC-Clients (`config\favorites.local.json`, sonst die Vorgabe
+  91, 9990 Papagei privat, 262, 2623), die ersten vier auf den Plätzen 1–4.
+- **FM:** TG 20 „Test“ auf Platz 1 (Test-Talkgroup des eigenen Testreflektors).
+- **YSF:** braucht nichts, ohne eigene Datei gelten 26200 Raum 63 (Platz 1) und Raum 99 Echo (Platz 2).
+
+Eine vorhandene Datei bleibt unberührt. Neu anlegen lassen: Datei löschen und den
+Simulator neu starten. Ändern geht wie an der Box über die Web-Verwaltung
+(http://localhost:8080, „Talkgroups“, auch „Aus BrandMeister übernehmen“).
+
 ## Bedienung
 
 - **Kurz, lang, doppelt** ergeben sich wie an der Box aus der echten Drückzeit

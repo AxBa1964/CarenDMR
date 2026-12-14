@@ -412,3 +412,45 @@ def test_status_runner_liest_utf8_und_stuerzt_bei_fremder_codepage_nicht_ab(monk
     assert seen["encoding"] == "utf-8" and seen["errors"] == "replace"
     assert out.startswith("sethostname")
     assert status_info.box_status().ip_address == ""
+
+
+# ------------------------------------------------------------ Testdaten
+def test_testdaten_aus_pc_favoriten_und_fm_tg20(tmp_path):
+    import json
+    import shutil
+
+    from carendmr.box.favorites import BoxFavoritesService
+    from carendmr.box.simulator.testdata import seed_box_test_data
+
+    (tmp_path / "config").mkdir()
+    shutil.copy(ROOT / "config" / "favorites.default.json", tmp_path / "config")
+    said = []
+    assert seed_box_test_data(tmp_path, say=said.append) is True
+    service = BoxFavoritesService(tmp_path)
+    dmr = [(c.talkgroup, c.call_type) for c in service.favorites("dmr")]
+    assert dmr == [(91, "group"), (9990, "private"), (262, "group"), (2623, "group")]
+    assert [c.talkgroup for c in service.hotlist("dmr")] == [91, 9990, 262, 2623]
+    assert [c.talkgroup if c else None for c in service.hotlist("fm")] == [20, None, None, None]
+    assert "localhost:8080" in said[0]
+    # Zweiter Start: vorhandene Datei bleibt unberührt.
+    path = tmp_path / "config" / "box_favorites.local.json"
+    before = path.read_text(encoding="utf-8")
+    assert seed_box_test_data(tmp_path, say=said.append) is False
+    assert path.read_text(encoding="utf-8") == before
+    assert json.loads(before)["fm"]["favorites"][0]["name"] == "Test"
+
+
+def test_testdaten_eigene_pc_favoriten_gehen_vor(tmp_path):
+    import json
+
+    from carendmr.box.favorites import BoxFavoritesService
+    from carendmr.box.simulator.testdata import seed_box_test_data
+
+    (tmp_path / "config").mkdir()
+    (tmp_path / "config" / "favorites.local.json").write_text(json.dumps(
+        [{"target": 263, "custom_name": "Eigen", "timeslot": 2, "call_type": "group"}]), encoding="utf-8")
+    (tmp_path / "config" / "favorites.default.json").write_text("[]", encoding="utf-8")
+    seed_box_test_data(tmp_path, say=lambda text: None)
+    service = BoxFavoritesService(tmp_path)
+    assert [c.label() for c in service.favorites("dmr")] == ["Eigen (263)"]
+    assert service.hotlist("dmr")[1] is None
