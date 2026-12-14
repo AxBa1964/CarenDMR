@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.351 – Box-Doku: Freigabestand 0.2.1.350
+
+Nur Dokumentation. `box-stabil` steht seit 14.12.2026, 09:19 Uhr, auf **0.2.1.350** (Talkgroups aus der
+BrandMeister-Liste übernehmen, von Axel an der Box getestet); damit geht die Box am 15.12. an Caren
+(Entscheidung Axel 14.12.). Einrichtung (Freigabestand) und Abnahme-Checkliste (Version, Ansage „Prüfe
+Update“) nennen jetzt 0.2.1.350; der Testpunkt aus `docs/offene-punkte.md` ist erledigt.
+
 ## 0.2.1.350 – Box: Talkgroups aus der BrandMeister-Liste übernehmen
 
 - **Wunsch Axel 14.12.:** Auf der Seite „Talkgroups“ der Web-Verwaltung (nur DMR) gibt es den neuen Abschnitt

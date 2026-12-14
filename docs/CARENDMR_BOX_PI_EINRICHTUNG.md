@@ -433,6 +433,6 @@ Gesammelt bei der Vorbereitung der Übergabe an Caren (15.12.2026):
 | Anmeldung bei BrandMeister klappt nicht (14.12.2026 auf Carens Box) | in der Web-Verwaltung stand eine **9-stellige** ID (Box war noch auf 0.2.1.213); gelöst mit der **7-stelligen DMR-ID** des Rufzeichens | DMR-Station → DMR-ID (7 Stellen) eintragen, „Verbindung testen“ |
 | Box zeigt alte Version oder „nicht auf box-stabil“ | Box steht nach einem Test noch auf `main` | `main.py --box-zweig stabil` (Handbuch, Abschnitt 11) |
 
-Freigegeben für Caren: **0.2.1.345** (14.12.2026, Zweig `box-stabil`, per
+Freigegeben für Caren: **0.2.1.350** (14.12.2026, Zweig `box-stabil`, per
 `tools/box_freigeben.py`). Abnahme vor der Übergabe:
 `docs/CARENDMR_BOX_ABNAHME.md`.

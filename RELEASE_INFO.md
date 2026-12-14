@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.350
+# CarenDMR 0.2.1.351
+
+Box-Doku: Freigabestand für Caren ist 0.2.1.350.
+
+Aus 0.2.1.350:
 
 CarenDMR-Box: Talkgroups in der Web-Verwaltung aus der BrandMeister-Liste suchen (z. B. 262) und per Ankreuzen als Favoriten übernehmen.
 
