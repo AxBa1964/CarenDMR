@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1.360 – Box-Simulator am PC (Box-Bedienung ohne Hardware testen)
+## 0.2.1.362 – Box-Simulator am PC (Box-Bedienung ohne Hardware testen)
 
 - **Wunsch Axel 14.12.:** `python main.py --box-sim` (bzw. `.\start_box_sim.bat`) startet die Box-Software
   am PC, mit demselben Code wie auf dem Pi. Fenster mit dem Box-Tastenfeld (Plätze 1–4, ◀ ▶, + −, X, Info,
@@ -13,14 +13,19 @@
 - Stimme am PC: Piper mit dem Box-Modell (`voices\de_DE-thorsten-medium.onnx`), wenn vorhanden, sonst
   Windows-Sprachausgabe (eine geladene PowerShell), sonst espeak-ng oder nur Text.
 - Testdaten beim ersten Start (Wunsch Axel 14.12.): fehlt `box_favorites.local.json`, übernimmt der Simulator
-  die DMR-Favoriten des PC-Clients (Plätze 1–4) und legt FM TG 20 „Test“ auf Platz 1; vorhandene Dateien bleiben.
-- `--box-sim --fm`: zweites Netz FM-Funknetz, Vorgabe Testreflektor `config\fm_testreflektor.local.json`
-  (TG 20), eigene Datei mit `--fm-config`. FM bleibt in der Box nur Empfang.
+  die DMR-Favoriten des PC-Clients (Plätze 1–4) und legt FM TG 20, 21 und 9990 auf die Plätze 1–3 (auch nachträglich,
+  wenn noch keine FM-Favoriten da sind); vorhandene Favoriten bleiben.
+- `--box-sim --fm`: zweites Netz FM, Vorgabe Testreflektor `config\fm_testreflektor.local.json`, eigene Datei
+  mit `--fm-config`.
+- **FM-Senden im Simulator, nur gegen den Testreflektor** (Axels Entscheidung 14.12.): PTT sendet Opus über
+  `svxreflector/transmit.py`, aber nur an Reflektoren im Heimnetz (gegen fm-funknetz.de gesperrt). Es gelten die
+  Funknetz-Vorgaben: nur PTT, Zeitlimit 120 s, Pegel −6 dB unter der DMR-Mikrofonverstärkung. Auf der echten Box
+  bleibt FM nur Empfang (`BoxHardware.fm_transmit` ist dort aus). FM-Testfavoriten: TG 20, 21, 9990 Papagei.
 - Kleinere Box-Anpassungen ohne Verhaltensänderung auf dem Pi: `start_status_display` nimmt optional einen
   anderen Bildschirm, `make_fm_operation` optional eine andere Zugangsdatei, die IP für die Ansage wird nur
   übernommen, wenn sie eine Adresse ist (Windows liefert bei `hostname -I` eine Fehlermeldung), und die
   Ausgabe wird fest als UTF-8 gelesen (sonst Absturz des Lese-Threads an der OEM-Codepage, Axels Test 14.12.).
-- Doku `docs/BOX_SIMULATOR.md` (in DOKU_UEBERSICHT eingetragen). Tests: `tests/test_box_simulator_021360.py`
+- Doku `docs/BOX_SIMULATOR.md` (in DOKU_UEBERSICHT eingetragen). Tests: `tests/test_box_simulator_021362.py`
   (auch ein ganzer Box-Start mit Simulator-Hardware und das Fenster).
 ## 0.2.1.359 – FM: Dashboard für den eigenen Testreflektor
 

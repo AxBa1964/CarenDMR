@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM)
 
-Quelle für den Projektstand von CarenDMR. Stand: 14.12.2026, Version 0.2.1.360.
+Quelle für den Projektstand von CarenDMR. Stand: 14.12.2026, Version 0.2.1.362.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -30,7 +30,7 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
       Platz 4 + Kreis, Diagnose-Seite, Zeitlimits. **Schritt 2 offen:** Sprechverbindung Browser ↔ Box über
       Tailscale ohne BM (HTTPS per `tailscale serve`, Caren mit PTT, Funk aus).
 - [ ] FM-Senden an der Box erst nach CarenFM-Freigabe (Abschnitt 3).
-- [ ] **Box-Simulator (0.2.1.360) am Windows-PC testen:** `.\start_box_sim.bat`, Tasten, Ansagen, PTT, Statusbild;
+- [ ] **Box-Simulator (0.2.1.362) am Windows-PC testen:** `.\start_box_sim.bat`, Tasten, Ansagen, PTT, Statusbild;
       mit `--fm` FM-Empfang über den Testreflektor (`docs/BOX_SIMULATOR.md`).
       **Offen:** Windows-Paket ohne Python für Jens (DJ1JAY), Entscheidung Setup-Eintrag oder eigenes ZIP.
 
@@ -55,7 +55,8 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 - [ ] **CarenFM wartet auf Jens (DJ1JAY)**: freigeschalteter Name/Versionsformat
       („Software/Version nicht zugelassen"). Danach `fm_funknetz.local.json`, `--fm-listen`.
       Keine fremde Software-Kennung vortäuschen. Name **CarenFM** gilt für alle Varianten (ADR-0023).
-- [ ] FM-Senden zuerst gegen den eigenen Testreflektor erproben (`docs/FM_TESTREFLEKTOR.md`, Empfang dort bestanden 14.12.).
+- [ ] FM-Senden gegen den Testreflektor erproben: im Box-Simulator eingebaut (0.2.1.362, `.\start_box_sim.bat --fm`),
+      Papagei TG 9990 auf dem Pi fehlt noch (`docs/BOX_SIMULATOR.md`, `docs/FM_TESTREFLEKTOR.md`).
 - [ ] Danach: Senden, Box-Netzwechsel, `libopus-0.dll` ins Setup; Test nur TG 20,
       Papageien 9990/9998; Protokollversion beim Betreiber klären.
 

@@ -15,7 +15,7 @@ def simulator_settings(project_root: Path, *, fm: bool, fm_config: str | None
     if not fm and not fm_config:
         return None, None, ""
     path = resolve_fm_config(project_root, fm_config)
-    return "fm", path, f"zweites Netz FM ({path.name}, nur Empfang)"
+    return "fm", path, f"zweites Netz FM ({path.name})"
 
 
 def run_box_simulator(project_root: Path, *, fm: bool = False, fm_config: str | None = None,
@@ -42,8 +42,8 @@ def run_box_simulator(project_root: Path, *, fm: bool = False, fm_config: str | 
     window.show()
     window.log("Simulator startet die Box-Software (gleicher Code wie auf dem Pi) …")
     if fm_path is not None:
-        window.log(f"X doppelt wechselt ins FM-Funknetz über {fm_path} – nur Empfang, "
-                   "Senden ist in FM gesperrt.")
+        window.log(f"X doppelt wechselt ins FM-Netz über {fm_path}. Senden (PTT) nur, wenn "
+                   "dieser Reflektor im Heimnetz liegt (Testreflektor), sonst nur Empfang.")
     try:
         from .testdata import seed_box_test_data
 

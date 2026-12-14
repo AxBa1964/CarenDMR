@@ -1,6 +1,6 @@
-# CarenDMR 0.2.1.360
+# CarenDMR 0.2.1.362
 
-CarenDMR-Box-Simulator: Box-Bedienung am PC testen, ohne Box-Hardware (`main.py --box-sim`, mit `--fm` auch das FM-Funknetz, nur Empfang).
+CarenDMR-Box-Simulator: Box-Bedienung am PC testen, ohne Box-Hardware (`main.py --box-sim`). Mit `--fm` geht auch FM, gegen den eigenen Testreflektor im Heimnetz mit Senden per PTT.
 
 Aus 0.2.1.359:
 

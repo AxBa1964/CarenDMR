@@ -1,0 +1,142 @@
+"""FM-Senden zum SvxReflector – vorerst NUR gegen den eigenen Testreflektor (0.2.1.362).
+
+Vorgaben des FM-Funknetzes (DJ1JAY) gelten auch hier: nur PTT (kein VOX, kein
+Selbstauftasten – gesendet wird nur zwischen ``start`` und ``stop``), Zeitlimit,
+leiser Grundpegel. Gesendet wird nur an Reflektoren im Heimnetz
+(``ensure_home_network``); das echte FM-Funknetz bleibt gesperrt, bis CarenFM
+dort freigegeben ist.
+
+Ton: Mikrofon 16 kHz mono (float) → Pegel → int16 → 20-ms-Rahmen (320 Werte) →
+Opus → UDP-Audio, am Ende ``UDP_FLUSH_SAMPLES``.
+"""
+from __future__ import annotations
+
+import ipaddress
+import logging
+import socket
+import threading
+from typing import Callable
+
+from . import protocol as p
+
+_log = logging.getLogger("carendmr.svxreflector.transmit")
+
+# Leiser Grundpegel („unteres Mittel“): −6 dB unter der DMR-Mikrofonverstärkung.
+DEFAULT_LEVEL = 0.5
+# Zeitlimit je Durchgang (Sekunden).
+TX_LIMIT_SECONDS = 120.0
+HOME_ONLY_TEXT = ("Senden im FM-Netz geht vorerst nur gegen den eigenen Testreflektor "
+                  "im Heimnetz.")
+
+
+class FmTransmitError(RuntimeError):
+    """Senden nicht erlaubt oder nicht möglich (Klartext für die Ansage)."""
+
+
+def ensure_home_network(host: str, *, resolve=None) -> None:
+    """Nur private Adressen oder localhost – schützt das echte FM-Funknetz."""
+    if "fm-funknetz" in host.casefold():
+        raise FmTransmitError(HOME_ONLY_TEXT)
+    try:
+        infos = (resolve or socket.getaddrinfo)(host, None)
+    except OSError as error:
+        raise FmTransmitError(f"{host} ist nicht auflösbar: {error}") from error
+    if not infos:
+        raise FmTransmitError(f"{host} ist nicht auflösbar.")
+    for info in infos:
+        address = ipaddress.ip_address(str(info[4][0]).split("%")[0])
+        if not (address.is_private or address.is_loopback or address.is_link_local):
+            raise FmTransmitError(HOME_ONLY_TEXT)
+
+
+def to_frames(samples, gain: float, rest: list[int]) -> list[list[int]]:
+    """Float-Samples (−1…1) → int16-Rahmen à 320 Werte; Rest bleibt in ``rest``."""
+    import numpy as np
+
+    data = np.asarray(samples, dtype="float32").reshape(-1)
+    pcm = np.clip(data * float(gain), -1.0, 1.0)
+    rest.extend(int(v) for v in (pcm * 32767.0).astype("int16"))
+    size = p.AUDIO_FRAME_SAMPLES
+    frames = [rest[i:i + size] for i in range(0, len(rest) - size + 1, size)]
+    del rest[:len(frames) * size]
+    return frames
+
+
+class FmTransmitter:
+    """Ein Sendedurchgang: ``start`` öffnet das Mikrofon, ``stop`` beendet ihn."""
+
+    def __init__(
+        self,
+        *,
+        send_audio: Callable[[bytes], None],
+        flush_audio: Callable[[], None],
+        encoder,
+        microphone: Callable[[threading.Event, float, Callable], None],
+        gain: Callable[[], float] = lambda: 1.0,
+        level: float = DEFAULT_LEVEL,
+        max_seconds: float = TX_LIMIT_SECONDS,
+        on_end: Callable[[str], None] | None = None,
+    ) -> None:
+        self._send = send_audio
+        self._flush = flush_audio
+        self._encoder = encoder
+        self._microphone = microphone
+        self._gain = gain
+        self._level = float(level)
+        self._max = float(max_seconds)
+        self._on_end = on_end
+        self._stop = threading.Event()
+        self._thread: threading.Thread | None = None
+        self.frames_sent = 0
+        self.stopped_by_limit = False
+
+    @property
+    def active(self) -> bool:
+        return self._thread is not None and self._thread.is_alive()
+
+    def start(self) -> None:
+        if self._thread is not None:
+            return
+        self._thread = threading.Thread(target=self._run, name="CarenFM-Senden", daemon=True)
+        self._thread.start()
+
+    def _run(self) -> None:
+        rest: list[int] = []
+        try:
+            gain = float(self._gain()) * self._level
+        except Exception:
+            gain = self._level
+
+        def on_block(block) -> None:
+            if self._stop.is_set():
+                return
+            for frame in to_frames(block, gain, rest):
+                self._send(self._encoder.encode(frame))
+                self.frames_sent += 1
+
+        reason = "PTT losgelassen"
+        try:
+            self._microphone(self._stop, self._max, on_block)
+            if not self._stop.is_set():
+                self.stopped_by_limit = True
+                reason = f"Zeitlimit {int(self._max)} Sekunden"
+        except Exception as error:
+            reason = f"Mikrofon: {error}"
+            _log.warning("FM-Senden abgebrochen: %s", error)
+        finally:
+            try:
+                self._flush()
+            except Exception:
+                pass
+            _log.info("FM-Senden beendet (%s, %s Rahmen)", reason, self.frames_sent)
+            if self._on_end is not None:
+                try:
+                    self._on_end(reason)
+                except Exception:
+                    pass
+
+    def stop(self) -> None:
+        self._stop.set()
+        thread = self._thread
+        if thread is not None and thread is not threading.current_thread():
+            thread.join(timeout=3.0)

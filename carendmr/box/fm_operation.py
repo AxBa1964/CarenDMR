@@ -7,7 +7,8 @@ Lautstärke, Stummschaltung und AGC gelten für beide Netze gemeinsam: Der FM-To
 läuft durch dieselbe Empfangs-Lane des Box-Mischers, deshalb werden diese Werte
 an die DMR-Seite weitergereicht.
 
-Senden ist gesperrt, bis CarenFM vom Betreiber freigegeben ist.
+Senden ist gesperrt, bis CarenFM vom Betreiber freigegeben ist. Ausnahme ab 0.2.1.362: der
+PC-Simulator mit einem Reflektor im Heimnetz (``transmitter_factory``, ``svxreflector/transmit.py``).
 
 ``BoxNetworkSwitcher`` wechselt DMR ↔ zweites Netz (Taste X doppelt, bis 0.2.1.200 X lang): erst
 das eine Netz trennen, dann das andere verbinden; klappt es nicht, zurück zu DMR. Seit 0.2.1.353
@@ -56,7 +57,8 @@ class BoxFmOperation:
     tx_blocked_reason = TX_BLOCKED
 
     def __init__(self, config, *, dmr, output, decoder_factory: Callable[[], Any],
-                 receiver_factory=None, on_disconnect: Callable[[str], None] | None = None) -> None:
+                 receiver_factory=None, on_disconnect: Callable[[str], None] | None = None,
+                 transmitter_factory: Callable[[Any], Any] | None = None) -> None:
         self._config = config
         self._dmr = dmr
         self._output = output
@@ -71,6 +73,12 @@ class BoxFmOperation:
         self._lock = threading.Lock()
         self.talkgroup: int | None = None
         self._last_talker = ""
+        # Senden nur mit Sendeweg (Simulator gegen den Testreflektor, 0.2.1.362);
+        # ohne bleibt FM wie bisher nur Empfang.
+        self._transmitter_factory = transmitter_factory
+        self._transmitter = None
+        if transmitter_factory is not None:
+            self.tx_blocked_reason = ""
 
     # ------------------------------------------------------- Verbindung
     @property
@@ -83,6 +91,7 @@ class BoxFmOperation:
         """(Neu) anmelden auf ``talkgroup``. Wirft ``FmUnavailable`` bei Fehlschlag."""
         from carendmr.svxreflector.client import FmConnectionError
 
+        self.stop_tx()
         with self._lock:
             self._close_receiver()
             config = replace(self._config, talkgroup=int(talkgroup))
@@ -132,15 +141,31 @@ class BoxFmOperation:
             thread.join(timeout=2.0)
 
     def close(self) -> None:
+        self.stop_tx()
         with self._lock:
             self._close_receiver()
 
     # ------------------------------------------------------------ Senden
+    @property
+    def transmitting(self) -> bool:
+        transmitter = self._transmitter
+        return transmitter is not None and transmitter.active
+
     def start_tx(self) -> None:
-        raise FmUnavailable(TX_BLOCKED)
+        if self._transmitter_factory is None:
+            raise FmUnavailable(TX_BLOCKED)
+        if self.transmitting:
+            return
+        receiver = self._receiver
+        if receiver is None or not self.ready:
+            raise FmUnavailable("Nicht mit dem FM-Netz verbunden.")
+        self._transmitter = self._transmitter_factory(receiver)
+        self._transmitter.start()
 
     def stop_tx(self) -> None:
-        pass
+        transmitter, self._transmitter = self._transmitter, None
+        if transmitter is not None:
+            transmitter.stop()
 
     # ------------------------------------------------------ Wer spricht
     def spoken_talker(self) -> str:
@@ -192,10 +217,13 @@ class BoxFmOperation:
 
 def make_fm_operation(project_root: Path, *, dmr, mixer,
                       on_disconnect: Callable[[str], None] | None = None,
-                      config_path: Path | None = None) -> BoxFmOperation:
+                      config_path: Path | None = None,
+                      transmit: bool = False) -> BoxFmOperation:
     """Baut den FM-Empfang aus der gespeicherten Konfiguration (wirft ``FmUnavailable``).
 
-    ``config_path`` wählt eine andere Zugangsdatei (Simulator: Testreflektor, 0.2.1.360)."""
+    ``config_path`` wählt eine andere Zugangsdatei (Simulator: Testreflektor, 0.2.1.362).
+    ``transmit`` (nur Simulator): Senden erlauben – aber nur, wenn der Reflektor im
+    Heimnetz liegt; sonst bleibt FM nur Empfang."""
     from carendmr.app_paths import native_dir
     from carendmr.svxreflector.config import FmConfigError, load_fm_config
     from carendmr.svxreflector.opus import OpusDecoder, OpusError, OpusUnavailableError
@@ -217,8 +245,32 @@ def make_fm_operation(project_root: Path, *, dmr, mixer,
     except (OpusUnavailableError, OpusError) as error:
         raise FmUnavailable("Für das FM-Funknetz fehlt die Opus-Bibliothek. Auf dem Pi: "
                             "sudo apt install libopus0.") from error
+    transmitter = _home_transmitter_factory(config, dmr, native) if transmit else None
     return BoxFmOperation(config, dmr=dmr, output=_MixerFmOutput(mixer),
-                          decoder_factory=decoder, on_disconnect=on_disconnect)
+                          decoder_factory=decoder, on_disconnect=on_disconnect,
+                          transmitter_factory=transmitter)
+
+
+def _home_transmitter_factory(config, dmr, native):
+    """Sendeweg zum Testreflektor – None (nur Empfang), wenn nicht im Heimnetz."""
+    from carendmr.svxreflector.opus import OpusEncoder, OpusError, OpusUnavailableError
+    from carendmr.svxreflector.transmit import FmTransmitError, FmTransmitter, ensure_home_network
+
+    try:
+        ensure_home_network(config.host)
+    except FmTransmitError as error:
+        _log.warning("FM-Senden bleibt gesperrt: %s", error)
+        return None
+
+    def factory(receiver):
+        try:
+            encoder = OpusEncoder(FM_SAMPLE_RATE, native_dir=native)
+        except (OpusUnavailableError, OpusError) as error:
+            raise FmUnavailable(f"Opus-Encoder fehlt: {error}") from error
+        return FmTransmitter(send_audio=receiver.send_audio, flush_audio=receiver.flush_audio,
+                             encoder=encoder, microphone=dmr.stream_microphone,
+                             gain=lambda: dmr.microphone_gain)
+    return factory
 
 
 class BoxNetworkSwitcher:
@@ -295,7 +347,8 @@ class BoxNetworkSwitcher:
             self._reconnect_dmr()
             return "dmr", self._dmr, f"{error} Zurück zu DMR."
         self.network = "fm"
-        return "fm", self._fm, (f"Netz FM-Funknetz, Talkgroup {talkgroup}. Nur Empfang.")
+        only_rx = " Nur Empfang." if getattr(self._fm, "tx_blocked_reason", "") else ""
+        return "fm", self._fm, f"Netz FM-Funknetz, Talkgroup {talkgroup}.{only_rx}"
 
     def _to_ysf(self) -> tuple[str, Any, str]:
         from carendmr.box.ysf_operation import YsfUnavailable, spoken_reflector

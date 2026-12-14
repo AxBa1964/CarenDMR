@@ -408,7 +408,7 @@ def announce_update_before_connect(update_offer, announcer, *,
 def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print,
                    hardware=None) -> int:
     """Box-Tastenbetrieb. ``hardware`` (``BoxHardware``) ersetzt die Pi-Bausteine,
-    z. B. im PC-Simulator (0.2.1.360); ohne Angabe gilt unverändert der Pi."""
+    z. B. im PC-Simulator (0.2.1.362); ohne Angabe gilt unverändert der Pi."""
     from carendmr.application.station_settings_service import StationSettingsService
     from carendmr.box import system_control
     from carendmr.box.hardware import PI_HARDWARE, NoTailscale
@@ -445,7 +445,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print,
         from carendmr.box.wifi import _speak_best_effort
         _speak_best_effort(text)
 
-    # Nur auf der echten Box (im Simulator aus, 0.2.1.360).
+    # Nur auf der echten Box (im Simulator aus, 0.2.1.362).
     if hw.network_setup:
         # Sicherheitsnetz / Onboarding: Liegt eine WLAN-Datei auf der Boot-Partition
         # (am PC editierbar), damit verbinden und die Datei löschen. Läuft vor allem
@@ -696,7 +696,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print,
     switcher = BoxNetworkSwitcher(
         operation,
         lambda: make_fm_operation(project_root, dmr=operation, mixer=mixer, on_disconnect=_fm_lost,
-                                  config_path=hw.fm_config_path),
+                                  config_path=hw.fm_config_path, transmit=hw.fm_transmit),
         dmr_default_talkgroup=lambda: default_talkgroup(project_root),
         ysf_factory=lambda: make_ysf_operation(
             project_root, dmr=operation, mixer=mixer, callsign=station.station_callsign,

@@ -1,4 +1,4 @@
-"""0.2.1.360: Box-Simulator am PC – Hardware-Schicht statt GPIO/I2S/HDMI."""
+"""0.2.1.362: Box-Simulator am PC – Hardware-Schicht statt GPIO/I2S/HDMI."""
 from __future__ import annotations
 
 import base64
@@ -141,7 +141,7 @@ def test_simulator_ohne_fm_laesst_einstellung_der_box(tmp_path):
     assert simulator_settings(tmp_path, fm=False, fm_config=None) == (None, None, "")
     second, path, extra = simulator_settings(tmp_path, fm=True, fm_config=None)
     assert second == "fm" and path.name == "fm_testreflektor.local.json"
-    assert "nur Empfang" in extra
+    assert "fm_testreflektor" in extra
 
 
 def test_make_fm_operation_mit_fehlender_datei_meldet_klar(tmp_path):
@@ -154,11 +154,15 @@ def test_make_fm_operation_mit_fehlender_datei_meldet_klar(tmp_path):
         make_fm_operation(tmp_path, dmr=None, mixer=None)
 
 
-def test_fm_im_simulator_bleibt_nur_empfang():
-    from carendmr.box.fm_operation import BoxFmOperation
+def test_fm_ohne_sendeweg_bleibt_nur_empfang():
+    from carendmr.box.fm_operation import TX_BLOCKED, BoxFmOperation, FmUnavailable
 
-    assert BoxFmOperation.tx_blocked_reason
-    assert BoxFmOperation.transmitting is False
+    fm = BoxFmOperation(SimpleNamespace(talkgroup=20), dmr=None, output=None,
+                        decoder_factory=lambda: None, receiver_factory=lambda *a, **k: None)
+    assert fm.tx_blocked_reason == TX_BLOCKED
+    assert fm.transmitting is False
+    with pytest.raises(FmUnavailable):
+        fm.start_tx()
 
 
 # --------------------------------------------------------------- Stimme
@@ -430,13 +434,21 @@ def test_testdaten_aus_pc_favoriten_und_fm_tg20(tmp_path):
     dmr = [(c.talkgroup, c.call_type) for c in service.favorites("dmr")]
     assert dmr == [(91, "group"), (9990, "private"), (262, "group"), (2623, "group")]
     assert [c.talkgroup for c in service.hotlist("dmr")] == [91, 9990, 262, 2623]
-    assert [c.talkgroup if c else None for c in service.hotlist("fm")] == [20, None, None, None]
+    assert [c.talkgroup if c else None for c in service.hotlist("fm")] == [20, 21, 9990, None]
     assert "localhost:8080" in said[0]
     # Zweiter Start: vorhandene Datei bleibt unberührt.
     path = tmp_path / "config" / "box_favorites.local.json"
     before = path.read_text(encoding="utf-8")
     assert seed_box_test_data(tmp_path, say=said.append) is False
     assert path.read_text(encoding="utf-8") == before
+    # Datei da, aber ohne FM (z. B. vom ersten Simulatorstart): nur FM ergänzen.
+    data = json.loads(before)
+    data["fm"] = {"favorites": [], "hotlist": [None] * 4}
+    path.write_text(json.dumps(data), encoding="utf-8")
+    assert seed_box_test_data(tmp_path, say=said.append) is True
+    again = BoxFavoritesService(tmp_path)
+    assert [c.talkgroup for c in again.favorites("dmr")] == [91, 9990, 262, 2623]
+    assert [c.talkgroup for c in again.favorites("fm")] == [20, 21, 9990]
     assert json.loads(before)["fm"]["favorites"][0]["name"] == "Test"
 
 
@@ -454,3 +466,145 @@ def test_testdaten_eigene_pc_favoriten_gehen_vor(tmp_path):
     service = BoxFavoritesService(tmp_path)
     assert [c.label() for c in service.favorites("dmr")] == ["Eigen (263)"]
     assert service.hotlist("dmr")[1] is None
+
+
+
+# ------------------------------------------------- FM-Senden (Testreflektor)
+def _resolver(address):
+    return lambda host, port: [(None, None, None, None, (address, 0))]
+
+
+def test_senden_nur_ins_heimnetz():
+    from carendmr.svxreflector.transmit import FmTransmitError, ensure_home_network
+
+    ensure_home_network("digifunk.local", resolve=_resolver("192.168.68.20"))
+    ensure_home_network("localhost", resolve=_resolver("127.0.0.1"))
+    with pytest.raises(FmTransmitError, match="Testreflektor"):
+        ensure_home_network("reflector.example", resolve=_resolver("93.184.216.34"))
+    with pytest.raises(FmTransmitError):
+        ensure_home_network("svx.fm-funknetz.de", resolve=_resolver("10.0.0.1"))
+
+
+def test_rahmen_mit_leisem_pegel_und_rest():
+    import numpy as np
+
+    from carendmr.svxreflector.transmit import to_frames
+
+    rest = []
+    frames = to_frames(np.full(500, 0.8, dtype="float32"), 0.5, rest)
+    assert len(frames) == 1 and len(frames[0]) == 320 and len(rest) == 180
+    assert frames[0][0] == int(np.int16(0.4 * 32767))
+    frames = to_frames(np.full(200, 4.0, dtype="float32"), 1.0, rest)   # übersteuert → begrenzt
+    assert len(frames) == 1 and max(frames[0]) == 32767 and len(rest) == 60
+
+
+class _Encoder:
+    def encode(self, frame):
+        return bytes([len(frame) % 256])
+
+
+def test_sender_sendet_nur_zwischen_start_und_stop():
+    import numpy as np
+
+    from carendmr.svxreflector.transmit import FmTransmitter
+
+    sent, flushed, ended = [], [], []
+
+    def microphone(stop, max_seconds, on_block):
+        while not stop.is_set():
+            on_block(np.zeros(320, dtype="float32"))
+            stop.wait(0.02)
+
+    tx = FmTransmitter(send_audio=sent.append, flush_audio=lambda: flushed.append(1),
+                       encoder=_Encoder(), microphone=microphone, on_end=ended.append)
+    assert not sent and not tx.active
+    tx.start()
+    time.sleep(0.15)
+    assert tx.active
+    tx.stop()
+    count = len(sent)
+    assert count >= 2 and flushed == [1] and ended == ["PTT losgelassen"]
+    time.sleep(0.05)
+    assert len(sent) == count and not tx.active
+
+
+def test_sender_zeitlimit():
+    from carendmr.svxreflector.transmit import FmTransmitter
+
+    ended = []
+    tx = FmTransmitter(send_audio=lambda b: None, flush_audio=lambda: None, encoder=_Encoder(),
+                       microphone=lambda stop, max_seconds, on_block: None,
+                       max_seconds=1, on_end=ended.append)
+    tx.start()
+    deadline = time.monotonic() + 2
+    while not ended and time.monotonic() < deadline:
+        time.sleep(0.01)
+    assert ended == ["Zeitlimit 1 Sekunden"] and tx.stopped_by_limit
+    assert not tx.active
+    tx.stop()
+
+
+class _TxReceiver:
+    def __init__(self, *a, **k):
+        from threading import Event
+        self.disconnected = Event()
+        self.sent = []
+
+    def start(self):
+        pass
+
+    def process(self, timeout):
+        threading.Event().wait(0.01)
+
+    def close(self):
+        pass
+
+    def send_audio(self, data):
+        self.sent.append(data)
+
+    def flush_audio(self):
+        self.sent.append(b"FLUSH")
+
+
+def test_box_fm_mit_sendeweg_sendet_ueber_den_empfaenger():
+    from carendmr.box.fm_operation import BoxFmOperation
+    from carendmr.svxreflector.config import FmFunknetzConfig
+
+    made = []
+
+    def factory(receiver):
+        tx = SimpleNamespace(active=False)
+        tx.start = lambda: setattr(tx, "active", True)
+        tx.stop = lambda: setattr(tx, "active", False)
+        made.append((receiver, tx))
+        return tx
+
+    config = FmFunknetzConfig(callsign="DK7EE-TEST", auth_key="k", host="h", port=5300, talkgroup=20)
+    fm = BoxFmOperation(config, dmr=None, output=None, decoder_factory=lambda: None,
+                        receiver_factory=_TxReceiver, transmitter_factory=factory)
+    assert fm.tx_blocked_reason == ""
+    fm.connect(20)
+    fm.start_tx()
+    assert fm.transmitting and made[0][0] is fm._receiver
+    fm.stop_tx()
+    assert not fm.transmitting
+    fm.start_tx()
+    fm.connect(21)              # Talkgroup-Wechsel beendet das Senden
+    assert not made[-1][1].active
+    fm.close()
+
+
+def test_make_fm_operation_sperrt_senden_ausserhalb_heimnetz(tmp_path, monkeypatch):
+    from carendmr.box import fm_operation
+    from carendmr.svxreflector import transmit
+
+    monkeypatch.setattr(transmit.socket, "getaddrinfo", _resolver("93.184.216.34"))
+    config = SimpleNamespace(host="svx.example")
+    assert fm_operation._home_transmitter_factory(config, dmr=None, native=None) is None
+    monkeypatch.setattr(transmit.socket, "getaddrinfo", _resolver("192.168.68.20"))
+    assert callable(fm_operation._home_transmitter_factory(config, dmr=None, native=None))
+
+
+def test_runner_reicht_senden_nur_mit_hardware_flag_durch():
+    assert "config_path=hw.fm_config_path, transmit=hw.fm_transmit" in RUNNER
+    assert PI_HARDWARE.fm_transmit is False

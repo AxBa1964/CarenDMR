@@ -64,7 +64,7 @@ def _is_ip(text: str) -> bool:
 def box_status(*, runner: Runner | None = None) -> BoxStatus:
     run = runner or _default_runner
     # Nur echte Adressen übernehmen: am Windows-PC (Simulator) antwortet
-    # ``hostname -I`` mit einer Fehlermeldung statt einer IP (0.2.1.360).
+    # ``hostname -I`` mit einer Fehlermeldung statt einer IP (0.2.1.362).
     ip = [token for token in run(["hostname", "-I"]).split() if _is_ip(token)]
     wifi = run(["iwgetid", "-r"])
     return BoxStatus(

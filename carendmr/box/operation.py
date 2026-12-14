@@ -146,6 +146,27 @@ class BoxOperation:
                                for b in blocks])
         return data
 
+    def stream_microphone(self, stop_event: threading.Event, max_seconds: float, block_callback) -> None:
+        """Mikrofon blockweise an ``block_callback`` (16 kHz mono, float, ohne Gain).
+
+        Für das FM-Senden gegen den Testreflektor (0.2.1.362); gleiches Mikrofon
+        wie bei DMR. Endet bei ``stop_event`` oder nach ``max_seconds``.
+        """
+        audio = self._core.audio_send_service
+        device = audio.selected_input
+        if device is None:
+            audio.microphones()
+            device = audio.selected_input
+        if device is None:
+            raise BoxOperationError("Kein Mikrofon gewählt.")
+        audio.backend.stream_input_blocks_until(
+            input_index=device.index, stop_event=stop_event,
+            max_duration_seconds=max(0.5, float(max_seconds)),
+            sample_rate=audio.SAMPLE_RATE, channels=audio.CHANNELS,
+            block_callback=lambda block: block_callback(_first_channel(block)),
+            level_callback=None,
+        )
+
     @property
     def microphone_gain(self) -> float:
         """Mikrofon-Verstärkung wie beim Senden („Mikrofon-Lautstärke (dB)“)."""
@@ -487,3 +508,11 @@ def run_box_operation(
         operation.close()
         say("Betrieb beendet.")
     return 0
+
+
+def _first_channel(block):
+    """Erster Kanal eines Eingangsblocks als flaches float-Array."""
+    import numpy as np
+
+    data = np.asarray(block, dtype="float32")
+    return data.reshape(len(data), -1)[:, 0] if data.ndim > 1 else data

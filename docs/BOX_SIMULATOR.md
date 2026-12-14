@@ -1,6 +1,6 @@
 # CarenDMR-Box-Simulator (PC)
 
-Stand 0.2.1.360 (14.12.2026). Mit dem Simulator lässt sich die Bedienung der
+Stand 0.2.1.362 (14.12.2026). Mit dem Simulator lässt sich die Bedienung der
 CarenDMR-Box am Windows-PC testen, ohne Box-Hardware. Er startet **denselben
 Box-Code wie auf dem Pi** (`run_box_keypad`), ersetzt wird nur die Hardware-Schicht
 (`carendmr/box/hardware.py`):
@@ -47,10 +47,11 @@ Fehlt `config\box_favorites.local.json`, legt der Simulator sie einmal an:
 
 - **DMR:** die Favoriten des PC-Clients (`config\favorites.local.json`, sonst die Vorgabe
   91, 9990 Papagei privat, 262, 2623), die ersten vier auf den Plätzen 1–4.
-- **FM:** TG 20 „Test“ auf Platz 1 (Test-Talkgroup des eigenen Testreflektors).
+- **FM:** TG 20 „Test“, 21 „Test 2“, 9990 „Papagei“ auf den Plätzen 1–3. Das passiert auch,
+  wenn die Datei schon da ist, aber noch keine FM-Favoriten hat.
 - **YSF:** braucht nichts, ohne eigene Datei gelten 26200 Raum 63 (Platz 1) und Raum 99 Echo (Platz 2).
 
-Eine vorhandene Datei bleibt unberührt. Neu anlegen lassen: Datei löschen und den
+Vorhandene Favoriten bleiben unberührt. Neu anlegen lassen: Datei löschen und den
 Simulator neu starten. Ändern geht wie an der Box über die Web-Verwaltung
 (http://localhost:8080, „Talkgroups“, auch „Aus BrandMeister übernehmen“).
 
@@ -65,7 +66,7 @@ Simulator neu starten. Ändern geht wie an der Box über die Web-Verwaltung
   X = X, K oder Enter = großer Kreis, Leertaste = PTT (halten).
 - Das Protokoll rechts zeigt jede Ansage als Text (🔊) und Warnungen der Box.
 
-## FM-Funknetz im Simulator (CarenFM, nur Empfang)
+## FM im Simulator: Testreflektor mit Senden
 
 ```powershell
 cd C:\ABDevelop\CarenDMR
@@ -74,18 +75,26 @@ cd C:\ABDevelop\CarenDMR
 
 `--fm` stellt das zweite Netz auf FM (X doppelt wechselt DMR ↔ FM). Als Zugang nimmt
 er standardmäßig den eigenen Testreflektor `config\fm_testreflektor.local.json`
-(digifunk.local:5300, TG 20, siehe `docs/FM_TESTREFLEKTOR.md`). Wenn diese Datei fehlt,
-nimmt er `config\fm_funknetz.local.json`. Eine andere Datei geht mit `--fm-config`:
+(digifunk.local:5300, siehe `docs/FM_TESTREFLEKTOR.md`). Wenn diese Datei fehlt, nimmt er
+`config\fm_funknetz.local.json`. Eine andere Datei geht mit `--fm-config`.
 
-```powershell
-cd C:\ABDevelop\CarenDMR
-.\start_box_sim.bat --fm-config config\fm_funknetz.local.json
-```
+**Senden (PTT) nur gegen den Testreflektor:** Der Simulator sendet in FM nur, wenn der
+Reflektor im Heimnetz liegt (private Adresse oder localhost). Gegen fm-funknetz.de und jede
+öffentliche Adresse bleibt FM nur Empfang, wie auf der echten Box. Auch dann gelten die
+Vorgaben des Funknetzes:
 
-Die Box sendet im FM-Netz nicht. PTT sagt dort „Senden im FM-Funknetz ist noch nicht
-freigegeben“. Damit hält der Simulator die Vorgaben des Funknetzes ein: kein VOX, kein
-Selbstauftasten. Für Opus braucht Windows `libopus-0.dll` (MSYS2,
-`C:\msys64\ucrt64\bin`), wie bei `--fm-listen`.
+- Gesendet wird nur, solange PTT gedrückt ist. Es gibt kein VOX und kein Selbstauftasten.
+- Ein Durchgang dauert höchstens 120 Sekunden.
+- Der Pegel liegt 6 dB unter der DMR-Mikrofonverstärkung („Mikrofon-Lautstärke (dB)“).
+
+**Talkgroups:** Der SvxReflector legt eine TG beim ersten Gebrauch selbst an. Am Reflektor
+muss dafür nichts eingestellt werden. Die Testdaten belegen die FM-Plätze 1–3 mit TG 20
+„Test“, TG 21 „Test 2“ und TG 9990 „Papagei“ (Echo-Station auf dem Pi, kommt mit dem
+Testreflektor). Die eigene Sendung schickt der Reflektor nicht an den Sender zurück. Zum
+Selbsthören braucht es deshalb den Papagei oder eine zweite Station
+(`--fm-listen --fm-config …` mit DK7EE-SENDER).
+
+Für Opus braucht Windows `libopus-0.dll` (MSYS2, `C:\msys64\ucrt64\bin`), wie bei `--fm-listen`.
 
 ## Stimme wie auf der Box (optional)
 
@@ -113,4 +122,4 @@ Ohne Piper spricht die Windows-Sprachausgabe (deutsche Stimme, falls installiert
 - Die DigiFunk-Simulation kommt später, getrennt davon.
 
 Code: `carendmr/box/simulator/` (Brücke `hardware.py`, Stimmen `voice.py`, Fenster
-`window.py`, Start `run.py`), Tests `tests/test_box_simulator_021360.py`.
+`window.py`, Start `run.py`), Tests `tests/test_box_simulator_021362.py`.

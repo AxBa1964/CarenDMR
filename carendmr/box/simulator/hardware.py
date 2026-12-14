@@ -192,6 +192,8 @@ def build_sim_hardware(project_root: Path, bridge: SimBridge, *,
         self_update=False,
         second_network=second_network,
         fm_config_path=fm_config_path,
+        # Senden nur, wenn der FM-Reflektor im Heimnetz liegt (Prüfung beim Aufbau).
+        fm_transmit=fm_config_path is not None,
         stop_event=bridge.stop_event,
         on_started=bridge.started,
     )
