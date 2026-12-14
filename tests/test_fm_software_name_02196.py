@@ -1,4 +1,4 @@
-"""0.2.1.96: Software-Kennung „CarenFM“ (seit 0.2.1.364 fest)."""
+"""0.2.1.96: Software-Kennung „CarenFM“ (seit 0.2.1.367 fest)."""
 from __future__ import annotations
 
 import json
@@ -27,7 +27,7 @@ def test_default_software_name_is_carenfm(tmp_path):
 
 @pytest.mark.parametrize("name", ["CarenDMR", "SvxLink", "", "X" * 33])
 def test_file_software_name_is_ignored(tmp_path, name):
-    _write(tmp_path, software_name=name)  # 0.2.1.364: fest CarenFM
+    _write(tmp_path, software_name=name)  # 0.2.1.367: fest CarenFM
     assert load_fm_config(tmp_path).software_name == "CarenFM"
 
 

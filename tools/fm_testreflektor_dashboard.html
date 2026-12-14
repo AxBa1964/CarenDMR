@@ -78,6 +78,19 @@
     </table>
   </section>
 
+  <section class="wide" aria-labelledby="h-passes">
+    <h2 id="h-passes">Durchgänge – Pegel und Verhalten am Reflektor</h2>
+    <p class="muted">Jede Sendung, die beim Reflektor ankommt: Opus dekodiert, Spitze = 20·log10(max|x|/32768),
+      Mittel = RMS, beides in dBFS. <a href="/api/durchgaenge.csv">Als CSV herunterladen</a></p>
+    <div class="scroll">
+    <table>
+      <thead><tr><th>Zeit</th><th>Station</th><th>TG</th><th>Dauer</th><th>Pakete</th><th>verloren</th>
+        <th>Spitze dBFS</th><th>Mittel dBFS</th><th>Ende</th><th>Hinweise</th></tr></thead>
+      <tbody id="passes"></tbody>
+    </table>
+    </div>
+  </section>
+
   <section class="wide" aria-labelledby="h-wire">
     <h2 id="h-wire">Leitung – was zwischen Stationen und Reflektor läuft</h2>
     <p class="muted"><span id="wire-status">–</span> · <span id="wire-counters"></span>
@@ -145,7 +158,19 @@ function render(state) {
   $("log").textContent = state.log.length ? state.log.join("\n") : "Log nicht lesbar oder leer.";
 }
 
+const db = (v) => v === null || v === undefined ? "–" : v.toFixed(1).replace(".", ",");
+function renderPasses(passes) {
+  $("passes").innerHTML = passes.length ? passes.slice(0, 100).map((x) => `<tr>
+      <td class="num">${clock(x.start)}</td><td class="call">${esc(x.station)}</td><td class="num">${x.tg || "–"}</td>
+      <td class="num">${secs(x.seconds)}</td><td class="num">${x.packets}</td><td class="num">${x.lost}</td>
+      <td class="num">${db(x.peak_dbfs)}</td><td class="num">${db(x.mean_dbfs)}</td>
+      <td>${x.end === "FlushSamples" ? "<span class='badge on'>sauber</span>" : "<span class='badge warn'>ohne Flush</span>"}</td>
+      <td>${x.notes.length ? x.notes.map(esc).join(", ") : "–"}</td></tr>`).join("")
+    : "<tr><td colspan='10' class='empty'>Noch keine Sendung gemessen.</td></tr>";
+}
+
 function renderWire(wire) {
+  renderPasses(wire.passes || []);
   $("wire-status").textContent = "Mitschnitt: " + wire.status;
   const c = wire.counters || {};
   $("wire-counters").textContent = Object.keys(c).length

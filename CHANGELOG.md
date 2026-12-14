@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1.364 – FM-Funknetz: höchstens 30 Monitor-TGs, Software-Name fest CarenFM
+## 0.2.1.367 – FM-Funknetz: höchstens 30 Monitor-TGs, Software-Name fest CarenFM
 
 - **Wunsch Axel 14.12.** (Vorgaben des FM-Funknetzes für Apps): Es werden höchstens **30 Talkgroups
   mitgehört** (TgMonitor). Mehr Einträge in `fm_funknetz.local.json` werden mit Klartext abgelehnt
@@ -10,8 +10,21 @@
   die Kennung nur noch als Text. Ein anderer Eintrag `software_name` in der Datei wird ignoriert; Namen anderer
   Programme bleiben gesperrt.
 - Box und DigiFunk: kein Bedienunterschied (FM in der Box ausgeblendet, nur Empfang). `box-stabil` unverändert.
-- Tests `tests/test_fm_monitor_grenze_021364.py`, angepasst `test_fm_software_name_02196.py`,
-  `test_box_fm_page_021100.py`. Nummer 0.2.1.363 bleibt für den Box-Simulator (PR 9) frei.
+- Tests `tests/test_fm_monitor_grenze_021367.py`, angepasst `test_fm_software_name_02196.py`,
+  `test_box_fm_page_021100.py`. Ursprünglich als 0.2.1.364 vorbereitet.
+
+## 0.2.1.366 – FM-Testreflektor: Pegel und Verhalten je Durchgang, Prüfprotokoll für Jens
+
+- **Axel 14.12. („1 - 4 umsetzen“), Reflektor-Seite:** Neue Dashboard-Tabelle „Durchgänge“ – jede beim Reflektor
+  ankommende Sendung mit Station, TG, Dauer, Paketen, verlorenen Paketen, Spitze und Mittel in dBFS (Opus dekodiert,
+  gleiche Definition wie der Simulator), Ende (sauber mit FlushSamples / ohne) und Hinweisen (länger als 120 s,
+  Verluste, Übersteuerung, sehr leise). CSV-Export `/api/durchgaenge.csv` für das Prüfprotokoll.
+- Referenzstation mit Original-SvxLink: Benutzer `DK7EE-REF` in der Reflektor-Vorlage, Anleitung in
+  `docs/FM_TESTREFLEKTOR.md`. Zielpegel nennt Jens, nichts angenommen.
+- Neu `docs/FM_PRUEFPROTOKOLL.md`: Vorlage mit 13 Prüfpunkten (Kennung, Anmeldung, nur PTT, PTT-Ende, 120 s,
+  schneller PTT-Wechsel, Netzabbruch, 30 Monitor-TGs, nur TG 20, Pegel, Klang, Reflektor-Log, nur offizielle
+  Schnittstellen), Pegeltabelle und Anlagen; Client-Werte kommen aus 0.2.1.365.
+- Tests: `tests/test_fm_testreflektor_pegel_021366.py` (u. a. echter Opus-Sinus gegen die Definition).
 
 ## 0.2.1.363 – Box-Simulator am PC (Box-Bedienung ohne Hardware testen)
 

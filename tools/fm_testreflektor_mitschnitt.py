@@ -10,6 +10,7 @@ Nur Python-Standardbibliothek. Wird vom Dashboard benutzt.
 from __future__ import annotations
 
 import json
+import math
 import socket
 import struct
 import threading
@@ -20,6 +21,25 @@ from dataclasses import dataclass, field
 REFLECTOR_PORT = 5300
 MAX_LINES = 300
 MAX_FRAME = 32768
+MAX_PASSES = 200
+BURST_IDLE_SECONDS = 1.0  # so lange ohne Audio = Durchgang vorbei (ohne FlushSamples)
+TX_LIMIT_SECONDS = 120.0  # Vorgabe Sendezeitlimit
+
+
+def dbfs(value: float) -> float | None:
+    """Pegel relativ zu Vollaussteuerung int16 (32768); None bei Stille."""
+    if value <= 0:
+        return None
+    return round(20 * math.log10(value / 32768.0), 1)
+
+
+def default_decoder_factory():
+    """Opus-Decoder (libopus per ctypes) oder None, wenn Opus fehlt."""
+    try:
+        from carendmr.svxreflector.opus import OpusDecoder
+        return OpusDecoder(16000)
+    except Exception:  # noqa: BLE001 - ohne Opus nur ohne Pegel
+        return None
 
 TCP_NAMES = {
     1: "Heartbeat", 5: "ProtoVer", 6: "ProtoVerDowngrade", 10: "AuthChallenge",
@@ -129,14 +149,65 @@ class AudioBurst:
     start: float = 0.0
     last: float = 0.0
     line: dict = field(default_factory=dict)
+    lost: int = 0
+    talkgroup: int = 0
+    decoder: object = None
+    peak: int = 0
+    sum_squares: float = 0.0
+    samples: int = 0
+    decode_errors: int = 0
+
+    def measure(self, opus: bytes) -> None:
+        if self.decoder is None:
+            return
+        try:
+            pcm = self.decoder.decode(opus)
+        except Exception:  # noqa: BLE001
+            self.decode_errors += 1
+            return
+        if pcm:
+            self.peak = max(self.peak, max(abs(x) for x in pcm))
+            self.sum_squares += sum(x * x for x in pcm)
+            self.samples += len(pcm)
+
+    def summary(self, ended: str) -> dict:
+        seconds = round(self.last - self.start + 0.02, 2)
+        rms = math.sqrt(self.sum_squares / self.samples) if self.samples else 0.0
+        notes = []
+        if seconds > TX_LIMIT_SECONDS + 1:
+            notes.append(f"länger als {TX_LIMIT_SECONDS:.0f} s")
+        if self.lost:
+            notes.append(f"{self.lost} Pakete verloren")
+        if ended != "FlushSamples":
+            notes.append("Ende ohne FlushSamples")
+        peak = dbfs(self.peak) if self.samples else None
+        mean = dbfs(rms) if self.samples else None
+        if peak is not None and peak >= -0.5:
+            notes.append("Übersteuerung")
+        if mean is not None and mean < -50:
+            notes.append("sehr leise")
+        if self.decoder is None:
+            notes.append("ohne Pegel (Opus fehlt)")
+        if self.decode_errors:
+            notes.append(f"{self.decode_errors} Dekodierfehler")
+        return {
+            "start": self.start, "station": self.station, "tg": self.talkgroup,
+            "seconds": seconds, "packets": self.packets, "lost": self.lost,
+            "first_seq": self.first_seq, "last_seq": self.last_seq,
+            "peak_dbfs": peak, "mean_dbfs": mean, "end": ended,
+            "notes": notes,
+        }
 
 
 class Monitor:
     """Sammelt die Leitungs-Zeilen (thread-sicher)."""
 
-    def __init__(self, on_change=lambda: None) -> None:
+    def __init__(self, on_change=lambda: None, decoder_factory=default_decoder_factory) -> None:
         self.lock = threading.Lock()
         self.lines: deque[dict] = deque(maxlen=MAX_LINES)
+        self.passes: deque[dict] = deque(maxlen=MAX_PASSES)
+        self._decoder_factory = decoder_factory
+        self._tg_by_callsign: dict[str, int] = {}
         self.status = "aus"
         self.counters = {"tcp_in": 0, "tcp_out": 0, "udp_in": 0, "udp_out": 0}
         self._on_change = on_change
@@ -214,6 +285,10 @@ class Monitor:
         name, text, fields = decode_tcp(message)
         if name == "AuthResponse" and inbound:
             self._callsign_by_addr[client] = fields.get("callsign", "?")
+        if name == "SelectTG" and inbound and client in self._callsign_by_addr:
+            self._tg_by_callsign[self._callsign_by_addr[client]] = fields.get("tg", 0)
+        if name == "TalkerStart" and not inbound and fields.get("callsign"):
+            self._tg_by_callsign[fields["callsign"]] = fields.get("tg", 0)
         if name == "ServerInfo" and not inbound and "client_id" in fields:
             callsign = self._callsign_by_addr.get(client)
             if callsign:
@@ -237,22 +312,60 @@ class Monitor:
             direction = "rein" if inbound else "raus"
             name = UDP_NAMES.get(msg_type, f"Typ {msg_type}")
             key = (client, direction)
+            self._close_idle(when)
             if msg_type == 101:
                 burst = self._bursts.get(key)
-                if burst is None or when - burst.last > 1.0:
+                if burst is None:
                     burst = AudioBurst(station, direction, seq, seq, 0, 0, when, when)
                     burst.line = self._add(when, "UDP", direction, station, "Audio", "", 0)
+                    burst.talkgroup = self._tg_by_callsign.get(station, 0)
+                    if inbound:
+                        burst.decoder = self._decoder_factory()
                     self._bursts[key] = burst
+                elif burst.packets:
+                    gap = (seq - burst.last_seq - 1) & 0xFFFF
+                    if gap < 0x8000:
+                        burst.lost += gap
                 burst.packets += 1
                 burst.last_seq = seq
                 burst.bytes_total += len(payload)
                 burst.last = when
+                if inbound and len(payload) >= 8:
+                    length = struct.unpack(">H", payload[6:8])[0]
+                    burst.measure(payload[8:8 + length])
                 self._update_burst(burst)
             else:
                 if msg_type == 102 and key in self._bursts:
-                    self._update_burst(self._bursts.pop(key), done=True)
+                    self._end_burst(key, "FlushSamples")
                 self._add(when, "UDP", direction, station, name, f"seq={seq}", len(payload))
         self._on_change()
+
+    def _end_burst(self, key: tuple, ended: str) -> None:
+        burst = self._bursts.pop(key)
+        self._update_burst(burst, done=True)
+        if burst.direction == "rein":
+            summary = burst.summary(ended)
+            self.passes.appendleft(summary)
+            levels = ""
+            if summary["peak_dbfs"] is not None:
+                levels = f", Spitze {summary['peak_dbfs']} dBFS, Mittel {summary['mean_dbfs']} dBFS".replace(".", ",")
+            burst.line["text"] += levels
+        close = getattr(burst.decoder, "close", None)
+        if close:
+            close()
+
+    def _close_idle(self, now: float) -> None:
+        for key in [k for k, b in self._bursts.items() if now - b.last > BURST_IDLE_SECONDS]:
+            self._end_burst(key, "ohne FlushSamples")
+
+    def tick(self, now: float | None = None) -> None:
+        """Durchgänge ohne FlushSamples nach einer Sekunde Ruhe abschließen."""
+        with self.lock:
+            before = len(self._bursts)
+            self._close_idle(time.time() if now is None else now)
+            changed = len(self._bursts) != before
+        if changed:
+            self._on_change()
 
     @staticmethod
     def _update_burst(burst: AudioBurst, done: bool = False) -> None:
@@ -267,7 +380,23 @@ class Monitor:
 
     def snapshot(self) -> dict:
         with self.lock:
-            return {"status": self.status, "counters": dict(self.counters), "lines": [dict(l) for l in self.lines]}
+            return {"status": self.status, "counters": dict(self.counters),
+                    "lines": [dict(l) for l in self.lines], "passes": [dict(x) for x in self.passes]}
+
+    def passes_csv(self) -> str:
+        """Durchgänge als CSV (Semikolon, deutsches Komma) für das Prüfprotokoll."""
+        rows = ["Zeit;Station;TG;Dauer s;Pakete;verloren;Spitze dBFS;Mittel dBFS;Ende;Hinweise"]
+        with self.lock:
+            passes = list(self.passes)
+        for x in reversed(passes):
+            def num(v):
+                return "" if v is None else str(v).replace(".", ",")
+            rows.append(";".join([
+                time.strftime("%Y-%m-%d %H:%M:%S", time.localtime(x["start"])), x["station"], str(x["tg"]),
+                num(x["seconds"]), str(x["packets"]), str(x["lost"]), num(x["peak_dbfs"]),
+                num(x["mean_dbfs"]), x["end"], ", ".join(x["notes"]),
+            ]))
+        return "\n".join(rows) + "\n"
 
 
 # --------------------------------------------------------- Mitschnitt
@@ -332,6 +461,7 @@ def capture(monitor: Monitor, stop: threading.Event, port: int = REFLECTOR_PORT)
             try:
                 frame, address = sock.recvfrom(65535)
             except socket.timeout:
+                monitor.tick()
                 continue
             ifname, pkttype = address[0], address[2]
             if ifname == "lo" and pkttype == PACKET_OUTGOING:

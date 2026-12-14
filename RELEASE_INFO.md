@@ -1,6 +1,10 @@
-# CarenDMR 0.2.1.364
+# CarenDMR 0.2.1.367
 
 FM-Funknetz: höchstens 30 mitgehörte Talkgroups, Software-Kennung fest CarenFM (auf der Box-Web-Seite nicht mehr änderbar).
+
+Aus 0.2.1.366:
+
+FM-Testreflektor: Pegel und Verhalten je Durchgang im Dashboard (mit CSV), Prüfprotokoll-Vorlage für die Freigabe im FM-Funknetz.
 
 Aus 0.2.1.363:
 

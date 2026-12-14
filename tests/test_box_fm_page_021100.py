@@ -95,7 +95,7 @@ def test_fm_connection_test_uses_injected(tmp_path):
 
 
 def test_fm_software_name_is_fixed(tmp_path):
-    # 0.2.1.364: kein Eingabefeld mehr, ein untergeschobener Formularwert zählt nicht.
+    # 0.2.1.367: kein Eingabefeld mehr, ein untergeschobener Formularwert zählt nicht.
     app, token = _app(tmp_path)
     csrf = _csrf(app, token)
     page = app.handle(Request("POST", "/fm", {
