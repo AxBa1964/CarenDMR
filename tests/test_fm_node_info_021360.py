@@ -1,4 +1,4 @@
-"""0.2.1.357: Nodeinfo nach der SvxLink-Vorlage, Quellen nur SvxLink."""
+"""0.2.1.360: Nodeinfo nach der SvxLink-Vorlage, Quellen nur SvxLink."""
 import json
 from pathlib import Path
 

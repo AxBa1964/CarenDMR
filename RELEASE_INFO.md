@@ -1,6 +1,10 @@
-# CarenDMR 0.2.1.357
+# CarenDMR 0.2.1.360
 
 FM-Funknetz: Die Anmeldung meldet die Stationsdaten jetzt in der Form, die das Original-SvxLink vorsieht.
+
+Aus 0.2.1.359:
+
+FM-Funknetz: Dashboard für den eigenen Testreflektor – wer spricht, wer hört, verbundene Stationen, Last Heard, Log.
 
 Aus 0.2.1.356:
 

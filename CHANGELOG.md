@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1.357 – FM-Funknetz: Nodeinfo nach SvxLink-Vorlage, Quellen nur SvxLink
+## 0.2.1.360 – FM-Funknetz: Nodeinfo nach SvxLink-Vorlage, Quellen nur SvxLink
 
 - **Wunsch Axel 14.12.** (Vorgaben des FM-Funknetzes für Apps): Die Nodeinfo folgt jetzt der Vorlage
   `node_info.json` des Original-SvxLink: `sw` (CarenFM), `swVer`, `nodeClass` (`hotspot`), `sysop`
@@ -10,7 +10,20 @@
 - Quellenangaben (`carendmr/svxreflector/__init__.py`, `docs/FM_FUNKNETZ.md`, Box-Konzept) nennen nur
   noch das Original-SvxLink als Grundlage.
 - Box und DigiFunk: kein Bedienunterschied (FM in der Box weiterhin ausgeblendet, nur Empfang).
-- Test `tests/test_fm_node_info_021357.py`.
+- Test `tests/test_fm_node_info_021360.py`.
+
+## 0.2.1.359 – FM: Dashboard für den eigenen Testreflektor
+
+- **Wunsch Axel 14.12.:** Wie bei anderen Reflektoren zeigt eine Webseite, was im Testreflektor passiert:
+  `http://digifunk.local:8096/`. Oben „Jetzt“: wer spricht (Eingang) auf welcher TG und wer den Ton bekommt
+  (Ausgang). Dazu verbundene Stationen (TG, Mithör-TGs, Software, Protokoll, Nodeinfo), „Zuletzt gehört“ mit
+  Dauer und Hörern, Ereignisse (verbunden, getrennt, TG-Wechsel, spricht, fertig) und die letzten Log-Zeilen.
+- Datenquellen nur lokal: Status-Schnittstelle des svxreflector (8095) und `/var/log/svxreflector`; der Browser
+  wird per Server-Sent Events sofort aktualisiert. Nur Python-Standardbibliothek
+  (`tools/fm_testreflektor_dashboard.py` mit `.html`).
+- Das Einrichtungsskript legt den Dienst `carendmr-fm-dashboard` an (Port 8096, Portprüfung), das
+  Entfernen-Skript nimmt ihn wieder weg. DigiFunk- und Box-Code unverändert.
+- Tests: `tests/test_fm_testreflektor_dashboard_021359.py`.
 
 ## 0.2.1.356 – FM: Empfangstest gegen den eigenen Testreflektor bestanden
 
