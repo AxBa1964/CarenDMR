@@ -1,6 +1,14 @@
 # CarenDMR.box – Raspberry Pi einrichten und Codec messen
 
-Stand 0.2.1.93. Ziel dieses Schritts: Auf dem Raspberry Pi 4 läuft der
+Stand 0.2.1.93, Ton-Abschnitte aktualisiert 14.12.2026 (0.2.1.346).
+
+> **Ton seit 01.12.2026 über I2S** (Verstärker MAX98357A + Mikrofon INMP441 an der
+> GPIO-Leiste, Overlay `googlevoicehat-soundcard`, Karte `sndrpigooglevoi`).
+> Die Box hat **keine USB-Soundkarte** mehr. Verdrahtung und Overlay:
+> `hardware/box/VERDRAHTUNG_PI4B.md`. Die USB-Soundkarte steht hier nur noch als
+> Rückfall für einen Versuchsaufbau. Bekannte Stolpersteine: Abschnitt 13.
+
+Ziel dieses Schritts: Auf dem Raspberry Pi 4 läuft der
 Sprach-Codec, und die Messung zeigt, wie viel Reserve bleibt. Konzept:
 `docs/CARENDMR_BOX_KONZEPT.md`.
 
@@ -77,27 +85,36 @@ Bewertung (Kodieren + Dekodieren, 99-%-Wert, Anteil am 20-ms-Rahmen):
 
 Bitte die komplette Ausgabe zurückmelden; sie kommt ins Konzept.
 
-## 6. Soundkarte und Mikrofon prüfen
+## 6. Ton und Mikrofon prüfen (I2S)
 
-UGREEN-Soundkarte einstecken, Kapsel an die rote Buchse, Kopfhörer oder
-Verstärker an die grüne.
+Verstärker, Lautsprecher und INMP441 nach `hardware/box/VERDRAHTUNG_PI4B.md`
+anschließen. In `/boot/firmware/config.txt` die Zeile
+`dtoverlay=googlevoicehat-soundcard` eintragen und neu starten. Dann:
 
 ```bash
-lsusb
-arecord -l
 aplay -l
-arecord -D plughw:CARD=Device,DEV=0 -f S16_LE -r 8000 -c 1 -d 5 probe.wav
-aplay -D plughw:CARD=Device,DEV=0 probe.wav
+arecord -l
+arecord -D plughw:CARD=sndrpigooglevoi,DEV=0 -c 2 -r 48000 -f S32_LE -d 5 -V stereo /tmp/mic.wav
+aplay -D plughw:CARD=sndrpigooglevoi,DEV=0 /tmp/mic.wav
 ```
 
-Der Kartenname (`Device`) steht in der Ausgabe von `arecord -l`; weicht er ab,
-den dort genannten Namen einsetzen. Die Aufnahme `probe.wav` (8 kHz, mono)
-taugt auch als Testsignal für `--wav`.
+Beide Listen müssen die Karte `sndrpigooglevoi` zeigen. **Die Kartennummer davor
+(`card 1`, `card 2` …) ist nicht fest** – sie hängt davon ab, welche Karten (HDMI)
+der Pi beim Start zuerst meldet. Überall den **Namen** verwenden, nie die Nummer
+(siehe Abschnitt 13). Die Stimme ist nur links zu hören (L/R auf Masse), der
+Rohpegel ist leise; die Box hebt ihn mit „Mikrofon-Lautstärke (dB)“ an.
+
+Ohne CarenDMR alles auf einmal prüfen: `.venv/bin/python main.py --box-selftest`
+(1 Lautsprecher, 2 Mikrofon, 3 Tasten, 4 Vibration; Dienst vorher stoppen).
+
+*Rückfall Versuchsaufbau mit USB-Soundkarte (nicht in der gebauten Box):* Karte
+einstecken, `arecord -l` zeigt ihren Namen (z. B. `Device`), Test mit
+`arecord -D plughw:CARD=Device,DEV=0 -f S16_LE -r 8000 -c 1 -d 5 probe.wav`.
 
 ## 7. DMR funken (Papagei-Test)
 
-Audiogeräte einmal in der Web-Verwaltung wählen (USB-Soundkarte als Mikrofon und
-Lautsprecher), dann:
+Audiogeräte einmal in der Web-Verwaltung wählen (Karte `sndrpigooglevoi` als
+Mikrofon und Lautsprecher), dann:
 
 ```bash
 cd ~/CarenDMR
@@ -153,7 +170,7 @@ git pull
     (`carendmr-box.local:8080` und die IP) – praktisch ohne Blick auf den Bildschirm.
 - Beenden mit **Strg+C**.
 
-Audiogeräte vorher einmal in der Web-Verwaltung wählen (USB-Soundkarte). `--box`
+Audiogeräte vorher einmal in der Web-Verwaltung wählen (Karte `sndrpigooglevoi`). `--box`
 und `--box-keypad` nicht gleichzeitig laufen lassen (die Soundkarte kann nur ein
 Programm öffnen).
 
@@ -183,58 +200,38 @@ eintragen:
 Fehlt Piper oder das Modell, spricht die Box automatisch mit espeak-ng weiter –
 sie fällt nie stumm aus.
 
-### 8.4 Ansage UND Empfang gleichzeitig: ALSA-dmix einrichten (wichtig)
+### 8.4 Ansage und Empfang gleichzeitig (`/etc/asound.conf`)
 
-Der Empfang hält die USB-Soundkarte offen, solange die Box verbunden ist. ALSA
-lässt pro Karte aber nur **ein** Programm gleichzeitig – deshalb kann die Ansage
-nicht spielen, während der Empfang läuft (Fehler „AlsaOpen failed"). Lösung:
-**dmix** mischt mehrere Tonquellen auf eine Karte.
+**Seit 0.2.1.143 ist kein dmix mehr nötig:** Empfang und Ansagen laufen über einen
+gemeinsamen Tonstrom der Box-Software. In der Web-Verwaltung (Audio) einfach die
+Karte `sndrpigooglevoi` als Lautsprecher **und** Mikrofon wählen. Eine neue Box
+braucht **keine** `/etc/asound.conf`.
 
-1. USB-Soundkarte und ihre Kartennummer finden:
+**Ältere Boxen** haben noch eine `/etc/asound.conf` aus der Zeit der USB-Soundkarte
+(dmix/dsnoop mit fester Kartennummer `hw:1,0`). Das geht schief, sobald die
+Kartennummer wandert – genau das ist am 14.12.2026 auf Carens Box passiert:
+Die voiceHAT-Karte war nach einem Neustart `card 2`, `hw:1,0` war HDMI, die
+Startansage blieb stumm. Prüfen:
 
-   ```bash
-   aplay -l
-   ```
-   Beispielzeile: `card 1: Device [USB Audio Device], device 0: ...` → Kartennummer **1**.
+```bash
+cat /etc/asound.conf
+aplay -l
+```
 
-2. ALSA-Konfiguration anlegen (Kartennummer `1` ggf. ersetzen):
+Steht dort eine Nummer, durch den **Kartennamen** ersetzen und neu starten:
 
-   ```bash
-   sudo tee /etc/asound.conf >/dev/null <<'CONF'
-   pcm.!default {
-       type asym
-       playback.pcm "plug:dmixer"
-       capture.pcm  "plug:dsnooper"
-   }
-   pcm.dmixer {
-       type dmix
-       ipc_key 2048
-       slave { pcm "hw:1,0"; rate 48000; channels 2 }
-   }
-   pcm.dsnooper {
-       type dsnoop
-       ipc_key 2049
-       slave { pcm "hw:1,0"; rate 48000; channels 1 }
-   }
-   ctl.!default { type hw; card 1 }
-   CONF
-   ```
+- `pcm "hw:1,0"` → `pcm "hw:CARD=sndrpigooglevoi,DEV=0"`
+- `card 1` → `card sndrpigooglevoi`
 
-3. In der Web-Verwaltung (Audio) als **Lautsprecher** und **Mikrofon** jeweils den
-   Eintrag **„default"** wählen und speichern. Dann laufen Empfang, Senden und
-   Ansagen alle über dmix und teilen sich die Karte.
+```bash
+sudo cp /etc/asound.conf /etc/asound.conf.bak
+sudo sed -i 's/"hw:1,0"/"hw:CARD=sndrpigooglevoi,DEV=0"/g; s/card 1\b/card sndrpigooglevoi/' /etc/asound.conf
+sudo reboot
+```
 
-4. Testen:
-
-   ```bash
-   cd ~/CarenDMR
-   git pull
-   .venv/bin/python main.py --box-keypad
-   ```
-
-Die Box sagt „Box bereit" (noch vor dem Verbinden) und spricht danach auch während
-des Empfangs. Kommt der Ton verzerrt oder gar nicht, Kartennummer in `/etc/asound.conf`
-prüfen (`aplay -l`) und ob „default" in der Audio-Seite gewählt ist.
+Danach in der Web-Verwaltung (Audio) prüfen, dass Lautsprecher und Mikrofon
+gewählt sind, Probeton abspielen und Papagei 9990 testen. Die Box sagt nach dem
+Start „Box bereit. Tasten sind aktiv.“ (Protokoll: `~/CarenDMR/logs/box_keypad.log`).
 
 ## 9. Autostart beim Booten (systemd-Dienst)
 
@@ -425,3 +422,17 @@ Fehlersuche: Sagt die Box „Fernwartung konnte nicht starten“, steht der Grun
 Log (`logs/box_keypad.log` oder `journalctl -u carendmr-box`). Häufig: nicht
 angemeldet (`sudo tailscale up` erneut) oder sudo-Regel fehlt (Installskript
 erneut ausführen).
+
+## 13. Bekannte Stolpersteine (Stand 14.12.2026)
+
+Gesammelt bei der Vorbereitung der Übergabe an Caren (15.12.2026):
+
+| Zeichen | Ursache | Abhilfe |
+|---|---|---|
+| Keine Startansage nach Neustart, Box sonst bereit | `/etc/asound.conf` zeigt auf eine Kartennummer (`hw:1,0`), die voiceHAT-Karte ist aber z. B. `card 2` | Kartenname statt Nummer, Abschnitt 8.4 |
+| Anmeldung bei BrandMeister klappt nicht (14.12.2026 auf Carens Box) | in der Web-Verwaltung stand eine **9-stellige** ID (Box war noch auf 0.2.1.213); gelöst mit der **7-stelligen DMR-ID** des Rufzeichens | DMR-Station → DMR-ID (7 Stellen) eintragen, „Verbindung testen“ |
+| Box zeigt alte Version oder „nicht auf box-stabil“ | Box steht nach einem Test noch auf `main` | `main.py --box-zweig stabil` (Handbuch, Abschnitt 11) |
+
+Freigegeben für Caren: **0.2.1.345** (14.12.2026, Zweig `box-stabil`, per
+`tools/box_freigeben.py`). Abnahme vor der Übergabe:
+`docs/CARENDMR_BOX_ABNAHME.md`.

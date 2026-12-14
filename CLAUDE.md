@@ -6,6 +6,9 @@ Projektwissen für Claude Code. Der offene Stand und die nächsten Schritte steh
 gehört in den CHANGELOG. Der Abschnitt „Zurückgestellt“ am Ende beider Listen wird bei
 „offene Punkte“/„nächste Schritte“ nicht aufgezählt (nur die Anzahl nennen), sondern erst auf
 ausdrückliche Nachfrage behandelt (Nutzer-Entscheidung 06.12.2026).
+Welche Doku zu welchem Baustein (Box, DigiFunk, PC-Client, Kern) gehört, steht in
+`docs/DOKU_UEBERSICHT.md` – neue Doku-Dateien dort eintragen, überholte Abschnitte
+kennzeichnen (z. B. Box-Ton seit 01.12.2026 über I2S, keine USB-Soundkarte).
 
 ## Zweck
 

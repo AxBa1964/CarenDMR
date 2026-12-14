@@ -482,7 +482,7 @@ def favorites_page(
 
 
 def _brandmeister_section(view: dict | None, csrf: str, may_focus: bool) -> str:
-    """Abschnitt „Aus BrandMeister übernehmen“: suchen, ankreuzen, übernehmen (0.2.1.346).
+    """Abschnitt „Aus BrandMeister übernehmen“: suchen, ankreuzen, übernehmen (0.2.1.347).
 
     Ohne JavaScript: Suche per GET, Übernahme per POST. Jede Talkgroup hat ein
     eigenes Ankreuzfeld (Name ``tg_<Nummer>``) mit Nummer und Namen als Beschriftung.

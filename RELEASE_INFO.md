@@ -1,6 +1,10 @@
-# CarenDMR 0.2.1.346
+# CarenDMR 0.2.1.347
 
 CarenDMR-Box: Talkgroups in der Web-Verwaltung aus der BrandMeister-Liste suchen (z. B. 262) und per Ankreuzen als Favoriten übernehmen.
+
+Aus 0.2.1.346:
+
+Box-Dokumentation auf den gebauten Stand gebracht (Ton über I2S), dazu Stückliste, Abnahme-Checkliste und eine Übersicht, welche Doku wohin gehört.
 
 Aus 0.2.1.345:
 

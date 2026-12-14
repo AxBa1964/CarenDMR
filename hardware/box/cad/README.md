@@ -1,5 +1,11 @@
 # CarenDMR-Box – Gehäuse
 
+> **Gültig ist `box2`** (Abschnitte direkt unten). Ton läuft seit 01.12.2026 über
+> I2S (MAX98357A + INMP441 an der GPIO-Leiste), es gibt **keine USB-Soundkarte und
+> keinen PAM8302** mehr in der Box. Verstärker und Vibrationsmodul werden geklebt,
+> das Mikrofon sitzt im Mikrofonhalter auf dem Deckel (`hardware/mikrofon/cad/`).
+> Alles ab „Der Rest dieser Datei …“ beschreibt den alten Entwurf mit Soundkarte.
+
 > **Neuentwurf ab 0.2.1.108 (`box2.py`):** Pi 4B hinten links, alle Anschlüsse
 > von außen. Bisher nur die **Prüfschablone** `out/stl/box2_pruefschablone.stl`:
 > flach drucken (Boden aufs Druckbett), ohne Stützen, PETG. 4 M2,5-Einschmelzmuttern

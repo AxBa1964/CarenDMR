@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1.346 – Box: Talkgroups aus der BrandMeister-Liste übernehmen
+## 0.2.1.347 – Box: Talkgroups aus der BrandMeister-Liste übernehmen
 
 - **Wunsch Axel 14.12.:** Auf der Seite „Talkgroups“ der Web-Verwaltung (nur DMR) gibt es den neuen Abschnitt
   „Aus BrandMeister übernehmen“. Suche nach Nummer oder Name (z. B. „262“ zeigt alle deutschen Talkgroups samt
@@ -16,7 +16,25 @@
   irreführend – es ist die Adresse der Box). Am Windows-PC bewusst nur localhost: `<PC-Name>.local` löst bei
   installiertem Tailscale auf die Tailscale-Adresse auf, und die Web-Verwaltung zeigt dann „Fernwartung aus“
   (Schutz der Box, gewollt). Unter Linux zusätzlich `http://<Rechnername>.local:8080`.
-- Tests: `tests/test_box_bm_talkgroups_021346.py`.
+- Tests: `tests/test_box_bm_talkgroups_021347.py`.
+
+## 0.2.1.346 – Box-Doku: Stand I2S, Stückliste, Abnahme-Checkliste, Doku-Übersicht
+
+Nur Dokumentation, kein Code. Betrifft die Box nicht (`box-stabil` bleibt 0.2.1.345).
+
+- **Box-Einrichtung** (`docs/CARENDMR_BOX_PI_EINRICHTUNG.md`): Abschnitt 6 prüft jetzt Ton und Mikrofon über I2S
+  (Karte `sndrpigooglevoi`), USB-Soundkarte nur noch als Rückfall. Abschnitt 8.4: kein dmix nötig seit
+  0.2.1.143; eine alte `/etc/asound.conf` muss die Karte per **Name** statt Nummer (`hw:1,0`) ansprechen –
+  Ursache der fehlenden Startansage vom 14.12.2026 (voiceHAT war `card 2`). Neuer Abschnitt 13
+  „Bekannte Stolpersteine“ (Kartennummer, 7-stellige DMR-ID, Box auf `main` statt `box-stabil`).
+- **Box-Konzept** und **Gehäuse-README**: USB-Soundkarte und PAM8302 als überholt gekennzeichnet, Verweise auf
+  die gültige Verdrahtung (I2S), Stückliste und `box2`.
+- Neu: `docs/CARENDMR_BOX_STUECKLISTE.md` (Platzhalter für Bezugsquellen und Kabelfarben),
+  `docs/CARENDMR_BOX_ABNAHME.md` (Checkliste vor der Übergabe), `docs/DOKU_UEBERSICHT.md` (was liegt wo, je
+  Baustein). `CLAUDE.md` verweist auf die Übersicht.
+- `docs/offene-punkte.md`: Nachlieferungen (Fotos, Kabelfarben, Bezugsquellen), Hostname prüfen, Doku-Aufräumen
+  nach der Übergabe.
+- Tests: `tests/test_box_doku_021346.py`.
 
 ## 0.2.1.345 – FM-Funknetz: Key wird bereinigt eingelesen
 

@@ -35,8 +35,9 @@ Umsetzung erst nach „jetzt umsetzen“. Bis dahin werden hier Wünsche gesamme
 - Das RP2040-Tastenfeld (`docs/TASTENFELD_KONZEPT.md`) bleibt ein eigenes Gerät
   für den PC.
 - **Verwaltung:** Web-Oberfläche im Heimnetz, kein Bildschirm an der Box.
-- **Alles in einem Gehäuse:** Pi, USB-Soundkarte, Lautsprecher, Mikrofon, Tasten,
-  PTT, Vibration. Headset wahlweise per USB oder Bluetooth.
+- **Alles in einem Gehäuse:** Pi, I2S-Verstärker MAX98357A, Lautsprecher,
+  I2S-Mikrofon INMP441, Tasten, PTT, Vibration – **keine USB-Soundkarte**
+  (Ton über die GPIO-Leiste seit 01.12.2026, `hardware/box/VERDRAHTUNG_PI4B.md`). Headset wahlweise per USB oder Bluetooth.
   Ein Netzteil, ein Gerät.
 - **Gerätename im Netz: `carendmr-box`**, Web-Verwaltung unter
   `http://carendmr-box.local`.
@@ -279,7 +280,12 @@ Belegt durch Hardware (nicht für Tasten verwenden):
   Konflikt. Belegt der Lüfter einen GPIO, diesen hier meiden.
 - Jede Taste: ein Draht an ihren GPIO, ein gemeinsamer Draht an eine GND-Leiste.
 
-### Verstärker PAM8302 (Lautsprecher)
+### Verstärker PAM8302 (Lautsprecher) – überholt
+
+> **Überholt seit 0.2.1.164 (30.11./01.12.2026):** Die gebaute Box nutzt den
+> I2S-Verstärker MAX98357A an der GPIO-Leiste, keinen PAM8302 und keine
+> Soundkarte. Gültig: `hardware/box/VERDRAHTUNG_PI4B.md`, Abschnitt 3.
+> Der folgende Text bleibt nur als Entwicklungsgeschichte stehen.
 
 - Eingang von der **grünen** Buchse der Soundkarte: Plus (Spitze+Ring) an **A+**,
   Masse (Schaft) an **A−**.
@@ -298,9 +304,9 @@ Belegt durch Hardware (nicht für Tasten verwenden):
   Hochpass. **Zielkonflikt:** Sendebearbeitung aus = klarer, aber mehr Brummen;
   an = weniger Brummen, aber dumpfer. Entscheidung: aus lassen (klarer Klang) und
   das Brummen an der Quelle (geschirmtes Kabel) beseitigen.
-- Pegel: ALSA-Capture der USB-Karte (`amixer -c Device set 'Mic' Capture …`,
-  `sudo alsactl store`), plus Mikrofonpegel in der Box-Web-App, plus Eingangsgain
-  des MD380-Encoders.
+- Pegel: Das INMP441 ist leise; angehoben wird mit „Mikrofon-Lautstärke (dB)“
+  in der Web-Verwaltung (bis +24 dB), dazu der Eingangsgain des MD380-Encoders.
+  (Früher, mit USB-Karte: ALSA-Capture per `amixer`.)
 
 - **Quittung:** kurzer
   Vibrationsimpuls bei jedem Tastendruck, Quittung (hoch = OK, tiefer Doppelton +
@@ -314,7 +320,16 @@ Belegt durch Hardware (nicht für Tasten verwenden):
 - **Herunterfahren:** Ein/Aus 3 s halten → Ansage „Box fährt herunter“, damit
   die SD-Karte nicht beschädigt wird.
 
-## Hardware (Entwicklung)
+## Hardware
+
+**Gültig für die gebaute Box:** Stückliste `docs/CARENDMR_BOX_STUECKLISTE.md`,
+Verdrahtung `hardware/box/VERDRAHTUNG_PI4B.md`, Gehäuse `hardware/box/cad/README.md`
+(`box2`) und Mikrofonhalter `hardware/mikrofon/cad/README.md`.
+
+### Entwicklungsstand bis 30.11.2026 (überholt, nur Geschichte)
+
+Die folgende Tabelle und „Audio-Verkabelung“ beschreiben den ersten Aufbau mit
+USB-Soundkarte und PAM8302. Beides ist **nicht** in der Box verbaut.
 
 | Teil | Zweck |
 |---|---|
@@ -331,7 +346,7 @@ Belegt durch Hardware (nicht für Tasten verwenden):
 | Vibrationsmodul DAOKAI 5 V | Quittung, ein GPIO |
 | Headset (optional) | USB oder Bluetooth |
 
-### Audio-Verkabelung
+### Audio-Verkabelung (überholt, USB-Soundkarte)
 
 - Soundkarte steckt per kurzem USB-Kabel (oder Winkeladapter) am Pi im Gehäuse.
 - Kopfhörerausgang → PAM8302 (A+ an Signal, A− an Masse) → Lautsprecher.
@@ -431,10 +446,10 @@ Messwerte Pi 4: noch nachzutragen. Zero 2 W: nicht mehr geplant.
 - Web-Technik: nur Python-Standardbibliothek oder kleines Framework.
 - Tastenbelegung im Betrieb mit Caren testen (siehe „Bedienung an der Box“).
 - Gehäuse (3D-Druck, Bambu Lab H2S): Tastenfeld-Gehäuse nach hinten erweitert,
-  CAD in `hardware/box/cad/` (Pi 4B, Soundkarte geklemmt,
-  Mikrofon am Schwanenhals auf dem Deckel).
+  CAD in `hardware/box/cad/` (`box2`, Pi 4B; Mikrofon auf dem Deckel,
+  Mikrofonhalter in `hardware/mikrofon/cad/`).
 - GPIO-Belegung: Vorschlag steht oben; beim Löten mit dem Lüfter abgleichen und
-  bestätigen. Pins für ein späteres I2S-Audio-Modul bei Bedarf freihalten.
+  bestätigen. (Erledigt: Ton läuft seit 01.12.2026 über I2S, siehe Verdrahtung.)
 - Soll die Web-Verwaltung später auch Gegenstationen anzeigen (aktuell: nein,
   kein Monitoring)?
 
@@ -621,7 +636,8 @@ die gemessene GPIO-Zuordnung (oben).
 - Rechenlast: Piper synthetisiert kurze Sätze auf dem Pi 4 in ~1 s neben dem
   Codec. Ansagen vorab rendern und zwischenspeichern (feste Sätze als WAV), damit
   wiederkehrende Ansagen sofort kommen; dynamische (TG-Nummer, Rufzeichen) live.
-- Ausgabe über dieselbe USB-Soundkarte wie der Empfang; Ansage mischt sich kurz
+- Ausgabe über dieselbe I2S-Karte (`sndrpigooglevoi`) wie der Empfang, in einem
+  gemeinsamen Tonstrom (seit 0.2.1.143); Ansage mischt sich kurz
   über den Empfang (halbduplex-Monitor). Jeder Tastendruck unterbricht eine Ansage.
 
 ### Neu zu erfassende Daten
