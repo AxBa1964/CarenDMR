@@ -2,7 +2,8 @@
 
 Zeigt im Browser, was im Testreflektor passiert: verbundene Stationen mit
 Talkgroup, Software und Protokoll, wer gerade spricht (Eingang) und wer das
-hört (Ausgang), eine Last-Heard-Liste und die letzten Meldungen aus dem Log.
+hört (Ausgang), eine Last-Heard-Liste, die letzten Meldungen aus dem Log und –
+mit ``CAP_NET_RAW`` – was über die Leitung geht (``fm_testreflektor_mitschnitt``).
 
 Datenquellen nur lokal: die Status-Schnittstelle des svxreflector
 (``http://127.0.0.1:8095/status``, JSON) und – falls lesbar – sein Log
@@ -17,6 +18,7 @@ from __future__ import annotations
 import argparse
 import json
 import queue
+import sys
 import threading
 import time
 import urllib.request
@@ -24,6 +26,12 @@ from collections import deque
 from dataclasses import dataclass, field
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
+from tools.fm_testreflektor_mitschnitt import Monitor, capture  # noqa: E402
 
 DEFAULT_PORT = 8096  # 8080/8090 gehören DigiFunk, 8095 ist der Reflektor-Status
 STATUS_URL = "http://127.0.0.1:8095/status"
@@ -79,6 +87,7 @@ def node_summary(callsign: str, node: dict) -> dict:
         "monitoredTGs": list(node.get("monitoredTGs") or []),
         "isTalker": bool(node.get("isTalker")),
         "software": software or "–",
+        "role": str(node.get("Funktion", "")),
         "protocol": f"{proto.get('majorVer', '?')}.{proto.get('minorVer', '?')}",
         "info": {
             key: value for key, value in node.items()
@@ -248,7 +257,12 @@ def follow_log(state: DashboardState, hub: Broadcaster, path: Path, stop: thread
 PAGE = Path(__file__).with_name("fm_testreflektor_dashboard.html")
 
 
-def make_handler(state: DashboardState, hub: Broadcaster):
+def make_handler(state: DashboardState, hub: Broadcaster, monitor: Monitor | None = None):
+    def full_snapshot() -> dict:
+        data = state.snapshot()
+        data["wire"] = monitor.snapshot() if monitor else {"status": "aus", "counters": {}, "lines": []}
+        return data
+
     class Handler(BaseHTTPRequestHandler):
         server_version = "CarenFM-Testdashboard"
 
@@ -267,7 +281,7 @@ def make_handler(state: DashboardState, hub: Broadcaster):
             if self.path in ("/", "/index.html"):
                 self._send(200, "text/html; charset=utf-8", PAGE.read_bytes())
             elif self.path == "/api/state":
-                body = json.dumps(state.snapshot(), ensure_ascii=False).encode("utf-8")
+                body = json.dumps(full_snapshot(), ensure_ascii=False).encode("utf-8")
                 self._send(200, "application/json; charset=utf-8", body)
             elif self.path == "/events":
                 self._events()
@@ -282,11 +296,14 @@ def make_handler(state: DashboardState, hub: Broadcaster):
                 self.send_header("Cache-Control", "no-store")
                 self.end_headers()
                 while True:
-                    data = json.dumps(state.snapshot(), ensure_ascii=False)
+                    data = json.dumps(full_snapshot(), ensure_ascii=False)
                     self.wfile.write(f"data: {data}\n\n".encode("utf-8"))
                     self.wfile.flush()
                     try:
                         q.get(timeout=5.0)  # spätestens alle 5 s (Dauer der Durchgänge)
+                        time.sleep(0.25)  # Sprache: 50 Pakete/s – höchstens 4 Updates/s
+                        while True:
+                            q.get_nowait()
                     except queue.Empty:
                         pass
             except (BrokenPipeError, ConnectionResetError, OSError):
@@ -302,6 +319,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--port", type=int, default=DEFAULT_PORT, help=f"Port (Vorgabe {DEFAULT_PORT})")
     parser.add_argument("--status-url", default=STATUS_URL, help=f"Status-Schnittstelle (Vorgabe {STATUS_URL})")
     parser.add_argument("--log", default=LOG_FILE, help=f"Reflektor-Log (Vorgabe {LOG_FILE})")
+    parser.add_argument("--ohne-mitschnitt", action="store_true", help="Leitung nicht mitlesen")
     args = parser.parse_args(argv)
     if args.port in (8080, 8090, 8095) or not 1024 <= args.port <= 65535:
         print("Port 8080/8090 gehören DigiFunk, 8095 dem Reflektor; Port 1024–65535 wählen.")
@@ -310,7 +328,10 @@ def main(argv: list[str] | None = None) -> int:
     state, hub, stop = DashboardState(), Broadcaster(), threading.Event()
     for target, extra in ((poll_status, args.status_url), (follow_log, Path(args.log))):
         threading.Thread(target=target, args=(state, hub, extra, stop), daemon=True).start()
-    server = ThreadingHTTPServer(("", args.port), make_handler(state, hub))
+    monitor = Monitor(hub.publish)
+    if not args.ohne_mitschnitt:
+        threading.Thread(target=capture, args=(monitor, stop), daemon=True).start()
+    server = ThreadingHTTPServer(("", args.port), make_handler(state, hub, monitor))
     server.daemon_threads = True
     print(f"Dashboard: http://0.0.0.0:{args.port}/  (Status {args.status_url}, Log {args.log})")
     try:

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.359
+# CarenDMR 0.2.1.361
+
+FM-Testreflektor: Echo auf TG 9990 und Leitungs-Monitor im Dashboard (welche Nachrichten über die Leitung gehen).
+
+Aus 0.2.1.359:
 
 FM-Funknetz: Dashboard für den eigenen Testreflektor – wer spricht, wer hört, verbundene Stationen, Last Heard, Log.
 

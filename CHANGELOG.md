@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1.361 – FM-Testreflektor: Echo TG 9990 und Leitungs-Monitor im Dashboard
+
+- **Wunsch Axel 14.12.:** Echo (Papagei) für den Testreflektor: `DK7EE-ECHO` auf TG 9990 nimmt jede Sendung auf
+  (höchstens 60 s) und spielt sie eine Sekunde nach dem Ende unverändert zurück. Dienst `carendmr-fm-echo`,
+  sendet nur ins Heimnetz. Im Dashboard steht unter dem Rufzeichen „Echo TG 9990 (Testreflektor)“.
+- **Wunsch Axel 14.12.:** Neuer Dashboard-Abschnitt „Leitung“: was zwischen Stationen und Reflektor über
+  Port 5300 läuft – TCP-Nachrichten mit Namen und Feldern (ProtoVer, AuthResponse, ServerInfo, NodeInfo,
+  SelectTG, TalkerStart/Stop …; Challenge und HMAC nie im Klartext), UDP-Sprache je Durchgang zusammengefasst
+  (Pakete, Folgenummern, Größe, Rate), Richtung, Station, Zähler; Heartbeats ausblendbar, Anhalten möglich.
+- Passiver Mitschnitt per Linux-Raw-Socket (`tools/fm_testreflektor_mitschnitt.py`, nur Standardbibliothek);
+  nur der Dashboard-Dienst bekommt dafür `CAP_NET_RAW`. Einrichtungs- und Entfernen-Skript ergänzt,
+  Benutzer `DK7EE-ECHO` in der Reflektor-Vorlage. DigiFunk- und Box-Code unverändert.
+- Tests: `tests/test_fm_testreflektor_echo_mitschnitt_021361.py`.
+
 ## 0.2.1.359 – FM: Dashboard für den eigenen Testreflektor
 
 - **Wunsch Axel 14.12.:** Wie bei anderen Reflektoren zeigt eine Webseite, was im Testreflektor passiert:
