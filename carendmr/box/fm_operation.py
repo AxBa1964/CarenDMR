@@ -23,7 +23,7 @@ from pathlib import Path
 from typing import Any, Callable
 
 _log = logging.getLogger("carendmr.box.fm")
-# Messwerte je FM-Sendung (Simulator zeigt sie im Protokoll, 0.2.1.365).
+# Messwerte je FM-Sendung (Simulator zeigt sie im Protokoll, 0.2.1.367).
 _tx_log = logging.getLogger("carendmr.box.fm.tx")
 
 TX_BLOCKED = ("Senden im FM-Funknetz ist noch nicht freigegeben. "

@@ -107,7 +107,7 @@ Zahl der begrenzten Werte dabei. Mögliche Gründe fürs Ende sind „PTT losgel
 „Zeitlimit 120 Sekunden“ und „Verbindung unterbrochen“. Die gleiche Messung macht der
 Testreflektor auf der Empfangsseite (`docs/FM_TESTREFLEKTOR.md`). Das Prüfprotokoll für
 Jens steht in `docs/FM_PRUEFPROTOKOLL.md`, die Client-Prüfungen dazu in
-`tests/test_carenfm_senden_021365.py`.
+`tests/test_carenfm_senden_021367.py`.
 
 Für Opus braucht Windows `libopus-0.dll` (MSYS2, `C:\msys64\ucrt64\bin`), wie bei `--fm-listen`.
 

@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1.365 – CarenFM-Senden: Pegel je Durchgang und Client-Prüfungen
+## 0.2.1.367 – CarenFM-Senden: Pegel je Durchgang und Client-Prüfungen
 
 - **Wunsch Axel 14.12. („1 - 4 umsetzen“), Client-Seite:** Nach jeder FM-Sendung im Simulator steht im Protokoll
   eine Zeile 📏 „FM gesendet: Dauer, Rahmen, Spitze … dBFS, Mittel … dBFS (Grund fürs Ende)“. Gemessen werden die
@@ -9,8 +9,20 @@
 - Testdaten: fehlende FM-Test-TGs (20, 21, 9990) werden auch in eine vorhandene Favoriten-Datei ergänzt, auf freie
   Plätze, Belegtes bleibt (Axels Datei vom ersten Start hatte nur TG 20).
 - Netzabbruch beim Senden: Senden hört sofort auf („Verbindung unterbrochen“), kein Flush ins tote Netz.
-- Client-Prüfungen fürs Prüfprotokoll: `tests/test_carenfm_senden_021365.py` (PTT-Ende, Zeitlimit 120 s,
+- Client-Prüfungen fürs Prüfprotokoll: `tests/test_carenfm_senden_021367.py` (PTT-Ende, Zeitlimit 120 s,
   Netzabbruch, kein Selbstauftasten, Pegel, Übersteuerung). Box auf dem Pi unverändert (FM dort nur Empfang).
+## 0.2.1.366 – FM-Testreflektor: Pegel und Verhalten je Durchgang, Prüfprotokoll für Jens
+
+- **Axel 14.12. („1 - 4 umsetzen“), Reflektor-Seite:** Neue Dashboard-Tabelle „Durchgänge“ – jede beim Reflektor
+  ankommende Sendung mit Station, TG, Dauer, Paketen, verlorenen Paketen, Spitze und Mittel in dBFS (Opus dekodiert,
+  gleiche Definition wie der Simulator), Ende (sauber mit FlushSamples / ohne) und Hinweisen (länger als 120 s,
+  Verluste, Übersteuerung, sehr leise). CSV-Export `/api/durchgaenge.csv` für das Prüfprotokoll.
+- Referenzstation mit Original-SvxLink: Benutzer `DK7EE-REF` in der Reflektor-Vorlage, Anleitung in
+  `docs/FM_TESTREFLEKTOR.md`. Zielpegel nennt Jens, nichts angenommen.
+- Neu `docs/FM_PRUEFPROTOKOLL.md`: Vorlage mit 13 Prüfpunkten (Kennung, Anmeldung, nur PTT, PTT-Ende, 120 s,
+  schneller PTT-Wechsel, Netzabbruch, 30 Monitor-TGs, nur TG 20, Pegel, Klang, Reflektor-Log, nur offizielle
+  Schnittstellen), Pegeltabelle und Anlagen; Client-Werte kommen aus 0.2.1.367.
+- Tests: `tests/test_fm_testreflektor_pegel_021366.py` (u. a. echter Opus-Sinus gegen die Definition).
 
 ## 0.2.1.363 – Box-Simulator am PC (Box-Bedienung ohne Hardware testen)
 

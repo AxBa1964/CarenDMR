@@ -1,6 +1,10 @@
-# CarenDMR 0.2.1.365
+# CarenDMR 0.2.1.367
 
 CarenFM (Simulator): Nach jeder FM-Sendung zum Testreflektor stehen Dauer und Pegel (Spitze/Mittel in dBFS) im Protokoll.
+
+Aus 0.2.1.366:
+
+FM-Testreflektor: Pegel und Verhalten je Durchgang im Dashboard (mit CSV), Prüfprotokoll-Vorlage für die Freigabe im FM-Funknetz.
 
 Aus 0.2.1.363:
 
