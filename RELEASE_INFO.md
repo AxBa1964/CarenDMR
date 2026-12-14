@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.345
+# CarenDMR 0.2.1.346
+
+Box-Dokumentation auf den gebauten Stand gebracht (Ton über I2S), dazu Stückliste, Abnahme-Checkliste und eine Übersicht, welche Doku wohin gehört.
+
+Aus 0.2.1.345:
 
 FM-Funknetz: Der Key wird ohne versehentlich mitkopierte Leerzeichen oder Zeilenumbrüche eingelesen.
 

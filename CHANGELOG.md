@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.1.346 – Box-Doku: Stand I2S, Stückliste, Abnahme-Checkliste, Doku-Übersicht
+
+Nur Dokumentation, kein Code. Betrifft die Box nicht (`box-stabil` bleibt 0.2.1.345).
+
+- **Box-Einrichtung** (`docs/CARENDMR_BOX_PI_EINRICHTUNG.md`): Abschnitt 6 prüft jetzt Ton und Mikrofon über I2S
+  (Karte `sndrpigooglevoi`), USB-Soundkarte nur noch als Rückfall. Abschnitt 8.4: kein dmix nötig seit
+  0.2.1.143; eine alte `/etc/asound.conf` muss die Karte per **Name** statt Nummer (`hw:1,0`) ansprechen –
+  Ursache der fehlenden Startansage vom 14.12.2026 (voiceHAT war `card 2`). Neuer Abschnitt 13
+  „Bekannte Stolpersteine“ (Kartennummer, 7-stellige DMR-ID, Box auf `main` statt `box-stabil`).
+- **Box-Konzept** und **Gehäuse-README**: USB-Soundkarte und PAM8302 als überholt gekennzeichnet, Verweise auf
+  die gültige Verdrahtung (I2S), Stückliste und `box2`.
+- Neu: `docs/CARENDMR_BOX_STUECKLISTE.md` (Platzhalter für Bezugsquellen und Kabelfarben),
+  `docs/CARENDMR_BOX_ABNAHME.md` (Checkliste vor der Übergabe), `docs/DOKU_UEBERSICHT.md` (was liegt wo, je
+  Baustein). `CLAUDE.md` verweist auf die Übersicht.
+- `docs/offene-punkte.md`: Nachlieferungen (Fotos, Kabelfarben, Bezugsquellen), Hostname prüfen, Doku-Aufräumen
+  nach der Übergabe.
+- Tests: `tests/test_box_doku_021346.py`.
+
 ## 0.2.1.345 – FM-Funknetz: Key wird bereinigt eingelesen
 
 - Der Key aus `config/fm_funknetz.local.json` wird jetzt ohne Leerzeichen, Tabs und Zeilenumbrüche am Anfang

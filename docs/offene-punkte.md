@@ -1,11 +1,12 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM)
 
-Quelle für den Projektstand von CarenDMR. Stand: 13.12.2026, Version 0.2.1.345.
+Quelle für den Projektstand von CarenDMR. Stand: 14.12.2026, Version 0.2.1.346.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
 `CHANGELOG.md`, Entscheidungen in `docs/DECISIONS.md`, Hintergrund in `docs/NOTIZEN.md`.
 Arbeitsweise mit `main` und Sitzungen: `CLAUDE.md`, Abschnitt „Git".
+Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 
 ## Stand in Kürze
 
@@ -34,6 +35,16 @@ Arbeitsweise mit `main` und Sitzungen: `CLAUDE.md`, Abschnitt „Git".
 - [ ] **Tastenfeld-Blende** drucken, Spiel der Kappen prüfen (`bezel_clear`).
 - [ ] **Verdrahtungsplan**: Kabelfarben wie gebaut nachtragen (Nutzer).
 - [ ] **Einschalten per Taste**: geht nur über GPIO3/Pin 5; vorerst Stromstecker.
+- [ ] **Nutzer liefert nach (für Stückliste/Verdrahtung):** Fotos der fertigen Box (innen, GPIO-Leiste,
+      Rückseite, Mikrofon), Kabelfarben, Bezugsquellen, microSD/Netzteil. Platzhalter „(nachtragen)“ in
+      `docs/CARENDMR_BOX_STUECKLISTE.md`; Fotos nach `hardware/box/fotos/`.
+- [ ] **Hostname prüfen:** Box im Netz als `CarenDMR.local` erreichbar, Ansagen/Handbuch nennen fest
+      `carendmr-box.local`. Auf der Box `hostname` prüfen und Doku oder Ansage angleichen.
+
+## 2a. Doku aufräumen (Phase 2, nach der Übergabe 15.12.)
+
+- [ ] Ordner nach Bausteinen sortieren, Pfade in Code/Tests/`CLAUDE.md` mitziehen (`docs/DOKU_UEBERSICHT.md`, Ende).
+- [ ] Veraltete PC-Doku (Word 0.2.1.55, `ROADMAP.md`) ins Archiv; Handbuch PC, Handbuch und Stückliste DigiFunk.
 
 ## 3. FM-Funknetz
 
