@@ -1,6 +1,6 @@
 # CarenDMR-Box-Simulator (PC)
 
-Stand 0.2.1.358 (14.12.2026). Mit dem Simulator lässt sich die Bedienung der
+Stand 0.2.1.360 (14.12.2026). Mit dem Simulator lässt sich die Bedienung der
 CarenDMR-Box am Windows-PC testen, ohne Box-Hardware. Er startet **denselben
 Box-Code wie auf dem Pi** (`run_box_keypad`), ersetzt wird nur die Hardware-Schicht
 (`carendmr/box/hardware.py`):
@@ -100,4 +100,4 @@ Ohne Piper spricht die Windows-Sprachausgabe (deutsche Stimme, falls installiert
 - Die DigiFunk-Simulation kommt später, getrennt davon.
 
 Code: `carendmr/box/simulator/` (Brücke `hardware.py`, Stimmen `voice.py`, Fenster
-`window.py`, Start `run.py`), Tests `tests/test_box_simulator_021358.py`.
+`window.py`, Start `run.py`), Tests `tests/test_box_simulator_021360.py`.

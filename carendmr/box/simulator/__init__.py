@@ -1,4 +1,4 @@
-"""PC-Simulator der CarenDMR-Box (0.2.1.358): ``python main.py --box-sim``.
+"""PC-Simulator der CarenDMR-Box (0.2.1.360): ``python main.py --box-sim``.
 
 Derselbe Box-Code wie auf dem Pi (``run_box_keypad``); ersetzt wird nur die
 Hardware-Schicht (``carendmr/box/hardware.py``): Bildschirm-Tastenfeld statt GPIO,

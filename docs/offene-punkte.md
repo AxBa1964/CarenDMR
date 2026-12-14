@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM)
 
-Quelle für den Projektstand von CarenDMR. Stand: 14.12.2026, Version 0.2.1.358.
+Quelle für den Projektstand von CarenDMR. Stand: 14.12.2026, Version 0.2.1.360.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -30,7 +30,7 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
       Platz 4 + Kreis, Diagnose-Seite, Zeitlimits. **Schritt 2 offen:** Sprechverbindung Browser ↔ Box über
       Tailscale ohne BM (HTTPS per `tailscale serve`, Caren mit PTT, Funk aus).
 - [ ] FM-Senden an der Box erst nach CarenFM-Freigabe (Abschnitt 3).
-- [ ] **Box-Simulator (0.2.1.358) am Windows-PC testen:** `.\start_box_sim.bat`, Tasten, Ansagen, PTT, Statusbild;
+- [ ] **Box-Simulator (0.2.1.360) am Windows-PC testen:** `.\start_box_sim.bat`, Tasten, Ansagen, PTT, Statusbild;
       mit `--fm` FM-Empfang über den Testreflektor (`docs/BOX_SIMULATOR.md`).
       **Offen:** Windows-Paket ohne Python für Jens (DJ1JAY), Entscheidung Setup-Eintrag oder eigenes ZIP.
 

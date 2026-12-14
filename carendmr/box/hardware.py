@@ -1,4 +1,4 @@
-"""Hardware-Schicht des Box-Tastenbetriebs (0.2.1.358).
+"""Hardware-Schicht des Box-Tastenbetriebs (0.2.1.360).
 
 ``run_box_keypad`` bekommt optional ein ``BoxHardware``. Ohne Angabe (der Normalfall
 auf dem Pi) gilt ``PI_HARDWARE``: Jedes Feld ist dann ``None`` bzw. ``True`` und der

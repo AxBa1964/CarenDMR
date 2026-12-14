@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CarenFM Testreflektor</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --text:#1d2330; --muted:#5b6475; --line:#dde1e8;
+          --accent:#1f6feb; --on:#1a7f37; --onbg:#dafbe1; --warn:#9a3412; --warnbg:#ffedd5; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#0f1218; --card:#171b23; --text:#e6e9ef; --muted:#9aa3b2; --line:#2a303b;
+            --accent:#58a6ff; --on:#3fb950; --onbg:#12301c; --warn:#fdba74; --warnbg:#3b2414; }
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; font:15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--text); }
+  header { padding:16px 24px; border-bottom:1px solid var(--line); background:var(--card);
+           display:flex; flex-wrap:wrap; gap:12px 24px; align-items:baseline; }
+  h1 { font-size:20px; margin:0; }
+  h2 { font-size:16px; margin:0 0 10px; }
+  .muted { color:var(--muted); }
+  main { padding:20px 24px; display:grid; gap:20px; grid-template-columns:repeat(auto-fit, minmax(420px, 1fr)); }
+  section { background:var(--card); border:1px solid var(--line); border-radius:8px; padding:16px; min-width:0; }
+  .wide { grid-column:1 / -1; }
+  table { width:100%; border-collapse:collapse; }
+  th, td { text-align:left; padding:6px 8px; border-bottom:1px solid var(--line); vertical-align:top; }
+  th { font-weight:600; color:var(--muted); font-size:13px; }
+  td.num { font-variant-numeric:tabular-nums; }
+  .badge { display:inline-block; padding:1px 8px; border-radius:10px; font-size:13px; }
+  .on { background:var(--onbg); color:var(--on); font-weight:600; }
+  .warn { background:var(--warnbg); color:var(--warn); }
+  .flow { display:flex; flex-wrap:wrap; align-items:center; gap:12px; font-size:17px; }
+  .flow .arrow { color:var(--muted); }
+  .call { font-weight:600; }
+  pre { margin:0; max-height:320px; overflow:auto; font:12.5px/1.4 ui-monospace, Consolas, monospace; white-space:pre-wrap; }
+  details summary { cursor:pointer; color:var(--accent); }
+  .empty { color:var(--muted); font-style:italic; }
+</style>
+</head>
+<body>
+<header>
+  <h1>CarenFM Testreflektor</h1>
+  <span id="reflector" class="badge">verbinde …</span>
+  <span class="muted">Port 5300 · nur Heimnetz · Stand <span id="updated">–</span></span>
+</header>
+<main>
+  <section class="wide" aria-labelledby="h-now">
+    <h2 id="h-now">Jetzt</h2>
+    <div id="now" aria-live="polite"><p class="empty">Niemand spricht.</p></div>
+  </section>
+
+  <section aria-labelledby="h-nodes">
+    <h2 id="h-nodes">Verbundene Stationen (<span id="node-count">0</span>)</h2>
+    <table>
+      <thead><tr><th>Rufzeichen</th><th>TG</th><th>Mithören</th><th>Software</th><th>Protokoll</th><th>Status</th></tr></thead>
+      <tbody id="nodes"></tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="h-heard">
+    <h2 id="h-heard">Zuletzt gehört</h2>
+    <table>
+      <thead><tr><th>Zeit</th><th>Rufzeichen</th><th>TG</th><th>Dauer</th><th>Gehört von</th></tr></thead>
+      <tbody id="heard"></tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="h-events">
+    <h2 id="h-events">Ereignisse</h2>
+    <table>
+      <thead><tr><th>Zeit</th><th>Was</th></tr></thead>
+      <tbody id="events"></tbody>
+    </table>
+  </section>
+
+  <section aria-labelledby="h-log">
+    <h2 id="h-log">Reflektor-Log</h2>
+    <pre id="log" class="muted">–</pre>
+  </section>
+</main>
+<script>
+"use strict";
+let last = null;
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+const clock = (t) => t ? new Date(t * 1000).toLocaleTimeString("de-DE") : "–";
+const secs = (s) => s.toFixed(1).replace(".", ",") + " s";
+const list = (a) => a && a.length ? a.map(esc).join(", ") : "<span class='empty'>niemand</span>";
+
+function render(state) {
+  last = state;
+  const ok = state.reflector_ok;
+  $("reflector").textContent = ok ? "Reflektor läuft" : "Reflektor nicht erreichbar";
+  $("reflector").className = "badge " + (ok ? "on" : "warn");
+  $("reflector").title = state.reflector_error || "";
+  $("updated").textContent = clock(state.updated);
+
+  const now = state.talkers.map((t) => {
+    const dur = (Date.now() / 1000) - t.start;
+    return `<div class="flow"><span class="badge on">Eingang</span><span class="call">${esc(t.callsign)}</span>
+      <span>spricht auf TG ${t.talkgroup} seit ${secs(Math.max(0, dur))}</span>
+      <span class="arrow" aria-hidden="true">→</span><span class="badge">Ausgang</span><span>${list(t.listeners)}</span></div>`;
+  });
+  $("now").innerHTML = now.length ? now.join("") : "<p class='empty'>Niemand spricht.</p>";
+
+  $("node-count").textContent = state.nodes.length;
+  $("nodes").innerHTML = state.nodes.length ? state.nodes.map((n) => {
+    const extra = Object.keys(n.info).length
+      ? `<details><summary>Nodeinfo</summary><pre>${esc(JSON.stringify(n.info, null, 2))}</pre></details>` : "";
+    return `<tr><td class="call">${esc(n.callsign)}${extra}</td><td class="num">${n.tg || "–"}</td>
+      <td>${n.monitoredTGs.length ? n.monitoredTGs.join(", ") : "–"}</td><td>${esc(n.software)}</td>
+      <td class="num">${esc(n.protocol)}</td>
+      <td>${n.isTalker ? "<span class='badge on'>spricht</span>" : "bereit"}</td></tr>`;
+  }).join("") : "<tr><td colspan='6' class='empty'>Keine Station verbunden.</td></tr>";
+
+  $("heard").innerHTML = state.heard.length ? state.heard.map((h) => `<tr>
+      <td class="num">${clock(h.start)}</td><td class="call">${esc(h.callsign)}</td><td class="num">${h.talkgroup}</td>
+      <td class="num">${h.active ? "<span class='badge on'>läuft</span>" : secs(h.seconds)}</td><td>${list(h.listeners)}</td></tr>`).join("")
+    : "<tr><td colspan='5' class='empty'>Noch niemand gehört.</td></tr>";
+
+  $("events").innerHTML = state.events.length ? state.events.slice(0, 50).map((e) =>
+      `<tr><td class="num">${clock(e.time)}</td><td>${esc(e.text)}</td></tr>`).join("")
+    : "<tr><td colspan='2' class='empty'>Noch keine Ereignisse.</td></tr>";
+
+  $("log").textContent = state.log.length ? state.log.join("\n") : "Log nicht lesbar oder leer.";
+}
+
+function connect() {
+  const source = new EventSource("/events");
+  source.onmessage = (msg) => render(JSON.parse(msg.data));
+  source.onerror = () => {
+    $("reflector").textContent = "Dashboard getrennt – verbinde neu …";
+    $("reflector").className = "badge warn";
+  };
+}
+setInterval(() => { if (last && last.talkers.length) render(last); }, 500);
+connect();
+</script>
+</body>
+</html>

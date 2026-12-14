@@ -195,7 +195,7 @@ def make_fm_operation(project_root: Path, *, dmr, mixer,
                       config_path: Path | None = None) -> BoxFmOperation:
     """Baut den FM-Empfang aus der gespeicherten Konfiguration (wirft ``FmUnavailable``).
 
-    ``config_path`` wählt eine andere Zugangsdatei (Simulator: Testreflektor, 0.2.1.358)."""
+    ``config_path`` wählt eine andere Zugangsdatei (Simulator: Testreflektor, 0.2.1.360)."""
     from carendmr.app_paths import native_dir
     from carendmr.svxreflector.config import FmConfigError, load_fm_config
     from carendmr.svxreflector.opus import OpusDecoder, OpusError, OpusUnavailableError

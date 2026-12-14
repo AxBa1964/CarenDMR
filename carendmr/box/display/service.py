@@ -130,7 +130,7 @@ def start_status_display(project_root, actions, controller=None, *,
     """Startet Anzeige (und Touch, wenn ``controller``); gibt eine Stopp-Funktion zurück.
 
     ``framebuffer_factory``/``connected``/``touch`` ersetzen den HDMI-Bildschirm
-    (PC-Simulator, 0.2.1.358); ohne Angabe gilt der Framebuffer des Pi."""
+    (PC-Simulator, 0.2.1.360); ohne Angabe gilt der Framebuffer des Pi."""
     if os.environ.get("CARENDMR_BOX_DISPLAY", "").strip() == "0":
         _log.info("Statusanzeige abgeschaltet (CARENDMR_BOX_DISPLAY=0)")
         return lambda message="": None

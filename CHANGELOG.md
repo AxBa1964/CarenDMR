@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1.358 – Box-Simulator am PC (Box-Bedienung ohne Hardware testen)
+## 0.2.1.360 – Box-Simulator am PC (Box-Bedienung ohne Hardware testen)
 
 - **Wunsch Axel 14.12.:** `python main.py --box-sim` (bzw. `.\start_box_sim.bat`) startet die Box-Software
   am PC, mit demselben Code wie auf dem Pi. Fenster mit dem Box-Tastenfeld (Plätze 1–4, ◀ ▶, + −, X, Info,
@@ -18,8 +18,20 @@
   anderen Bildschirm, `make_fm_operation` optional eine andere Zugangsdatei, die IP für die Ansage wird nur
   übernommen, wenn sie eine Adresse ist (Windows liefert bei `hostname -I` eine Fehlermeldung), und die
   Ausgabe wird fest als UTF-8 gelesen (sonst Absturz des Lese-Threads an der OEM-Codepage, Axels Test 14.12.).
-- Doku `docs/BOX_SIMULATOR.md` (in DOKU_UEBERSICHT eingetragen). Tests: `tests/test_box_simulator_021358.py`
+- Doku `docs/BOX_SIMULATOR.md` (in DOKU_UEBERSICHT eingetragen). Tests: `tests/test_box_simulator_021360.py`
   (auch ein ganzer Box-Start mit Simulator-Hardware und das Fenster).
+## 0.2.1.359 – FM: Dashboard für den eigenen Testreflektor
+
+- **Wunsch Axel 14.12.:** Wie bei anderen Reflektoren zeigt eine Webseite, was im Testreflektor passiert:
+  `http://digifunk.local:8096/`. Oben „Jetzt“: wer spricht (Eingang) auf welcher TG und wer den Ton bekommt
+  (Ausgang). Dazu verbundene Stationen (TG, Mithör-TGs, Software, Protokoll, Nodeinfo), „Zuletzt gehört“ mit
+  Dauer und Hörern, Ereignisse (verbunden, getrennt, TG-Wechsel, spricht, fertig) und die letzten Log-Zeilen.
+- Datenquellen nur lokal: Status-Schnittstelle des svxreflector (8095) und `/var/log/svxreflector`; der Browser
+  wird per Server-Sent Events sofort aktualisiert. Nur Python-Standardbibliothek
+  (`tools/fm_testreflektor_dashboard.py` mit `.html`).
+- Das Einrichtungsskript legt den Dienst `carendmr-fm-dashboard` an (Port 8096, Portprüfung), das
+  Entfernen-Skript nimmt ihn wieder weg. DigiFunk- und Box-Code unverändert.
+- Tests: `tests/test_fm_testreflektor_dashboard_021359.py`.
 
 ## 0.2.1.356 – FM: Empfangstest gegen den eigenen Testreflektor bestanden
 

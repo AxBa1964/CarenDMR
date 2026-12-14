@@ -11,7 +11,7 @@
 # lehnt CarenFM (2.0) ab – geprüft 14.12.2026. Trixie liefert 24.02 (Protokoll 2.0).
 #
 # Fasst DigiFunk nicht an: kein Audio, keine DigiFunk-Dienste, nur Port 5300
-# (TCP/UDP) und 8095 (Status). Ohne Zusatz wird nichts verändert.
+# (TCP/UDP), 8095 (Status) und 8096 (Dashboard). Ohne Zusatz wird nichts verändert.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "$0")/.." && pwd)"
@@ -19,6 +19,8 @@ VORLAGE="$REPO/packaging/fm_testreflektor.conf"
 CLIENT_CFG="$REPO/config/fm_testreflektor.local.json"
 PORT=5300
 STATUS_PORT=8095
+DASH_PORT=8096
+DASH_DIENST=carendmr-fm-dashboard
 SVX_TAG=24.02
 QUELL_DIR="$HOME/svxlink-quellcode"
 OPT=/opt/carendmr-svxreflector
@@ -45,13 +47,14 @@ case "$KANDIDAT" in
   *) PAKET_OK=1; echo "Passt (Protokoll 2.0; 25.05+ zusätzlich 3.0)." ;;
 esac
 
-echo "== Ports $PORT (TCP/UDP) und $STATUS_PORT (TCP)"
+echo "== Ports $PORT (TCP/UDP), $STATUS_PORT und $DASH_PORT (TCP)"
 BELEGT=0
-for spec in "-tlnp sport = :$PORT" "-ulnp sport = :$PORT" "-tlnp sport = :$STATUS_PORT"; do
+for spec in "-tlnp sport = :$PORT" "-ulnp sport = :$PORT" "-tlnp sport = :$STATUS_PORT" "-tlnp sport = :$DASH_PORT"; do
   # shellcheck disable=SC2086
   zeilen="$(sudo ss -H $spec 2>/dev/null || true)"
   if [ -n "$zeilen" ]; then
-    if echo "$zeilen" | grep -q svxreflector; then
+    if echo "$zeilen" | grep -q svxreflector \
+       || { echo "$zeilen" | grep -q python3 && systemctl is-active --quiet "$DASH_DIENST"; }; then
       echo "belegt vom Testreflektor selbst (wird neu gestartet): $spec"
     else
       echo "BELEGT: $spec"; echo "$zeilen"; BELEGT=1
@@ -155,8 +158,27 @@ sudo systemctl restart "$DIENST"
 sleep 2
 systemctl --no-pager --lines=5 status "$DIENST" || true
 
+echo "== Dashboard (Port $DASH_PORT)"
+sudo tee /etc/systemd/system/$DASH_DIENST.service >/dev/null <<UNIT
+[Unit]
+Description=CarenDMR Dashboard für den Test-SvxReflector (docs/FM_TESTREFLEKTOR.md)
+After=network-online.target $DIENST.service
+
+[Service]
+User=$(id -un)
+ExecStart=/usr/bin/python3 $REPO/tools/fm_testreflektor_dashboard.py --port $DASH_PORT
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+sudo systemctl daemon-reload
+sudo systemctl enable "$DASH_DIENST"
+sudo systemctl restart "$DASH_DIENST"
+
 echo "== Ports danach"
-sudo ss -tulpn | grep -E ":($PORT|$STATUS_PORT)\b" || echo "WARNUNG: Port $PORT/$STATUS_PORT nicht offen – Log: $LOG"
+sudo ss -tulpn | grep -E ":($PORT|$STATUS_PORT|$DASH_PORT)\b" || echo "WARNUNG: Port $PORT/$STATUS_PORT/$DASH_PORT nicht offen – Log: $LOG"
 
 echo "== DigiFunk-Dienste nachher"
 systemctl list-units --type=service --no-pager --no-legend 'carendmr*' 'digifunk*' 2>/dev/null || true
@@ -167,6 +189,7 @@ cat <<TEXT
 Fertig. Testreflektor ($DIENST) läuft auf Port $PORT (TCP/UDP), TG 20.
 Log: $LOG
 Status: http://$NAME:$STATUS_PORT/status
+Dashboard: http://$NAME:$DASH_PORT/
 
 Für den PC – Datei config\\fm_testreflektor.local.json:
 {

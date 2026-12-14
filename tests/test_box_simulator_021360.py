@@ -1,4 +1,4 @@
-"""0.2.1.358: Box-Simulator am PC – Hardware-Schicht statt GPIO/I2S/HDMI."""
+"""0.2.1.360: Box-Simulator am PC – Hardware-Schicht statt GPIO/I2S/HDMI."""
 from __future__ import annotations
 
 import base64
