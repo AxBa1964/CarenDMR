@@ -230,3 +230,15 @@ def test_query_is_escaped(tmp_path):
     app, token, _ = _app(tmp_path)
     page = _get(app, token, {"netz": "dmr", "bm": "<script>x"})
     assert "<script>x" not in page
+
+
+# ------------------------------------------- Startmeldung --box-web
+
+def test_start_message_names_localhost_and_own_host():
+    from carendmr.box.web.server import start_message
+
+    text = start_message("0.0.0.0", 8080, hostname="AB-PC")
+    assert "http://localhost:8080" in text
+    assert "http://ab-pc.local:8080" in text
+    assert "carendmr-box.local" not in text
+    assert "http://carendmr-box.local:8080" in start_message("0.0.0.0", 8080, hostname="carendmr-box")

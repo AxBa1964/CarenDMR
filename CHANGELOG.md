@@ -12,6 +12,8 @@
   `config/bm_talkgroups.local.json`, höchstens wöchentlich neu). Neu: „BrandMeister-Liste jetzt neu laden“.
   Ohne Suchbegriff wird nichts heruntergeladen; ohne Internet gilt die gespeicherte Liste.
 - Ohne JavaScript bedienbar, Ankreuzfelder mit Nummer und Namen beschriftet, Trefferzahl als Statusmeldung.
+- `--box-web` nennt beim Start jetzt `http://localhost:8080` und den eigenen Rechnernamen statt fest
+  `carendmr-box.local` (am PC war das irreführend – es ist die Adresse der Box).
 - Tests: `tests/test_box_bm_talkgroups_021346.py`.
 
 ## 0.2.1.345 – FM-Funknetz: Key wird bereinigt eingelesen
