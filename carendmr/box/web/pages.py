@@ -813,8 +813,8 @@ def fm_page(values: dict, csrf: str, *, error: str = "", message: str = "", key_
         + _field("callsign", "Rufzeichen", str(values.get("callsign", "")), required=True,
                  hint="z. B. DK7EE-TRX")
         + "\n" + _field("auth_key", "Key", kind="password", hint=key_hint)
-        + "\n" + _field("software_name", "Software-Kennung", str(values.get("software_name", "")),
-                        hint="Vorgabe CarenFM")
+        + f'\n<p>Software-Kennung: <strong>{escape(str(values.get("software_name", "")))}</strong> '
+        + '(fest, so beim FM-Funknetz angemeldet).</p>'
         + "\n" + _field("host", "Server", str(values.get("host", "")))
         + "\n" + _field("port", "Port", str(values.get("port", "")), kind="number", inputmode="numeric")
         + "\n" + _field("talkgroup", "Start-Talkgroup", str(values.get("talkgroup", "")),
