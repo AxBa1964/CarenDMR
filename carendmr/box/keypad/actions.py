@@ -6,7 +6,7 @@ und Ansagen. Umsetzung der Schnittstelle ``KeypadActions`` (controller.py).
 - ◀/▶: durch die Favoriten blättern und ansagen / doppelt: wählen
 - +/−: Empfang lauter/leiser (sofort wirksam, gespeichert)
 - Info: „Wo bin ich" / voller Status / letzte Ansage wiederholen
-- X: „Wer war das?" (aktueller/letzter Sprecher) / doppelt: Netz wechseln /
+- X: „Wer war das?" (aktueller/letzter Sprecher) / doppelt: Netz wechseln (DMR ↔ YSF) /
   halten: Talkgroup-Nummer eingeben (0.2.1.201)
 - ◯: kurz Empfang stumm/laut, lang Herunterfahren, dreimal Web-Verwaltung
 
@@ -183,6 +183,7 @@ class BoxKeypadActions:
         updates=None,
         maintenance=None,
         callsign_provider: Callable[[], str] | None = None,
+        second_network: Callable[[], str] | None = None,
     ) -> None:
         self._op = operation
         self._fav = favorites
@@ -192,6 +193,8 @@ class BoxKeypadActions:
         # Rufzeichen der eingetragenen Station für den vollen Status (0.2.1.352),
         # live gelesen: eine Änderung in der Web-Verwaltung gilt sofort.
         self._callsign_provider = callsign_provider
+        # Zweites Netz für X doppelt (0.2.1.353): „ysf“, „fm“ oder „aus“, live gelesen.
+        self._second_network_provider = second_network
         self._step = int(volume_step_percent)
         self._shutdown = shutdown_action
         # Platz 1 + Kreis zusammen halten: Box neu starten (0.2.1.199).
@@ -260,6 +263,15 @@ class BoxKeypadActions:
         name = (getattr(channel, "name", "") or "").strip()
         tg = channel.talkgroup
         mode = self._behavior().talkgroup_announce
+        if self._network == "ysf":
+            # YSF (0.2.1.353): Reflektor und Raum statt Talkgroup.
+            room = int(getattr(channel, "room", 0) or 0)
+            number = f"Raum {room}" if room else f"Reflektor {tg}"
+            if mode == "nummer" or not name:
+                return f"Reflektor {tg}, Raum {room}" if room else f"Reflektor {tg}"
+            if mode == "name":
+                return name
+            return f"{name}, {number}"
         if mode == "nummer" or not name:
             return f"Talkgroup {tg}"
         if mode == "name":
@@ -339,7 +351,11 @@ class BoxKeypadActions:
         # dann Mikrofon auf und Vibration als taktile Bestätigung.
         if self._behavior().signal_before_tx and self._ptt_tone is not None:
             self._ptt_tone()
-        self._op.start_tx()
+        try:
+            self._op.start_tx()
+        except Exception as error:     # z. B. YSF: Mikrofon/Encoder nicht bereit
+            self._say.announce(str(error) or "Senden nicht möglich.", interrupt=False)
+            return
         if self._vibrate is not None:
             self._vibrate()
 
@@ -421,11 +437,19 @@ class BoxKeypadActions:
     def _select(self, channel, *, prefix: str) -> None:
         """Favorit ansagen und verbinden. Schon verbunden → sofort „bereit"."""
         name = self._spoken(channel)
-        if self._op.talkgroup == channel.talkgroup and getattr(self._op, "ready", False):
+        if self._is_current(channel) and getattr(self._op, "ready", False):
             self._say.announce(f"{prefix}{name}, bereit.")
             return
         self._say.announce(f"{prefix}{name}, verbinde.")
         self._connect(channel)
+
+    def _is_current(self, channel) -> bool:
+        """Ist ``channel`` die bestehende Verbindung? Bei YSF zählt auch der Raum."""
+        if self._op.talkgroup != channel.talkgroup:
+            return False
+        if self._network == "ysf":
+            return int(getattr(self._op, "room", 0) or 0) == int(getattr(channel, "room", 0) or 0)
+        return True
 
     # ---------------------------------------------------------- Lautstärke
     def _volume_level(self) -> int:
@@ -525,6 +549,20 @@ class BoxKeypadActions:
             where = f"Talkgroup {talkgroup}, {art}."
         # Lautstärke als Stufe ansagen (wie die Lauter/Leiser-Tasten), nicht als
         # krummen Prozentwert – sonst hieße es z. B. „280 Prozent" statt „Stufe 7".
+        if self._network == "ysf":
+            if talkgroup is None:
+                where = "Kein Reflektor verbunden."
+            else:
+                room = int(getattr(self._op, "room", 0) or 0)
+                name = self.favorite_name(talkgroup, room)
+                where = f"Reflektor {talkgroup}"
+                if room:
+                    where += f", Raum {room}" + (f" {name}" if name else "")
+                elif name:
+                    where += f" {name}"
+                where += "."
+            self._say.announce(f"Netz YSF. {where} Lautstärke {self._volume_level()}.")
+            return
         if self._network == "fm":
             where = (f"Talkgroup {talkgroup}, nur Empfang." if talkgroup is not None
                      else "Keine Talkgroup verbunden.")
@@ -583,14 +621,20 @@ class BoxKeypadActions:
         self._say.announce("Noch keine Station gehört.")
 
     def switch_network(self) -> None:
-        """X doppelt: Netz DMR ↔ FM-Funknetz (FM nur Empfang)."""
+        """X doppelt: Netz DMR ↔ zweites Netz (YSF oder FM-Funknetz, einstellbar)."""
         if self._network_switch is None:
             self._say.announce("Netzwechsel ist hier nicht verfügbar.")
             return
         if self._maintenance_blocks():
             return
-        target = "DMR" if self._network == "fm" else "FM-Funknetz"
-        self._say.announce(f"Wechsle zu {target}.")
+        if getattr(self._op, "transmitting", False):
+            return   # nie während des Sendens
+        if self._network != "dmr":
+            target = "DMR"
+        else:
+            target = {"ysf": "YSF", "fm": "FM-Funknetz"}.get(self._second_network(), "")
+        if target:
+            self._say.announce(f"Wechsle zu {target}.")
         switch = self._network_switch
 
         def work() -> None:
@@ -602,6 +646,15 @@ class BoxKeypadActions:
             self.set_network(network, operation)
             self._say.announce(text, interrupt=False)
         self._background(work)
+
+    def _second_network(self) -> str:
+        """Zweites Netz für die Ansage „Wechsle zu …“ (live aus der Einstellung)."""
+        if self._second_network_provider is None:
+            return "fm"
+        try:
+            return str(self._second_network_provider() or "")
+        except Exception:
+            return ""
 
     def announcing(self) -> bool:
         """True, solange eine Ansage läuft oder wartet (Haltezeit erst danach)."""
@@ -615,7 +668,7 @@ class BoxKeypadActions:
             return favorites[self._browse_index]
         talkgroup = getattr(self._op, "talkgroup", None)
         for channel in favorites:
-            if talkgroup is not None and int(channel.talkgroup) == int(talkgroup):
+            if talkgroup is not None and self._is_current(channel):
                 return channel
         return None
 
@@ -737,9 +790,22 @@ class BoxKeypadActions:
         except Exception:
             return ()
 
-    def favorite_name(self, talkgroup: int | None) -> str:
-        """Name des Favoriten mit dieser Talkgroup im aktiven Netz oder ""."""
+    def favorite_name(self, talkgroup: int | None, room: int | None = None) -> str:
+        """Name des Favoriten mit dieser Talkgroup im aktiven Netz oder "".
+
+        YSF: ohne ``room`` gilt der Raum der bestehenden Verbindung.
+        """
         if talkgroup is None:
+            return ""
+        if self._network == "ysf":
+            if room is None:
+                room = int(getattr(self._op, "room", 0) or 0)
+            try:
+                for channel in self._fav.favorites("ysf"):
+                    if int(channel.talkgroup) == int(talkgroup) and int(channel.room or 0) == int(room):
+                        return (channel.name or "").strip()
+            except Exception:
+                pass
             return ""
         try:
             # Ohne Neuladen (die Anzeige fragt mehrmals pro Sekunde); neu geladen wird
@@ -827,15 +893,19 @@ class BoxKeypadActions:
         timeslot = getattr(channel, "timeslot", 2) or 2
         call_type = getattr(channel, "call_type", "group") or "group"
         talkgroup = channel.talkgroup
+        extra = {"room": int(getattr(channel, "room", 0) or 0)} if self._network == "ysf" else {}
 
         def work() -> None:
             try:
-                ready = self._op.connect(talkgroup, timeslot, call_type)
+                ready = self._op.connect(talkgroup, timeslot, call_type, **extra)
             except Exception as error:
                 import logging
                 logging.getLogger("carendmr.box.keypad").exception(
                     "Verbindung fehlgeschlagen (TG=%s)", talkgroup)
-                self._say.announce("Keine Verbindung.", interrupt=False)
+                text = "Keine Verbindung."
+                if self._network == "ysf" and str(error):
+                    text = f"Keine Verbindung. {error}"
+                self._say.announce(text, interrupt=False)
                 return
             # Kurze Bestätigung, hinten angestellt (unterbricht die Auswahl nicht).
             self._say.announce("Bereit." if ready else "Verbindung noch nicht aktiv.",

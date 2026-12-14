@@ -50,6 +50,7 @@ DEFAULT_VOLUME_LEVELS = 10
 
 
 CALLSIGN_MODES = ("alphabet", "kurzform")
+SECOND_NETWORKS = ("ysf", "fm", "aus")   # X doppelt: DMR ↔ zweites Netz (0.2.1.353)
 CONTACT_UPDATE_CHOICES = (0, 7, 14, 30)
 
 
@@ -64,6 +65,9 @@ class BehaviorConfig:
     callsign_phonetic: bool = True
     # Kontaktdaten automatisch aktualisieren: Intervall in Tagen (0 = nie).
     contact_update_days: int = 7
+    # Zweites Netz für X doppelt (0.2.1.353): „ysf“ (Vorgabe), „fm“ oder „aus“.
+    # FM bleibt eingebaut, ist aber ausgeblendet, bis es hier gewählt wird.
+    second_network: str = "ysf"
 
 
 @dataclass(frozen=True)
@@ -139,6 +143,9 @@ def load_keypad_config(project_root: Path) -> KeypadConfig:
     except (TypeError, ValueError):
         update_days = 7
     update_days = max(0, min(365, update_days))
+    second = str(raw_beh.get("zweites_netz", "ysf")).lower()
+    if second not in SECOND_NETWORKS:
+        second = "ysf"
     behavior = BehaviorConfig(
         signal_before_tx=bool(raw_beh.get("signalton_vor_senden", True)),
         signal_after_tx=bool(raw_beh.get("doppelton_nach_senden", True)),
@@ -146,6 +153,7 @@ def load_keypad_config(project_root: Path) -> KeypadConfig:
         volume_levels=levels,
         callsign_phonetic=(callsign_mode != "kurzform"),
         contact_update_days=update_days,
+        second_network=second,
     )
     raw_voice = raw.get("sprache") if isinstance(raw.get("sprache"), dict) else {}
     try:
@@ -177,6 +185,7 @@ def save_behavior(
     espeak_wpm,
     callsign_announce: str = "alphabet",
     contact_update_days=7,
+    second_network: str = "ysf",
 ) -> None:
     """Schreibt die Bedien-Einstellungen in ``config/keypad.local.json`` und lässt
     die übrigen Teile (GPIO, Stimme, Vibration) unangetastet. Wirksam nach einem
@@ -206,6 +215,10 @@ def save_behavior(
     if update_days not in CONTACT_UPDATE_CHOICES:
         raise ValueError("Der Aktualisierungs-Rhythmus muss 0, 7, 14 oder 30 Tage sein.")
 
+    second = str(second_network or "ysf").lower()
+    if second not in SECOND_NETWORKS:
+        raise ValueError("Ungültiges zweites Netz.")
+
     raw = _load_raw(project_root)
     raw["bedienung"] = {
         "signalton_vor_senden": bool(signal_before_tx),
@@ -214,6 +227,7 @@ def save_behavior(
         "lautstaerke_stufen": levels,
         "rufzeichen_ansage": callsign_mode,
         "kontakt_update_tage": update_days,
+        "zweites_netz": second,
     }
     tts = raw.get("tts") if isinstance(raw.get("tts"), dict) else {}
     tts["espeak_wpm"] = wpm

@@ -41,7 +41,8 @@ class HotSlot:
 
 @dataclass(frozen=True)
 class DisplayStatus:
-    network: str = "DMR"              # "DMR" oder "FM"
+    network: str = "DMR"              # "DMR", "YSF" oder "FM"
+    room: int = 0                     # nur YSF: Raum (DG-ID)
     talkgroup: int | None = None
     talkgroup_name: str = ""
     call_type: str = "group"
@@ -93,7 +94,7 @@ def _safe(func, default):
         return default
 
 
-def _hotlist(actions, talkgroup, reload: bool) -> tuple[HotSlot, ...]:
+def _hotlist(actions, talkgroup, reload: bool, room: int | None = None) -> tuple[HotSlot, ...]:
     slots = _safe(lambda: actions.hotlist_slots(reload=reload), ())
     result = []
     for index in range(4):
@@ -102,8 +103,11 @@ def _hotlist(actions, talkgroup, reload: bool) -> tuple[HotSlot, ...]:
             result.append(HotSlot(index + 1))
             continue
         tg = getattr(channel, "talkgroup", None)
+        active = tg is not None and tg == talkgroup
+        if active and room is not None:     # YSF: gleicher Reflektor UND gleicher Raum
+            active = int(getattr(channel, "room", 0) or 0) == int(room)
         result.append(HotSlot(index + 1, tg, (getattr(channel, "name", "") or "").strip(),
-                              active=tg is not None and tg == talkgroup))
+                              active=active))
     return tuple(result)
 
 
@@ -117,7 +121,7 @@ def collect_status(
 ) -> DisplayStatus:
     """Momentaufnahme für die Anzeige. ``actions`` = BoxKeypadActions."""
     op = actions.operation
-    network = "FM" if _safe(lambda: actions.network, "dmr") == "fm" else "DMR"
+    network = {"fm": "FM", "ysf": "YSF"}.get(_safe(lambda: actions.network, "dmr"), "DMR")
     talkgroup = getattr(op, "talkgroup", None)
 
     name = _safe(lambda: actions.favorite_name(talkgroup), "")
@@ -130,7 +134,7 @@ def collect_status(
 
     speaker = None
     recent: tuple[Heard, ...] = ()
-    if network == "FM":
+    if network in ("FM", "YSF"):
         talker = _safe(lambda: op.current_talker(), "")
         if talker:
             speaker = Speaker(callsign=talker, talkgroup=talkgroup)
@@ -148,6 +152,7 @@ def collect_status(
     local = datetime.now()
     return DisplayStatus(
         network=network,
+        room=int(getattr(op, "room", 0) or 0) if network == "YSF" else 0,
         talkgroup=talkgroup,
         talkgroup_name=name or "",
         call_type=getattr(op, "call_type", "group") or "group",
@@ -162,5 +167,6 @@ def collect_status(
         agc=bool(_safe(lambda: op.agc_enabled, False)),
         clock=local.strftime("%H:%M"),
         ip=_safe(ip_address, "") if ip_address is not None else "",
-        hotlist=_hotlist(actions, talkgroup, reload_hotlist),
+        hotlist=_hotlist(actions, talkgroup, reload_hotlist,
+                         room=int(getattr(op, "room", 0) or 0) if network == "YSF" else None),
     )

@@ -1,7 +1,8 @@
 # CarenDMR-Box – Handbuch
 
-Stand: Version 0.2.1.311 (09.12.2026). Gilt für die gebaute Box mit 12 Tasten
-auf dem Raspberry Pi 4B.
+Stand: Version 0.2.1.311 (09.12.2026), YSF ab 0.2.1.353 (14.12.2026). Gilt für die
+gebaute Box mit 12 Tasten auf dem Raspberry Pi 4B. Abschnitte mit „ab 0.2.1.353“ gelten
+erst, wenn diese Version für die Box freigegeben ist.
 
 Die CarenDMR-Box ist ein eigenständiger DMR-Client ohne Bildschirm. Sie geht
 über WLAN ins Internet, meldet sich bei BrandMeister an und wird nur über
@@ -224,11 +225,34 @@ danach beendet die Box die Sendung selbst.
 
 Ist die Box nicht verbunden, sendet sie nicht und sagt „Noch nicht verbunden.“
 
-### Netz wechseln (DMR / FM-Funknetz)
+### Netz wechseln (DMR / YSF)
 
-**X doppelt** wechselt zwischen BrandMeister-DMR und dem FM-Funknetz.
-Die Box sagt „Wechsle zu …“ an. Im FM-Funknetz ist vorerst **nur Empfang**
-möglich; Senden folgt, sobald es vom Netzbetreiber freigegeben ist.
+**X doppelt** wechselt zwischen BrandMeister-DMR und dem zweiten Netz. Die Box
+sagt „Wechsle zu …“ an und danach, wo sie ist, z. B. „Netz YSF, Deutschland,
+Raum 63.“ Noch einmal X doppelt führt zurück: „Netz DMR, Talkgroup 262.“
+
+Ab 0.2.1.353 ist das zweite Netz **YSF** (C4FM, Yaesu System Fusion). Welches
+Netz X doppelt erreicht, steht in der Web-Verwaltung unter **Bedienung →
+Funknetze**: YSF (Vorgabe), FM-Funknetz oder keins. Das FM-Funknetz ist vorerst
+ausgeblendet; dort wäre nur Empfang möglich.
+
+Im YSF-Netz:
+
+- Ein Favorit ist ein **Reflektor mit einem Raum**. Vorbelegt ist der Reflektor
+  YSF 26200 „DE-Deutschland“: **Platz 1 „Deutschland“ (Raum 63)** und
+  **Platz 2 „Echo“ (Raum 99)**. Im Echo-Raum hört man sich nach dem Senden
+  selbst – gut zum Testen.
+- Hotliste, Blättern, Speichern und Löschen gehen wie bei DMR, die Plätze 1–4
+  sind je Netz getrennt.
+- **PTT** sendet in den Raum des gewählten Favoriten. Bei einem Raumwechsel
+  schickt die Box einmal kurz ein Signal ohne Sprache, damit der Reflektor
+  umschaltet.
+- **Info kurz:** „Netz YSF. Reflektor 26200, Raum 63 Deutschland. Lautstärke 5.“
+- **X kurz:** das Rufzeichen der sprechenden oder zuletzt gehörten Station.
+- Die Nummerneingabe (X halten) gibt es nur im DMR-Netz.
+- Klappt YSF nicht, sagt die Box den Grund und bleibt bei DMR. Reißt die
+  Verbindung ab, geht sie selbst zurück zu DMR.
+- Stationen, die im Vollraten-Modus (VW) senden, sind noch nicht zu hören.
 
 ## 6. Talkgroups: Hotliste, Favoriten, Nummerneingabe
 
@@ -338,13 +362,17 @@ Das Hauptmenü hat diese Seiten:
   (Locator), Server; „Verbindung testen“.
 - **Talkgroups** – Favoritenliste und Hotliste (Tasten 1–4) je Netz:
   hinzufügen, bearbeiten, sortieren, entfernen; Export als Datei und Import.
+  Ab 0.2.1.353 mit „zu YSF wechseln“: Favoriten mit Reflektor und Raum
+  (Auswahlliste mit Namen) und der Abschnitt „Räume von YSF 26200 übernehmen“
+  zum Ankreuzen.
 - **Audio** – Mikrofon und Lautsprecher wählen, Probeton,
   Empfangslautstärke, Mikrofon-Lautstärke (dB).
 - **Bedienung** – Signalton vor und Doppelton nach dem Senden;
   Talkgroup-Ansage (Name und Nummer, nur Nummer, nur Name);
   Rufzeichen-Ansage (Buchstabieralphabet oder Kurzform);
   automatische Aktualisierung der Kontaktdaten; Anzahl der Lautstärke-Stufen
-  (2–20, Standard 10); Ansagetempo.
+  (2–20, Standard 10); Ansagetempo; ab 0.2.1.353 das zweite Netz für
+  X doppelt (YSF, FM-Funknetz oder keins).
 - **FM-Funknetz** – Zugangsdaten für das FM-Funknetz.
 - **Kontakte** – Kontaktdaten (Rufzeichen, Name, Ort) von RadioID laden.
 - **Sprach-Codec** – Codec herunterladen und prüfen.
@@ -510,7 +538,8 @@ Die Befehle:
 - **„Wo bin ich“**, **„Status“**, **„Wer war das“**, **„Wiederholen“**.
 - **„Stumm“**, **„Empfang an“**.
 - **„Automatik an“**, **„Automatik aus“** – AGC; „Automatik“ allein schaltet um.
-- **„Funknetz wechseln“** oder **„Umschalten“** – zwischen DMR und FM.
+- **„Funknetz wechseln“** oder **„Umschalten“** – zwischen DMR und dem zweiten
+  Netz (ab 0.2.1.353 YSF).
 - **„Prüfe Update“** – nach einer neuen Version sehen; danach **„Ja“**
   (installieren) oder **„Nein“** (Abschnitt 11).
 - **„Hilfe“** – die Box sagt die Befehle an.
@@ -588,7 +617,7 @@ Tipps:
 - Info doppelt: letzte Ansage wiederholen
 - Info dreimal: Tastenhilfe (jeder Tastendruck beendet sie)
 - X kurz: Wer war das?
-- X doppelt: Netz wechseln DMR / FM
+- X doppelt: Netz wechseln DMR / YSF (bis 0.2.1.352: FM)
 - X halten: Talkgroup-Nummer eingeben
 - Großer Kreis kurz: Empfang stumm / an
 - Großer Kreis 3 s: herunterfahren

@@ -44,6 +44,15 @@ Datum: ________  Version: ________  geprüft von: ________
 | ☐ | Hotlist-Plätze 1–4 | jede Taste wechselt auf die eingetragene TG |
 | ☐ | PTT | Vibration beim Drücken und Loslassen, Senden klappt |
 
+## D2. YSF (erst ab 0.2.1.353, sonst überspringen)
+
+| ✓ | Prüfung | Erwartet |
+|---|---|---|
+| ☐ | X doppelt | „Wechsle zu YSF.“, dann „Netz YSF, Deutschland, Raum 63.“ |
+| ☐ | Platz 2, PTT, kurz sprechen | „Echo, Raum 99“; die eigene Stimme kommt zurück |
+| ☐ | Info kurz, X kurz | „Netz YSF. Reflektor 26200, Raum …“; Rufzeichen der letzten Station |
+| ☐ | X doppelt | zurück: „Netz DMR, Talkgroup …“, DMR-Empfang wieder da |
+
 ## E. Tasten und Vibration
 
 | ✓ | Prüfung | Erwartet |

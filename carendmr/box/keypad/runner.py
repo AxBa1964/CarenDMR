@@ -408,7 +408,6 @@ def announce_update_before_connect(update_offer, announcer, *,
 def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) -> int:
     from carendmr.application.station_settings_service import StationSettingsService
     from carendmr.box import system_control
-    from carendmr.box.favorites import BoxFavoritesService
     from carendmr.box.operation import BoxOperation, default_talkgroup
 
     from .actions import BoxKeypadActions
@@ -588,7 +587,10 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         from .actions import DEFAULT_SHUTDOWN_MESSAGE
         shutdown_message = DEFAULT_SHUTDOWN_MESSAGE
 
-    favorites = BoxFavoritesService(project_root)
+    # DMR/FM wie bisher, YSF in eigener Datei (0.2.1.353).
+    from carendmr.box.ysf_favorites import BoxFavorites
+
+    favorites = BoxFavorites(project_root)
     admin_attach(operation._core.receive_service)
 
     # Info + Kreis zusammen: WLAN-Einrichtungs-Hotspot (0.2.1.189). Die Setup-Seite
@@ -598,7 +600,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
 
     def _reconnect_radio(why: str) -> None:
         try:
-            active = switcher.operation   # DMR oder FM, je nach aktivem Netz
+            active = switcher.operation   # DMR, YSF oder FM, je nach aktivem Netz
             if active.talkgroup is None:
                 active.connect(default_talkgroup(project_root))
             else:
@@ -638,10 +640,50 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
             actions.set_network(result[0], result[1])
             announcer.announce(result[2])
 
+    # Zweites Netz einstellbar (0.2.1.353): YSF (Vorgabe), FM (ausgeblendet) oder keins.
+    from carendmr.box.ysf_operation import make_ysf_operation
+
+    def _ysf_lost(reason: str) -> None:
+        _log.warning("YSF-Verbindung beendet: %s", reason)
+        result = switcher.ysf_lost()
+        actions = actions_ref.get("actions")
+        if result is not None and actions is not None:
+            actions.set_network(result[0], result[1])
+            announcer.announce(result[2])
+
+    def _second_network() -> str:
+        return load_keypad_config(project_root).behavior.second_network
+
+    def _ysf_default() -> tuple[int, int]:
+        """Erster YSF-Platz der Hotliste, sonst erster Favorit, sonst 26200 Raum 63."""
+        try:
+            favorites.load()
+            for channel in tuple(favorites.hotlist("ysf")) + tuple(favorites.favorites("ysf")):
+                if channel is not None:
+                    return int(channel.talkgroup), int(channel.room or 0)
+        except Exception as error:
+            _log.warning("YSF-Favoriten nicht gelesen: %s", error)
+        return 26200, 63
+
+    def _ysf_spoken(reflector: int, room: int) -> str:
+        for channel in favorites.favorites("ysf"):
+            if int(channel.talkgroup) == int(reflector) and int(channel.room or 0) == int(room):
+                name = (channel.name or "").strip()
+                if name:
+                    return f"{name}, Raum {room}" if room else name
+        return ""
+
     switcher = BoxNetworkSwitcher(
         operation,
         lambda: make_fm_operation(project_root, dmr=operation, mixer=mixer, on_disconnect=_fm_lost),
         dmr_default_talkgroup=lambda: default_talkgroup(project_root),
+        ysf_factory=lambda: make_ysf_operation(
+            project_root, dmr=operation, mixer=mixer, callsign=station.station_callsign,
+            on_disconnect=_ysf_lost,
+            phonetic=lambda: load_keypad_config(project_root).behavior.callsign_phonetic),
+        second_network=_second_network,
+        ysf_default=_ysf_default,
+        ysf_spoken=_ysf_spoken,
     )
     # Platz 4 + Kreis 3 s: Fernwartung über Tailscale (0.2.1.310). Funk so lange aus;
     # danach die zuletzt gewählte Talkgroup neu verbinden.
@@ -688,6 +730,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         maintenance=maintenance,
         # Info lang: Rufzeichen der Station mit ansagen (0.2.1.352).
         callsign_provider=station.station_callsign,
+        second_network=_second_network,
     )
     actions_ref["actions"] = actions
     controller = KeypadController(actions)

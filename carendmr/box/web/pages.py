@@ -302,16 +302,34 @@ _FAV_SCROLL_SCRIPT = """
 def favorites_page(
     network: str, favorites, hotlist, csrf: str, *, error: str = "", message: str = "",
     edit=None, focus: tuple[int, str] | None = None, brandmeister: dict | None = None,
+    ysf: dict | None = None,
 ) -> str:
-    net_label = "DMR" if network == "dmr" else "FM-Funknetz"
-    other = "fm" if network == "dmr" else "dmr"
-    other_label = "FM-Funknetz" if network == "dmr" else "DMR"
+    labels = {"dmr": "DMR", "ysf": "YSF", "fm": "FM-Funknetz"}
+    net_label = labels.get(network, network)
     is_dmr = network == "dmr"
+    is_ysf = network == "ysf"
 
-    switch = (
-        f'<p>Netz: <strong>{escape(net_label)}</strong> · '
-        f'<a href="/talkgroups?netz={other}">zu {escape(other_label)} wechseln</a></p>'
-    )
+    links = " · ".join(
+        f'<a href="/talkgroups?netz={key}">zu {escape(label)} wechseln</a>'
+        for key, label in labels.items() if key != network)
+    switch = f'<p>Netz: <strong>{escape(net_label)}</strong> · {links}</p>'
+    rooms = tuple((ysf or {}).get("rooms", ()))
+
+    def room_input(field_id: str, current: int) -> str:
+        """Raum (DG-ID) als Liste mit Namen, sonst als Zahlenfeld (0.2.1.353)."""
+        if rooms:
+            known = {r.dgid for r in rooms}
+            options = [f'<option value="0"{" selected" if current == 0 else ""}>ohne Raum</option>']
+            for r in rooms:
+                sel = " selected" if r.dgid == current else ""
+                options.append(f'<option value="{r.dgid}"{sel}>{escape(r.label())}</option>')
+            if current and current not in known:
+                options.append(f'<option value="{current}" selected>{current}</option>')
+            return (f'<label for="{field_id}">Raum (DG-ID)</label>'
+                    f'<select id="{field_id}" name="room">{"".join(options)}</select>')
+        return _field("room", "Raum (DG-ID)", str(current), kind="number", inputmode="numeric",
+                      hint="0–99, 0 = ohne Raum", minimum=0, maximum=99).replace(
+                          'id="room"', f'id="{field_id}"').replace('for="room"', f'for="{field_id}"')
 
     # Bearbeiten-Formular (wenn ein Favorit über das ✎ gewählt wurde)
     edit_html = ""
@@ -329,6 +347,8 @@ def favorites_page(
                 f'<select id="e_ts" name="timeslot">{ts_opts}</select>'
                 '<label for="e_ct">Rufart</label>'
                 f'<select id="e_ct" name="call_type">{ct_opts}</select>')
+        elif is_ysf:
+            edit_dmr = room_input("e_room", int(e_ch.room or 0))
         else:
             edit_dmr = ""
         edit_html = (
@@ -336,8 +356,8 @@ def favorites_page(
             f'<form method="post" action="/talkgroups">{_hidden(csrf, network)}'
             f'<input type="hidden" name="index" value="{e_index}">'
             + _field("name", "Name", str(e_ch.name), hint="z. B. weltweit")
-            + "\n" + _field("talkgroup", "Talkgroup", str(e_ch.talkgroup), kind="number",
-                            required=True, inputmode="numeric")
+            + "\n" + _field("talkgroup", "Reflektor" if is_ysf else "Talkgroup",
+                            str(e_ch.talkgroup), kind="number", required=True, inputmode="numeric")
             + "\n" + edit_dmr
             + '\n<button type="submit" name="aktion" value="update">Änderung speichern</button>'
             + f'<a href="/talkgroups?netz={network}" class="cancel">Abbrechen</a></form>'
@@ -453,12 +473,16 @@ def favorites_page(
         '<label for="call_type">Rufart</label>'
         '<select id="call_type" name="call_type">'
         '<option value="group">Gruppe</option><option value="private">privat</option></select>'
-    ) if is_dmr else ""
+    ) if is_dmr else (room_input("room", 0) if is_ysf else "")
     add_html = (
         "<details><summary>Favorit hinzufügen</summary>\n"
         f'<form method="post" action="/talkgroups">{_hidden(csrf, network)}'
         + _field("name", "Name", hint="z. B. Deutschland")
-        + "\n" + _field("talkgroup", "Talkgroup", kind="number", required=True, inputmode="numeric")
+        + "\n" + (_field("talkgroup", "Reflektor", str((ysf or {}).get("reflector", 26200)),
+                         kind="number", required=True, inputmode="numeric",
+                         hint="5-stellige YSF-Nummer, z. B. 26200 DE-Deutschland")
+                  if is_ysf else
+                  _field("talkgroup", "Talkgroup", kind="number", required=True, inputmode="numeric"))
         + "\n" + dmr_fields
         + '\n<button type="submit" name="aktion" value="add">Hinzufügen</button></form>\n</details>'
     )
@@ -477,8 +501,57 @@ def favorites_page(
     body = (error_box(error) + ok_box(message) + switch + edit_html
             + hotlist_html + list_html + _brandmeister_section(
                 brandmeister, csrf, focus is None and not message and not error)
+            + _ysf_rooms_section(ysf, favorites, csrf)
             + add_html + io_html + "\n" + _FAV_SCROLL_SCRIPT)
     return page(f"Talkgroups {net_label}", body)
+
+
+def _ysf_rooms_section(view: dict | None, favorites, csrf: str) -> str:
+    """Abschnitt „Räume von YSF 26200 übernehmen“: ankreuzen, übernehmen (0.2.1.353).
+
+    Jeder Raum hat ein eigenes Ankreuzfeld (Name ``room_<DG-ID>``) mit Nummer und Namen.
+    """
+    if not view:
+        return ""
+    reflector = int(view.get("reflector", 26200))
+    rooms = tuple(view.get("rooms", ()))
+    present = {int(f.room or 0) for f in favorites if int(f.talkgroup) == reflector}
+    refresh = (
+        '<form method="post" action="/talkgroups#ysf">' + _hidden(csrf, "ysf")
+        + '<button type="submit" name="aktion" value="ysf_refresh">Raumliste jetzt neu laden</button>'
+        "</form>"
+    )
+    if not rooms:
+        error = str(view.get("error", "") or "")
+        why = f" ({escape(error)})" if error else ""
+        return (f'<h2 id="ysf">Räume von YSF {reflector} übernehmen</h2>\n'
+                f'<p class="hint">Die Raumliste ist gerade nicht verfügbar{why}. Räume lassen sich '
+                "auch oben unter „Favorit hinzufügen“ mit Nummer eintragen.</p>\n" + refresh)
+    rows = []
+    for room in rooms:
+        label = escape(room.label())
+        if room.dgid in present:
+            box = (f'<input type="checkbox" id="ysf_room_{room.dgid}" disabled checked '
+                   f'aria-label="{label}, schon in der Favoritenliste">')
+            state = "schon Favorit"
+        else:
+            box = (f'<input type="checkbox" id="ysf_room_{room.dgid}" name="room_{room.dgid}" '
+                   f'value="1" aria-label="{label}">')
+            state = ""
+        rows.append(f"<tr><td>{box}</td><td>{room.dgid}</td><td>{escape(room.name)}</td>"
+                    f"<td>{state}</td></tr>")
+    button = ('<button type="submit" name="aktion" value="ysf_add">'
+              "Ausgewählte Räume als Favoriten übernehmen</button>")
+    return (
+        f'<h2 id="ysf">Räume von YSF {reflector} übernehmen</h2>\n'
+        '<p class="hint">Raumliste aus dem Dashboard des Reflektors (wird einmal geladen und '
+        "gespeichert). Jeder Raum wird ein eigener Favorit.</p>\n"
+        '<form method="post" action="/talkgroups#ysf">' + _hidden(csrf, "ysf")
+        + '<table class="fav"><caption>Räume mit Namen</caption>\n'
+        "<thead><tr><th>Auswahl</th><th>Raum</th><th>Name</th><th>Status</th></tr></thead>\n"
+        "<tbody>\n" + "\n".join(rows) + "\n</tbody></table>"
+        + button + "</form>\n" + refresh
+    )
 
 
 def _brandmeister_section(view: dict | None, csrf: str, may_focus: bool) -> str:
@@ -673,6 +746,11 @@ def bedienung_page(values: dict, csrf: str, *, error: str = "", message: str = "
         return f'<option value="{value}"{sel}>{escape(label)}</option>'
 
     update_days = str(values.get("contact_update_days", 7))
+    second = str(values.get("second_network", "ysf"))
+
+    def opt_net(value: str, label: str) -> str:
+        sel = " selected" if second == value else ""
+        return f'<option value="{value}"{sel}>{escape(label)}</option>'
 
     def opt_days(value: str, label: str) -> str:
         sel = " selected" if update_days == value else ""
@@ -698,6 +776,13 @@ def bedienung_page(values: dict, csrf: str, *, error: str = "", message: str = "
         + '<select id="callmode" name="rufzeichen_ansage">'
         + opt_call("alphabet", "Buchstabieralphabet (NATO, z. B. Delta Lima 4 …)")
         + opt_call("kurzform", "Kurzform (Rufzeichen am Stück)") + '</select>'
+        + '\n<h2>Funknetze</h2>'
+        + '<label for="secondnet">X doppelt wechselt zwischen DMR und</label>'
+        + '<select id="secondnet" name="zweites_netz">'
+        + opt_net("ysf", "YSF (C4FM)") + opt_net("fm", "FM-Funknetz (nur Empfang)")
+        + opt_net("aus", "keinem zweiten Netz") + '</select>'
+        + '\n<p class="hint">Die YSF-Räume stehen unter „Talkgroups → YSF“. Das FM-Funknetz '
+        + 'bleibt eingebaut und lässt sich hier jederzeit wieder wählen.</p>'
         + '\n<h2>Kontaktdaten</h2>'
         + '<label for="updays">Automatisch aktualisieren (RadioID: Rufzeichen, Name, Land)</label>'
         + '<select id="updays" name="kontakt_update_tage">'
