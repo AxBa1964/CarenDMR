@@ -22,7 +22,7 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 
 - [ ] **YSF in der Box (0.2.1.353) an der Box testen:** X doppelt → „Netz YSF, Deutschland, Raum 63“?
       Platz 2 = Echo (Raum 99): PTT, eigene Stimme zurück? Info, X kurz, Web „Talkgroups → YSF“, Bedienung
-      „zweites Netz“. Danach Handbuch/Kurzanleitung/Abnahme nachziehen und erst dann `box-stabil` freigeben.
+      „zweites Netz“ (Abnahme D2). Bei Freigabe Kurzanleitung-PDF neu erzeugen (`packaging/make_box_kurzanleitung.py`).
 
 - [ ] **Wunsch 04.12.: Anzeige zeigt, was die Box sagt** – jede Ansage als Textfeld über der
       Statusmaske, nach der Ansage zurück. Am Ansager einhängen (`box/display/`); `free -m` prüfen.

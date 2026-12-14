@@ -21,6 +21,8 @@
 - YSF-Favoriten liegen in `config/box_ysf_favorites.local.json`; die DMR/FM-Datei bleibt unverändert (DigiFunk
   nutzt sie mit). Die Sicherung enthält die YSF-Favoriten. Nur der gemeinsame Kern `carendmr/ysf`, DigiFunk
   war Vorbild und ist nicht geändert. VW-Rahmen (Vollrate) sind weiterhin nicht hörbar.
+- Doku: Handbuch (Netz wechseln, Web-Verwaltung, Sprachbefehl, Tastenübersicht – als „ab 0.2.1.353“ markiert),
+  Abnahme-Checkliste Abschnitt D2 „YSF“. Die Kurzanleitung (PDF) bleibt bis zur Freigabe auf dem Stand für Caren.
 - Tests: `tests/test_box_ysf_021353.py`.
 
 ## 0.2.1.352 – Box: Info lang sagt das Rufzeichen der Station an
