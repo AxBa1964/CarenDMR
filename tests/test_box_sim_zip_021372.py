@@ -143,6 +143,7 @@ def test_build_skript_prueft_und_packt():
     assert "Compress-Archive" in BUILD
     assert "CarenDMR-Box-Simulator-$version.zip" in BUILD
     assert "SHA-256" in BUILD
+    assert "CarenFM-Simulator_Anleitung.pdf" in BUILD and "CarenFM-Anleitung.pdf" in BUILD
 
 
 def test_startdatei_und_anleitung():
