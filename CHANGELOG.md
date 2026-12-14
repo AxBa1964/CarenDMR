@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1.360 – FM-Funknetz: Nodeinfo nach SvxLink-Vorlage, Quellen nur SvxLink
+## 0.2.1.362 – FM-Funknetz: Nodeinfo nach SvxLink-Vorlage, Quellen nur SvxLink
 
 - **Wunsch Axel 14.12.** (Vorgaben des FM-Funknetzes für Apps): Die Nodeinfo folgt jetzt der Vorlage
   `node_info.json` des Original-SvxLink: `sw` (CarenFM), `swVer`, `nodeClass` (`hotspot`), `sysop`
@@ -10,7 +10,21 @@
 - Quellenangaben (`carendmr/svxreflector/__init__.py`, `docs/FM_FUNKNETZ.md`, Box-Konzept) nennen nur
   noch das Original-SvxLink als Grundlage.
 - Box und DigiFunk: kein Bedienunterschied (FM in der Box weiterhin ausgeblendet, nur Empfang).
-- Test `tests/test_fm_node_info_021360.py`.
+- Test `tests/test_fm_node_info_021362.py`.
+
+## 0.2.1.361 – FM-Testreflektor: Echo TG 9990 und Leitungs-Monitor im Dashboard
+
+- **Wunsch Axel 14.12.:** Echo (Papagei) für den Testreflektor: `DK7EE-ECHO` auf TG 9990 nimmt jede Sendung auf
+  (höchstens 60 s) und spielt sie eine Sekunde nach dem Ende unverändert zurück. Dienst `carendmr-fm-echo`,
+  sendet nur ins Heimnetz. Im Dashboard steht unter dem Rufzeichen „Echo TG 9990 (Testreflektor)“.
+- **Wunsch Axel 14.12.:** Neuer Dashboard-Abschnitt „Leitung“: was zwischen Stationen und Reflektor über
+  Port 5300 läuft – TCP-Nachrichten mit Namen und Feldern (ProtoVer, AuthResponse, ServerInfo, NodeInfo,
+  SelectTG, TalkerStart/Stop …; Challenge und HMAC nie im Klartext), UDP-Sprache je Durchgang zusammengefasst
+  (Pakete, Folgenummern, Größe, Rate), Richtung, Station, Zähler; Heartbeats ausblendbar, Anhalten möglich.
+- Passiver Mitschnitt per Linux-Raw-Socket (`tools/fm_testreflektor_mitschnitt.py`, nur Standardbibliothek);
+  nur der Dashboard-Dienst bekommt dafür `CAP_NET_RAW`. Einrichtungs- und Entfernen-Skript ergänzt,
+  Benutzer `DK7EE-ECHO` in der Reflektor-Vorlage. DigiFunk- und Box-Code unverändert.
+- Tests: `tests/test_fm_testreflektor_echo_mitschnitt_021361.py`.
 
 ## 0.2.1.359 – FM: Dashboard für den eigenen Testreflektor
 

@@ -1,6 +1,10 @@
-# CarenDMR 0.2.1.360
+# CarenDMR 0.2.1.362
 
 FM-Funknetz: Die Anmeldung meldet die Stationsdaten jetzt in der Form, die das Original-SvxLink vorsieht.
+
+Aus 0.2.1.361:
+
+FM-Testreflektor: Echo auf TG 9990 und Leitungs-Monitor im Dashboard (welche Nachrichten über die Leitung gehen).
 
 Aus 0.2.1.359:
 

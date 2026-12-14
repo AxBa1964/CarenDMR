@@ -1,6 +1,6 @@
 # Test-SvxReflector auf dem DigiFunk-Pi
 
-Stand 0.2.1.359. Eigener SvxReflector (Original-SvxLink, Debian-Paket) im Heimnetz,
+Stand 0.2.1.361. Eigener SvxReflector (Original-SvxLink, Debian-Paket) im Heimnetz,
 damit der FM-Client (`carendmr/svxreflector`, Kennung CarenFM, Protokoll 2.0) getestet
 werden kann, ohne das echte FM-Funknetz zu belasten (Vorgabe DJ1JAY: Tests nur TG 20,
 eigener Testreflektor empfohlen). Allgemeines zum FM-Client: `docs/FM_FUNKNETZ.md`.
@@ -13,7 +13,8 @@ eigener Testreflektor empfohlen). Allgemeines zum FM-Client: `docs/FM_FUNKNETZ.m
 | Programm | Paket `svxreflector` 24.02 (Protokoll 2.0, Passwort/HMAC), Dienst `svxreflector` |
 | Port | 5300 TCP und UDP; Status `http://digifunk.local:8095/status` (JSON) |
 | Talkgroup | 20 |
-| Benutzer | `DK7EE-TEST` (PC, Empfang), `DK7EE-SENDER` (Testsender auf dem Pi), Gruppe `CarenTest` |
+| Benutzer | `DK7EE-TEST` (PC, Empfang), `DK7EE-SENDER` (Testsender auf dem Pi), `DK7EE-ECHO` (Echo TG 9990), Gruppe `CarenTest` |
+| Echo | TG 9990, Dienst `carendmr-fm-echo` (ab 0.2.1.361) |
 | Passwort | zufällig beim Einrichten erzeugt, steht nur auf dem Pi in `/etc/svxlink/svxreflector.conf` und `~/CarenDMR/config/fm_testreflektor.local.json` |
 | Vorlage | `packaging/fm_testreflektor.conf` |
 | Log | `/var/log/svxreflector` |
@@ -117,6 +118,40 @@ bash packaging/fm_testreflektor_einrichten.sh --installieren
 Das Passwort bleibt dabei erhalten. Prüfen: `systemctl status carendmr-fm-dashboard --no-pager`.
 Bleibt der Log-Kasten leer, ist das Log für den Benutzer nicht lesbar
 (`ls -l /var/log/svxreflector`).
+
+## Leitung mitlesen (ab 0.2.1.361)
+
+Der Abschnitt „Leitung“ im Dashboard zeigt, was zwischen Stationen und Reflektor über
+Port 5300 läuft – mit Zeit, Richtung (→ Reflektor / ← Reflektor), Station, TCP oder UDP:
+
+- **TCP-Nachrichten** mit Namen und Feldern: ProtoVer, AuthChallenge, AuthResponse, AuthOk,
+  ServerInfo, NodeInfo (aufklappbar), SelectTG, TgMonitor, TalkerStart/Stop, NodeJoined/Left,
+  Error, Heartbeat (ausblendbar). Challenge und HMAC werden nie angezeigt, nur ihre Länge.
+- **UDP-Sprache** je Durchgang zusammengefasst: Pakete, Folgenummern, mittlere Größe, Pakete
+  pro Sekunde (50/s bei 20-ms-Rahmen); dazu FlushSamples/AllSamplesFlushed und Heartbeats.
+
+Technik: `tools/fm_testreflektor_mitschnitt.py` liest passiv über einen Linux-Raw-Socket mit
+(kein tcpdump, keine Zusatzpakete). Dafür bekommt nur der Dashboard-Dienst die Fähigkeit
+`CAP_NET_RAW`; er läuft weiter als normaler Benutzer und greift nicht in den Verkehr ein.
+Ohne diese Fähigkeit steht dort „Mitschnitt nicht möglich“, der Rest des Dashboards geht.
+
+## Echo TG 9990 (ab 0.2.1.361)
+
+`tools/fm_testecho.py` (Dienst `carendmr-fm-echo`) meldet sich als `DK7EE-ECHO` auf TG 9990 an,
+nimmt jede Sendung auf (höchstens 60 s) und spielt sie eine Sekunde nach dem Ende zurück –
+dieselben Opus-Pakete, ohne Umkodieren. Sendet nur ins Heimnetz. Ausprobieren ohne
+PC-Senden: am PC auf TG 9990 hören, auf dem Pi den Testsender auf 9990 schicken – jeder
+Durchgang ist dann zweimal zu hören (Original und Echo):
+
+```powershell
+cd C:\ABDevelop\CarenDMR
+.\.venv\Scripts\python.exe main.py --fm-listen --fm-config config\fm_testreflektor.local.json --tg 9990 --duration 120
+```
+
+```bash
+cd ~/CarenDMR
+.venv/bin/python tools/fm_testsender.py --tg 9990 --durchgaenge 2 --pause 8
+```
 
 ## Ergebnis Empfangstest 14.12.2026 (0.2.1.355)
 
