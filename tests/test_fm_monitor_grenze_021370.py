@@ -1,4 +1,4 @@
-"""0.2.1.367: Vorgaben FM-Funknetz – höchstens 30 Monitor-TGs, Software-Name fest CarenFM."""
+"""0.2.1.370: Vorgaben FM-Funknetz – höchstens 30 Monitor-TGs, Software-Name fest CarenFM."""
 import json
 
 import pytest

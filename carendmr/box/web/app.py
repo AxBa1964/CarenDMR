@@ -778,7 +778,7 @@ class BoxWebApp:
         values = {
             "callsign": form.get("callsign", "").strip().upper(),
             "host": form.get("host", draft["host"]).strip(),
-            "software_name": SOFTWARE_NAME,  # fest (0.2.1.367), Formularwert zählt nicht
+            "software_name": SOFTWARE_NAME,  # fest (0.2.1.370), Formularwert zählt nicht
         }
         try:
             port = int(form.get("port", draft["port"]) or draft["port"])

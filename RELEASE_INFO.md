@@ -1,6 +1,10 @@
-# CarenDMR 0.2.1.367
+# CarenDMR 0.2.1.370
 
 FM-Funknetz: höchstens 30 mitgehörte Talkgroups, Software-Kennung fest CarenFM (auf der Box-Web-Seite nicht mehr änderbar).
+
+Aus 0.2.1.369:
+
+FM-Testreflektor: Dashboard zählt Heartbeats mitten im Durchgang nicht mehr als verlorene Pakete.
 
 Aus 0.2.1.366:
 

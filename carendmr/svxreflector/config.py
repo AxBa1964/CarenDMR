@@ -17,7 +17,7 @@ PLACEHOLDER_CALLSIGN = "RUFZEICHEN-APP"
 DEFAULT_HOST = "fm-funknetz.de"
 DEFAULT_PORT = 5308  # Port für Apps laut FUNKAMATEUR 2/26; Relais nutzen 5300
 DEFAULT_TALKGROUP = 20  # „Testarea“ laut FM-Funknetz-Admin-Team
-# Software-Kennung in der NodeInfo; beim FM-Funknetz als „CarenFM“ beantragt. Seit 0.2.1.367 fest
+# Software-Kennung in der NodeInfo; beim FM-Funknetz als „CarenFM“ beantragt. Seit 0.2.1.370 fest
 # (Vorgabe FM-Funknetz: keine falsche Softwarekennung) – ein Eintrag in der Datei wird ignoriert.
 # Einzige Stelle für den Namen; ob er allgemeiner wird (Box, PC, DigiFunk), ist noch offen (Axel 14.12.).
 SOFTWARE_NAME = "CarenFM"

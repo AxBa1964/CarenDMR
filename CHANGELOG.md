@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1.367 – FM-Funknetz: höchstens 30 Monitor-TGs, Software-Name fest CarenFM
+## 0.2.1.370 – FM-Funknetz: höchstens 30 Monitor-TGs, Software-Name fest CarenFM
 
 - **Wunsch Axel 14.12.** (Vorgaben des FM-Funknetzes für Apps): Es werden höchstens **30 Talkgroups
   mitgehört** (TgMonitor). Mehr Einträge in `fm_funknetz.local.json` werden mit Klartext abgelehnt
@@ -10,8 +10,18 @@
   die Kennung nur noch als Text. Ein anderer Eintrag `software_name` in der Datei wird ignoriert; Namen anderer
   Programme bleiben gesperrt.
 - Box und DigiFunk: kein Bedienunterschied (FM in der Box ausgeblendet, nur Empfang). `box-stabil` unverändert.
-- Tests `tests/test_fm_monitor_grenze_021367.py`, angepasst `test_fm_software_name_02196.py`,
+- Tests `tests/test_fm_monitor_grenze_021370.py`, angepasst `test_fm_software_name_02196.py`,
   `test_box_fm_page_021100.py`. Ursprünglich als 0.2.1.364 vorbereitet.
+
+## 0.2.1.369 – FM-Testreflektor: kein falscher „1 Paket verloren“ mehr
+
+- **Befund Axel 14.12. (16:16–16:18, Simulator gegen Testreflektor, TG 9990):** Das Dashboard meldete bei jedem
+  Durchgang „1 Pakete verloren“, auch beim Echo im LAN. Ursache: Stationen zählen Audio, Heartbeat und Flush mit
+  einem gemeinsamen UDP-Zähler (SvxLink `m_next_udp_tx_seq`, CarenFM ebenso); ein UDP-Heartbeat mitten im
+  Durchgang sah im Mitschnitt wie eine Lücke aus. Jetzt führt der Mitschnitt die letzte Folgenummer je Station
+  über alle UDP-Nachrichten. Zur Kontrolle nennen die Hinweise jetzt die fehlenden Folgenummern
+  („1 Pakete verloren (seq 1300)“) und andere UDP-Nachrichten im Durchgang („dazwischen: Heartbeat seq 1200“);
+  ein echter Verlust steht zusätzlich im Reflektor-Log („UDP frame(s) lost“). Tests: `tests/test_fm_testreflektor_pegel_021366.py`.
 
 ## 0.2.1.366 – FM-Testreflektor: Pegel und Verhalten je Durchgang, Prüfprotokoll für Jens
 
