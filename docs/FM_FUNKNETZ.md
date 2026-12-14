@@ -70,6 +70,11 @@ Typische Meldungen:
 | `Software/Version nicht zugelassen: CarenDMR …` | Anmeldung klappt, aber der Reflektor lässt nur freigegebene Client-Software zu; Freigabe beim Netzbetreiber beantragen |
 | `nicht erreichbar` | Server, Port (5308) oder Internetverbindung prüfen |
 
+## Eigener Testreflektor
+
+Zum Testen ohne das echte Netz: `docs/FM_TESTREFLEKTOR.md` (SvxReflector 24.02 auf dem
+DigiFunk-Pi, TG 20, `--fm-config config\fm_testreflektor.local.json`).
+
 ## Noch nicht enthalten
 
 - Senden (PTT) – erst nach erfolgreichem Empfangstest; erste Aussendung über
