@@ -84,7 +84,7 @@ class BoxWebApp:
         # Fernwartung (0.2.1.310): RemoteMaintenance oder None (z. B. reines --box-web).
         self._maintenance = maintenance
         self._diagnostics = diagnostics  # für Tests: () -> list[(Bezeichnung, Wert)]
-        # BrandMeister-Talkgroup-Liste für „Aus BrandMeister übernehmen“ (0.2.1.347).
+        # BrandMeister-Talkgroup-Liste für „Aus BrandMeister übernehmen“ (0.2.1.348).
         self._talkgroup_names_factory = talkgroup_names_factory or self._default_talkgroup_names
 
     def attach_receive_service(self, receive_service) -> None:

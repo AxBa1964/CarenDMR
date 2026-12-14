@@ -1,4 +1,4 @@
-"""0.2.1.347: Talkgroups in der Web-Verwaltung der Box aus der BrandMeister-Liste übernehmen."""
+"""0.2.1.348: Talkgroups in der Web-Verwaltung der Box aus der BrandMeister-Liste übernehmen."""
 from __future__ import annotations
 
 import re

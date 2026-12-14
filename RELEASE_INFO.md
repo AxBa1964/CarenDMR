@@ -1,6 +1,10 @@
-# CarenDMR 0.2.1.347
+# CarenDMR 0.2.1.348
 
 CarenDMR-Box: Talkgroups in der Web-Verwaltung aus der BrandMeister-Liste suchen (z. B. 262) und per Ankreuzen als Favoriten übernehmen.
+
+Aus 0.2.1.347:
+
+Offene Punkte: Hostname der Box geklärt (carendmr-box, wie im Handbuch).
 
 Aus 0.2.1.346:
 
