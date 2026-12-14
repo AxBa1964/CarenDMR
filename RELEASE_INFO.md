@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.363
+# CarenDMR 0.2.1.366
+
+FM-Testreflektor: Pegel und Verhalten je Durchgang im Dashboard (mit CSV), Prüfprotokoll-Vorlage für die Freigabe im FM-Funknetz.
+
+Aus 0.2.1.363:
 
 CarenDMR-Box-Simulator: Box-Bedienung am PC testen, ohne Box-Hardware (`main.py --box-sim`). Mit `--fm` geht auch FM, gegen den eigenen Testreflektor im Heimnetz mit Senden per PTT.
 

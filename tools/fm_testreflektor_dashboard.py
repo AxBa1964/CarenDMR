@@ -260,7 +260,7 @@ PAGE = Path(__file__).with_name("fm_testreflektor_dashboard.html")
 def make_handler(state: DashboardState, hub: Broadcaster, monitor: Monitor | None = None):
     def full_snapshot() -> dict:
         data = state.snapshot()
-        data["wire"] = monitor.snapshot() if monitor else {"status": "aus", "counters": {}, "lines": []}
+        data["wire"] = monitor.snapshot() if monitor else {"status": "aus", "counters": {}, "lines": [], "passes": []}
         return data
 
     class Handler(BaseHTTPRequestHandler):
@@ -283,6 +283,9 @@ def make_handler(state: DashboardState, hub: Broadcaster, monitor: Monitor | Non
             elif self.path == "/api/state":
                 body = json.dumps(full_snapshot(), ensure_ascii=False).encode("utf-8")
                 self._send(200, "application/json; charset=utf-8", body)
+            elif self.path == "/api/durchgaenge.csv":
+                text = monitor.passes_csv() if monitor else "keine Daten\n"
+                self._send(200, "text/csv; charset=utf-8", ("\ufeff" + text).encode("utf-8"))
             elif self.path == "/events":
                 self._events()
             else:
