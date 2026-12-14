@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.366
+# CarenDMR 0.2.1.369
+
+FM-Testreflektor: Dashboard zählt Heartbeats mitten im Durchgang nicht mehr als verlorene Pakete.
+
+Aus 0.2.1.366:
 
 FM-Testreflektor: Pegel und Verhalten je Durchgang im Dashboard (mit CSV), Prüfprotokoll-Vorlage für die Freigabe im FM-Funknetz.
 

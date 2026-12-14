@@ -119,3 +119,21 @@ def test_docs_and_conf():
     proto = (ROOT / "docs" / "FM_PRUEFPROTOKOLL.md").read_text(encoding="utf-8")
     assert "P13" in proto and "durchgaenge.csv" in proto
     assert "FM_PRUEFPROTOKOLL.md" in (ROOT / "docs" / "DOKU_UEBERSICHT.md").read_text(encoding="utf-8")
+
+
+def test_heartbeat_in_pass_is_not_counted_as_lost():
+    """0.2.1.369: gemeinsamer UDP-Zähler (Audio, Heartbeat, Flush) – Befund Axel 14.12."""
+    m = wire.Monitor(decoder_factory=FakeDecoder)
+    _login(m)
+    pcm = struct.pack(">2h", 1000, -1000)
+    t, seq = 2.0, 1063
+    for i in range(300):
+        if i == 150:
+            m.udp_datagram(UDP_CLIENT, REFL, p.encode_udp(p.UDP_HEARTBEAT, 9, seq), t)
+            seq += 1
+        m.udp_datagram(UDP_CLIENT, REFL, p.encode_udp(p.UDP_AUDIO, 9, seq, pcm), t)
+        seq += 1
+        t += 0.02
+    m.udp_datagram(UDP_CLIENT, REFL, p.encode_udp(p.UDP_FLUSH_SAMPLES, 9, seq), t)
+    x = m.snapshot()["passes"][0]
+    assert x["packets"] == 300 and x["lost"] == 0 and "Pakete verloren" not in ", ".join(x["notes"])

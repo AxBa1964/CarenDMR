@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1.369 – FM-Testreflektor: kein falscher „1 Paket verloren“ mehr
+
+- **Befund Axel 14.12. (16:16–16:18, Simulator gegen Testreflektor, TG 9990):** Das Dashboard meldete bei jedem
+  Durchgang „1 Pakete verloren“, auch beim Echo im LAN. Ursache: Stationen zählen Audio, Heartbeat und Flush mit
+  einem gemeinsamen UDP-Zähler (SvxLink `m_next_udp_tx_seq`, CarenFM ebenso); ein UDP-Heartbeat mitten im
+  Durchgang sah im Mitschnitt wie eine Lücke aus. Jetzt führt der Mitschnitt die letzte Folgenummer je Station
+  über alle UDP-Nachrichten. Tests: `tests/test_fm_testreflektor_pegel_021366.py`.
+
 ## 0.2.1.366 – FM-Testreflektor: Pegel und Verhalten je Durchgang, Prüfprotokoll für Jens
 
 - **Axel 14.12. („1 - 4 umsetzen“), Reflektor-Seite:** Neue Dashboard-Tabelle „Durchgänge“ – jede beim Reflektor
