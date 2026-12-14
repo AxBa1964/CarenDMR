@@ -645,7 +645,7 @@ die gemessene GPIO-Zuordnung (oben).
 - **„Wer war das?"**: kleiner Ringpuffer der letzten Stationen aus den vorhandenen
   RX-Ruf-Ereignissen (wie `observe_audio_test_call_activity` sie bereits sieht):
   Rufzeichen, Name, Talkgroup, Zeitpunkt.
-- **Voller Status**: WLAN-SSID und IP (`iwgetid`, `hostname -I`), Web-Adresse
+- **Voller Status**: Rufzeichen der Station buchstabiert (seit 0.2.1.352), WLAN-SSID und IP (`iwgetid`, `hostname -I`), Web-Adresse
   `carendmr-box.local`, Version, Anmeldestatus.
 - **Lautstärke**: Schritte von z. B. 10 %, Grenzen 0–400 %, speichern.
 - **Netz wechseln**: DMR-Empfang und FM-Empfang umschalten. **FM-Senden bleibt

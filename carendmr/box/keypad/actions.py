@@ -182,12 +182,16 @@ class BoxKeypadActions:
         voice_disabled_text: str = VOICE_DISABLED,
         updates=None,
         maintenance=None,
+        callsign_provider: Callable[[], str] | None = None,
     ) -> None:
         self._op = operation
         self._fav = favorites
         self._say = announcer
         self._network = network
         self._status_runner = status_runner
+        # Rufzeichen der eingetragenen Station für den vollen Status (0.2.1.352),
+        # live gelesen: eine Änderung in der Web-Verwaltung gilt sofort.
+        self._callsign_provider = callsign_provider
         self._step = int(volume_step_percent)
         self._shutdown = shutdown_action
         # Platz 1 + Kreis zusammen halten: Box neu starten (0.2.1.199).
@@ -529,7 +533,24 @@ class BoxKeypadActions:
         self._say.announce(f"Netz DMR. {where} Lautstärke {self._volume_level()}.")
 
     def full_status(self) -> None:
-        self._say.announce(box_status(runner=self._status_runner).spoken())
+        status = box_status(runner=self._status_runner).spoken()
+        station = self._station_callsign()
+        if station:
+            status = f"{station} {status}"
+        self._say.announce(status)
+
+    def _station_callsign(self) -> str:
+        """„Rufzeichen Delta Lima 9, Alfa Foxtrot." – immer buchstabiert, damit es
+        sicher verständlich ist. Ohne Station oder bei Lesefehler: leer."""
+        if self._callsign_provider is None:
+            return ""
+        try:
+            callsign = (self._callsign_provider() or "").strip()
+        except Exception:
+            return ""
+        if not callsign:
+            return ""
+        return f"Rufzeichen {phonetic_callsign(callsign)}."
 
     def repeat_last(self) -> None:
         self._say.repeat()

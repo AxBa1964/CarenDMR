@@ -306,7 +306,8 @@ Platz 2 (Ziffer 2) drücken, X loslassen.
 
 - **Info kurz – „Wo bin ich“:** Netz, Talkgroup, Lautstärke.
   Beispiel: „Netz DMR. Talkgroup 262, … Lautstärke 5.“
-- **Info lang – voller Status:** Version, WLAN-Name, IP-Adresse,
+- **Info lang – voller Status:** Rufzeichen der Station (buchstabiert, z. B.
+  „Rufzeichen Delta Lima 9, Alfa Foxtrot“), Version, WLAN-Name, IP-Adresse,
   Adresse der Web-Verwaltung.
 - **Info doppelt:** letzte Ansage wiederholen.
 - **Info dreimal kurz – Tastenhilfe:** Die Box liest alle Tasten und

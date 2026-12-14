@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1.352 – Box: Info lang sagt das Rufzeichen der Station an
+
+- **Wunsch Axel 14.12.:** Der volle Status (Info-Taste lang) beginnt jetzt mit dem Rufzeichen der eingetragenen
+  Station, immer im NATO-Alphabet buchstabiert, z. B. „Rufzeichen Delta Lima 9, Alfa Foxtrot. Version …, WLAN …,
+  IP-Adresse …“. So hört man sofort, für wen die Box angemeldet ist (DK7EE beim Testen, DL9AF bei Caren).
+- Das Rufzeichen wird bei jedem Druck frisch aus der Station gelesen; eine Änderung in der Web-Verwaltung gilt
+  sofort. Ohne eingetragene Station entfällt der Teil, der Rest der Ansage bleibt wie bisher.
+- Tests: `tests/test_box_status_rufzeichen_021352.py`.
+
 ## 0.2.1.351 – Box-Doku: Freigabestand 0.2.1.350
 
 Nur Dokumentation. `box-stabil` steht seit 14.12.2026, 09:19 Uhr, auf **0.2.1.350** (Talkgroups aus der

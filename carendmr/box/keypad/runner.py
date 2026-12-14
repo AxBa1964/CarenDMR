@@ -686,6 +686,8 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print) ->
         voice=voice_service,
         updates=update_offer,
         maintenance=maintenance,
+        # Info lang: Rufzeichen der Station mit ansagen (0.2.1.352).
+        callsign_provider=station.station_callsign,
     )
     actions_ref["actions"] = actions
     controller = KeypadController(actions)
