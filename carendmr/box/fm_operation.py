@@ -23,6 +23,8 @@ from pathlib import Path
 from typing import Any, Callable
 
 _log = logging.getLogger("carendmr.box.fm")
+# Messwerte je FM-Sendung (Simulator zeigt sie im Protokoll, 0.2.1.367).
+_tx_log = logging.getLogger("carendmr.box.fm.tx")
 
 TX_BLOCKED = ("Senden im FM-Funknetz ist noch nicht freigegeben. "
               "Zum Senden mit X doppelt zurück zu DMR wechseln.")
@@ -274,7 +276,8 @@ def _home_transmitter_factory(config, dmr, native):
             raise FmUnavailable(f"Opus-Encoder fehlt: {error}") from error
         return FmTransmitter(send_audio=receiver.send_audio, flush_audio=receiver.flush_audio,
                              encoder=encoder, microphone=dmr.stream_microphone,
-                             gain=lambda: dmr.microphone_gain)
+                             gain=lambda: dmr.microphone_gain,
+                             on_report=lambda report: _tx_log.info("%s", report.text()))
     return factory
 
 

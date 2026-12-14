@@ -47,8 +47,8 @@ Fehlt `config\box_favorites.local.json`, legt der Simulator sie einmal an:
 
 - **DMR:** die Favoriten des PC-Clients (`config\favorites.local.json`, sonst die Vorgabe
   91, 9990 Papagei privat, 262, 2623), die ersten vier auf den Plätzen 1–4.
-- **FM:** TG 20 „Test“, 21 „Test 2“, 9990 „Papagei“ auf den Plätzen 1–3. Das passiert auch,
-  wenn die Datei schon da ist, aber noch keine FM-Favoriten hat.
+- **FM:** TG 20 „Test“, 21 „Test 2“, 9990 „Papagei“ auf den Plätzen 1–3. Fehlen sie in einer
+  vorhandenen Datei, werden sie angehängt und auf freie Plätze gelegt.
 - **YSF:** braucht nichts, ohne eigene Datei gelten 26200 Raum 63 (Platz 1) und Raum 99 Echo (Platz 2).
 
 Vorhandene Favoriten bleiben unberührt. Neu anlegen lassen: Datei löschen und den
@@ -93,6 +93,21 @@ muss dafür nichts eingestellt werden. Die Testdaten belegen die FM-Plätze 1–
 jede Sendung bis 60 s eine Sekunde nach dem Ende zurück). Die eigene Sendung schickt der Reflektor nicht an den Sender zurück. Zum
 Selbsthören braucht es deshalb den Papagei oder eine zweite Station
 (`--fm-listen --fm-config …` mit DK7EE-SENDER).
+
+**Messwerte je Sendung:** Nach jedem Loslassen von PTT steht im Protokoll rechts eine
+Zeile wie
+
+```text
+📏 FM gesendet: 4,2 s, 210 Rahmen, Spitze -9,8 dBFS, Mittel -27,3 dBFS (PTT losgelassen).
+```
+
+Gemessen wird, was tatsächlich gesendet wurde, also nach Pegel und Begrenzung. Die Spitze
+ist 20·log10(max|x|/32768), das Mittel ist der RMS-Wert in dBFS. Wurde begrenzt, steht die
+Zahl der begrenzten Werte dabei. Mögliche Gründe fürs Ende sind „PTT losgelassen“,
+„Zeitlimit 120 Sekunden“ und „Verbindung unterbrochen“. Die gleiche Messung macht der
+Testreflektor auf der Empfangsseite (`docs/FM_TESTREFLEKTOR.md`). Das Prüfprotokoll für
+Jens steht in `docs/FM_PRUEFPROTOKOLL.md`, die Client-Prüfungen dazu in
+`tests/test_carenfm_senden_021367.py`.
 
 Für Opus braucht Windows `libopus-0.dll` (MSYS2, `C:\msys64\ucrt64\bin`), wie bei `--fm-listen`.
 

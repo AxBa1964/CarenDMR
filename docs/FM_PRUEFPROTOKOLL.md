@@ -70,12 +70,12 @@ Zielpegel laut Jens: [offen – bei Jens erfragen].
 
 - CSV der Durchgänge (`http://digifunk.local:8096/api/durchgaenge.csv`)
 - Auszug Reflektor-Log (`sudo tail -n 200 /var/log/svxreflector`)
-- Pegel der Client-Seite: Simulator-Protokoll, Zeilen „📏 FM gesendet: …“ (ab 0.2.1.365, `docs/BOX_SIMULATOR.md`)
-- Automatische Client-Prüfungen (ab 0.2.1.365):
+- Pegel der Client-Seite: Simulator-Protokoll, Zeilen „📏 FM gesendet: …“ (ab 0.2.1.371, `docs/BOX_SIMULATOR.md`)
+- Automatische Client-Prüfungen (ab 0.2.1.371):
 
   ```powershell
   cd C:\ABDevelop\CarenDMR
-  .\.venv\Scripts\python.exe -m pytest tests/test_carenfm_senden_021365.py tests/test_box_simulator_021363.py
+  .\.venv\Scripts\python.exe -m pytest tests/test_carenfm_senden_021367.py tests/test_box_simulator_021363.py
   ```
 
   Darin u. a. `test_ptt_ende_beendet_senden_sofort_mit_flush` (P4),

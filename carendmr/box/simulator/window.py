@@ -68,14 +68,21 @@ class _Signals(QObject):
     finished = Signal(int)
 
 
+# Messwerte je FM-Sendung (Pegel, Dauer) kommen als INFO von diesem Logger.
+TX_REPORT_LOGGER = "carendmr.box.fm.tx"
+
+
 class _QtLogHandler(logging.Handler):
     def __init__(self, emit) -> None:
-        super().__init__(level=logging.WARNING)
+        super().__init__(level=logging.INFO)
         self._emit_text = emit
 
     def emit(self, record: logging.LogRecord) -> None:
         try:
-            self._emit_text(f"Warnung: {record.getMessage()}")
+            if record.name == TX_REPORT_LOGGER:
+                self._emit_text(f"📏 {record.getMessage()}")
+            elif record.levelno >= logging.WARNING:
+                self._emit_text(f"Warnung: {record.getMessage()}")
         except Exception:
             pass
 
