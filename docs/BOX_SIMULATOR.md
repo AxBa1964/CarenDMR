@@ -94,6 +94,21 @@ jede Sendung bis 60 s eine Sekunde nach dem Ende zurück). Die eigene Sendung sc
 Selbsthören braucht es deshalb den Papagei oder eine zweite Station
 (`--fm-listen --fm-config …` mit DK7EE-SENDER).
 
+**Messwerte je Sendung:** Nach jedem Loslassen von PTT steht im Protokoll rechts eine
+Zeile wie
+
+```text
+📏 FM gesendet: 4,2 s, 210 Rahmen, Spitze -9,8 dBFS, Mittel -27,3 dBFS (PTT losgelassen).
+```
+
+Gemessen wird, was tatsächlich gesendet wurde, also nach Pegel und Begrenzung. Die Spitze
+ist 20·log10(max|x|/32768), das Mittel ist der RMS-Wert in dBFS. Wurde begrenzt, steht die
+Zahl der begrenzten Werte dabei. Mögliche Gründe fürs Ende sind „PTT losgelassen“,
+„Zeitlimit 120 Sekunden“ und „Verbindung unterbrochen“. Die gleiche Messung macht der
+Testreflektor auf der Empfangsseite (`docs/FM_TESTREFLEKTOR.md`). Das Prüfprotokoll für
+Jens steht in `docs/FM_PRUEFPROTOKOLL.md`, die Client-Prüfungen dazu in
+`tests/test_carenfm_senden_021365.py`.
+
 Für Opus braucht Windows `libopus-0.dll` (MSYS2, `C:\msys64\ucrt64\bin`), wie bei `--fm-listen`.
 
 ## Stimme wie auf der Box (optional)

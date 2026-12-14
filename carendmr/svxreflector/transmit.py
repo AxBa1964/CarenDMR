@@ -13,8 +13,11 @@ from __future__ import annotations
 
 import ipaddress
 import logging
+import math
 import socket
 import threading
+import time
+from dataclasses import dataclass
 from typing import Callable
 
 from . import protocol as p
@@ -27,6 +30,57 @@ DEFAULT_LEVEL = 0.5
 TX_LIMIT_SECONDS = 120.0
 HOME_ONLY_TEXT = ("Senden im FM-Netz geht vorerst nur gegen den eigenen Testreflektor "
                   "im Heimnetz.")
+
+
+@dataclass(frozen=True)
+class TxReport:
+    """Messwerte eines Durchgangs (gesendete int16-Werte, nach Pegel und Begrenzung).
+
+    Spitze = 20·log10(max|x| / 32768), Mittel = RMS in dBFS (20·log10(rms / 32768)).
+    Stille ergibt ``-inf``.
+    """
+
+    seconds: float
+    frames: int
+    peak_dbfs: float
+    rms_dbfs: float
+    clipped_samples: int
+    reason: str
+
+    def text(self) -> str:
+        def db(value: float) -> str:
+            return "Stille" if math.isinf(value) else f"{value:.1f} dBFS".replace(".", ",")
+        clip = f", {self.clipped_samples} Werte begrenzt" if self.clipped_samples else ""
+        return (f"FM gesendet: {self.seconds:.1f} s".replace(".", ",")
+                + f", {self.frames} Rahmen, Spitze {db(self.peak_dbfs)}, Mittel {db(self.rms_dbfs)}"
+                + f"{clip} ({self.reason}).")
+
+
+def _dbfs(value: float) -> float:
+    return 20.0 * math.log10(value / 32768.0) if value > 0 else float("-inf")
+
+
+class _LevelMeter:
+    def __init__(self) -> None:
+        self.peak = 0
+        self.sum_squares = 0.0
+        self.count = 0
+        self.clipped = 0
+
+    def add(self, frame: list[int]) -> None:
+        for value in frame:
+            magnitude = abs(int(value))
+            if magnitude > self.peak:
+                self.peak = magnitude
+            if magnitude >= 32767:
+                self.clipped += 1
+            self.sum_squares += float(value) * float(value)
+        self.count += len(frame)
+
+    def report(self, seconds: float, frames: int, reason: str) -> TxReport:
+        rms = math.sqrt(self.sum_squares / self.count) if self.count else 0.0
+        return TxReport(round(seconds, 2), frames, _dbfs(float(self.peak)), _dbfs(rms),
+                        self.clipped, reason)
 
 
 class FmTransmitError(RuntimeError):
@@ -81,6 +135,8 @@ class FmTransmitter:
         level: float = DEFAULT_LEVEL,
         max_seconds: float = TX_LIMIT_SECONDS,
         on_end: Callable[[str], None] | None = None,
+        on_report: Callable[[TxReport], None] | None = None,
+        clock: Callable[[], float] = time.monotonic,
     ) -> None:
         self._send = send_audio
         self._flush = flush_audio
@@ -90,6 +146,9 @@ class FmTransmitter:
         self._level = float(level)
         self._max = float(max_seconds)
         self._on_end = on_end
+        self._on_report = on_report
+        self._clock = clock
+        self.report: TxReport | None = None
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
         self.frames_sent = 0
@@ -107,6 +166,9 @@ class FmTransmitter:
 
     def _run(self) -> None:
         rest: list[int] = []
+        meter = _LevelMeter()
+        started = self._clock()
+        send_error: list[str] = []
         try:
             gain = float(self._gain()) * self._level
         except Exception:
@@ -116,24 +178,39 @@ class FmTransmitter:
             if self._stop.is_set():
                 return
             for frame in to_frames(block, gain, rest):
-                self._send(self._encoder.encode(frame))
+                try:
+                    self._send(self._encoder.encode(frame))
+                except Exception as error:   # Verbindung weg: sofort aufhören zu senden
+                    send_error.append(str(error) or type(error).__name__)
+                    self._stop.set()
+                    return
+                meter.add(frame)
                 self.frames_sent += 1
 
         reason = "PTT losgelassen"
         try:
             self._microphone(self._stop, self._max, on_block)
-            if not self._stop.is_set():
+            if send_error:
+                reason = f"Verbindung unterbrochen: {send_error[0]}"
+            elif not self._stop.is_set():
                 self.stopped_by_limit = True
-                reason = f"Zeitlimit {int(self._max)} Sekunden"
+                reason = f"Zeitlimit {self._max:g} Sekunden"
         except Exception as error:
             reason = f"Mikrofon: {error}"
             _log.warning("FM-Senden abgebrochen: %s", error)
         finally:
-            try:
-                self._flush()
-            except Exception:
-                pass
-            _log.info("FM-Senden beendet (%s, %s Rahmen)", reason, self.frames_sent)
+            if not send_error:
+                try:
+                    self._flush()
+                except Exception:
+                    pass
+            self.report = meter.report(self._clock() - started, self.frames_sent, reason)
+            _log.info("%s", self.report.text())
+            if self._on_report is not None:
+                try:
+                    self._on_report(self.report)
+                except Exception:
+                    pass
             if self._on_end is not None:
                 try:
                     self._on_end(reason)

@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1.365 – CarenFM-Senden: Pegel je Durchgang und Client-Prüfungen
+
+- **Wunsch Axel 14.12. („1 - 4 umsetzen“), Client-Seite:** Nach jeder FM-Sendung im Simulator steht im Protokoll
+  eine Zeile 📏 „FM gesendet: Dauer, Rahmen, Spitze … dBFS, Mittel … dBFS (Grund fürs Ende)“. Gemessen werden die
+  gesendeten int16-Werte nach Pegel und Begrenzung: Spitze 20·log10(max|x|/32768), Mittel als RMS in dBFS. Wie oft
+  begrenzt wurde, zählt ebenfalls mit. Gleiche Definition wie die Messung am Reflektor (Testreflektor-Thread).
+- Netzabbruch beim Senden: Senden hört sofort auf („Verbindung unterbrochen“), kein Flush ins tote Netz.
+- Client-Prüfungen fürs Prüfprotokoll: `tests/test_carenfm_senden_021365.py` (PTT-Ende, Zeitlimit 120 s,
+  Netzabbruch, kein Selbstauftasten, Pegel, Übersteuerung). Box auf dem Pi unverändert (FM dort nur Empfang).
+
 ## 0.2.1.363 – Box-Simulator am PC (Box-Bedienung ohne Hardware testen)
 
 - **Wunsch Axel 14.12.:** `python main.py --box-sim` (bzw. `.\start_box_sim.bat`) startet die Box-Software

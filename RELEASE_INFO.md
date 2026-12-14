@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.363
+# CarenDMR 0.2.1.365
+
+CarenFM (Simulator): Nach jeder FM-Sendung zum Testreflektor stehen Dauer und Pegel (Spitze/Mittel in dBFS) im Protokoll.
+
+Aus 0.2.1.363:
 
 CarenDMR-Box-Simulator: Box-Bedienung am PC testen, ohne Box-Hardware (`main.py --box-sim`). Mit `--fm` geht auch FM, gegen den eigenen Testreflektor im Heimnetz mit Senden per PTT.
 
