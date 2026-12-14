@@ -61,7 +61,7 @@ Entwickelt wird alles in `main`. Die Box bekommt einen Stand erst nach Pi-Test u
 | Was | Wo |
 |---|---|
 | Architektur, Entscheidungen | `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/TECHNICAL_DESIGN*.md` |
-| Netze | `docs/BRANDMEISTER_COMPATIBILITY.md`, `docs/YSF.md`, `docs/FM_FUNKNETZ.md`, `docs/FM_TESTREFLEKTOR.md` (eigener Test-SvxReflector auf dem DigiFunk-Pi) |
+| Netze | `docs/BRANDMEISTER_COMPATIBILITY.md`, `docs/YSF.md`, `docs/FM_FUNKNETZ.md`, `docs/FM_TESTREFLEKTOR.md` (eigener Test-SvxReflector auf dem DigiFunk-Pi, mit Dashboard) |
 | Codec, Herkunft | `docs/UPSTREAM_PROVENANCE.md`, `native/` |
 | Entwicklung | `docs/ENTWICKLUNG.md`, `CLAUDE.md`, `docs/NOTIZEN.md` |
 | Code | `carendmr/application`, `domain`, `brandmeister`, `vocoder`, `audio`, `network`, `ysf`, `svxreflector`, `contacts` |

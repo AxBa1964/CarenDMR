@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1.359 – FM: Dashboard für den eigenen Testreflektor
+
+- **Wunsch Axel 14.12.:** Wie bei anderen Reflektoren zeigt eine Webseite, was im Testreflektor passiert:
+  `http://digifunk.local:8096/`. Oben „Jetzt“: wer spricht (Eingang) auf welcher TG und wer den Ton bekommt
+  (Ausgang). Dazu verbundene Stationen (TG, Mithör-TGs, Software, Protokoll, Nodeinfo), „Zuletzt gehört“ mit
+  Dauer und Hörern, Ereignisse (verbunden, getrennt, TG-Wechsel, spricht, fertig) und die letzten Log-Zeilen.
+- Datenquellen nur lokal: Status-Schnittstelle des svxreflector (8095) und `/var/log/svxreflector`; der Browser
+  wird per Server-Sent Events sofort aktualisiert. Nur Python-Standardbibliothek
+  (`tools/fm_testreflektor_dashboard.py` mit `.html`).
+- Das Einrichtungsskript legt den Dienst `carendmr-fm-dashboard` an (Port 8096, Portprüfung), das
+  Entfernen-Skript nimmt ihn wieder weg. DigiFunk- und Box-Code unverändert.
+- Tests: `tests/test_fm_testreflektor_dashboard_021359.py`.
+
 ## 0.2.1.356 – FM: Empfangstest gegen den eigenen Testreflektor bestanden
 
 - 14.12.2026: PC (Windows 11) hat über den Test-SvxReflector 24.02 auf dem DigiFunk-Pi die Pieptöne des
