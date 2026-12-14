@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1.354 – FM-Funknetz: Nodeinfo nach SvxLink-Vorlage, Quellen nur SvxLink
+## 0.2.1.356 – FM-Funknetz: Nodeinfo nach SvxLink-Vorlage, Quellen nur SvxLink
 
 - **Wunsch Axel 14.12.** (Vorgaben des FM-Funknetzes für Apps): Die Nodeinfo folgt jetzt der Vorlage
   `node_info.json` des Original-SvxLink: `sw` (CarenFM), `swVer`, `nodeClass` (`hotspot`), `sysop`
@@ -10,7 +10,23 @@
 - Quellenangaben (`carendmr/svxreflector/__init__.py`, `docs/FM_FUNKNETZ.md`, Box-Konzept) nennen nur
   noch das Original-SvxLink als Grundlage.
 - Box und DigiFunk: kein Bedienunterschied (FM in der Box weiterhin ausgeblendet, nur Empfang).
-- Test `tests/test_fm_node_info_021354.py`.
+- Test `tests/test_fm_node_info_021356.py`.
+## 0.2.1.355 – FM: eigener Test-SvxReflector auf dem DigiFunk-Pi
+
+- **Wunsch Axel 14.12.:** Ein eigener SvxReflector (Original-SvxLink, Debian-Paket 24.02 auf Trixie) läuft im
+  Heimnetz auf dem DigiFunk-Pi, damit der FM-Client getestet werden kann, ohne das FM-Funknetz zu belasten
+  (Vorgabe DJ1JAY: nur TG 20, eigener Testreflektor). Port 5300 TCP/UDP, Status auf 8095, Benutzer
+  DK7EE-TEST und DK7EE-SENDER, Passwort wird beim Einrichten zufällig erzeugt und bleibt auf dem Pi.
+- `packaging/fm_testreflektor_einrichten.sh` prüft ohne Zusatz nur (Paketversion, freie Ports, DigiFunk-Dienste),
+  `--installieren` richtet ein, `--aus-quellcode` baut 24.02 für Bookworm (noch nicht erprobt);
+  `packaging/fm_testreflektor_entfernen.sh` entfernt alles wieder. Geprüft: Das Bookworm-Paket 19.09.2 spricht
+  nur Protokoll 1.0 und lehnt CarenFM ab.
+- `--fm-listen --fm-config DATEI`: eigene Zugangsdatei (z. B. `config/fm_testreflektor.local.json`), die echte
+  `fm_funknetz.local.json` bleibt unberührt.
+- `tools/fm_testsender.py`: sendet Pieptöne als zweite Station auf TG 20 – nur an Adressen im Heimnetz, nie ins
+  FM-Funknetz.
+- DigiFunk- und Box-Code unverändert. Doku: `docs/FM_TESTREFLEKTOR.md` (in DOKU_UEBERSICHT eingetragen).
+- Tests: `tests/test_fm_testreflektor_021355.py`.
 
 ## 0.2.1.353 – Box: YSF statt FM – X doppelt wechselt zwischen DMR und YSF
 

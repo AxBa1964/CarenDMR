@@ -71,8 +71,16 @@ def config_path(project_root: Path) -> Path:
     return Path(project_root) / "config" / CONFIG_FILE
 
 
-def load_fm_config(project_root: Path) -> FmFunknetzConfig:
-    path = config_path(project_root)
+def load_fm_config(project_root: Path, path: Path | None = None) -> FmFunknetzConfig:
+    """Liest den Zugang; ``path`` wählt eine andere Datei (z. B. Testreflektor)."""
+    if path is not None:
+        path = Path(path)
+        if not path.is_absolute():
+            path = Path(project_root) / path
+        if not path.is_file():
+            raise FmConfigError(f"{path} fehlt (Anleitung: docs/FM_TESTREFLEKTOR.md).")
+    else:
+        path = config_path(project_root)
     if not path.is_file():
         raise FmConfigError(
             f"{CONFIG_FILE} fehlt. Vorlage {EXAMPLE_FILE} im Ordner config kopieren, "
@@ -81,7 +89,7 @@ def load_fm_config(project_root: Path) -> FmFunknetzConfig:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as error:
-        raise FmConfigError(f"{CONFIG_FILE} ist nicht lesbar: {error}") from error
+        raise FmConfigError(f"{path.name} ist nicht lesbar: {error}") from error
     if not isinstance(data, dict):
         raise FmConfigError(f"{CONFIG_FILE} muss ein JSON-Objekt enthalten.")
     try:

@@ -1,6 +1,10 @@
-# CarenDMR 0.2.1.354
+# CarenDMR 0.2.1.356
 
 FM-Funknetz: Die Anmeldung meldet die Stationsdaten jetzt in der Form, die das Original-SvxLink vorsieht.
+
+Aus 0.2.1.355:
+
+FM-Funknetz: eigener Test-SvxReflector auf dem DigiFunk-Pi (TG 20) mit Testsender und eigener Zugangsdatei für den Empfangstest.
 
 Aus 0.2.1.353:
 

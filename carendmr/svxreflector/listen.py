@@ -135,14 +135,17 @@ class FmReceiver:
             self._decoder.close()
 
 
-def run_fm_listen(project_root: Path, *, seconds: float | None = None, talkgroup: int | None = None) -> int:
+def run_fm_listen(
+    project_root: Path, *, seconds: float | None = None, talkgroup: int | None = None,
+    config_file: Path | None = None,
+) -> int:
     """Konsolen-Ablauf. Rückgabe 0 = Anmeldung erfolgreich."""
     from carendmr.app_paths import native_dir
     from carendmr.audio.pcm_output import PcmOutputError
     from carendmr.audio.selected_output import create_selected_pcm_output
 
     try:
-        config = load_fm_config(project_root)
+        config = load_fm_config(project_root, config_file)
         if talkgroup is not None:
             config = replace(config, talkgroup=talkgroup)
             config.validate()
