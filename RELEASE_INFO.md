@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.345
+# CarenDMR 0.2.1.346
+
+CarenDMR-Box: Talkgroups in der Web-Verwaltung aus der BrandMeister-Liste suchen (z. B. 262) und per Ankreuzen als Favoriten übernehmen.
+
+Aus 0.2.1.345:
 
 FM-Funknetz: Der Key wird ohne versehentlich mitkopierte Leerzeichen oder Zeilenumbrüche eingelesen.
 

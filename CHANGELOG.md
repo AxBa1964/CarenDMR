@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1.346 – Box: Talkgroups aus der BrandMeister-Liste übernehmen
+
+- **Wunsch Axel 14.12.:** Auf der Seite „Talkgroups“ der Web-Verwaltung (nur DMR) gibt es den neuen Abschnitt
+  „Aus BrandMeister übernehmen“. Suche nach Nummer oder Name (z. B. „262“ zeigt alle deutschen Talkgroups samt
+  Untergruppen, „Sachsen“ sucht im Namen), höchstens 200 Treffer als Tabelle mit Ankreuzfeldern. „Ausgewählte
+  als Favoriten übernehmen“ hängt die angekreuzten TGs mit dem BrandMeister-Namen, Zeitschlitz 2 und
+  Gruppenruf an (9990 Papagei als Privatruf). Was schon in der Liste steht, ist als „schon Favorit“ markiert
+  und wird übersprungen; eigene Namen bleiben.
+- Quelle ist dieselbe Liste wie für die Namensansage (`api.brandmeister.network/v2/talkgroup`, gespeichert in
+  `config/bm_talkgroups.local.json`, höchstens wöchentlich neu). Neu: „BrandMeister-Liste jetzt neu laden“.
+  Ohne Suchbegriff wird nichts heruntergeladen; ohne Internet gilt die gespeicherte Liste.
+- Ohne JavaScript bedienbar, Ankreuzfelder mit Nummer und Namen beschriftet, Trefferzahl als Statusmeldung.
+- Tests: `tests/test_box_bm_talkgroups_021346.py`.
+
 ## 0.2.1.345 – FM-Funknetz: Key wird bereinigt eingelesen
 
 - Der Key aus `config/fm_funknetz.local.json` wird jetzt ohne Leerzeichen, Tabs und Zeilenumbrüche am Anfang
