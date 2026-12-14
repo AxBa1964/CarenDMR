@@ -134,16 +134,28 @@ def build(target: Path) -> None:
     s.append(Paragraph(f"Simulator zur Prüfung durch das FM-Funknetz · Version {__version__} · "
                        "Axel Baruschke, DK7EE", SUB))
 
-    s.append(box([
+    intro = [
         Paragraph("<b>Worum es geht</b>", B),
         Paragraph("Caren ist blinde Funkamateurin. Für sie gibt es die <b>CarenDMR-Box</b>: ein kleines Gerät "
-                  "mit zwölf Tasten, das jede Einstellung ansagt und ohne Bildschirm bedient wird. Neben DMR soll "
-                  "die Box auch das <b>FM-Funknetz</b> erreichen. Dafür gibt es <b>CarenFM</b>, einen Zugang über "
-                  "das SvxReflector-Protokoll, wie ihn SvxLink spricht.", B),
-        Paragraph("Dieser <b>Simulator</b> startet am Windows-PC genau die Software der Box. Ersetzt sind nur die "
-                  "Tasten (Bildschirm und PC-Tastatur) und der Ton (Lautsprecher und Mikrofon des PCs). So lässt sich "
-                  "CarenFM ohne Box-Hardware ausprobieren und prüfen.", B),
+                  "mit zwölf Tasten mit Braille- und Tastzeichen, Lautsprecher und Mikrofon. Die Box sagt jede "
+                  "Einstellung an und kommt ganz ohne Bildschirm aus. Neben DMR soll sie auch das "
+                  "<b>FM-Funknetz</b> erreichen. Dafür gibt es <b>CarenFM</b>, einen Zugang über das "
+                  "SvxReflector-Protokoll, wie ihn SvxLink spricht.", B),
+        Paragraph("Die Box ist ein <b>Prototyp</b> und existiert bisher nur einmal. Damit Sie CarenFM trotzdem "
+                  "selbst ausprobieren können, gibt es diesen <b>Simulator</b>: Er startet am Windows-PC genau "
+                  "die Software der Box. Ersetzt sind nur die Tasten (Bildschirm und PC-Tastatur) und der Ton "
+                  "(Lautsprecher und Mikrofon des PCs).", B),
+    ]
+    photo = picture("box_foto.jpg", 62 * mm, "Die CarenDMR-Box (Prototyp)")
+    head = Table([[intro, photo]], colWidths=[WIDTH - 66 * mm, 66 * mm])
+    head.setStyle(TableStyle([
+        ("VALIGN", (0, 0), (-1, -1), "TOP"),
+        ("BACKGROUND", (0, 0), (0, 0), LIGHT), ("LINEBEFORE", (0, 0), (0, 0), 3, BLUE),
+        ("LEFTPADDING", (0, 0), (0, 0), 9), ("RIGHTPADDING", (0, 0), (0, 0), 9),
+        ("TOPPADDING", (0, 0), (0, 0), 6), ("LEFTPADDING", (1, 0), (1, 0), 4),
+        ("RIGHTPADDING", (1, 0), (1, 0), 0), ("TOPPADDING", (1, 0), (1, 0), 0),
     ]))
+    s.append(head)
 
     s.append(Paragraph("Was CarenFM im FM-Funknetz einhält", H2))
     s.append(table([
@@ -167,15 +179,15 @@ def build(target: Path) -> None:
                        "24.02, Protokoll 2.0) im Heimnetz getestet, mit einem Echo auf TG 9990. Ein Dashboard "
                        "misst dort jede ankommende Sendung (Opus dekodiert).", B))
     s.append(table([
-        ("17,6 s", "890", "−8,6 dBFS", "−23,9 dBFS", "sauber (FlushSamples)"),
-        ("12,2 s", "620", "−8,5 dBFS", "−24,6 dBFS", "sauber (FlushSamples)"),
-    ], (22 * mm, 20 * mm, 28 * mm, 28 * mm, WIDTH - 98 * mm),
-        header=("Dauer", "Pakete", "Spitze", "Mittel", "Ende")))
-    s.append(Paragraph("50 Opus-Pakete pro Sekunde, keine Übersteuerung, jedes Ende mit „Talker stop“ im "
+        ("7,2 s", "370", "0", "−8,5 dBFS", "−22,5 dBFS", "sauber (FlushSamples)"),
+        ("3,2 s", "170", "0", "−8,4 dBFS", "−23,7 dBFS", "sauber (FlushSamples)"),
+    ], (18 * mm, 17 * mm, 21 * mm, 26 * mm, 26 * mm, WIDTH - 108 * mm),
+        header=("Dauer", "Pakete", "verloren", "Spitze", "Mittel", "Ende")))
+    s.append(Paragraph("50 Opus-Pakete pro Sekunde, kein Paketverlust, keine Übersteuerung, jedes Ende mit „Talker stop“ im "
                        "Reflektor-Log. Den Zielpegel für das FM-Funknetz nennen Sie uns bitte, wir stellen die "
                        "Vorgabe dann ein.", B))
-    s += picture("dashboard_stationen.png", WIDTH * 0.8,
-                 "Dashboard des Testreflektors: CarenFM als DK7EE-TEST und das Echo auf TG 9990")
+    s += picture("dashboard_durchgaenge.png", WIDTH,
+                 "Dashboard des Testreflektors: Sendungen von CarenFM und Echo auf TG 9990, Pegel je Durchgang")
 
     # ------------------------------------------------------------ Seite 2
     s.append(PageBreak())
@@ -212,7 +224,7 @@ def build(target: Path) -> None:
     # ------------------------------------------------------------ Seite 3
     s.append(PageBreak())
     s += step(3, "Bedienen wie Caren")
-    s += picture("simulator_fenster.png", WIDTH * 0.78,
+    s += picture("simulator_fenster_windows.png", WIDTH * 0.85,
                  "Simulator: links die zwölf Box-Tasten, rechts die Statusanzeige und jede Ansage als Text")
     s.append(KeepTogether([table([
         ("Platz 1 – 4", "1 – 4", "Talkgroup auf dem Platz wählen (1 = TG 20 Test)"),

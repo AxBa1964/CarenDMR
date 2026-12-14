@@ -15,8 +15,8 @@ def test_pdf_liegt_im_repo_und_ist_ein_pdf():
 
 
 def test_bilder_fuer_die_anleitung_vorhanden():
-    for name in ("simulator_fenster.png", "web_erststart.png", "web_fm_funknetz.png",
-                 "dashboard_stationen.png"):
+    for name in ("box_foto.jpg", "simulator_fenster_windows.png", "web_erststart.png",
+                 "web_fm_funknetz.png", "dashboard_durchgaenge.png"):
         assert (ROOT / "docs" / "bilder" / "carenfm" / name).is_file(), name
         assert f'"{name}"' in MAKER
 
