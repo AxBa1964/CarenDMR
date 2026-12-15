@@ -63,6 +63,7 @@ def round_dict(item, language: str = "de") -> dict:
     return {"id": item.id, "name": item.name, "talkgroup": item.talkgroup, "timeslot": item.timeslot,
             "days": list(item.days), "start": item.start, "remind_minutes": item.remind_minutes,
             "switch": item.switch, "enabled": item.enabled, "record_minutes": item.record_minutes,
+            "protocol": item.protocol,
             "label": item.label(), "days_text": days_text(item.days, language)}
 
 
@@ -84,7 +85,8 @@ def round_from(data: dict, current=None):
     return replace(base, name=str(data.get("name", base.name) or "")[:40], talkgroup=talkgroup,
                    timeslot=timeslot, days=days, start=str(data.get("start", base.start) or ""),
                    remind_minutes=remind, record_minutes=record,
-                   switch=bool(data.get("switch", base.switch)), enabled=bool(data.get("enabled", base.enabled)))
+                   switch=bool(data.get("switch", base.switch)), enabled=bool(data.get("enabled", base.enabled)),
+                   protocol=bool(data.get("protocol", base.protocol)))
 
 
 def activity_rows(board, channels, channel_name=None) -> list[dict]:

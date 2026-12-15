@@ -4,6 +4,8 @@ Eine Funkrunde hat Name, Talkgroup, Zeitschlitz, Wochentage und Uhrzeit. Vorher
 erinnert DigiFunk (Vorgabe 5 Minuten), zur Uhrzeit schaltet es auf die TG um –
 gesendet wird nie automatisch. Auf Wunsch wird die Runde aufgezeichnet (0.2.1.248,
 ``digifunk/round_recorder.py``). Gespeichert in ``config/digifunk_runden.local.json``.
+Mit ``protocol`` (Vorgabe an, 0.2.1.377) führt DigiFunk ein Rundenprotokoll: wer wann wie
+lange spricht (``digifunk/round_log.py``).
 """
 from __future__ import annotations
 
@@ -39,6 +41,7 @@ class Round:
     switch: bool = True
     enabled: bool = True
     record_minutes: int = 0
+    protocol: bool = True                 # Rundenprotokoll führen (0.2.1.377)
     id: str = field(default_factory=lambda: uuid.uuid4().hex[:8])
 
     @property
@@ -104,6 +107,7 @@ class RoundsStore:
                     start=str(entry.get("start", "")), remind_minutes=int(entry.get("remind_minutes", 5)),
                     switch=entry.get("switch") is not False, enabled=entry.get("enabled") is not False,
                     record_minutes=int(entry.get("record_minutes", 0)),
+                    protocol=entry.get("protocol") is not False,
                     id=str(entry.get("id") or uuid.uuid4().hex[:8]))))
             except (RoundsError, TypeError, ValueError, AttributeError) as error:
                 _log.warning("Funkrunde übersprungen: %s", error)

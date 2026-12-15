@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 15.12.2026,
-Version 0.2.1.376. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.377. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/digifunk/DIGIFUNK_KONZEPT.md`, Einrichtung in
 `docs/digifunk/software/DIGIFUNK_PI_EINRICHTUNG.md`, Entscheidungen in `docs/kern/DECISIONS.md` (ADR-0021).
@@ -14,6 +14,9 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 ## 1. Pi-Tests (Nutzer)
 
+- [ ] **0.2.1.377 Rundenprotokoll:** Runde Niedersachsen läuft → Runden → „Rundenprotokoll“: spricht/dran/Dauer
+      stimmen, Teilnehmer in Einstiegsreihenfolge, Sprechzeiten plausibel? Eigener Durchgang mit eigenem Rufzeichen?
+      „Runde beenden“ → Meldung, Dateien in `Runden/` (CSV in Excel lesbar)? Grenzwerte 2 s / 1,5 s / 20 min passend?
 - [ ] **0.2.1.344 Meldung auf eigener TG:** auf TG 26538 stehen, ein Funkfreund (🔔) spricht dort → keine Ansage,
       kein Text, QSO bleibt laut? Auf einer anderen TG → Meldung wie bisher? Gleiches mit „Rufzeichen beobachten“?
 - [ ] **0.2.1.343 Nur noch Studio:** `http://digifunk.local:8090` (ohne `/studio`) öffnet direkt das Studio? Alte

@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.1.377 – DigiFunk: Rundenprotokoll (wer wann wie lange spricht)
+
+- **Wunsch Axel 15.12. („Jetzt umsetzen“):** Während einer Funkrunde zählt DigiFunk automatisch mit, wer spricht –
+  aus den erkannten Rufzeichen/DMR-IDs auf der TG der Runde, ohne Mikrofonweitergabe. Neu `carendmr/digifunk/round_log.py`
+  (Qt-frei): Durchgänge mit Rufzeichen, Beginn, Dauer; eigene Durchgänge mit dem eigenen Rufzeichen (nur auf der TG der
+  Runde); Teilnehmer in der Reihenfolge des ersten Einstiegs mit Durchgängen, letzter und gesamter Sprechzeit; wer als
+  Nächstes dran ist; Rundendauer. Durchgänge unter 2 s zählen nicht, Lücken derselben Station bis 1,5 s werden
+  zusammengelegt.
+- Start automatisch mit dem Rundenbeginn (neuer Schalter „Protokoll führen“ je Runde, Vorgabe ein; Feld `protocol` in
+  `digifunk_runden.local.json`, auch im Studio erhalten) oder von Hand: Runden → „Rundenprotokoll“ → „Protokoll jetzt
+  starten“ (auf der eingestellten DMR-TG).
+- Ende jederzeit mit „Runde beenden“ (mit Rückfrage) oder von selbst nach 20 Minuten ohne Durchgang; die Stille zählt
+  nicht zur Rundendauer. Meldung mit Teilnehmern, Durchgängen und Dauer.
+- Speicherung in `Runden/` mit dem Namen der Rundenaufnahme (`Funkrunde_<Datum>_<Uhrzeit>_<Name>`): `.json`
+  (vollständig), `.csv` (Semikolon, für Excel) und `.txt` (Zusammenfassung). Die Seite „Rundenprotokoll“ zeigt
+  gespeicherte Runden und deren Zusammenfassung. Box unverändert.
+- Tests: `tests/test_digifunk_rundenprotokoll_021377.py`.
+
 ## 0.2.1.376 – Box-Kurzanleitung neu gestaltet (Tasten, Kombinationen, Sondermodi)
 
 - **Wunsch Axel 15.12.:** `docs/box/CarenDMR-Box_Kurzanleitung.pdf` neu gestaltet (3 Seiten A4, Stil der

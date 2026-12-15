@@ -4866,6 +4866,8 @@ def round_text(item, language: str) -> str:
     parts.append(tr("rnd.switch_short" if item.switch else "rnd.no_switch_short", language))
     if item.record_minutes:
         parts.append(tr("rnd.record_short", language, minutes=item.record_minutes))
+    if not getattr(item, "protocol", True):
+        parts.append(tr("rlog.short_off", language))
     if not item.enabled:
         parts.append(tr("rnd.disabled_short", language))
     return head + "\n" + " · ".join(parts)
@@ -4876,10 +4878,12 @@ class RoundsPage(Page):
 
     TILE = "rounds"
 
-    def __init__(self, parent: QWidget | None, language: str, store, scheduler=None) -> None:
+    def __init__(self, parent: QWidget | None, language: str, store, scheduler=None,
+                 open_protocol: Callable[[QWidget], None] | None = None) -> None:
         super().__init__(parent, language, tr("page.rounds", language))
         self.store = store
         self.scheduler = scheduler
+        self.open_protocol = open_protocol      # Rundenprotokoll (0.2.1.377)
         self.selected: int | None = None
         self.rounds: tuple = ()
         left = QVBoxLayout()
@@ -4897,6 +4901,10 @@ class RoundsPage(Page):
         self.remove_button.clicked.connect(self.remove_current)
         for widget in (self.new_button, self.edit_button, self.remove_button):
             side.addWidget(widget)
+        self.protocol_button = QPushButton(tr("rlog.open", language))
+        self.protocol_button.clicked.connect(lambda: self.open_protocol(self))
+        self.protocol_button.setVisible(open_protocol is not None)
+        side.addWidget(self.protocol_button)
         hint = QLabel(tr("rnd.hint", language))
         hint.setObjectName("hint")
         hint.setWordWrap(True)
@@ -5004,6 +5012,9 @@ class RoundEditPage(Page):
         self.record_button = QPushButton()                  # Aufzeichnen (0.2.1.248)
         self.record_button.setCheckable(True)
         self.record_button.clicked.connect(self.next_record)
+        self.protocol_button = QPushButton()                # Rundenprotokoll (0.2.1.377)
+        self.protocol_button.setCheckable(True)
+        self.protocol_button.clicked.connect(self.toggle_protocol)
         grid.addWidget(self.name_button, 0, 0)
         grid.addWidget(self.tg_button, 0, 1)
         grid.addWidget(self.time_button, 1, 0)
@@ -5021,6 +5032,7 @@ class RoundEditPage(Page):
         grid.addWidget(self.switch_button, 3, 1)
         grid.addWidget(self.record_button, 4, 0)
         grid.addWidget(self.enabled_button, 4, 1)
+        grid.addWidget(self.protocol_button, 5, 0)
         self.save_button = QPushButton(tr("rnd.save", language))
         self.save_button.clicked.connect(self.save)
         self.footer.insertWidget(0, self.save_button, 1)
@@ -5092,6 +5104,9 @@ class RoundEditPage(Page):
     def toggle_enabled(self) -> None:
         self._set(enabled=not self.draft.enabled)
 
+    def toggle_protocol(self) -> None:
+        self._set(protocol=not self.draft.protocol)
+
     def next_record(self) -> None:
         from carendmr.digifunk.rounds import RECORD_CHOICES
 
@@ -5126,6 +5141,162 @@ class RoundEditPage(Page):
         self.record_button.setChecked(bool(item.record_minutes))
         self.record_button.setText(tr("rnd.record", lang, minutes=item.record_minutes)
                                    if item.record_minutes else tr("rnd.record_off", lang))
+        self.protocol_button.setChecked(item.protocol)
+        self.protocol_button.setText(tr("rlog.on" if item.protocol else "rlog.off", lang))
+
+
+class RoundLogPage(Page):
+    """Rundenprotokoll (0.2.1.377): wer spricht, wer ist dran, Sprechzeiten, Rundendauer.
+
+    Läuft ein Protokoll, zeigt die Seite es laufend an; „Runde beenden“ speichert es.
+    Sonst: „Protokoll jetzt starten“ (auf der eingestellten TG) und die gespeicherten Runden.
+    """
+
+    TILE = "rounds"
+    POLL_MS = 500
+
+    def __init__(self, parent: QWidget | None, language: str, log, *, project_root: Path,
+                 start_now: Callable[[], str | None], finish: Callable[[], str]) -> None:
+        super().__init__(parent, language, tr("page.round_log", language))
+        self.log = log
+        self.project_root = Path(project_root)
+        self._start_now = start_now
+        self._finish = finish
+        left = QVBoxLayout()
+        self.head_label = QLabel()
+        self.head_label.setObjectName("question")
+        self.head_label.setWordWrap(True)
+        self.speaking_label = QLabel()
+        self.speaking_label.setWordWrap(True)
+        self.next_label = QLabel()
+        self.next_label.setWordWrap(True)
+        for label in (self.head_label, self.speaking_label, self.next_label):
+            left.addWidget(label)
+        self.list_area, self.list_column = make_scroll(left)
+        self.body.addLayout(left, 3)
+        side = QVBoxLayout()
+        self.end_button = QPushButton(tr("rlog.end", language))
+        self.end_button.clicked.connect(self.end_round)
+        self.start_button = QPushButton(tr("rlog.start", language))
+        self.start_button.clicked.connect(self.start_round)
+        side.addWidget(self.end_button)
+        side.addWidget(self.start_button)
+        hint = QLabel(tr("rlog.hint", language))
+        hint.setObjectName("hint")
+        hint.setWordWrap(True)
+        side.addWidget(hint)
+        side.addStretch(1)
+        self.body.addLayout(side, 2)
+        self.rows: list[QWidget] = []
+        self._shape = None
+        self.refresh()
+        self.timer = QTimer(self)
+        self.timer.timeout.connect(self.refresh)
+        self.timer.start(self.POLL_MS)
+
+    def _clear_rows(self) -> None:
+        for row in self.rows:
+            row.setParent(None)
+            row.deleteLater()
+        self.rows = []
+        while self.list_column.count():
+            self.list_column.takeAt(0)
+
+    def _add_row(self, widget: QWidget) -> None:
+        self.list_column.addWidget(widget)
+        self.rows.append(widget)
+
+    def refresh(self) -> None:
+        from carendmr.digifunk.round_log import clock_text
+
+        lang, log = self.language, self.log
+        self.end_button.setVisible(log.active)
+        self.start_button.setVisible(not log.active)
+        if not log.active:
+            if self._shape != "saved":
+                self.show_saved()
+            return
+        self.head_label.setText(tr("rlog.head", lang, name=log.label, talkgroup=log.talkgroup,
+                                   duration=clock_text(log.duration())))
+        speaking = log.speaking()
+        self.speaking_label.setText(tr("rlog.speaking", lang, callsign=speaking[0], time=clock_text(speaking[1]))
+                                    if speaking else tr("rlog.quiet", lang))
+        upcoming = log.next_up()
+        self.next_label.setText(tr("rlog.next", lang, callsign=upcoming.callsign) if upcoming else "")
+        self.next_label.setVisible(upcoming is not None)
+        people = log.participants()
+        shape = ("live", tuple((p.callsign, p.turns, round(p.total_seconds)) for p in people),
+                 upcoming.callsign if upcoming else "")
+        if shape == self._shape:
+            return
+        self._shape = shape
+        self._clear_rows()
+        if not people:
+            self._add_row(QLabel(tr("rlog.none_yet", lang)))
+        for index, person in enumerate(people, 1):
+            marker = "➜ " if upcoming is not None and person is upcoming else ""
+            label = QLabel(f"{marker}{index}. {person.callsign}  ·  "
+                           + tr("rlog.row", lang, turns=person.turns, last=clock_text(person.last_seconds),
+                                total=clock_text(person.total_seconds)))
+            label.setWordWrap(True)
+            self._add_row(label)
+        self.list_column.addStretch(1)
+
+    def show_saved(self) -> None:
+        from carendmr.digifunk.round_log import clock_text, list_saved
+
+        lang = self.language
+        self._shape = "saved"
+        self.head_label.setText(tr("rlog.idle", lang))
+        self.speaking_label.setText(tr("rlog.saved_title", lang))
+        self.next_label.setVisible(False)
+        self._clear_rows()
+        saved = list_saved(self.project_root)
+        if not saved:
+            self._add_row(QLabel(tr("rlog.saved_none", lang)))
+        for item in saved[:30]:
+            button = QPushButton(f"{item.begin.strftime('%d.%m.%Y %H:%M')} · {item.name}\n"
+                                 + tr("rlog.saved_row", lang, talkgroup=item.talkgroup,
+                                      participants=item.participants, turns=item.turns,
+                                      duration=clock_text(item.duration_seconds)))
+            button.clicked.connect(lambda _=False, path=item.path: self.show_summary(path))
+            self._add_row(button)
+        self.list_column.addStretch(1)
+        self.start_button.setFocus()
+
+    def show_summary(self, path: Path) -> None:
+        try:
+            text = Path(path).with_suffix(".txt").read_text(encoding="utf-8")
+        except OSError as error:
+            self.show_message(str(error))
+            return
+        self._shape = "summary"
+        self._clear_rows()
+        label = QLabel(text)
+        label.setWordWrap(True)
+        label.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        self._add_row(label)
+        back = QPushButton(tr("rlog.saved_back", self.language))
+        back.clicked.connect(self.show_saved)
+        self._add_row(back)
+        self.list_column.addStretch(1)
+        back.setFocus()
+
+    def start_round(self) -> None:
+        error = self._start_now()
+        if error:
+            self.show_message(error)
+            return
+        self._shape = None
+        self.refresh()
+        self.end_button.setFocus()
+
+    def end_round(self) -> None:
+        if not ConfirmDialog.ask(self, self.language, tr("rlog.confirm_end", self.language, name=self.log.label)):
+            return
+        self.show_message(self._finish())
+        self._shape = None
+        self.refresh()
 
 
 # -------------------------------------------------- Pakete und Sicherung

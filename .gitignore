@@ -26,3 +26,5 @@ voices/
 
 # DigiFunk: Aufnahmen von Funkrunden und Mitschnitte (Stimmen Dritter, nie einchecken)
 Mitschnitte/
+# DigiFunk: Rundenprotokolle (Rufzeichen Dritter, 0.2.1.377)
+Runden/

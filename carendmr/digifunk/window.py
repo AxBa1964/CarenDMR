@@ -361,6 +361,10 @@ class DigiFunkWindow(QMainWindow):
 
         self.rounds = RoundScheduler(RoundsStore(self.settings.path.parent.parent))   # 0.2.1.247
         self._rounds_checked = 0.0
+        from carendmr.digifunk.round_log import RoundLog
+
+        self.round_log = RoundLog(self.settings.path.parent.parent)                   # 0.2.1.377
+        self._round_log_callsign = ""
         from carendmr.digifunk.connection import ConnectionWatch
 
         # Verbindungsüberwachung: Abriss melden und selbst neu verbinden (0.2.1.250)
@@ -854,9 +858,73 @@ class DigiFunkWindow(QMainWindow):
                 text = tr("rnd.starts", lang, name=item.label(), talkgroup=item.talkgroup)
             if item.record_minutes:
                 text += " " + self.start_round_recording(item, event.at)
+            if getattr(item, "protocol", False):
+                self.start_round_log(item.label(), item.talkgroup, event.at)
             _log.info("Funkrunde %s: %s", item.label(), text)
             self.round_notice(text)
             self.rounds.done(event)
+
+    # ------------------------------------------------- Rundenprotokoll (0.2.1.377)
+    def start_round_log(self, label: str, talkgroup: int, begin: datetime | None = None, *,
+                        manual: bool = False) -> None:
+        """Protokoll beginnen; ein laufendes wird vorher gespeichert."""
+        if self.round_log.active:
+            self.finish_round_log()
+        try:
+            from carendmr.application.station_settings_service import StationSettingsService
+
+            self._round_log_callsign = StationSettingsService(self.settings.path.parent.parent).station_callsign()
+        except Exception as error:
+            _log.info("Rundenprotokoll: eigenes Rufzeichen nicht lesbar: %s", error)
+            self._round_log_callsign = ""
+        self.round_log.start(label, talkgroup, now=begin, manual=manual)
+
+    def start_round_log_now(self) -> str | None:
+        """Knopf „Protokoll jetzt starten“: auf der eingestellten TG; Fehlertext oder None."""
+        here = self.radio.channel
+        if self.radio.network != "dmr" or here is None or here.call_type != "group" or not here.talkgroup:
+            return tr("rlog.no_channel", self.language)
+        try:
+            label = self.radio.backend.channel_name(here.talkgroup)
+        except Exception:
+            label = ""
+        self.start_round_log(str(label or f"TG {here.talkgroup}"), here.talkgroup, datetime.now(), manual=True)
+        return None
+
+    def update_round_log(self, status) -> None:
+        """Aus der Anzeige-Schleife: Durchgänge mitzählen, nach langer Stille beenden."""
+        log = self.round_log
+        if not log.active:
+            return
+        here = self.radio.channel
+        on_it = (self.radio.network == "dmr" and here is not None and here.call_type == "group"
+                 and here.talkgroup == log.talkgroup)
+        try:
+            log.update(status.current if self.radio.network == "dmr" else None, bool(status.transmitting),
+                       own_callsign=self._round_log_callsign, on_round_channel=on_it)
+            if log.idle_expired():
+                self.round_notice(tr("rlog.idle_end", self.language) + " " + self.finish_round_log())
+        except Exception as error:
+            _log.warning("Rundenprotokoll: %s", error)
+
+    def finish_round_log(self) -> str:
+        """Beenden und speichern; Text der Meldung (auch für die Seite)."""
+        from carendmr.digifunk.round_log import clock_text
+
+        label = self.round_log.label
+        result = self.round_log.stop()
+        lang = self.language
+        if result is None or not result.turns or not result.paths:
+            return tr("rlog.empty", lang, name=label)
+        txt = result.paths[-1]
+        return tr("rlog.saved", lang, name=label, participants=len(result.participants), turns=len(result.turns),
+                  duration=clock_text(result.seconds), file=f"{txt.parent.name}/{txt.name}")
+
+    def open_round_log(self, parent=None) -> None:
+        page = self.build_page("round_log", parent)
+        if parent is not None and parent.isFullScreen():
+            page.show_fullscreen_like(parent)
+        page.exec()
 
     # ------------------------------------------------- Aufzeichnung (0.2.1.248)
     def _recording(self):
@@ -1522,7 +1590,12 @@ class DigiFunkWindow(QMainWindow):
                 return None
             return pages.PackagesPage(parent or self, lang, service, on_restart=self.restart_program)
         if key == "rounds":
-            return pages.RoundsPage(parent or self, lang, self.rounds.store, self.rounds)
+            return pages.RoundsPage(parent or self, lang, self.rounds.store, self.rounds,
+                                    open_protocol=self.open_round_log)
+        if key == "round_log":
+            return pages.RoundLogPage(parent or self, lang, self.round_log,
+                                      project_root=self.settings.path.parent.parent,
+                                      start_now=self.start_round_log_now, finish=self.finish_round_log)
         if key == "friends":
             return pages.FriendsPage(parent or self, lang, self.friendwatch,
                                      project_root=self.settings.path.parent.parent,
@@ -2809,6 +2882,7 @@ class DigiFunkWindow(QMainWindow):
             self.auto_backup_tick()
         self.run_scanner(status)
         self.update_recording()
+        self.update_round_log(status)
         if time.monotonic() - self._rounds_checked >= ROUNDS_CHECK_SECONDS:
             self._rounds_checked = time.monotonic()
             self.check_rounds()

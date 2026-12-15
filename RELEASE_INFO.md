@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.376
+# CarenDMR 0.2.1.377
+
+DigiFunk: Rundenprotokoll – bei Funkrunden zählt DigiFunk automatisch mit, wer wann wie lange spricht (Reihenfolge, Sprechzeiten, Rundendauer); jederzeit von Hand beendbar, gespeichert als JSON, CSV und Text.
+
+Aus 0.2.1.376:
 
 CarenDMR-Box: neu gestaltete Kurzanleitung (PDF) mit Tastenbild, Kombinationen und Sondermodi, Stand mit YSF.
 
