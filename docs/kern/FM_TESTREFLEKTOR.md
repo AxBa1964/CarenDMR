@@ -3,7 +3,7 @@
 Stand 0.2.1.366. Eigener SvxReflector (Original-SvxLink, Debian-Paket) im Heimnetz,
 damit der FM-Client (`carendmr/svxreflector`, Kennung CarenFM, Protokoll 2.0) getestet
 werden kann, ohne das echte FM-Funknetz zu belasten (Vorgabe DJ1JAY: Tests nur TG 20,
-eigener Testreflektor empfohlen). Allgemeines zum FM-Client: `docs/FM_FUNKNETZ.md`.
+eigener Testreflektor empfohlen). Allgemeines zum FM-Client: `docs/kern/FM_FUNKNETZ.md`.
 
 ## Was läuft wo
 
@@ -52,7 +52,7 @@ behält das Passwort.
 
 ## 2. PC vorbereiten
 
-Opus muss installiert sein (`docs/FM_FUNKNETZ.md`, Schritt 1). Die eigene Datei
+Opus muss installiert sein (`docs/kern/FM_FUNKNETZ.md`, Schritt 1). Die eigene Datei
 `config\fm_funknetz.local.json` bleibt unverändert; der Test nutzt eine eigene Datei:
 
 ```powershell
@@ -196,14 +196,14 @@ cd ~/CarenDMR
 
 ## Prüfprotokoll für Jens
 
-Vorlage und Ablauf: `docs/FM_PRUEFPROTOKOLL.md`.
+Vorlage und Ablauf: `docs/kern/FM_PRUEFPROTOKOLL.md`.
 
 ## Ergebnis Empfangstest 14.12.2026 (0.2.1.355)
 
 Bestanden: Reflektor 24.02 auf dem DigiFunk-Pi (Trixie), PC (Windows 11) mit
 `--fm-listen --fm-config config\fm_testreflektor.local.json`, Testsender auf dem Pi –
 3 × 3 Pieptöne am PC gehört. Am PC war vorher Opus nachzuinstallieren
-(`docs/FM_FUNKNETZ.md`, Schritt 1: `pacman … mingw-w64-ucrt-x86_64-opus`, DLL in
+(`docs/kern/FM_FUNKNETZ.md`, Schritt 1: `pacman … mingw-w64-ucrt-x86_64-opus`, DLL in
 `C:\msys64\ucrt64\bin`).
 
 ## 4. Entfernen

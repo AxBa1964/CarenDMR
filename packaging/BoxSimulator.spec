@@ -16,7 +16,7 @@ datas = [
     (str(CONFIG / "talkgroups.json"), "config"),
     (str(CONFIG / "favorites.default.json"), "config"),
     (str(ROOT / "LICENSE"), "."),
-    (str(ROOT / "docs" / "UPSTREAM_PROVENANCE.md"), "docs"),
+    (str(ROOT / "docs" / "kern" / "UPSTREAM_PROVENANCE.md"), "docs"),
 ]
 datas += [(str(path), "config") for path in sorted(CONFIG.glob("*.example.json"))]
 if any(".local." in Path(source).name for source, _ in datas):

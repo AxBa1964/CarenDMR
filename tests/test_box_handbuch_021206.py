@@ -6,8 +6,8 @@ from carendmr.box.keypad import actions, controller, gestures
 from carendmr.box.web import auth, server
 
 ROOT = Path(__file__).resolve().parents[1]
-HANDBUCH = " ".join((ROOT / "docs" / "CARENDMR_BOX_HANDBUCH.md").read_text(encoding="utf-8").split())
-SPRACHE = (ROOT / "docs" / "CARENDMR_BOX_SPRACHERKENNUNG.md").read_text(encoding="utf-8")
+HANDBUCH = " ".join((ROOT / "docs" / "box" / "CARENDMR_BOX_HANDBUCH.md").read_text(encoding="utf-8").split())
+SPRACHE = (ROOT / "docs" / "box" / "software" / "CARENDMR_BOX_SPRACHERKENNUNG.md").read_text(encoding="utf-8")
 
 
 def test_handbuch_hotspot_und_adressen():

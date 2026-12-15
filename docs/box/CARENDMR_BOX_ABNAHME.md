@@ -2,8 +2,8 @@
 
 Checkliste für den Betreuer, bevor die Box an Caren geht (erste Übergabe
 15.12.2026, Version **0.2.1.350** auf `box-stabil`). Auch nach jedem Update oder
-Umbau wieder durchgehen. Bedienung: `docs/CARENDMR_BOX_HANDBUCH.md`,
-Einrichtung und Stolpersteine: `docs/CARENDMR_BOX_PI_EINRICHTUNG.md`.
+Umbau wieder durchgehen. Bedienung: `docs/box/CARENDMR_BOX_HANDBUCH.md`,
+Einrichtung und Stolpersteine: `docs/box/software/CARENDMR_BOX_PI_EINRICHTUNG.md`.
 
 Datum: ________  Version: ________  geprüft von: ________
 
@@ -75,6 +75,6 @@ Datum: ________  Version: ________  geprüft von: ________
 | ✓ | Prüfung |
 |---|---|
 | ☐ | Sicherung: Web-Verwaltung → System → „Einstellungen als Datei speichern“, Datei beim Betreuer ablegen |
-| ☐ | Kurzanleitung `docs/CarenDMR-Box_Kurzanleitung.pdf` beilegen |
+| ☐ | Kurzanleitung `docs/box/CarenDMR-Box_Kurzanleitung.pdf` beilegen |
 | ☐ | Netzteil beigelegt |
 | ☐ | Caren kennt: Einschalten per Stecker, Ausschalten mit großem Kreis 3 s |

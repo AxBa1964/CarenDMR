@@ -75,7 +75,7 @@ cd C:\ABDevelop\CarenDMR
 
 `--fm` stellt das zweite Netz auf FM (X doppelt wechselt DMR ↔ FM). Als Zugang nimmt
 er standardmäßig den eigenen Testreflektor `config\fm_testreflektor.local.json`
-(digifunk.local:5300, siehe `docs/FM_TESTREFLEKTOR.md`). Wenn diese Datei fehlt, nimmt er
+(digifunk.local:5300, siehe `docs/kern/FM_TESTREFLEKTOR.md`). Wenn diese Datei fehlt, nimmt er
 `config\fm_funknetz.local.json`. Eine andere Datei geht mit `--fm-config`.
 
 **Senden (PTT) nur gegen den Testreflektor:** Der Simulator sendet in FM nur, wenn der
@@ -109,8 +109,8 @@ Gemessen wird, was tatsächlich gesendet wurde, also nach Pegel und Begrenzung. 
 ist 20·log10(max|x|/32768), das Mittel ist der RMS-Wert in dBFS. Wurde begrenzt, steht die
 Zahl der begrenzten Werte dabei. Mögliche Gründe fürs Ende sind „PTT losgelassen“,
 „Zeitlimit 120 Sekunden“ und „Verbindung unterbrochen“. Die gleiche Messung macht der
-Testreflektor auf der Empfangsseite (`docs/FM_TESTREFLEKTOR.md`). Das Prüfprotokoll für
-Jens steht in `docs/FM_PRUEFPROTOKOLL.md`, die Client-Prüfungen dazu in
+Testreflektor auf der Empfangsseite (`docs/kern/FM_TESTREFLEKTOR.md`). Das Prüfprotokoll für
+Jens steht in `docs/kern/FM_PRUEFPROTOKOLL.md`, die Client-Prüfungen dazu in
 `tests/test_carenfm_senden_021367.py`.
 
 Für Opus braucht Windows `libopus-0.dll` (MSYS2, `C:\msys64\ucrt64\bin`), wie bei `--fm-listen`.
@@ -129,7 +129,7 @@ Ergebnis ist `release\CarenDMR-Box-Simulator-<Version>.zip` (SHA-256 in der Ausg
 prüft wie das Setup, dass die Bridge keine Firmware enthält, nimmt Opus (`libopus-0.dll`) aus MSYS2
 mit, lässt Hauptfenster, DigiFunk und QtWebEngine weg und bricht ab, wenn `*.local.json` oder
 Firmware-Dateien im Paket landen würden. Dazu legt es die Start-Datei „CarenFM-Simulator
-starten.bat“ und die gestaltete Anleitung `CarenFM-Anleitung.pdf` (aus `docs/CarenFM-Simulator_Anleitung.pdf`,
+starten.bat“ und die gestaltete Anleitung `CarenFM-Anleitung.pdf` (aus `docs/box/software/CarenFM-Simulator_Anleitung.pdf`,
 erzeugt mit `packaging/make_carenfm_anleitung.py`, Bilder mit `packaging/make_carenfm_screenshots.py`).
 
 Die Start-Datei ruft `--nur-fm --fm-config config\fm_funknetz.local.json` auf. Die Box startet
@@ -164,7 +164,7 @@ Ohne Piper spricht die Windows-Sprachausgabe (deutsche Stimme, falls installiert
 - Spracherkennung (◀ + ▶) nur, wenn Vosk und das Modell auch am PC eingerichtet sind.
   Sonst sagt die Box den Grund an.
 - Der Ton geht über die PC-Geräte, nicht über I2S. Pegel und Klang der echten Box prüft
-  weiter die Abnahme an der Box (`docs/CARENDMR_BOX_ABNAHME.md`).
+  weiter die Abnahme an der Box (`docs/box/CARENDMR_BOX_ABNAHME.md`).
 - Für Testende ohne Entwicklungsumgebung gibt es ab 0.2.1.372 ein Windows-ZIP ohne Python,
   siehe unten „Windows-ZIP für FM-Prüfer“.
 - Die DigiFunk-Simulation kommt später, getrennt davon.

@@ -1,10 +1,10 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM)
 
-Quelle für den Projektstand von CarenDMR. Stand: 15.12.2026, Version 0.2.1.374.
+Quelle für den Projektstand von CarenDMR. Stand: 15.12.2026, Version 0.2.1.376.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
-`CHANGELOG.md`, Entscheidungen in `docs/DECISIONS.md`, Hintergrund in `docs/NOTIZEN.md`.
+`CHANGELOG.md`, Entscheidungen in `docs/kern/DECISIONS.md`, Hintergrund in `docs/kern/NOTIZEN.md`.
 Arbeitsweise mit `main` und Sitzungen: `CLAUDE.md`, Abschnitt „Git".
 Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 
@@ -13,7 +13,7 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 - **Zielgerät der Box: Raspberry Pi 4B** (29.11.2026). Box läuft: DMR, Tasten mit Ansagen,
   Autostart, Web-Verwaltung (`http://carendmr-box.local:8080`), Kontakte, AGC, WLAN-Notweg.
 - Ton und Mikrofon über I2S (MAX98357A + INMP441); Verdrahtung `hardware/box/VERDRAHTUNG_PI4B.md`.
-  Gehäuse `box2` montiert. Handbuch `docs/CARENDMR_BOX_HANDBUCH.md` (bei Tastenänderungen mitpflegen).
+  Gehäuse `box2` montiert. Handbuch `docs/box/CARENDMR_BOX_HANDBUCH.md` (bei Tastenänderungen mitpflegen).
 - **Pi-Tests der Box bis 0.2.1.213 am 06.12.2026 geschlossen** (Nutzer: Box ist gerade nicht
   aufgebaut). Fehler, die beim nächsten Einsatz auffallen, neu unter 1 eintragen.
 - Desktop: letztes Setup 0.2.1.92 unter dk7ee.de/download. Sicherungszweige `stand/0.2.1.103`, `…158`, `…159`.
@@ -26,15 +26,15 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 
 - [ ] **Wunsch 04.12.: Anzeige zeigt, was die Box sagt** – jede Ansage als Textfeld über der
       Statusmaske, nach der Ansage zurück. Am Ansager einhängen (`box/display/`); `free -m` prüfen.
-- [ ] **Fernwartung (0.2.1.310) am Pi testen:** Tailscale einrichten (`docs/CARENDMR_BOX_PI_EINRICHTUNG.md` 12),
+- [ ] **Fernwartung (0.2.1.310) am Pi testen:** Tailscale einrichten (`docs/box/software/CARENDMR_BOX_PI_EINRICHTUNG.md` 12),
       Platz 4 + Kreis, Diagnose-Seite, Zeitlimits. **Schritt 2 offen:** Sprechverbindung Browser ↔ Box über
       Tailscale ohne BM (HTTPS per `tailscale serve`, Caren mit PTT, Funk aus).
 - [ ] FM-Senden an der Box erst nach CarenFM-Freigabe (Abschnitt 3).
 - [ ] **Box-Simulator (0.2.1.363) am Windows-PC testen:** `.\start_box_sim.bat`, Tasten, Ansagen, PTT, Statusbild;
-      mit `--fm` FM-Empfang über den Testreflektor (`docs/BOX_SIMULATOR.md`).
+      mit `--fm` FM-Empfang über den Testreflektor (`docs/box/software/BOX_SIMULATOR.md`).
       **Offen:** Windows-ZIP für Jens (0.2.1.372) am PC bauen und ausprobieren:
       `.\packaging\build_box_sim.ps1`, dann ZIP entpacken und „CarenFM-Simulator starten.bat“
-      (`docs/CARENFM_SIMULATOR_ANLEITUNG.md`).
+      (`docs/box/software/CARENFM_SIMULATOR_ANLEITUNG.md`).
 
 ## 2. Box-Hardware
 
@@ -44,13 +44,14 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 - [ ] **Tastenfeld-Blende** drucken, Spiel der Kappen prüfen (`bezel_clear`).
 - [ ] **Einschalten per Taste**: geht nur über GPIO3/Pin 5; vorerst Stromstecker.
 - [ ] **Nach bestandener Pilotphase: Platinen-Layout (KiCad)** für die Box statt freier Verdrahtung
-      (Grundlage `hardware/box/VERDRAHTUNG_PI4B.md`, Stückliste `docs/CARENDMR_BOX_STUECKLISTE.md`).
+      (Hardware-Blatt `docs/box/hardware/HARDWARE_BOX.md`, Abschnitt „Weg zur Platine“; Grundlage `hardware/box/VERDRAHTUNG_PI4B.md`, Stückliste `docs/box/hardware/CARENDMR_BOX_STUECKLISTE.md`).
       Kabelfarben und Innenfotos des Prototyps werden nicht erfasst (Nutzer 14.12.2026).
 
-## 2a. Doku aufräumen (Phase 2, nach der Übergabe 15.12.)
+## 2a. Doku (nach Phase 2, 0.2.1.375)
 
-- [ ] Ordner nach Bausteinen sortieren, Pfade in Code/Tests/`CLAUDE.md` mitziehen (`docs/DOKU_UEBERSICHT.md`, Ende).
-- [ ] Veraltete PC-Doku (Word 0.2.1.55, `ROADMAP.md`) ins Archiv; Handbuch PC, Handbuch und Stückliste DigiFunk.
+- [ ] Benutzerhandbuch PC-Client und Handbuch DigiFunk schreiben (fehlen noch, `docs/DOKU_UEBERSICHT.md`).
+- [ ] Lücken in den Hardware-Blättern füllen (dort als „offen“ markiert): DigiFunk-Stückliste mit Bezugsquellen,
+      microSD und Lautsprecher-Modell, Soundkarte UGREEN oder Unitek; Stückliste Pico-Tastenfeld.
 
 ## 3. FM-Funknetz
 
@@ -58,7 +59,7 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
       („Software/Version nicht zugelassen"). Danach `fm_funknetz.local.json`, `--fm-listen`.
       Keine fremde Software-Kennung vortäuschen. Name **CarenFM** gilt für alle Varianten (ADR-0023).
 - [ ] FM-Senden gegen den Testreflektor erproben: im Box-Simulator eingebaut (0.2.1.363, `.\start_box_sim.bat --fm`),
-      Platz 3 = Echo TG 9990 (Dienst `carendmr-fm-echo`): eigene Stimme zurück? (`docs/BOX_SIMULATOR.md`).
+      Platz 3 = Echo TG 9990 (Dienst `carendmr-fm-echo`): eigene Stimme zurück? (`docs/box/software/BOX_SIMULATOR.md`).
 - [ ] Danach: Senden, Box-Netzwechsel, `libopus-0.dll` ins Setup; Test nur TG 20,
       Papageien 9990/9998; Protokollversion beim Betreiber klären.
 
@@ -76,7 +77,7 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
   im Projektordner `python3 -m pytest tests/test_vocoder_native.py -rs` – die Skip-Zeile nennt
   „gemessen: …“; diesen Wert als `"Darwin"` in `SILENCE_PCM_SHA256` (`tests/test_vocoder_native.py`) eintragen.
 
-## 5. YSF/C4FM (`docs/YSF.md`)
+## 5. YSF/C4FM (`docs/kern/YSF.md`)
 
 - [ ] **Nutzer: Empfang am echten Reflektor testen** (0.2.1.270): `config\ysf.local.json`
       anlegen, `--ysf-listen`; melden, ob Ansage und Ton passen (DN) und ob FICH-Fehler auftreten.
@@ -87,17 +88,16 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 - Sendewerte des Nutzers (Mikrofon 74 %, Profil „Eigene") als Vorgabe?
 - Git-Historie bereinigen (alte Bridge-DLL mit Firmware)?
 - Exe verkleinern (QRZ-Karte im Browser statt QtWebEngine)?
-- Alte Zweige löschen (Liste: `docs/NOTIZEN.md`)?
+- Alte Zweige löschen (Liste: `docs/kern/NOTIZEN.md`)?
 
 ## Ideen / später
 
-- Weitere Digitalnetze nach YSF/C4FM: M17 (Nutzer-Entscheidung 06.12.2026, `docs/NOTIZEN.md`).
+- Weitere Digitalnetze nach YSF/C4FM: M17 (Nutzer-Entscheidung 06.12.2026, `docs/kern/NOTIZEN.md`).
 - Easy-Oberfläche für das Tastenfeld umbauen.
 - Quelltext-Tests schrittweise durch Verhaltenstests ersetzen.
 - Android-Prototyp (`feature/android-arm64-prototype`) an Laufzeit-Firmware anpassen.
 - DVSI-Stick (`UsbAmbeEncoder`) als Codec-Alternative.
 - Modulationsvergleich: eigener AMBE-Loopback gegen TG-Referenz.
-- `ROADMAP.md` (Stand 0.2.1.87) aktualisieren oder auf diese Datei verweisen.
 
 ## Zurückgestellt (nur auf ausdrückliche Nachfrage)
 

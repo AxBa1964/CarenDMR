@@ -1,7 +1,7 @@
 # CarenDMR-Tastenfeld – Firmware
 
 Firmware für das Bedien-Tastenfeld (Raspberry Pi Pico H oder Pico 2 H, CircuitPython).
-Konzept und Verdrahtung: `docs/TASTENFELD_KONZEPT.md`.
+Konzept und Verdrahtung: `docs/pc-client/hardware/TASTENFELD_KONZEPT.md`.
 
 ## Dateien
 

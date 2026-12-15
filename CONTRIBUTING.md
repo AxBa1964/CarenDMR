@@ -16,8 +16,8 @@ respektieren: ein zuverlässiger, barrierefreier BrandMeister-DMR-Client.
 ## Entwicklungsumgebung
 
 Die Anleitung für die Entwicklungsumgebung steht in
-[docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md), der Release-Bau in
-[docs/RELEASE_BUILD.md](docs/RELEASE_BUILD.md).
+[docs/kern/ENTWICKLUNG.md](docs/kern/ENTWICKLUNG.md), der Release-Bau in
+[docs/pc-client/software/RELEASE_BUILD.md](docs/pc-client/software/RELEASE_BUILD.md).
 
 Tests:
 
@@ -55,7 +55,7 @@ Build-Artefakte dürfen nicht committed werden.
 - Keine automatische Aussendung auf öffentlichen Talkgroups.
 
 Die vollständige Definition of Done für Bedienoberflächen steht in
-[ACCESSIBILITY_REQUIREMENTS.md](docs/ACCESSIBILITY_REQUIREMENTS.md).
+[ACCESSIBILITY_REQUIREMENTS.md](docs/pc-client/software/ACCESSIBILITY_REQUIREMENTS.md).
 
 ## Sprache und Stil
 
@@ -64,7 +64,7 @@ Die vollständige Definition of Done für Bedienoberflächen steht in
 - Benutzertexte sind verständlich und vermeiden Protokolljargon.
 - Dokumentation wird auf Deutsch gepflegt; englische Fachbegriffe sind dort
   erlaubt, wo sie im Protokoll oder Quellcode feststehen.
-- Bestehende Architekturentscheidungen in `docs/DECISIONS.md` nicht
+- Bestehende Architekturentscheidungen in `docs/kern/DECISIONS.md` nicht
   stillschweigend umgehen.
 
 ## Lizenz

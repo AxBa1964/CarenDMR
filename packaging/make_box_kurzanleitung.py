@@ -1,4 +1,4 @@
-"""Erzeugt docs/CarenDMR-Box_Kurzanleitung.pdf – Kurzanleitung der Box-Tasten (3 Seiten A4).
+"""Erzeugt docs/box/CarenDMR-Box_Kurzanleitung.pdf – Kurzanleitung der Box-Tasten (3 Seiten A4).
 
 Seite 1: Tastenbild (Draufsicht, gezeichnet nach der echten Box) und alle Einzeltasten.
 Seite 2: Kombinationen und Sondermodi (Nummerneingabe, Fernwartung, WLAN, Sprachbefehle).
@@ -10,7 +10,7 @@ direkt aus dem Code (``carendmr/box/keypad/controller.py`` u. a.), damit die Anl
 Tastenbelegung im Code (``tests/test_box_kurzanleitung_021374.py``).
 
 Aufruf: python packaging/make_box_kurzanleitung.py [Zieldatei]
-Bei Tastenänderungen zusammen mit dem Handbuch (docs/CARENDMR_BOX_HANDBUCH.md) pflegen.
+Bei Tastenänderungen zusammen mit dem Handbuch (docs/box/CARENDMR_BOX_HANDBUCH.md) pflegen.
 """
 from __future__ import annotations
 
@@ -298,7 +298,7 @@ def build(target: Path) -> None:
     # ------------------------------------------------------------ Seite 1: Tasten
     s.append(Paragraph("CarenDMR-Box", h1))
     s.append(Paragraph("Kurzanleitung: zwölf Tasten, alles wird angesagt", lead))
-    s.append(Paragraph(f"Stand Version {__version__} · ausführlich im Handbuch (docs/CARENDMR_BOX_HANDBUCH.md)", sub))
+    s.append(Paragraph(f"Stand Version {__version__} · ausführlich im Handbuch (docs/box/CARENDMR_BOX_HANDBUCH.md)", sub))
 
     plate = KeyPlate()
     kinds = [
@@ -491,4 +491,4 @@ def build(target: Path) -> None:
 
 
 if __name__ == "__main__":
-    build(Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "docs" / "CarenDMR-Box_Kurzanleitung.pdf")
+    build(Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "docs" / "box" / "CarenDMR-Box_Kurzanleitung.pdf")

@@ -9,7 +9,7 @@ Copyright (C) 2026 CarenDMR contributors
 This file is a Python adaptation of the minimal DMR encoding path in
 DroidStar. It is distributed under the GNU General Public License, version
 3 or (at your option) any later version. See LICENSE and
-docs/UPSTREAM_PROVENANCE.md.
+docs/kern/UPSTREAM_PROVENANCE.md.
 
 The module deliberately exposes no socket, client, keying, timing, audio or
 general transmit API. It can only construct one fixed TG91/Timeslot-2 group

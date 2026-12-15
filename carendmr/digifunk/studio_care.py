@@ -1,6 +1,6 @@
 """DigiFunk Studio Stufe 2 – Pflege (Qt-frei, 0.2.1.338).
 
-Konzept ``docs/DIGIFUNK_WEBAPP_KONZEPT.md``, Stufe 2:
+Konzept ``docs/digifunk/software/DIGIFUNK_WEBAPP_KONZEPT.md``, Stufe 2:
 
 - ``/people``: Funkfreunde, Ausguck (beobachten), Sperrliste,
 - ``/stations``: Stationen (E7) – Kennwörter nur schreibbar, nie angezeigt,

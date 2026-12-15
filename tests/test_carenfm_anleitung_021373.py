@@ -4,7 +4,7 @@ from __future__ import annotations
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-PDF = ROOT / "docs" / "CarenFM-Simulator_Anleitung.pdf"
+PDF = ROOT / "docs" / "box" / "software" / "CarenFM-Simulator_Anleitung.pdf"
 MAKER = (ROOT / "packaging" / "make_carenfm_anleitung.py").read_text(encoding="utf-8")
 SHOTS = (ROOT / "packaging" / "make_carenfm_screenshots.py").read_text(encoding="utf-8")
 

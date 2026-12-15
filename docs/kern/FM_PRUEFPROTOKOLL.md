@@ -4,9 +4,9 @@ Stand 0.2.1.366. Zweck: CarenFM vor der Freigabe im FM-Funknetz (Jens, DJ1JAY) a
 Testreflektor prüfen und die Ergebnisse nachvollziehbar übergeben. Nichts davon läuft im
 echten Netz; dort erst nach Freigabe und nur in TG 20 bzw. über die Papageien 9990/9998.
 
-Aufbau: `docs/FM_TESTREFLEKTOR.md` (SvxReflector 24.02 auf dem DigiFunk-Pi, Dashboard
+Aufbau: `docs/kern/FM_TESTREFLEKTOR.md` (SvxReflector 24.02 auf dem DigiFunk-Pi, Dashboard
 `http://digifunk.local:8096/`, Echo TG 9990). Client-Seite: Box-Simulator am PC
-(`docs/BOX_SIMULATOR.md`, Senden nur gegen den Testreflektor).
+(`docs/box/software/BOX_SIMULATOR.md`, Senden nur gegen den Testreflektor).
 
 Client von Hand bedienen (PowerShell am PC):
 
@@ -71,7 +71,7 @@ Zielpegel laut Jens: [offen – bei Jens erfragen].
 - CSV der Durchgänge (`http://digifunk.local:8096/api/durchgaenge.csv`)
 - CSV der Sendeseite aus dem Simulator (`logs\fm_tx_messwerte.csv`, gleiche Spalten, ab 0.2.1.372)
 - Auszug Reflektor-Log (`sudo tail -n 200 /var/log/svxreflector`)
-- Pegel der Client-Seite: Simulator-Protokoll, Zeilen „📏 FM gesendet: …“ (ab 0.2.1.371, `docs/BOX_SIMULATOR.md`)
+- Pegel der Client-Seite: Simulator-Protokoll, Zeilen „📏 FM gesendet: …“ (ab 0.2.1.371, `docs/box/software/BOX_SIMULATOR.md`)
 - Automatische Client-Prüfungen (ab 0.2.1.371):
 
   ```powershell

@@ -1,6 +1,6 @@
 """DigiFunk – Funkgerät für Sehende auf dem Raspberry Pi 5.
 
-Konzept: docs/DIGIFUNK_KONZEPT.md. Start: ``python main.py --digifunk``.
+Konzept: docs/digifunk/DIGIFUNK_KONZEPT.md. Start: ``python main.py --digifunk``.
 
 Aufbau (Qt-frei bis auf ``window.py``):
 - ``actions``   – Funktionskatalog (was eine Taste auslösen kann), Texte de/en

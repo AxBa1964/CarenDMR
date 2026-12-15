@@ -97,4 +97,4 @@ def test_setup_script_installs_dashboard():
     text = (ROOT / "packaging" / "fm_testreflektor_einrichten.sh").read_text(encoding="utf-8")
     assert "DASH_PORT=8096" in text and "carendmr-fm-dashboard" in text
     assert "carendmr-fm-dashboard" in (ROOT / "packaging" / "fm_testreflektor_entfernen.sh").read_text(encoding="utf-8")
-    assert "8096" in (ROOT / "docs" / "FM_TESTREFLEKTOR.md").read_text(encoding="utf-8")
+    assert "8096" in (ROOT / "docs" / "kern" / "FM_TESTREFLEKTOR.md").read_text(encoding="utf-8")

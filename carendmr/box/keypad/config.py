@@ -14,7 +14,7 @@ from .controller import FAV, INFO, LOUDER, NEXT, POWER, PREV, PTT, QUIETER, X
 
 CONFIG_FILE = "keypad.local.json"
 
-# Gemessene Zuordnung der gebauten Box (BCM-GPIO), siehe docs/CARENDMR_BOX_KONZEPT.md.
+# Gemessene Zuordnung der gebauten Box (BCM-GPIO), siehe docs/box/CARENDMR_BOX_KONZEPT.md.
 DEFAULT_GPIO: dict[str, int] = {
     PTT: 4,
     FAV[0]: 17, FAV[1]: 27, FAV[2]: 22, FAV[3]: 5,

@@ -1,8 +1,8 @@
 # Changelog
 
-## 0.2.1.374 – Box-Kurzanleitung neu gestaltet (Tasten, Kombinationen, Sondermodi)
+## 0.2.1.376 – Box-Kurzanleitung neu gestaltet (Tasten, Kombinationen, Sondermodi)
 
-- **Wunsch Axel 15.12.:** `docs/CarenDMR-Box_Kurzanleitung.pdf` neu gestaltet (3 Seiten A4, Stil der
+- **Wunsch Axel 15.12.:** `docs/box/CarenDMR-Box_Kurzanleitung.pdf` neu gestaltet (3 Seiten A4, Stil der
   CarenFM-Anleitung), Stand main mit YSF (Entscheidung Axel). Seite 1: gezeichnetes Tastenbild (Draufsicht nach dem
   Prototyp, fühlbare Zeichen) und alle Einzeltasten; Seite 2: Kombinationen mit markierten Sicherheitsgriffen,
   Nummerneingabe, Fernwartung, WLAN-Hotspot, Sprachbefehle, Ein-/Ausschalten; Seite 3: Einrichtung und Tipps.
@@ -10,6 +10,27 @@
 - `packaging/make_box_kurzanleitung.py` liest Zeiten, Ziffern und Hotspot-Daten aus dem Code; Handyfoto wird nach
   EXIF aufgerichtet.
 - Tests: `tests/test_box_kurzanleitung_021374.py` (jede Taste/Geste der Belegung ist in der Anleitung erklärt).
+- Nummer 0.2.1.374 nicht vergeben: dieser Stand kam nach 0.2.1.375 (Doku-Ordner) nach main, PDF liegt jetzt unter `docs/box/`.
+
+## 0.2.1.375 – Doku nach Teilprojekten geordnet, Hardware-Blätter je Gerät
+
+- **Freigabe Axel 15.12. („jetzt umsetzen“, Phase 2 der Doku-Aufräumung):** `docs/` ist nach Bausteinen geordnet:
+  `docs/box/`, `docs/digifunk/`, `docs/pc-client/` je mit `software/` und `hardware/`, dazu `docs/kern/` (Architektur,
+  Netze, Codec, Entwicklung, `technical-design/`) und `docs/archiv/` (Word-Dateien 0.2.1.55, `ROADMAP.md` aus dem
+  Hauptordner, `history/`, `entwurf/`). Im `docs/`-Hauptordner bleiben nur `DOKU_UEBERSICHT.md`,
+  `GERAETE_VERGLEICH.md` und die beiden offene-punkte-Listen. Dateinamen bleiben gleich (Verschieben per `git mv`).
+- Neu: Hardware-Blätter `docs/box/hardware/HARDWARE_BOX.md`, `docs/digifunk/hardware/HARDWARE_DIGIFUNK.md` (mit
+  Stückliste aus dem Repo) und `docs/pc-client/hardware/HARDWARE_PC_CLIENT.md` (PC und Pico-Tastenfeld), je mit
+  Abschnitt „Weg zur Platine“: was im Prototyp provisorisch ist und was vor dem KiCad-Layout nach der Pilotphase
+  festgelegt werden muss. Nur im Repo Belegtes, Lücken als „offen“ markiert. Box und DigiFunk strikt getrennt
+  (Box: Pi 4B, I2S, keine USB-Soundkarte).
+- Neu: `docs/GERAETE_VERGLEICH.md` – Box, DigiFunk, PC-Client und Pico-Tastenfeld nebeneinander.
+- `docs/DOKU_UEBERSICHT.md` neu gegliedert (Software/Hardware je Baustein). Pfade in Code-Kommentaren, Skripten
+  (`build_box_sim.ps1`, `build_release.ps1`, `build_setup.bat`, `*.spec`, Testreflektor-Skripte), Tests, `README.md`,
+  `CLAUDE.md` und offene Punkte nachgezogen. `hardware/` bleibt unverändert (CAD-Skripte verweisen aufeinander).
+  Ausnahme: `carendmr/box/favorites.py` (von DigiFunk mitbenutzt) bleibt unangetastet, alter Pfad nur im Kommentar.
+  Ältere CHANGELOG-Einträge nennen weiter die alten Pfade.
+- Tests: `tests/test_doku_ordner_021375.py`.
 
 ## 0.2.1.373 – CarenFM-Anleitung als gestaltetes PDF für Jens
 

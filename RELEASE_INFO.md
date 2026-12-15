@@ -1,6 +1,10 @@
-# CarenDMR 0.2.1.374
+# CarenDMR 0.2.1.376
 
 CarenDMR-Box: neu gestaltete Kurzanleitung (PDF) mit Tastenbild, Kombinationen und Sondermodi, Stand mit YSF.
+
+Aus 0.2.1.375:
+
+Doku nach Teilprojekten geordnet (Box, DigiFunk, PC-Client, Kern, Archiv; je Software und Hardware), Hardware-Blatt je Gerät mit „Weg zur Platine“ und Gerätevergleich.
 
 Aus 0.2.1.373:
 

@@ -1,7 +1,7 @@
 # CarenDMR-Box – Spracherkennung (Stand 04.12.2026, umgesetzt in 0.2.1.208)
 
 > **Umgesetzt in 0.2.1.208.** Bedienung: Handbuch Abschnitt 12, Einrichtung am
-> Pi: `docs/CARENDMR_BOX_PI_EINRICHTUNG.md` Abschnitt 11. Abschnitt 7 unten:
+> Pi: `docs/box/software/CARENDMR_BOX_PI_EINRICHTUNG.md` Abschnitt 11. Abschnitt 7 unten:
 > Messergebnisse und Abweichungen vom ersten Entwurf.
 
 Frage: Inwieweit lässt sich eine Spracherkennung in die Box einbauen, damit

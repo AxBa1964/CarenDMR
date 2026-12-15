@@ -116,7 +116,7 @@ def test_real_opus_levels_match_definition():
 
 def test_docs_and_conf():
     assert "DK7EE-REF=CarenTest" in (ROOT / "packaging" / "fm_testreflektor.conf").read_text(encoding="utf-8")
-    proto = (ROOT / "docs" / "FM_PRUEFPROTOKOLL.md").read_text(encoding="utf-8")
+    proto = (ROOT / "docs" / "kern" / "FM_PRUEFPROTOKOLL.md").read_text(encoding="utf-8")
     assert "P13" in proto and "durchgaenge.csv" in proto
     assert "FM_PRUEFPROTOKOLL.md" in (ROOT / "docs" / "DOKU_UEBERSICHT.md").read_text(encoding="utf-8")
 

@@ -10,7 +10,7 @@ Stand 0.2.1.93, Ton-Abschnitte aktualisiert 14.12.2026 (0.2.1.346).
 
 Ziel dieses Schritts: Auf dem Raspberry Pi 4 läuft der
 Sprach-Codec, und die Messung zeigt, wie viel Reserve bleibt. Konzept:
-`docs/CARENDMR_BOX_KONZEPT.md`.
+`docs/box/CARENDMR_BOX_KONZEPT.md`.
 
 ## 1. SD-Karte vorbereiten (am PC)
 
@@ -132,7 +132,7 @@ Alle nötigen Pakete sind in Schritt 3 oben enthalten (System: `libportaudio2`,
 ## 8. GPIO-Tasten mit Sprachansagen testen (ab 0.2.1.118)
 
 Die 12 Taster steuern die Box; jede Aktion wird angesagt. Belegung und GPIO-
-Zuordnung stehen in `docs/CARENDMR_BOX_KONZEPT.md`.
+Zuordnung stehen in `docs/box/CARENDMR_BOX_KONZEPT.md`.
 
 ### 8.1 Sprachausgabe installieren
 
@@ -319,7 +319,7 @@ Abschalten ohne Display-Abbau: in der Dienstdatei
 ## 11. Spracherkennung einrichten (ab 0.2.1.208)
 
 Sprachbefehle: ◀ und ▶ zusammen halten, sprechen, loslassen (Befehle im
-Handbuch `docs/CARENDMR_BOX_HANDBUCH.md`, Abschnitt 12). Offline mit Vosk und
+Handbuch `docs/box/CARENDMR_BOX_HANDBUCH.md`, Abschnitt 12). Offline mit Vosk und
 dem kleinen deutschen Modell `vosk-model-small-de-0.15` (45 MB, Apache 2.0,
 laut Hersteller ca. 300 MB Arbeitsspeicher im Betrieb).
 
@@ -435,4 +435,4 @@ Gesammelt bei der Vorbereitung der Übergabe an Caren (15.12.2026):
 
 Freigegeben für Caren: **0.2.1.350** (14.12.2026, Zweig `box-stabil`, per
 `tools/box_freigeben.py`). Abnahme vor der Übergabe:
-`docs/CARENDMR_BOX_ABNAHME.md`.
+`docs/box/CARENDMR_BOX_ABNAHME.md`.

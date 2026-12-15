@@ -1,10 +1,10 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 15.12.2026,
-Version 0.2.1.374. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.376. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
-`CHANGELOG.md`, Anforderungen in `docs/DIGIFUNK_KONZEPT.md`, Einrichtung in
-`docs/DIGIFUNK_PI_EINRICHTUNG.md`, Entscheidungen in `docs/DECISIONS.md` (ADR-0021).
+`CHANGELOG.md`, Anforderungen in `docs/digifunk/DIGIFUNK_KONZEPT.md`, Einrichtung in
+`docs/digifunk/software/DIGIFUNK_PI_EINRICHTUNG.md`, Entscheidungen in `docs/kern/DECISIONS.md` (ADR-0021).
 
 ## Stand in Kürze
 
@@ -85,7 +85,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 
 ## 3. Wünsche (nach „jetzt umsetzen")
 
-- [ ] **DigiFunk Studio, Rest** (Konzept `docs/DIGIFUNK_WEBAPP_KONZEPT.md`, Stufen 1–3 in 0.2.1.337–339, Runden/Aktivität/QSO in 0.2.1.341):
+- [ ] **DigiFunk Studio, Rest** (Konzept `docs/digifunk/software/DIGIFUNK_WEBAPP_KONZEPT.md`, Stufen 1–3 in 0.2.1.337–339, Runden/Aktivität/QSO in 0.2.1.341):
       **Codeplug-Import** (Axel hat ein **Anytone AT-D878UV**, 12.12. – **offen: Beispiel-Export aus der CPS (lädt
       Axel hoch)**, z. B. Talkgroups- und Kanalliste als CSV, ohne persönliche Daten); Stufe 4: Mithören im Browser,
       System-Seite. Ideen: QSO im Logbuch bearbeiten, ADIF-Import (Grenze 64 KB je Aufruf beachten).
@@ -109,7 +109,7 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
       40-pol. Flachkabel? Lautsprecher-Impedanz (Ohm)? SMD-Bestückung durch den Hersteller ok? Dann „jetzt umsetzen“.
 
 - [ ] **Labor-Tastenplatte** (0.2.1.219): Prüfschablone drucken, melden, dann Platte (`hardware/labor/cad/README.md`).
-- [ ] **Yaesu-Mikrofon an RJ45 (0.2.1.334/335)**, Verdrahtung `docs/DIGIFUNK_VERDRAHTUNG.md`, Abschnitt 6.
+- [ ] **Yaesu-Mikrofon an RJ45 (0.2.1.334/335)**, Verdrahtung `docs/digifunk/hardware/DIGIFUNK_VERDRAHTUNG.md`, Abschnitt 6.
       Später: UP/DOWN (Pin 2/1) erst messen, dann an GPIO8/7. RT95-Ziffernfeld entfällt.
       **Test 12.12. (Axel):** verdrahtet, PTT und Relais gehen, M-70 und SSM-75E senden. Seit 0.2.1.335 zwei
       Regler unter Menü → Klang („Mikrofon eingebaut“, „Mikrofon RJ45“, bis +30 dB) → **Axel: am Pi prüfen**,
@@ -174,10 +174,10 @@ Rückmeldung je Punkt: „ok" oder „Problem: …". Vorher `git pull`, Start `.
 ### Ideensammlung 06.12.2026 – Gesamtliste nach Nutzen und Aufwand
 
 Ziel: „richtig guter DMR-Client“. Reihenfolge = Nutzen hoch/Aufwand klein zuerst; Nummern fest, Erledigtes fällt heraus.
-Bewertung **Nutzen / Aufwand**; (N) = Nutzer, (C) = Claude. Analysen: `docs/DIGIFUNK_IDEEN_ANALYSE.md`.
+Bewertung **Nutzen / Aufwand**; (N) = Nutzer, (C) = Claude. Analysen: `docs/digifunk/DIGIFUNK_IDEEN_ANALYSE.md`.
 
 20. [ ] **Weitere Betriebsarten** (C) – mittel / hoch: **YSF/C4FM** Empfang (DN) seit
-        0.2.1.270 in `carendmr/ysf` (Konsole, `docs/YSF.md`), in DigiFunk als Netz seit 0.2.1.290, Senden seit 0.2.1.291;
+        0.2.1.270 in `carendmr/ysf` (Konsole, `docs/kern/YSF.md`), in DigiFunk als Netz seit 0.2.1.290, Senden seit 0.2.1.291;
         danach **M17** (Codec 2); FM teils vorhanden (`carendmr/svxreflector`); D-STAR nur mit DVSI-Stick
         (Entscheidung 06.12.2026).
 10. [ ] **Statistik** (C) – mittel / mittel: Länder (Kontakte), Sendezeit, QSO-Zahl, „neues Land!“
@@ -193,7 +193,7 @@ Bewertung **Nutzen / Aufwand**; (N) = Nutzer, (C) = Claude. Analysen: `docs/DIGI
         USB-Soundkarte, ein Band je Modul). Verworfen: FM-Gerät + MMDVM (kein DMR-Relais, Zeitschlitz),
         RTL-Stick-Mitlesen (zu fummelig). Ausweg: TYT MD-9600 mit RadioFoundry. Vor Kauf/Bau Tischtest mit einem
         UHF-Modul – **Knackpunkt: meldet das Modul die Sprecher-ID oder nur die Sprechgruppe?**
-        Analyse und Testliste: `docs/DIGIFUNK_IDEEN_ANALYSE.md`, Abschnitt 22.
+        Analyse und Testliste: `docs/digifunk/DIGIFUNK_IDEEN_ANALYSE.md`, Abschnitt 22.
 
 Ohne Nummer (Aufgabe Nutzer): eigene Kachel-Symbole als `carendmr/digifunk/icons/<name>.png` (ersetzt SVG).
 
@@ -209,4 +209,4 @@ Vom Nutzer auf später verschoben – bei „offene Punkte“ nicht aufzählen, 
       (libfm) – gilt aber für alle Dateien; am Pi erst prüfen, ob es die Einstellung gibt.
 - [ ] **YSF VW-Empfang (Vollrate, IMBE)** (12.12.): VW-Rahmen werden erkannt und angesagt, aber nicht abgespielt –
       MD380-Codec kann nur AMBE+2 (DN). Bräuchte eigenen IMBE-Decoder (Herkunft/Lizenz prüfen). Aufnehmen, wenn VW
-      im Betrieb tatsächlich auftaucht (Ansage beim Empfang). Details `docs/YSF.md`.
+      im Betrieb tatsächlich auftaucht (Ansage beim Empfang). Details `docs/kern/YSF.md`.

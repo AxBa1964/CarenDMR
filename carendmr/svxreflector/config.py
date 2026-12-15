@@ -92,7 +92,7 @@ def load_fm_config(project_root: Path, path: Path | None = None) -> FmFunknetzCo
         if not path.is_absolute():
             path = Path(project_root) / path
         if not path.is_file():
-            raise FmConfigError(f"{path} fehlt (Anleitung: docs/FM_TESTREFLEKTOR.md).")
+            raise FmConfigError(f"{path} fehlt (Anleitung: docs/kern/FM_TESTREFLEKTOR.md).")
     else:
         path = config_path(project_root)
     if not path.is_file():

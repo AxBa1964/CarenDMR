@@ -51,5 +51,5 @@ def test_zeichnung_nennt_gebaute_pins() -> None:
 
 
 def test_verweise_aus_konzept_und_cad() -> None:
-    assert "hardware/box/VERDRAHTUNG_PI4B.md" in (ROOT / "docs" / "CARENDMR_BOX_KONZEPT.md").read_text(encoding="utf-8")
+    assert "hardware/box/VERDRAHTUNG_PI4B.md" in (ROOT / "docs" / "box" / "CARENDMR_BOX_KONZEPT.md").read_text(encoding="utf-8")
     assert "VERDRAHTUNG_PI4B.md" in (BOX / "cad" / "README.md").read_text(encoding="utf-8")

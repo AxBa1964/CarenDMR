@@ -40,4 +40,4 @@ def test_tastenbild_zeigt_alle_zwoelf_tasten():
 
 
 def test_pdf_liegt_im_repo():
-    assert (ROOT / "docs" / "CarenDMR-Box_Kurzanleitung.pdf").is_file()
+    assert (ROOT / "docs" / "box" / "CarenDMR-Box_Kurzanleitung.pdf").is_file()

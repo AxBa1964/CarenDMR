@@ -2,7 +2,7 @@
 
 Vor der großen Frontblende werden alle Sitze an kleinen, dünnen Teilen
 geprüft (Maße vom Nutzer am 07.12.2026 gemessen, siehe
-``docs/DIGIFUNK_KONZEPT.md``, Abschnitt „Gehäuse-Entwurf 2“):
+``docs/digifunk/DIGIFUNK_KONZEPT.md``, Abschnitt „Gehäuse-Entwurf 2“):
 
 * ``schablone_display``  – Rahmen für das Elecrow 7" Display-C: Sichtausschnitt,
   Anschläge für das Glas, 4 Säulen für die Laschen.

@@ -74,7 +74,7 @@ def run_voice_test(project_root: Path, *, wav: str | None = None,
         recognizer.load()
     except RecognizerUnavailable as error:
         out(str(error))
-        out("Einrichtung: docs/CARENDMR_BOX_PI_EINRICHTUNG.md, Abschnitt 11.")
+        out("Einrichtung: docs/box/software/CARENDMR_BOX_PI_EINRICHTUNG.md, Abschnitt 11.")
         return 2
     out(f"Modell geladen in {time.monotonic() - started:.1f} s.")
     favorites = _favorites(project_root)

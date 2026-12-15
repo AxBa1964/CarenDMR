@@ -149,5 +149,5 @@ def test_andere_ansage_ist_keine_hilfe():
 
 
 def test_handbuch_und_kurzuebersicht():
-    text = (ROOT / "docs" / "CARENDMR_BOX_HANDBUCH.md").read_text(encoding="utf-8")
+    text = (ROOT / "docs" / "box" / "CARENDMR_BOX_HANDBUCH.md").read_text(encoding="utf-8")
     assert "- Info dreimal: Tastenhilfe" in text

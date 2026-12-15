@@ -1,8 +1,26 @@
 # CarenDMR – Was liegt wo (Doku-Übersicht)
 
-Stand 14.12.2026 (0.2.1.346). Eine Seite zum Zurechtfinden. CarenDMR besteht aus drei
+Stand 15.12.2026 (0.2.1.375). Eine Seite zum Zurechtfinden. CarenDMR besteht aus drei
 Bausteinen auf einem gemeinsamen Kern. **Box und DigiFunk sind verschiedene Geräte**
 und werden strikt getrennt behandelt (DigiFunk-Konzept, „Nichts kaputt machen“).
+
+Die Doku liegt je Baustein in einem eigenen Ordner, darin getrennt **Software** und
+**Hardware**:
+
+```text
+docs/
+  DOKU_UEBERSICHT.md      diese Seite
+  GERAETE_VERGLEICH.md    alle Geräte nebeneinander
+  offene-punkte.md        offener Stand Box, PC, FM
+  offene-punkte-digifunk.md
+  box/        Handbuch, Konzept, Abnahme   + software/  + hardware/
+  digifunk/   Konzept, Ideen               + software/  + hardware/
+  pc-client/                                 software/  + hardware/
+  kern/       Architektur, Netze, Codec, Entwicklung (+ technical-design/)
+  archiv/     Überholtes (Word, alte Roadmap, Messberichte, Entwürfe)
+  bilder/     Bilder für Anleitungen
+hardware/     CAD, Zeichnungen, Firmware je Gerät (box, digifunk, keypad, mikrofon, labor)
+```
 
 | Baustein | Für wen | Hardware | Zweig für das Gerät |
 |---|---|---|---|
@@ -10,75 +28,76 @@ und werden strikt getrennt behandelt (DigiFunk-Konzept, „Nichts kaputt machen�
 | **DigiFunk** | Sehende | Raspberry Pi 5, Display, Drehgeber, eigene Tasten | `main` |
 | **PC-Client** | Windows/macOS | PC, optional Pico-Tastenfeld | Setup von dk7ee.de |
 
-Entwickelt wird alles in `main`. Die Box bekommt einen Stand erst nach Pi-Test und
-`tools/box_freigeben.py`.
+Vergleich aller Geräte: `docs/GERAETE_VERGLEICH.md`. Entwickelt wird alles in `main`. Die Box
+bekommt einen Stand erst nach Pi-Test und `tools/box_freigeben.py`.
 
-## CarenDMR-Box
+## CarenDMR-Box (`docs/box/`)
 
 | Was | Wo |
 |---|---|
-| Handbuch für Caren und Betreuer | `docs/CARENDMR_BOX_HANDBUCH.md`, Kurzfassung `docs/CarenDMR-Box_Kurzanleitung.pdf` (erzeugt mit `packaging/make_box_kurzanleitung.py`) |
-| Pi einrichten, Stolpersteine | `docs/CARENDMR_BOX_PI_EINRICHTUNG.md` (Abschnitt 13: bekannte Fehler) |
-| Abnahme vor Übergabe | `docs/CARENDMR_BOX_ABNAHME.md` |
-| Stückliste | `docs/CARENDMR_BOX_STUECKLISTE.md` |
-| Verdrahtung, Pinbelegung | `hardware/box/VERDRAHTUNG_PI4B.md` und Zeichnungen daneben |
-| Gehäuse (3D-Druck) | `hardware/box/cad/` (gültig: `box2`), Mikrofonhalter `hardware/mikrofon/cad/` |
-| Konzept und Entscheidungen | `docs/CARENDMR_BOX_KONZEPT.md` (enthält auch überholte Entwicklungsstände, gekennzeichnet) |
-| Spracherkennung | `docs/CARENDMR_BOX_SPRACHERKENNUNG.md` |
-| Simulator am PC (Bedienung ohne Hardware testen) | `docs/BOX_SIMULATOR.md`, `start_box_sim.bat`, Code `carendmr/box/simulator/` |
-| Simulator als Windows-ZIP für FM-Prüfer (ohne Python) | `docs/CarenFM-Simulator_Anleitung.pdf` (liegt dem ZIP bei, Skript `packaging/make_carenfm_anleitung.py`, Bilder `docs/bilder/carenfm/`), Textfassung `docs/CARENFM_SIMULATOR_ANLEITUNG.md`, Bau `packaging/build_box_sim.ps1`, `packaging/BoxSimulator.spec` |
-| Code | `carendmr/box/`, Dienst `packaging/carendmr-box.service`, `packaging/install_box_service.sh` |
-| Update-Hinweis, Freigabe | `box_update.json`, `tools/box_freigeben.py` |
+| Handbuch für Caren und Betreuer | `docs/box/CARENDMR_BOX_HANDBUCH.md`, Kurzfassung `docs/box/CarenDMR-Box_Kurzanleitung.pdf` (erzeugt mit `packaging/make_box_kurzanleitung.py`) |
+| Konzept und Entscheidungen | `docs/box/CARENDMR_BOX_KONZEPT.md` (enthält auch überholte Entwicklungsstände, gekennzeichnet) |
+| Abnahme vor Übergabe | `docs/box/CARENDMR_BOX_ABNAHME.md` |
+| **Software:** Pi einrichten, Stolpersteine | `docs/box/software/CARENDMR_BOX_PI_EINRICHTUNG.md` (Abschnitt 13: bekannte Fehler) |
+| **Software:** Spracherkennung | `docs/box/software/CARENDMR_BOX_SPRACHERKENNUNG.md` |
+| **Software:** Simulator am PC (Bedienung ohne Hardware testen) | `docs/box/software/BOX_SIMULATOR.md`, `start_box_sim.bat`, Code `carendmr/box/simulator/` |
+| **Software:** Simulator als Windows-ZIP für FM-Prüfer (ohne Python) | `docs/box/software/CarenFM-Simulator_Anleitung.pdf` (liegt dem ZIP bei, Skript `packaging/make_carenfm_anleitung.py`, Bilder `docs/bilder/carenfm/`), Textfassung `docs/box/software/CARENFM_SIMULATOR_ANLEITUNG.md`, Bau `packaging/build_box_sim.ps1`, `packaging/BoxSimulator.spec` |
+| **Software:** Code | `carendmr/box/`, Dienst `packaging/carendmr-box.service`, `packaging/install_box_service.sh` |
+| **Software:** Update-Hinweis, Freigabe | `box_update.json`, `tools/box_freigeben.py` |
+| **Hardware:** Hardware-Blatt mit „Weg zur Platine“ | `docs/box/hardware/HARDWARE_BOX.md` |
+| **Hardware:** Stückliste | `docs/box/hardware/CARENDMR_BOX_STUECKLISTE.md` |
+| **Hardware:** Verdrahtung, Pinbelegung | `hardware/box/VERDRAHTUNG_PI4B.md` und Zeichnungen daneben |
+| **Hardware:** Gehäuse (3D-Druck) | `hardware/box/cad/` (gültig: `box2`), Mikrofonhalter `hardware/mikrofon/cad/` |
 | Offene Punkte | `docs/offene-punkte.md`, Abschnitte 1 und 2 |
 
-## DigiFunk
+## DigiFunk (`docs/digifunk/`)
 
 | Was | Wo |
 |---|---|
-| Konzept, Abgrenzung zur Box | `docs/DIGIFUNK_KONZEPT.md` |
-| Pi 5 einrichten | `docs/DIGIFUNK_PI_EINRICHTUNG.md` |
-| Verdrahtung | `docs/DIGIFUNK_VERDRAHTUNG.md`, `hardware/digifunk/pinleiste_pi5.png` |
-| Web-App (Studio) | `docs/DIGIFUNK_WEBAPP_KONZEPT.md` |
-| Ideen | `docs/DIGIFUNK_IDEEN_ANALYSE.md` |
-| Gehäuse, Fotos, Maße | `hardware/digifunk/` (CAD in `cad/`), Bauteil-Maße im privaten Repo `AxBa1964/bauteile` |
-| Code | `carendmr/digifunk/`, `packaging/*digifunk*`, `requirements-digifunk.txt` |
+| Konzept, Abgrenzung zur Box | `docs/digifunk/DIGIFUNK_KONZEPT.md` |
+| Ideen | `docs/digifunk/DIGIFUNK_IDEEN_ANALYSE.md` |
+| **Software:** Pi 5 einrichten | `docs/digifunk/software/DIGIFUNK_PI_EINRICHTUNG.md` |
+| **Software:** Web-App (Studio) | `docs/digifunk/software/DIGIFUNK_WEBAPP_KONZEPT.md` |
+| **Software:** Code | `carendmr/digifunk/`, `packaging/*digifunk*`, `requirements-digifunk.txt` |
+| **Hardware:** Hardware-Blatt, Stückliste, „Weg zur Platine“ | `docs/digifunk/hardware/HARDWARE_DIGIFUNK.md` |
+| **Hardware:** Verdrahtung | `docs/digifunk/hardware/DIGIFUNK_VERDRAHTUNG.md`, `hardware/digifunk/pinleiste_pi5.png` |
+| **Hardware:** Gehäuse, Fotos, Maße | `hardware/digifunk/` (CAD in `cad/`), Bauteil-Maße im privaten Repo `AxBa1964/bauteile` |
 | Offene Punkte | `docs/offene-punkte-digifunk.md` |
-| Fehlt noch | Handbuch, Stückliste (Phase 2) |
+| Fehlt noch | Handbuch |
 
-## PC-Client
+## PC-Client (`docs/pc-client/`)
 
 | Was | Wo |
 |---|---|
 | Start, Überblick | `README.md` |
-| Release bauen | `docs/RELEASE_BUILD.md`, `build_setup.bat`, `packaging/` (`CarenDMR.iss`, `CarenDMR.spec`, `build_release.ps1`) |
-| Barrierefreiheit, Bedienung | `docs/ACCESSIBILITY_REQUIREMENTS.md`, `docs/UX_GUIDE.md`, `docs/UI_STYLE_GUIDE.md`, `docs/DesignSystem.md`, `docs/Bedienmodell_V2.md` |
-| Pico-Tastenfeld (Zubehör für den PC) | `docs/TASTENFELD_KONZEPT.md`, `hardware/keypad/` (die Box nutzt nur dessen Tastenplatte und Kappen) |
-| Code | `carendmr/ui_qt/`, `main.py`, `start_gui.bat`, `start_easy.bat` |
+| **Software:** Release bauen | `docs/pc-client/software/RELEASE_BUILD.md`, `build_setup.bat`, `packaging/` (`CarenDMR.iss`, `CarenDMR.spec`, `build_release.ps1`) |
+| **Software:** Barrierefreiheit, Bedienung | `docs/pc-client/software/ACCESSIBILITY_REQUIREMENTS.md`, `docs/pc-client/software/UX_GUIDE.md`, `docs/pc-client/software/UI_STYLE_GUIDE.md`, `docs/pc-client/software/DesignSystem.md`, `docs/pc-client/software/Bedienmodell_V2.md` |
+| **Software:** Code | `carendmr/ui_qt/`, `main.py`, `start_gui.bat`, `start_easy.bat` |
+| **Hardware:** Hardware-Blatt (PC und Pico-Tastenfeld) | `docs/pc-client/hardware/HARDWARE_PC_CLIENT.md` |
+| **Hardware:** Pico-Tastenfeld (Zubehör für den PC) | `docs/pc-client/hardware/TASTENFELD_KONZEPT.md`, `hardware/keypad/` (die Box nutzt nur dessen Tastenplatte und Kappen) |
 | Offene Punkte | `docs/offene-punkte.md`, Abschnitt 4 |
-| Veraltet | Word-Dateien in `docs/` (Stand 0.2.1.55), `ROADMAP.md` (0.2.1.87) |
-| Fehlt noch | Benutzerhandbuch PC (Phase 2) |
+| Fehlt noch | Benutzerhandbuch PC |
 
-## Gemeinsamer Kern
+## Gemeinsamer Kern (`docs/kern/`)
 
 | Was | Wo |
 |---|---|
-| Architektur, Entscheidungen | `docs/ARCHITECTURE.md`, `docs/DECISIONS.md`, `docs/TECHNICAL_DESIGN*.md` |
-| Netze | `docs/BRANDMEISTER_COMPATIBILITY.md`, `docs/YSF.md`, `docs/FM_FUNKNETZ.md`, `docs/FM_TESTREFLEKTOR.md` (eigener Test-SvxReflector auf dem DigiFunk-Pi, mit Dashboard, Leitungs-Monitor, Pegelmessung und Echo TG 9990), `docs/FM_PRUEFPROTOKOLL.md` (Prüfprotokoll CarenFM für das FM-Funknetz) |
-| Codec, Herkunft | `docs/UPSTREAM_PROVENANCE.md`, `native/` |
-| Entwicklung | `docs/ENTWICKLUNG.md`, `CLAUDE.md`, `docs/NOTIZEN.md` |
+| Architektur, Entscheidungen | `docs/kern/ARCHITECTURE.md`, `docs/kern/DECISIONS.md`, `docs/kern/technical-design/` (Meilensteine 0.0.4–0.0.14) |
+| Caren Assist (Sprachausgabe) | `docs/kern/CAREN_ASSIST_ARCHITECTURE.md`, `docs/kern/CarenAssistSpeechGuide.md` |
+| Netze | `docs/kern/BRANDMEISTER_COMPATIBILITY.md`, `docs/kern/YSF.md`, `docs/kern/FM_FUNKNETZ.md`, `docs/kern/FM_TESTREFLEKTOR.md` (eigener Test-SvxReflector auf dem DigiFunk-Pi, mit Dashboard, Leitungs-Monitor, Pegelmessung und Echo TG 9990), `docs/kern/FM_PRUEFPROTOKOLL.md` (Prüfprotokoll CarenFM für das FM-Funknetz) |
+| Codec, Herkunft | `docs/kern/UPSTREAM_PROVENANCE.md`, `native/` |
+| Entwicklung | `docs/kern/ENTWICKLUNG.md`, `CLAUDE.md`, `docs/kern/NOTIZEN.md` |
 | Code | `carendmr/application`, `domain`, `brandmeister`, `vocoder`, `audio`, `network`, `ysf`, `svxreflector`, `contacts` |
 | Werkzeuge, Tests | `tools/`, `tests/` |
-| Änderungen aller Bausteine | `CHANGELOG.md`, `RELEASE_INFO.md` |
-| Alte Messberichte | `docs/history/` |
+| Änderungen aller Bausteine | `CHANGELOG.md`, `RELEASE_INFO.md` (ältere Einträge nennen noch die Pfade vor 0.2.1.375) |
+
+## Archiv (`docs/archiv/`)
+
+Überholt, nur zum Nachschlagen: Word-Dateien (Stand 0.2.1.55), alte `ROADMAP.md` (0.2.1.87),
+Messberichte `history/`, frühe Gehäuse-Entwürfe `entwurf/`. Übersicht: `docs/archiv/README.md`.
 
 ## Sonstiges
 
 - `hardware/labor/`: Versuchsplatte (12 Tasten, Drehgeber, LEDs) für das Steckbrett.
-- `docs/entwurf/`: frühe Bild-Entwürfe für Box-Gehäuse und Blende.
-
-## Geplant nach der Übergabe (Phase 2)
-
-Ordner nach Bausteinen sortieren (`docs/kern`, `docs/pc-client`, `docs/box`,
-`docs/digifunk`, `docs/archiv`; `hardware/tastenfeld` statt `keypad`, Mikrofon unter
-`hardware/box`) und alle Pfade in Code, Tests und `CLAUDE.md` mitziehen; veraltete
-PC-Doku ins Archiv; Handbücher und Stücklisten für DigiFunk und PC ergänzen.
+- Die Ordner unter `hardware/` (CAD, Zeichnungen, Tastenfeld-Firmware) bleiben, wo sie sind:
+  CAD-Skripte und Tests verweisen gegenseitig darauf.
