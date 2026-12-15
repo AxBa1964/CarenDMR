@@ -1,4 +1,4 @@
-"""Erzeugt docs/CarenDMR-Box_Kurzanleitung.pdf (2 Seiten A4, reportlab, DejaVu-Schriften).
+"""Erzeugt docs/box/CarenDMR-Box_Kurzanleitung.pdf (2 Seiten A4, reportlab, DejaVu-Schriften).
 
 Aufruf: python packaging/make_box_kurzanleitung.py [Zieldatei]
 Bei Tastenänderungen zusammen mit dem Handbuch pflegen.
@@ -38,7 +38,7 @@ def tbl(rows, w=(62*mm,118*mm)):
 
 s=[]
 s.append(Paragraph("CarenDMR-Box – Kurzanleitung",H1))
-s.append(Paragraph("Stand Version 0.2.1.311 · Quelle: Handbuch docs/CARENDMR_BOX_HANDBUCH.md · DK7EE",SUB))
+s.append(Paragraph("Stand Version 0.2.1.311 · Quelle: Handbuch docs/box/CARENDMR_BOX_HANDBUCH.md · DK7EE",SUB))
 s.append(Paragraph("Drückarten: <b>kurz</b> = antippen · <b>lang</b> = mind. 0,7 s halten (großer Kreis: 3 s) · "
   "<b>doppelt</b> = zweimal schnell (innerhalb 0,35 s). Jeder Tastendruck unterbricht eine Ansage, PTT wirkt sofort.",B))
 
@@ -143,6 +143,6 @@ s.append(Paragraph("„Talk Group zwei sechs zwei“ (Ziffern einzeln, „zwei�
 def foot(c,doc):
     c.setFont("S",7.5); c.setFillColor(colors.grey)
     c.drawRightString(A4[0]-15*mm,9*mm,f"Seite {doc.page} von 2")
-doc=SimpleDocTemplate(sys.argv[1] if len(sys.argv) > 1 else "docs/CarenDMR-Box_Kurzanleitung.pdf",pagesize=A4,leftMargin=15*mm,rightMargin=15*mm,topMargin=13*mm,bottomMargin=14*mm,
+doc=SimpleDocTemplate(sys.argv[1] if len(sys.argv) > 1 else "docs/box/CarenDMR-Box_Kurzanleitung.pdf",pagesize=A4,leftMargin=15*mm,rightMargin=15*mm,topMargin=13*mm,bottomMargin=14*mm,
   title="CarenDMR-Box – Kurzanleitung",author="DK7EE")
 doc.build(s,onFirstPage=foot,onLaterPages=foot)

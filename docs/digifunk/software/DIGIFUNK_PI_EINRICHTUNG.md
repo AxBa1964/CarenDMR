@@ -1,6 +1,6 @@
 # DigiFunk – Raspberry Pi 5 einrichten (Schritt 1: Grundlage und Codec)
 
-Stand 04.12.2026. Konzept: `docs/DIGIFUNK_KONZEPT.md`. Ausgangslage: Pi 5 (8 GB),
+Stand 04.12.2026. Konzept: `docs/digifunk/DIGIFUNK_KONZEPT.md`. Ausgangslage: Pi 5 (8 GB),
 Raspberry Pi OS 64 Bit **mit Desktop**, Elecrow 7" zeigt den Desktop, Updates
 installiert, IP im Heimnetz `192.168.68.86`.
 

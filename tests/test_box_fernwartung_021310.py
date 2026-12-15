@@ -511,5 +511,5 @@ def test_sudoers_nur_tailscale_up_und_down():
 
 
 def test_handbuch_beschreibt_griff():
-    text = (ROOT / "docs" / "CARENDMR_BOX_HANDBUCH.md").read_text(encoding="utf-8")
+    text = (ROOT / "docs" / "box" / "CARENDMR_BOX_HANDBUCH.md").read_text(encoding="utf-8")
     assert "Platz 4 und Kreis zusammen 3 s halten: Fernwartung" in text

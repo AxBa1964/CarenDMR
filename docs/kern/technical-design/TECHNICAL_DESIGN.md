@@ -71,7 +71,7 @@ beschriftete Tastatursteuerung, vorhersehbare Fokusführung, eine kompakte
 Zustandszusammenfassung, priorisierte Live-Ankündigungen, ein zugängliches
 textuelles Ereignisprotokoll und nicht-visuell vollständige Fehlerhinweise.
 Farbe, Wellenform oder Position dürfen nie alleinige Informationsträger sein.
-Die detaillierten Kriterien stehen in `docs/ACCESSIBILITY_REQUIREMENTS.md`.
+Die detaillierten Kriterien stehen in `docs/pc-client/software/ACCESSIBILITY_REQUIREMENTS.md`.
 
 Wichtig: Die Konsolenausgabe ist kein Provisorium im Sinne einer Sackgasse.
 Sie implementiert bereits dieselbe Schnittstelle, die später von nativer

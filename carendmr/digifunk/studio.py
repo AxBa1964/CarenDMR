@@ -1,6 +1,6 @@
 """DigiFunk Studio – Schnittstelle der Web-App (Qt-frei, Stufe 1 0.2.1.337, Stufe 2 0.2.1.338, Stufe 3 0.2.1.339).
 
-Konzept: ``docs/DIGIFUNK_WEBAPP_KONZEPT.md``. Läuft im Server der Web-Verwaltung
+Konzept: ``docs/digifunk/software/DIGIFUNK_WEBAPP_KONZEPT.md``. Läuft im Server der Web-Verwaltung
 (``web.py``) und nutzt dessen Anmeldung, Sitzungen und Heimnetz-Sperre.
 
 - ``/studio/…``: die Oberfläche (HTML/CSS/JS aus ``carendmr/digifunk/webapp``), ohne

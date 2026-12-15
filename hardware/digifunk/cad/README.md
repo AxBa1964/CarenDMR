@@ -4,7 +4,7 @@
 
 Bevor die große Frontblende (ca. 30 cm) gedruckt wird, prüfen zwei dünne
 Schablonen alle Sitze. Grundlage sind die am 07.12.2026 gemessenen Maße
-(`docs/DIGIFUNK_KONZEPT.md`, Abschnitt „Gehäuse-Entwurf 2“, Fotos und Skizzen in
+(`docs/digifunk/DIGIFUNK_KONZEPT.md`, Abschnitt „Gehäuse-Entwurf 2“, Fotos und Skizzen in
 `hardware/digifunk/`).
 
 ![Schablonen](vorschau.png)

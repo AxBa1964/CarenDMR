@@ -5,7 +5,7 @@ DOCS = Path(__file__).resolve().parents[1] / "docs"
 
 
 def test_stueckliste_vollstaendig() -> None:
-    text = (DOCS / "CARENDMR_BOX_STUECKLISTE.md").read_text(encoding="utf-8")
+    text = (DOCS / "box" / "hardware" / "CARENDMR_BOX_STUECKLISTE.md").read_text(encoding="utf-8")
     assert "nachtragen" not in text
     assert "Amazon" in text
     assert "32 GB" in text and "5 A" in text

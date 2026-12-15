@@ -12,9 +12,9 @@ Web-Verwaltung im Heimnetz.
 Dieses Handbuch ist für die Benutzerin bzw. den Benutzer der Box geschrieben.
 Aufbau, Verdrahtung und Software-Installation stehen in:
 
-- `docs/CARENDMR_BOX_PI_EINRICHTUNG.md` – SD-Karte, Software, Autostart
+- `docs/box/software/CARENDMR_BOX_PI_EINRICHTUNG.md` – SD-Karte, Software, Autostart
 - `hardware/box/VERDRAHTUNG_PI4B.md` – Verdrahtung der Box
-- `docs/CARENDMR_BOX_KONZEPT.md` – Konzept und Entscheidungen
+- `docs/box/CARENDMR_BOX_KONZEPT.md` – Konzept und Entscheidungen
 
 ## Inhalt
 
@@ -407,7 +407,7 @@ Einrichtungs-WLAN von selbst. Weg B (Datei auf der Speicherkarte) geht immer.
 
 Ein Betreuer kann die Box über das Internet prüfen und einstellen – aber nur,
 wenn Sie es an der Box erlauben. Dazu muss die Box einmal für die Fernwartung
-eingerichtet sein (Tailscale, `docs/CARENDMR_BOX_PI_EINRICHTUNG.md`, Abschnitt 12).
+eingerichtet sein (Tailscale, `docs/box/software/CARENDMR_BOX_PI_EINRICHTUNG.md`, Abschnitt 12).
 
 1. **Platz 4 und großen Kreis zusammen drücken und halten.** Die Box sagt:
    „Fernwartung. Zum Starten beide Tasten 3 Sekunden weiter halten.“
@@ -553,7 +553,7 @@ Antworten der Box:
 - **„Nicht verstanden.“** – noch einmal deutlich sprechen oder die Taste nehmen.
 - **„Nichts gehört.“** – Tasten zu kurz gehalten oder zu leise gesprochen.
 - **„Spracherkennung ist nicht eingerichtet …“** – das Sprachmodell fehlt;
-  der Betreuer richtet es ein (`docs/CARENDMR_BOX_PI_EINRICHTUNG.md`,
+  der Betreuer richtet es ein (`docs/box/software/CARENDMR_BOX_PI_EINRICHTUNG.md`,
   Abschnitt 11).
 
 Tipps:

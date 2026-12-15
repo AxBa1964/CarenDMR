@@ -127,7 +127,7 @@ def test_gpio_test_clicks_relay_and_follows_mic_ptt():
 
 
 def test_docs_describe_yaesu_wiring():
-    plan = (ROOT / "docs" / "DIGIFUNK_VERDRAHTUNG.md").read_text(encoding="utf-8")
+    plan = (ROOT / "docs" / "digifunk" / "hardware" / "DIGIFUNK_VERDRAHTUNG.md").read_text(encoding="utf-8")
     assert "GPIO26" in plan and "Relais" in plan and "M-70" in plan
-    concept = (ROOT / "docs" / "DIGIFUNK_KONZEPT.md").read_text(encoding="utf-8")
+    concept = (ROOT / "docs" / "digifunk" / "DIGIFUNK_KONZEPT.md").read_text(encoding="utf-8")
     assert "| 6 | PTT |" in concept and "Stift 1–8 = Yaesu-Pin 1–8" in concept

@@ -2,7 +2,7 @@
 
 Stand 0.2.1.95: **anmelden und empfangen** im FM-Funknetz (SvxLink-Reflektor,
 Protokoll 2.0). Es wird **nichts gesendet**. Konzept und Regeln des
-Netzbetreibers: `docs/CARENDMR_BOX_KONZEPT.md`, Abschnitt „FM-Funknetz zusätzlich“.
+Netzbetreibers: `docs/box/CARENDMR_BOX_KONZEPT.md`, Abschnitt „FM-Funknetz zusätzlich“.
 
 ## Technik
 
@@ -76,7 +76,7 @@ Typische Meldungen:
 
 ## Eigener Testreflektor
 
-Zum Testen ohne das echte Netz: `docs/FM_TESTREFLEKTOR.md` (SvxReflector 24.02 auf dem
+Zum Testen ohne das echte Netz: `docs/kern/FM_TESTREFLEKTOR.md` (SvxReflector 24.02 auf dem
 DigiFunk-Pi, TG 20, `--fm-config config\fm_testreflektor.local.json`).
 
 ## Noch nicht enthalten

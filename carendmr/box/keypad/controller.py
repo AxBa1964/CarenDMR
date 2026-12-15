@@ -5,7 +5,7 @@ damit Dispatch und Gestenerkennung ohne Funkkern, ohne Audio und ohne GPIO
 getestet werden können. Die konkrete Umsetzung (BoxOperation, Favoriten,
 Ansager, Herunterfahren) kommt in den folgenden Schritten.
 
-Belegung (12-Tasten-Layout, docs/CARENDMR_BOX_KONZEPT.md):
+Belegung (12-Tasten-Layout, docs/box/CARENDMR_BOX_KONZEPT.md):
 - PTT: halten = senden
 - 1–4: kurz Hotlist-Platz wählen, lang Favorit speichern
 - ◀/▶ (prev/next): kurz blättern, doppelt angesagten Eintrag wählen

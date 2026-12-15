@@ -26,9 +26,9 @@ im Gehäuse ist kein Platz für Soundkarte, Klinkenstecker und PAM8302):
 Die Tasten-, Lüfter- und Vibrations-Belegung ist wie gebaut und per
 `--box-selftest` am 29.11.2026 aufgenommen (bis auf den Umzug von „leiser").
 
-Quellen dieser Zusammenfassung: `docs/CARENDMR_BOX_KONZEPT.md` (Belegung,
+Quellen dieser Zusammenfassung: `docs/box/CARENDMR_BOX_KONZEPT.md` (Belegung,
 Verstärker, Mikrofon), `hardware/box/cad/README.md` (Einbau im Gehäuse),
-`docs/CARENDMR_BOX_PI_EINRICHTUNG.md` (Software). Bei Widerspruch gilt diese
+`docs/box/software/CARENDMR_BOX_PI_EINRICHTUNG.md` (Software). Bei Widerspruch gilt diese
 Datei für die **gebaute** Box mit 12 Tasten; die 13-Tasten-Variante im Konzept
 ist nur ein Entwurf.
 
@@ -271,7 +271,7 @@ parallel** – beide an Pin 7 und an Masse.
 | ◯ großer Kreis | **18** | 24 | `power` | |
 | Masse aller Tasten | 9, 14, 25, 30, 34 oder 39 | – | – | |
 
-Bedeutung der Tasten (kurz / lang / doppelt): `docs/CARENDMR_BOX_KONZEPT.md`,
+Bedeutung der Tasten (kurz / lang / doppelt): `docs/box/CARENDMR_BOX_KONZEPT.md`,
 Abschnitt „12-Tasten-Belegung“.
 
 ## 8. Gesamte GPIO-Leiste

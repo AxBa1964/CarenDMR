@@ -16,7 +16,7 @@ UNIT="/etc/systemd/system/carendmr-box.service"
 
 if [ ! -x "$PYTHON" ]; then
   echo "Python-Umgebung nicht gefunden: $PYTHON" >&2
-  echo "Erst einrichten (siehe docs/CARENDMR_BOX_PI_EINRICHTUNG.md) und erneut versuchen." >&2
+  echo "Erst einrichten (siehe docs/box/software/CARENDMR_BOX_PI_EINRICHTUNG.md) und erneut versuchen." >&2
   exit 1
 fi
 if [ ! -f "${REPO}/main.py" ]; then

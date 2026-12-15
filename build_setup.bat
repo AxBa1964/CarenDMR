@@ -4,7 +4,7 @@ rem Ergebnis: release\installer\CarenDMR-Setup-<Version>.exe
 cd /d "%~dp0"
 
 if not exist ".venv\Scripts\python.exe" (
-    echo Virtuelle Umgebung .venv nicht gefunden. Siehe docs\ENTWICKLUNG.md
+    echo Virtuelle Umgebung .venv nicht gefunden. Siehe docs\kern\ENTWICKLUNG.md
     pause
     exit /b 1
 )

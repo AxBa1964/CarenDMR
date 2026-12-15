@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SPEC = (ROOT / "packaging" / "BoxSimulator.spec").read_text(encoding="utf-8")
 BUILD = (ROOT / "packaging" / "build_box_sim.ps1").read_text(encoding="utf-8")
 BAT = (ROOT / "packaging" / "box_sim" / "CarenFM-Simulator starten.bat").read_text(encoding="utf-8")
-GUIDE = (ROOT / "docs" / "CARENFM_SIMULATOR_ANLEITUNG.md").read_text(encoding="utf-8")
+GUIDE = (ROOT / "docs" / "box" / "software" / "CARENFM_SIMULATOR_ANLEITUNG.md").read_text(encoding="utf-8")
 
 
 def _entry():

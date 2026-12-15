@@ -1,6 +1,6 @@
 """0.2.1.367: CarenFM-Senden (Client-Seite) – Pegel je Durchgang und Verhaltensprüfungen.
 
-Diese Tests sind die Client-Prüfungen für das Prüfprotokoll (docs/FM_PRUEFPROTOKOLL.md):
+Diese Tests sind die Client-Prüfungen für das Prüfprotokoll (docs/kern/FM_PRUEFPROTOKOLL.md):
 PTT-Ende, Zeitlimit, Netzabbruch, kein Selbstauftasten, Pegel.
 """
 from __future__ import annotations

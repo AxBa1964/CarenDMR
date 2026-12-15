@@ -10,12 +10,12 @@ def _read(path: Path) -> str:
 
 
 def test_neue_dateien_vorhanden() -> None:
-    for name in ("CARENDMR_BOX_STUECKLISTE.md", "CARENDMR_BOX_ABNAHME.md", "DOKU_UEBERSICHT.md"):
+    for name in ("box/hardware/CARENDMR_BOX_STUECKLISTE.md", "box/CARENDMR_BOX_ABNAHME.md", "DOKU_UEBERSICHT.md"):
         assert (DOCS / name).is_file(), name
 
 
 def test_einrichtung_nutzt_kartenname() -> None:
-    text = _read(DOCS / "CARENDMR_BOX_PI_EINRICHTUNG.md")
+    text = _read(DOCS / "box" / "software" / "CARENDMR_BOX_PI_EINRICHTUNG.md")
     assert "## 6. Ton und Mikrofon prüfen (I2S)" in text
     assert "UGREEN-Soundkarte einstecken" not in text
     assert "hw:CARD=sndrpigooglevoi,DEV=0" in text
@@ -25,7 +25,7 @@ def test_einrichtung_nutzt_kartenname() -> None:
 
 
 def test_konzept_ohne_usb_soundkarte_im_gehaeuse() -> None:
-    text = _read(DOCS / "CARENDMR_BOX_KONZEPT.md")
+    text = _read(DOCS / "box" / "CARENDMR_BOX_KONZEPT.md")
     assert "Alles in einem Gehäuse:** Pi, USB-Soundkarte" not in text
     assert "keine USB-Soundkarte" in text
     assert "CARENDMR_BOX_STUECKLISTE.md" in text
@@ -37,7 +37,7 @@ def test_gehaeuse_readme_kennzeichnet_altstand() -> None:
 
 
 def test_stueckliste_ohne_soundkarte_als_bauteil() -> None:
-    text = _read(DOCS / "CARENDMR_BOX_STUECKLISTE.md")
+    text = _read(DOCS / "box" / "hardware" / "CARENDMR_BOX_STUECKLISTE.md")
     elektronik = text.split("## Elektronik", 1)[1].split("## Gedruckte", 1)[0]
     assert "MAX98357A" in elektronik and "INMP441" in elektronik
     assert "UGREEN" not in elektronik and "PAM8302" not in elektronik

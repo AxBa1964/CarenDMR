@@ -188,7 +188,7 @@ def _build_parser() -> argparse.ArgumentParser:
         metavar="DATEI",
         help=(
             "andere Zugangsdatei für --fm-listen, z. B. config/fm_testreflektor.local.json "
-            "(Testreflektor, docs/FM_TESTREFLEKTOR.md)"
+            "(Testreflektor, docs/kern/FM_TESTREFLEKTOR.md)"
         ),
     )
     parser.add_argument(

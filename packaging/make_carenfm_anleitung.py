@@ -1,4 +1,4 @@
-"""Erzeugt docs/CarenFM-Simulator_Anleitung.pdf – Anleitung für Prüfer des FM-Funknetzes.
+"""Erzeugt docs/box/software/CarenFM-Simulator_Anleitung.pdf – Anleitung für Prüfer des FM-Funknetzes.
 
 A4, reportlab, DejaVu-Schriften, im Stil der Box-Kurzanleitung. Bilder aus docs/bilder/carenfm/
 (eigene Fotos von packaging/make_carenfm_screenshots.py, dazu Axels Bildschirmfotos).
@@ -265,7 +265,7 @@ def build(target: Path) -> None:
 
 
 def main() -> int:
-    target = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "docs" / "CarenFM-Simulator_Anleitung.pdf"
+    target = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "docs" / "box" / "software" / "CarenFM-Simulator_Anleitung.pdf"
     build(target)
     print(f"PDF: {target}")
     return 0

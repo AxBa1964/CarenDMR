@@ -18,7 +18,7 @@ Firmware ist. Ein privater Testbuild ist mit `-AllowEmbeddedFirmware` möglich;
 er darf nicht veröffentlicht werden.
 
 Das ist eine technische Festlegung, keine Rechtsberatung. Zu Patenten auf
-AMBE+2 (DVSI) siehe `docs/UPSTREAM_PROVENANCE.md`.
+AMBE+2 (DVSI) siehe `docs/kern/UPSTREAM_PROVENANCE.md`.
 
 ## Einmalige Vorbereitung
 

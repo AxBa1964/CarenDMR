@@ -89,7 +89,7 @@ Nachrüstung würde zentrale Entscheidungen zu Fokus, Semantik und
 Statuskommunikation zu spät korrigieren.
 
 Die vollständigen Abnahmekriterien sind in
-`docs/ACCESSIBILITY_REQUIREMENTS.md` festgehalten.
+`docs/pc-client/software/ACCESSIBILITY_REQUIREMENTS.md` festgehalten.
 
 ## ADR-0015 – Persönliche Verbindungseinstellungen sind vom Betrieb getrennt
 

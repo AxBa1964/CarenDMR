@@ -1,4 +1,4 @@
-"""Dashboard für den eigenen Test-SvxReflector (docs/FM_TESTREFLEKTOR.md).
+"""Dashboard für den eigenen Test-SvxReflector (docs/kern/FM_TESTREFLEKTOR.md).
 
 Zeigt im Browser, was im Testreflektor passiert: verbundene Stationen mit
 Talkgroup, Software und Protokoll, wer gerade spricht (Eingang) und wer das

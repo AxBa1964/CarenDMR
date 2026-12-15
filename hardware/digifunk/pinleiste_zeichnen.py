@@ -23,7 +23,7 @@ NAMEN = {
 }
 
 # Was bei DigiFunk angeschlossen ist: Pin → (Text, Farbe)
-# GPIO-Belegung bestätigt 04.12.2026 (docs/DIGIFUNK_KONZEPT.md, F2).
+# GPIO-Belegung bestätigt 04.12.2026 (docs/digifunk/DIGIFUNK_KONZEPT.md, F2).
 # „Labor“ = Schalter/LED/Drehgeber der Labor-Tastenplatte (hardware/labor/cad).
 TASTE, PTT, MIC, DREH, STROM = "#3f6fc9", "#e07b00", "#8e44ad", "#2e9e8f", "#d12a2a"
 BELEGT = {

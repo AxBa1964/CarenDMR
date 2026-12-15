@@ -1,6 +1,6 @@
 """DigiFunk Studio Stufe 3 – PC und Logbuch (Qt-frei, 0.2.1.339).
 
-Konzept ``docs/DIGIFUNK_WEBAPP_KONZEPT.md``, Stufe 3:
+Konzept ``docs/digifunk/software/DIGIFUNK_WEBAPP_KONZEPT.md``, Stufe 3:
 
 - ``/logbook``: alle geloggten QSOs (DMR und YSF) als Tabelle; löschen (auf Wunsch auch bei
   QRZ.com) und nachträglich an QRZ.com senden – wie der Reiter „Logbuch“ am Gerät,

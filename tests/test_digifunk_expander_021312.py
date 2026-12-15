@@ -89,7 +89,7 @@ def test_layout_matches_wiring_plan():
 def test_wiring_doc_lists_same_inputs():
     from pathlib import Path
 
-    text = (Path(__file__).resolve().parents[1] / "docs" / "DIGIFUNK_VERDRAHTUNG.md").read_text(encoding="utf-8")
+    text = (Path(__file__).resolve().parents[1] / "docs" / "digifunk" / "hardware" / "DIGIFUNK_VERDRAHTUNG.md").read_text(encoding="utf-8")
     assert "| GPA0 | F1 |" in text and "| GPB2 | Stumm (mute) |" in text
     assert "| GPA0 | TG zurück ◀ |" in text
 

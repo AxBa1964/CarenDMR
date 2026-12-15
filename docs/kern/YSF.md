@@ -2,7 +2,7 @@
 
 Stand 0.2.1.270: an einem **YSF-Reflektor anmelden und empfangen**, Sprache im
 **DN-Modus** (V/D-Modus 2, AMBE+2) wird abgespielt. Es wird **nichts gesendet**.
-Entscheidung „zuerst YSF, danach M17“: Nutzer 06.12.2026 (`docs/NOTIZEN.md`).
+Entscheidung „zuerst YSF, danach M17“: Nutzer 06.12.2026 (`docs/kern/NOTIZEN.md`).
 
 ## Technik
 
@@ -24,7 +24,7 @@ Entscheidung „zuerst YSF, danach M17“: Nutzer 06.12.2026 (`docs/NOTIZEN.md`)
 - **VW** (Vollrate, IMBE) wird erkannt und einmal angesagt, aber noch nicht abgespielt. Viele Reflektoren mit Brücke zu DMR/WIRES-X senden DN.
 - Quellen (GPLv2+, in Python neu umgesetzt): G4KLX YSFClients (`YSFNetwork.cpp`,
   `YSFFICH.cpp`, `YSFConvolution.cpp`, `Golay24128.cpp`, `CRC.cpp`) und MMDVM_CM
-  `YSF2DMR/ModeConv.cpp`. Details: `docs/UPSTREAM_PROVENANCE.md`.
+  `YSF2DMR/ModeConv.cpp`. Details: `docs/kern/UPSTREAM_PROVENANCE.md`.
 - Geprüft gegen Upstream-Werte (Stille-Rahmen YSF ↔ DMR, Golay- und PRNG-Tabellen).
   **Noch nicht gegen einen echten Reflektor getestet.**
 

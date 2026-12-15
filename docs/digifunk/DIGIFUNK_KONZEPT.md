@@ -1,6 +1,6 @@
 # DigiFunk – Funkgerät für Sehende auf dem Raspberry Pi 5 (Grundkonzept, Stand 04.12.2026)
 
-Grundlage ist die CarenDMR-Box (`docs/CARENDMR_BOX_KONZEPT.md`). DigiFunk nutzt
+Grundlage ist die CarenDMR-Box (`docs/box/CARENDMR_BOX_KONZEPT.md`). DigiFunk nutzt
 denselben Funk-Kern, ist aber für **sehende** Nutzer gebaut: Bildschirm mit Touch,
 Tastatur und ein kleines Bedienfeld mit Tasten und Drück-Drehregler.
 
@@ -25,7 +25,7 @@ Die Box bleibt unverändert und geschlossen (Entscheidung 03./04.12.2026).
 
 - Name **DigiFunk**, Gerätename im Netz `digifunk` (04.12.2026).
 - **Raspberry Pi 5 mit 8 GB RAM** (vorhanden). Ältere Empfehlung „4 GB reichen“
-  (`docs/NOTIZEN.md`) ist damit erledigt – 8 GB geben Luft für Oberfläche,
+  (`docs/kern/NOTIZEN.md`) ist damit erledigt – 8 GB geben Luft für Oberfläche,
   Aufnahmen und mehrere Netze gleichzeitig.
 - **Raspberry Pi OS 64 Bit mit Desktop.**
 - Anmeldename im FM-Funknetz: **CarenFM** wie alle eigenen Varianten.
@@ -57,7 +57,7 @@ Die Box bleibt unverändert und geschlossen (Entscheidung 03./04.12.2026).
 
 | Teil | Stand | Hinweis |
 |---|---|---|
-| Raspberry Pi 5, 8 GB | vorhanden, Desktop läuft, Updates installiert (04.12.) | Aktivkühler nötig; Einrichtung `docs/DIGIFUNK_PI_EINRICHTUNG.md` |
+| Raspberry Pi 5, 8 GB | vorhanden, Desktop läuft, Updates installiert (04.12.) | Aktivkühler nötig; Einrichtung `docs/digifunk/software/DIGIFUNK_PI_EINRICHTUNG.md` |
 | Netzteil 5 V / 5 A USB-C | nötig (04.12.: mit schwächerem Netzteil flackerte das Display) | mit 3-A-Netzteil liefert der Pi 5 nur wenig Strom an USB – Display und Soundkarte hängen dort |
 | Monitor | vorhanden, läuft am Pi 5 (04.12.) | **Elecrow 7" Display-C** (1024×600, HDMI + Touch über USB) |
 | Micro-HDMI-Kabel/-Adapter | prüfen | Pi 5 hat zwei Micro-HDMI-Buchsen |
@@ -305,13 +305,13 @@ Noch offen: Maße der Teile am Gerät messen.
   (Beispiel Nutzer: „aktuelles Rufzeichen in die Freundesliste, beobachten, melden wenn online“), siehe
   „Frei belegbare Tasten“ und `docs/offene-punkte-digifunk.md` Idee 21. **Entschieden 08.12.: L** (3 Spalten verworfen).
 - **Portexpander vorhanden (Nutzer 08.12.):** ca. 6 × Platine „MCP23017“ (CJMCU-Bauart, Chip MCP23017 E/SS = I2C;
-  Beschriftung auch für MCP23S17/SPI: NC/SO, NC/CS). Fotos `mcp23017_*_2026-12-08.jpg`. Regeln wie `docs/NOTIZEN.md`:
+  Beschriftung auch für MCP23S17/SPI: NC/SO, NC/CS). Fotos `mcp23017_*_2026-12-08.jpg`. Regeln wie `docs/kern/NOTIZEN.md`:
   VCC 3,3 V, RESET an 3,3 V, GPA7/GPB7 nicht als Eingang → **14 Tasten je Baustein**. Bei 23 Tasten → **2 Bausteine**
   (28 Eingänge, 5 Reserve), Adressen 0x20 (A0–A2 an GND) und 0x21 (A0 an 3,3 V), gemeinsam an SDA/SCL
   (GPIO2/3, Pin 3/5). Tasten gegen GND, interne Pull-ups des Chips. INTA/INTB gespiegelt (MIRROR) → 1 Interrupt-GPIO
   je Baustein. GPIO gesamt: I2C 2 + INT 2 + Drehgeber 3 + LEDs 2 + PTT 1 = 10. Widerstandsnetz „103“ auf der Platine:
   ändert nichts, A0–A2/RESET werden fest verdrahtet (Verdrahtungsplan Abschnitt 3).
-  - **Verdrahtungsplan (09.12.):** `docs/DIGIFUNK_VERDRAHTUNG.md` – Pi-Stiftleiste, E1/E2, Taste für Taste.
+  - **Verdrahtungsplan (09.12.):** `docs/digifunk/hardware/DIGIFUNK_VERDRAHTUNG.md` – Pi-Stiftleiste, E1/E2, Taste für Taste.
   - Von vorn gesehen sitzen HDMI und die zwei Micro-USB (Touch, Power) oben rechts.
 - Stil-Vorbild (07.12.): Mobilfunkgerät mit Display links, Tasten/Regler/Lautsprecher rechts,
   Klappbügel – nur die Form, keine fremden Logos oder Namen.
@@ -603,7 +603,7 @@ Domain · BrandMeister · FM-Funknetz · Audio · Vocoder (MD380-Bridge ARM64)
 
 ## Einrichtung „out of the box“ (Wunsch 04.12.2026, verbindlich)
 
-Die vielen Einzelschritte der Entwicklung (`docs/DIGIFUNK_PI_EINRICHTUNG.md`)
+Die vielen Einzelschritte der Entwicklung (`docs/digifunk/software/DIGIFUNK_PI_EINRICHTUNG.md`)
 sind nur für den ersten Aufbau. Ein anderer Nutzer soll DigiFunk ohne
 Kommandozeile einrichten können:
 
@@ -667,7 +667,7 @@ Entscheidung 04.12.2026 zur Ersteinrichtung: **eigene Bildschirmtastatur** in Di
      bestätigt durch Befehl, 0.2.1.237) und Taste
      „Sprachbefehl“; Befehle mit festem Wortschatz (Box-Auswertung `carendmr/box/voice/` nur
      benutzt); Quittung Anzeige, Sprache (Piper) oder beides; Menü → System → Einstellungen,
-     Vorgabe aus. Nie während Empfang/Senden. Einrichtung: `docs/DIGIFUNK_PI_EINRICHTUNG.md`, Abschnitt 10.
+     Vorgabe aus. Nie während Empfang/Senden. Einrichtung: `docs/digifunk/software/DIGIFUNK_PI_EINRICHTUNG.md`, Abschnitt 10.
 
 ### C. Anzeige
 - ✔ C1 Elecrow 7" 1024×600 Touch, Qt (PySide6) im Vollbild.

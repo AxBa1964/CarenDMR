@@ -1,4 +1,4 @@
-"""Testsender für den eigenen Test-SvxReflector (docs/FM_TESTREFLEKTOR.md).
+"""Testsender für den eigenen Test-SvxReflector (docs/kern/FM_TESTREFLEKTOR.md).
 
 Meldet sich als zweite Station an (Vorgabe DK7EE-SENDER), wählt TG 20 und
 sendet Pieptöne (Opus, 16 kHz, 20-ms-Rahmen), damit ``--fm-listen`` etwas zu

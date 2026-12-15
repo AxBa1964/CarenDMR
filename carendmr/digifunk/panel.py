@@ -1,7 +1,7 @@
 """Bedienfeld von DigiFunk am GPIO des Pi 5 (Qt-frei, Tischaufbau 0.2.1.225).
 
 Tasten, Drück-Drehregler, PTT oben, Mikrofon-PTT/UP/DOWN und zwei LEDs.
-Belegung: ``docs/DIGIFUNK_KONZEPT.md``, Abschnitt F2. Das RT95-Ziffernfeld
+Belegung: ``docs/digifunk/DIGIFUNK_KONZEPT.md``, Abschnitt F2. Das RT95-Ziffernfeld
 (serielle Leitung) kommt zum Schluss und fehlt hier bewusst.
 
 Aufbau:

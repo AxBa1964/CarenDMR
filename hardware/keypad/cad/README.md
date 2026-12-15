@@ -2,7 +2,7 @@
 
 Parametrisches Modell in Python mit [CadQuery](https://cadquery.readthedocs.io).
 Entwurf 2: Keilform (vorne 20 hoch, 7° ansteigend) mit Lautsprecher-Podest.
-Maßzeichnung: `../gehaeuse.png`, Konzept: `docs/TASTENFELD_KONZEPT.md`.
+Maßzeichnung: `../gehaeuse.png`, Konzept: `docs/pc-client/hardware/TASTENFELD_KONZEPT.md`.
 
 ![Vorschau](vorschau.png)
 
