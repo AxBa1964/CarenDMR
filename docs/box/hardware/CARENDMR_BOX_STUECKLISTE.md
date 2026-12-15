@@ -5,7 +5,7 @@ Ton über I2S, Gehäuse `box2`. **Keine USB-Soundkarte, kein PAM8302.**
 
 Zusammengetragen aus `hardware/box/VERDRAHTUNG_PI4B.md`, `hardware/box/cad/README.md`,
 `hardware/mikrofon/cad/README.md`, `hardware/keypad/cad/README.md` und
-`docs/CARENDMR_BOX_KONZEPT.md`. Alle Teile bei Amazon bestellt (Angabe Axel, 14.12.2026).
+`docs/box/CARENDMR_BOX_KONZEPT.md`. Alle Teile bei Amazon bestellt (Angabe Axel, 14.12.2026).
 
 **Prototyp für die Pilotphase.** Kabelfarben, Fotos vom Innenaufbau und genaue
 Artikelnummern werden bewusst nicht erfasst: Die Box ist fertig verschraubt, und nach

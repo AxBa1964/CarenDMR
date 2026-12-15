@@ -1,6 +1,6 @@
 """DigiFunk Studio – Änderungsverlauf mit Rückgängig (Qt-frei, Stufe 2, 0.2.1.338).
 
-Konzept ``docs/DIGIFUNK_WEBAPP_KONZEPT.md``, „Rückgängig für alles“: Jede Änderung an
+Konzept ``docs/digifunk/software/DIGIFUNK_WEBAPP_KONZEPT.md``, „Rückgängig für alles“: Jede Änderung an
 den Listen und Einstellungen steht im Verlauf (wann, was, Gerät oder Browser) und lässt
 sich zurücknehmen – auch Änderungen, die am Gerät gemacht wurden.
 

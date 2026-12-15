@@ -34,6 +34,6 @@ def test_location_loaded_and_kept_on_save(tmp_path):
 
 
 def test_sources_name_only_svxlink():
-    for rel in ("carendmr/svxreflector/__init__.py", "docs/FM_FUNKNETZ.md"):
+    for rel in ("carendmr/svxreflector/__init__.py", "docs/kern/FM_FUNKNETZ.md"):
         text = (ROOT / rel).read_text(encoding="utf-8")
         assert "SvxLink" in text and "latry" not in text.casefold()

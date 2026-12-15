@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Test-SvxReflector wieder entfernen (docs/FM_TESTREFLEKTOR.md).
+# Test-SvxReflector wieder entfernen (docs/kern/FM_TESTREFLEKTOR.md).
 #   cd ~/CarenDMR && bash packaging/fm_testreflektor_entfernen.sh
 set -euo pipefail
 REPO="$(cd "$(dirname "$0")/.." && pwd)"

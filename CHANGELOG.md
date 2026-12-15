@@ -1,5 +1,25 @@
 # Changelog
 
+## 0.2.1.375 – Doku nach Teilprojekten geordnet, Hardware-Blätter je Gerät
+
+- **Freigabe Axel 15.12. („jetzt umsetzen“, Phase 2 der Doku-Aufräumung):** `docs/` ist nach Bausteinen geordnet:
+  `docs/box/`, `docs/digifunk/`, `docs/pc-client/` je mit `software/` und `hardware/`, dazu `docs/kern/` (Architektur,
+  Netze, Codec, Entwicklung, `technical-design/`) und `docs/archiv/` (Word-Dateien 0.2.1.55, `ROADMAP.md` aus dem
+  Hauptordner, `history/`, `entwurf/`). Im `docs/`-Hauptordner bleiben nur `DOKU_UEBERSICHT.md`,
+  `GERAETE_VERGLEICH.md` und die beiden offene-punkte-Listen. Dateinamen bleiben gleich (Verschieben per `git mv`).
+- Neu: Hardware-Blätter `docs/box/hardware/HARDWARE_BOX.md`, `docs/digifunk/hardware/HARDWARE_DIGIFUNK.md` (mit
+  Stückliste aus dem Repo) und `docs/pc-client/hardware/HARDWARE_PC_CLIENT.md` (PC und Pico-Tastenfeld), je mit
+  Abschnitt „Weg zur Platine“: was im Prototyp provisorisch ist und was vor dem KiCad-Layout nach der Pilotphase
+  festgelegt werden muss. Nur im Repo Belegtes, Lücken als „offen“ markiert. Box und DigiFunk strikt getrennt
+  (Box: Pi 4B, I2S, keine USB-Soundkarte).
+- Neu: `docs/GERAETE_VERGLEICH.md` – Box, DigiFunk, PC-Client und Pico-Tastenfeld nebeneinander.
+- `docs/DOKU_UEBERSICHT.md` neu gegliedert (Software/Hardware je Baustein). Pfade in Code-Kommentaren, Skripten
+  (`build_box_sim.ps1`, `build_release.ps1`, `build_setup.bat`, `*.spec`, Testreflektor-Skripte), Tests, `README.md`,
+  `CLAUDE.md` und offene Punkte nachgezogen. `hardware/` bleibt unverändert (CAD-Skripte verweisen aufeinander).
+  Ausnahme: `carendmr/box/favorites.py` (von DigiFunk mitbenutzt) bleibt unangetastet, alter Pfad nur im Kommentar.
+  Ältere CHANGELOG-Einträge nennen weiter die alten Pfade.
+- Tests: `tests/test_doku_ordner_021375.py`.
+
 ## 0.2.1.373 – CarenFM-Anleitung als gestaltetes PDF für Jens
 
 - **Wunsch Axel 14.12.:** Statt `Anleitung.txt` liegt dem Simulator-ZIP jetzt `CarenFM-Anleitung.pdf` bei (3 Seiten

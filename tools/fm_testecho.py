@@ -1,4 +1,4 @@
-"""Echo (Papagei) für den eigenen Test-SvxReflector (docs/FM_TESTREFLEKTOR.md).
+"""Echo (Papagei) für den eigenen Test-SvxReflector (docs/kern/FM_TESTREFLEKTOR.md).
 
 Meldet sich als ``DK7EE-ECHO`` auf TG 9990 an, nimmt jede Sendung auf und
 spielt sie nach dem Ende unverändert zurück (dieselben Opus-Pakete, kein

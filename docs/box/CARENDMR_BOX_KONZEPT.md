@@ -32,7 +32,7 @@ Umsetzung erst nach „jetzt umsetzen“. Bis dahin werden hier Wünsche gesamme
   PTT-Leiste und Vibrationsmodul hängen direkt an den
   GPIO-Pins des Pi. Quittungstöne kommen über den Box-Lautsprecher (kein PAM8302
   nötig). Tasten, Braille und Kappenformen wie im Tastenfeld-Konzept.
-- Das RP2040-Tastenfeld (`docs/TASTENFELD_KONZEPT.md`) bleibt ein eigenes Gerät
+- Das RP2040-Tastenfeld (`docs/pc-client/hardware/TASTENFELD_KONZEPT.md`) bleibt ein eigenes Gerät
   für den PC.
 - **Verwaltung:** Web-Oberfläche im Heimnetz, kein Bildschirm an der Box.
 - **Alles in einem Gehäuse:** Pi, I2S-Verstärker MAX98357A, Lautsprecher,
@@ -322,7 +322,7 @@ Belegt durch Hardware (nicht für Tasten verwenden):
 
 ## Hardware
 
-**Gültig für die gebaute Box:** Stückliste `docs/CARENDMR_BOX_STUECKLISTE.md`,
+**Gültig für die gebaute Box:** Stückliste `docs/box/hardware/CARENDMR_BOX_STUECKLISTE.md`,
 Verdrahtung `hardware/box/VERDRAHTUNG_PI4B.md`, Gehäuse `hardware/box/cad/README.md`
 (`box2`) und Mikrofonhalter `hardware/mikrofon/cad/README.md`.
 
@@ -431,7 +431,7 @@ tests/test_box_*.py                 Tests der Box (laufen auch unter Windows)
 ## Messplan Codec (vor weiterer Hardware)
 
 Umgesetzt in 0.2.1.93: `native/build_md380_dynarmic_linux.sh` und
-`python main.py --codec-benchmark`; Anleitung `docs/CARENDMR_BOX_PI_EINRICHTUNG.md`.
+`python main.py --codec-benchmark`; Anleitung `docs/box/software/CARENDMR_BOX_PI_EINRICHTUNG.md`.
 Probelauf Linux x86_64: 2,2 ms (99 %) für Kodieren + Dekodieren = 11 % des Rahmens.
 Messwerte Pi 4: noch nachzutragen. Zero 2 W: nicht mehr geplant.
 

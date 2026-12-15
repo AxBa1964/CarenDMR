@@ -34,8 +34,8 @@ CarenDMR wird derzeit für folgende Systeme entwickelt und getestet:
 Installationshinweise:
 
 - Für Anwender: Installer `CarenDMR-Setup-<Version>.exe` (GitHub Releases)
-- [Entwicklung: aus dem Quellcode starten](docs/ENTWICKLUNG.md)
-- [Release bauen (Exe und Installer)](docs/RELEASE_BUILD.md)
+- [Entwicklung: aus dem Quellcode starten](docs/kern/ENTWICKLUNG.md)
+- [Release bauen (Exe und Installer)](docs/pc-client/software/RELEASE_BUILD.md)
 
 ## Schnellstart
 
@@ -115,11 +115,11 @@ python -m pytest tests
 
 Weitere technische Details stehen unter anderem in:
 
-- [docs/ENTWICKLUNG.md](docs/ENTWICKLUNG.md)
-- [docs/RELEASE_BUILD.md](docs/RELEASE_BUILD.md)
+- [docs/kern/ENTWICKLUNG.md](docs/kern/ENTWICKLUNG.md)
+- [docs/pc-client/software/RELEASE_BUILD.md](docs/pc-client/software/RELEASE_BUILD.md)
 - [CONTRIBUTING.md](CONTRIBUTING.md)
 - [CHANGELOG.md](CHANGELOG.md)
-- [ROADMAP.md](ROADMAP.md)
+- [Alte Roadmap (Archiv, Stand 0.2.1.87)](docs/archiv/ROADMAP.md)
 
 ## Lizenz
 

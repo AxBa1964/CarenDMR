@@ -7,7 +7,8 @@ gehört in den CHANGELOG. Der Abschnitt „Zurückgestellt“ am Ende beider Lis
 „offene Punkte“/„nächste Schritte“ nicht aufgezählt (nur die Anzahl nennen), sondern erst auf
 ausdrückliche Nachfrage behandelt (Nutzer-Entscheidung 06.12.2026).
 Welche Doku zu welchem Baustein (Box, DigiFunk, PC-Client, Kern) gehört, steht in
-`docs/DOKU_UEBERSICHT.md` – neue Doku-Dateien dort eintragen, überholte Abschnitte
+`docs/DOKU_UEBERSICHT.md` (Ordner `docs/box|digifunk|pc-client` je mit `software/` und `hardware/`,
+dazu `docs/kern`, `docs/archiv`; Geräte nebeneinander in `docs/GERAETE_VERGLEICH.md`) – neue Doku-Dateien dort eintragen, überholte Abschnitte
 kennzeichnen (z. B. Box-Ton seit 01.12.2026 über I2S, keine USB-Soundkarte).
 
 ## Zweck
@@ -65,7 +66,7 @@ Tests **immer** mit `python -m pytest tests` (viele Tests sind einfache
 `test_…`-Funktionen). Quelltext-Tests des Hauptfensters über
 `tests/_ui_sources.py` → `main_window_source()`. Shack-PC (N100) ca. 2 Minuten.
 
-## Architektur (siehe docs/ARCHITECTURE.md, docs/DECISIONS.md)
+## Architektur (siehe docs/kern/ARCHITECTURE.md, docs/kern/DECISIONS.md)
 
 Oberflächen → `bootstrap.py` → Application-Services → Domain →
 BrandMeister/Netzwerk/Audio/Vocoder.
@@ -120,7 +121,7 @@ per dynarmic emulieren; Firmware **nicht** ausliefern, sondern zur Laufzeit lade
   `native/build_md380_dynarmic_windows.ps1`; CMake setzt `PREFIX ""`.
   pacman aus PowerShell: `$env:MSYSTEM="UCRT64"; C:\msys64\usr\bin\bash.exe -lc "pacman …"`.
 - Upstream-Quellen liegen in `native\vendor` (gitignored). Herkunft:
-  `docs/UPSTREAM_PROVENANCE.md`.
+  `docs/kern/UPSTREAM_PROVENANCE.md`.
 
 ## Ersteinrichtung und Update-Prüfung
 
@@ -138,7 +139,7 @@ per dynarmic emulieren; Firmware **nicht** ausliefern, sondern zur Laufzeit lade
 - `build_setup.bat`: Tests → `packaging/build_release.ps1` (PyInstaller-Ordner,
   MSYS2-Laufzeit-DLLs libstdc++-6/libgcc_s_seh-1/libwinpthread-1,
   `packaging/check_dependencies.py`, Inno Setup 6.3+, SHA-256) → Explorer.
-- Anleitung: `docs/RELEASE_BUILD.md`. Setup ca. 165 MB (QtWebEngine ist der größte Teil).
+- Anleitung: `docs/pc-client/software/RELEASE_BUILD.md`. Setup ca. 165 MB (QtWebEngine ist der größte Teil).
 - Veröffentlichung: `CarenDMR-Setup-<Version>.zip` unter https://dk7ee.de/download,
   danach `versionen.json` (Schlüssel `carendmr`) anpassen – erst Download hochladen,
   dann versionen.json. Webseite liegt in `C:\ABDevelop\DK7EE.web` (eigenes Projekt).
@@ -146,7 +147,7 @@ per dynarmic emulieren; Firmware **nicht** ausliefern, sondern zur Laufzeit lade
 
 ## DigiFunk (Variante für Sehende, Pi 5)
 
-Konzept `docs/DIGIFUNK_KONZEPT.md`, Einrichtung `docs/DIGIFUNK_PI_EINRICHTUNG.md`.
+Konzept `docs/digifunk/DIGIFUNK_KONZEPT.md`, Einrichtung `docs/digifunk/software/DIGIFUNK_PI_EINRICHTUNG.md`.
 Code nur in `carendmr/digifunk/`, `carendmr/box/` dafür nicht ändern; Carens Box
 bekommt nur `box-stabil`. Geprüfte Bauteil-Maße (Display, Pi 5, Tasten, Drehgeber …) stehen im privaten Repo
 `AxBa1964/bauteile` – dort nachschlagen und neue Messwerte dort eintragen. Offene Punkte: `docs/offene-punkte-digifunk.md` (ADR-0021). Regeln: Konzept, Abschnitt „Nichts kaputt machen“.

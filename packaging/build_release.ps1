@@ -18,7 +18,7 @@ Set-Location $root
 
 $python = Join-Path $root ".venv\Scripts\python.exe"
 if (-not (Test-Path $python)) {
-    throw "Virtuelle Umgebung .venv nicht gefunden. Bitte zuerst einrichten (siehe docs\ENTWICKLUNG.md)."
+    throw "Virtuelle Umgebung .venv nicht gefunden. Bitte zuerst einrichten (siehe docs\kern\ENTWICKLUNG.md)."
 }
 
 & $python -m PyInstaller --version *> $null

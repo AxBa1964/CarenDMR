@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Test-SvxReflector (Original-SvxLink) auf dem DigiFunk-Pi einrichten.
-# Anleitung: docs/FM_TESTREFLEKTOR.md
+# Anleitung: docs/kern/FM_TESTREFLEKTOR.md
 #
 #   cd ~/CarenDMR
 #   bash packaging/fm_testreflektor_einrichten.sh                  # nur prüfen
@@ -120,7 +120,7 @@ else
   sudo install -m 644 "$TMP" "$OPT/etc/svxlink/svxreflector.conf"
   sudo tee /etc/systemd/system/$QUELL_DIENST.service >/dev/null <<UNIT
 [Unit]
-Description=CarenDMR Test-SvxReflector $SVX_TAG (nur Heimnetz, docs/FM_TESTREFLEKTOR.md)
+Description=CarenDMR Test-SvxReflector $SVX_TAG (nur Heimnetz, docs/kern/FM_TESTREFLEKTOR.md)
 After=network-online.target
 Wants=network-online.target
 
@@ -162,7 +162,7 @@ systemctl --no-pager --lines=5 status "$DIENST" || true
 echo "== Dashboard (Port $DASH_PORT)"
 sudo tee /etc/systemd/system/$DASH_DIENST.service >/dev/null <<UNIT
 [Unit]
-Description=CarenDMR Dashboard für den Test-SvxReflector (docs/FM_TESTREFLEKTOR.md)
+Description=CarenDMR Dashboard für den Test-SvxReflector (docs/kern/FM_TESTREFLEKTOR.md)
 After=network-online.target $DIENST.service
 
 [Service]
@@ -184,7 +184,7 @@ sudo systemctl restart "$DASH_DIENST"
 echo "== Echo (Papagei) DK7EE-ECHO auf TG 9990"
 sudo tee /etc/systemd/system/$ECHO_DIENST.service >/dev/null <<UNIT
 [Unit]
-Description=CarenDMR Echo TG 9990 für den Test-SvxReflector (docs/FM_TESTREFLEKTOR.md)
+Description=CarenDMR Echo TG 9990 für den Test-SvxReflector (docs/kern/FM_TESTREFLEKTOR.md)
 After=network-online.target $DIENST.service
 
 [Service]

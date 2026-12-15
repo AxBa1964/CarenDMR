@@ -1,6 +1,6 @@
 """Tasten an den Portexpandern MCP23017 (Gehäuse mit L-Tastenfeld, Qt-frei).
 
-Belegung wie ``docs/DIGIFUNK_VERDRAHTUNG.md`` Abschnitt 4: E1 (0x20) F-Block und
+Belegung wie ``docs/digifunk/hardware/DIGIFUNK_VERDRAHTUNG.md`` Abschnitt 4: E1 (0x20) F-Block und
 die zwei linken Tasten, E2 (0x21) das rechte Tastenfeld 2 × 6. Jede Taste
 schaltet ihren Eingang gegen GND; die Pull-ups des Chips schaltet dieses Modul ein.
 

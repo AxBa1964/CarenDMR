@@ -1,4 +1,4 @@
-"""0.2.1.355: Test-SvxReflector auf dem DigiFunk-Pi (docs/FM_TESTREFLEKTOR.md)."""
+"""0.2.1.355: Test-SvxReflector auf dem DigiFunk-Pi (docs/kern/FM_TESTREFLEKTOR.md)."""
 from __future__ import annotations
 
 import importlib.util
