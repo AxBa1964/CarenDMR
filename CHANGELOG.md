@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.1.376 – Box-Kurzanleitung neu gestaltet (Tasten, Kombinationen, Sondermodi)
+
+- **Wunsch Axel 15.12.:** `docs/box/CarenDMR-Box_Kurzanleitung.pdf` neu gestaltet (3 Seiten A4, Stil der
+  CarenFM-Anleitung), Stand main mit YSF (Entscheidung Axel). Seite 1: gezeichnetes Tastenbild (Draufsicht nach dem
+  Prototyp, fühlbare Zeichen) und alle Einzeltasten; Seite 2: Kombinationen mit markierten Sicherheitsgriffen,
+  Nummerneingabe, Fernwartung, WLAN-Hotspot, Sprachbefehle, Ein-/Ausschalten; Seite 3: Einrichtung und Tipps.
+- Neu gegenüber 0.2.1.311: X doppelt = DMR ↔ YSF, Info lang mit Rufzeichen, Fernwartungs-Zeitlimits.
+- `packaging/make_box_kurzanleitung.py` liest Zeiten, Ziffern und Hotspot-Daten aus dem Code; Handyfoto wird nach
+  EXIF aufgerichtet.
+- Tests: `tests/test_box_kurzanleitung_021374.py` (jede Taste/Geste der Belegung ist in der Anleitung erklärt).
+- Nummer 0.2.1.374 nicht vergeben: dieser Stand kam nach 0.2.1.375 (Doku-Ordner) nach main, PDF liegt jetzt unter `docs/box/`.
+
 ## 0.2.1.375 – Doku nach Teilprojekten geordnet, Hardware-Blätter je Gerät
 
 - **Freigabe Axel 15.12. („jetzt umsetzen“, Phase 2 der Doku-Aufräumung):** `docs/` ist nach Bausteinen geordnet:

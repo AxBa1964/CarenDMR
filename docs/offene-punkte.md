@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM)
 
-Quelle für den Projektstand von CarenDMR. Stand: 15.12.2026, Version 0.2.1.375.
+Quelle für den Projektstand von CarenDMR. Stand: 15.12.2026, Version 0.2.1.376.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -22,7 +22,7 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 
 - [ ] **YSF in der Box (0.2.1.353) an der Box testen:** X doppelt → „Netz YSF, Deutschland, Raum 63“?
       Platz 2 = Echo (Raum 99): PTT, eigene Stimme zurück? Info, X kurz, Web „Talkgroups → YSF“, Bedienung
-      „zweites Netz“ (Abnahme D2). Bei Freigabe Kurzanleitung-PDF neu erzeugen (`packaging/make_box_kurzanleitung.py`).
+      „zweites Netz“ (Abnahme D2). Kurzanleitung (PDF) ist seit 0.2.1.374 auf YSF-Stand.
 
 - [ ] **Wunsch 04.12.: Anzeige zeigt, was die Box sagt** – jede Ansage als Textfeld über der
       Statusmaske, nach der Ansage zurück. Am Ansager einhängen (`box/display/`); `free -m` prüfen.
