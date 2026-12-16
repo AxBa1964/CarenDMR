@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
-Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 15.12.2026,
-Version 0.2.1.381. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 16.12.2026,
+Version 0.2.1.382. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/digifunk/DIGIFUNK_KONZEPT.md`, Einrichtung in
 `docs/digifunk/software/DIGIFUNK_PI_EINRICHTUNG.md`, Entscheidungen in `docs/kern/DECISIONS.md` (ADR-0021).
@@ -14,6 +14,7 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 ## 1. Pi-Tests (Nutzer)
 
+- [ ] **0.2.1.382 Live-Daten nach Ausfall:** Pi mit gezogenem Netzkabel/WLAN aus starten, nach dem Start Netz wieder an → Spektrum, Funkfreunde und Ausguck laufen nach spätestens einigen Minuten von selbst wieder (Log: „Last Heard: wieder verbunden“)?
 - [ ] **0.2.1.381 Statusleiste:** oben links „● DMR · verbunden“ ohne „<span …“, auch wenn gekürzt?
 - [ ] **0.2.1.377–381 Rundenprotokoll und Rundenansicht:** „Runde beenden“ beendet auch die Rundenaufnahme? In der Runde keine Funkfreunde-/Beobachten-Hinweise,
       nach Verlassen der TG „N Meldungen zurückgehalten“, Liste unter Runden → Rundenprotokoll? Knopfreihe unten bleibt sichtbar, Name · Ort in Kopf

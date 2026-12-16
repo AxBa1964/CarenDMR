@@ -7,16 +7,24 @@ zu ändern). Der Feed liefert jede Aussendung weltweit; gefiltert wird bei den N
 ``FeedHub`` hält **eine** Verbindung für alle Nutzer (Beobachten, Scanner, Wasserfall):
 Jeder meldet mit ``need(name, True/False)`` Bedarf an; der Feed läuft nur, solange
 mindestens einer ihn braucht (Datenmenge auf dem Pi).
+
+0.2.1.382: Scheitert der Feed (z. B. Netz beim Start noch nicht bereit) oder endet er von selbst,
+versucht ``FeedHub.tick`` es nach ``RETRY_SECONDS`` erneut (15 s, dann länger bis 5 min).
+``retry_now`` versucht es sofort (BrandMeister-Verbindung wieder da). Vorher blieben Spektrum,
+Funkfreunde und Ausguck nach einem missglückten Start bis zum Programmende stumm.
 """
 from __future__ import annotations
 
 import logging
 import threading
+import time
 from typing import Callable
 
 _log = logging.getLogger("carendmr.digifunk")
 
 STATES = ("off", "connecting", "on", "lost", "missing", "error")
+RETRY_SECONDS = (15.0, 30.0, 60.0, 120.0, 300.0)   # Abstände der Neuversuche (0.2.1.382)
+NOTICE_AFTER_SECONDS = 120.0                        # so lange ohne Feed: einmal melden
 
 
 class LastHeardFeed:
@@ -82,6 +90,8 @@ class LastHeardFeed:
             client.connect(BRANDMEISTER_LASTHEARD_URL, socketio_path=BRANDMEISTER_LASTHEARD_SOCKET_PATH,
                            wait_timeout=10)
             client.wait()
+            if not self._stop.is_set():
+                self._on_state("error")              # von selbst beendet: FeedHub versucht es neu
         except Exception as error:
             _log.warning("Last Heard: Last-Heard-Feed nicht erreichbar: %s", error)
             if not self._stop.is_set():
@@ -101,6 +111,10 @@ class FeedHub:
         self._demand: set[str] = set()
         self._feed = None
         self.state = "off"
+        self._clock = time.monotonic
+        self._failed_at: float | None = None     # seit wann ohne Feed (Fehler), für die Meldung
+        self._retry_at: float | None = None
+        self._failures = 0
 
     @property
     def running(self) -> bool:
@@ -121,7 +135,7 @@ class FeedHub:
         else:
             self._demand.discard(name)
         if self._demand and self._feed is None:
-            self._feed = self._factory(self._dispatch, self._set_state)
+            self._feed = self._factory(self._dispatch, self._state_callback())
             self.state = "connecting"
             self._feed.start()
         elif not self._demand and self._feed is not None:
@@ -132,6 +146,44 @@ class FeedHub:
         self._demand.clear()
         self._close()
 
+    # ------------------------------------------------------- Neuversuch (0.2.1.382)
+    @property
+    def failing(self) -> bool:
+        """Feed gebraucht, aber ohne Verbindung (Fehler)."""
+        return self._feed is not None and self.state == "error"
+
+    def down_seconds(self) -> float:
+        """Wie lange der Feed schon fehlt (0, wenn er läuft oder nicht gebraucht wird)."""
+        if not self.failing or self._failed_at is None:
+            return 0.0
+        return max(0.0, self._clock() - self._failed_at)
+
+    def tick(self) -> bool:
+        """Aus der Anzeige-Schleife: gescheiterten Feed zur fälligen Zeit neu starten. True = neu gestartet."""
+        if not self.failing or self._retry_at is None or self._clock() < self._retry_at:
+            return False
+        return self._restart()
+
+    def retry_now(self) -> bool:
+        """Sofort neu versuchen (z. B. BrandMeister-Verbindung wieder da); nur, wenn der Feed gescheitert ist."""
+        if not self.failing:
+            return False
+        self._failures = 0
+        return self._restart()
+
+    def _restart(self) -> bool:
+        _log.info("Last Heard: neuer Versuch")
+        failed_at, failures = self._failed_at, self._failures
+        self._close()
+        self._failed_at, self._failures = failed_at, failures
+        if not self._demand:
+            return False
+        self._feed = self._factory(self._dispatch, self._state_callback())
+        self.state = "connecting"
+        self._retry_at = None
+        self._feed.start()
+        return True
+
     def _close(self) -> None:
         feed, self._feed = self._feed, None
         if feed is not None:
@@ -140,11 +192,37 @@ class FeedHub:
             except Exception as error:
                 _log.warning("Last Heard: Feed nicht beendet: %s", error)
         self.state = "off"
+        self._failed_at = self._retry_at = None
+        self._failures = 0
+
+    def _state_callback(self) -> Callable[[str], None]:
+        """Zustandsmeldungen nur vom aktuellen Feed annehmen (Nachzügler eines alten ignorieren)."""
+        self._generation = getattr(self, "_generation", 0) + 1
+        generation = self._generation
+
+        def on_state(state: str) -> None:
+            if generation == self._generation:
+                self._set_state(state)
+
+        return on_state
 
     def _set_state(self, state: str) -> None:
         if self._feed is None and state != "off":
             return                                  # Nachzügler eines beendeten Feeds
         self.state = state if state in STATES else "error"
+        now = self._clock()
+        if self.state == "on":
+            if self._failed_at is not None:
+                _log.info("Last Heard: wieder verbunden")
+            self._failed_at = self._retry_at = None
+            self._failures = 0
+        elif self.state == "error":
+            if self._failed_at is None:
+                self._failed_at = now
+            wait = RETRY_SECONDS[min(self._failures, len(RETRY_SECONDS) - 1)]
+            self._failures += 1
+            self._retry_at = now + wait
+            _log.info("Last Heard: neuer Versuch in %.0f s", wait)
 
     def _dispatch(self, activity) -> None:
         for listener in tuple(self._listeners):

@@ -372,6 +372,8 @@ TEXTS: dict[str, dict[str, str]] = {
     "conn.lost": {"de": "Verbindung verloren. {reason} Neuer Versuch läuft.", "en": "Connection lost. {reason} Retrying."},
     "conn.none": {"de": "Keine Verbindung. {reason} Neuer Versuch läuft.", "en": "No connection. {reason} Retrying."},
     "conn.restored": {"de": "Wieder verbunden: {channel}.", "en": "Connected again: {channel}."},
+    "feed.down": {"de": "Keine Live-Daten von BrandMeister – Spektrum, Funkfreunde und Ausguck warten. DigiFunk versucht es weiter.", "en": "No live data from BrandMeister – spectrum, friends and lookout are waiting. DigiFunk keeps trying."},
+    "feed.back": {"de": "Live-Daten von BrandMeister wieder da.", "en": "Live data from BrandMeister is back."},
     "conn.retry_in": {"de": "neuer Versuch in {seconds} s", "en": "retry in {seconds} s"},
     "conn.retrying": {"de": "verbindet neu …", "en": "reconnecting …"},
     "conn.reason.no_internet": {"de": "Das Internet ist nicht erreichbar – WLAN bzw. Netzwerkkabel und Router prüfen.", "en": "The internet is not reachable – check Wi-Fi or network cable and router."},

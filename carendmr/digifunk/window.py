@@ -433,6 +433,7 @@ class DigiFunkWindow(QMainWindow):
 
         # Ein Last-Heard-Feed für Beobachten, Scanner und Wasserfall (0.2.1.265)
         self.feed_hub = FeedHub()
+        self._feed_down_reported = False       # Ausfall des Feeds schon gemeldet (0.2.1.382)
         from carendmr.digifunk.scanner import ActivityBoard, Scanner
 
         # Aktivität auf den Favoriten und Scanner (0.2.1.265)
@@ -1174,11 +1175,35 @@ class DigiFunkWindow(QMainWindow):
         notices = self.connection.take_notices()
         for text in notices:
             self.round_notice(text, urgent=True)   # Verbindung: auch in der Runde (0.2.1.380)
+        if notices:
+            self.feed_hub.retry_now()              # Netz wieder da: Last-Heard-Feed gleich mitversuchen (0.2.1.382)
         if notices or force or self._alternate_host is None:
             try:
                 self._alternate_host = self.server_switch.on_alternate()
             except Exception:
                 self._alternate_host = ""
+
+    def watch_feed(self) -> None:
+        """Last-Heard-Feed (Spektrum, Funkfreunde, Ausguck) nach Ausfall neu versuchen (0.2.1.382).
+
+        Fehlt er länger als ``NOTICE_AFTER_SECONDS``, wird das einmal gemeldet; kommt er danach
+        zurück, ebenfalls einmal.
+        """
+        from carendmr.digifunk.lastheard import NOTICE_AFTER_SECONDS
+
+        hub = self.feed_hub
+        try:
+            hub.tick()
+        except Exception as error:
+            _log.warning("Last Heard: Neuversuch fehlgeschlagen: %s", error)
+        if hub.down_seconds() >= NOTICE_AFTER_SECONDS and not self._feed_down_reported:
+            self._feed_down_reported = True
+            self.round_notice(tr("feed.down", self.language), urgent=True)
+        elif self._feed_down_reported and hub.state == "on":
+            self._feed_down_reported = False
+            self.show_message(tr("feed.back", self.language), seconds=6.0)
+        elif self._feed_down_reported and not hub.running:
+            self._feed_down_reported = False    # nicht mehr gebraucht
 
     def round_notice(self, text: str, *, urgent: bool = False) -> None:
         """Funkrunde: immer anzeigen (länger), gesprochen, wenn die Quittung Sprache nutzt.
@@ -3035,6 +3060,7 @@ class DigiFunkWindow(QMainWindow):
         self.unmute_on_channel_change()
         self.poll_logbook()
         self.watch_connection()
+        self.watch_feed()
         self.report_watch()
         self.run_guard(status)
         self.web_bridge.run_pending()

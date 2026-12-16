@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.1.382 – DigiFunk: Last-Heard-Feed versucht es selbst wieder
+
+- **Fehler (Axel 16.12., Pi-Log):** Spektrum, Funkfreunde und Ausguck blieben nach dem Neustart stumm. Ursache (seit
+  0.2.1.265, nicht 0.2.1.379–381): Beim Start war das Netz noch nicht bereit („Failed to resolve
+  api.brandmeister.network“). `LastHeardFeed` meldete „error“ und `FeedHub` versuchte es nie wieder – bis zum
+  nächsten Programmstart. Ebenso, wenn die Verbindung von selbst endete.
+- Jetzt: `FeedHub.tick` (aus der Anzeige-Schleife) startet einen gescheiterten Feed neu, erst nach 15 s, dann 30 s,
+  1, 2 und höchstens 5 min (`RETRY_SECONDS`). Meldet die Verbindungsüberwachung „wieder verbunden“ o. Ä., wird der
+  Feed sofort neu versucht (`retry_now`). Zustandsmeldungen eines alten Feeds werden ignoriert.
+- Fehlt der Feed länger als 2 Minuten, kommt einmal „Keine Live-Daten von BrandMeister – Spektrum, Funkfreunde und
+  Ausguck warten …“, bei Rückkehr „Live-Daten von BrandMeister wieder da.“
+- Diagnose-Hinweis: Python-Fehler aus der Oberfläche stehen am Pi in `logs/digifunk-sitzung.log`, nicht in
+  `logs/digifunk.log`.
+- Tests: `tests/test_digifunk_feed_neuversuch_021382.py`.
+
 ## 0.2.1.381 – DigiFunk: Statusleiste ohne „<span …“, Rundenaufnahme endet mit der Runde
 
 - **Fehler (Pi-Foto Axel 16.12.):** Oben links stand „<span style='color:#2e…“ statt „● DMR · verbunden“. Ursache seit

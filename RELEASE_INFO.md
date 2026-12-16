@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.381
+# CarenDMR 0.2.1.382
+
+DigiFunk: Spektrum, Funkfreunde und Ausguck kommen von selbst wieder, wenn die BrandMeister-Live-Daten beim Start (Netz noch nicht bereit) oder unterwegs ausfallen; ein längerer Ausfall wird einmal gemeldet.
+
+Aus 0.2.1.381:
 
 DigiFunk: Statusleiste oben links zeigt wieder „● DMR · verbunden“ statt Formatbefehlen; beim Beenden einer Runde endet auch ihre Aufnahme.
 
