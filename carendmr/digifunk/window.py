@@ -7,13 +7,14 @@ Bedienfeld (GPIO, ``panel``) nutzt dieselben Aktionen (0.2.1.225).
 from __future__ import annotations
 
 import logging
+import re
 import time
 from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
 from PySide6.QtCore import QEvent, QSize, Qt, QTimer
-from PySide6.QtGui import QIcon, QKeyEvent, QPainter
+from PySide6.QtGui import QColor, QIcon, QKeyEvent, QPainter
 from PySide6.QtWidgets import (
     QAbstractButton,
     QApplication,
@@ -296,11 +297,20 @@ def restart_process() -> None:
 
 
 
+_DOT_PREFIX = re.compile(r"^<span style='color:([^']+)'>●</span>\s*(.*)$", re.S)
+_TAG = re.compile(r"<[^>]+>")
+
+
 class ElideLabel(QLabel):
     """Einzeiliger Text, der mit „…“ gekürzt wird statt das Fenster zu verbreitern (0.2.1.342).
 
     Ohne Platzmangel so breit wie der Text (Statusleiste: Ampel steht direkt dahinter), sonst bis
     ``min_width`` schmaler – der Text endet dann auf „…“.
+
+    0.2.1.381 (Pi-Foto 16.12.2026): Statusleiste und Ampel tragen einen farbigen Punkt
+    (``<span style='color:…'>●</span> Text``). Gemessen und gekürzt wird nur der **sichtbare** Text;
+    der Punkt wird in seiner Farbe davor gezeichnet. Vorher wurde der Rohtext samt Formatbefehl
+    gemessen, galt als zu breit und erschien gekürzt als „<span style='color:#2e…“.
     """
 
     def __init__(self, min_width: int = 40) -> None:
@@ -312,17 +322,43 @@ class ElideLabel(QLabel):
         hint = super().minimumSizeHint()
         return QSize(min(hint.width(), self._min_width), hint.height())
 
+    def parts(self) -> tuple[str, str]:
+        """(Farbe des Punkts oder „“, sichtbarer Text ohne Formatbefehle)."""
+        import html
+
+        text = self.text()
+        match = _DOT_PREFIX.match(text)
+        if match:
+            return match.group(1), html.unescape(_TAG.sub("", match.group(2)))
+        if "<" in text and ">" in text:
+            return "", html.unescape(_TAG.sub("", text))
+        return "", text
+
+    def visible_text(self) -> str:
+        color, rest = self.parts()
+        return f"● {rest}" if color else rest
+
     def elided_text(self) -> str:
-        return self.fontMetrics().elidedText(self.text(), Qt.TextElideMode.ElideRight,
+        return self.fontMetrics().elidedText(self.visible_text(), Qt.TextElideMode.ElideRight,
                                              max(0, self.contentsRect().width()))
 
     def paintEvent(self, event) -> None:  # noqa: N802
-        if self.fontMetrics().horizontalAdvance(self.text()) <= self.contentsRect().width():
+        metrics = self.fontMetrics()
+        rect = self.contentsRect()
+        if metrics.horizontalAdvance(self.visible_text()) <= rect.width():
             super().paintEvent(event)
             return
         painter = QPainter(self)
-        self.style().drawItemText(painter, self.contentsRect(), int(self.alignment()), self.palette(),
-                                  self.isEnabled(), self.elided_text(), self.foregroundRole())
+        color, rest = self.parts()
+        flags = int(self.alignment())
+        if color:                                  # farbiger Punkt, dann der gekürzte Text
+            dot = "● "
+            painter.setPen(QColor(color))
+            painter.drawText(rect, flags, dot)
+            rect = rect.adjusted(metrics.horizontalAdvance(dot), 0, 0, 0)
+        text = metrics.elidedText(rest, Qt.TextElideMode.ElideRight, max(0, rect.width()))
+        self.style().drawItemText(painter, rect, flags, self.palette(), self.isEnabled(), text,
+                                  self.foregroundRole())
 
 
 class DigiFunkWindow(QMainWindow):
@@ -884,7 +920,7 @@ class DigiFunkWindow(QMainWindow):
                         manual: bool = False) -> None:
         """Protokoll beginnen; ein laufendes wird vorher gespeichert."""
         if self.round_log.active:
-            self.finish_round_log()
+            self.finish_round_log(stop_recording=False)   # die neue Runde hat ihre Aufnahme schon gestartet
         try:
             from carendmr.application.station_settings_service import StationSettingsService
 
@@ -962,16 +998,25 @@ class DigiFunkWindow(QMainWindow):
         self.refresh()
         return page
 
-    def finish_round_log(self) -> str:
-        """Beenden und speichern; Text der Meldung (auch für die Seite)."""
+    def finish_round_log(self, *, stop_recording: bool = True) -> str:
+        """Beenden und speichern; Text der Meldung (auch für die Seite).
+
+        0.2.1.381 (Wunsch Axel 16.12.): Eine laufende Aufnahme **dieser Runde** (gleiche TG, keine freie
+        Aufnahme) endet mit – per „Runde beenden“ wie nach 20 Minuten Stille.
+        """
         from carendmr.digifunk.round_log import clock_text
 
+        recorded = ""
+        recorder = self.radio.recorder()
+        if stop_recording and self.round_log.active and recorder is not None and recorder.active \
+                and not getattr(recorder, "free", False) and recorder.talkgroup == self.round_log.talkgroup:
+            recorded = " " + self.stop_round_recording(announce=False)
         label = self.round_log.label
         held = len(self.round_log.notices()) - self._held_reported
         result = self.round_log.stop()
         self._held_reported = 0
         lang = self.language
-        extra = (" " + tr("quiet.after_end", lang, count=held)) if held > 0 else ""
+        extra = recorded + ((" " + tr("quiet.after_end", lang, count=held)) if held > 0 else "")
         if result is None or not result.turns or not result.paths:
             return tr("rlog.empty", lang, name=label) + extra
         txt = result.paths[-1]
@@ -1071,10 +1116,11 @@ class DigiFunkWindow(QMainWindow):
         if recorder.expired():
             self.stop_round_recording()
 
-    def stop_round_recording(self) -> None:
+    def stop_round_recording(self, *, announce: bool = True) -> str:
+        """Aufnahme abschließen; Text der Meldung (bei ``announce=False`` nur zurückgegeben)."""
         recorder = self.radio.recorder()
         if recorder is None or not recorder.active:
-            return
+            return ""
         label = recorder.label
         free = getattr(recorder, "free", False)
         try:
@@ -1085,11 +1131,15 @@ class DigiFunkWindow(QMainWindow):
         lang = self.language
         self.render_record_button()
         if free:                             # Knopf: kurz „gespeichert“, ohne Ansage
-            self.show_message(tr("rec.saved", lang, file=path.name) if path is not None
-                              else tr("rec.empty", lang), seconds=4.0)
-            return
-        self.round_notice(tr("rnd.rec_saved", lang, name=label, file=f"{path.parent.name}/{path.name}")
-                          if path is not None else tr("rnd.rec_empty", lang, name=label), urgent=True)
+            text = tr("rec.saved", lang, file=path.name) if path is not None else tr("rec.empty", lang)
+            if announce:
+                self.show_message(text, seconds=4.0)
+            return text
+        text = (tr("rnd.rec_saved", lang, name=label, file=f"{path.parent.name}/{path.name}")
+                if path is not None else tr("rnd.rec_empty", lang, name=label))
+        if announce:
+            self.round_notice(text, urgent=True)
+        return text
 
     def check_night(self, now: datetime | None = None) -> None:
         """Nachtbetrieb: zur Uhrzeit leiser (und dunkler), morgens zurück (0.2.1.259)."""

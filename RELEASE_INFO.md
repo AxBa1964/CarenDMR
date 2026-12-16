@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.380
+# CarenDMR 0.2.1.381
+
+DigiFunk: Statusleiste oben links zeigt wieder „● DMR · verbunden“ statt Formatbefehlen; beim Beenden einer Runde endet auch ihre Aufnahme.
+
+Aus 0.2.1.380:
 
 DigiFunk: Ruhe in der Runde – auf der Runden-TG keine Hinweise zu Funkfreunden, Beobachtungsliste oder anderen Runden; sie werden gesammelt und nach der Runde genannt. Verbindungsmeldungen kommen weiter, der Scanner pausiert.
 

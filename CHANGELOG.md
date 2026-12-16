@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1.381 – DigiFunk: Statusleiste ohne „<span …“, Rundenaufnahme endet mit der Runde
+
+- **Fehler (Pi-Foto Axel 16.12.):** Oben links stand „<span style='color:#2e…“ statt „● DMR · verbunden“. Ursache seit
+  0.2.1.342: `ElideLabel` maß den Rohtext samt Formatbefehl, hielt ihn für zu breit und zeichnete ihn gekürzt. Jetzt
+  wird nur der sichtbare Text gemessen und gekürzt, der farbige Punkt in seiner Farbe davor gezeichnet
+  (`ElideLabel.parts`/`visible_text`). Gilt für Statuszeile und Verbindungsampel.
+- **Wunsch Axel 16.12.:** Wird die Runde beendet („Runde beenden“ oder 20 Minuten Stille), endet auch eine laufende
+  Aufnahme dieser Runde; die Meldung nennt Protokoll und Aufnahme. Eine freie Aufnahme (roter Knopf) läuft weiter.
+- Tests: `tests/test_digifunk_statusleiste_aufnahme_021381.py`.
+
 ## 0.2.1.380 – DigiFunk: Ruhe in der Runde
 
 - **Wunsch Axel 16.12. („Jetzt umsetzen“):** Läuft ein Rundenprotokoll und steht DigiFunk auf der Runden-TG, kommen
