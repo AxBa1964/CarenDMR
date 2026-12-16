@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.378
+# CarenDMR 0.2.1.379
+
+DigiFunk: Rundenansicht passt auf das 7-Zoll-Display (Knöpfe bleiben unten sichtbar), zeigt Name und Ort, feste Spalten für Durchgänge und Sprechzeiten, scrollt von selbst zu Sprecher und Nächstem. Jede DigiFunk-Maske ist jetzt auf 1024 × 600 begrenzt und wird geprüft.
+
+Aus 0.2.1.378:
 
 DigiFunk: Rundenansicht erscheint auf der TG der Runde statt der Betriebsmaske – Rundenliste wächst von selbst (Rundenleiter, neue Stationen einordnen), Sprecher leuchtet, „als Nächstes dran“, mit PTT, Lautstärke, Stumm und „Runde beenden“.
 

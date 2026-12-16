@@ -61,7 +61,7 @@ KEY_ICONS: dict[str, str] = {
     "rlog.start": "timer", "rlog.saved_back": "back",
     "rview.open": "people", "rview.button": "people", "rview.new_end": "down", "rview.new_after": "select", "rview.new_drop": "cancel",
     "rview.up": "up", "rview.down": "down", "rview.leader": "star", "rview.remove": "delete",
-    "rview.quieter": "minus", "rview.louder": "plus", "rview.mute": "mute", "rview.normal": "home",
+    "rview.quieter": "minus", "rview.louder": "plus", "rview.mute": "mute", "rview.normal": "home", "rview.done": "ok",
     "set.blocklist": "block", "blk.add": "block", "blk.remove": "ok", "blk.station": "block",
     "audio.bass": "eq", "audio.treble": "eq",
     "set.night": "moon", "set.night_off": "moon", "night.on": "moon", "night.off": "moon",

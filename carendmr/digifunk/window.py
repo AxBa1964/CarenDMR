@@ -44,7 +44,7 @@ from carendmr.digifunk.panel import Panel, PanelEvent
 from carendmr.digifunk.radio import VOLUME_MAX, Channel, DigiFunkRadio, RadioStatus, format_age
 from carendmr.digifunk.settings import LastChannel, SettingsStore
 from carendmr.digifunk.tx_warning import format_tx_time
-from carendmr.digifunk.style import MAX_TALKGROUP_DIGITS, STYLE, TOUCH_HEIGHT  # noqa: F401
+from carendmr.digifunk.style import MAX_TALKGROUP_DIGITS, SCREEN_HEIGHT, SCREEN_WIDTH, STYLE, TOUCH_HEIGHT  # noqa: F401
 
 from carendmr.version import get_version
 
@@ -221,7 +221,7 @@ class MenuDialog(FocusDialog):
         self.tiles = tuple(tiles)
         self.setWindowTitle(tr(title_key, language))
         self.setStyleSheet(STYLE)
-        self.resize(1024, 600)
+        self.resize(SCREEN_WIDTH, SCREEN_HEIGHT)
         self.choice = ""
         layout = QVBoxLayout(self)
         layout.setContentsMargins(14, 10, 14, 10)
@@ -477,7 +477,7 @@ class DigiFunkWindow(QMainWindow):
         rx_output.set_tone(self.settings.settings.rx_bass_db, self.settings.settings.rx_treble_db)
         self.setWindowTitle("DigiFunk")
         self.setStyleSheet(STYLE)
-        self.resize(1024, 600)
+        self.resize(SCREEN_WIDTH, SCREEN_HEIGHT)
         self._build()
         self._timer = QTimer(self)
         self._timer.timeout.connect(self.refresh)

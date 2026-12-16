@@ -23,6 +23,12 @@ ist als **offen** markiert.
 | Tasten-Anbindung | 2 × Portexpander MCP23017 (CJMCU-Platine) an I2C, Adressen 0x20 und 0x21 | Verdrahtung Abschnitt 3 |
 | Anzeige-LEDs | 2 × LED 5 mm (grün RX, rot TX), je 330 Ω | Verdrahtung Abschnitt 2 |
 | Strom | Netzteil 5 V / 5 A USB-C (offizielles 27-W-Netzteil des Pi 5); mit schwächerem flackerte das Display | Konzept, Einrichtung |
+
+**Verbindliche Bildschirmgröße (Festlegung Axel 16.12.2026, 0.2.1.379):** Jede DigiFunk-Maske passt in
+**1024 × 600 Pixel** (Konstanten `SCREEN_WIDTH`/`SCREEN_HEIGHT` in `carendmr/digifunk/style.py`). Listen
+scrollen, Knopfreihen bleiben fest sichtbar; nichts darf nach unten aus dem Bild rutschen. Geprüft für alle
+Menüseiten, Einstellungen, QSO-Modus und Rundenansicht in `tests/test_digifunk_bildschirmgroesse_021379.py`
+(neue Seiten dort ergänzen).
 | Gehäuse | 3D-Druck, L-Tastenfeld (`hardware/digifunk/cad/gehaeuse.py`), Prüfschablonen und Druckmodelle; Größe noch offen | `hardware/digifunk/cad/README.md` |
 
 **Offen beim Ton:** Ob die gezeigte UGREEN-Platine und die als „Unitek Y-247A“ gemeldete Karte

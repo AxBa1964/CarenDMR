@@ -369,6 +369,12 @@ als einziger Weg. PTT auf dem Bildschirm als große Fläche (halten), zusätzlic
 
 ## Bildschirm (Hauptansicht, 1024×600)
 
+**Verbindliche Bildschirmgröße (Festlegung Axel 16.12.2026, 0.2.1.379):** Jede DigiFunk-Maske passt in
+**1024 × 600 Pixel** (Konstanten `SCREEN_WIDTH`/`SCREEN_HEIGHT` in `carendmr/digifunk/style.py`). Listen
+scrollen, Knopfreihen bleiben fest sichtbar; nichts darf nach unten aus dem Bild rutschen. Geprüft für alle
+Menüseiten, Einstellungen, QSO-Modus und Rundenansicht in `tests/test_digifunk_bildschirmgroesse_021379.py`
+(neue Seiten dort ergänzen).
+
 Baut auf der Box-Statusanzeige (0.2.1.204/205) auf, nur interaktiv:
 
 ```text

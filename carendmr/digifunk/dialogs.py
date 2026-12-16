@@ -25,7 +25,7 @@ from PySide6.QtWidgets import (
 
 from carendmr.digifunk.i18n import tr
 from carendmr.digifunk.look import apply_look, page_header, ui_icon
-from carendmr.digifunk.style import MAX_TALKGROUP_DIGITS, STYLE
+from carendmr.digifunk.style import MAX_TALKGROUP_DIGITS, SCREEN_HEIGHT, SCREEN_WIDTH, STYLE
 
 
 class NumberPad(QDialog):
@@ -492,7 +492,7 @@ class TextDialog(QDialog):
         self.setModal(True)
         self.setWindowTitle(title)
         self.setStyleSheet(STYLE)
-        self.resize(1024, 600)
+        self.resize(SCREEN_WIDTH, SCREEN_HEIGHT)
         self.language = language
         layout = QVBoxLayout(self)
         heading = QLabel(title)
@@ -659,7 +659,7 @@ class Page(FocusDialog):
         self.setModal(True)
         self.setWindowTitle(title)
         self.setStyleSheet(STYLE)
-        self.resize(1024, 600)
+        self.resize(SCREEN_WIDTH, SCREEN_HEIGHT)
         outer = QVBoxLayout(self)
         outer.setContentsMargins(10, 8, 10, 8)
         self.title_label = QLabel(title)

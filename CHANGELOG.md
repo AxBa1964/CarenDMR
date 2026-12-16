@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.1.379 – DigiFunk: Rundenansicht passt auf 1024 × 600, Name/Ort, feste Spalten, Mitscrollen
+
+- **Befund Axel 16.12. (Test auf TG 91), „Jetzt umsetzen“:** Die Rundenansicht war höher als der Bildschirm,
+  PTT/Leiser/Lauter rutschten unten heraus. Neu aufgebaut für 1024 × 600: grünes Sprecherfeld fest hoch
+  (Rufzeichen groß, Name · Ort hinten gekürzt, rechts feste Spalte mit Sprechzeit und „dran: …“), Leiste für neue
+  Stationen nimmt der Liste Platz, nie der Knopfreihe; Knopfreihe fest unten mit PTT, Leiser, Lauter, Stumm, Runde
+  beenden, Normale Ansicht. Nach oben/unten, Rundenleiter, Aus der Liste erscheinen nur, wenn eine Station angetippt
+  ist (dann statt der Funkknöpfe, „Fertig“ zurück).
+- Listenzeilen mit festen Spalten: Nr., ★ Rufzeichen, Name · Ort (hinten gekürzt) | „2×“, „zul. 42 s“ (ab einer
+  Minute „zul. 1:05“), „ges. 3:12“. Name und Ort aus den Kontaktdaten, auch in Zusammenfassung, JSON und CSV.
+- Liste scrollt von selbst, sodass Sprecher und Nächster sichtbar sind (auch zurück nach oben zum Rundenleiter);
+  nach eigenem Schieben 10 s Pause.
+- **Festlegung Axel:** Jede DigiFunk-Maske passt in 1024 × 600 (Elecrow 7" Display-C). Konstanten
+  `SCREEN_WIDTH`/`SCREEN_HEIGHT` in `carendmr/digifunk/style.py` statt verstreuter Zahlen; Regel in
+  `docs/digifunk/hardware/HARDWARE_DIGIFUNK.md`, im DigiFunk-Konzept und in `CLAUDE.md`. Neuer Test
+  `tests/test_digifunk_bildschirmgroesse_021379.py` prüft Menü, alle Menüseiten, Einstellungen, QSO-Modus und
+  Rundenansicht (auch mit Neu-Leiste und 12 Stationen).
+
 ## 0.2.1.378 – DigiFunk: Rundenansicht statt Betriebsmaske, Rundenliste wächst von selbst
 
 - **Wunsch Axel 16.12. („Jetzt umsetzen“):** Teilnehmer einer Runde sind vorher nie bekannt – die Rundenliste

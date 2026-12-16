@@ -86,6 +86,12 @@ class Participant:
     key: str = ""
     leader: bool = False
     after: str = ""               # neue Station: wer vor ihr sprach (zum Einordnen)
+    name: str = ""                # Vorname und Ort aus den Kontaktdaten (0.2.1.379)
+    city: str = ""
+
+    def place_text(self) -> str:
+        """„Hans · Augsburg“ – Name und Ort, soweit bekannt."""
+        return " · ".join(part for part in (self.name, self.city) if part)
 
 
 @dataclass
@@ -96,6 +102,8 @@ class _Open:
     own: bool
     start: datetime
     last_seen: datetime
+    name: str = ""
+    city: str = ""
 
 
 @dataclass(frozen=True)
@@ -115,6 +123,15 @@ class RoundResult:
 
 def _key(callsign: str, source_id: int) -> str:
     return f"id:{source_id}" if source_id else f"cs:{callsign.strip().upper()}"
+
+
+def short_seconds(seconds: float) -> str:
+    """Kurz für die Liste: „42 s“, ab einer Minute „1:05“."""
+    return f"{int(round(seconds))} s" if seconds < 59.5 else clock_text(seconds)
+
+
+def _city(heard) -> str:
+    return str(getattr(heard, "city", "") or getattr(heard, "country", "") or "").strip()
 
 
 class RoundLog:
@@ -176,6 +193,7 @@ class RoundLog:
             return
         now = now or self._clock()
         speaker = None
+        details = ("", "")
         if transmitting and on_round_channel:
             own = str(own_callsign or "").strip().upper() or "ICH"
             speaker = (OWN_KEY, own, 0, True, now)
@@ -186,6 +204,7 @@ class RoundLog:
                 running = float(getattr(current, "seconds", 0.0) or 0.0)
                 begin = now - timedelta(seconds=max(0.0, running))
                 speaker = (_key(callsign, source_id), callsign or str(source_id), source_id, False, begin)
+                details = (str(getattr(current, "name", "") or "").strip(), _city(current))
         opened = self._open
         if speaker is None:
             if opened is not None and (now - opened.last_seen).total_seconds() > MERGE_GAP_SECONDS:
@@ -197,6 +216,7 @@ class RoundLog:
             opened.last_seen = now
             if callsign and not callsign.isdigit():
                 opened.callsign = callsign
+            opened.name, opened.city = details[0] or opened.name, details[1] or opened.city
             return
         if opened is not None:
             self._close(opened)
@@ -207,7 +227,7 @@ class RoundLog:
                 (begin - (resumed.start + timedelta(seconds=resumed.seconds))).total_seconds() <= MERGE_GAP_SECONDS:
             self._undo()                              # dieselbe Station setzt kurz wieder ein
             begin = resumed.start
-        self._open = _Open(key, callsign, source_id, own, begin, now)
+        self._open = _Open(key, callsign, source_id, own, begin, now, *details)
 
     def _close(self, opened: _Open) -> None:
         self._open = None
@@ -225,6 +245,8 @@ class RoundLog:
             self._people[key] = person
         if opened.callsign and not opened.callsign.isdigit():
             person.callsign = opened.callsign
+        person.name = opened.name or person.name
+        person.city = opened.city or person.city
         if person.first_at is None:
             person.first_at = opened.start
         person.turns += 1
@@ -313,8 +335,20 @@ class RoundLog:
     def person(self, key: str) -> Participant | None:
         return self._people.get(key) if key in self._order else None
 
+    def last_key(self) -> str:
+        """Wer zuletzt einen Durchgang beendet hat."""
+        return self._last_key
+
     def speaking_key(self) -> str:
         return self._open.key if self._open is not None else ""
+
+    def speaking_details(self) -> tuple[str, str]:
+        """(Name, Ort) der Station, die gerade spricht (leer, wenn unbekannt)."""
+        opened = self._open
+        if opened is None:
+            return "", ""
+        known = self._people.get(opened.key)
+        return (opened.name or (known.name if known else ""), opened.city or (known.city if known else ""))
 
     def speaking(self, now: datetime | None = None) -> tuple[str, float, bool] | None:
         """(Rufzeichen, Sekunden bisher, eigener Durchgang) oder None."""
@@ -375,7 +409,8 @@ def result_dict(result: RoundResult) -> dict:
         "end": result.ended_at.isoformat(timespec="seconds"),
         "duration_seconds": round(result.seconds, 1),
         "participants": [
-            {"order": index, "callsign": p.callsign, "dmr_id": p.source_id or None, "own": p.own,
+            {"order": index, "callsign": p.callsign, "name": p.name, "city": p.city,
+             "dmr_id": p.source_id or None, "own": p.own,
              "leader": p.leader, "first": p.first_at.isoformat(timespec="seconds") if p.first_at else None,
              "turns": p.turns, "total_seconds": round(p.total_seconds, 1)}
             for index, p in enumerate(result.participants, 1)],
@@ -387,14 +422,16 @@ def result_dict(result: RoundResult) -> dict:
 
 
 def csv_text(result: RoundResult) -> str:
-    """Eine Zeile je Durchgang: Nr;Beginn;Rufzeichen;DMR-ID;Dauer (s);Dauer."""
+    """Eine Zeile je Durchgang: Nr;Beginn;Rufzeichen;DMR-ID;Dauer (s);Dauer;Name;Ort."""
     out = io.StringIO()
     writer = csv.writer(out, delimiter=";", lineterminator="\r\n")
-    writer.writerow(["Nr", "Beginn", "Rufzeichen", "DMR-ID", "Dauer (s)", "Dauer"])
+    writer.writerow(["Nr", "Beginn", "Rufzeichen", "DMR-ID", "Dauer (s)", "Dauer", "Name", "Ort"])
+    known = {p.callsign: p for p in result.participants}
     for index, turn in enumerate(result.turns, 1):
+        person = known.get(turn.callsign)
         writer.writerow([index, turn.start.strftime("%Y-%m-%d %H:%M:%S"), turn.callsign,
                          turn.source_id or "", f"{turn.seconds:.1f}".replace(".", ","),
-                         clock_text(turn.seconds)])
+                         clock_text(turn.seconds), person.name if person else "", person.city if person else ""])
     return out.getvalue()
 
 
@@ -407,8 +444,9 @@ def summary_text(result: RoundResult) -> str:
     for index, person in enumerate(result.participants, 1):
         since = person.first_at.strftime('%H:%M') if person.first_at else "–"
         leader = " (Rundenleiter)" if person.leader else ""
+        about = f" ({person.place_text()})" if person.place_text() else ""
         lines.append(f"{index:>2}. {person.callsign:<10} ab {since}  "
-                     f"{person.turns}× · gesamt {clock_text(person.total_seconds)}{leader}")
+                     f"{person.turns}× · gesamt {clock_text(person.total_seconds)}{leader}{about}")
     lines += ["", "Durchgänge:"]
     for turn in result.turns:
         lines.append(f"{turn.start.strftime('%H:%M:%S')}  {turn.callsign:<10} {clock_text(turn.seconds)}")

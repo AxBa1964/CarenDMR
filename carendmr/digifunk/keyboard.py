@@ -19,7 +19,7 @@ from PySide6.QtWidgets import (
 )
 
 from carendmr.digifunk.i18n import tr
-from carendmr.digifunk.style import STYLE
+from carendmr.digifunk.style import SCREEN_HEIGHT, SCREEN_WIDTH, STYLE
 
 KEY_HEIGHT = 46        # Pi 12.12.: bei 58 rutschten OK/Abbrechen unter den Rand (636 > 600 px)
 LETTER_ROWS = {
@@ -162,7 +162,7 @@ class TextEntryDialog(QDialog):
         self.setModal(True)
         self.setWindowTitle(title)
         self.setStyleSheet(STYLE)
-        self.resize(1024, 600)
+        self.resize(SCREEN_WIDTH, SCREEN_HEIGHT)
         self._uppercase = uppercase
         self._password = password
         self.language = language

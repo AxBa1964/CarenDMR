@@ -145,7 +145,7 @@ def test_round_view_page(qt, tmp_path, monkeypatch):  # noqa: F811
         log.update(None, now=now[0])
     log.update(heard("DL1ABC", 1, 2623, 0.0), now=now[0])
     page.refresh()
-    assert page.rows[0].text().startswith("1. ★ DL1ABC") and page.rows[0].property("rlog") == "speaking"
+    assert page.rows[0].texts()[0] == "★ DL1ABC" and page.rows[0].property("rlog") == "speaking"
     assert page.rows[1].property("rlog") == "next" and "DB2XY" in page.next_label.text()
     assert page.new_bar.isVisibleTo(page) and page.new_after.text() == "Nach DL1ABC"
     page.place("end")
@@ -174,5 +174,85 @@ def test_round_view_closes_when_tg_changes(qt, tmp_path, monkeypatch):  # noqa: 
     radio.select(Channel(262, "Deutschland"))
     page.refresh()
     assert page.result() == RoundView.DialogCode.Accepted
+    window.finish_round_log()
+    window.close()
+
+
+# ------------------------------------------------------------ 0.2.1.379: Name/Ort, feste Spalten, Mitscrollen
+def test_rows_show_name_place_and_short_times(qt, tmp_path, monkeypatch):  # noqa: F811
+    from carendmr.digifunk.radio import Heard
+    from carendmr.digifunk.round_log import short_seconds
+    from carendmr.digifunk.round_view import RoundView
+
+    assert short_seconds(42.4) == "42 s" and short_seconds(65) == "1:05"
+    window, radio, _opened = make_round_window(tmp_path, monkeypatch)
+    window.start_round_log_now()
+    log = window.round_log
+    now = [BEGIN]
+    log._clock = lambda: now[0]
+    log.started_at = BEGIN
+    for second in range(43):
+        log.update(Heard("DL1ABC", "Hans", "Augsburg", "Germany", 2623, float(second), source_id=1), now=now[0])
+        now[0] += timedelta(seconds=1)
+    page = RoundView(window)
+    assert page.speaking_call.text() == "▶ DL1ABC" and page.speaking_about.text() == "Hans · Augsburg"
+    now[0] += timedelta(seconds=3)
+    log.update(None, now=now[0])
+    page.refresh()
+    assert page.rows[0].texts() == ["★ DL1ABC", "Hans · Augsburg", "1×", "zul. 42 s", "ges. 0:42"]
+    assert page.controls.currentIndex() == 0
+    page.select(log.participants()[0].key)
+    assert page.controls.currentIndex() == 1                    # Bearbeiten statt Funkknöpfe
+    page.done_button.click()
+    assert page.controls.currentIndex() == 0
+    window.finish_round_log()
+    window.close()
+
+
+def test_list_follows_speaker_and_pauses_after_own_scroll(qt, tmp_path, monkeypatch):  # noqa: F811
+    from carendmr.digifunk.radio import Heard
+    from carendmr.digifunk.round_view import RoundView
+    from carendmr.digifunk.style import SCREEN_HEIGHT, SCREEN_WIDTH
+
+    window, radio, _opened = make_round_window(tmp_path, monkeypatch)
+    window.start_round_log_now()
+    log = window.round_log
+    now = [BEGIN]
+    log._clock = lambda: now[0]
+    log.started_at = BEGIN
+
+    def talk(index, seconds=6):
+        for second in range(seconds):
+            log.update(Heard(f"DL{index}AB", talkgroup=2623, seconds=float(second), source_id=index + 1),
+                       now=now[0])
+            now[0] += timedelta(seconds=1)
+
+    for index in range(14):
+        talk(index)
+        now[0] += timedelta(seconds=3)
+        log.update(None, now=now[0])
+    for person in list(log.participants()):
+        log.place(person.key, "end")
+    page = RoundView(window)
+    page.resize(SCREEN_WIDTH, SCREEN_HEIGHT)
+    page.show()
+    qt.processEvents()
+    bar = page.list_area.verticalScrollBar()
+    talk(12, 2)                                   # weit unten spricht jemand
+    page.refresh()
+    qt.processEvents()
+    assert bar.value() > 0
+    row = page.row_for(log.speaking_key())
+    top = row.mapTo(page.list_area.viewport(), row.rect().topLeft()).y()
+    assert 0 <= top < page.list_area.viewport().height()
+    page.list_area.dragger.dragging = True
+    bar.setValue(0)                               # selbst nach oben geschoben: Liste hält still
+    page.list_area.dragger.dragging = False
+    page.refresh()
+    assert bar.value() == 0
+    page._user_scrolled -= 11                     # nach der Pause folgt sie wieder
+    page.refresh()
+    assert bar.value() > 0
+    page.close()
     window.finish_round_log()
     window.close()

@@ -120,7 +120,7 @@ def test_idle_end_and_saved_files(tmp_path):
     assert [p["callsign"] for p in data["participants"]] == ["DL1ABC", "DB2XY"]
     assert data["participants"][0]["dmr_id"] == 2621001 and len(data["turns"]) == 2
     rows = csv_path.read_text(encoding="utf-8-sig").splitlines()
-    assert rows[0] == "Nr;Beginn;Rufzeichen;DMR-ID;Dauer (s);Dauer" and rows[1].startswith("1;2026-12-07 19:30:00;DL1ABC")
+    assert rows[0] == "Nr;Beginn;Rufzeichen;DMR-ID;Dauer (s);Dauer;Name;Ort" and rows[1].startswith("1;2026-12-07 19:30:00;DL1ABC")
     text = txt_path.read_text(encoding="utf-8")
     assert "2 Teilnehmer, 2 Durchgänge" in text and "DB2XY" in text
     saved = list_saved(tmp_path)

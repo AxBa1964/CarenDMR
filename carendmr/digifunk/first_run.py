@@ -27,7 +27,7 @@ from carendmr.digifunk.keyboard import TextEntryDialog
 from carendmr.digifunk.menu_services import BackgroundJob
 from carendmr.digifunk.settings import LANGUAGES, SettingsStore
 from carendmr.digifunk.setup_flow import STEPS, MicLevelMeter, StationDraft, initial_audio_keys, masked
-from carendmr.digifunk.style import STYLE
+from carendmr.digifunk.style import SCREEN_HEIGHT, SCREEN_WIDTH, STYLE
 
 _log = logging.getLogger("carendmr.digifunk")
 
@@ -55,7 +55,7 @@ class FirstRunWizard(FocusDialog):
         self.step = 0
         self.setModal(True)
         self.setStyleSheet(STYLE)
-        self.resize(1024, 600)
+        self.resize(SCREEN_WIDTH, SCREEN_HEIGHT)
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(10, 8, 10, 8)

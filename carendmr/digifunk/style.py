@@ -11,6 +11,10 @@ Kopfzeile, Knöpfe haben kleine Symbole (``look.py``), der goldene Rahmen zeigt
 """
 from __future__ import annotations
 
+# DigiFunk-Bildschirm (Elecrow 7" Display-C, docs/digifunk/hardware/HARDWARE_DIGIFUNK.md), 0.2.1.379:
+# verbindliche Höchstgröße jeder Maske – Listen scrollen, Knopfreihen bleiben fest sichtbar.
+SCREEN_WIDTH = 1024
+SCREEN_HEIGHT = 600
 TOUCH_HEIGHT = 64          # ca. 10 mm auf dem 7-Zoll-Display
 MAX_TALKGROUP_DIGITS = 8
 
@@ -120,6 +124,23 @@ QPushButton#qsobutton { background: rgba(0, 0, 0, 60); color: #ffffff; font-size
 QPushButton#qsobutton:pressed { background: rgba(0, 0, 0, 120); }
 QPushButton[rlog="speaking"] { background: #237a3d; border-color: #49c06a; font-weight: bold; }
 QPushButton[rlog="next"] { background: #6b5a14; border-color: %(gold)s; }
+QPushButton#roundrow { padding: 0; min-height: 40px; }
+QFrame#roundnew { background: #171b21; border: 2px solid %(gold)s; border-radius: 12px; }
+QFrame#roundnew QLabel { background: transparent; }
+QFrame#roundnew QPushButton { min-height: 38px; padding: 2px 10px; }
+QWidget#roundcontrols QPushButton { padding: 4px 8px; }
+QWidget#roundcontrols QPushButton#ptt { min-width: 140px; }
+QPushButton#roundrow QLabel { background: transparent; font-size: 20px; }
+QLabel#roundcall { font-weight: bold; }
+QLabel#roundabout { color: #d6dde3; }
+QFrame#roundspeaking { background: #1b1f24; border-radius: 12px; }
+QFrame#roundspeaking[active="rx"] { background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #237a3d, stop:1 #17522a); }
+QFrame#roundspeaking[active="tx"] { background: qlineargradient(x1:0, y1:0, x2:1, y2:0, stop:0 #b02c2c, stop:1 #761d1d); }
+QFrame#roundspeaking QLabel { background: transparent; }
+QLabel#roundbigcall { font-size: 30px; font-weight: bold; padding-right: 10px; }
+QLabel#roundbigabout { font-size: 22px; }
+QLabel#roundbigtime { font-size: 28px; font-weight: bold; }
+QLabel#roundnext { font-size: 17px; color: %(gold)s; }
 QLabel#qsophoto { background: #1e2530; border: 2px solid #4a6a8a; border-radius: 10px; color: #8a94a0; }
 QLabel#qsobigphoto { background: #000000; }
 QLabel#qsocall { font-size: 40px; font-weight: bold; color: #ffffff; }

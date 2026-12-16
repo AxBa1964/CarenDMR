@@ -560,6 +560,10 @@ TEXTS: dict[str, dict[str, str]] = {
     "rview.quieter": {"de": "Leiser", "en": "Quieter"},
     "rview.louder": {"de": "Lauter", "en": "Louder"},
     "rview.mute": {"de": "Stumm", "en": "Mute"},
+    "rview.last": {"de": "zul. {time}", "en": "last {time}"},
+    "rview.total": {"de": "ges. {time}", "en": "total {time}"},
+    "rview.next_short": {"de": "dran: {callsign}", "en": "next: {callsign}"},
+    "rview.done": {"de": "Fertig", "en": "Done"},
     # Sperrliste (0.2.1.257)
     "page.blocklist": {"de": "Sperrliste", "en": "Block list"},
     "set.blocklist": {"de": "Sperrliste: {count} Stationen", "en": "Block list: {count} stations"},

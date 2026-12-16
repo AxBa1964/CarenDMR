@@ -151,6 +151,8 @@ Konzept `docs/digifunk/DIGIFUNK_KONZEPT.md`, Einrichtung `docs/digifunk/software
 Code nur in `carendmr/digifunk/`, `carendmr/box/` dafür nicht ändern; Carens Box
 bekommt nur `box-stabil`. Geprüfte Bauteil-Maße (Display, Pi 5, Tasten, Drehgeber …) stehen im privaten Repo
 `AxBa1964/bauteile` – dort nachschlagen und neue Messwerte dort eintragen. Offene Punkte: `docs/offene-punkte-digifunk.md` (ADR-0021). Regeln: Konzept, Abschnitt „Nichts kaputt machen“.
+Jede DigiFunk-Maske passt in **1024 × 600** (Elecrow 7", `SCREEN_WIDTH`/`SCREEN_HEIGHT` in `digifunk/style.py`):
+Listen scrollen, Knopfreihen bleiben sichtbar; neue Seiten in `tests/test_digifunk_bildschirmgroesse_021379.py` aufnehmen.
 
 ## Git
 
