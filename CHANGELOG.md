@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.1.378 – DigiFunk: Rundenansicht statt Betriebsmaske, Rundenliste wächst von selbst
+
+- **Wunsch Axel 16.12. („Jetzt umsetzen“):** Teilnehmer einer Runde sind vorher nie bekannt – die Rundenliste
+  wächst von selbst. Wer zuerst spricht, ist Rundenleiter (★, umsetzbar). Jede neue Station kommt sofort ans Ende
+  und wird in einer Leiste angeboten: „Am Ende lassen“, „Nach <Station davor>“ (mittendrin einreihen), „Nicht
+  aufnehmen“; ohne Antippen bleibt sie am Ende. Stationen lassen sich während der Runde nach oben/unten schieben,
+  zum Rundenleiter machen oder aus der Liste nehmen (spricht eine entfernte Station wieder, wird sie neu angeboten,
+  ihre Zeiten bleiben). „Als Nächstes dran“ folgt der Liste, nach dem Letzten wieder der Rundenleiter.
+- Neu `carendmr/digifunk/round_view.py`: **Rundenansicht** erscheint anstelle der Betriebsmaske, sobald ein
+  Rundenprotokoll läuft und DigiFunk auf der TG der Runde steht (wie der QSO-Modus). Oben Runde, Dauer und wer
+  spricht; in der Liste leuchtet der Sprecher grün, der Nächste gelb. Unten PTT (halten), Leiser, Lauter, Stumm,
+  „Runde beenden“ und „Normale Ansicht“. Tasten am Gerät wirken wie gewohnt.
+- Andere TG gewählt: Ansicht schließt, Protokoll läuft weiter; zurück auf der TG kommt sie wieder. Nach „Normale
+  Ansicht“ holt der Knopf „Runde“ im grünen Empfangsfeld der Betriebsmaske sie zurück.
+- Menü → Runden → Rundenprotokoll: ohne Live-Liste; „Rundenansicht öffnen“, „Runde beenden“, „Protokoll jetzt
+  starten“ und Rückblick auf gespeicherte Runden. Zusammenfassung und JSON mit Listenreihenfolge und Rundenleiter.
+- Tests: `tests/test_digifunk_rundenansicht_021378.py`.
+
 ## 0.2.1.377 – DigiFunk: Rundenprotokoll (wer wann wie lange spricht)
 
 - **Wunsch Axel 15.12. („Jetzt umsetzen“):** Während einer Funkrunde zählt DigiFunk automatisch mit, wer spricht –

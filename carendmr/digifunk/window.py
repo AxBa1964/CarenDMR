@@ -365,6 +365,9 @@ class DigiFunkWindow(QMainWindow):
 
         self.round_log = RoundLog(self.settings.path.parent.parent)                   # 0.2.1.377
         self._round_log_callsign = ""
+        self.round_view = None                 # Rundenansicht (0.2.1.378)
+        self._round_view_dismissed = False     # „Normale Ansicht“: bis zum nächsten Wechsel auf die TG
+        self._round_view_due = False
         from carendmr.digifunk.connection import ConnectionWatch
 
         # Verbindungsüberwachung: Abriss melden und selbst neu verbinden (0.2.1.250)
@@ -614,6 +617,12 @@ class DigiFunkWindow(QMainWindow):
         self.qso_button.clicked.connect(lambda: self.trigger(Action.QSO_MODE))
         self.qso_button.setVisible(False)
         call_row.addWidget(self.qso_button, 0, Qt.AlignmentFlag.AlignVCenter)
+        self.round_button = QPushButton(tr("rview.button", self.language))   # Rundenansicht (0.2.1.378)
+        self.round_button.setObjectName("qsobutton")
+        self.round_button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self.round_button.clicked.connect(lambda: self.open_round_view())
+        self.round_button.setVisible(False)
+        call_row.addWidget(self.round_button, 0, Qt.AlignmentFlag.AlignVCenter)
         self.station_label = QLabel()           # mehr zur Station (0.2.1.249)
         self.station_label.setObjectName("station")
         self.station_label.setSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
@@ -891,21 +900,60 @@ class DigiFunkWindow(QMainWindow):
         self.start_round_log(str(label or f"TG {here.talkgroup}"), here.talkgroup, datetime.now(), manual=True)
         return None
 
+    def on_round_channel(self) -> bool:
+        """DigiFunk steht auf der TG des laufenden Rundenprotokolls (DMR, Gruppenruf)."""
+        here = self.radio.channel
+        return (self.round_log.active and self.radio.network == "dmr" and here is not None
+                and here.call_type == "group" and here.talkgroup == self.round_log.talkgroup)
+
     def update_round_log(self, status) -> None:
-        """Aus der Anzeige-Schleife: Durchgänge mitzählen, nach langer Stille beenden."""
+        """Aus der Anzeige-Schleife: Durchgänge mitzählen, nach langer Stille beenden,
+        auf der TG der Runde die Rundenansicht zeigen (0.2.1.378)."""
         log = self.round_log
+        self.round_button.setVisible(log.active and self.round_view is None)
         if not log.active:
             return
-        here = self.radio.channel
-        on_it = (self.radio.network == "dmr" and here is not None and here.call_type == "group"
-                 and here.talkgroup == log.talkgroup)
+        on_it = self.on_round_channel()
+        if not on_it:
+            self._round_view_dismissed = False        # zurück auf die TG: Ansicht kommt wieder
         try:
             log.update(status.current if self.radio.network == "dmr" else None, bool(status.transmitting),
                        own_callsign=self._round_log_callsign, on_round_channel=on_it)
             if log.idle_expired():
                 self.round_notice(tr("rlog.idle_end", self.language) + " " + self.finish_round_log())
+                return
         except Exception as error:
             _log.warning("Rundenprotokoll: %s", error)
+            return
+        if on_it and self.round_view is None and not self._round_view_dismissed and not self._round_view_due \
+                and QApplication.activeModalWidget() is None:
+            self._round_view_due = True               # nicht aus der Anzeige-Schleife heraus öffnen
+            QTimer.singleShot(0, self._open_round_view_due)
+
+    def _open_round_view_due(self) -> None:
+        self._round_view_due = False
+        if self.on_round_channel() and self.round_view is None and QApplication.activeModalWidget() is None:
+            self.open_round_view()
+
+    def open_round_view(self):
+        """Rundenansicht anstelle der Betriebsmaske (0.2.1.378); kehrt zurück, wenn sie schließt."""
+        from carendmr.digifunk.round_view import RoundView
+
+        if not self.round_log.active:
+            self.show_message(tr("rlog.idle", self.language))
+            return None
+        page = RoundView(self)
+        self.round_view = page
+        self.round_button.setVisible(False)
+        page.show_fullscreen_like(self)
+        try:
+            result = page.exec()
+        finally:
+            self.round_view = None
+        if result != RoundView.DialogCode.Accepted and self.round_log.active:
+            self._round_view_dismissed = True         # „Normale Ansicht“ gewählt
+        self.refresh()
+        return page
 
     def finish_round_log(self) -> str:
         """Beenden und speichern; Text der Meldung (auch für die Seite)."""
@@ -919,6 +967,19 @@ class DigiFunkWindow(QMainWindow):
         txt = result.paths[-1]
         return tr("rlog.saved", lang, name=label, participants=len(result.participants), turns=len(result.turns),
                   duration=clock_text(result.seconds), file=f"{txt.parent.name}/{txt.name}")
+
+    def open_round_view_from_menu(self) -> None:
+        """Aus dem Menü: offene Seiten schließen, dann die Rundenansicht zeigen."""
+        modal = QApplication.activeModalWidget()
+        while modal is not None and modal is not self:
+            modal.reject()
+            modal = QApplication.activeModalWidget()
+        self._round_view_dismissed = False
+        QTimer.singleShot(150, self._open_round_view_later)    # erst, wenn die Menü-Schleifen beendet sind
+
+    def _open_round_view_later(self) -> None:
+        if self.round_view is None and QApplication.activeModalWidget() is None:
+            self.open_round_view()
 
     def open_round_log(self, parent=None) -> None:
         page = self.build_page("round_log", parent)
@@ -1595,7 +1656,8 @@ class DigiFunkWindow(QMainWindow):
         if key == "round_log":
             return pages.RoundLogPage(parent or self, lang, self.round_log,
                                       project_root=self.settings.path.parent.parent,
-                                      start_now=self.start_round_log_now, finish=self.finish_round_log)
+                                      start_now=self.start_round_log_now, finish=self.finish_round_log,
+                                      open_view=self.open_round_view_from_menu)
         if key == "friends":
             return pages.FriendsPage(parent or self, lang, self.friendwatch,
                                      project_root=self.settings.path.parent.parent,

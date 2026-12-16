@@ -118,6 +118,8 @@ QPushButton#qsobutton { background: rgba(0, 0, 0, 60); color: #ffffff; font-size
                         border: 2px solid #c8f0d2; border-radius: 10px; min-height: 40px; min-width: 96px;
                         padding: 2px 14px; }
 QPushButton#qsobutton:pressed { background: rgba(0, 0, 0, 120); }
+QPushButton[rlog="speaking"] { background: #237a3d; border-color: #49c06a; font-weight: bold; }
+QPushButton[rlog="next"] { background: #6b5a14; border-color: %(gold)s; }
 QLabel#qsophoto { background: #1e2530; border: 2px solid #4a6a8a; border-radius: 10px; color: #8a94a0; }
 QLabel#qsobigphoto { background: #000000; }
 QLabel#qsocall { font-size: 40px; font-weight: bold; color: #ffffff; }

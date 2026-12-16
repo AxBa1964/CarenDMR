@@ -187,7 +187,7 @@ def test_round_log_page(qt, tmp_path, monkeypatch):  # noqa: F811
     radio.select(Channel(2623, "Niedersachsen"))
     page.start_round()
     assert window.round_log.active and page.end_button.isVisibleTo(page)
-    assert "TG 2623" in page.head_label.text() and "Noch kein Durchgang" in page.rows[0].text()
+    assert "TG 2623" in page.head_label.text() and "Noch kein Durchgang" in page.speaking_label.text()
     monkeypatch.setattr(pages.ConfirmDialog, "ask", staticmethod(lambda *a, **k: True))
     page.end_round()
     assert not window.round_log.active and "kein Durchgang" in page.message_label.text()

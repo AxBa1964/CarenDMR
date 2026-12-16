@@ -5146,41 +5146,44 @@ class RoundEditPage(Page):
 
 
 class RoundLogPage(Page):
-    """Rundenprotokoll (0.2.1.377): wer spricht, wer ist dran, Sprechzeiten, Rundendauer.
+    """Menü → Runden → Rundenprotokoll (0.2.1.377, ab 0.2.1.378 ohne Live-Liste).
 
-    Läuft ein Protokoll, zeigt die Seite es laufend an; „Runde beenden“ speichert es.
-    Sonst: „Protokoll jetzt starten“ (auf der eingestellten TG) und die gespeicherten Runden.
+    Die laufende Runde zeigt die Rundenansicht (``round_view.RoundView``); hier gibt es
+    „Protokoll jetzt starten“ bzw. „Rundenansicht öffnen“ und „Runde beenden“ sowie den
+    Rückblick auf gespeicherte Runden.
     """
 
     TILE = "rounds"
-    POLL_MS = 500
+    POLL_MS = 1000
 
     def __init__(self, parent: QWidget | None, language: str, log, *, project_root: Path,
-                 start_now: Callable[[], str | None], finish: Callable[[], str]) -> None:
+                 start_now: Callable[[], str | None], finish: Callable[[], str],
+                 open_view: Callable[[], None] | None = None) -> None:
         super().__init__(parent, language, tr("page.round_log", language))
         self.log = log
         self.project_root = Path(project_root)
         self._start_now = start_now
         self._finish = finish
+        self._open_view = open_view
         left = QVBoxLayout()
         self.head_label = QLabel()
         self.head_label.setObjectName("question")
         self.head_label.setWordWrap(True)
         self.speaking_label = QLabel()
         self.speaking_label.setWordWrap(True)
-        self.next_label = QLabel()
-        self.next_label.setWordWrap(True)
-        for label in (self.head_label, self.speaking_label, self.next_label):
-            left.addWidget(label)
+        left.addWidget(self.head_label)
+        left.addWidget(self.speaking_label)
         self.list_area, self.list_column = make_scroll(left)
         self.body.addLayout(left, 3)
         side = QVBoxLayout()
+        self.view_button = QPushButton(tr("rview.open", language))
+        self.view_button.clicked.connect(self.open_view)
         self.end_button = QPushButton(tr("rlog.end", language))
         self.end_button.clicked.connect(self.end_round)
         self.start_button = QPushButton(tr("rlog.start", language))
         self.start_button.clicked.connect(self.start_round)
-        side.addWidget(self.end_button)
-        side.addWidget(self.start_button)
+        for button in (self.view_button, self.end_button, self.start_button):
+            side.addWidget(button)
         hint = QLabel(tr("rlog.hint", language))
         hint.setObjectName("hint")
         hint.setWordWrap(True)
@@ -5210,46 +5213,30 @@ class RoundLogPage(Page):
         from carendmr.digifunk.round_log import clock_text
 
         lang, log = self.language, self.log
+        self.view_button.setVisible(log.active and self._open_view is not None)
         self.end_button.setVisible(log.active)
         self.start_button.setVisible(not log.active)
-        if not log.active:
-            if self._shape != "saved":
-                self.show_saved()
-            return
-        self.head_label.setText(tr("rlog.head", lang, name=log.label, talkgroup=log.talkgroup,
-                                   duration=clock_text(log.duration())))
-        speaking = log.speaking()
-        self.speaking_label.setText(tr("rlog.speaking", lang, callsign=speaking[0], time=clock_text(speaking[1]))
-                                    if speaking else tr("rlog.quiet", lang))
-        upcoming = log.next_up()
-        self.next_label.setText(tr("rlog.next", lang, callsign=upcoming.callsign) if upcoming else "")
-        self.next_label.setVisible(upcoming is not None)
-        people = log.participants()
-        shape = ("live", tuple((p.callsign, p.turns, round(p.total_seconds)) for p in people),
-                 upcoming.callsign if upcoming else "")
-        if shape == self._shape:
-            return
-        self._shape = shape
-        self._clear_rows()
-        if not people:
-            self._add_row(QLabel(tr("rlog.none_yet", lang)))
-        for index, person in enumerate(people, 1):
-            marker = "➜ " if upcoming is not None and person is upcoming else ""
-            label = QLabel(f"{marker}{index}. {person.callsign}  ·  "
-                           + tr("rlog.row", lang, turns=person.turns, last=clock_text(person.last_seconds),
-                                total=clock_text(person.total_seconds)))
-            label.setWordWrap(True)
-            self._add_row(label)
-        self.list_column.addStretch(1)
+        if log.active:
+            self.head_label.setText(tr("rlog.head", lang, name=log.label, talkgroup=log.talkgroup,
+                                       duration=clock_text(log.duration())))
+            people = log.participants()
+            self.speaking_label.setText(", ".join(p.callsign for p in people) or tr("rlog.none_yet", lang))
+        else:
+            self.head_label.setText(tr("rlog.idle", lang))
+            self.speaking_label.setText(tr("rlog.saved_title", lang))
+        if self._shape is None:
+            self.show_saved()
+
+    def open_view(self) -> None:
+        if self._open_view is not None:
+            self.timer.stop()
+            self._open_view()
 
     def show_saved(self) -> None:
         from carendmr.digifunk.round_log import clock_text, list_saved
 
         lang = self.language
         self._shape = "saved"
-        self.head_label.setText(tr("rlog.idle", lang))
-        self.speaking_label.setText(tr("rlog.saved_title", lang))
-        self.next_label.setVisible(False)
         self._clear_rows()
         saved = list_saved(self.project_root)
         if not saved:
@@ -5287,9 +5274,9 @@ class RoundLogPage(Page):
         if error:
             self.show_message(error)
             return
-        self._shape = None
         self.refresh()
-        self.end_button.setFocus()
+        self.show_message(tr("rlog.started", self.language))
+        self.view_button.setFocus()
 
     def end_round(self) -> None:
         if not ConfirmDialog.ask(self, self.language, tr("rlog.confirm_end", self.language, name=self.log.label)):

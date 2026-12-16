@@ -1,13 +1,18 @@
-"""Rundenprotokoll (Qt-frei, 0.2.1.377, Wunsch 15.12.2026).
+"""Rundenprotokoll (Qt-frei, 0.2.1.377, Wunsch 15.12.2026; Rundenliste 0.2.1.378, 16.12.2026).
 
 Während einer Funkrunde hält DigiFunk fest, **wer wann spricht** – automatisch aus den
 erkannten Rufzeichen bzw. DMR-IDs des Empfangs, nicht über eine Mikrofonweitergabe:
 
 - je Durchgang Rufzeichen, Beginn und Dauer; eigene Durchgänge mit dem eigenen Rufzeichen
   (nur, solange DigiFunk auf der TG der Runde steht);
-- Teilnehmer in der Reihenfolge des ersten Einstiegs, mit Zahl der Durchgänge, letzter und
-  gesamter Sprechzeit; wer in dieser Reihenfolge als Nächstes dran ist;
-- Rundendauer ab Beginn.
+- **Rundenliste, die von selbst wächst** (Axel 16.12.: Teilnehmer sind vorher nie bekannt):
+  Wer als Erster spricht, ist Rundenleiter (``set_leader`` setzt um). Jede neue Station kommt
+  sofort ans Ende und wird zum Einordnen angeboten (``pending``/``place``): ans Ende lassen,
+  nach der Station einreihen, die vor ihr sprach, oder nicht aufnehmen. Ohne Antwort bleibt sie
+  am Ende. Verschieben (``move``) und Entfernen (``remove``) geht jederzeit; eine entfernte
+  Station, die wieder spricht, wird wie neu angeboten (ihre Zeiten bleiben erhalten);
+- wer gerade spricht und wer in der Liste als Nächstes dran ist (nach dem Letzten wieder der
+  Rundenleiter); Sprechzeiten je Durchgang und gesamt, Rundendauer ab Beginn.
 
 Ganz kurze Tastendrücke (unter ``MIN_TURN_SECONDS``) zählen nicht; setzt dieselbe Station
 nach höchstens ``MERGE_GAP_SECONDS`` wieder ein, wird das ein Durchgang. Ohne Durchgang auf
@@ -37,6 +42,7 @@ MIN_TURN_SECONDS = 2.0        # kürzere Durchgänge (Kerchunk, Tastendruck) zä
 MERGE_GAP_SECONDS = 1.5       # dieselbe Station setzt kurz wieder ein: ein Durchgang
 IDLE_END_MINUTES = 20         # so lange ohne Durchgang auf der TG: Protokoll endet von selbst
 OWN_KEY = "__own__"
+PLACES = ("end", "after", "drop")
 
 
 def _safe_name(text: str) -> str:
@@ -77,6 +83,9 @@ class Participant:
     total_seconds: float = 0.0
     last_seconds: float = 0.0
     last_at: datetime | None = None
+    key: str = ""
+    leader: bool = False
+    after: str = ""               # neue Station: wer vor ihr sprach (zum Einordnen)
 
 
 @dataclass
@@ -119,11 +128,18 @@ class RoundLog:
         self.started_at: datetime | None = None
         self.stem = ""
         self.manual = False
+        self._reset()
+
+    def _reset(self) -> None:
         self._turns: list[Turn] = []
-        self._people: dict[str, Participant] = {}
+        self._turn_keys: list[str] = []
+        self._people: dict[str, Participant] = {}       # alle je gehörten Stationen (auch entfernte)
+        self._order: list[str] = []                     # Rundenliste
+        self._ignored: set[str] = set()                 # „nicht aufnehmen“
+        self._pending: list[str] = []                   # neue Stationen zum Einordnen
         self._open: _Open | None = None
-        self._last_activity: datetime | None = None
         self._last_key = ""
+        self._last_activity: datetime | None = None
 
     # ------------------------------------------------------------ Zustand
     @property
@@ -131,18 +147,15 @@ class RoundLog:
         return self.started_at is not None
 
     def start(self, label: str, talkgroup: int, *, now: datetime | None = None, manual: bool = False) -> None:
-        """Neues Protokoll; ein laufendes wird vorher nicht gespeichert (``stop`` zuerst rufen)."""
+        """Neues Protokoll mit leerer Liste; ein laufendes vorher mit ``stop`` speichern."""
         begin = now or self._clock()
         self.label = str(label or f"TG {talkgroup}")
         self.talkgroup = int(talkgroup)
         self.started_at = begin
         self.stem = file_stem(self.label, begin)
         self.manual = manual
-        self._turns = []
-        self._people = {}
-        self._open = None
+        self._reset()
         self._last_activity = max(begin, self._clock())   # Leerlauf zählt ab jetzt, nicht ab Rundenbeginn
-        self._last_key = ""
         _log.info("Rundenprotokoll %s (TG %s) beginnt", self.label, self.talkgroup)
 
     def duration(self, now: datetime | None = None) -> float:
@@ -190,9 +203,9 @@ class RoundLog:
         if begin < self.started_at:
             begin = self.started_at
         resumed = self._turns[-1] if self._turns else None
-        if resumed is not None and _turn_key(resumed) == key and \
+        if resumed is not None and self._turn_keys[-1] == key and \
                 (begin - (resumed.start + timedelta(seconds=resumed.seconds))).total_seconds() <= MERGE_GAP_SECONDS:
-            self._undo(resumed)                       # dieselbe Station setzt kurz wieder ein
+            self._undo()                              # dieselbe Station setzt kurz wieder ein
             begin = resumed.start
         self._open = _Open(key, callsign, source_id, own, begin, now)
 
@@ -201,40 +214,107 @@ class RoundLog:
         seconds = (opened.last_seen - opened.start).total_seconds()
         if seconds < MIN_TURN_SECONDS:
             return
-        turn = Turn(opened.callsign, opened.source_id, opened.start, seconds, opened.own)
-        self._turns.append(turn)
-        person = self._people.get(opened.key)
+        key = opened.key
+        before = self._last_key
+        self._turns.append(Turn(opened.callsign, opened.source_id, opened.start, seconds, opened.own))
+        self._turn_keys.append(key)
+        self._last_key = key
+        person = self._people.get(key)
         if person is None:
-            person = Participant(opened.callsign, opened.source_id, opened.own, first_at=opened.start)
-            self._people[opened.key] = person
-        person.callsign = opened.callsign or person.callsign
+            person = Participant(opened.callsign, opened.source_id, opened.own, key=key)
+            self._people[key] = person
+        if opened.callsign and not opened.callsign.isdigit():
+            person.callsign = opened.callsign
+        if person.first_at is None:
+            person.first_at = opened.start
         person.turns += 1
         person.total_seconds += seconds
         person.last_seconds = seconds
         person.last_at = opened.start
-        self._last_key = opened.key
+        if key in self._order or key in self._ignored:
+            return
+        self._order.append(key)                       # neu (oder wieder da): erst einmal ans Ende
+        if len(self._order) == 1 and not any(p.leader for p in self._people.values()):
+            person.leader = True                      # wer zuerst spricht, leitet die Runde
+            return
+        person.after = before if before in self._order else ""
+        if key not in self._pending:
+            self._pending.append(key)
 
-    def _undo(self, turn: Turn) -> None:
-        self._turns.pop()
-        key = _turn_key(turn)
-        person = self._people[key]
-        person.turns -= 1
-        person.total_seconds -= turn.seconds
-        if person.turns <= 0:
-            del self._people[key]
-        else:
-            earlier = [t for t in self._turns if _turn_key(t) == key]
-            person.last_seconds = earlier[-1].seconds
-            person.last_at = earlier[-1].start
-        self._last_key = _turn_key(self._turns[-1]) if self._turns else ""
+    def _undo(self) -> None:
+        turn = self._turns.pop()
+        key = self._turn_keys.pop()
+        person = self._people.get(key)
+        if person is not None:
+            person.turns -= 1
+            person.total_seconds -= turn.seconds
+            earlier = [t for t, k in zip(self._turns, self._turn_keys) if k == key]
+            person.last_seconds = earlier[-1].seconds if earlier else 0.0
+            person.last_at = earlier[-1].start if earlier else None
+        self._last_key = self._turn_keys[-1] if self._turn_keys else ""
+
+    # ------------------------------------------------------------ Liste bearbeiten
+    def pending(self) -> Participant | None:
+        """Älteste neue Station, die noch eingeordnet werden kann (oder None)."""
+        while self._pending and self._pending[0] not in self._order:
+            self._pending.pop(0)
+        return self._people[self._pending[0]] if self._pending else None
+
+    def place(self, key: str, where: str) -> None:
+        """Neue Station einordnen: ``end`` (bleibt am Ende), ``after`` (nach der Station, die vor
+        ihr sprach), ``drop`` (nicht aufnehmen – zählt dann nur noch im Durchgangsprotokoll)."""
+        if key in self._pending:
+            self._pending.remove(key)
+        person = self._people.get(key)
+        if person is None or key not in self._order:
+            return
+        if where == "drop":
+            self._order.remove(key)
+            self._ignored.add(key)
+        elif where == "after" and person.after in self._order and person.after != key:
+            self._order.remove(key)
+            self._order.insert(self._order.index(person.after) + 1, key)
+
+    def move(self, key: str, delta: int) -> None:
+        if key not in self._order:
+            return
+        index = self._order.index(key)
+        target = max(0, min(len(self._order) - 1, index + int(delta)))
+        self._order.insert(target, self._order.pop(index))
+
+    def remove(self, key: str) -> None:
+        """Aus der Liste nehmen (z. B. abgemeldet); spricht die Station wieder, wird sie neu angeboten."""
+        if key in self._order:
+            self._order.remove(key)
+        if key in self._pending:
+            self._pending.remove(key)
+        person = self._people.get(key)
+        if person is not None and person.leader and self._order:
+            person.leader = False
+            self._people[self._order[0]].leader = True
+
+    def set_leader(self, key: str) -> None:
+        """Rundenleiter umsetzen; er rückt an den Anfang der Liste."""
+        if key not in self._order:
+            return
+        for person in self._people.values():
+            person.leader = person.key == key
+        self._order.remove(key)
+        self._order.insert(0, key)
 
     # ------------------------------------------------------------ Abfragen
     def turns(self) -> tuple[Turn, ...]:
         return tuple(self._turns)
 
     def participants(self) -> tuple[Participant, ...]:
-        """Teilnehmer in der Reihenfolge ihres ersten Durchgangs."""
-        return tuple(self._people.values())
+        """Die Rundenliste in ihrer Reihenfolge."""
+        return tuple(self._people[key] for key in self._order)
+
+    def person(self, key: str) -> Participant | None:
+        return self._people.get(key) if key in self._order else None
+
+    def speaking_key(self) -> str:
+        return self._open.key if self._open is not None else ""
 
     def speaking(self, now: datetime | None = None) -> tuple[str, float, bool] | None:
         """(Rufzeichen, Sekunden bisher, eigener Durchgang) oder None."""
@@ -245,15 +325,15 @@ class RoundLog:
         return opened.callsign, max(0.0, (now - opened.start).total_seconds()), opened.own
 
     def next_up(self) -> Participant | None:
-        """Wer in der Reihenfolge des ersten Einstiegs nach dem letzten Sprecher dran ist."""
-        people = list(self._people.items())
-        if len(people) < 2:
+        """Wer in der Liste nach dem aktuellen (sonst letzten) Sprecher dran ist; nach dem
+        Letzten wieder der Erste (Rundenleiter)."""
+        order = self._order
+        if len(order) < 2:
             return None
         current = self._open.key if self._open is not None else self._last_key
-        keys = [key for key, _person in people]
-        if current not in keys:
-            return people[0][1]
-        return people[(keys.index(current) + 1) % len(people)][1]
+        if current not in order:
+            return None
+        return self._people[order[(order.index(current) + 1) % len(order)]]
 
     def idle_expired(self, now: datetime | None = None) -> bool:
         if not self.active or self._last_activity is None or self._open is not None:
@@ -273,7 +353,7 @@ class RoundLog:
         if self._last_activity is not None and self.idle_expired(now):
             ended = self._last_activity                  # Leerlauf nicht zur Rundendauer zählen
         result = RoundResult(self.label, self.talkgroup, self.started_at, ended,
-                             tuple(self._turns), tuple(self._people.values()))
+                             tuple(self._turns), self.participants())
         self.started_at = None
         self._open = None
         if not result.turns:
@@ -288,11 +368,6 @@ class RoundLog:
                            result.turns, result.participants, paths)
 
 
-def _turn_key(turn: Turn) -> str:
-    return OWN_KEY if turn.own else _key(turn.callsign, turn.source_id)
-
-
-# ------------------------------------------------------------ Dateien
 def result_dict(result: RoundResult) -> dict:
     return {
         "name": result.label, "talkgroup": result.talkgroup,
@@ -301,7 +376,7 @@ def result_dict(result: RoundResult) -> dict:
         "duration_seconds": round(result.seconds, 1),
         "participants": [
             {"order": index, "callsign": p.callsign, "dmr_id": p.source_id or None, "own": p.own,
-             "first": p.first_at.isoformat(timespec="seconds") if p.first_at else None,
+             "leader": p.leader, "first": p.first_at.isoformat(timespec="seconds") if p.first_at else None,
              "turns": p.turns, "total_seconds": round(p.total_seconds, 1)}
             for index, p in enumerate(result.participants, 1)],
         "turns": [
@@ -328,10 +403,12 @@ def summary_text(result: RoundResult) -> str:
              f"{result.started_at.strftime('%d.%m.%Y %H:%M')} bis {result.ended_at.strftime('%H:%M')}, "
              f"Dauer {clock_text(result.seconds)}",
              f"{len(result.participants)} Teilnehmer, {len(result.turns)} Durchgänge", "",
-             "Teilnehmer (Reihenfolge des Einstiegs):"]
+             "Rundenliste (Reihenfolge):"]
     for index, person in enumerate(result.participants, 1):
-        lines.append(f"{index:>2}. {person.callsign:<10} ab {person.first_at.strftime('%H:%M')}  "
-                     f"{person.turns}× · gesamt {clock_text(person.total_seconds)}")
+        since = person.first_at.strftime('%H:%M') if person.first_at else "–"
+        leader = " (Rundenleiter)" if person.leader else ""
+        lines.append(f"{index:>2}. {person.callsign:<10} ab {since}  "
+                     f"{person.turns}× · gesamt {clock_text(person.total_seconds)}{leader}")
     lines += ["", "Durchgänge:"]
     for turn in result.turns:
         lines.append(f"{turn.start.strftime('%H:%M:%S')}  {turn.callsign:<10} {clock_text(turn.seconds)}")

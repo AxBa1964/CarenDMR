@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.377
+# CarenDMR 0.2.1.378
+
+DigiFunk: Rundenansicht erscheint auf der TG der Runde statt der Betriebsmaske – Rundenliste wächst von selbst (Rundenleiter, neue Stationen einordnen), Sprecher leuchtet, „als Nächstes dran“, mit PTT, Lautstärke, Stumm und „Runde beenden“.
+
+Aus 0.2.1.377:
 
 DigiFunk: Rundenprotokoll – bei Funkrunden zählt DigiFunk automatisch mit, wer wann wie lange spricht (Reihenfolge, Sprechzeiten, Rundendauer); jederzeit von Hand beendbar, gespeichert als JSON, CSV und Text.
 
