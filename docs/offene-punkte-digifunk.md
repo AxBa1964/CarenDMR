@@ -1,7 +1,7 @@
 # DigiFunk – offene Punkte
 
 Quelle für den Projektstand von DigiFunk (Gerät für Sehende, Pi 5). Stand: 15.12.2026,
-Version 0.2.1.379. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
+Version 0.2.1.380. Box für Caren, Desktop und FM: `docs/offene-punkte.md`.
 Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes steht im
 `CHANGELOG.md`, Anforderungen in `docs/digifunk/DIGIFUNK_KONZEPT.md`, Einrichtung in
 `docs/digifunk/software/DIGIFUNK_PI_EINRICHTUNG.md`, Entscheidungen in `docs/kern/DECISIONS.md` (ADR-0021).
@@ -14,7 +14,8 @@ Nur Offenes (höchstens 250 Zeilen): je Punkt kurz und mit Verweis. Erledigtes s
 
 ## 1. Pi-Tests (Nutzer)
 
-- [ ] **0.2.1.377–379 Rundenprotokoll und Rundenansicht:** Knopfreihe unten bleibt sichtbar, Name · Ort in Kopf
+- [ ] **0.2.1.377–380 Rundenprotokoll und Rundenansicht:** In der Runde keine Funkfreunde-/Beobachten-Hinweise,
+      nach Verlassen der TG „N Meldungen zurückgehalten“, Liste unter Runden → Rundenprotokoll? Knopfreihe unten bleibt sichtbar, Name · Ort in Kopf
       und Zeilen, Spalten verspringen nicht, Liste scrollt zu Sprecher/Nächstem? Runde Niedersachsen beginnt → auf der TG erscheint die
       Rundenansicht statt der Betriebsmaske? Erster Sprecher = Rundenleiter ★, Neue kommen ans Ende, Leiste
       „Nach …“ reiht mittendrin ein? Sprecher grün, Nächster gelb, Sprechzeiten plausibel, eigener Durchgang mit

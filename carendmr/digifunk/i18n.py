@@ -541,6 +541,13 @@ TEXTS: dict[str, dict[str, str]] = {
                    "en": "{name} ended: {participants} stations, {turns} overs, duration {duration}. Saved: {file}"},
     "rlog.empty": {"de": "{name} beendet – kein Durchgang, nichts gespeichert.", "en": "{name} ended – no overs, nothing saved."},
     "rlog.idle_end": {"de": "20 Minuten Stille.", "en": "20 minutes of silence."},
+    # Ruhe in der Runde (0.2.1.380)
+    "quiet.after_leave": {"de": "Während der Runde: {count} Meldungen zurückgehalten – Liste unter Runden → Rundenprotokoll.",
+                          "en": "During the net: {count} notices held back – list under Nets → Net log."},
+    "quiet.after_end": {"de": "{count} Meldungen während der Runde stehen in der Zusammenfassung.",
+                        "en": "{count} notices from the net are in the summary."},
+    "quiet.held_title": {"de": "Zurückgehaltene Meldungen:", "en": "Held notices:"},
+    "quiet.held_none": {"de": "Keine Meldungen zurückgehalten.", "en": "No notices held."},
     # Rundenansicht (0.2.1.378)
     "rview.title": {"de": "Runde {name}", "en": "Net {name}"},
     "rview.head": {"de": "{name} · TG {talkgroup} · {duration}", "en": "{name} · TG {talkgroup} · {duration}"},

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.379
+# CarenDMR 0.2.1.380
+
+DigiFunk: Ruhe in der Runde – auf der Runden-TG keine Hinweise zu Funkfreunden, Beobachtungsliste oder anderen Runden; sie werden gesammelt und nach der Runde genannt. Verbindungsmeldungen kommen weiter, der Scanner pausiert.
+
+Aus 0.2.1.379:
 
 DigiFunk: Rundenansicht passt auf das 7-Zoll-Display (Knöpfe bleiben unten sichtbar), zeigt Name und Ort, feste Spalten für Durchgänge und Sprechzeiten, scrollt von selbst zu Sprecher und Nächstem. Jede DigiFunk-Maske ist jetzt auf 1024 × 600 begrenzt und wird geprüft.
 

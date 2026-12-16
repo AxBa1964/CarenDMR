@@ -115,6 +115,7 @@ class RoundResult:
     turns: tuple[Turn, ...]
     participants: tuple[Participant, ...]
     paths: tuple[Path, ...] = field(default_factory=tuple)
+    notices: tuple[tuple[datetime, str], ...] = ()
 
     @property
     def seconds(self) -> float:
@@ -157,6 +158,7 @@ class RoundLog:
         self._open: _Open | None = None
         self._last_key = ""
         self._last_activity: datetime | None = None
+        self._notices: list[tuple[datetime, str]] = []  # Ruhe in der Runde: zurückgehaltene Meldungen
 
     # ------------------------------------------------------------ Zustand
     @property
@@ -335,6 +337,14 @@ class RoundLog:
     def person(self, key: str) -> Participant | None:
         return self._people.get(key) if key in self._order else None
 
+    def add_notice(self, text: str, now: datetime | None = None) -> None:
+        """Während der Runde zurückgehaltene Meldung (0.2.1.380)."""
+        if self.active:
+            self._notices.append((now or self._clock(), " ".join(str(text).split())))
+
+    def notices(self) -> tuple[tuple[datetime, str], ...]:
+        return tuple(self._notices)
+
     def last_key(self) -> str:
         """Wer zuletzt einen Durchgang beendet hat."""
         return self._last_key
@@ -387,7 +397,7 @@ class RoundLog:
         if self._last_activity is not None and self.idle_expired(now):
             ended = self._last_activity                  # Leerlauf nicht zur Rundendauer zählen
         result = RoundResult(self.label, self.talkgroup, self.started_at, ended,
-                             tuple(self._turns), self.participants())
+                             tuple(self._turns), self.participants(), notices=tuple(self._notices))
         self.started_at = None
         self._open = None
         if not result.turns:
@@ -399,7 +409,7 @@ class RoundLog:
             _log.warning("Rundenprotokoll nicht gespeichert: %s", error)
             return result
         return RoundResult(result.label, result.talkgroup, result.started_at, result.ended_at,
-                           result.turns, result.participants, paths)
+                           result.turns, result.participants, paths, result.notices)
 
 
 def result_dict(result: RoundResult) -> dict:
@@ -414,6 +424,7 @@ def result_dict(result: RoundResult) -> dict:
              "leader": p.leader, "first": p.first_at.isoformat(timespec="seconds") if p.first_at else None,
              "turns": p.turns, "total_seconds": round(p.total_seconds, 1)}
             for index, p in enumerate(result.participants, 1)],
+        "held_notices": [{"time": at.isoformat(timespec="seconds"), "text": text} for at, text in result.notices],
         "turns": [
             {"callsign": t.callsign, "dmr_id": t.source_id or None, "own": t.own,
              "start": t.start.isoformat(timespec="seconds"), "seconds": round(t.seconds, 1)}
@@ -450,6 +461,9 @@ def summary_text(result: RoundResult) -> str:
     lines += ["", "Durchgänge:"]
     for turn in result.turns:
         lines.append(f"{turn.start.strftime('%H:%M:%S')}  {turn.callsign:<10} {clock_text(turn.seconds)}")
+    if result.notices:
+        lines += ["", "Meldungen während der Runde (zurückgehalten):"]
+        lines += [f"{at.strftime('%H:%M:%S')}  {text}" for at, text in result.notices]
     return "\n".join(lines) + "\n"
 
 

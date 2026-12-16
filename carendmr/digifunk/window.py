@@ -366,6 +366,7 @@ class DigiFunkWindow(QMainWindow):
         self.round_log = RoundLog(self.settings.path.parent.parent)                   # 0.2.1.377
         self._round_log_callsign = ""
         self.round_view = None                 # Rundenansicht (0.2.1.378)
+        self._held_reported = 0                # Ruhe in der Runde: schon genannte Meldungen (0.2.1.380)
         self._round_view_dismissed = False     # „Normale Ansicht“: bis zum nächsten Wechsel auf die TG
         self._round_view_due = False
         from carendmr.digifunk.connection import ConnectionWatch
@@ -844,6 +845,11 @@ class DigiFunkWindow(QMainWindow):
                                      name=item.label(), talkgroup=item.talkgroup))
                 self.rounds.done(event)
                 continue
+            if self.quiet_round() and item.talkgroup != self.round_log.talkgroup:
+                # Ruhe in der Runde (0.2.1.380): eine andere Runde schaltet nicht weg, nur gesammelt
+                self.hold_notice(tr("rnd.starts", lang, name=item.label(), talkgroup=item.talkgroup))
+                self.rounds.done(event)
+                continue
             here = self.radio.channel
             on_it = here is not None and here.call_type == "group" and here.talkgroup == item.talkgroup
             other_net = self.radio.network != "dmr"
@@ -870,7 +876,7 @@ class DigiFunkWindow(QMainWindow):
             if getattr(item, "protocol", False):
                 self.start_round_log(item.label(), item.talkgroup, event.at)
             _log.info("Funkrunde %s: %s", item.label(), text)
-            self.round_notice(text)
+            self.round_notice(text, urgent=True)          # Beginn dieser Runde: immer
             self.rounds.done(event)
 
     # ------------------------------------------------- Rundenprotokoll (0.2.1.377)
@@ -916,11 +922,12 @@ class DigiFunkWindow(QMainWindow):
         on_it = self.on_round_channel()
         if not on_it:
             self._round_view_dismissed = False        # zurück auf die TG: Ansicht kommt wieder
+            self.report_held_notices()                # TG verlassen: gesammelte Meldungen nennen
         try:
             log.update(status.current if self.radio.network == "dmr" else None, bool(status.transmitting),
                        own_callsign=self._round_log_callsign, on_round_channel=on_it)
             if log.idle_expired():
-                self.round_notice(tr("rlog.idle_end", self.language) + " " + self.finish_round_log())
+                self.round_notice(tr("rlog.idle_end", self.language) + " " + self.finish_round_log(), urgent=True)
                 return
         except Exception as error:
             _log.warning("Rundenprotokoll: %s", error)
@@ -960,13 +967,40 @@ class DigiFunkWindow(QMainWindow):
         from carendmr.digifunk.round_log import clock_text
 
         label = self.round_log.label
+        held = len(self.round_log.notices()) - self._held_reported
         result = self.round_log.stop()
+        self._held_reported = 0
         lang = self.language
+        extra = (" " + tr("quiet.after_end", lang, count=held)) if held > 0 else ""
         if result is None or not result.turns or not result.paths:
-            return tr("rlog.empty", lang, name=label)
+            return tr("rlog.empty", lang, name=label) + extra
         txt = result.paths[-1]
         return tr("rlog.saved", lang, name=label, participants=len(result.participants), turns=len(result.turns),
-                  duration=clock_text(result.seconds), file=f"{txt.parent.name}/{txt.name}")
+                  duration=clock_text(result.seconds), file=f"{txt.parent.name}/{txt.name}") + extra
+
+    # ------------------------------------------------- Ruhe in der Runde (0.2.1.380)
+    def quiet_round(self) -> bool:
+        """Auf der TG einer laufenden Runde: keine Hinweise (Funkfreunde, Beobachten, andere Runden …)."""
+        try:
+            return self.on_round_channel()
+        except Exception:
+            return False
+
+    def hold_notice(self, text: str) -> bool:
+        """In der Runde: Meldung sammeln statt zeigen; True, wenn gesammelt."""
+        if not self.quiet_round():
+            return False
+        self.round_log.add_notice(text)
+        _log.info("Runde: Meldung zurückgehalten: %s", text)
+        return True
+
+    def report_held_notices(self) -> None:
+        """TG der Runde verlassen: einmal sagen, wie viele Meldungen zurückgehalten wurden."""
+        count = len(self.round_log.notices()) - self._held_reported
+        if count <= 0:
+            return
+        self._held_reported += count
+        self.round_notice(tr("quiet.after_leave", self.language, count=count), urgent=True)
 
     def open_round_view_from_menu(self) -> None:
         """Aus dem Menü: offene Seiten schließen, dann die Rundenansicht zeigen."""
@@ -1055,7 +1089,7 @@ class DigiFunkWindow(QMainWindow):
                               else tr("rec.empty", lang), seconds=4.0)
             return
         self.round_notice(tr("rnd.rec_saved", lang, name=label, file=f"{path.parent.name}/{path.name}")
-                          if path is not None else tr("rnd.rec_empty", lang, name=label))
+                          if path is not None else tr("rnd.rec_empty", lang, name=label), urgent=True)
 
     def check_night(self, now: datetime | None = None) -> None:
         """Nachtbetrieb: zur Uhrzeit leiser (und dunkler), morgens zurück (0.2.1.259)."""
@@ -1071,6 +1105,8 @@ class DigiFunkWindow(QMainWindow):
             else tr("night.ends", lang)
         if change.dim_error:
             text += " " + tr("night.dim_failed", lang, error=change.dim_error)
+        if self.hold_notice(text):
+            return
         self.show_message(text, seconds=10.0)
 
     def watch_connection(self, force: bool = False) -> None:
@@ -1087,15 +1123,21 @@ class DigiFunkWindow(QMainWindow):
                 _log.warning("Verbindungsüberwachung: %s", error)
         notices = self.connection.take_notices()
         for text in notices:
-            self.round_notice(text)        # anzeigen, bei Quittung „Sprache“ auch sprechen
+            self.round_notice(text, urgent=True)   # Verbindung: auch in der Runde (0.2.1.380)
         if notices or force or self._alternate_host is None:
             try:
                 self._alternate_host = self.server_switch.on_alternate()
             except Exception:
                 self._alternate_host = ""
 
-    def round_notice(self, text: str) -> None:
-        """Funkrunde: immer anzeigen (länger), gesprochen, wenn die Quittung Sprache nutzt."""
+    def round_notice(self, text: str, *, urgent: bool = False) -> None:
+        """Funkrunde: immer anzeigen (länger), gesprochen, wenn die Quittung Sprache nutzt.
+
+        Ruhe in der Runde (0.2.1.380): auf der TG einer laufenden Runde wird nur ``urgent``
+        (Verbindung, Beginn/Ende der Runde) gezeigt; alles andere wird gesammelt.
+        """
+        if not urgent and self.hold_notice(text):
+            return
         self.show_message(text, seconds=20.0)
         if self.speech is not None and self.settings.settings.voice_feedback in ("speech", "both"):
             self.speech.say(text, self.language)
@@ -2073,6 +2115,8 @@ class DigiFunkWindow(QMainWindow):
             self.update_board_talkgroups()      # Favoriten können sich ändern
         if not self.scanner.enabled:
             return
+        if self.quiet_round():
+            return                              # Scanner pausiert auf der TG der Runde (0.2.1.380)
         try:
             event = self.scanner.tick(status)
         except Exception as error:
@@ -2485,15 +2529,21 @@ class DigiFunkWindow(QMainWindow):
         """Meldungen „Station spricht gerade“ der Beobachtungsliste zeigen/sprechen (0.2.1.263)."""
         for seen in self.callwatch.take_hits():
             name = f"{seen.station()} {seen.name}".strip()
-            self.round_notice(tr("watch.hit", self.language, station=name, tg=seen.talkgroup,
-                                 tgname=f" {seen.talkgroup_name}" if seen.talkgroup_name else ""))
+            text = tr("watch.hit", self.language, station=name, tg=seen.talkgroup,
+                      tgname=f" {seen.talkgroup_name}" if seen.talkgroup_name else "")
+            if self.hold_notice(text):
+                continue                        # in der Runde: kein Hinweis, kein „Hinwechseln“
+            self.round_notice(text)
             self.offer_talkgroup(seen.talkgroup)
         friendwatch = getattr(self, "friendwatch", None)
         for seen in friendwatch.take_hits() if friendwatch is not None else ():
             friend = friendwatch.watchlist.find(seen.source_id, seen.callsign)
             name = friend.label() if friend is not None else seen.station()
-            self.round_notice(tr("friends.hit", self.language, station=name, tg=seen.talkgroup,
-                                 tgname=f" {seen.talkgroup_name}" if seen.talkgroup_name else ""))
+            text = tr("friends.hit", self.language, station=name, tg=seen.talkgroup,
+                      tgname=f" {seen.talkgroup_name}" if seen.talkgroup_name else "")
+            if self.hold_notice(text):
+                continue
+            self.round_notice(text)
             self.offer_talkgroup(seen.talkgroup)
 
     def listening_talkgroup(self) -> int:

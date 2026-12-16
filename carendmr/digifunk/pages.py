@@ -5224,8 +5224,24 @@ class RoundLogPage(Page):
         else:
             self.head_label.setText(tr("rlog.idle", lang))
             self.speaking_label.setText(tr("rlog.saved_title", lang))
-        if self._shape is None:
+        if log.active:
+            held = log.notices()
+            if self._shape != ("held", len(held)):
+                self.show_held(held)
+        elif self._shape is None or self._shape[0] == "held":
             self.show_saved()
+
+    def show_held(self, held) -> None:
+        """Ruhe in der Runde (0.2.1.380): zurückgehaltene Meldungen der laufenden Runde."""
+        lang = self.language
+        self._shape = ("held", len(held))
+        self._clear_rows()
+        self._add_row(QLabel(tr("quiet.held_title", lang) if held else tr("quiet.held_none", lang)))
+        for at, text in reversed(held):
+            label = QLabel(f"{at.strftime('%H:%M')}  {text}")
+            label.setWordWrap(True)
+            self._add_row(label)
+        self.list_column.addStretch(1)
 
     def open_view(self) -> None:
         if self._open_view is not None:
@@ -5236,7 +5252,7 @@ class RoundLogPage(Page):
         from carendmr.digifunk.round_log import clock_text, list_saved
 
         lang = self.language
-        self._shape = "saved"
+        self._shape = ("saved",)
         self._clear_rows()
         saved = list_saved(self.project_root)
         if not saved:
@@ -5257,7 +5273,7 @@ class RoundLogPage(Page):
         except OSError as error:
             self.show_message(str(error))
             return
-        self._shape = "summary"
+        self._shape = ("summary",)
         self._clear_rows()
         label = QLabel(text)
         label.setWordWrap(True)

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.1.380 – DigiFunk: Ruhe in der Runde
+
+- **Wunsch Axel 16.12. („Jetzt umsetzen“):** Läuft ein Rundenprotokoll und steht DigiFunk auf der Runden-TG, kommen
+  keine Hinweise mehr: Funkfreunde, Beobachtungsliste (auch kein „Hinwechseln“), Erinnerungen und Starts anderer
+  Runden (die schalten dann nicht weg), Nachtbetrieb-Hinweis. Sie werden gesammelt (`RoundLog.add_notice`).
+- Weiter angezeigt (`round_notice(…, urgent=True)`): Verbindungsüberwachung, Beginn/Ende der eigenen Runde,
+  Aufnahme gespeichert; Sendezeit-Warnung und „nicht bereit“ wie bisher.
+- Danach: Beim Verlassen der Runden-TG einmal „Während der Runde: N Meldungen zurückgehalten“, die Liste steht unter
+  Runden → Rundenprotokoll; beim Beenden steht sie in der Zusammenfassung (Text und JSON `held_notices`).
+- Scanner pausiert auf der Runden-TG.
+- Tests: `tests/test_digifunk_ruhe_runde_021380.py`.
+
 ## 0.2.1.379 – DigiFunk: Rundenansicht passt auf 1024 × 600, Name/Ort, feste Spalten, Mitscrollen
 
 - **Befund Axel 16.12. (Test auf TG 91), „Jetzt umsetzen“:** Die Rundenansicht war höher als der Bildschirm,
