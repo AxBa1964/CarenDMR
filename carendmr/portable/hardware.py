@@ -78,13 +78,21 @@ def make_status_display(config: PortableConfig):
                 cache["ip_at"] = now
             return cache["ip"]
 
+        from .ui import PortableUi, install_save_current
+
+        ui = None
+        if controller is not None:
+            install_save_current(actions)
+            ui = PortableUi(actions, controller.feed)
+
         def collect():
             now = time.monotonic()
             reload = now - cache["fav_at"] > 10.0
             if reload:
                 cache["fav_at"] = now
-            return collect_status(actions, talkgroup_name=names.cached, ip_address=ip_address,
-                                  reload_hotlist=reload)
+            status = collect_status(actions, talkgroup_name=names.cached, ip_address=ip_address,
+                                    reload_hotlist=reload)
+            return (status, ui.view()) if ui is not None else status
 
         device = config.device
         display = StatusDisplay(
@@ -97,8 +105,8 @@ def make_status_display(config: PortableConfig):
         _log.info("Anzeige: %s", device)
 
         touch = None
-        if controller is not None and os.environ.get("CARENDMR_BOX_TOUCH", "").strip() != "0":
-            touch = PortableTouchReader(config.touch, controller.feed)
+        if ui is not None and os.environ.get("CARENDMR_BOX_TOUCH", "").strip() != "0":
+            touch = PortableTouchReader(config.touch, target=ui)
             touch.start()
 
         def stop(message: str = "") -> None:

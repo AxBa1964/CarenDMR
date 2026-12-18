@@ -32,7 +32,10 @@ CTRL_H = 60
 PTT_Y = CTRL_Y + CTRL_H + GAP
 PTT_H = HEIGHT - PAD - PTT_Y
 
-CONTROL_LABELS = {QUIETER: "−", LOUDER: "+", POWER: "◯"}
+# Nur Zeichen, die auch Pillows Ersatzschrift kennt (ohne DejaVu kamen „−“ und „◯“ als Kästchen, 18.12.).
+MENU_ZONE = Box(WIDTH - PAD - 70, 3, 70, HEADER_H - 6, BLUE)
+
+CONTROL_LABELS = {QUIETER: "-", LOUDER: "+", POWER: "Stumm"}
 
 
 def _row(keys, y: int, h: int) -> list[tuple[str, Box]]:
@@ -68,8 +71,11 @@ def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT) -> l
     ops.append(Box(PAD, 4, 50, HEADER_H - 8, badge))
     ops.append(Text(PAD + 25, HEADER_H // 2, status.network, 15, TEXT, True, "mm"))
     state, color = _state_text(status)
-    ops.append(Text(PAD + 58, 8, state, 16, color, True))
-    ops.append(Text(WIDTH - PAD, 8, status.clock, 16, MUTED_TEXT, False, "ra"))
+    ops.append(Text(PAD + 58, 9, state.replace("…", "..."), 14, color, True))
+    menu = MENU_ZONE
+    ops.append(Text(menu.x - 8, 8, status.clock, 16, MUTED_TEXT, False, "ra"))
+    ops.append(Box(menu.x, menu.y, menu.w, menu.h, BLUE))
+    ops.append(Text(menu.x + menu.w // 2, menu.y + menu.h // 2, "Menü", 15, TEXT, True, "mm"))
 
     # --- Talkgroup
     if status.talkgroup is None:
@@ -97,7 +103,7 @@ def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT) -> l
     else:
         ops.append(Box(PAD, BAND_Y, INNER_W, BAND_H, PANEL))
         last = status.recent[0].callsign if status.recent else ""
-        text = f"Ruhe · zuletzt {last}" if last else "Ruhe – niemand spricht"
+        text = f"Ruhe · zuletzt {last}" if last else "Ruhe - niemand spricht"
         ops.append(Text(mid, BAND_Y + BAND_H // 2, text[:30], 16, MUTED_TEXT, False, "mm"))
 
     # --- Hotlist 1–4 (2 × 2)
@@ -119,9 +125,10 @@ def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT) -> l
         box = zone[key]
         color = RED if key == POWER and status.muted else PANEL
         ops.append(Box(box.x, box.y, box.w, box.h, color))
-        ops.append(Text(box.x + box.w // 2, box.y + box.h // 2 - 7, label, 30, TEXT, True, "mm"))
+        size = 18 if key == POWER else 34
+        ops.append(Text(box.x + box.w // 2, box.y + box.h // 2 - 7, label, size, TEXT, True, "mm"))
         if key == POWER:
-            ops.append(Text(box.x + box.w // 2, box.y + box.h - 10, "stumm · 3 s aus", 11,
+            ops.append(Text(box.x + box.w // 2, box.y + box.h - 10, "3 s halten = aus", 11,
                             MUTED_TEXT, False, "mm"))
 
     # --- PTT (unten, ganze Breite)
@@ -133,13 +140,25 @@ def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT) -> l
     return ops
 
 
-def render_image(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT):
-    """Zeichnet den Status in ein Pillow-RGB-Bild (320 × 480; der Framebuffer skaliert sonst)."""
+def render_image(status, width: int = WIDTH, height: int = HEIGHT):
+    """Zeichnet in ein Pillow-RGB-Bild (320 × 480; der Framebuffer skaliert sonst).
+
+    ``status`` ist ein ``DisplayStatus`` (Betriebsseite) oder ein Paar
+    ``(DisplayStatus, UiView)`` – dann zeigt eine andere Seite ihr eigenes Bild."""
     from PIL import Image, ImageDraw
 
+    ops = None
+    if isinstance(status, tuple):
+        status, view = status
+        if view.page != "main":
+            from .pages import page_layout
+
+            ops = page_layout(view, status.clock)
+    if ops is None:
+        ops = layout(status)
     image = Image.new("RGB", (WIDTH, HEIGHT), BACKGROUND)
     draw = ImageDraw.Draw(image)
-    for op in layout(status):
+    for op in ops:
         if isinstance(op, Box):
             draw.rectangle([op.x, op.y, op.x + op.w - 1, op.y + op.h - 1], fill=op.color)
         else:

@@ -92,13 +92,16 @@ class TouchKeys:
 class PortableTouchReader:
     """Liest das Touch-Gerät in einem eigenen Thread (wie die Box, mit Halten)."""
 
-    def __init__(self, calibration: TouchCalibration, feed: Callable[[str, bool, float], None], *,
+    def __init__(self, calibration: TouchCalibration,
+                 feed: Callable[[str, bool, float], None] | None = None, *,
+                 target=None,
                  devices_file: Path = Path("/proc/bus/input/devices"),
                  input_dir: Path = Path("/dev/input"),
                  on_raw: Callable[[int, int], None] | None = None) -> None:
+        """``target`` (mit ``press(x, y)``/``release()``, z. B. ``PortableUi``) oder ``feed``."""
         self._cal = calibration
         self._on_raw = on_raw
-        self.keys = TouchKeys(feed)
+        self.keys = target if target is not None else TouchKeys(feed)
         self._devices_file, self._input_dir = Path(devices_file), Path(input_dir)
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None

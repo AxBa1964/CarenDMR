@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM, DigiFunkPortable)
 
-Quelle für den Projektstand von CarenDMR. Stand: 18.12.2026, Version 0.2.1.385.
+Quelle für den Projektstand von CarenDMR. Stand: 18.12.2026, Version 0.2.1.386.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -85,8 +85,8 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 
 ## 6. DigiFunkPortable (Handgerät, `docs/portable/`)
 
-- [ ] **Pi-Test 0.2.1.385 (Nutzer):** Display hochkant (`rotate=0`), `--portable-touch-test`, dann `--portable`
-      mit PTT, Hotlist, − + ◯ (`docs/portable/software/PORTABLE_EINRICHTUNG.md`).
+- [ ] **Pi-Test 0.2.1.386 (Nutzer):** `--portable`: Menü (Favoriten, TG eingeben, Zuletzt gehört),
+      PTT, Plätze, - + Stumm (`docs/portable/software/PORTABLE_EINRICHTUNG.md`).
 - [ ] Autostart als Dienst; Ansagen für Sehende reduzieren/abschaltbar?
 - [ ] Strom: IP5328P + LiPo + KCD11 aufbauen, prüfen ob Laden einen Neustart auslöst.
 - [ ] LTE A7670E an UART (Pegel 1,8 V prüfen, `disable-bt`, PPP), 90°-OTG-Stecker andersherum, Gehäuse.

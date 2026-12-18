@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1.386 – DigiFunkPortable: Menü mit Favoriten, TG-Eingabe und „Zuletzt gehört“
+
+- **Wunsch Axel 18.12. („Jetzt umsetzen“ nach erstem Betrieb):** Keine Talkgroup wählbar außer Platz 1–4, kein
+  Papagei, keine Nummerneingabe; „Platz lang halten“ sagte „Erst mit den Pfeiltasten …“, die es nicht gibt;
+  „−“ und „◯“ erschienen als Kästchen mit X.
+- Neu: Knopf „Menü“ oben rechts → Seiten **Favoriten** (Liste, Auf/Ab, antippen verbindet, 9990 privat),
+  **TG eingeben** (Ziffernblock, `<-`, OK – legt wie die Box einen Favoriten an), **Zuletzt gehört** (antippen
+  wechselt auf die TG des Rufers), „Zurück“. Jede Seite passt in 320 × 480 (`carendmr/portable/pages.py`,
+  Steuerung `carendmr/portable/ui.py`).
+- Platz 1–4 lang halten speichert die **aktive** TG (`install_save_current`).
+- Schrift: nur Zeichen aus Latin-1 („-“, „Stumm“, „...“), weil die Ersatzschrift ohne DejaVu keine Sonderzeichen hat.
+- Box-Code unverändert. Tests: `tests/test_portable_menue_021386.py`.
+
 ## 0.2.1.385 – DigiFunkPortable: Touch-Kalibrierung hochkant nach Messung
 
 - **Pi-Test Axel 18.12.:** Hochkant landeten die Tipps oben links unten links (Y gespiegelt). Messung mit

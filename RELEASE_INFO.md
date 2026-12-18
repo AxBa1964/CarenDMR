@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.385
+# CarenDMR 0.2.1.386
+
+DigiFunkPortable: Menü mit Favoritenliste, TG-Eingabe per Ziffernblock und „Zuletzt gehört“; Platz lang halten speichert die aktive TG; Beschriftungen ohne Sonderzeichen.
+
+Aus 0.2.1.385:
 
 DigiFunkPortable: Touch hochkant richtig kalibriert (gemessen am Gerät).
 

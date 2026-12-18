@@ -1,6 +1,6 @@
 # DigiFunkPortable – Pi Zero 2 W einrichten
 
-Stand 18.12.2026 (0.2.1.385). Tragbares Handgerät für Sehende: Pi Zero 2 W, 3,5"-Touch
+Stand 18.12.2026 (0.2.1.386). Tragbares Handgerät für Sehende: Pi Zero 2 W, 3,5"-Touch
 (ILI9486/XPT2046, Steck-HAT), USB-Soundkarte, hochkant gehalten wie ein Handy.
 **Eigenes Gerät** – nicht die Box, nicht DigiFunk. Die Bedienlogik ist der Box-Code
 (`run_box_keypad`), ausgetauscht wird nur die Hardware-Schicht (`carendmr/portable/`).
@@ -119,14 +119,25 @@ cd ~/CarenDMR
 .venv/bin/python main.py --portable
 ```
 
-Bedienung am Bildschirm (gleiche Gesten wie die Box-Tasten):
+Bedienung am Bildschirm (Betriebsseite, gleiche Gesten wie die Box-Tasten):
 
 | Feld | Kurz tippen | Halten |
 |---|---|---|
-| 1–4 | Talkgroup des Platzes wählen | lang: aktuelle TG auf den Platz speichern |
-| − / + | leiser / lauter | – |
-| ◯ | Empfang stumm / laut | 3 s: Herunterfahren |
+| 1–4 | Talkgroup des Platzes wählen | lang: aktive TG auf den Platz speichern |
+| - / + | leiser / lauter | – |
+| Stumm | Empfang stumm / laut | 3 s: Herunterfahren |
 | PTT | – | senden, solange gedrückt |
+| Menü (oben rechts) | Menü öffnen | – |
+
+Menü (0.2.1.386):
+
+- **Favoriten:** Liste mit „Auf“/„Ab“; antippen verbindet (9990 Papagei automatisch privat).
+- **TG eingeben:** Ziffernblock, `<-` löscht, „OK“ verbindet und legt die TG als Favorit an.
+- **Zuletzt gehört:** Rufer mit TG; antippen wechselt auf diese TG.
+- **Zurück** führt jeweils eine Seite zurück.
+
+Schrift: Ohne `fonts-dejavu-core` nimmt Pillow eine Ersatzschrift; alle Beschriftungen sind
+deshalb einfache Zeichen (vorher kamen „−“ und „◯“ als Kästchen).
 
 Die PTT-Taste am Gehäuse (Mikroschalter) hängt an **GPIO4 (Pin 7)** gegen GND.
 Ansagen kommen über espeak-ng (ohne Piper). Log: `logs/box_keypad.log`.
