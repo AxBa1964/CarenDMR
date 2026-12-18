@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.384
+# CarenDMR 0.2.1.385
+
+DigiFunkPortable: Touch hochkant richtig kalibriert (gemessen am Gerät).
+
+Aus 0.2.1.384:
 
 DigiFunkPortable: findet das 3,5-Zoll-Display selbst (fb0 oder fb1); der Touch-Test zeigt die Rohwerte für die Kalibrierung.
 

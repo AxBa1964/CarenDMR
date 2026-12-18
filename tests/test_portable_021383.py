@@ -84,13 +84,13 @@ def test_kalibrierung_quer_bildet_gemessene_ecken_ab():
     assert cal.to_pixels(0, 5000, 480, 320) == (0.0, 319.0)      # begrenzt
 
 
-def test_kalibrierung_hochkant_tauscht_und_spiegelt():
+def test_kalibrierung_hochkant_mit_messwerten_vom_geraet():
     cal = TouchCalibration()
-    assert cal.swap_xy and cal.invert_y and not cal.invert_x
-    # Roh (X 3860, Y 240) = Panel-Ecke, die hochkant oben links liegt.
-    assert cal.to_pixels(3860, 240, 320, 480) == (0.0, 0.0)
-    x, y = cal.to_pixels(290, 3710, 320, 480)
-    assert (round(x), round(y)) == (319, 479)
+    assert cal.swap_xy and not cal.invert_x and not cal.invert_y
+    # Gemessen 18.12. hochkant (roh X, roh Y) → erwartete Ecke.
+    for raw, corner in (((356, 304), (0, 0)), ((338, 3658), (319, 0)), ((3765, 3698), (319, 479))):
+        x, y = cal.to_pixels(*raw, 320, 480)
+        assert abs(x - corner[0]) < 15 and abs(y - corner[1]) < 15, (raw, x, y)
 
 
 def test_press_decoder_meldet_druecken_und_loslassen():
@@ -99,14 +99,14 @@ def test_press_decoder_meldet_druecken_und_loslassen():
                        lambda: events.append(("release",)),
                        on_raw=lambda rx, ry: events.append(("raw", rx, ry)))
     dec.feed(EV_KEY, BTN_TOUCH, 1)
-    dec.feed(EV_ABS, ABS_X, 290)
+    dec.feed(EV_ABS, ABS_X, 3860)
     dec.feed(EV_ABS, ABS_Y, 3710)
     dec.feed(EV_SYN, 0, 0)
     dec.feed(EV_ABS, ABS_X, 400)        # Bewegung während des Haltens: kein neuer Druck
     dec.feed(EV_SYN, 0, 0)
     dec.feed(EV_KEY, BTN_TOUCH, 0)
     dec.feed(EV_SYN, 0, 0)
-    assert events == [("raw", 290, 3710), ("press", 319, 479), ("release",)]
+    assert events == [("raw", 3860, 3710), ("press", 319, 479), ("release",)]
 
 
 def test_touch_keys_halten_auf_ptt_gibt_druecken_und_loslassen():

@@ -4,9 +4,9 @@ Fehlt die Datei oder ist sie kaputt, gelten die Vorgaben. Gemessen am ersten
 Gerät (18.12.2026) quer (``rotate=270``, Vorgabe des Overlays): Touch ADS7846/XPT2046
 roh oben links ≈ (290, 240), unten rechts ≈ (3860, 3710). Das Gerät wird hochkant
 gehalten (``dtoverlay=piscreen,speed=16000000,rotate=0`` → 320 × 480). Der Touch dreht
-nicht mit; daher tauschen die Vorgaben X und Y und spiegeln eine Achse. Ob die
-Richtung stimmt, zeigt ``main.py --portable-touch-test``; sonst ``invert_x``/``invert_y``
-in der Datei umstellen.
+nicht mit; gemessen hochkant (18.12., ``--portable-touch-test``): oben links roh
+(356, 304), oben rechts (338, 3658), unten rechts (3765, 3698) → Bildschirm-X = Roh-Y,
+Bildschirm-Y = Roh-X, nichts gespiegelt.
 """
 from __future__ import annotations
 
@@ -34,7 +34,7 @@ class TouchCalibration:
     y_max: int = 3860
     swap_xy: bool = True
     invert_x: bool = False
-    invert_y: bool = True
+    invert_y: bool = False
 
     def to_pixels(self, raw_x: int, raw_y: int, width: int, height: int) -> tuple[float, float]:
         """Rohwerte des Touch-Chips → Bildschirm-Pixel (auf den Rand begrenzt)."""

@@ -1,6 +1,6 @@
 # DigiFunkPortable – Pi Zero 2 W einrichten
 
-Stand 18.12.2026 (0.2.1.384). Tragbares Handgerät für Sehende: Pi Zero 2 W, 3,5"-Touch
+Stand 18.12.2026 (0.2.1.385). Tragbares Handgerät für Sehende: Pi Zero 2 W, 3,5"-Touch
 (ILI9486/XPT2046, Steck-HAT), USB-Soundkarte, hochkant gehalten wie ein Handy.
 **Eigenes Gerät** – nicht die Box, nicht DigiFunk. Die Bedienlogik ist der Box-Code
 (`run_box_keypad`), ausgetauscht wird nur die Hardware-Schicht (`carendmr/portable/`).
@@ -77,8 +77,8 @@ sudo reboot
 
 ## 4. Touch prüfen
 
-Der Touch dreht nicht mit dem Bild. Die Vorgabe tauscht X/Y und spiegelt eine Achse
-(gemessen quer: roh oben links ≈ 290/240, unten rechts ≈ 3860/3710). Prüfen:
+Der Touch dreht nicht mit dem Bild. Die Vorgabe tauscht X/Y (gemessen hochkant 18.12.:
+roh oben links ≈ 356/304, oben rechts ≈ 338/3658, unten rechts ≈ 3765/3698). Prüfen:
 
 ```bash
 cd ~/CarenDMR
@@ -86,7 +86,7 @@ cd ~/CarenDMR
 ```
 
 Oben links tippen muss etwa `x=0 y=0` zeigen, unten rechts etwa `x=319 y=479`, unten
-mittig `ptt`. Sind Werte vertauscht oder gespiegelt, in `config/portable.local.json`
+mittig `ptt`. Der Test zeichnet die Bedienoberfläche als Testbild; jedes angetippte Feld wird genannt. Sind Werte vertauscht oder gespiegelt, in `config/portable.local.json`
 einstellen (Datei anlegen, nur die abweichenden Werte):
 
 ```json
@@ -94,7 +94,7 @@ einstellen (Datei anlegen, nur die abweichenden Werte):
   "framebuffer": "",
   "ptt_gpio": 4,
   "touch": {"x_min": 240, "x_max": 3710, "y_min": 290, "y_max": 3860,
-            "swap_xy": true, "invert_x": false, "invert_y": true}
+            "swap_xy": true, "invert_x": false, "invert_y": false}
 }
 ```
 

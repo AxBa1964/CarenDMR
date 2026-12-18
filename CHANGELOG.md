@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1.385 – DigiFunkPortable: Touch-Kalibrierung hochkant nach Messung
+
+- **Pi-Test Axel 18.12.:** Hochkant landeten die Tipps oben links unten links (Y gespiegelt). Messung mit
+  `--portable-touch-test`: oben links roh (356, 304), oben rechts (338, 3658), unten rechts (3765, 3698) →
+  Bildschirm-X = Roh-Y, Bildschirm-Y = Roh-X, **nichts gespiegelt**. Vorgabe `invert_y` jetzt aus.
+- `--portable-touch-test` zeichnet jetzt die Bedienoberfläche aufs Display, damit man Felder gezielt antippt
+  (zweite Messung mit dem Finger war widersprüchlich: alle vier „Ecken“ mit Roh-X ≈ 3600–3700).
+- Tests: `tests/test_portable_021383.py` prüft die gemessenen Ecken.
+
 ## 0.2.1.384 – DigiFunkPortable: Display wird über den Namen gefunden, Touch-Test zeigt Rohwerte
 
 - **Fehler (Pi-Test Axel 18.12.):** Nach dem Hochkant-Neustart (`rotate=0`) hieß das Display `/dev/fb0` statt

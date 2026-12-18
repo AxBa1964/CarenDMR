@@ -132,6 +132,24 @@ def run_portable(project_root: Path, *, say: Callable[[str], None] = print) -> i
     return run_box_keypad(project_root, say=say, hardware=portable_hardware(project_root))
 
 
+def _show_test_screen(config: PortableConfig, say: Callable[[str], None]) -> None:
+    """Zeichnet die Bedienoberfläche mit Beispielwerten, damit man Felder gezielt trifft."""
+    try:
+        from carendmr.box.display.framebuffer import Framebuffer
+        from carendmr.box.display.status import DisplayStatus, HotSlot
+
+        from .render import render_image
+
+        status = DisplayStatus(talkgroup=262, talkgroup_name="Touch-Test", ready=True,
+                               clock=time.strftime("%H:%M"), volume_level=5,
+                               hotlist=tuple(HotSlot(i) for i in range(1, 5)))
+        device = config.device
+        Framebuffer(device, Path("/sys/class/graphics") / device.name).show(render_image(status))
+        say(f"Testbild auf {device} gezeichnet.")
+    except Exception as error:
+        say(f"Testbild nicht gezeichnet: {error}")
+
+
 def run_touch_test(project_root: Path, *, say: Callable[[str], None] = print,
                    seconds: float | None = None) -> int:
     """Touch prüfen: zeigt je Fingerdruck Bildschirm-Punkt und Knopf (Strg+C beendet)."""
@@ -142,7 +160,8 @@ def run_touch_test(project_root: Path, *, say: Callable[[str], None] = print,
 
     config = load_portable_config(project_root)
     say(f"Touch-Test, Kalibrierung: {config.touch}")
-    say("Bitte nacheinander oben links, oben rechts, unten links, unten rechts tippen. Strg+C beendet.")
+    _show_test_screen(config, say)
+    say("Bitte die Felder auf dem Display antippen (z. B. 1, 4, −, ◯, PTT). Strg+C beendet.")
 
     def feed(key: str, pressed: bool, _now: float) -> None:
         if pressed:
