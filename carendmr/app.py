@@ -101,6 +101,16 @@ def _build_parser() -> argparse.ArgumentParser:
         help="Box-Betriebsart mit GPIO-Tasten und Sprachansagen (Raspberry Pi)",
     )
     parser.add_argument(
+        "--portable",
+        action="store_true",
+        help="DigiFunkPortable: Handgerät mit 3,5-Zoll-Touch (hochkant 320 × 480), Pi Zero 2 W",
+    )
+    parser.add_argument(
+        "--portable-touch-test",
+        action="store_true",
+        help="DigiFunkPortable: Touch prüfen (zeigt Punkt und Knopf je Fingerdruck)",
+    )
+    parser.add_argument(
         "--box-sim",
         action="store_true",
         help="Box-Simulator am PC: Bildschirm-Tastenfeld statt GPIO, PC-Ton statt I2S (gleicher Box-Code)",
@@ -447,6 +457,17 @@ def run(argv: Sequence[str] | None = None) -> int:
     if args.box_onboarding:
         from carendmr.box.onboarding import run_onboarding_command
         return run_onboarding_command(project_root, force=args.force)
+    if args.portable_touch_test:
+        from carendmr.portable.hardware import run_touch_test
+        return run_touch_test(project_root)
+    if args.portable:
+        if any((args.gui, args.easy, args.listen, args.tg_monitor, args.fm_listen, args.ysf_listen,
+                args.codec_benchmark, args.box, args.box_web, args.box_keypad,
+                args.tg is not None)):
+            print("--portable kann nicht mit einer anderen Betriebsart kombiniert werden.", file=sys.stderr)
+            return 2
+        from carendmr.portable.hardware import run_portable
+        return run_portable(project_root)
     if args.box_keypad:
         if any((args.gui, args.easy, args.listen, args.tg_monitor, args.fm_listen,
                 args.codec_benchmark, args.box, args.box_web)):

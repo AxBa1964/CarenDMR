@@ -24,3 +24,11 @@ und Quellen stehen in den Hardware-Blättern:
 | Software-Zweig | `box-stabil` (nur freigegeben) | `main` | Setup von dk7ee.de | Firmware `hardware/keypad/` |
 | Code | `carendmr/box/` | `carendmr/digifunk/` | `carendmr/ui_qt/` | `hardware/keypad/*.py` |
 | Platine (KiCad) | nach bestandener Pilotphase geplant | gewünscht (12.12.), Entwurf WM8960 offen | – | nicht geplant |
+
+## DigiFunkPortable (Handgerät, seit 0.2.1.383)
+
+Eigenes Gerät, weder Box noch DigiFunk. Pi Zero 2 W, Pi OS Lite 64 Bit, 3,5"-Touch hochkant
+(320 × 480, `/dev/fb1`), USB-Soundkarte (Sabrent AU-MMSA) → PAM8302 → 4-Ω-Lautsprecher,
+Elektret-Kapsel, PTT-Mikroschalter an GPIO4, LiPo 4000 mAh mit IP5328P, später LTE A7670E
+über UART. Code `carendmr/portable/` (Box-Bedienkern, eigene Hardware-Schicht), Zweig `main`.
+Einzelheiten: `docs/portable/hardware/HARDWARE_PORTABLE.md`.

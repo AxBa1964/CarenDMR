@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.382
+# CarenDMR 0.2.1.383
+
+DigiFunkPortable (neues Handgerät, Pi Zero 2 W): Anzeige hochkant auf dem 3,5-Zoll-Touch mit Talkgroup, Sprecher, Hotlist 1–4, Lautstärke, Stumm/Aus und großem PTT-Knopf; PTT-Taste am GPIO4. Start mit `main.py --portable`.
+
+Aus 0.2.1.382:
 
 DigiFunk: Spektrum, Funkfreunde und Ausguck kommen von selbst wieder, wenn die BrandMeister-Live-Daten beim Start (Netz noch nicht bereit) oder unterwegs ausfallen; ein längerer Ausfall wird einmal gemeldet.
 

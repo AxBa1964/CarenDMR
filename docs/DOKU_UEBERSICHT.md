@@ -16,6 +16,7 @@ docs/
   box/        Handbuch, Konzept, Abnahme   + software/  + hardware/
   digifunk/   Konzept, Ideen               + software/  + hardware/
   pc-client/                                 software/  + hardware/
+  portable/   DigiFunkPortable (Handgerät)   software/  + hardware/
   kern/       Architektur, Netze, Codec, Entwicklung (+ technical-design/)
   archiv/     Überholtes (Word, alte Roadmap, Messberichte, Entwürfe)
   bilder/     Bilder für Anleitungen
@@ -27,6 +28,7 @@ hardware/     CAD, Zeichnungen, Firmware je Gerät (box, digifunk, keypad, mikro
 | **CarenDMR-Box** | Caren (blind) | Raspberry Pi 4B, Ton über I2S an der Steckleiste (MAX98357A + INMP441), 12 Tasten | `box-stabil` (nur freigegebene Versionen) |
 | **DigiFunk** | Sehende | Raspberry Pi 5, Display, Drehgeber, eigene Tasten | `main` |
 | **PC-Client** | Windows/macOS | PC, optional Pico-Tastenfeld | Setup von dk7ee.de |
+| **DigiFunkPortable** | Sehende, unterwegs | Pi Zero 2 W, 3,5"-Touch hochkant, USB-Soundkarte, Akku, später LTE | `main` |
 
 Vergleich aller Geräte: `docs/GERAETE_VERGLEICH.md`. Entwickelt wird alles in `main`. Die Box
 bekommt einen Stand erst nach Pi-Test und `tools/box_freigeben.py`.
@@ -64,6 +66,18 @@ bekommt einen Stand erst nach Pi-Test und `tools/box_freigeben.py`.
 | **Hardware:** Gehäuse, Fotos, Maße | `hardware/digifunk/` (CAD in `cad/`), Bauteil-Maße im privaten Repo `AxBa1964/bauteile` |
 | Offene Punkte | `docs/offene-punkte-digifunk.md` |
 | Fehlt noch | Handbuch |
+
+## DigiFunkPortable (`docs/portable/`)
+
+Handgerät, eigenes Gerät neben Box und DigiFunk (seit 0.2.1.383). Nutzt den Box-Bedienkern mit
+eigener Hardware-Schicht; `carendmr/box/` wird dafür nicht geändert.
+
+| Was | Wo |
+|---|---|
+| **Software:** Pi Zero einrichten, Display, Touch, Start | `docs/portable/software/PORTABLE_EINRICHTUNG.md` |
+| **Software:** Code | `carendmr/portable/`, Start `main.py --portable`, Touch-Test `main.py --portable-touch-test` |
+| **Hardware:** Hardware-Blatt, Pins, Teile | `docs/portable/hardware/HARDWARE_PORTABLE.md` |
+| Offene Punkte | `docs/offene-punkte.md`, Abschnitt 6 |
 
 ## PC-Client (`docs/pc-client/`)
 

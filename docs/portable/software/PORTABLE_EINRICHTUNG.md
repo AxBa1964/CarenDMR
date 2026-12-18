@@ -1,0 +1,132 @@
+# DigiFunkPortable – Pi Zero 2 W einrichten
+
+Stand 18.12.2026 (0.2.1.383). Tragbares Handgerät für Sehende: Pi Zero 2 W, 3,5"-Touch
+(ILI9486/XPT2046, Steck-HAT), USB-Soundkarte, hochkant gehalten wie ein Handy.
+**Eigenes Gerät** – nicht die Box, nicht DigiFunk. Die Bedienlogik ist der Box-Code
+(`run_box_keypad`), ausgetauscht wird nur die Hardware-Schicht (`carendmr/portable/`).
+
+Benutzer auf dem Gerät: `axel`, Hostname `digifunk-portable`.
+
+## 1. Grundsystem und Programm
+
+Pi OS Lite 64 Bit (Imager: Hostname, Benutzer, WLAN, SSH). Anmelden:
+
+```powershell
+cd C:\ABDevelop\CarenDMR
+ssh axel@digifunk-portable.local
+```
+
+```bash
+sudo apt update
+sudo apt install -y git python3-venv alsa-utils libopus0 libportaudio2 espeak-ng fonts-dejavu-core swig python3-dev liblgpio-dev
+cd ~
+git clone https://github.com/AxBa1964/CarenDMR.git
+cd ~/CarenDMR
+python3 -m venv .venv
+.venv/bin/pip install -r requirements-box.txt
+.venv/bin/pip install lgpio gpiozero
+```
+
+## 2. Codec-Bridge
+
+Auf dem Zero selbst bauen klappt mit 512 MB nicht; vom DigiFunk-Pi (64 Bit) kopieren:
+
+```bash
+cd ~/CarenDMR
+scp axel@digifunk.local:CarenDMR/native/libcarendmr_md380_bridge.so native/
+.venv/bin/python main.py --codec-benchmark --setup-codec --frames 3000
+```
+
+**Messung 18.12.2026:** Kodieren 99 % 12,84 ms (64 % des 20-ms-Rahmens), Dekodieren 99 %
+4,69 ms (23 %). Das Programm meldet „zu langsam“, weil es beides zusammenzählt (87,7 %);
+beim Funken läuft aber nie beides gleichzeitig. Papagei-Test mit USB-Soundkarte und
+Elektret-Kapsel: sauber, ohne Aussetzer. **Ergebnis: Der Zero 2 W reicht.**
+
+## 3. Display hochkant
+
+Nur der ältere Treiber (fbtft) zeigt ein Bild; mit `,drm` blieb das Display weiß (24 und
+16 MHz geprüft). Das Overlay `piscreen` ist in Pi OS eingebaut (ILI9486 an SPI0, DC GPIO24,
+Reset GPIO25, Touch ADS7846 an CE1, Interrupt GPIO17). `rotate=0` = hochkant 320 × 480;
+steht das Bild auf dem Kopf, `rotate=180` nehmen.
+
+```bash
+grep -q "^dtparam=spi=on" /boot/firmware/config.txt || echo "dtparam=spi=on" | sudo tee -a /boot/firmware/config.txt
+sudo sed -i '/^dtoverlay=piscreen/d' /boot/firmware/config.txt
+echo "dtoverlay=piscreen,speed=16000000,rotate=0" | sudo tee -a /boot/firmware/config.txt
+sudo reboot
+```
+
+Prüfen (muss `320,480` zeigen; das Display hängt an `/dev/fb1`, nicht `fb0`):
+
+```bash
+cat /sys/class/graphics/fb1/virtual_size
+```
+
+Damit Anmeldetext und Cursor nicht durch das Bild scheinen:
+
+```bash
+sudo systemctl disable --now getty@tty1
+sudo sed -i 's/$/ vt.global_cursor_default=0 consoleblank=0/' /boot/firmware/cmdline.txt
+cat /boot/firmware/cmdline.txt
+sudo reboot
+```
+
+`cmdline.txt` muss **eine** Zeile bleiben.
+
+## 4. Touch prüfen
+
+Der Touch dreht nicht mit dem Bild. Die Vorgabe tauscht X/Y und spiegelt eine Achse
+(gemessen quer: roh oben links ≈ 290/240, unten rechts ≈ 3860/3710). Prüfen:
+
+```bash
+cd ~/CarenDMR
+.venv/bin/python main.py --portable-touch-test
+```
+
+Oben links tippen muss etwa `x=0 y=0` zeigen, unten rechts etwa `x=319 y=479`, unten
+mittig `ptt`. Sind Werte vertauscht oder gespiegelt, in `config/portable.local.json`
+einstellen (Datei anlegen, nur die abweichenden Werte):
+
+```json
+{
+  "framebuffer": "/dev/fb1",
+  "ptt_gpio": 4,
+  "touch": {"x_min": 240, "x_max": 3710, "y_min": 290, "y_max": 3860,
+            "swap_xy": true, "invert_x": false, "invert_y": true}
+}
+```
+
+## 5. Ton und Station
+
+```bash
+KARTE=$(arecord -l | grep -m1 -i usb | sed 's/^card \([0-9]*\).*/\1/')
+alsamixer -c $KARTE
+sudo alsactl store
+cd ~/CarenDMR
+scp axel@digifunk.local:CarenDMR/config/brandmeister.local.json config/
+.venv/bin/python main.py --box-web
+```
+
+Im Browser `http://digifunk-portable.local:8080`: DMR-Station mit eigener Kennung
+`263219803` (Zusatz 03, sonst Konflikt mit DigiFunk), Ein-/Ausgabe = USB-Karte.
+
+## 6. Starten
+
+```bash
+cd ~/CarenDMR
+.venv/bin/python main.py --portable
+```
+
+Bedienung am Bildschirm (gleiche Gesten wie die Box-Tasten):
+
+| Feld | Kurz tippen | Halten |
+|---|---|---|
+| 1–4 | Talkgroup des Platzes wählen | lang: aktuelle TG auf den Platz speichern |
+| − / + | leiser / lauter | – |
+| ◯ | Empfang stumm / laut | 3 s: Herunterfahren |
+| PTT | – | senden, solange gedrückt |
+
+Die PTT-Taste am Gehäuse (Mikroschalter) hängt an **GPIO4 (Pin 7)** gegen GND.
+Ansagen kommen über espeak-ng (ohne Piper). Log: `logs/box_keypad.log`.
+
+Noch offen: Autostart als Dienst, Akku/IP5328P, LTE (A7670E über UART), Gehäuse.

@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.1.383 – DigiFunkPortable: Handgerät mit 3,5"-Touch (erster Software-Schritt)
+
+- **Neues Gerät (Axel 16.–18.12., „Jetzt umsetzen“):** DigiFunkPortable, tragbar, für Sehende: Pi Zero 2 W,
+  3,5"-SPI-Touch (ILI9486/XPT2046), USB-Soundkarte, später Akku und LTE. Eigenes Gerät neben Box und DigiFunk.
+- Messung am Zero 2 W (18.12.): Kodieren 99 % 12,84 ms, Dekodieren 4,69 ms; nie gleichzeitig, Papagei-Test sauber
+  → der Zero reicht. Display nur mit `dtoverlay=piscreen,speed=16000000` (fbtft, `/dev/fb1`), mit `drm` weiß.
+- `carendmr/portable/`: Hardware-Schicht für den unveränderten Box-Bedienkern (`run_box_keypad`, `BoxHardware`):
+  Anzeige **hochkant 320 × 480** (Wunsch Axel: wie ein Handy) mit TG, Band „wer spricht“, Hotlist 1–4, − + ◯ und
+  großem PTT-Knopf; Touch mit Drücken **und** Halten (PTT, ◯ 3 s = Herunterfahren), Kalibrierung (X/Y getauscht,
+  eine Achse gespiegelt, in `config/portable.local.json` änderbar); nur die PTT-Taste am GPIO (GPIO4), keine
+  Vibration (GPIO7 ist dort Touch-CE1), keine Fernwartung, kein Box-Update. Ohne gpiozero läuft es mit Bildschirm-PTT.
+- Start `main.py --portable`, Touch prüfen `main.py --portable-touch-test`. `carendmr/box/` unverändert.
+- Doku: `docs/portable/software/PORTABLE_EINRICHTUNG.md`, `docs/portable/hardware/HARDWARE_PORTABLE.md`,
+  Übersicht, Gerätevergleich, offene Punkte Abschnitt 6.
+- Tests: `tests/test_portable_021383.py`.
+
 ## 0.2.1.382 – DigiFunk: Last-Heard-Feed versucht es selbst wieder
 
 - **Fehler (Axel 16.12., Pi-Log):** Spektrum, Funkfreunde und Ausguck blieben nach dem Neustart stumm. Ursache (seit
