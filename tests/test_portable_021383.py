@@ -96,7 +96,8 @@ def test_kalibrierung_hochkant_tauscht_und_spiegelt():
 def test_press_decoder_meldet_druecken_und_loslassen():
     events = []
     dec = PressDecoder(TouchCalibration(), lambda x, y: events.append(("press", round(x), round(y))),
-                       lambda: events.append(("release",)))
+                       lambda: events.append(("release",)),
+                       on_raw=lambda rx, ry: events.append(("raw", rx, ry)))
     dec.feed(EV_KEY, BTN_TOUCH, 1)
     dec.feed(EV_ABS, ABS_X, 290)
     dec.feed(EV_ABS, ABS_Y, 3710)
@@ -105,7 +106,7 @@ def test_press_decoder_meldet_druecken_und_loslassen():
     dec.feed(EV_SYN, 0, 0)
     dec.feed(EV_KEY, BTN_TOUCH, 0)
     dec.feed(EV_SYN, 0, 0)
-    assert events == [("press", 319, 479), ("release",)]
+    assert events == [("raw", 290, 3710), ("press", 319, 479), ("release",)]
 
 
 def test_touch_keys_halten_auf_ptt_gibt_druecken_und_loslassen():
@@ -177,3 +178,16 @@ def test_app_lehnt_portable_mit_box_ab(capsys):
 
     assert run(["--portable", "--box"]) == 2
     assert "--portable" in capsys.readouterr().err
+
+
+def test_framebuffer_wird_ueber_den_namen_gefunden(tmp_path):
+    from carendmr.portable.config import find_display_framebuffer
+
+    for name, text in (("fb0", "vc4drmfb"), ("fb1", "fb_ili9486")):
+        (tmp_path / name).mkdir()
+        (tmp_path / name / "name").write_text(text + "\n", encoding="ascii")
+    assert find_display_framebuffer(tmp_path) == "/dev/fb1"
+    (tmp_path / "fb1" / "name").write_text("anders", encoding="ascii")
+    assert find_display_framebuffer(tmp_path) == "/dev/fb0"
+    assert find_display_framebuffer(tmp_path / "fehlt") == "/dev/fb0"
+    assert PortableConfig(framebuffer="/dev/fb3").sysfs == Path("/sys/class/graphics/fb3")

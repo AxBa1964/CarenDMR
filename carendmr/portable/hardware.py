@@ -86,10 +86,10 @@ def make_status_display(config: PortableConfig):
             return collect_status(actions, talkgroup_name=names.cached, ip_address=ip_address,
                                   reload_hotlist=reload)
 
-        device = Path(config.framebuffer)
+        device = config.device
         display = StatusDisplay(
             collect,
-            framebuffer_factory=lambda: Framebuffer(device, config.sysfs),
+            framebuffer_factory=lambda: Framebuffer(device, Path("/sys/class/graphics") / device.name),
             connected=device.exists,
             render=render_image,
         )
@@ -107,7 +107,8 @@ def make_status_display(config: PortableConfig):
             display.close("")
             if message:
                 try:
-                    Framebuffer(device, config.sysfs).show(render_message(STOP_MESSAGE))
+                    Framebuffer(device, Path("/sys/class/graphics") / device.name).show(
+                        render_message(STOP_MESSAGE))
                 except Exception:
                     pass
         return stop
@@ -147,7 +148,8 @@ def run_touch_test(project_root: Path, *, say: Callable[[str], None] = print,
         if pressed:
             say(f"gedrückt: {key}")
 
-    reader = PortableTouchReader(config.touch, feed)
+    reader = PortableTouchReader(config.touch, feed,
+                                 on_raw=lambda rx, ry: say(f"roh X={rx} Y={ry}"))
     original_press = reader.keys.press
 
     def press(x: float, y: float) -> None:

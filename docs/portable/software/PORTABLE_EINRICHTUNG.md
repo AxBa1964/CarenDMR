@@ -1,6 +1,6 @@
 # DigiFunkPortable – Pi Zero 2 W einrichten
 
-Stand 18.12.2026 (0.2.1.383). Tragbares Handgerät für Sehende: Pi Zero 2 W, 3,5"-Touch
+Stand 18.12.2026 (0.2.1.384). Tragbares Handgerät für Sehende: Pi Zero 2 W, 3,5"-Touch
 (ILI9486/XPT2046, Steck-HAT), USB-Soundkarte, hochkant gehalten wie ein Handy.
 **Eigenes Gerät** – nicht die Box, nicht DigiFunk. Die Bedienlogik ist der Box-Code
 (`run_box_keypad`), ausgetauscht wird nur die Hardware-Schicht (`carendmr/portable/`).
@@ -56,10 +56,12 @@ echo "dtoverlay=piscreen,speed=16000000,rotate=0" | sudo tee -a /boot/firmware/c
 sudo reboot
 ```
 
-Prüfen (muss `320,480` zeigen; das Display hängt an `/dev/fb1`, nicht `fb0`):
+Prüfen (muss `fb_ili9486` und `320,480` zeigen). Die Nummer `fb0`/`fb1` wechselt;
+das Programm sucht das Display selbst über den Namen:
 
 ```bash
-cat /sys/class/graphics/fb1/virtual_size
+cat /sys/class/graphics/fb*/name
+cat /sys/class/graphics/fb*/virtual_size
 ```
 
 Damit Anmeldetext und Cursor nicht durch das Bild scheinen:
@@ -89,7 +91,7 @@ einstellen (Datei anlegen, nur die abweichenden Werte):
 
 ```json
 {
-  "framebuffer": "/dev/fb1",
+  "framebuffer": "",
   "ptt_gpio": 4,
   "touch": {"x_min": 240, "x_max": 3710, "y_min": 290, "y_max": 3860,
             "swap_xy": true, "invert_x": false, "invert_y": true}

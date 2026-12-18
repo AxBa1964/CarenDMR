@@ -2,7 +2,7 @@
 
 Eigenes Gerät neben Box und DigiFunk. Die Bedienlogik (Gesten, Aktionen, Funkkern,
 Mischer) ist der unveränderte Box-Code; ausgetauscht wird nur die Hardware-Schicht
-(``BoxHardware``): Anzeige auf ``/dev/fb1``, Touch mit Kalibrierung und Halten,
+(``BoxHardware``): Anzeige auf dem Framebuffer des Displays (automatisch gesucht), Touch mit Kalibrierung und Halten,
 nur die PTT-Taste am GPIO, keine Vibration (GPIO7 ist dort die Touch-Leitung CE1).
 ``carendmr/box/`` wird dafür nicht geändert.
 """

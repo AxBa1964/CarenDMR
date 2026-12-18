@@ -55,16 +55,39 @@ def _fraction(value: int, low: int, high: int) -> float:
     return min(1.0, max(0.0, (value - low) / (high - low)))
 
 
+def find_display_framebuffer(graphics: Path = Path("/sys/class/graphics")) -> str:
+    """Framebuffer des 3,5"-Displays suchen (Name enthält „ili9486“).
+
+    Die Nummer wechselt je nach Treiber (am 18.12.2026 erst ``fb1``, nach
+    dem Hochkant-Neustart ``fb0``). Ohne Treffer der erste."""
+    try:
+        entries = sorted(graphics.glob("fb[0-9]*"))
+    except OSError:
+        entries = []
+    for entry in entries:
+        try:
+            name = (entry / "name").read_text(encoding="ascii", errors="ignore").lower()
+        except OSError:
+            continue
+        if "ili9486" in name:
+            return f"/dev/{entry.name}"
+    return f"/dev/{entries[0].name}" if entries else "/dev/fb0"
+
+
 @dataclass(frozen=True)
 class PortableConfig:
-    framebuffer: str = "/dev/fb1"
+    framebuffer: str = ""           # leer = automatisch suchen (find_display_framebuffer)
     ptt_gpio: int = DEFAULT_PTT_GPIO
     touch: TouchCalibration = field(default_factory=TouchCalibration)
 
     @property
+    def device(self) -> Path:
+        return Path(self.framebuffer or find_display_framebuffer())
+
+    @property
     def sysfs(self) -> Path:
-        """``/dev/fb1`` → ``/sys/class/graphics/fb1``."""
-        return Path("/sys/class/graphics") / Path(self.framebuffer).name
+        """``/dev/fb0`` → ``/sys/class/graphics/fb0``."""
+        return Path("/sys/class/graphics") / self.device.name
 
 
 def _int(value, default: int) -> int:

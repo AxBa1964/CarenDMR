@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.383
+# CarenDMR 0.2.1.384
+
+DigiFunkPortable: findet das 3,5-Zoll-Display selbst (fb0 oder fb1); der Touch-Test zeigt die Rohwerte für die Kalibrierung.
+
+Aus 0.2.1.383:
 
 DigiFunkPortable (neues Handgerät, Pi Zero 2 W): Anzeige hochkant auf dem 3,5-Zoll-Touch mit Talkgroup, Sprecher, Hotlist 1–4, Lautstärke, Stumm/Aus und großem PTT-Knopf; PTT-Taste am GPIO4. Start mit `main.py --portable`.
 

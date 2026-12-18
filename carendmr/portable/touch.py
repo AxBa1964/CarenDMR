@@ -30,8 +30,10 @@ class PressDecoder:
     """evdev → ``on_press(x, y)`` beim Aufsetzen, ``on_release()`` beim Abheben."""
 
     def __init__(self, calibration: TouchCalibration, on_press: Callable[[float, float], None],
-                 on_release: Callable[[], None], *, width: int = WIDTH, height: int = HEIGHT) -> None:
+                 on_release: Callable[[], None], *, width: int = WIDTH, height: int = HEIGHT,
+                 on_raw: Callable[[int, int], None] | None = None) -> None:
         self._cal = calibration
+        self._on_raw = on_raw
         self._on_press, self._on_release = on_press, on_release
         self._w, self._h = width, height
         self._x: int | None = None
@@ -56,6 +58,8 @@ class PressDecoder:
         elif ev_type == EV_SYN and code == SYN_REPORT:
             if self._pending and self._x is not None and self._y is not None:
                 self._pending = False
+                if self._on_raw is not None:
+                    self._on_raw(self._x, self._y)
                 x, y = self._cal.to_pixels(self._x, self._y, self._w, self._h)
                 self._on_press(x, y)
 
@@ -90,8 +94,10 @@ class PortableTouchReader:
 
     def __init__(self, calibration: TouchCalibration, feed: Callable[[str, bool, float], None], *,
                  devices_file: Path = Path("/proc/bus/input/devices"),
-                 input_dir: Path = Path("/dev/input")) -> None:
+                 input_dir: Path = Path("/dev/input"),
+                 on_raw: Callable[[int, int], None] | None = None) -> None:
         self._cal = calibration
+        self._on_raw = on_raw
         self.keys = TouchKeys(feed)
         self._devices_file, self._input_dir = Path(devices_file), Path(input_dir)
         self._stop = threading.Event()
@@ -128,7 +134,7 @@ class PortableTouchReader:
             raise RuntimeError("kein Touch-Gerät gefunden")
         path = self._input_dir / handler
         _log.info("Touch: %s, Kalibrierung %s", path, self._cal)
-        decoder = PressDecoder(self._cal, self.keys.press, self.keys.release)
+        decoder = PressDecoder(self._cal, self.keys.press, self.keys.release, on_raw=self._on_raw)
         with open(path, "rb", buffering=0) as handle:
             while not self._stop.is_set():
                 ready, _, _ = select.select([handle], [], [], 0.5)

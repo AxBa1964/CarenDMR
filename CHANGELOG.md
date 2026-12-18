@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1.384 – DigiFunkPortable: Display wird über den Namen gefunden, Touch-Test zeigt Rohwerte
+
+- **Fehler (Pi-Test Axel 18.12.):** Nach dem Hochkant-Neustart (`rotate=0`) hieß das Display `/dev/fb0` statt
+  `/dev/fb1` – fest eingestelltes `fb1` hätte nichts gezeigt. Jetzt sucht `find_display_framebuffer` den Framebuffer,
+  dessen Name „ili9486“ enthält; `framebuffer` in `config/portable.local.json` ist nur noch ein Vorrang-Wert.
+- `main.py --portable-touch-test` zeigt je Fingerdruck auch die Rohwerte des Touch-Chips (für die Kalibrierung
+  hochkant, ohne `evtest`).
+- Tests: `tests/test_portable_021383.py` erweitert.
+
 ## 0.2.1.383 – DigiFunkPortable: Handgerät mit 3,5"-Touch (erster Software-Schritt)
 
 - **Neues Gerät (Axel 16.–18.12., „Jetzt umsetzen“):** DigiFunkPortable, tragbar, für Sehende: Pi Zero 2 W,
