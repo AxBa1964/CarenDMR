@@ -1,6 +1,6 @@
 # DigiFunkPortable – Hardware-Blatt
 
-Stand 19.12.2026 (0.2.1.389). Eigenes Gerät, getrennt von Box und DigiFunk. Maße und Gehäuse gelten nur für
+Stand 19.12.2026 (0.2.1.390). Eigenes Gerät, getrennt von Box und DigiFunk. Maße und Gehäuse gelten nur für
 dieses Gerät (Axel 19.12.: kein allgemeines Gehäuse, Maße daher hier und nicht im Repo `bauteile`).
 
 | Baustein | Teil | Stand |
@@ -8,7 +8,7 @@ dieses Gerät (Axel 19.12.: kein allgemeines Gehäuse, Maße daher hier und nich
 | Rechner | Raspberry Pi Zero 2 W (WH) | geprüft, reicht (Codec-Messung, Papagei) |
 | Display | APKLVSR 3,5" SPI-Touch 480 × 320, ILI9486 + XPT2046, Steck-HAT | läuft mit `dtoverlay=piscreen,speed=16000000,rotate=0` (hochkant) |
 | Ton | USB-Soundkarte Sabrent AU-MMSA an der inneren Micro-USB-Buchse (OTG) | geprüft; 90°-Stecker knickt zur Platine, anderer Winkel nötig |
-| Lautsprecher | PAM8302 + 4-Ω-Lautsprecher am Kopfhörerausgang | vorhanden |
+| Lautsprecher | PAM8302 + Mini-Lautsprecher in eigener Kammer (argtnayk, 8 Ω, 3 W) am Kopfhörerausgang | vorhanden |
 | Mikrofon | Elektret-Kapsel am Mikrofoneingang | geprüft (Pegel per `alsamixer`) |
 | PTT | Hebel-Mikroschalter 12,8 × 5,8 mm (C+NO) unter gedruckter Seitentaste, GPIO4/Pin 7 gegen GND | offen |
 | Akku | LiPo 3,7 V 4000 mAh 124065 (40 × 65 × 12 mm) mit Schutzplatine | offen |
@@ -20,17 +20,18 @@ dieses Gerät (Axel 19.12.: kein allgemeines Gehäuse, Maße daher hier und nich
 
 | Teil | Maß | Datum |
 |---|---|---|
-| Display-Modul (3,5", hochkant) | 56 × 85,5 mm | 19.12.2026 |
+| Display-Modul (3,5", hochkant) | 56 × 85,5 mm (gemessen); Hersteller APKLVSR: 55,60 × 85,45 mm | 19.12.2026 |
 | Display: Rand ohne Bild | unten 2,5 mm, links/rechts je 2,5 mm, oben 8 mm → sichtbar ≈ 51 × 75 mm | 19.12.2026 |
 | Display-Dicke mit Platine | 6,4 mm | 19.12.2026 |
 | Display + aufgesteckter Zero | 25,5 mm von der Glasscheibe bis zu den Schraubenköpfen unter dem Zero (4 Schrauben halten den Kühlkörper mit Rippen) | 19.12.2026 |
-| Akku LiPo 124065 | 40 × 65 × 12 mm (Händlerangabe) | 16.12.2026 |
+| Akku LiPo 124065 | 40 × 65 × 12 mm, 61,9 g (Herstellerangabe Meshnology) | 19.12.2026 |
 | IP5328P-Platine | 65 × 32,5 mm, Dicke 5,7 mm (gemessen von Axel, Bestückung wie geliefert) | 19.12.2026 |
-| KCD11-Wippe | Ausschnitt 14,8 × 10,3 mm (Händlerangabe) | 16.12.2026 |
-| PTT-Mikroschalter | 12,8 × 5,8 mm, C+NO | 16.12.2026 |
+| KCD11-Wippe | Ausschnitt 14,8 × 10,3 mm; Rahmen 9,0 mm breit; Gesamthöhe 16,5 mm, davon Wippe 2,5 mm über dem Rahmen; unter dem Rahmen 13,2 × 8,5 mm; 2 Pins im Abstand 5,0 mm (Herstellerangabe HJDJBD) | 19.12.2026 |
+| PTT-Mikroschalter | Körper 12,8 × 6,5 × 5,8 mm; Hebel 13,5 mm, Höhe mit Hebel 10,5 ± 0,5 mm (frei) bzw. 8,8 ± 0,5 mm (betätigt); 2 Befestigungslöcher Ø 2,2/2,0 mm im Abstand 6,5 mm; Pins 3,5 mm lang, Raster 5,08 mm, Reihenfolge C – NO (Mitte) – NC; Anschluss C an GND, NO an GPIO4 (Herstellerzeichnung) | 19.12.2026 |
 | LTE-Platine A7670X | 65 × 30,5 mm (Waveshare-Angabe); Höhe 28,5 mm mit der 40-poligen Stapel-Steckleiste (gemessen von Axel). Ohne Steckleiste deutlich flacher, Höhe dann neu messen | 19.12.2026 |
+| Lautsprecher (Kammer) | 28 × 31 mm (Herstellerangabe argtnayk), mit 2 Schraubenlaschen ≈ 46 mm breit (vom Foto geschätzt); Tiefe nicht angegeben | 19.12.2026 |
 
-Noch offen: LTE-Platine Höhe ohne Steckleiste, Lautsprecher (Ø × Tiefe), Sabrent ohne Gehäuse.
+Noch offen: LTE-Platine Höhe ohne Steckleiste, Lautsprecher-Tiefe und Lochabstand der Laschen, Sabrent ohne Gehäuse.
 
 ## Gehäuse-Ziel
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1.390 – DigiFunkPortable: Herstellermaße im Hardware-Blatt
+
+- Herstellerangaben von Axel 19.12.: PTT-Mikroschalter (Körper, Hebel, Löcher, Pinfolge C–NO–NC), KCD11-Wippe
+  (Einbautiefe), Akku (Gewicht), Display-Platine (55,60 × 85,45 mm) und Lautsprecher (8 Ω, 28 × 31 mm). `docs/portable/hardware/HARDWARE_PORTABLE.md`.
+
 ## 0.2.1.389 – DigiFunkPortable: LTE-Platine im Hardware-Blatt
 
 - Fotos von Axel 19.12.: Die LTE-Platine ist ein Waveshare A7670X Cat-1/GNSS HAT, 65 × 30,5 mm, mit Stapel-Steckleiste

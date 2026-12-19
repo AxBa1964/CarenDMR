@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.389
+# CarenDMR 0.2.1.390
+
+DigiFunkPortable: Herstellermaße von PTT-Schalter, Wippschalter, Akku, Display und Lautsprecher im Hardware-Blatt.
+
+Aus 0.2.1.389:
 
 DigiFunkPortable: LTE-Platine (Waveshare A7670X, 65 × 30,5 mm, Pegelwandler vorhanden) im Hardware-Blatt.
 
