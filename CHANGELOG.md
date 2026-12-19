@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.394 – DigiFunkPortable: größere PTT-Taste und „DK7EE“ vorn
+
+- **Wunsch Axel 19.12.:** PTT-Taste größer (36 × 9 mm mit runden Enden, 5 Noppen, innen ein Kragen), als
+  eigenes Teil in eigener Farbe. Vorn zwischen Display und Lautsprecher „DK7EE“ in der Schreibschrift wie beim
+  DigiFunk (Pacifico), 0,6 mm eingelassen; zweifarbig als `out/3mf/schale_vorne.3mf`. `hardware/portable/cad/`.
+
 ## 0.2.1.393 – DigiFunkPortable: erster Gehäuseentwurf
 
 - **Wunsch Axel 19.12. („jetzt umsetzen“, mit Modellentwurf):** `hardware/portable/cad/portable_gehaeuse.py`

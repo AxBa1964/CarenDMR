@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.393
+# CarenDMR 0.2.1.394
+
+DigiFunkPortable-Gehäuse: größere PTT-Taste (eigene Farbe) und „DK7EE“ in Schreibschrift vorn.
+
+Aus 0.2.1.393:
 
 DigiFunkPortable: erster Gehäuseentwurf (64 × 158 × 36 mm) mit Vorschaubildern und Druckdateien.
 

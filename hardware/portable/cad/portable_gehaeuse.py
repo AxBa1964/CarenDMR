@@ -1,7 +1,7 @@
 """DigiFunkPortable – erster Gehäuseentwurf (0.2.1.393, Wunsch Axel 19.12.2026).
 
 Handgerät hochkant wie ein Handy, Anordnung nach AnyTone: vorne oben das 3,5"-Display,
-darunter Lautsprecher und Mikrofon, links nur die PTT, oben links Ein/Aus, oben rechts Antenne,
+darunter Lautsprecher und Mikrofon, links nur die PTT (groß, eigene Farbe), vorn unter dem Display „DK7EE“ in Schreibschrift, oben links Ein/Aus, oben rechts Antenne,
 rechts USB-C zum Laden. Zwei Schalen (vorne/hinten), 4 Schrauben M2,5 von hinten.
 
 Maße aus ``docs/portable/hardware/HARDWARE_PORTABLE.md``. Geschätzt (nicht gemessen):
@@ -19,12 +19,19 @@ Koordinaten: X nach rechts (von vorn gesehen), Y nach hinten (Y = 0 Sichtseite),
 from __future__ import annotations
 
 import argparse
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 
 import cadquery as cq
 
 HERE = Path(__file__).resolve().parent
+sys.path.insert(0, str(HERE.parents[1] / "keypad" / "cad"))
+import tastenfeld as tf  # noqa: E402  (write_3mf)
+
+# Schreibschrift wie beim DigiFunk („Pacifico“, SIL OFL 1.1)
+FONT_SCRIPT = HERE.parents[1] / "digifunk" / "cad" / "fonts" / "Pacifico-Regular.ttf"
+LOGO_TEXT, LOGO_MAX_W, LOGO_DEPTH = "DK7EE", 40.0, 0.6
 
 # ---------------------------------------------------------------- Außenmaß
 W, T, L = 64.0, 36.0, 158.0          # Breite, Dicke, Länge
@@ -59,13 +66,14 @@ SOUND = Part("sabrent_pam8302", 9.5, DISPLAY.y + 6.4 + 1.0, 95.0, 20.0, 8.0, 45.
 BATTERY = Part("akku", (W - 40.0) / 2, T - WALL - 12.0, 8.0, 40.0, 12.0, 65.0, "#e5a823")
 LTE = Part("lte_a7670x", WALL + 1.0, BATTERY.y - 0.5 - 8.0, 8.0, 30.5, 8.0, 65.0, "#16325c")
 SPEAKER = Part("lautsprecher", W - WALL - 0.5 - 28.0, WALL, 12.0, 28.0, 15.0, 31.0, "#222222")
-PTT_SWITCH = Part("ptt_schalter", WALL + 0.5, 9.0, 100.0, 5.8, 6.5, 12.8, "#bdc3c7")
+PTT_SWITCH = Part("ptt_schalter", WALL + 1.2, 9.0, 100.0, 5.8, 6.5, 12.8, "#bdc3c7")
 POWER = Part("ein_aus_kcd11", 9.5, 9.5, L - 14.0, 14.8, 10.3, 14.0, "#111111")
 
 PARTS = (DISPLAY, ZERO, IP5328P, SOUND, BATTERY, LTE, SPEAKER, PTT_SWITCH, POWER)
 
 # Öffnungen
-PTT_SLOT = (5.0, 22.0)               # Y-Breite, Z-Länge der Seitentaste (links)
+PTT_SLOT = (9.0, 36.0)               # Y-Breite, Z-Länge der Seitentaste (links), Enden rund
+PTT_Y = 12.0                         # Mitte der Taste hinter der Front
 PTT_Z = PTT_SWITCH.z + PTT_SWITCH.h / 2
 USBC = (9.5, 3.8)                    # Z × Y, rechts in Höhe der IP5328P-Mitte
 USBC_Z = IP5328P.z + IP5328P.h / 2
@@ -109,8 +117,8 @@ def openings(body: cq.Workplane) -> cq.Workplane:
             z = SPEAKER.z + 4.0 + i * 3.9
             body = body.cut(_ycyl(x, z, 2.2, -1, WALL + 0.1))
     body = body.cut(_ycyl(MIC[0], MIC[1], MIC[2], -1, WALL + 0.1))             # Mikrofon
-    pw, pl = PTT_SLOT                                                           # PTT links
-    body = body.cut(_box(-1, WALL + 0.1, 12.0 - pw / 2, 12.0 + pw / 2, PTT_Z - pl / 2, PTT_Z + pl / 2))
+    body = body.cut(_ptt_slot(0.0).extrude(WALL + 2).translate((-1, 0, 0)))    # PTT links
+    body = body.cut(logo())                                                     # Schrift vertieft
     uz, uy = USBC                                                               # USB-C rechts
     yc = IP5328P.y + IP5328P.d / 2
     body = body.cut(_box(W - WALL - 0.1, W + 1, yc - uy / 2, yc + uy / 2, USBC_Z - uz / 2, USBC_Z + uz / 2))
@@ -133,24 +141,53 @@ def halves() -> dict[str, cq.Workplane]:
     return {"schale_vorne": front, "schale_hinten": back}
 
 
-def ptt_key() -> cq.Workplane:
+def _ptt_slot(grow: float) -> cq.Workplane:
     pw, pl = PTT_SLOT
-    key = _box(-1.2, WALL + 0.5, 12.0 - pw / 2 + 0.3, 12.0 + pw / 2 - 0.3, PTT_Z - pl / 2 + 0.3, PTT_Z + pl / 2 - 0.3)
-    for k in range(3):                                                          # Noppen
-        key = key.union(cq.Workplane("YZ").center(12.0, PTT_Z - 6 + k * 6).circle(1.0).extrude(-0.8)
-                        .translate((-1.2, 0, 0)))
+    return (cq.Workplane("YZ").center(PTT_Y, PTT_Z)
+            .slot2D(pl + 2 * grow, pw + 2 * grow, angle=90))
+
+
+def ptt_key() -> cq.Workplane:
+    """Große Seitentaste (eigene Farbe): 1,5 mm außen vorstehend, innen ein Kragen, der sie hält."""
+    cap = _ptt_slot(-0.3).extrude(WALL + 1.5).translate((-1.5, 0, 0))
+    collar = _ptt_slot(1.2).extrude(1.0).translate((WALL, 0, 0))
+    key = cap.union(collar)
+    for k in range(5):                                                          # Noppen
+        key = key.union(cq.Workplane("YZ").center(PTT_Y, PTT_Z - 12 + k * 6).circle(1.2).extrude(-0.8)
+                        .translate((-1.5, 0, 0)))
     return key
+
+
+def logo() -> cq.Workplane:
+    """„DK7EE“ in Schreibschrift mittig zwischen Display und Lautsprechergitter, 0,6 mm tief (2. Farbe)."""
+    plane = cq.Plane(origin=(0, -0.01, 0), xDir=(1, 0, 0), normal=(0, -1, 0))
+    size = 12.0
+    text = cq.Workplane(plane).text(LOGO_TEXT, size, -(LOGO_DEPTH + 0.01), combine=False,
+                                    halign="center", valign="center", fontPath=str(FONT_SCRIPT))
+    bb = text.val().BoundingBox()
+    if bb.xlen > LOGO_MAX_W:
+        size *= LOGO_MAX_W / bb.xlen
+        text = cq.Workplane(plane).text(LOGO_TEXT, size, -(LOGO_DEPTH + 0.01), combine=False,
+                                        halign="center", valign="center", fontPath=str(FONT_SCRIPT))
+        bb = text.val().BoundingBox()
+    grille_top = SPEAKER.z + 4.0 + 6 * 3.9 + 1.1
+    zc = (WINDOW[2] + grille_top) / 2
+    return text.translate((W / 2 - (bb.xmin + bb.xmax) / 2, 0, zc - (bb.zmin + bb.zmax) / 2))
 
 
 def export(out: Path) -> list[Path]:
     written = []
-    parts = {**halves(), "ptt_taste": ptt_key()}
+    h = halves()
+    parts = {**h, "ptt_taste": ptt_key(), "schale_vorne_schrift": logo()}
     for name, wp in parts.items():
         for ext, sub in (("stl", "stl"), ("step", "step")):
             path = out / sub / f"{name}.{ext}"
             path.parent.mkdir(parents=True, exist_ok=True)
             cq.exporters.export(wp, str(path))
             written.append(path)
+    (out / "3mf").mkdir(parents=True, exist_ok=True)                            # zweifarbig: Schale + Schrift
+    written.append(tf.write_3mf(out / "3mf" / "schale_vorne.3mf", "schale_vorne",
+                                [("koerper", h["schale_vorne"], "#D0D3D4"), ("schrift", logo(), "#1A1A1A")]))
     return written
 
 
@@ -160,6 +197,7 @@ def scene(explode: float = 0.0, without_back: bool = False):
     if not without_back:
         items.append((h["schale_hinten"].translate((0, explode, 0)), "#aab2b7", 1.0))
     items.append((ptt_key(), "#e67e22", 1.0))
+    items.append((logo(), "#1a1a1a", 1.0))
     for p in PARTS:
         items.append((p.box().translate((0, explode * 0.5 if p.y > SPLIT - 6 else 0, 0)), p.colour, 1.0))
     return items

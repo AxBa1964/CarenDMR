@@ -1,6 +1,6 @@
 # DigiFunkPortable – Hardware-Blatt
 
-Stand 19.12.2026 (0.2.1.393). Eigenes Gerät, getrennt von Box und DigiFunk. Maße und Gehäuse gelten nur für
+Stand 19.12.2026 (0.2.1.394). Eigenes Gerät, getrennt von Box und DigiFunk. Maße und Gehäuse gelten nur für
 dieses Gerät (Axel 19.12.: kein allgemeines Gehäuse, Maße daher hier und nicht im Repo `bauteile`).
 
 | Baustein | Teil | Stand |
@@ -43,7 +43,8 @@ Antenne, vorne oben Display, darunter Lautsprecher und Mikrofon, unten USB-C zum
 
 **Entwurf 1 (0.2.1.393):** `hardware/portable/cad/` – Außenmaß 64 × 158 × 36 mm, zwei Schalen mit
 4 Schrauben M2,5, Akku und LTE unten hinter dem Lautsprecher, Zero und IP5328P hinter dem Display,
-USB-C rechts an der Seite (Lage der IP5328P-Buchse), Ein/Aus oben links. Bilder und Annahmen im README dort.
+USB-C rechts an der Seite (Lage der IP5328P-Buchse), Ein/Aus oben links. 0.2.1.394: PTT groß (36 × 9 mm,
+eigene Farbe), vorn „DK7EE“ in der DigiFunk-Schreibschrift. Bilder und Annahmen im README dort.
 
 ## Belegte Pins
 

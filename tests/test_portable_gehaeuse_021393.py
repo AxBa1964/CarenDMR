@@ -21,7 +21,8 @@ def test_source_keeps_measured_values():
 
 
 def test_files_and_pictures_present():
-    for name in ("schale_vorne", "schale_hinten", "ptt_taste"):
+    assert (CAD / "out" / "3mf" / "schale_vorne.3mf").is_file()
+    for name in ("schale_vorne", "schale_vorne_schrift", "schale_hinten", "ptt_taste"):
         assert (CAD / "out" / "stl" / f"{name}.stl").is_file(), name
         assert (CAD / "out" / "step" / f"{name}.step").is_file(), name
     for png in ("vorn", "schraeg", "hinten", "innen", "explosion"):
@@ -55,6 +56,17 @@ def test_parts_inside_housing(g):
         assert g.WALL - 0.01 <= p.x and p.x + p.w <= g.W - g.WALL + 0.01, p.name
         assert g.WALL - 0.01 <= p.y and p.y + p.d <= g.T - g.WALL + 0.01, p.name
         assert g.WALL - 0.01 <= p.z and p.z + p.h <= g.L - g.WALL + 0.01, p.name
+
+
+def test_ptt_big_and_logo(g):
+    """0.2.1.394: PTT größer (36 × 9 mm), „DK7EE“ in Pacifico zwischen Display und Gitter."""
+    assert g.PTT_SLOT == (9.0, 36.0)
+    assert g.FONT_SCRIPT.is_file() and g.LOGO_TEXT == "DK7EE"
+    bb = g.logo().val().BoundingBox()
+    assert bb.xlen <= g.LOGO_MAX_W + 0.1
+    assert bb.zmin > g.SPEAKER.z + 30 and bb.zmax < g.WINDOW[2]
+    key = g.ptt_key().val().BoundingBox()
+    assert key.zlen > 36 and key.xmax < g.PTT_SWITCH.x
 
 
 def test_housing_size(g):
