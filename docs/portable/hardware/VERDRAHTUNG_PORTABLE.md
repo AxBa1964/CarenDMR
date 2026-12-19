@@ -1,6 +1,6 @@
 # DigiFunkPortable – Verdrahtung Tisch-Prototyp (Pi Zero 2 W)
 
-Stand 0.2.1.396 (19.12.2026). Wunsch Axel: erst die ganze Technik auf dem Tisch als Prototyp
+Stand 0.2.1.397 (19.12.2026). Wunsch Axel: erst die ganze Technik auf dem Tisch als Prototyp
 zusammenbauen und einrichten, dann das Gehäuse. Vier Stufen, jede einzeln testen, bevor die
 nächste kommt. Teile und Maße: `HARDWARE_PORTABLE.md`. Zeichnungen erzeugt
 `hardware/portable/verdrahtung_zeichnen.py`.
@@ -36,8 +36,8 @@ verbunden wird später nur am anderen Ende (Schalter, LTE-Platine, Verteiler). S
 | 14 | LTE GND | schwarz | 0,14 mm² |
 | 7 | PTT (NO, Schalter-Mitte) | lila (gelötet 19.12.) | 28 AWG |
 | 9 | PTT (C, GND) | gelb (gelötet 19.12.) | 28 AWG |
-| 8 | LTE TX | orange (nicht gelb, das ist PTT) | 28 AWG |
-| 10 | LTE RX | grün | 28 AWG |
+| 8 | LTE TX | grün | 28 AWG |
+| 10 | LTE RX | blau | 28 AWG |
 
 0,14 mm² bei 12 cm: rund 15 mΩ je Draht, bei 3 A Spitze (Zero + LTE) etwa 0,1 V Abfall hin und
 zurück – ausreichend, Leitungen nicht länger machen.

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.396
+# CarenDMR 0.2.1.397
+
+DigiFunkPortable: Drahtfarben LTE-UART (TX grün, RX blau).
+
+Aus 0.2.1.396:
 
 DigiFunkPortable: Drahtliste und Lötablauf für den Zero (jeder Punkt nur einmal).
 

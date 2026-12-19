@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.2.1.397 – DigiFunkPortable: Drahtfarben LTE-UART angeglichen
+
+- Drahtliste: Pin 8 (TX) grün, Pin 10 (RX) blau – wie die Tabelle im Projekt-Chat. `docs/portable/hardware/VERDRAHTUNG_PORTABLE.md`.
+
 ## 0.2.1.396 – DigiFunkPortable: Drahtliste „nur einmal löten“
 
 - Axel 19.12.: Am Zero jeden Punkt nur einmal löten. Verdrahtungsplan um Drahtliste ergänzt (8 Drähte,
