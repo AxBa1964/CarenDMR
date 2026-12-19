@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.396 – DigiFunkPortable: Drahtliste „nur einmal löten“
+
+- Axel 19.12.: Am Zero jeden Punkt nur einmal löten. Verdrahtungsplan um Drahtliste ergänzt (8 Drähte,
+  12 cm, 0,14 mm² für 5 V/GND, 28 AWG für Signale; PTT lila an Pin 7, gelb an Pin 9), Lötablauf und Durchgangstest (Pins 7, 8, 10 am Display frei).
+  `docs/portable/hardware/VERDRAHTUNG_PORTABLE.md`.
+
 ## 0.2.1.395 – DigiFunkPortable: Verdrahtungsplan für den Tisch-Prototyp
 
 - **Wunsch Axel 19.12.:** erst die Technik als Prototyp auf dem Tisch, dann das Gehäuse. Plan in vier Stufen

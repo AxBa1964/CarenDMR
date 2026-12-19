@@ -1,6 +1,6 @@
 # DigiFunkPortable – Verdrahtung Tisch-Prototyp (Pi Zero 2 W)
 
-Stand 0.2.1.395 (19.12.2026). Wunsch Axel: erst die ganze Technik auf dem Tisch als Prototyp
+Stand 0.2.1.396 (19.12.2026). Wunsch Axel: erst die ganze Technik auf dem Tisch als Prototyp
 zusammenbauen und einrichten, dann das Gehäuse. Vier Stufen, jede einzeln testen, bevor die
 nächste kommt. Teile und Maße: `HARDWARE_PORTABLE.md`. Zeichnungen erzeugt
 `hardware/portable/verdrahtung_zeichnen.py`.
@@ -21,6 +21,32 @@ nächste kommt. Teile und Maße: `HARDWARE_PORTABLE.md`. Zeichnungen erzeugt
 - Stufe 1–3: Strom wie bisher über das Netzteil an der äußeren Micro-USB-Buchse (PWR).
   Ab Stufe 4: **kein Netzteil mehr** am Zero, sonst arbeiten Netzteil und IP5328P gegeneinander.
 - Farben in den Zeichnungen zeigen die Art des Anschlusses, nicht die Kabelfarbe.
+
+## Drähte am Zero – nur einmal löten
+
+Jeder Lötpunkt am Zero wird **nur einmal** gelötet: alle 8 Drähte in einer Sitzung, gleich in
+Endlänge **12 cm** (nach Gehäuseentwurf je Weg höchstens etwa 9 cm, Rest wird gefaltet). Gekürzt und
+verbunden wird später nur am anderen Ende (Schalter, LTE-Platine, Verteiler). Silikonlitze:
+
+| Zero-Pin | wohin | Farbe (Vorschlag) | Litze |
+|---|---|---|---|
+| 2 | LTE 5 V | rot | 0,14 mm² |
+| 4 | Verteiler + | rot | 0,14 mm² |
+| 6 | Verteiler − | schwarz | 0,14 mm² |
+| 14 | LTE GND | schwarz | 0,14 mm² |
+| 7 | PTT (NO, Schalter-Mitte) | lila (gelötet 19.12.) | 28 AWG |
+| 9 | PTT (C, GND) | gelb (gelötet 19.12.) | 28 AWG |
+| 8 | LTE TX | orange (nicht gelb, das ist PTT) | 28 AWG |
+| 10 | LTE RX | grün | 28 AWG |
+
+0,14 mm² bei 12 cm: rund 15 mΩ je Draht, bei 3 A Spitze (Zero + LTE) etwa 0,1 V Abfall hin und
+zurück – ausreichend, Leitungen nicht länger machen.
+
+Ablauf: Display abziehen, Zero ohne Strom → Drähte abisolieren (2 mm) und vorverzinnen →
+je Punkt 2–3 s bei etwa 330 °C → ohne Strom auf Brücken prüfen (Nachbarpunkte, 5 V gegen GND) →
+Display aufstecken, Probelauf → freie Drahtenden einzeln isolieren bis zu ihrer Stufe.
+PTT-Taster: lila und gelb am Schalter, gleich in Endlänge direkt an Pin 7 und 9 (ein Schalter hat keine
+Polung; vertauscht ginge es auch). Durchgangstest 19.12.: Display-Buchsen 7, 8, 10 haben keine Verbindung (frei zum Anlöten).
 
 ## Pinbelegung
 

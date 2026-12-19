@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.395
+# CarenDMR 0.2.1.396
+
+DigiFunkPortable: Drahtliste und Lötablauf für den Zero (jeder Punkt nur einmal).
+
+Aus 0.2.1.395:
 
 DigiFunkPortable: Verdrahtungsplan für den Tisch-Prototyp mit Zeichnungen (4 Stufen).
 
