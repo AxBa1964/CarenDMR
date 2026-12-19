@@ -2,7 +2,7 @@
 
 Aufruf: python verdrahtung_zeichnen.py [--png] → schreibt die SVG-Dateien (mit --png zusätzlich
 PNG über Playwright/Chromium) neben dieses Skript. Belegung in PINS anpassen, dann neu erzeugen.
-Stand 0.2.1.395 (19.12.2026).
+Stand 0.2.1.398 (19.12.2026).
 """
 from __future__ import annotations
 
@@ -26,19 +26,19 @@ C = {
 # physischer Pin → (Signal, Funktion, Art). „display“ = vom Display belegt (oben gesteckt), nicht anlöten.
 PINS = {
     1: ("3,3 V", "Display", "display"),
-    2: ("5 V", "LTE 5 V (Pin 2 der LTE-Platine)", "5v"),
+    2: ("5 V", "LTE 5V (Stiftleiste)", "5v"),
     3: ("GPIO2", "frei", "frei"),
     4: ("5 V", "5-V-Verteiler + (Strom)", "5v"),
     5: ("GPIO3", "frei", "frei"),
     6: ("GND", "5-V-Verteiler − (Strom)", "gnd"),
     7: ("GPIO4", "PTT-Taster NO", "ptt"),
-    8: ("GPIO14 TX", "LTE (Pin 8 der LTE-Platine)", "uart"),
+    8: ("GPIO14 TX", "LTE RX (Stiftleiste)", "uart"),
     9: ("GND", "PTT-Taster C", "gnd"),
-    10: ("GPIO15 RX", "LTE (Pin 10 der LTE-Platine)", "uart"),
+    10: ("GPIO15 RX", "LTE TX (Stiftleiste)", "uart"),
     11: ("GPIO17", "Display Touch", "display"),
     12: ("GPIO18", "frei", "frei"),
     13: ("GPIO27", "frei", "frei"),
-    14: ("GND", "LTE GND (Pin 6 der LTE-Platine)", "gnd"),
+    14: ("GND", "LTE GND (Stiftleiste)", "gnd"),
     15: ("GPIO22", "Display", "display"),
     16: ("GPIO23", "frei", "frei"),
     17: ("3,3 V", "Display", "display"),
@@ -112,7 +112,7 @@ def pinleiste() -> str:
         o.append(f'<circle cx="{x+8}" cy="{ly}" r="8" fill="{C[kind]}"/>')
         o.append(f'<text x="{x+22}" y="{ly+5}" class="sm">{escape(label)}</text>')
         x += 24 + len(label) * 7.6 + 22
-    o.append(f'<text x="500" y="{ly+34}" text-anchor="middle" class="sm">Die LTE-Platine ist für den Pi gebaut: ihre Pins 2, 6, 8, 10 gehören 1:1 an dieselben Signale (GND hier an Pin 14).</text>')
+    o.append(f'<text x="500" y="{ly+34}" text-anchor="middle" class="sm">LTE über die 6-polige Stiftleiste der LTE-Platine (Dupont): 5V, GND, RX und TX gekreuzt, PWR und VBAT frei.</text>')
     o.append(f'<text x="500" y="{ly+56}" text-anchor="middle" class="sm">Farben zeigen die Art des Anschlusses, nicht die Kabelfarbe. Vor dem ersten Einschalten mit dem Messgerät prüfen.</text>')
     o.append("</svg>")
     return "\n".join(o)
@@ -159,9 +159,9 @@ def uebersicht() -> str:
     o += box(40, 790, 330, 80, "Lautsprecher 8 Ω / 3 W", ["an + und − des PAM8302", "nicht an Masse legen"], col=C["audio"], fill="#f7f0fc")
     o += wire([(205, 710), (205, 790)], C["audio"])
     # Stufe 3: LTE
-    o += box(930, 110, 330, 200, "Stufe 3 · LTE A7670X (Waveshare)", ["nicht aufstecken, 4 Drähte 1:1:", "LTE-Pin 2 (5 V) → Zero Pin 2",
-                                                                    "LTE-Pin 6 (GND) → Zero Pin 14", "LTE-Pin 8 → Zero Pin 8 (TX)",
-                                                                    "LTE-Pin 10 → Zero Pin 10 (RX)", "Elko 1000 µF an der LTE-Platine",
+    o += box(930, 110, 330, 200, "Stufe 3 · LTE A7670X (Waveshare)", ["6-pol. Stiftleiste, Dupont-Stecker:", "5V → Zero Pin 2 · GND → Pin 14",
+                                                                    "RX → Zero Pin 8 (TX)", "TX → Zero Pin 10 (RX)",
+                                                                    "PWR und VBAT frei", "Elko 1000 µF an der LTE-Platine",
                                                                     "SIM + Antenne, Start mit PWRKEY"], col=C["uart"], fill="#effaf3")
     o += wire([(930, 220), (740, 220), (740, 330)], C["uart"], "Pin 2 · 8 · 10 · 14", 835, 210)
     # Stufe 4: Strom

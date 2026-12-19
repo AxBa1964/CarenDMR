@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.397
+# CarenDMR 0.2.1.398
+
+DigiFunkPortable: LTE-Anschluss über die 6-polige Stiftleiste mit Dupont-Steckern.
+
+Aus 0.2.1.397:
 
 DigiFunkPortable: Drahtfarben LTE-UART (TX grün, RX blau).
 

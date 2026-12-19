@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1.398 – DigiFunkPortable: LTE über die 6-polige Stiftleiste
+
+- Axel 19.12.: LTE-Platine nicht anlöten, sondern Dupont-Stecker an die seitliche Stiftleiste (5V, GND, RX, TX,
+  PWR, VBAT). RX/TX gekreuzt an Zero Pin 8/10, PWR und VBAT frei. Plan und Zeichnungen angepasst.
+
 ## 0.2.1.397 – DigiFunkPortable: Drahtfarben LTE-UART angeglichen
 
 - Drahtliste: Pin 8 (TX) grün, Pin 10 (RX) blau – wie die Tabelle im Projekt-Chat. `docs/portable/hardware/VERDRAHTUNG_PORTABLE.md`.

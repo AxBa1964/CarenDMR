@@ -1,6 +1,6 @@
 # DigiFunkPortable – Verdrahtung Tisch-Prototyp (Pi Zero 2 W)
 
-Stand 0.2.1.397 (19.12.2026). Wunsch Axel: erst die ganze Technik auf dem Tisch als Prototyp
+Stand 0.2.1.398 (19.12.2026). Wunsch Axel: erst die ganze Technik auf dem Tisch als Prototyp
 zusammenbauen und einrichten, dann das Gehäuse. Vier Stufen, jede einzeln testen, bevor die
 nächste kommt. Teile und Maße: `HARDWARE_PORTABLE.md`. Zeichnungen erzeugt
 `hardware/portable/verdrahtung_zeichnen.py`.
@@ -30,14 +30,14 @@ verbunden wird später nur am anderen Ende (Schalter, LTE-Platine, Verteiler). S
 
 | Zero-Pin | wohin | Farbe (Vorschlag) | Litze |
 |---|---|---|---|
-| 2 | LTE 5 V | rot | 0,14 mm² |
+| 2 | LTE 5V (Stiftleiste) | rot | 0,14 mm² |
 | 4 | Verteiler + | rot | 0,14 mm² |
 | 6 | Verteiler − | schwarz | 0,14 mm² |
-| 14 | LTE GND | schwarz | 0,14 mm² |
+| 14 | LTE GND (Stiftleiste) | schwarz | 0,14 mm² |
 | 7 | PTT (NO, Schalter-Mitte) | lila (gelötet 19.12.) | 28 AWG |
 | 9 | PTT (C, GND) | gelb (gelötet 19.12.) | 28 AWG |
-| 8 | LTE TX | grün | 28 AWG |
-| 10 | LTE RX | blau | 28 AWG |
+| 8 | LTE RX (Stiftleiste) | grün | 28 AWG |
+| 10 | LTE TX (Stiftleiste) | blau | 28 AWG |
 
 0,14 mm² bei 12 cm: rund 15 mΩ je Draht, bei 3 A Spitze (Zero + LTE) etwa 0,1 V Abfall hin und
 zurück – ausreichend, Leitungen nicht länger machen.
@@ -52,14 +52,14 @@ Polung; vertauscht ginge es auch). Durchgangstest 19.12.: Display-Buchsen 7, 8, 
 
 | Pin | Signal | Anschluss |
 |---|---|---|
-| 2 | 5 V | LTE-Platine Pin 2 (5 V) |
+| 2 | 5 V | LTE-Stiftleiste 5V |
 | 4 | 5 V | 5-V-Verteiler + (Strom für alles) |
 | 6 | GND | 5-V-Verteiler − |
 | 7 | GPIO4 | PTT-Taster NO |
-| 8 | GPIO14 (TX) | LTE-Platine Pin 8 |
+| 8 | GPIO14 (TX) | LTE-Stiftleiste RX |
 | 9 | GND | PTT-Taster C |
-| 10 | GPIO15 (RX) | LTE-Platine Pin 10 |
-| 14 | GND | LTE-Platine Pin 6 (GND) |
+| 10 | GPIO15 (RX) | LTE-Stiftleiste TX |
+| 14 | GND | LTE-Stiftleiste GND |
 
 Vom Display belegt (nicht anlöten): 1, 11, 15, 17, 18, 19, 21, 22, 23, 24, 26.
 
@@ -89,17 +89,24 @@ Zu leise/zu laut: Poti am PAM8302 bzw. `alsamixer`.
 
 ## Stufe 3 – LTE (Waveshare A7670X)
 
-Die Platine ist für den Pi gebaut; ihre Pins entsprechen denen des Zero. Nicht aufstecken,
-sondern 4 Drähte:
+Angeschlossen wird an die **6-polige Stiftleiste** an der Seite der LTE-Platine (Beschriftung
+5V, GND, RX, TX, PWR, VBAT) mit **Dupont-Steckern** (gecrimpt) – an der LTE-Platine wird nicht
+gelötet (Axel 19.12.). Die lange 40-polige Buchsenleiste wird nicht benutzt. Am Zero gelten die
+Drähte aus der Drahtliste:
 
-| LTE-Platine | Zero | Zweck |
+| LTE-Stiftleiste | Zero | Zweck |
 |---|---|---|
-| Pin 2 | Pin 2 | 5 V |
-| Pin 6 | Pin 14 | GND |
-| Pin 8 | Pin 8 | UART (Zero TX) |
-| Pin 10 | Pin 10 | UART (Zero RX) |
+| 5V | Pin 2 | 5 V |
+| GND | Pin 14 | GND |
+| RX | Pin 8 (TX, grün) | Zero sendet → Modul empfängt |
+| TX | Pin 10 (RX, blau) | Modul sendet → Zero empfängt |
+| PWR | frei | Einschalttaste (PWRKEY), später ggf. an einen GPIO |
+| VBAT | **frei lassen** | nicht einspeisen |
 
-Elko 1000 µF direkt an der LTE-Platine zwischen 5 V und GND (Minus an GND). SIM einlegen,
+RX und TX sind **gekreuzt**, wenn die Beschriftung aus Sicht des Moduls gilt (üblich). Antwortet
+das Modul beim AT-Test nicht, die beiden Stecker an der LTE-Platine tauschen – das schadet nichts.
+
+Elko 1000 µF direkt am LTE-Ende zwischen 5V- und GND-Draht (Minus an GND). SIM einlegen,
 LTE-Antenne anschrauben. Pegel: Pegelwandler TXB0104 auf der Platine (Waveshare-Schaltplan).
 
 ```bash

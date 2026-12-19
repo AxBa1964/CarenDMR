@@ -24,7 +24,7 @@
 <circle cx="470" cy="190" r="15" fill="#d12a2a" stroke="#fff" stroke-width="2"/>
 <text x="470" y="195" text-anchor="middle" class="n">2</text>
 <line x1="453" y1="190" x2="434" y2="190" stroke="#d12a2a" stroke-width="2"/>
-<text x="430" y="195" text-anchor="end" class="f">5 V · LTE 5 V (Pin 2 der LTE-Platine)</text>
+<text x="430" y="195" text-anchor="end" class="f">5 V · LTE 5V (Stiftleiste)</text>
 <rect x="515" y="175" width="30" height="30" fill="#9db3d6" stroke="#fff" stroke-width="2"/>
 <text x="530" y="195" text-anchor="middle" class="nd">1</text>
 <line x1="547" y1="190" x2="566" y2="190" stroke="#9db3d6" stroke-width="2"/>
@@ -48,7 +48,7 @@
 <circle cx="470" cy="310" r="15" fill="#1a9a4a" stroke="#fff" stroke-width="2"/>
 <text x="470" y="315" text-anchor="middle" class="n">8</text>
 <line x1="453" y1="310" x2="434" y2="310" stroke="#1a9a4a" stroke-width="2"/>
-<text x="430" y="315" text-anchor="end" class="f">GPIO14 TX · LTE (Pin 8 der LTE-Platine)</text>
+<text x="430" y="315" text-anchor="end" class="f">GPIO14 TX · LTE RX (Stiftleiste)</text>
 <circle cx="530" cy="310" r="15" fill="#1f6fd1" stroke="#fff" stroke-width="2"/>
 <text x="530" y="315" text-anchor="middle" class="n">7</text>
 <line x1="547" y1="310" x2="566" y2="310" stroke="#1f6fd1" stroke-width="2"/>
@@ -56,7 +56,7 @@
 <circle cx="470" cy="350" r="15" fill="#1a9a4a" stroke="#fff" stroke-width="2"/>
 <text x="470" y="355" text-anchor="middle" class="n">10</text>
 <line x1="453" y1="350" x2="434" y2="350" stroke="#1a9a4a" stroke-width="2"/>
-<text x="430" y="355" text-anchor="end" class="f">GPIO15 RX · LTE (Pin 10 der LTE-Platine)</text>
+<text x="430" y="355" text-anchor="end" class="f">GPIO15 RX · LTE TX (Stiftleiste)</text>
 <circle cx="530" cy="350" r="15" fill="#222222" stroke="#fff" stroke-width="2"/>
 <text x="530" y="355" text-anchor="middle" class="n">9</text>
 <line x1="547" y1="350" x2="566" y2="350" stroke="#222222" stroke-width="2"/>
@@ -72,7 +72,7 @@
 <circle cx="470" cy="430" r="15" fill="#222222" stroke="#fff" stroke-width="2"/>
 <text x="470" y="435" text-anchor="middle" class="n">14</text>
 <line x1="453" y1="430" x2="434" y2="430" stroke="#222222" stroke-width="2"/>
-<text x="430" y="435" text-anchor="end" class="f">GND · LTE GND (Pin 6 der LTE-Platine)</text>
+<text x="430" y="435" text-anchor="end" class="f">GND · LTE GND (Stiftleiste)</text>
 <circle cx="530" cy="430" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
 <text x="530" y="435" text-anchor="middle" class="nd">13</text>
 <line x1="547" y1="430" x2="566" y2="430" stroke="#d5d5d5" stroke-width="2"/>
@@ -193,6 +193,6 @@
 <text x="530.8" y="1035" class="sm">Display (nicht anlöten)</text>
 <circle cx="737.6" cy="1030" r="8" fill="#d5d5d5"/>
 <text x="751.6" y="1035" class="sm">frei</text>
-<text x="500" y="1064" text-anchor="middle" class="sm">Die LTE-Platine ist für den Pi gebaut: ihre Pins 2, 6, 8, 10 gehören 1:1 an dieselben Signale (GND hier an Pin 14).</text>
+<text x="500" y="1064" text-anchor="middle" class="sm">LTE über die 6-polige Stiftleiste der LTE-Platine (Dupont): 5V, GND, RX und TX gekreuzt, PWR und VBAT frei.</text>
 <text x="500" y="1086" text-anchor="middle" class="sm">Farben zeigen die Art des Anschlusses, nicht die Kabelfarbe. Vor dem ersten Einschalten mit dem Messgerät prüfen.</text>
 </svg>
