@@ -78,6 +78,7 @@ eigener Hardware-Schicht; `carendmr/box/` wird dafür nicht geändert.
 | **Software:** Code | `carendmr/portable/`, Start `main.py --portable`, Touch-Test `main.py --portable-touch-test` |
 | **Hardware:** Hardware-Blatt, Pins, Teile | `docs/portable/hardware/HARDWARE_PORTABLE.md` |
 | **Hardware:** Gehäuse (3D-Druck, Entwurf) | `hardware/portable/cad/` |
+| **Hardware:** Verdrahtung Tisch-Prototyp (4 Stufen, Zeichnungen) | `docs/portable/hardware/VERDRAHTUNG_PORTABLE.md`, Bilder `hardware/portable/` |
 | Offene Punkte | `docs/offene-punkte.md`, Abschnitt 6 |
 
 ## PC-Client (`docs/pc-client/`)

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.394
+# CarenDMR 0.2.1.395
+
+DigiFunkPortable: Verdrahtungsplan für den Tisch-Prototyp mit Zeichnungen (4 Stufen).
+
+Aus 0.2.1.394:
 
 DigiFunkPortable-Gehäuse: größere PTT-Taste (eigene Farbe) und „DK7EE“ in Schreibschrift vorn.
 

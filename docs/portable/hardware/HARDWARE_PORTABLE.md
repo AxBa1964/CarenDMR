@@ -1,6 +1,6 @@
 # DigiFunkPortable – Hardware-Blatt
 
-Stand 19.12.2026 (0.2.1.394). Eigenes Gerät, getrennt von Box und DigiFunk. Maße und Gehäuse gelten nur für
+Stand 19.12.2026 (0.2.1.395). Eigenes Gerät, getrennt von Box und DigiFunk. Maße und Gehäuse gelten nur für
 dieses Gerät (Axel 19.12.: kein allgemeines Gehäuse, Maße daher hier und nicht im Repo `bauteile`).
 
 | Baustein | Teil | Stand |
@@ -51,7 +51,8 @@ eigene Farbe), vorn „DK7EE“ in der DigiFunk-Schreibschrift. Bilder und Annah
 Display: SPI0 (GPIO7–11), GPIO17 (Touch-Interrupt), GPIO22, GPIO24 (DC), GPIO25 (Reset).
 Frei genutzt: GPIO4 (PTT), GPIO14/15 (LTE-UART). Die Box-Belegung (Tasten, Vibration an GPIO7)
 gilt hier **nicht**; das Programm belegt nur die PTT. Weil das Display die ganze Leiste
-abdeckt, werden PTT, UART und 5 V/GND unten am Zero angelötet.
+abdeckt, werden PTT, UART und 5 V/GND unten am Zero angelötet. Plan mit Zeichnungen:
+`VERDRAHTUNG_PORTABLE.md` (0.2.1.395).
 
 ## Weg zur Platine
 

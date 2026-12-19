@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.395 – DigiFunkPortable: Verdrahtungsplan für den Tisch-Prototyp
+
+- **Wunsch Axel 19.12.:** erst die Technik als Prototyp auf dem Tisch, dann das Gehäuse. Plan in vier Stufen
+  (PTT, Lautsprecher, LTE mit AT-Test, Akku/Ein/Aus) mit Zeichnungen: Anschlussübersicht und Lötpunkte am Zero
+  von unten. `docs/portable/hardware/VERDRAHTUNG_PORTABLE.md`, `hardware/portable/verdrahtung_zeichnen.py`.
+
 ## 0.2.1.394 – DigiFunkPortable: größere PTT-Taste und „DK7EE“ vorn
 
 - **Wunsch Axel 19.12.:** PTT-Taste größer (36 × 9 mm mit runden Enden, 5 Noppen, innen ein Kragen), als

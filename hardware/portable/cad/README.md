@@ -34,7 +34,7 @@ Anordnung (Farben in den Bildern):
 
 Annahmen, die am Gerät zu prüfen sind:
 
-- Die Steckleiste des Displays liegt hochkant rechts (dann sitzt der Zero rechts).
+- Die Steckleiste des Displays liegt hochkant rechts, Pin 1/2 oben (von Axel am 19.12. bestätigt).
 - Halter für Display, Platinen und Akku fehlen noch; erst Probedruck der Schalen, dann Halter.
 - Lautsprecher wird eingeklebt, bis der Lochabstand der Laschen gemessen ist.
 

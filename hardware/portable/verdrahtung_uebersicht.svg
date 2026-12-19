@@ -1,0 +1,93 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="990" viewBox="0 0 1300 990">
+
+  <style>
+    text { font-family: 'Segoe UI', Arial, sans-serif; fill: #111; }
+    .t { font-size: 26px; font-weight: 700; }
+    .s { font-size: 15px; fill: #444; }
+    .f { font-size: 16px; font-weight: 600; }
+    .g { font-size: 13px; fill: #555; }
+    .n { font-size: 13px; font-weight: 700; fill: #fff; }
+    .nd { font-size: 13px; font-weight: 700; fill: #333; }
+    .free { fill: #999; font-weight: 400; }
+    .box { font-size: 17px; font-weight: 700; }
+    .sm { font-size: 14px; fill: #333; }
+  </style>
+
+<rect width="1300" height="990" fill="#ffffff"/>
+<text x="650" y="42" text-anchor="middle" class="t">DigiFunkPortable · Tisch-Prototyp · Anschlussübersicht</text>
+<text x="650" y="68" text-anchor="middle" class="s">Stufen 1–4 nacheinander aufbauen und testen. Pin = Pin-Nummer am Zero (unten anlöten).</text>
+<rect x="480" y="330" width="340" height="210" rx="10" fill="#eefaf2" stroke="#0a6" stroke-width="2.5"/>
+<text x="650.0" y="355" text-anchor="middle" class="box">Pi Zero 2 W + Display</text>
+<text x="650.0" y="378" text-anchor="middle" class="sm">Display oben aufgesteckt</text>
+<text x="650.0" y="397" text-anchor="middle" class="sm">Drähte unten an die Lötpunkte</text>
+<text x="650.0" y="416" text-anchor="middle" class="sm">innere Micro-USB (USB): Soundkarte</text>
+<text x="650.0" y="435" text-anchor="middle" class="sm">äußere Micro-USB (PWR): Netzteil</text>
+<text x="650.0" y="454" text-anchor="middle" class="sm">bis Stufe 3; ab Stufe 4 frei</text>
+<text x="650.0" y="473" text-anchor="middle" class="sm">Strom ab Stufe 4 über Pin 4/6</text>
+<rect x="40" y="110" width="330" height="120" rx="10" fill="#eef4fd" stroke="#1f6fd1" stroke-width="2.5"/>
+<text x="205.0" y="135" text-anchor="middle" class="box">Stufe 1 · PTT-Taster</text>
+<text x="205.0" y="158" text-anchor="middle" class="sm">Mikroschalter: C – NO – NC</text>
+<text x="205.0" y="177" text-anchor="middle" class="sm">C → Pin 9 (GND)</text>
+<text x="205.0" y="196" text-anchor="middle" class="sm">NO → Pin 7 (GPIO4) · NC frei</text>
+<path d="M 370 170 L 560 170 L 560 330" fill="none" stroke="#1f6fd1" stroke-width="3"/>
+<text x="465" y="160" text-anchor="middle" class="sm" style="fill:#1f6fd1;font-weight:600">Pin 7 + Pin 9</text>
+<rect x="40" y="330" width="330" height="150" rx="10" fill="#f7f0fc" stroke="#8a3fc7" stroke-width="2.5"/>
+<text x="205.0" y="355" text-anchor="middle" class="box">Soundkarte Sabrent</text>
+<text x="205.0" y="378" text-anchor="middle" class="sm">USB über OTG an die innere Buchse</text>
+<text x="205.0" y="397" text-anchor="middle" class="sm">rosa: Elektret-Mikrofon (schon dran)</text>
+<text x="205.0" y="416" text-anchor="middle" class="sm">grün: Kopfhörer-Ausgang</text>
+<text x="205.0" y="435" text-anchor="middle" class="sm">→ Eingang PAM8302</text>
+<path d="M 370 400 L 480 400" fill="none" stroke="#8a3fc7" stroke-width="3"/>
+<text x="425" y="390" text-anchor="middle" class="sm" style="fill:#8a3fc7;font-weight:600">USB (OTG)</text>
+<rect x="40" y="560" width="330" height="150" rx="10" fill="#f7f0fc" stroke="#8a3fc7" stroke-width="2.5"/>
+<text x="205.0" y="585" text-anchor="middle" class="box">Stufe 2 · Verstärker PAM8302</text>
+<text x="205.0" y="608" text-anchor="middle" class="sm">A+ ← Kopfhörer Spitze (links)</text>
+<text x="205.0" y="627" text-anchor="middle" class="sm">A− ← Kopfhörer Masse</text>
+<text x="205.0" y="646" text-anchor="middle" class="sm">VIN/GND ← 5-V-Verteiler</text>
+<text x="205.0" y="665" text-anchor="middle" class="sm">+ / − → Lautsprecher 8 Ω</text>
+<path d="M 205 480 L 205 560" fill="none" stroke="#8a3fc7" stroke-width="3"/>
+<text x="215" y="525" text-anchor="start" class="sm" style="fill:#8a3fc7;font-weight:600">Klinke grün</text>
+<rect x="40" y="790" width="330" height="80" rx="10" fill="#f7f0fc" stroke="#8a3fc7" stroke-width="2.5"/>
+<text x="205.0" y="815" text-anchor="middle" class="box">Lautsprecher 8 Ω / 3 W</text>
+<text x="205.0" y="838" text-anchor="middle" class="sm">an + und − des PAM8302</text>
+<text x="205.0" y="857" text-anchor="middle" class="sm">nicht an Masse legen</text>
+<path d="M 205 710 L 205 790" fill="none" stroke="#8a3fc7" stroke-width="3"/>
+<rect x="930" y="110" width="330" height="200" rx="10" fill="#effaf3" stroke="#1a9a4a" stroke-width="2.5"/>
+<text x="1095.0" y="135" text-anchor="middle" class="box">Stufe 3 · LTE A7670X (Waveshare)</text>
+<text x="1095.0" y="158" text-anchor="middle" class="sm">nicht aufstecken, 4 Drähte 1:1:</text>
+<text x="1095.0" y="177" text-anchor="middle" class="sm">LTE-Pin 2 (5 V) → Zero Pin 2</text>
+<text x="1095.0" y="196" text-anchor="middle" class="sm">LTE-Pin 6 (GND) → Zero Pin 14</text>
+<text x="1095.0" y="215" text-anchor="middle" class="sm">LTE-Pin 8 → Zero Pin 8 (TX)</text>
+<text x="1095.0" y="234" text-anchor="middle" class="sm">LTE-Pin 10 → Zero Pin 10 (RX)</text>
+<text x="1095.0" y="253" text-anchor="middle" class="sm">Elko 1000 µF an der LTE-Platine</text>
+<text x="1095.0" y="272" text-anchor="middle" class="sm">SIM + Antenne, Start mit PWRKEY</text>
+<path d="M 930 220 L 740 220 L 740 330" fill="none" stroke="#1a9a4a" stroke-width="3"/>
+<text x="835" y="210" text-anchor="middle" class="sm" style="fill:#1a9a4a;font-weight:600">Pin 2 · 8 · 10 · 14</text>
+<rect x="930" y="560" width="330" height="150" rx="10" fill="#fff3f3" stroke="#d12a2a" stroke-width="2.5"/>
+<text x="1095.0" y="585" text-anchor="middle" class="box">Stufe 4 · IP5328P + Akku</text>
+<text x="1095.0" y="608" text-anchor="middle" class="sm">Akku 4000 mAh an B+ / B−</text>
+<text x="1095.0" y="627" text-anchor="middle" class="sm">USB-C = Laden (außen)</text>
+<text x="1095.0" y="646" text-anchor="middle" class="sm">5-V-Ausgang (+) → Ein/Aus</text>
+<text x="1095.0" y="665" text-anchor="middle" class="sm">GND-Ausgang (−) → 5-V-Verteiler −</text>
+<rect x="930" y="790" width="330" height="100" rx="10" fill="#fff3f3" stroke="#d12a2a" stroke-width="2.5"/>
+<text x="1095.0" y="815" text-anchor="middle" class="box">Ein/Aus KCD11 (Stufe 4)</text>
+<text x="1095.0" y="838" text-anchor="middle" class="sm">in die + Leitung zwischen</text>
+<text x="1095.0" y="857" text-anchor="middle" class="sm">IP5328P und 5-V-Verteiler</text>
+<path d="M 1095 710 L 1095 790" fill="none" stroke="#d12a2a" stroke-width="3"/>
+<text x="1105" y="755" text-anchor="start" class="sm" style="fill:#d12a2a;font-weight:600">5 V +</text>
+<rect x="480" y="700" width="340" height="150" rx="10" fill="#fff3f3" stroke="#d12a2a" stroke-width="2.5"/>
+<text x="650.0" y="725" text-anchor="middle" class="box">5-V-Verteiler (Lötstützpunkt)</text>
+<text x="650.0" y="748" text-anchor="middle" class="sm">+ und − je ein Sammelpunkt</text>
+<text x="650.0" y="767" text-anchor="middle" class="sm">↔ Zero Pin 4 (+) und Pin 6 (−)</text>
+<text x="650.0" y="786" text-anchor="middle" class="sm">→ PAM8302 VIN / GND (ab Stufe 2)</text>
+<text x="650.0" y="805" text-anchor="middle" class="sm">← Schalter + / IP5328P − (Stufe 4)</text>
+<path d="M 650 700 L 650 540" fill="none" stroke="#d12a2a" stroke-width="3"/>
+<text x="660" y="625" text-anchor="start" class="sm" style="fill:#d12a2a;font-weight:600">Pin 4 + / Pin 6 −</text>
+<path d="M 370 670 L 420 670 L 420 775 L 480 775" fill="none" stroke="#d12a2a" stroke-width="3"/>
+<text x="378" y="700" text-anchor="start" class="sm" style="fill:#d12a2a;font-weight:600">VIN/GND</text>
+<path d="M 930 840 L 820 840" fill="none" stroke="#d12a2a" stroke-width="3"/>
+<text x="875" y="830" text-anchor="middle" class="sm" style="fill:#d12a2a;font-weight:600">+ (geschaltet)</text>
+<path d="M 1240 710 L 1240 930 L 650 930 L 650 850" fill="none" stroke="#222222" stroke-width="3"/>
+<text x="945" y="922" text-anchor="middle" class="sm" style="fill:#222222;font-weight:600">− (GND) direkt von der IP5328P</text>
+<text x="650" y="972" text-anchor="middle" class="sm">Stufe 1–3: Netzteil an der PWR-Buchse. Ab Stufe 4 kein Netzteil mehr! Farben zeigen die Art des Anschlusses, nicht die Kabelfarbe.</text>
+</svg>
