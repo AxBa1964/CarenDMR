@@ -1,6 +1,6 @@
 # DigiFunkPortable – Hardware-Blatt
 
-Stand 19.12.2026 (0.2.1.390). Eigenes Gerät, getrennt von Box und DigiFunk. Maße und Gehäuse gelten nur für
+Stand 19.12.2026 (0.2.1.391). Eigenes Gerät, getrennt von Box und DigiFunk. Maße und Gehäuse gelten nur für
 dieses Gerät (Axel 19.12.: kein allgemeines Gehäuse, Maße daher hier und nicht im Repo `bauteile`).
 
 | Baustein | Teil | Stand |
@@ -38,7 +38,7 @@ Noch offen: LTE-Platine Höhe ohne Steckleiste, Lautsprecher-Tiefe und Lochabsta
 Zwischen Galaxy S25 (146,9 × 70,5 × 7,2 mm) und AnyTone AT-D878UV (61 × 129 × 39 mm). Vorschlag
 ≈ 62 × 145 mm; Dicke mit jetziger Steckverbindung ≈ 40 mm (25,5 + Akku 12 + Wände), mit flacher
 Verbindung Display–Zero, flachem Kühlkörper ohne Schrauben und dünnerem Akku ≈ 30 mm. Anordnung nach
-AnyTone: PTT links mit Platz für zwei kleine Tasten, Kopfhörer/Mikrofon rechts, oben Ein/Aus und
+AnyTone: PTT links als einzige Seitentaste (Axel 19.12.: keine weiteren Seitentasten), Kopfhörer/Mikrofon rechts, oben Ein/Aus und
 Antenne, vorne oben Display, darunter Lautsprecher und Mikrofon, unten USB-C zum Laden, hinten Akku-Schicht.
 
 ## Belegte Pins

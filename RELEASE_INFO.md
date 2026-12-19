@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.390
+# CarenDMR 0.2.1.391
+
+DigiFunkPortable: Gehäuse-Plan mit PTT als einziger Seitentaste.
+
+Aus 0.2.1.390:
 
 DigiFunkPortable: Herstellermaße von PTT-Schalter, Wippschalter, Akku, Display und Lautsprecher im Hardware-Blatt.
 

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1.391 – DigiFunkPortable: nur PTT als Seitentaste
+
+- Entscheidung Axel 19.12.: An der Seite sitzt nur die PTT, keine weiteren kleinen Tasten.
+  `docs/portable/hardware/HARDWARE_PORTABLE.md`, `docs/offene-punkte.md`.
+
 ## 0.2.1.390 – DigiFunkPortable: Herstellermaße im Hardware-Blatt
 
 - Herstellerangaben von Axel 19.12.: PTT-Mikroschalter (Körper, Hebel, Löcher, Pinfolge C–NO–NC), KCD11-Wippe
