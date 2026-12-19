@@ -1,6 +1,7 @@
 # DigiFunkPortable – Hardware-Blatt
 
-Stand 18.12.2026 (0.2.1.383). Eigenes Gerät, getrennt von Box und DigiFunk.
+Stand 19.12.2026 (0.2.1.387). Eigenes Gerät, getrennt von Box und DigiFunk. Maße und Gehäuse gelten nur für
+dieses Gerät (Axel 19.12.: kein allgemeines Gehäuse, Maße daher hier und nicht im Repo `bauteile`).
 
 | Baustein | Teil | Stand |
 |---|---|---|
@@ -14,6 +15,29 @@ Stand 18.12.2026 (0.2.1.383). Eigenes Gerät, getrennt von Box und DigiFunk.
 | Laden/5 V | IP5328P-Powerbank-Platine 65 × 32,5 mm | offen: startet der Zero neu, wenn das Ladekabel eingesteckt wird? |
 | Ein/Aus | KCD11-Mini-Wippe (Ausschnitt 14,8 × 10,3 mm) im 5-V-Ausgang der IP5328P; Akku bleibt fest an der IP5328P | entschieden 16.12. |
 | LTE | A7670E Cat-1 (Coolwell, Zero-Format, GNSS) an UART (GPIO14/15, Pin 8/10) und 5 V | offen; UART des Moduls 1,8 V → Pegelwandler auf der Platine prüfen, 1000-µF-Elko an 5 V |
+
+## Gemessene Maße (Axel)
+
+| Teil | Maß | Datum |
+|---|---|---|
+| Display-Modul (3,5", hochkant) | 56 × 85,5 mm | 19.12.2026 |
+| Display: Rand ohne Bild | unten 2,5 mm, links/rechts je 2,5 mm, oben 8 mm → sichtbar ≈ 51 × 75 mm | 19.12.2026 |
+| Display-Dicke mit Platine | 6,4 mm | 19.12.2026 |
+| Display + aufgesteckter Zero | 25,5 mm von der Glasscheibe bis zu den Schraubenköpfen unter dem Zero (4 Schrauben halten den Kühlkörper mit Rippen) | 19.12.2026 |
+| Akku LiPo 124065 | 40 × 65 × 12 mm (Händlerangabe) | 16.12.2026 |
+| IP5328P-Platine | 65 × 32,5 mm, Höhe offen | 16.12.2026 |
+| KCD11-Wippe | Ausschnitt 14,8 × 10,3 mm (Händlerangabe) | 16.12.2026 |
+| PTT-Mikroschalter | 12,8 × 5,8 mm, C+NO | 16.12.2026 |
+
+Noch offen: LTE-Platine (L × B × H), Lautsprecher (Ø × Tiefe), IP5328P-Höhe, Sabrent ohne Gehäuse.
+
+## Gehäuse-Ziel
+
+Zwischen Galaxy S25 (146,9 × 70,5 × 7,2 mm) und AnyTone AT-D878UV (61 × 129 × 39 mm). Vorschlag
+≈ 62 × 145 mm; Dicke mit jetziger Steckverbindung ≈ 40 mm (25,5 + Akku 12 + Wände), mit flacher
+Verbindung Display–Zero, flachem Kühlkörper ohne Schrauben und dünnerem Akku ≈ 30 mm. Anordnung nach
+AnyTone: PTT links mit Platz für zwei kleine Tasten, Kopfhörer/Mikrofon rechts, oben Ein/Aus und
+Antenne, vorne oben Display, darunter Lautsprecher und Mikrofon, unten USB-C zum Laden, hinten Akku-Schicht.
 
 ## Belegte Pins
 

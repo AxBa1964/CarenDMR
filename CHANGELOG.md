@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.387 – DigiFunkPortable: gemessene Maße und Gehäuse-Ziel im Hardware-Blatt
+
+- **Wunsch Axel 19.12.:** Maße gehören ins Hardware-Blatt des Portable (Gehäuse nur für dieses Gerät, nicht ins
+  Repo `bauteile`). Eingetragen: Display 56 × 85,5 mm, Ränder (sichtbar ≈ 51 × 75 mm), 6,4 mm dick, mit Zero 25,5 mm;
+  dazu Händlerangaben zu Akku, IP5328P, KCD11, PTT-Schalter und das Gehäuse-Ziel (≈ 62 × 145 × 30–40 mm, Anordnung
+  nach AnyTone). `docs/portable/hardware/HARDWARE_PORTABLE.md`.
+
 ## 0.2.1.386 – DigiFunkPortable: Menü mit Favoriten, TG-Eingabe und „Zuletzt gehört“
 
 - **Wunsch Axel 18.12. („Jetzt umsetzen“ nach erstem Betrieb):** Keine Talkgroup wählbar außer Platz 1–4, kein

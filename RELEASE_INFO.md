@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.386
+# CarenDMR 0.2.1.387
+
+DigiFunkPortable: gemessene Maße (Display 56 × 85,5 mm, mit Zero 25,5 mm dick) und Gehäuse-Ziel im Hardware-Blatt.
+
+Aus 0.2.1.386:
 
 DigiFunkPortable: Menü mit Favoritenliste, TG-Eingabe per Ziffernblock und „Zuletzt gehört“; Platz lang halten speichert die aktive TG; Beschriftungen ohne Sonderzeichen.
 
