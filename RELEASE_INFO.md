@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.387
+# CarenDMR 0.2.1.388
+
+DigiFunkPortable: Dicke der IP5328P-Platine (5,7 mm) im Hardware-Blatt.
+
+Aus 0.2.1.387:
 
 DigiFunkPortable: gemessene Maße (Display 56 × 85,5 mm, mit Zero 25,5 mm dick) und Gehäuse-Ziel im Hardware-Blatt.
 

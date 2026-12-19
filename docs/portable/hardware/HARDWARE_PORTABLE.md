@@ -25,11 +25,11 @@ dieses Gerät (Axel 19.12.: kein allgemeines Gehäuse, Maße daher hier und nich
 | Display-Dicke mit Platine | 6,4 mm | 19.12.2026 |
 | Display + aufgesteckter Zero | 25,5 mm von der Glasscheibe bis zu den Schraubenköpfen unter dem Zero (4 Schrauben halten den Kühlkörper mit Rippen) | 19.12.2026 |
 | Akku LiPo 124065 | 40 × 65 × 12 mm (Händlerangabe) | 16.12.2026 |
-| IP5328P-Platine | 65 × 32,5 mm, Höhe offen | 16.12.2026 |
+| IP5328P-Platine | 65 × 32,5 mm, Dicke 5,7 mm (gemessen von Axel, Bestückung wie geliefert) | 19.12.2026 |
 | KCD11-Wippe | Ausschnitt 14,8 × 10,3 mm (Händlerangabe) | 16.12.2026 |
 | PTT-Mikroschalter | 12,8 × 5,8 mm, C+NO | 16.12.2026 |
 
-Noch offen: LTE-Platine (L × B × H), Lautsprecher (Ø × Tiefe), IP5328P-Höhe, Sabrent ohne Gehäuse.
+Noch offen: LTE-Platine (L × B × H), Lautsprecher (Ø × Tiefe), Sabrent ohne Gehäuse.
 
 ## Gehäuse-Ziel
 

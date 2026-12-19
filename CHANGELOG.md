@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1.388 – DigiFunkPortable: Dicke der IP5328P im Hardware-Blatt
+
+- Axel hat die IP5328P-Platine gemessen: 5,7 mm dick. Eingetragen in
+  `docs/portable/hardware/HARDWARE_PORTABLE.md`, offener Punkt „IP5328P-Höhe“ gestrichen.
+
 ## 0.2.1.387 – DigiFunkPortable: gemessene Maße und Gehäuse-Ziel im Hardware-Blatt
 
 - **Wunsch Axel 19.12.:** Maße gehören ins Hardware-Blatt des Portable (Gehäuse nur für dieses Gerät, nicht ins
