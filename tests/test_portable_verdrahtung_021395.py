@@ -28,7 +28,7 @@ def test_ptt_matches_software_and_display_pins_untouched():
     pins = _pins()
     assert pins[7][0] == f"GPIO{PortableConfig().ptt_gpio}"
     soldered = {p for p, (_, _, kind) in pins.items() if kind in ("ptt", "uart", "5v", "gnd")}
-    assert soldered == {2, 4, 6, 7, 8, 9, 10, 14}
+    assert soldered == {4, 6, 7, 8, 9, 10}
     for pin, (name, _, kind) in pins.items():
         if name.startswith("GPIO"):
             gpio = int(name[4:].split()[0])

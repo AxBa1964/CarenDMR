@@ -24,22 +24,39 @@ nächste kommt. Teile und Maße: `HARDWARE_PORTABLE.md`. Zeichnungen erzeugt
 
 ## Drähte am Zero – nur einmal löten
 
-Jeder Lötpunkt am Zero wird **nur einmal** gelötet: alle 8 Drähte in einer Sitzung, gleich in
+Jeder Lötpunkt am Zero wird **nur einmal** gelötet: alle 6 Drähte in einer Sitzung, gleich in
 Endlänge **12 cm** (nach Gehäuseentwurf je Weg höchstens etwa 9 cm, Rest wird gefaltet). Gekürzt und
 verbunden wird später nur am anderen Ende (Schalter, LTE-Platine, Verteiler). Silikonlitze:
 
 | Zero-Pin | wohin | Farbe (Vorschlag) | Litze |
 |---|---|---|---|
-| 2 | LTE 5V (Stiftleiste) | rot | 0,14 mm² |
 | 4 | Verteiler + | rot | 0,14 mm² |
 | 6 | Verteiler − | schwarz | 0,14 mm² |
-| 14 | LTE GND (Stiftleiste) | schwarz | 0,14 mm² |
 | 7 | PTT (NO, Schalter-Mitte) | lila (gelötet 19.12.) | 28 AWG |
 | 9 | PTT (C, GND) | gelb (gelötet 19.12.) | 28 AWG |
 | 8 | LTE RX (Stiftleiste) | grün | 28 AWG |
 | 10 | LTE TX (Stiftleiste) | blau | 28 AWG |
 
-0,14 mm² bei 12 cm: rund 15 mΩ je Draht, bei 3 A Spitze (Zero + LTE) etwa 0,1 V Abfall hin und
+Strom bekommen LTE-Platine und Verstärker **nicht vom Zero**, sondern vom **5-V-Verteiler** (Axel 19.12.).
+Am Zero hängen deshalb nur 6 Drähte (Pin 4, 6, 7, 8, 9, 10); Pin 2 und 14 bleiben frei.
+
+### 5-V-Verteiler
+
+Zwei Lötstützpunkte (oder ein Stück Lochrasterplatine mit zwei Bahnen), je **5 Anschlüsse**:
+
+| Punkt | Bahn + (rot) | Bahn − (schwarz) |
+|---|---|---|
+| 1 rein | vom Ein/Aus-Schalter (Stufe 4) | vom GND-Ausgang der IP5328P (Stufe 4) |
+| 2 | Zero Pin 4 | Zero Pin 6 |
+| 3 | PAM8302 VIN | PAM8302 GND |
+| 4 | LTE 5V (Dupont) | LTE GND (Dupont) |
+| 5 | Reserve | Reserve |
+
+Alle Stromdrähte 0,14 mm². Der Elko 1000 µF sitzt am LTE-Ende zwischen 5V und GND (Minus an GND),
+kurz vor den Dupont-Steckern. Bis Stufe 3 kommt der Strom vom Netzteil an der PWR-Buchse des
+Zero über Pin 4/6 in den Verteiler, ab Stufe 4 umgekehrt vom Akku über den Verteiler in den Zero.
+
+0,14 mm² bei 12 cm: rund 15 mΩ je Draht, bei 3 A Spitze (Zero + LTE über Pin 4/6) etwa 0,1 V Abfall hin und
 zurück – ausreichend, Leitungen nicht länger machen.
 
 Ablauf: Display abziehen, Zero ohne Strom → Drähte abisolieren (2 mm) und vorverzinnen →
@@ -52,14 +69,14 @@ Polung; vertauscht ginge es auch). Durchgangstest 19.12.: Display-Buchsen 7, 8, 
 
 | Pin | Signal | Anschluss |
 |---|---|---|
-| 2 | 5 V | LTE-Stiftleiste 5V |
+| 2 | 5 V | frei (LTE-Strom kommt vom Verteiler) |
 | 4 | 5 V | 5-V-Verteiler + (Strom für alles) |
 | 6 | GND | 5-V-Verteiler − |
 | 7 | GPIO4 | PTT-Taster NO |
 | 8 | GPIO14 (TX) | LTE-Stiftleiste RX |
 | 9 | GND | PTT-Taster C |
 | 10 | GPIO15 (RX) | LTE-Stiftleiste TX |
-| 14 | GND | LTE-Stiftleiste GND |
+| 14 | GND | frei |
 
 Vom Display belegt (nicht anlöten): 1, 11, 15, 17, 18, 19, 21, 22, 23, 24, 26.
 
@@ -78,10 +95,10 @@ Prüfen: Taster gedrückt halten → sendet wie PTT auf dem Display; loslassen �
 
 ## Stufe 2 – Lautsprecher
 
-- 5-V-Verteiler bauen: je ein Lötstützpunkt für + und −, + an **Pin 4**, − an **Pin 6**.
+- 5-V-Verteiler bauen (siehe unten): + an **Pin 4**, − an **Pin 6**.
 - PAM8302: VIN und GND an den Verteiler; A+ an die Spitze, A− an die Masse des grünen
   Kopfhörer-Ausgangs der Sabrent (Klinkenstecker mit Litze); Lautsprecher an + und − des PAM8302
-  (Lautsprecher nie an Masse).
+  (Lautsprecher nie an Masse). Lautsprecherdrähte: **weiß (+)**, **grau (−)**.
 - Sabrent bleibt über OTG an der **inneren** Micro-USB-Buchse, Mikrofon an der rosa Buchse.
 
 Prüfen: Papagei TG 9990 mit `--portable` (Menü → Favoriten → 9990), Antwort aus dem Lautsprecher.
@@ -96,8 +113,8 @@ Drähte aus der Drahtliste:
 
 | LTE-Stiftleiste | Zero | Zweck |
 |---|---|---|
-| 5V | Pin 2 | 5 V |
-| GND | Pin 14 | GND |
+| 5V | Verteiler + | 5 V, rot 0,14 mm² |
+| GND | Verteiler − | GND, schwarz 0,14 mm² |
 | RX | Pin 8 (TX, grün) | Zero sendet → Modul empfängt |
 | TX | Pin 10 (RX, blau) | Modul sendet → Zero empfängt |
 | PWR | frei | Einschalttaste (PWRKEY), später ggf. an einen GPIO |

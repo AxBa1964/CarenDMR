@@ -21,10 +21,10 @@
 <rect x="440" y="162" width="120" height="816" rx="8" fill="#2b2b2b"/>
 <text x="470" y="154" text-anchor="middle" class="g">Kante</text>
 <text x="530" y="154" text-anchor="middle" class="g">innen</text>
-<circle cx="470" cy="190" r="15" fill="#d12a2a" stroke="#fff" stroke-width="2"/>
-<text x="470" y="195" text-anchor="middle" class="n">2</text>
-<line x1="453" y1="190" x2="434" y2="190" stroke="#d12a2a" stroke-width="2"/>
-<text x="430" y="195" text-anchor="end" class="f">5 V · LTE 5V (Stiftleiste)</text>
+<circle cx="470" cy="190" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
+<text x="470" y="195" text-anchor="middle" class="nd">2</text>
+<line x1="453" y1="190" x2="434" y2="190" stroke="#d5d5d5" stroke-width="2"/>
+<text x="430" y="195" text-anchor="end" class="f free">5 V · frei</text>
 <rect x="515" y="175" width="30" height="30" fill="#9db3d6" stroke="#fff" stroke-width="2"/>
 <text x="530" y="195" text-anchor="middle" class="nd">1</text>
 <line x1="547" y1="190" x2="566" y2="190" stroke="#9db3d6" stroke-width="2"/>
@@ -69,10 +69,10 @@
 <text x="530" y="395" text-anchor="middle" class="nd">11</text>
 <line x1="547" y1="390" x2="566" y2="390" stroke="#9db3d6" stroke-width="2"/>
 <text x="570" y="395" class="f free">GPIO17 · Display Touch</text>
-<circle cx="470" cy="430" r="15" fill="#222222" stroke="#fff" stroke-width="2"/>
-<text x="470" y="435" text-anchor="middle" class="n">14</text>
-<line x1="453" y1="430" x2="434" y2="430" stroke="#222222" stroke-width="2"/>
-<text x="430" y="435" text-anchor="end" class="f">GND · LTE GND (Stiftleiste)</text>
+<circle cx="470" cy="430" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
+<text x="470" y="435" text-anchor="middle" class="nd">14</text>
+<line x1="453" y1="430" x2="434" y2="430" stroke="#d5d5d5" stroke-width="2"/>
+<text x="430" y="435" text-anchor="end" class="f free">GND · frei</text>
 <circle cx="530" cy="430" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
 <text x="530" y="435" text-anchor="middle" class="nd">13</text>
 <line x1="547" y1="430" x2="566" y2="430" stroke="#d5d5d5" stroke-width="2"/>

@@ -26,7 +26,7 @@ C = {
 # physischer Pin → (Signal, Funktion, Art). „display“ = vom Display belegt (oben gesteckt), nicht anlöten.
 PINS = {
     1: ("3,3 V", "Display", "display"),
-    2: ("5 V", "LTE 5V (Stiftleiste)", "5v"),
+    2: ("5 V", "frei", "frei"),
     3: ("GPIO2", "frei", "frei"),
     4: ("5 V", "5-V-Verteiler + (Strom)", "5v"),
     5: ("GPIO3", "frei", "frei"),
@@ -38,7 +38,7 @@ PINS = {
     11: ("GPIO17", "Display Touch", "display"),
     12: ("GPIO18", "frei", "frei"),
     13: ("GPIO27", "frei", "frei"),
-    14: ("GND", "LTE GND (Stiftleiste)", "gnd"),
+    14: ("GND", "frei", "frei"),
     15: ("GPIO22", "Display", "display"),
     16: ("GPIO23", "frei", "frei"),
     17: ("3,3 V", "Display", "display"),
@@ -154,16 +154,16 @@ def uebersicht() -> str:
                                                       "grün: Kopfhörer-Ausgang", "→ Eingang PAM8302"], col=C["audio"], fill="#f7f0fc")
     o += wire([(370, 400), (480, 400)], C["audio"], "USB (OTG)", 425, 390)
     o += box(40, 560, 330, 150, "Stufe 2 · Verstärker PAM8302", ["A+ ← Kopfhörer Spitze (links)", "A− ← Kopfhörer Masse",
-                                                                "VIN/GND ← 5-V-Verteiler", "+ / − → Lautsprecher 8 Ω"], col=C["audio"], fill="#f7f0fc")
+                                                                "VIN/GND ← 5-V-Verteiler", "+ weiß / − grau → Lautsprecher"], col=C["audio"], fill="#f7f0fc")
     o += wire([(205, 480), (205, 560)], C["audio"], "Klinke grün", 215, 525, "start")
     o += box(40, 790, 330, 80, "Lautsprecher 8 Ω / 3 W", ["an + und − des PAM8302", "nicht an Masse legen"], col=C["audio"], fill="#f7f0fc")
     o += wire([(205, 710), (205, 790)], C["audio"])
     # Stufe 3: LTE
-    o += box(930, 110, 330, 200, "Stufe 3 · LTE A7670X (Waveshare)", ["6-pol. Stiftleiste, Dupont-Stecker:", "5V → Zero Pin 2 · GND → Pin 14",
+    o += box(930, 110, 330, 200, "Stufe 3 · LTE A7670X (Waveshare)", ["6-pol. Stiftleiste, Dupont-Stecker:", "5V / GND → 5-V-Verteiler",
                                                                     "RX → Zero Pin 8 (TX)", "TX → Zero Pin 10 (RX)",
                                                                     "PWR und VBAT frei", "Elko 1000 µF an der LTE-Platine",
                                                                     "SIM + Antenne, Start mit PWRKEY"], col=C["uart"], fill="#effaf3")
-    o += wire([(930, 220), (740, 220), (740, 330)], C["uart"], "Pin 2 · 8 · 10 · 14", 835, 210)
+    o += wire([(930, 220), (740, 220), (740, 330)], C["uart"], "Pin 8 · 10", 835, 210)
     # Stufe 4: Strom
     o += box(930, 560, 330, 150, "Stufe 4 · IP5328P + Akku", ["Akku 4000 mAh an B+ / B−", "USB-C = Laden (außen)",
                                                              "5-V-Ausgang (+) → Ein/Aus", "GND-Ausgang (−) → 5-V-Verteiler −"], col=C["5v"], fill="#fff3f3")
@@ -171,10 +171,11 @@ def uebersicht() -> str:
              col=C["5v"], fill="#fff3f3")
     o += wire([(1095, 710), (1095, 790)], C["5v"], "5 V +", 1105, 755, "start")
     o += box(480, 700, 340, 150, "5-V-Verteiler (Lötstützpunkt)", ["+ und − je ein Sammelpunkt", "↔ Zero Pin 4 (+) und Pin 6 (−)",
-                                                                  "→ PAM8302 VIN / GND (ab Stufe 2)", "← Schalter + / IP5328P − (Stufe 4)"],
+                                                                  "→ PAM8302 · → LTE 5V/GND · Reserve", "← Schalter + / IP5328P − (Stufe 4)"],
              col=C["5v"], fill="#fff3f3")
     o += wire([(650, 700), (650, 540)], C["5v"], "Pin 4 + / Pin 6 −", 660, 625, "start")
     o += wire([(370, 670), (420, 670), (420, 775), (480, 775)], C["5v"], "VIN/GND", 378, 700, "start")
+    o += wire([(820, 760), (880, 760), (880, 290), (930, 290)], C["5v"], "LTE 5V/GND", 888, 520, "start")
     o += wire([(930, 840), (820, 840)], C["5v"], "+ (geschaltet)", 875, 830)
     o += wire([(1240, 710), (1240, 930), (650, 930), (650, 850)], C["gnd"], "− (GND) direkt von der IP5328P", 945, 922)
     o.append('<text x="650" y="972" text-anchor="middle" class="sm">Stufe 1–3: Netzteil an der PWR-Buchse. Ab Stufe 4 kein Netzteil mehr! Farben zeigen die Art des Anschlusses, nicht die Kabelfarbe.</text>')

@@ -44,7 +44,7 @@
 <text x="205.0" y="608" text-anchor="middle" class="sm">A+ ← Kopfhörer Spitze (links)</text>
 <text x="205.0" y="627" text-anchor="middle" class="sm">A− ← Kopfhörer Masse</text>
 <text x="205.0" y="646" text-anchor="middle" class="sm">VIN/GND ← 5-V-Verteiler</text>
-<text x="205.0" y="665" text-anchor="middle" class="sm">+ / − → Lautsprecher 8 Ω</text>
+<text x="205.0" y="665" text-anchor="middle" class="sm">+ weiß / − grau → Lautsprecher</text>
 <path d="M 205 480 L 205 560" fill="none" stroke="#8a3fc7" stroke-width="3"/>
 <text x="215" y="525" text-anchor="start" class="sm" style="fill:#8a3fc7;font-weight:600">Klinke grün</text>
 <rect x="40" y="790" width="330" height="80" rx="10" fill="#f7f0fc" stroke="#8a3fc7" stroke-width="2.5"/>
@@ -55,14 +55,14 @@
 <rect x="930" y="110" width="330" height="200" rx="10" fill="#effaf3" stroke="#1a9a4a" stroke-width="2.5"/>
 <text x="1095.0" y="135" text-anchor="middle" class="box">Stufe 3 · LTE A7670X (Waveshare)</text>
 <text x="1095.0" y="158" text-anchor="middle" class="sm">6-pol. Stiftleiste, Dupont-Stecker:</text>
-<text x="1095.0" y="177" text-anchor="middle" class="sm">5V → Zero Pin 2 · GND → Pin 14</text>
+<text x="1095.0" y="177" text-anchor="middle" class="sm">5V / GND → 5-V-Verteiler</text>
 <text x="1095.0" y="196" text-anchor="middle" class="sm">RX → Zero Pin 8 (TX)</text>
 <text x="1095.0" y="215" text-anchor="middle" class="sm">TX → Zero Pin 10 (RX)</text>
 <text x="1095.0" y="234" text-anchor="middle" class="sm">PWR und VBAT frei</text>
 <text x="1095.0" y="253" text-anchor="middle" class="sm">Elko 1000 µF an der LTE-Platine</text>
 <text x="1095.0" y="272" text-anchor="middle" class="sm">SIM + Antenne, Start mit PWRKEY</text>
 <path d="M 930 220 L 740 220 L 740 330" fill="none" stroke="#1a9a4a" stroke-width="3"/>
-<text x="835" y="210" text-anchor="middle" class="sm" style="fill:#1a9a4a;font-weight:600">Pin 2 · 8 · 10 · 14</text>
+<text x="835" y="210" text-anchor="middle" class="sm" style="fill:#1a9a4a;font-weight:600">Pin 8 · 10</text>
 <rect x="930" y="560" width="330" height="150" rx="10" fill="#fff3f3" stroke="#d12a2a" stroke-width="2.5"/>
 <text x="1095.0" y="585" text-anchor="middle" class="box">Stufe 4 · IP5328P + Akku</text>
 <text x="1095.0" y="608" text-anchor="middle" class="sm">Akku 4000 mAh an B+ / B−</text>
@@ -79,12 +79,14 @@
 <text x="650.0" y="725" text-anchor="middle" class="box">5-V-Verteiler (Lötstützpunkt)</text>
 <text x="650.0" y="748" text-anchor="middle" class="sm">+ und − je ein Sammelpunkt</text>
 <text x="650.0" y="767" text-anchor="middle" class="sm">↔ Zero Pin 4 (+) und Pin 6 (−)</text>
-<text x="650.0" y="786" text-anchor="middle" class="sm">→ PAM8302 VIN / GND (ab Stufe 2)</text>
+<text x="650.0" y="786" text-anchor="middle" class="sm">→ PAM8302 · → LTE 5V/GND · Reserve</text>
 <text x="650.0" y="805" text-anchor="middle" class="sm">← Schalter + / IP5328P − (Stufe 4)</text>
 <path d="M 650 700 L 650 540" fill="none" stroke="#d12a2a" stroke-width="3"/>
 <text x="660" y="625" text-anchor="start" class="sm" style="fill:#d12a2a;font-weight:600">Pin 4 + / Pin 6 −</text>
 <path d="M 370 670 L 420 670 L 420 775 L 480 775" fill="none" stroke="#d12a2a" stroke-width="3"/>
 <text x="378" y="700" text-anchor="start" class="sm" style="fill:#d12a2a;font-weight:600">VIN/GND</text>
+<path d="M 820 760 L 880 760 L 880 290 L 930 290" fill="none" stroke="#d12a2a" stroke-width="3"/>
+<text x="888" y="520" text-anchor="start" class="sm" style="fill:#d12a2a;font-weight:600">LTE 5V/GND</text>
 <path d="M 930 840 L 820 840" fill="none" stroke="#d12a2a" stroke-width="3"/>
 <text x="875" y="830" text-anchor="middle" class="sm" style="fill:#d12a2a;font-weight:600">+ (geschaltet)</text>
 <path d="M 1240 710 L 1240 930 L 650 930 L 650 850" fill="none" stroke="#222222" stroke-width="3"/>

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.398
+# CarenDMR 0.2.1.399
+
+DigiFunkPortable: LTE-Strom über den 5-V-Verteiler, am Zero nur noch 6 Drähte.
+
+Aus 0.2.1.398:
 
 DigiFunkPortable: LTE-Anschluss über die 6-polige Stiftleiste mit Dupont-Steckern.
 

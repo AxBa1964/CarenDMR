@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.399 – DigiFunkPortable: LTE-Strom über den 5-V-Verteiler
+
+- Axel 19.12.: LTE 5V/GND kommen per Dupont an den 5-V-Verteiler statt an Zero Pin 2/14. Am Zero nur noch
+  6 Drähte (Pin 4, 6, 7, 8, 9, 10). Verteiler mit je 5 Punkten (rein, Zero, PAM8302, LTE, Reserve),
+  Lautsprecherdrähte weiß (+) / grau (−). Plan, Zeichnungen und Test angepasst.
+
 ## 0.2.1.398 – DigiFunkPortable: LTE über die 6-polige Stiftleiste
 
 - Axel 19.12.: LTE-Platine nicht anlöten, sondern Dupont-Stecker an die seitliche Stiftleiste (5V, GND, RX, TX,
