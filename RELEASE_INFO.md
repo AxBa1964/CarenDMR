@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.388
+# CarenDMR 0.2.1.389
+
+DigiFunkPortable: LTE-Platine (Waveshare A7670X, 65 × 30,5 mm, Pegelwandler vorhanden) im Hardware-Blatt.
+
+Aus 0.2.1.388:
 
 DigiFunkPortable: Dicke der IP5328P-Platine (5,7 mm) im Hardware-Blatt.
 

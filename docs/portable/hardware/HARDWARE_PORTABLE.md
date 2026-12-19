@@ -1,6 +1,6 @@
 # DigiFunkPortable – Hardware-Blatt
 
-Stand 19.12.2026 (0.2.1.387). Eigenes Gerät, getrennt von Box und DigiFunk. Maße und Gehäuse gelten nur für
+Stand 19.12.2026 (0.2.1.389). Eigenes Gerät, getrennt von Box und DigiFunk. Maße und Gehäuse gelten nur für
 dieses Gerät (Axel 19.12.: kein allgemeines Gehäuse, Maße daher hier und nicht im Repo `bauteile`).
 
 | Baustein | Teil | Stand |
@@ -14,7 +14,7 @@ dieses Gerät (Axel 19.12.: kein allgemeines Gehäuse, Maße daher hier und nich
 | Akku | LiPo 3,7 V 4000 mAh 124065 (40 × 65 × 12 mm) mit Schutzplatine | offen |
 | Laden/5 V | IP5328P-Powerbank-Platine 65 × 32,5 mm | offen: startet der Zero neu, wenn das Ladekabel eingesteckt wird? |
 | Ein/Aus | KCD11-Mini-Wippe (Ausschnitt 14,8 × 10,3 mm) im 5-V-Ausgang der IP5328P; Akku bleibt fest an der IP5328P | entschieden 16.12. |
-| LTE | A7670E Cat-1 (Coolwell, Zero-Format, GNSS) an UART (GPIO14/15, Pin 8/10) und 5 V | offen; UART des Moduls 1,8 V → Pegelwandler auf der Platine prüfen, 1000-µF-Elko an 5 V |
+| LTE | Waveshare A7670X Cat-1/GNSS HAT (Aufdruck auf der Platine), nicht aufgesteckt, sondern mit 4 Drähten an 5 V, GND, UART (GPIO14/15, Pin 8/10) | offen; Pegelwandler TXB0104 laut Waveshare-Schaltplan vorhanden (UART 3,3 V passt); Taste PWRKEY auf der Platine – ob das Modul ohne Tastendruck startet, am Gerät prüfen; 1000-µF-Elko an 5 V |
 
 ## Gemessene Maße (Axel)
 
@@ -28,8 +28,9 @@ dieses Gerät (Axel 19.12.: kein allgemeines Gehäuse, Maße daher hier und nich
 | IP5328P-Platine | 65 × 32,5 mm, Dicke 5,7 mm (gemessen von Axel, Bestückung wie geliefert) | 19.12.2026 |
 | KCD11-Wippe | Ausschnitt 14,8 × 10,3 mm (Händlerangabe) | 16.12.2026 |
 | PTT-Mikroschalter | 12,8 × 5,8 mm, C+NO | 16.12.2026 |
+| LTE-Platine A7670X | 65 × 30,5 mm (Waveshare-Angabe); Höhe 28,5 mm mit der 40-poligen Stapel-Steckleiste (gemessen von Axel). Ohne Steckleiste deutlich flacher, Höhe dann neu messen | 19.12.2026 |
 
-Noch offen: LTE-Platine (L × B × H), Lautsprecher (Ø × Tiefe), Sabrent ohne Gehäuse.
+Noch offen: LTE-Platine Höhe ohne Steckleiste, Lautsprecher (Ø × Tiefe), Sabrent ohne Gehäuse.
 
 ## Gehäuse-Ziel
 

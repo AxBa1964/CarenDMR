@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.389 – DigiFunkPortable: LTE-Platine im Hardware-Blatt
+
+- Fotos von Axel 19.12.: Die LTE-Platine ist ein Waveshare A7670X Cat-1/GNSS HAT, 65 × 30,5 mm, mit Stapel-Steckleiste
+  28,5 mm hoch. Laut Waveshare-Schaltplan mit Pegelwandler TXB0104, die UART passt also zu 3,3 V. Anschluss per
+  Draht statt Aufstecken; Start über PWRKEY am Gerät prüfen. `docs/portable/hardware/HARDWARE_PORTABLE.md`.
+
 ## 0.2.1.388 – DigiFunkPortable: Dicke der IP5328P im Hardware-Blatt
 
 - Axel hat die IP5328P-Platine gemessen: 5,7 mm dick. Eingetragen in
