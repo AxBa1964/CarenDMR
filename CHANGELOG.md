@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1.392 – DigiFunkPortable: Lautsprechermaße im Hardware-Blatt
+
+- Axel 19.12.: Lautsprecherkammer 15 mm tief, Laschenlöcher Ø 2,3 mm, 6,5 mm von oben, mittig an der Seite.
+  `docs/portable/hardware/HARDWARE_PORTABLE.md`.
+
 ## 0.2.1.391 – DigiFunkPortable: nur PTT als Seitentaste
 
 - Entscheidung Axel 19.12.: An der Seite sitzt nur die PTT, keine weiteren kleinen Tasten.

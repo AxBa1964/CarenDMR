@@ -1,6 +1,6 @@
 # DigiFunkPortable – Hardware-Blatt
 
-Stand 19.12.2026 (0.2.1.391). Eigenes Gerät, getrennt von Box und DigiFunk. Maße und Gehäuse gelten nur für
+Stand 19.12.2026 (0.2.1.392). Eigenes Gerät, getrennt von Box und DigiFunk. Maße und Gehäuse gelten nur für
 dieses Gerät (Axel 19.12.: kein allgemeines Gehäuse, Maße daher hier und nicht im Repo `bauteile`).
 
 | Baustein | Teil | Stand |
@@ -29,9 +29,9 @@ dieses Gerät (Axel 19.12.: kein allgemeines Gehäuse, Maße daher hier und nich
 | KCD11-Wippe | Ausschnitt 14,8 × 10,3 mm; Rahmen 9,0 mm breit; Gesamthöhe 16,5 mm, davon Wippe 2,5 mm über dem Rahmen; unter dem Rahmen 13,2 × 8,5 mm; 2 Pins im Abstand 5,0 mm (Herstellerangabe HJDJBD) | 19.12.2026 |
 | PTT-Mikroschalter | Körper 12,8 × 6,5 × 5,8 mm; Hebel 13,5 mm, Höhe mit Hebel 10,5 ± 0,5 mm (frei) bzw. 8,8 ± 0,5 mm (betätigt); 2 Befestigungslöcher Ø 2,2/2,0 mm im Abstand 6,5 mm; Pins 3,5 mm lang, Raster 5,08 mm, Reihenfolge C – NO (Mitte) – NC; Anschluss C an GND, NO an GPIO4 (Herstellerzeichnung) | 19.12.2026 |
 | LTE-Platine A7670X | 65 × 30,5 mm (Waveshare-Angabe); Höhe 28,5 mm mit der 40-poligen Stapel-Steckleiste (gemessen von Axel). Ohne Steckleiste deutlich flacher, Höhe dann neu messen | 19.12.2026 |
-| Lautsprecher (Kammer) | 28 × 31 mm (Herstellerangabe argtnayk), mit 2 Schraubenlaschen ≈ 46 mm breit (vom Foto geschätzt); Tiefe nicht angegeben | 19.12.2026 |
+| Lautsprecher (Kammer) | 28 × 31 mm (Herstellerangabe argtnayk), Tiefe 15 mm (gemessen von Axel); 2 Schraubenlaschen mittig an den Seiten, Loch Ø 2,3 mm, 6,5 mm von oben (Axel); Breite mit Laschen ≈ 46 mm (vom Foto geschätzt) | 19.12.2026 |
 
-Noch offen: LTE-Platine Höhe ohne Steckleiste, Lautsprecher-Tiefe und Lochabstand der Laschen, Sabrent ohne Gehäuse.
+Noch offen: LTE-Platine Höhe ohne Steckleiste, Lochabstand der Lautsprecher-Laschen (Mitte zu Mitte), Sabrent ohne Gehäuse.
 
 ## Gehäuse-Ziel
 

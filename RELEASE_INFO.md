@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.391
+# CarenDMR 0.2.1.392
+
+DigiFunkPortable: Lautsprecherkammer (15 mm tief, Befestigungslöcher) im Hardware-Blatt.
+
+Aus 0.2.1.391:
 
 DigiFunkPortable: Gehäuse-Plan mit PTT als einziger Seitentaste.
 
