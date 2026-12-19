@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.392
+# CarenDMR 0.2.1.393
+
+DigiFunkPortable: erster Gehäuseentwurf (64 × 158 × 36 mm) mit Vorschaubildern und Druckdateien.
+
+Aus 0.2.1.392:
 
 DigiFunkPortable: Lautsprecherkammer (15 mm tief, Befestigungslöcher) im Hardware-Blatt.
 

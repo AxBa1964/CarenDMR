@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.393 – DigiFunkPortable: erster Gehäuseentwurf
+
+- **Wunsch Axel 19.12. („jetzt umsetzen“, mit Modellentwurf):** `hardware/portable/cad/portable_gehaeuse.py`
+  (CadQuery) mit Front- und Rückschale, PTT-Taste, STL/STEP und fünf Vorschaubildern. Außenmaß
+  64 × 158 × 36 mm; Bauteile als Platzhalter nach den Maßen im Hardware-Blatt, Test prüft Kollisionen.
+  Annahmen und offene Maße im README.
+
 ## 0.2.1.392 – DigiFunkPortable: Lautsprechermaße im Hardware-Blatt
 
 - Axel 19.12.: Lautsprecherkammer 15 mm tief, Laschenlöcher Ø 2,3 mm, 6,5 mm von oben, mittig an der Seite.

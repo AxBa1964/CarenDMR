@@ -20,7 +20,7 @@ docs/
   kern/       Architektur, Netze, Codec, Entwicklung (+ technical-design/)
   archiv/     Überholtes (Word, alte Roadmap, Messberichte, Entwürfe)
   bilder/     Bilder für Anleitungen
-hardware/     CAD, Zeichnungen, Firmware je Gerät (box, digifunk, keypad, mikrofon, labor)
+hardware/     CAD, Zeichnungen, Firmware je Gerät (box, digifunk, portable, keypad, mikrofon, labor)
 ```
 
 | Baustein | Für wen | Hardware | Zweig für das Gerät |
@@ -77,6 +77,7 @@ eigener Hardware-Schicht; `carendmr/box/` wird dafür nicht geändert.
 | **Software:** Pi Zero einrichten, Display, Touch, Start | `docs/portable/software/PORTABLE_EINRICHTUNG.md` |
 | **Software:** Code | `carendmr/portable/`, Start `main.py --portable`, Touch-Test `main.py --portable-touch-test` |
 | **Hardware:** Hardware-Blatt, Pins, Teile | `docs/portable/hardware/HARDWARE_PORTABLE.md` |
+| **Hardware:** Gehäuse (3D-Druck, Entwurf) | `hardware/portable/cad/` |
 | Offene Punkte | `docs/offene-punkte.md`, Abschnitt 6 |
 
 ## PC-Client (`docs/pc-client/`)
