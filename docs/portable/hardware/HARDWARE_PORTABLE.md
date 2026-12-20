@@ -57,7 +57,8 @@ eigene Farbe), vorn „DK7EE“ in der DigiFunk-Schreibschrift. Bilder und Annah
 **Entwurf 2 (0.2.1.401):** `hardware/portable/cad/entwurf2/` – mit allen Maßen vom 20.12., Außenmaß
 64 × 165 × 42 mm. Oben Display + Zero + IP5328P, links die Soundkarte hochkant in zwei Ringen, unten vorn
 Lautsprecher (verschraubt) und die Verteiler in Rahmen, unten hinten LTE auf Stützen mit dem Akku darauf,
-PAM8302 in Schienen, Platz für GPS, LTE-Klebeantenne innen an der Rückwand oben links. 3MF für den H2S.
+PAM8302 in Schienen, Platz für GPS, LTE-Klebeantenne innen an der linken Seitenwand oben (0.2.1.402). 3MF für den H2S,
+seit 0.2.1.402 ohne Stützen druckbar.
 Annahmen und Druckhinweise im README dort.
 
 ## Belegte Pins

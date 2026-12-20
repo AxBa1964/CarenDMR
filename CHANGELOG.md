@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1.402 – DigiFunkPortable: Gehäuse ohne Stützen druckbar
+
+- **Axel 20.12.:** Bambu Studio meldete an der Rückschale 6 nicht gestützte Überhänge – die 4 flachen Decken der
+  Schraubensenkungen und die 2 frei schwebenden Soundkarten-Ringe. Geändert in `hardware/portable/cad/entwurf2/`:
+  Senkungen mit 45°-Kegel, Außenkanten an Front und Rückwand gefast statt gerundet, Schraubdome unten bis zur Front
+  und oben mit 45°-Kegel, Soundkarte in einer Rinne auf der Rückwand mit zwei 45°-Keilen vorn statt Ringen.
+  Die LTE-Klebeantenne wandert dafür an die linke Seitenwand oben. Nur kurze Brücken bleiben.
+- Test prüft die Rückschale auf Überhänge steiler als 45°. 3MF und Bilder neu.
+
 ## 0.2.1.401 – DigiFunkPortable: Gehäuseentwurf 2 mit allen Maßen
 
 - **Wunsch Axel 20.12. („jetzt umsetzen“):** Entwurf 2 in `hardware/portable/cad/entwurf2/` (CadQuery) mit den am

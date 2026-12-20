@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.401
+# CarenDMR 0.2.1.402
+
+DigiFunkPortable: Gehäuse-Entwurf 2 ohne Stützen druckbar (Senkungen, Fasen, Soundkarten-Rinne; Antenne an der linken Seitenwand).
+
+Aus 0.2.1.401:
 
 DigiFunkPortable: Gehäuseentwurf 2 mit allen gemessenen Maßen, festen Haltern und 3MF für den H2S; Verdrahtungsplan auf den gebauten Stand (Zero-Strom über Micro-USB).
 

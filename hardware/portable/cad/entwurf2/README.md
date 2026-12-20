@@ -1,4 +1,4 @@
-# DigiFunkPortable – Gehäuseentwurf 2 (0.2.1.401)
+# DigiFunkPortable – Gehäuseentwurf 2 (0.2.1.401, stützfrei 0.2.1.402)
 
 Entwurf vom 20.12.2026 mit allen gemessenen Maßen (`docs/portable/hardware/HARDWARE_PORTABLE.md`).
 Entwurf 1 bleibt unverändert in `../` zum Vergleich. Bauteile als farbige Quader. Druck: Bambu Lab H2S.
@@ -24,8 +24,8 @@ die LTE-Platine mit 8 mm und die Soundkarte geschätzt. Mit den echten Maßen be
   Ladebuchse rechts außen in Höhe der IP5328P-Mitte, 4 Löcher für die Lade-LEDs hinten.
   USB-A-Ausgang oben: 3 mm Überstand + Platz für einen **gewinkelten** USB-A-Stecker (11 mm bis zur Decke).
 - **oben links** Ein/Aus (KCD11, schwarz), darunter die Soundkarte hochkant (grau, Stecker nach oben in die
-  OTG-Buchse, dunkelgrau), gehalten von **zwei Ringen** an der linken Wand – die Trennfuge teilt jeden Ring
-  in zwei Klammern, beim Zuschrauben wird die Karte eingeklemmt.
+  OTG-Buchse, dunkelgrau). Sie liegt auf der Rückwand in einer **Rinne** (Klemmsitz, 0,1 mm Luft je Seite);
+  zwei **45°-Keile** an der linken Wand der Vorderschale drücken sie beim Zuschrauben nach hinten.
 - die beiden **geraden Klinkenstecker** (grün Kopfhörer, pink Mikrofon) zeigen nach unten.
 - **links** die PTT (orange) mit Mikroschalter dahinter, wie Entwurf 1.
 - **unten vorn** Lautsprecher (schwarz) mit **2 Schraubdomen** für die Laschen (Lochmitten 37,1 mm auseinander,
@@ -35,8 +35,8 @@ die LTE-Platine mit 8 mm und die Soundkarte geschätzt. Mit den echten Maßen be
   LTE-Bauteilen, links ein Anschlag. Dupont-Stecker (gelb, klein) am oberen Ende der LTE-Platine.
 - **unten links** PAM8302 (lila) in **zwei Nutschienen** an der linken Wand (von hinten einschieben),
   daneben durchsichtig grün der **Platz für GPS** (später, etwa 15 × 22 × 32 mm).
-- **LTE-Klebeantenne** (ocker) innen an der Rückwand oben links, hinter der Soundkarte – weg von Display und Akku.
-  Kabel 60 mm reicht bis zur LTE-Platine.
+- **LTE-Klebeantenne** (ocker) innen an der **linken Seitenwand oben** (hinter der PTT bis unter Ein/Aus) – weg von
+  Display und Akku. Die Rückwand oben links braucht seit 0.2.1.402 die Soundkarten-Rinne. Kabel 60 mm reicht zur LTE-Platine.
 - vorn „DK7EE“ in Schreibschrift (zweite Farbe), zwei Schalen, 4 Schrauben M2,5 × 30 von hinten.
 
 ## Annahmen – bitte am Gerät prüfen
@@ -65,7 +65,18 @@ Ausgabe: `out/stl/` und `out/step/` mit `schale_vorne`, `schale_vorne_schrift`, 
 `out/3mf/schale_vorne.3mf` zweifarbig (Schale + Schrift), `schale_hinten.3mf`, `ptt_taste.3mf`.
 Ohne Bildschirm (Linux) die Bilder mit `xvfb-run -a python portable_gehaeuse2.py --bilder`.
 
-## Drucken (Bambu Lab H2S)
+## Drucken (Bambu Lab H2S) – ohne Stützen
+
+Seit 0.2.1.402 ohne Stützen druckbar (Axel 20.12.: Bambu Studio meldete an der Rückschale 6 Überhänge –
+das waren die 4 flachen Decken der Schraubensenkungen und die 2 frei schwebenden Soundkarten-Ringe):
+
+- Außenkanten an Front und Rückwand **gefast** (45°) statt gerundet – liegt sauber auf der Platte.
+- Schraubensenkungen mit **45°-Kegel** als Decke.
+- Schraubdome unten bis zur Front, oben (über dem Display) mit **45°-Kegel** darunter.
+- Soundkarte: Rinne auf der Rückwand statt Ringe, vorn 45°-Keile.
+- Übrig bleiben nur kurze **Brücken** (Ladebuchse 9,5 mm, Ein/Aus 14,8 mm, PTT-Schlitz) – die druckt der H2S ohne Stützen.
+- In Bambu Studio „Stützen aktivieren“ **aus** lassen. Kommt trotzdem eine Meldung: Bild schicken.
+
 
 - `schale_vorne.3mf` in Bambu Studio öffnen, bei „Als ein Objekt mit mehreren Teilen laden?“ **Ja**,
   Teil „schrift“ das zweite Filament zuweisen. Mit der Front nach unten drucken; Stützen nur im Displayfenster-Rand nötig, sonst keine.

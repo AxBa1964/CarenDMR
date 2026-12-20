@@ -76,7 +76,7 @@ def test_stacks_follow_measurements(g):
     assert g.LTE.y + g.LTE.d - g.DUPONT.y == pytest.approx(22.0)             # LTE mit Dupont
     assert g.SPEAKER.y + g.SPEAKER.d <= g.BATTERY.y
     assert g.SPEAKER_POSTS[1] - g.SPEAKER_POSTS[0] == pytest.approx(39.4 - 2.3)
-    assert g.FOIL.y > g.BATTERY.y + g.BATTERY.d and g.FOIL.z > g.DISPLAY.z   # Rückwand oben, weg vom Akku
+    assert g.FOIL.x == g.WALL and g.FOIL.z > g.BATTERY.z + g.BATTERY.h       # linke Wand oben (0.2.1.402)
     assert g.FOIL.x + g.FOIL.w < g.ZERO.x
 
 
@@ -84,3 +84,21 @@ def test_holders_do_not_hit_parts(g):
     h = g.holders()
     for p in g.PARTS:
         assert h.intersect(p.box()).val().Volume() < 0.01, p.name
+
+
+def test_printable_without_supports(g):
+    """0.2.1.402: keine nach unten zeigenden Flächen steiler als 45° in der Rückschale (Rückwand unten),
+    außer der kurzen Brücke der Ladebuchse."""
+    np = pytest.importorskip("numpy")
+    verts, tris = g.halves()["schale_hinten"].val().tessellate(0.05, 0.3)
+    v = np.array([(p.x, p.y, p.z) for p in verts])
+    f = np.array(tris)
+    a, b, c = v[f[:, 0]], v[f[:, 1]], v[f[:, 2]]
+    n = np.cross(b - a, c - a)
+    area = np.linalg.norm(n, axis=1) / 2
+    n = n / np.maximum(np.linalg.norm(n, axis=1)[:, None], 1e-12)
+    height = g.T - (a + b + c)[:, 1] / 3                                        # Druckhöhe über der Platte
+    bad = (n[:, 1] > 0.75) & (height > 0.3) & (area > 1e-4)                     # zeigt zur Platte
+    centre = ((a + b + c) / 3)[bad]
+    usbc = np.abs(centre[:, 0] - (g.W - g.WALL / 2)) < g.WALL                   # Brücke Ladebuchse
+    assert area[bad][~usbc].sum() < 2.0

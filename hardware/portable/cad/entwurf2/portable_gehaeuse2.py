@@ -9,12 +9,17 @@ LTE-Klebeantenne 72 × 21 mm.
 Anordnung (von vorn gesehen):
 
 - oben: Display, dahinter rechts der Zero, dahinter die IP5328P (Ladebuchse rechts außen)
-- links hinter dem Display die Soundkarte hochkant (Stecker oben, Klinken nach unten), gehalten von
-  zwei Ringen; oben links Ein/Aus; links die PTT
+- links hinter dem Display die Soundkarte hochkant (Stecker oben, Klinken nach unten) in einer Rinne
+  an der Rückwand, vorn von zwei Keilen gehalten; oben links Ein/Aus; links die PTT
 - unten vorn: Lautsprecher (2 Schraubdome), darüber die beiden Verteiler in Rahmen an der Front
 - unten hinten: LTE-Platine an der Rückwand (4 Stützen), Akku auf den LTE-Bauteilen, Dupont-Stecker oben
 - unten links: PAM8302 in Schienen an der linken Wand, Platz für GPS (später), Mikrofon
-- LTE-Klebeantenne innen an der Rückwand oben links, weg von Display und Akku
+- LTE-Klebeantenne innen an der linken Seitenwand oben, weg von Display und Akku (0.2.1.402: Rückwand
+  oben links ist von der Soundkarten-Rinne belegt)
+
+Druck ohne Stützen (0.2.1.402): Außenkanten an Front und Rückwand gefast statt gerundet, Schraubensenkungen
+mit 45°-Kegel, Schraubdome oben mit 45°-Kegel, unten bis zur Front; nur kurze Brücken (PTT-Schlitz, Ein/Aus,
+Ladebuchse).
 
 Koordinaten: X nach rechts (von vorn gesehen), Y nach hinten (Y = 0 Sichtseite), Z nach oben.
 
@@ -91,7 +96,7 @@ USB_A = Part("usb_a_ueberstand", 39.0, IP5328P.y, IP5328P.z + 65.0, 14.0, 5.7, U
 USB_A_PLUG = Part("usb_a_winkelstecker", 38.0, 33.0, USB_A.z + USB_A_OVERHANG, 16.0, 7.0,
                   IN_Z1 - USB_A.z - USB_A_OVERHANG, "#5d6d7e")
 POWER = Part("ein_aus_kcd11", 9.0, 9.0, L - 14.0, 14.8, 10.3, 14.0, "#111111")
-SABRENT = Part("sabrent", 9.5, 15.0, 79.0, *SABRENT_SIZE, "#7f8c8d")
+SABRENT = Part("sabrent", 9.5, T - WALL - 24.4, 79.0, *SABRENT_SIZE, "#7f8c8d")       # liegt auf der Rückwand
 OTG = Part("otg_buchse", 9.5, 16.0, SABRENT.z + 60.0, 12.0, 20.0, 9.0, "#566573")
 JACK_1 = Part("klinke_kopfhoerer", 10.6, 17.0, SABRENT.z - JACK_LEN, JACK_D, 10.5, JACK_LEN, "#27ae60")
 JACK_2 = Part("klinke_mikrofon", 10.6, 28.5, SABRENT.z - JACK_LEN, JACK_D, 10.5, JACK_LEN, "#e84393")
@@ -107,7 +112,7 @@ LTE_PARTS = Part("lte_bauteile", LTE.x, LTE.y - LTE_PARTS_H, LTE.z, 30.5, LTE_PA
 DUPONT = Part("dupont_stecker", 35.0, LTE.y + 1.6 - LTE_WITH_DUPONT, LTE.z + 57.0, 16.0,
               LTE_WITH_DUPONT - 1.6, 8.0, "#f1c40f")
 BATTERY = Part("akku", IN_X1 - 40.0, LTE_PARTS.y - 12.0, 8.0, *BATTERY_SIZE, "#e5a823")
-FOIL = Part("lte_klebeantenne", 2.5, IN_Y1 - 0.4, 80.0, *ANTENNA_FOIL, "#b7950b")
+FOIL = Part("lte_klebeantenne", WALL, 18.0, 80.0, 0.3, 21.0, 72.0, "#b7950b")       # linke Wand oben
 
 PARTS = (DISPLAY, ZERO, IP5328P, USB_A, USB_A_PLUG, POWER, SABRENT, OTG, JACK_1, JACK_2, PTT_SWITCH,
          DIST_5V, DIST_GND, SPEAKER, MIC, PAM8302, GPS_SPACE, LTE, LTE_PARTS, DUPONT, BATTERY, FOIL)
@@ -120,19 +125,21 @@ USBC = (9.5, 3.8)                    # Ladebuchse rechts, Lage wie Entwurf 1 (IP
 USBC_Z = IP5328P.z + IP5328P.h / 2
 MIC_HOLE = (MIC.x + 3.0, MIC.z + 3.0, 1.5)
 LED_Z = IP5328P.z + 20.0
-BOSSES = ((5.5, 4.5), (W - 5.5, 4.5), (5.5, L - 4.5), (W - 5.5, L - 4.5))   # X, Z
+BOSSES = ((5.5, 4.5), (W - 5.5, 4.5), (4.5, L - 4.5), (W - 4.5, L - 4.5))   # X, Z
+BOSS_TOP_Y = DISPLAY.y + DISPLAY.d + 0.2 + 3.0   # oben über dem Display: Dom ab hier, darunter 45°-Kegel
 
 # Halter
 SPEAKER_CX = SPEAKER.x + SPEAKER.w / 2
 SPEAKER_LUG_Z = SPEAKER.z + SPEAKER.h / 2
 SPEAKER_POSTS = tuple(SPEAKER_CX + s * (SPEAKER_LUG_SPAN - SPEAKER_LUG_HOLE) / 2 for s in (-1, 1))
 LTE_POSTS = tuple((LTE.x + dx, LTE.z + dz) for dx in (3.5, 26.5) for dz in (3.5, 61.5))  # Annahme HAT-Raster
-SABRENT_RING_Z = (84.0, 133.0)
+SABRENT_RAIL_Z = (82.0, 136.0)       # Rinne für die Soundkarte (hintere Schale)
+SABRENT_WEDGE_Z = (85.0, 131.0)      # Keile vorn an der linken Wand (vordere Schale)
 
 
 def outer() -> cq.Workplane:
     return (cq.Workplane("XZ").rect(W, L, centered=False).extrude(-T)
-            .edges("|Y").fillet(CORNER_R).faces("<Y or >Y").edges().fillet(1.5))
+            .edges("|Y").fillet(CORNER_R).faces("<Y or >Y").edges().chamfer(1.5))   # Fase: druckbar ohne Stützen
 
 
 def cavity() -> cq.Workplane:
@@ -158,12 +165,21 @@ def holders() -> cq.Workplane:
     for d in (DIST_5V, DIST_GND):
         frame = _box(d.x - 1.4, d.x + d.w + 1.4, WALL - 0.1, WALL + 6.0, d.z - 1.4, d.z + d.h + 1.4)
         h = h.union(frame.cut(_box(d.x - 0.2, d.x + d.w + 0.2, 0, 20, d.z - 0.2, d.z + d.h + 0.2)))
-    # Soundkarte: zwei Ringe, an der linken Wand angebunden (die Trennfuge teilt sie in zwei Klammern)
+    # Soundkarte: Rinne auf der Rückwand (hintere Schale, Klemmsitz 0,1 mm) und zwei 45°-Keile an der linken
+    # Wand der vorderen Schale, die sie beim Zuschrauben nach hinten drücken – alles ohne Stützen druckbar
     s = SABRENT
-    for z in SABRENT_RING_Z:
-        ring = _box(s.x - 1.4, s.x + s.w + 1.4, s.y - 1.4, s.y + s.d, z, z + 3.0)
-        ring = ring.cut(_box(s.x - 0.2, s.x + s.w + 0.2, s.y - 0.2, s.y + s.d + 1, z - 1, z + 4))
-        h = h.union(ring).union(_box(IN_X0 - 0.1, s.x - 1.3, s.y - 1.4, s.y + s.d, z, z + 3.0))
+    z0, z1 = SABRENT_RAIL_Z
+    gap = (PTT_SWITCH.z - 1.0, PTT_SWITCH.z + PTT_SWITCH.h + 1.0)            # links Platz für den PTT-Schalter
+    for xw, spans in ((s.x - 0.1 - 1.3, ((z0, gap[0]), (gap[1], z1))), (s.x + s.w + 0.1, ((z0, z1),))):
+        for za, zb in spans:
+            h = h.union(_box(xw, xw + 1.3, SPLIT, IN_Y1 + 0.1, za, zb))
+    ys = s.y - 0.1                                                              # Vorderkante der Karte
+    for zk in SABRENT_WEDGE_Z:
+        wedge = (cq.Workplane("XY").polyline([(IN_X0 - 0.1, WALL - 0.1), (DISPLAY.x - 0.2, WALL - 0.1),
+                                              (DISPLAY.x - 0.2, DISPLAY.y + DISPLAY.d + 0.2),
+                                              (DISPLAY.x - 0.2 + ys - DISPLAY.y - DISPLAY.d - 0.2, ys),
+                                              (IN_X0 - 0.1, ys)]).close().extrude(3.0).translate((0, 0, zk)))
+        h = h.union(wedge)
     # PAM8302: zwei Nutschienen an der linken Wand, Platine von hinten einschieben
     p = PAM8302
     for z0, z1, gz0, gz1 in ((p.z - 1.6, p.z, p.z - 0.6, p.z + 0.1), (p.z + p.h, p.z + p.h + 1.6,
@@ -183,7 +199,12 @@ def holders() -> cq.Workplane:
 def shell() -> cq.Workplane:
     body = outer().cut(cavity())
     for x, z in BOSSES:
-        body = body.union(_ycyl(x, z, 6.0, 9.0, IN_Y1 + 0.1))
+        if z < L / 2:                                       # unten: bis zur Front
+            body = body.union(_ycyl(x, z, 6.0, WALL - 0.1, IN_Y1 + 0.1))
+        else:                                               # oben über dem Display: 45°-Kegel als Unterseite
+            body = body.union(_ycyl(x, z, 6.0, BOSS_TOP_Y, IN_Y1 + 0.1))
+            body = body.union(cq.Workplane("XY").add(cq.Solid.makeCone(
+                0.0, 3.0, 3.0, cq.Vector(x, BOSS_TOP_Y - 3.0, z), cq.Vector(0, 1, 0))))
     return body.union(holders())
 
 
@@ -209,7 +230,9 @@ def openings(body: cq.Workplane) -> cq.Workplane:
     for x, z in BOSSES:                                                         # Schrauben M2,5
         body = body.cut(_ycyl(x, z, 2.2, 9.0, SPLIT))
         body = body.cut(_ycyl(x, z, 2.8, SPLIT, T + 1))
-        body = body.cut(_ycyl(x, z, 5.0, T - 2.0, T + 1))
+        body = body.cut(_ycyl(x, z, 5.0, T - 2.0, T + 1))                      # Senkung für den Kopf
+        body = body.cut(cq.Workplane("XY").add(cq.Solid.makeCone(               # 45°-Decke statt flach
+            1.4, 2.5, 1.1, cq.Vector(x, T - 2.0 - 1.1, z), cq.Vector(0, 1, 0))))
     return body
 
 
