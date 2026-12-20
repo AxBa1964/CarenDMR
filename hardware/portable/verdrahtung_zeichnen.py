@@ -2,7 +2,7 @@
 
 Aufruf: python verdrahtung_zeichnen.py [--png] → schreibt die SVG-Dateien (mit --png zusätzlich
 PNG über Playwright/Chromium) neben dieses Skript. Belegung in PINS anpassen, dann neu erzeugen.
-Stand 0.2.1.398 (19.12.2026).
+Stand 0.2.1.401 (20.12.2026, wie gebaut: Zero-Strom über Micro-USB PWR).
 """
 from __future__ import annotations
 
@@ -28,9 +28,9 @@ PINS = {
     1: ("3,3 V", "Display", "display"),
     2: ("5 V", "frei", "frei"),
     3: ("GPIO2", "frei", "frei"),
-    4: ("5 V", "5-V-Verteiler + (Strom)", "5v"),
+    4: ("5 V", "frei (Strom über Micro-USB PWR)", "frei"),
     5: ("GPIO3", "frei", "frei"),
-    6: ("GND", "5-V-Verteiler − (Strom)", "gnd"),
+    6: ("GND", "frei (Strom über Micro-USB PWR)", "frei"),
     7: ("GPIO4", "PTT-Taster NO", "ptt"),
     8: ("GPIO14 TX", "LTE RX (Stiftleiste)", "uart"),
     9: ("GND", "PTT-Taster C", "gnd"),
@@ -144,7 +144,7 @@ def uebersicht() -> str:
     # Zero + Display Mitte
     o += box(480, 330, 340, 210, "Pi Zero 2 W + Display",
              ["Display oben aufgesteckt", "Drähte unten an die Lötpunkte", "innere Micro-USB (USB): Soundkarte",
-              "äußere Micro-USB (PWR): Netzteil", "bis Stufe 3; ab Stufe 4 frei", "Strom ab Stufe 4 über Pin 4/6"], col="#0a6", fill="#eefaf2")
+              "äußere Micro-USB (PWR): Strom", "bis Stufe 3 Netzteil,", "ab Stufe 4 Kabel vom Verteiler"], col="#0a6", fill="#eefaf2")
     # Stufe 1: PTT
     o += box(40, 110, 330, 120, "Stufe 1 · PTT-Taster", ["Mikroschalter: C – NO – NC", "C → Pin 9 (GND)", "NO → Pin 7 (GPIO4) · NC frei"],
              col=C["ptt"], fill="#eef4fd")
@@ -166,19 +166,19 @@ def uebersicht() -> str:
     o += wire([(930, 220), (740, 220), (740, 330)], C["uart"], "Pin 8 · 10", 835, 210)
     # Stufe 4: Strom
     o += box(930, 560, 330, 150, "Stufe 4 · IP5328P + Akku", ["Akku 4000 mAh an B+ / B−", "USB-C = Laden (außen)",
-                                                             "5-V-Ausgang (+) → Ein/Aus", "GND-Ausgang (−) → 5-V-Verteiler −"], col=C["5v"], fill="#fff3f3")
+                                                             "USB-A-Ausgang (nur + und −):", "+ → Ein/Aus, − → 5-V-Verteiler −"], col=C["5v"], fill="#fff3f3")
     o += box(930, 790, 330, 100, "Ein/Aus KCD11 (Stufe 4)", ["in die + Leitung zwischen", "IP5328P und 5-V-Verteiler"],
              col=C["5v"], fill="#fff3f3")
     o += wire([(1095, 710), (1095, 790)], C["5v"], "5 V +", 1105, 755, "start")
-    o += box(480, 700, 340, 150, "5-V-Verteiler (Lötstützpunkt)", ["+ und − je ein Sammelpunkt", "↔ Zero Pin 4 (+) und Pin 6 (−)",
+    o += box(480, 700, 340, 150, "5-V-Verteiler (Lötstützpunkt)", ["+ und − je ein Sammelpunkt", "→ Zero: Micro-USB-Kabel an PWR",
                                                                   "→ PAM8302 · → LTE 5V/GND · Reserve", "← Schalter + / IP5328P − (Stufe 4)"],
              col=C["5v"], fill="#fff3f3")
-    o += wire([(650, 700), (650, 540)], C["5v"], "Pin 4 + / Pin 6 −", 660, 625, "start")
+    o += wire([(650, 700), (650, 540)], C["5v"], "Micro-USB PWR", 660, 625, "start")
     o += wire([(370, 670), (420, 670), (420, 775), (480, 775)], C["5v"], "VIN/GND", 378, 700, "start")
     o += wire([(820, 760), (880, 760), (880, 290), (930, 290)], C["5v"], "LTE 5V/GND", 888, 520, "start")
     o += wire([(930, 840), (820, 840)], C["5v"], "+ (geschaltet)", 875, 830)
     o += wire([(1240, 710), (1240, 930), (650, 930), (650, 850)], C["gnd"], "− (GND) direkt von der IP5328P", 945, 922)
-    o.append('<text x="650" y="972" text-anchor="middle" class="sm">Stufe 1–3: Netzteil an der PWR-Buchse. Ab Stufe 4 kein Netzteil mehr! Farben zeigen die Art des Anschlusses, nicht die Kabelfarbe.</text>')
+    o.append('<text x="650" y="972" text-anchor="middle" class="sm">Stufe 1–3: Netzteil an der PWR-Buchse. Ab Stufe 4 kommt PWR vom Verteiler, kein Netzteil mehr! Farben zeigen die Art des Anschlusses, nicht die Kabelfarbe.</text>')
     o.append("</svg>")
     return "\n".join(o)
 

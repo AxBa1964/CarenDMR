@@ -29,18 +29,18 @@
 <text x="530" y="195" text-anchor="middle" class="nd">1</text>
 <line x1="547" y1="190" x2="566" y2="190" stroke="#9db3d6" stroke-width="2"/>
 <text x="570" y="195" class="f free">3,3 V · Display</text>
-<circle cx="470" cy="230" r="15" fill="#d12a2a" stroke="#fff" stroke-width="2"/>
-<text x="470" y="235" text-anchor="middle" class="n">4</text>
-<line x1="453" y1="230" x2="434" y2="230" stroke="#d12a2a" stroke-width="2"/>
-<text x="430" y="235" text-anchor="end" class="f">5 V · 5-V-Verteiler + (Strom)</text>
+<circle cx="470" cy="230" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
+<text x="470" y="235" text-anchor="middle" class="nd">4</text>
+<line x1="453" y1="230" x2="434" y2="230" stroke="#d5d5d5" stroke-width="2"/>
+<text x="430" y="235" text-anchor="end" class="f free">5 V · frei (Strom über Micro-USB PWR)</text>
 <circle cx="530" cy="230" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
 <text x="530" y="235" text-anchor="middle" class="nd">3</text>
 <line x1="547" y1="230" x2="566" y2="230" stroke="#d5d5d5" stroke-width="2"/>
 <text x="570" y="235" class="f free">GPIO2 · frei</text>
-<circle cx="470" cy="270" r="15" fill="#222222" stroke="#fff" stroke-width="2"/>
-<text x="470" y="275" text-anchor="middle" class="n">6</text>
-<line x1="453" y1="270" x2="434" y2="270" stroke="#222222" stroke-width="2"/>
-<text x="430" y="275" text-anchor="end" class="f">GND · 5-V-Verteiler − (Strom)</text>
+<circle cx="470" cy="270" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
+<text x="470" y="275" text-anchor="middle" class="nd">6</text>
+<line x1="453" y1="270" x2="434" y2="270" stroke="#d5d5d5" stroke-width="2"/>
+<text x="430" y="275" text-anchor="end" class="f free">GND · frei (Strom über Micro-USB PWR)</text>
 <circle cx="530" cy="270" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
 <text x="530" y="275" text-anchor="middle" class="nd">5</text>
 <line x1="547" y1="270" x2="566" y2="270" stroke="#d5d5d5" stroke-width="2"/>

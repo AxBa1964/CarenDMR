@@ -1,0 +1,342 @@
+"""DigiFunkPortable – Gehäuseentwurf 2 (0.2.1.401, „jetzt umsetzen“ Axel 20.12.2026).
+
+Gegenüber Entwurf 1 (``../portable_gehaeuse.py``) mit allen am 20.12. gemessenen Maßen:
+Display + Zero bis zu den Lötkontakten 29 mm, LTE-Platine mit aufgesteckten Dupont-Steckern 22 mm,
+Sabrent mit Stecker 60 mm + 2 gerade Klinkenstecker je 35 mm, 2 Verteiler je 22 × 14 × 22 mm,
+PAM8302 24 × 15 × 2 mm, Lautsprecher 15 mm tief mit Schraublaschen (Lochabstand 39,4 mm außen),
+LTE-Klebeantenne 72 × 21 mm.
+
+Anordnung (von vorn gesehen):
+
+- oben: Display, dahinter rechts der Zero, dahinter die IP5328P (Ladebuchse rechts außen)
+- links hinter dem Display die Soundkarte hochkant (Stecker oben, Klinken nach unten), gehalten von
+  zwei Ringen; oben links Ein/Aus; links die PTT
+- unten vorn: Lautsprecher (2 Schraubdome), darüber die beiden Verteiler in Rahmen an der Front
+- unten hinten: LTE-Platine an der Rückwand (4 Stützen), Akku auf den LTE-Bauteilen, Dupont-Stecker oben
+- unten links: PAM8302 in Schienen an der linken Wand, Platz für GPS (später), Mikrofon
+- LTE-Klebeantenne innen an der Rückwand oben links, weg von Display und Akku
+
+Koordinaten: X nach rechts (von vorn gesehen), Y nach hinten (Y = 0 Sichtseite), Z nach oben.
+
+    python portable_gehaeuse2.py          → out/stl, out/step, out/3mf
+    python portable_gehaeuse2.py --bilder → zusätzlich vorschau_*.png (braucht pyvista)
+"""
+from __future__ import annotations
+
+import argparse
+import sys
+from dataclasses import dataclass
+from pathlib import Path
+
+import cadquery as cq
+
+HERE = Path(__file__).resolve().parent
+HARDWARE = HERE.parents[2]
+sys.path.insert(0, str(HARDWARE / "keypad" / "cad"))
+import tastenfeld as tf  # noqa: E402  (write_3mf)
+
+FONT_SCRIPT = HARDWARE / "digifunk" / "cad" / "fonts" / "Pacifico-Regular.ttf"
+LOGO_TEXT, LOGO_MAX_W, LOGO_DEPTH = "DK7EE", 40.0, 0.6
+
+# ---------------------------------------------------------------- Außenmaß
+W, T, L = 64.0, 42.0, 165.0          # Breite, Dicke, Länge
+WALL = 2.0
+CORNER_R = 6.0
+SPLIT = 20.0                         # Trennfuge vordere/hintere Schale
+IN_X0, IN_X1, IN_Y0, IN_Y1, IN_Z0, IN_Z1 = WALL, W - WALL, WALL, T - WALL, WALL, L - WALL
+
+
+@dataclass(frozen=True)
+class Part:
+    name: str
+    x: float
+    y: float
+    z: float
+    w: float                         # X
+    d: float                         # Y (Dicke)
+    h: float                         # Z
+    colour: str
+
+    def box(self) -> cq.Workplane:
+        return (cq.Workplane("XY").box(self.w, self.d, self.h, centered=False)
+                .translate((self.x, self.y, self.z)))
+
+
+# ---------------------------------------------------------------- gemessene Maße (Axel)
+DISPLAY_SIZE = (56.0, 6.4, 85.5)     # 19.12.
+DISPLAY_TO_ZERO_CONTACTS = 29.0      # Glas bis Unterseite Zero-Lötkontakte, 20.12.
+IP5328P_SIZE = (32.5, 5.7, 65.0)
+USB_A_OVERHANG = 3.0                 # 20.12.
+BATTERY_SIZE = (40.0, 12.0, 65.0)
+LTE_BOARD = (30.5, 1.6, 65.0)        # Platine 1,6 mm, 20.12.
+LTE_WITH_DUPONT = 22.0               # Platinenunterseite bis Oberkante Dupont, 20.12.
+LTE_PARTS_H = 7.0                    # Bauteilhöhe auf der LTE-Platine – GESCHÄTZT, am Gerät messen
+SABRENT_SIZE = (12.0, 24.4, 60.0)    # dick × breit × lang mit Stecker, 20.12.
+JACK_LEN, JACK_D = 35.0, 9.8         # gerade Klinkenstecker, 20.12.
+DISTRIBUTOR = (22.0, 14.0, 22.0)     # lang × breit × hoch, 20.12.
+PAM8302_SIZE = (2.0, 15.0, 24.0)     # 24 × 15 × 2, 20.12.
+SPEAKER_SIZE = (28.0, 15.0, 31.0)    # Kammer 28 × 31, Tiefe 15, 20.12.
+SPEAKER_LUG_SPAN = 39.4              # Außenkante zu Außenkante der Laschenlöcher, 20.12.
+SPEAKER_LUG_HOLE = 2.3
+SPEAKER_LUG_DEPTH = 6.4              # Oberkante Lasche unter der Vorderkante des Lautsprechers
+ANTENNA_FOIL = (21.0, 0.3, 72.0)     # LTE-Klebeantenne 72 × 21, 20.12.
+
+# ---------------------------------------------------------------- Bauteile
+DISPLAY = Part("display", (W - 56.0) / 2, WALL, L - WALL - 1.5 - 85.5, *DISPLAY_SIZE, "#1b3f8f")
+WINDOW = (DISPLAY.x + 2.5, DISPLAY.x + 56.0 - 2.5, DISPLAY.z + 2.5, DISPLAY.z + 85.5 - 8.0)
+ZERO = Part("zero_2w", DISPLAY.x + 56.0 - 30.0, DISPLAY.y + 6.4, L - 75.0,
+            30.0, DISPLAY_TO_ZERO_CONTACTS - 6.4, 65.0, "#1a7a3a")
+IP5328P = Part("ip5328p", IN_X1 - 32.5, 33.4, 84.0, *IP5328P_SIZE, "#c0392b")
+USB_A = Part("usb_a_ueberstand", 39.0, IP5328P.y, IP5328P.z + 65.0, 14.0, 5.7, USB_A_OVERHANG, "#922b21")
+USB_A_PLUG = Part("usb_a_winkelstecker", 38.0, 33.0, USB_A.z + USB_A_OVERHANG, 16.0, 7.0,
+                  IN_Z1 - USB_A.z - USB_A_OVERHANG, "#5d6d7e")
+POWER = Part("ein_aus_kcd11", 9.0, 9.0, L - 14.0, 14.8, 10.3, 14.0, "#111111")
+SABRENT = Part("sabrent", 9.5, 15.0, 79.0, *SABRENT_SIZE, "#7f8c8d")
+OTG = Part("otg_buchse", 9.5, 16.0, SABRENT.z + 60.0, 12.0, 20.0, 9.0, "#566573")
+JACK_1 = Part("klinke_kopfhoerer", 10.6, 17.0, SABRENT.z - JACK_LEN, JACK_D, 10.5, JACK_LEN, "#27ae60")
+JACK_2 = Part("klinke_mikrofon", 10.6, 28.5, SABRENT.z - JACK_LEN, JACK_D, 10.5, JACK_LEN, "#e84393")
+PTT_SWITCH = Part("ptt_schalter", WALL + 1.2, 9.0, 104.0, 5.8, 6.5, 12.8, "#bdc3c7")
+DIST_5V = Part("verteiler_5v", 4.0, 3.0, 50.0, *DISTRIBUTOR, "#e74c3c")
+DIST_GND = Part("verteiler_gnd", 28.0, 3.0, 50.0, *DISTRIBUTOR, "#2c3e50")
+SPEAKER = Part("lautsprecher", 27.5, WALL, 8.0, *SPEAKER_SIZE, "#222222")
+MIC = Part("mikrofon", 7.0, WALL, 11.0, 6.0, 5.0, 6.0, "#34495e")
+PAM8302 = Part("pam8302", WALL + 0.2, 21.0, 9.0, *PAM8302_SIZE, "#8e44ad")
+GPS_SPACE = Part("platz_gps_spaeter", 6.0, 17.0, 9.0, 14.8, 22.0, 32.0, "#d5f5e3")
+LTE = Part("lte_a7670x", IN_X1 - 30.5, IN_Y1 - 1.6 - 1.6, 18.0, *LTE_BOARD, "#16325c")
+LTE_PARTS = Part("lte_bauteile", LTE.x, LTE.y - LTE_PARTS_H, LTE.z, 30.5, LTE_PARTS_H, 55.0, "#2e4a7a")
+DUPONT = Part("dupont_stecker", 35.0, LTE.y + 1.6 - LTE_WITH_DUPONT, LTE.z + 57.0, 16.0,
+              LTE_WITH_DUPONT - 1.6, 8.0, "#f1c40f")
+BATTERY = Part("akku", IN_X1 - 40.0, LTE_PARTS.y - 12.0, 8.0, *BATTERY_SIZE, "#e5a823")
+FOIL = Part("lte_klebeantenne", 2.5, IN_Y1 - 0.4, 80.0, *ANTENNA_FOIL, "#b7950b")
+
+PARTS = (DISPLAY, ZERO, IP5328P, USB_A, USB_A_PLUG, POWER, SABRENT, OTG, JACK_1, JACK_2, PTT_SWITCH,
+         DIST_5V, DIST_GND, SPEAKER, MIC, PAM8302, GPS_SPACE, LTE, LTE_PARTS, DUPONT, BATTERY, FOIL)
+
+# Öffnungen
+PTT_SLOT = (9.0, 36.0)
+PTT_Y = 12.0
+PTT_Z = PTT_SWITCH.z + PTT_SWITCH.h / 2
+USBC = (9.5, 3.8)                    # Ladebuchse rechts, Lage wie Entwurf 1 (IP5328P-Mitte)
+USBC_Z = IP5328P.z + IP5328P.h / 2
+MIC_HOLE = (MIC.x + 3.0, MIC.z + 3.0, 1.5)
+LED_Z = IP5328P.z + 20.0
+BOSSES = ((5.5, 4.5), (W - 5.5, 4.5), (5.5, L - 4.5), (W - 5.5, L - 4.5))   # X, Z
+
+# Halter
+SPEAKER_CX = SPEAKER.x + SPEAKER.w / 2
+SPEAKER_LUG_Z = SPEAKER.z + SPEAKER.h / 2
+SPEAKER_POSTS = tuple(SPEAKER_CX + s * (SPEAKER_LUG_SPAN - SPEAKER_LUG_HOLE) / 2 for s in (-1, 1))
+LTE_POSTS = tuple((LTE.x + dx, LTE.z + dz) for dx in (3.5, 26.5) for dz in (3.5, 61.5))  # Annahme HAT-Raster
+SABRENT_RING_Z = (84.0, 133.0)
+
+
+def outer() -> cq.Workplane:
+    return (cq.Workplane("XZ").rect(W, L, centered=False).extrude(-T)
+            .edges("|Y").fillet(CORNER_R).faces("<Y or >Y").edges().fillet(1.5))
+
+
+def cavity() -> cq.Workplane:
+    return (cq.Workplane("XZ").center(WALL, WALL).rect(W - 2 * WALL, L - 2 * WALL, centered=False)
+            .extrude(-(T - 2 * WALL)).translate((0, WALL, 0)).edges("|Y").fillet(CORNER_R - WALL))
+
+
+def _ycyl(x: float, z: float, d: float, y0: float, y1: float) -> cq.Workplane:
+    return cq.Workplane("XZ").center(x, z).circle(d / 2).extrude(-(y1 - y0)).translate((0, y0, 0))
+
+
+def _box(x0, x1, y0, y1, z0, z1) -> cq.Workplane:
+    return cq.Workplane("XY").box(x1 - x0, y1 - y0, z1 - z0, centered=False).translate((x0, y0, z0))
+
+
+def holders() -> cq.Workplane:
+    """Feste Halter statt Klebepad."""
+    h = _box(0, 0.01, 0, 0.01, 0, 0.01)
+    # Lautsprecher: 2 Schraubdome bis zur Laschen-Oberkante (M2 selbstschneidend)
+    for x in SPEAKER_POSTS:
+        h = h.union(_ycyl(x, SPEAKER_LUG_Z, 5.0, WALL - 0.1, WALL + SPEAKER_LUG_DEPTH))
+    # Verteiler: Rahmen an der Front, 6 mm hoch, 0,2 mm Luft
+    for d in (DIST_5V, DIST_GND):
+        frame = _box(d.x - 1.4, d.x + d.w + 1.4, WALL - 0.1, WALL + 6.0, d.z - 1.4, d.z + d.h + 1.4)
+        h = h.union(frame.cut(_box(d.x - 0.2, d.x + d.w + 0.2, 0, 20, d.z - 0.2, d.z + d.h + 0.2)))
+    # Soundkarte: zwei Ringe, an der linken Wand angebunden (die Trennfuge teilt sie in zwei Klammern)
+    s = SABRENT
+    for z in SABRENT_RING_Z:
+        ring = _box(s.x - 1.4, s.x + s.w + 1.4, s.y - 1.4, s.y + s.d, z, z + 3.0)
+        ring = ring.cut(_box(s.x - 0.2, s.x + s.w + 0.2, s.y - 0.2, s.y + s.d + 1, z - 1, z + 4))
+        h = h.union(ring).union(_box(IN_X0 - 0.1, s.x - 1.3, s.y - 1.4, s.y + s.d, z, z + 3.0))
+    # PAM8302: zwei Nutschienen an der linken Wand, Platine von hinten einschieben
+    p = PAM8302
+    for z0, z1, gz0, gz1 in ((p.z - 1.6, p.z, p.z - 0.6, p.z + 0.1), (p.z + p.h, p.z + p.h + 1.6,
+                                                                       p.z + p.h - 0.1, p.z + p.h + 0.6)):
+        rib = _box(IN_X0 - 0.1, p.x + p.w + 1.3, p.y - 0.5, IN_Y1 + 0.1, z0, z1)
+        h = h.union(rib.cut(_box(IN_X0 - 1, p.x + p.w + 0.25, p.y - 1, IN_Y1 + 1, gz0, gz1)))
+    # LTE-Platine: 4 Stützen an der Rückwand (Platine liegt nicht mit den Lötstellen auf)
+    for x, z in LTE_POSTS:
+        h = h.union(_ycyl(x, z, 5.0, LTE.y + LTE.d, IN_Y1 + 0.1))
+    # Akku: Anschlag links (hintere Schale)
+    h = h.union(_box(BATTERY.x - 1.0, BATTERY.x - 0.1, SPLIT, IN_Y1 + 0.1, BATTERY.z + 2, BATTERY.z + 60))
+    # Display: Anschlag unten
+    h = h.union(_box(DISPLAY.x + 6, DISPLAY.x + 50, WALL - 0.1, WALL + 4.0, DISPLAY.z - 1.2, DISPLAY.z - 0.2))
+    return h
+
+
+def shell() -> cq.Workplane:
+    body = outer().cut(cavity())
+    for x, z in BOSSES:
+        body = body.union(_ycyl(x, z, 6.0, 9.0, IN_Y1 + 0.1))
+    return body.union(holders())
+
+
+def openings(body: cq.Workplane) -> cq.Workplane:
+    x0, x1, z0, z1 = WINDOW
+    body = body.cut(_box(x0, x1, -1, WALL + 0.1, z0, z1))                       # Displayfenster
+    for i in range(7):                                                          # Lautsprechergitter
+        for j in range(6):
+            body = body.cut(_ycyl(SPEAKER.x + 4.0 + j * 4.0, SPEAKER.z + 4.0 + i * 3.9, 2.2, -1, WALL + 0.1))
+    for x in SPEAKER_POSTS:                                                     # Schraubloch Ø 1,7
+        body = body.cut(_ycyl(x, SPEAKER_LUG_Z, 1.7, WALL + 0.6, WALL + SPEAKER_LUG_DEPTH + 0.1))
+    for x, z in LTE_POSTS:                                                      # M2,5 selbstschneidend
+        body = body.cut(_ycyl(x, z, 2.2, LTE.y, IN_Y1 - 0.5))
+    body = body.cut(_ycyl(MIC_HOLE[0], MIC_HOLE[1], MIC_HOLE[2], -1, WALL + 0.1))
+    body = body.cut(_ptt_slot(0.0).extrude(WALL + 2).translate((-1, 0, 0)))
+    body = body.cut(logo())
+    uz, uy = USBC
+    yc = IP5328P.y + IP5328P.d / 2
+    body = body.cut(_box(W - WALL - 0.1, W + 1, yc - uy / 2, yc + uy / 2, USBC_Z - uz / 2, USBC_Z + uz / 2))
+    body = body.cut(_box(POWER.x, POWER.x + POWER.w, POWER.y, POWER.y + POWER.d, L - WALL - 0.1, L + 1))
+    for k in range(4):                                                          # Lade-LEDs hinten
+        body = body.cut(_ycyl(IP5328P.x + 8.0 + k * 5.0, LED_Z, 1.8, T - WALL - 0.1, T + 1))
+    for x, z in BOSSES:                                                         # Schrauben M2,5
+        body = body.cut(_ycyl(x, z, 2.2, 9.0, SPLIT))
+        body = body.cut(_ycyl(x, z, 2.8, SPLIT, T + 1))
+        body = body.cut(_ycyl(x, z, 5.0, T - 2.0, T + 1))
+    return body
+
+
+def halves() -> dict[str, cq.Workplane]:
+    body = openings(shell())
+    front = body.intersect(_box(-5, W + 5, -5, SPLIT, -5, L + 5))
+    back = body.intersect(_box(-5, W + 5, SPLIT, T + 5, -5, L + 5))
+    return {"schale_vorne": front, "schale_hinten": back}
+
+
+def _ptt_slot(grow: float) -> cq.Workplane:
+    pw, pl = PTT_SLOT
+    return cq.Workplane("YZ").center(PTT_Y, PTT_Z).slot2D(pl + 2 * grow, pw + 2 * grow, angle=90)
+
+
+def ptt_key() -> cq.Workplane:
+    cap = _ptt_slot(-0.3).extrude(WALL + 1.5).translate((-1.5, 0, 0))
+    collar = _ptt_slot(1.2).extrude(1.0).translate((WALL, 0, 0))
+    key = cap.union(collar)
+    for k in range(5):
+        key = key.union(cq.Workplane("YZ").center(PTT_Y, PTT_Z - 12 + k * 6).circle(1.2).extrude(-0.8)
+                        .translate((-1.5, 0, 0)))
+    return key
+
+
+def logo() -> cq.Workplane:
+    plane = cq.Plane(origin=(0, -0.01, 0), xDir=(1, 0, 0), normal=(0, -1, 0))
+    size = 12.0
+
+    def make(sz):
+        return cq.Workplane(plane).text(LOGO_TEXT, sz, -(LOGO_DEPTH + 0.01), combine=False,
+                                        halign="center", valign="center", fontPath=str(FONT_SCRIPT))
+    text = make(size)
+    bb = text.val().BoundingBox()
+    if bb.xlen > LOGO_MAX_W:
+        text = make(size * LOGO_MAX_W / bb.xlen)
+        bb = text.val().BoundingBox()
+    grille_top = SPEAKER.z + 4.0 + 6 * 3.9 + 1.1
+    zc = (WINDOW[2] + grille_top) / 2
+    return text.translate((W / 2 - (bb.xmin + bb.xmax) / 2, 0, zc - (bb.zmin + bb.zmax) / 2))
+
+
+def export(out: Path) -> list[Path]:
+    written = []
+    h = halves()
+    key, text = ptt_key(), logo()
+    parts = {**h, "ptt_taste": key, "schale_vorne_schrift": text}
+    for name, wp in parts.items():
+        for ext in ("stl", "step"):
+            path = out / ext / f"{name}.{ext}"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            cq.exporters.export(wp, str(path))
+            written.append(path)
+    d = out / "3mf"
+    d.mkdir(parents=True, exist_ok=True)
+    written.append(tf.write_3mf(d / "schale_vorne.3mf", "schale_vorne",
+                                [("koerper", h["schale_vorne"], "#D0D3D4"), ("schrift", text, "#1A1A1A")]))
+    written.append(tf.write_3mf(d / "schale_hinten.3mf", "schale_hinten", [("koerper", h["schale_hinten"], "#AAB2B7")]))
+    written.append(tf.write_3mf(d / "ptt_taste.3mf", "ptt_taste", [("taste", key, "#E67E22")]))
+    return written
+
+
+def scene(explode: float = 0.0, without_back: bool = False):
+    h = halves()
+    items = [(h["schale_vorne"], "#d0d3d4", 1.0)]
+    if not without_back:
+        items.append((h["schale_hinten"].translate((0, explode, 0)), "#aab2b7", 1.0))
+    items.append((ptt_key(), "#e67e22", 1.0))
+    items.append((logo(), "#1a1a1a", 1.0))
+    for p in PARTS:
+        shift = explode * 0.5 if p.y > SPLIT - 6 else 0
+        items.append((p.box().translate((0, shift, 0)), p.colour, 0.45 if p is GPS_SPACE else 1.0))
+    lug = _box(SPEAKER_CX - SPEAKER_LUG_SPAN / 2 - 1, SPEAKER_CX + SPEAKER_LUG_SPAN / 2 + 1,
+               WALL + SPEAKER_LUG_DEPTH, WALL + SPEAKER_LUG_DEPTH + 0.8, SPEAKER_LUG_Z - 3.5, SPEAKER_LUG_Z + 3.5)
+    items.append((lug, "#222222", 1.0))
+    return items
+
+
+def render(out_dir: Path) -> list[Path]:
+    import pyvista as pv
+
+    def meshes(items):
+        result = []
+        for wp, colour, opacity in items:
+            verts, tris = wp.val().tessellate(0.05, 0.2)
+            pts = [(v.x, v.y, v.z) for v in verts]
+            faces = [c for t in tris for c in (3, *t)]
+            result.append((pv.PolyData(pts, faces), colour, opacity))
+        return result
+
+    closed = meshes(scene())
+    inner = meshes(scene(without_back=True))
+    views = {
+        "vorschau_vorn.png": (closed, (W / 2, -600, L / 2), (W / 2, 0, L / 2), True),
+        "vorschau_schraeg.png": (closed, (-260, -330, L + 120), (W / 2, T / 2, L / 2), False),
+        "vorschau_hinten.png": (closed, (W + 240, T + 300, L + 60), (W / 2, T / 2, L / 2), False),
+        "vorschau_innen.png": (inner, (W + 200, T + 320, L + 40), (W / 2, T / 2, L / 2), False),
+        "vorschau_innen_gerade.png": (inner, (W / 2, T + 600, L / 2), (W / 2, T / 2, L / 2), True),
+        "vorschau_explosion.png": (meshes(scene(explode=60.0)), (-300, 260, L + 80),
+                                   (W / 2, T / 2 + 40, L / 2), False),
+    }
+    written = []
+    for name, (ms, pos, focal, parallel) in views.items():
+        plot = pv.Plotter(off_screen=True, window_size=(1200, 1400))
+        plot.set_background("white")
+        for mesh, colour, opacity in ms:
+            plot.add_mesh(mesh, color=colour, opacity=opacity, smooth_shading=False, specular=0.25, ambient=0.3)
+        plot.camera.position, plot.camera.focal_point, plot.camera.up = pos, focal, (0, 0, 1)
+        if parallel:
+            plot.enable_parallel_projection()
+            plot.camera.parallel_scale = L / 2 + 10
+        else:
+            plot.reset_camera_clipping_range()
+            plot.camera.zoom(1.1)
+        path = out_dir / name
+        plot.screenshot(str(path))
+        plot.close()
+        written.append(path)
+    return written
+
+
+if __name__ == "__main__":
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--bilder", action="store_true")
+    args = ap.parse_args()
+    for p in export(HERE / "out"):
+        print(p)
+    if args.bilder:
+        for p in render(HERE):
+            print(p)

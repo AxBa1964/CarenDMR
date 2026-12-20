@@ -1,5 +1,7 @@
 # DigiFunkPortable – Gehäuseentwurf 1 (0.2.1.393, PTT und Schrift 0.2.1.394)
 
+**Nachfolger:** Entwurf 2 mit allen gemessenen Maßen und Haltern in [`entwurf2/`](entwurf2/README.md) (0.2.1.401).
+
 Erster Entwurf vom 19.12.2026 zum Anschauen und für einen ersten Probedruck. Maße aus
 `docs/portable/hardware/HARDWARE_PORTABLE.md`. Bauteile sind als farbige Quader dargestellt.
 
@@ -34,7 +36,7 @@ Anordnung (Farben in den Bildern):
 
 Annahmen, die am Gerät zu prüfen sind:
 
-- Die Steckleiste des Displays liegt hochkant rechts, Pin 1/2 oben (von Axel am 19.12. bestätigt).
+- Geprüft: Die Steckleiste des Displays liegt hochkant rechts, Pin 1/2 oben (Axel 19.12.).
 - Halter für Display, Platinen und Akku fehlen noch; erst Probedruck der Schalen, dann Halter.
 - Lautsprecher wird eingeklebt, bis der Lochabstand der Laschen gemessen ist.
 

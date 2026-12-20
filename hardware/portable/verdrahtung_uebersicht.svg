@@ -21,9 +21,9 @@
 <text x="650.0" y="378" text-anchor="middle" class="sm">Display oben aufgesteckt</text>
 <text x="650.0" y="397" text-anchor="middle" class="sm">Drähte unten an die Lötpunkte</text>
 <text x="650.0" y="416" text-anchor="middle" class="sm">innere Micro-USB (USB): Soundkarte</text>
-<text x="650.0" y="435" text-anchor="middle" class="sm">äußere Micro-USB (PWR): Netzteil</text>
-<text x="650.0" y="454" text-anchor="middle" class="sm">bis Stufe 3; ab Stufe 4 frei</text>
-<text x="650.0" y="473" text-anchor="middle" class="sm">Strom ab Stufe 4 über Pin 4/6</text>
+<text x="650.0" y="435" text-anchor="middle" class="sm">äußere Micro-USB (PWR): Strom</text>
+<text x="650.0" y="454" text-anchor="middle" class="sm">bis Stufe 3 Netzteil,</text>
+<text x="650.0" y="473" text-anchor="middle" class="sm">ab Stufe 4 Kabel vom Verteiler</text>
 <rect x="40" y="110" width="330" height="120" rx="10" fill="#eef4fd" stroke="#1f6fd1" stroke-width="2.5"/>
 <text x="205.0" y="135" text-anchor="middle" class="box">Stufe 1 · PTT-Taster</text>
 <text x="205.0" y="158" text-anchor="middle" class="sm">Mikroschalter: C – NO – NC</text>
@@ -67,8 +67,8 @@
 <text x="1095.0" y="585" text-anchor="middle" class="box">Stufe 4 · IP5328P + Akku</text>
 <text x="1095.0" y="608" text-anchor="middle" class="sm">Akku 4000 mAh an B+ / B−</text>
 <text x="1095.0" y="627" text-anchor="middle" class="sm">USB-C = Laden (außen)</text>
-<text x="1095.0" y="646" text-anchor="middle" class="sm">5-V-Ausgang (+) → Ein/Aus</text>
-<text x="1095.0" y="665" text-anchor="middle" class="sm">GND-Ausgang (−) → 5-V-Verteiler −</text>
+<text x="1095.0" y="646" text-anchor="middle" class="sm">USB-A-Ausgang (nur + und −):</text>
+<text x="1095.0" y="665" text-anchor="middle" class="sm">+ → Ein/Aus, − → 5-V-Verteiler −</text>
 <rect x="930" y="790" width="330" height="100" rx="10" fill="#fff3f3" stroke="#d12a2a" stroke-width="2.5"/>
 <text x="1095.0" y="815" text-anchor="middle" class="box">Ein/Aus KCD11 (Stufe 4)</text>
 <text x="1095.0" y="838" text-anchor="middle" class="sm">in die + Leitung zwischen</text>
@@ -78,11 +78,11 @@
 <rect x="480" y="700" width="340" height="150" rx="10" fill="#fff3f3" stroke="#d12a2a" stroke-width="2.5"/>
 <text x="650.0" y="725" text-anchor="middle" class="box">5-V-Verteiler (Lötstützpunkt)</text>
 <text x="650.0" y="748" text-anchor="middle" class="sm">+ und − je ein Sammelpunkt</text>
-<text x="650.0" y="767" text-anchor="middle" class="sm">↔ Zero Pin 4 (+) und Pin 6 (−)</text>
+<text x="650.0" y="767" text-anchor="middle" class="sm">→ Zero: Micro-USB-Kabel an PWR</text>
 <text x="650.0" y="786" text-anchor="middle" class="sm">→ PAM8302 · → LTE 5V/GND · Reserve</text>
 <text x="650.0" y="805" text-anchor="middle" class="sm">← Schalter + / IP5328P − (Stufe 4)</text>
 <path d="M 650 700 L 650 540" fill="none" stroke="#d12a2a" stroke-width="3"/>
-<text x="660" y="625" text-anchor="start" class="sm" style="fill:#d12a2a;font-weight:600">Pin 4 + / Pin 6 −</text>
+<text x="660" y="625" text-anchor="start" class="sm" style="fill:#d12a2a;font-weight:600">Micro-USB PWR</text>
 <path d="M 370 670 L 420 670 L 420 775 L 480 775" fill="none" stroke="#d12a2a" stroke-width="3"/>
 <text x="378" y="700" text-anchor="start" class="sm" style="fill:#d12a2a;font-weight:600">VIN/GND</text>
 <path d="M 820 760 L 880 760 L 880 290 L 930 290" fill="none" stroke="#d12a2a" stroke-width="3"/>
@@ -91,5 +91,5 @@
 <text x="875" y="830" text-anchor="middle" class="sm" style="fill:#d12a2a;font-weight:600">+ (geschaltet)</text>
 <path d="M 1240 710 L 1240 930 L 650 930 L 650 850" fill="none" stroke="#222222" stroke-width="3"/>
 <text x="945" y="922" text-anchor="middle" class="sm" style="fill:#222222;font-weight:600">− (GND) direkt von der IP5328P</text>
-<text x="650" y="972" text-anchor="middle" class="sm">Stufe 1–3: Netzteil an der PWR-Buchse. Ab Stufe 4 kein Netzteil mehr! Farben zeigen die Art des Anschlusses, nicht die Kabelfarbe.</text>
+<text x="650" y="972" text-anchor="middle" class="sm">Stufe 1–3: Netzteil an der PWR-Buchse. Ab Stufe 4 kommt PWR vom Verteiler, kein Netzteil mehr! Farben zeigen die Art des Anschlusses, nicht die Kabelfarbe.</text>
 </svg>

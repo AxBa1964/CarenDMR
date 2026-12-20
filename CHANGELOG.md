@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1.401 – DigiFunkPortable: Gehäuseentwurf 2 mit allen Maßen
+
+- **Wunsch Axel 20.12. („jetzt umsetzen“):** Entwurf 2 in `hardware/portable/cad/entwurf2/` (CadQuery) mit den am
+  20.12. gemessenen Maßen: Display + Zero bis Lötkontakte 29 mm, LTE mit Dupont 22 mm, Sabrent 60 mm + 2 gerade
+  Klinkenstecker je 35 mm, Verteiler je 22 × 14 × 22 mm, PAM8302 24 × 15 × 2 mm, Lautsprecher mit Laschen
+  (Lochabstand 39,4 mm außen, 6,4 mm unter Vorderkante), LTE-Klebeantenne 72 × 21 mm. Außenmaß 64 × 165 × 42 mm.
+- Feste Halter statt Klebepad: 2 Schraubdome für den Lautsprecher, Rahmen für beide Verteiler, Klemmringe für die
+  Soundkarte, Nutschienen für den PAM8302, 4 Stützen für die LTE-Platine, Akku-Anschlag, Display-Anschlag.
+  Klebeantenne innen an der Rückwand oben links, Ladebuchse rechts außen, Platz für GPS (später).
+- 3MF für den Bambu Lab H2S (Vorderschale zweifarbig mit „DK7EE“, Rückschale, PTT), Bilder, README mit Annahmen.
+- Hardware-Blatt um die neuen Maße ergänzt. Verdrahtungsplan und Zeichnung auf den gebauten Stand: Zero-Strom
+  über Micro-USB PWR vom Verteiler, Pin 4/6 frei; IP5328P-5 V nur über USB-A (nur Plus/Minus).
+  Test `tests/test_portable_gehaeuse2_021401.py`.
+
 ## 0.2.1.400 – DigiFunkPortable: Ansagen standardmäßig aus, Töne bei Verbindung
 
 - **Wunsch Axel 20.12. („jetzt umsetzen“):** Das Handgerät ist für Sehende – Sprachansagen sind ab jetzt

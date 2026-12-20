@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.400
+# CarenDMR 0.2.1.401
+
+DigiFunkPortable: Gehäuseentwurf 2 mit allen gemessenen Maßen, festen Haltern und 3MF für den H2S; Verdrahtungsplan auf den gebauten Stand (Zero-Strom über Micro-USB).
+
+Aus 0.2.1.400:
 
 DigiFunkPortable: Sprachansagen standardmäßig aus (Menü „Ansagen: Ein/Aus“), stattdessen Doppelpiep bei Verbindung und tiefer Ton bei Abriss.
 

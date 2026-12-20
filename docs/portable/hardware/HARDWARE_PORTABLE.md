@@ -1,6 +1,6 @@
 # DigiFunkPortable – Hardware-Blatt
 
-Stand 19.12.2026 (0.2.1.395). Eigenes Gerät, getrennt von Box und DigiFunk. Maße und Gehäuse gelten nur für
+Stand 20.12.2026 (0.2.1.401). Eigenes Gerät, getrennt von Box und DigiFunk. Maße und Gehäuse gelten nur für
 dieses Gerät (Axel 19.12.: kein allgemeines Gehäuse, Maße daher hier und nicht im Repo `bauteile`).
 
 | Baustein | Teil | Stand |
@@ -12,7 +12,7 @@ dieses Gerät (Axel 19.12.: kein allgemeines Gehäuse, Maße daher hier und nich
 | Mikrofon | Elektret-Kapsel am Mikrofoneingang | geprüft (Pegel per `alsamixer`) |
 | PTT | Hebel-Mikroschalter 12,8 × 5,8 mm (C+NO) unter gedruckter Seitentaste, GPIO4/Pin 7 gegen GND | offen |
 | Akku | LiPo 3,7 V 4000 mAh 124065 (40 × 65 × 12 mm) mit Schutzplatine | offen |
-| Laden/5 V | IP5328P-Powerbank-Platine 65 × 32,5 mm | offen: startet der Zero neu, wenn das Ladekabel eingesteckt wird? |
+| Laden/5 V | IP5328P-Powerbank-Platine 65 × 32,5 mm; 5 V nur am USB-A-Ausgang (Kabel nur Plus/Minus) → Ein/Aus → Verteiler | offen: startet der Zero neu, wenn das Ladekabel eingesteckt wird? |
 | Ein/Aus | KCD11-Mini-Wippe (Ausschnitt 14,8 × 10,3 mm) im 5-V-Ausgang der IP5328P; Akku bleibt fest an der IP5328P | entschieden 16.12. |
 | LTE | Waveshare A7670X Cat-1/GNSS HAT (Aufdruck auf der Platine), nicht aufgesteckt, sondern mit 4 Drähten an 5 V, GND, UART (GPIO14/15, Pin 8/10) | offen; Pegelwandler TXB0104 laut Waveshare-Schaltplan vorhanden (UART 3,3 V passt); Taste PWRKEY auf der Platine – ob das Modul ohne Tastendruck startet, am Gerät prüfen; 1000-µF-Elko an 5 V |
 
@@ -30,8 +30,16 @@ dieses Gerät (Axel 19.12.: kein allgemeines Gehäuse, Maße daher hier und nich
 | PTT-Mikroschalter | Körper 12,8 × 6,5 × 5,8 mm; Hebel 13,5 mm, Höhe mit Hebel 10,5 ± 0,5 mm (frei) bzw. 8,8 ± 0,5 mm (betätigt); 2 Befestigungslöcher Ø 2,2/2,0 mm im Abstand 6,5 mm; Pins 3,5 mm lang, Raster 5,08 mm, Reihenfolge C – NO (Mitte) – NC; Anschluss C an GND, NO an GPIO4 (Herstellerzeichnung) | 19.12.2026 |
 | LTE-Platine A7670X | 65 × 30,5 mm (Waveshare-Angabe); Höhe 28,5 mm mit der 40-poligen Stapel-Steckleiste (gemessen von Axel). Ohne Steckleiste deutlich flacher, Höhe dann neu messen | 19.12.2026 |
 | Lautsprecher (Kammer) | 28 × 31 mm (Herstellerangabe argtnayk), Tiefe 15 mm (gemessen von Axel); 2 Schraubenlaschen mittig an den Seiten, Loch Ø 2,3 mm, 6,5 mm von oben (Axel); Breite mit Laschen ≈ 46 mm (vom Foto geschätzt) | 19.12.2026 |
+| Lautsprecher-Laschen | Lochabstand 39,4 mm (Außenkante zu Außenkante, Mitten also 37,1 mm), Loch Ø 2,3 mm, Oberkante Lasche 6,4 mm unter der Vorderkante des Lautsprechers; Tiefe 15 mm | 20.12.2026 |
+| Display + Zero bis Lötkontakte | 29 mm von der Glasscheibe bis zur Unterseite der Zero-Steckkontakte | 20.12.2026 |
+| LTE-Platine ohne Steckleiste | Platine 1,6 mm; mit aufgesteckten Dupont-Steckern 22 mm ab Platinenunterseite (Dupont bleibt). Bauteilhöhe ohne Stecker noch nicht gemessen (Entwurf 2 nimmt 7 mm an) | 20.12.2026 |
+| LTE-Klebeantenne | 72 × 21 mm, flache Folie, Kabel 60 mm | 20.12.2026 |
+| Sabrent AU-MMSA | mit USB-Stecker 60 mm lang, 24,4 mm breit, 12 mm dick; USB-Stecker 18,5 × 9 mm; hinten 2 gerade Klinkenstecker je 35 mm lang, 9,8 mm dick; OTG-Kabel ca. 11,5 cm | 20.12.2026 |
+| Verteiler 5 V und GND (selbst gebaut) | je 22 mm lang, 14 mm breit, 22 mm hoch | 20.12.2026 |
+| PAM8302 | 24 × 15 × 2 mm | 20.12.2026 |
+| IP5328P USB-A | Buchse steht 3 mm über die Platine über | 20.12.2026 |
 
-Noch offen: LTE-Platine Höhe ohne Steckleiste, Lochabstand der Lautsprecher-Laschen (Mitte zu Mitte), Sabrent ohne Gehäuse.
+Noch offen: Bauteilhöhe der LTE-Platine ohne Stecker, Lage ihrer 6-poligen Stiftleiste und Befestigungslöcher, Seite der USB-A-Buchse an der IP5328P. GPS-Antenne vorerst nicht im Gehäuse (mitgelieferte zu groß), Platz ist vorgesehen.
 
 ## Gehäuse-Ziel
 
@@ -46,12 +54,18 @@ Antenne, vorne oben Display, darunter Lautsprecher und Mikrofon, unten USB-C zum
 USB-C rechts an der Seite (Lage der IP5328P-Buchse), Ein/Aus oben links. 0.2.1.394: PTT groß (36 × 9 mm,
 eigene Farbe), vorn „DK7EE“ in der DigiFunk-Schreibschrift. Bilder und Annahmen im README dort.
 
+**Entwurf 2 (0.2.1.401):** `hardware/portable/cad/entwurf2/` – mit allen Maßen vom 20.12., Außenmaß
+64 × 165 × 42 mm. Oben Display + Zero + IP5328P, links die Soundkarte hochkant in zwei Ringen, unten vorn
+Lautsprecher (verschraubt) und die Verteiler in Rahmen, unten hinten LTE auf Stützen mit dem Akku darauf,
+PAM8302 in Schienen, Platz für GPS, LTE-Klebeantenne innen an der Rückwand oben links. 3MF für den H2S.
+Annahmen und Druckhinweise im README dort.
+
 ## Belegte Pins
 
 Display: SPI0 (GPIO7–11), GPIO17 (Touch-Interrupt), GPIO22, GPIO24 (DC), GPIO25 (Reset).
 Frei genutzt: GPIO4 (PTT), GPIO14/15 (LTE-UART). Die Box-Belegung (Tasten, Vibration an GPIO7)
 gilt hier **nicht**; das Programm belegt nur die PTT. Weil das Display die ganze Leiste
-abdeckt, werden PTT, UART und 5 V/GND unten am Zero angelötet. Plan mit Zeichnungen:
+abdeckt, werden PTT und UART unten am Zero angelötet (Pin 7, 8, 9, 10); Strom kommt per Micro-USB an PWR. Plan mit Zeichnungen:
 `VERDRAHTUNG_PORTABLE.md` (0.2.1.395).
 
 ## Weg zur Platine

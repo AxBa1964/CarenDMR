@@ -1,6 +1,6 @@
 # DigiFunkPortable – Verdrahtung Tisch-Prototyp (Pi Zero 2 W)
 
-Stand 0.2.1.398 (19.12.2026). Wunsch Axel: erst die ganze Technik auf dem Tisch als Prototyp
+Stand 0.2.1.401 (20.12.2026, wie gebaut). Wunsch Axel: erst die ganze Technik auf dem Tisch als Prototyp
 zusammenbauen und einrichten, dann das Gehäuse. Vier Stufen, jede einzeln testen, bevor die
 nächste kommt. Teile und Maße: `HARDWARE_PORTABLE.md`. Zeichnungen erzeugt
 `hardware/portable/verdrahtung_zeichnen.py`.
@@ -24,21 +24,21 @@ nächste kommt. Teile und Maße: `HARDWARE_PORTABLE.md`. Zeichnungen erzeugt
 
 ## Drähte am Zero – nur einmal löten
 
-Jeder Lötpunkt am Zero wird **nur einmal** gelötet: alle 6 Drähte in einer Sitzung, gleich in
+Jeder Lötpunkt am Zero wird **nur einmal** gelötet: alle 4 Drähte in einer Sitzung, gleich in
 Endlänge **12 cm** (nach Gehäuseentwurf je Weg höchstens etwa 9 cm, Rest wird gefaltet). Gekürzt und
 verbunden wird später nur am anderen Ende (Schalter, LTE-Platine, Verteiler). Silikonlitze:
 
 | Zero-Pin | wohin | Farbe (Vorschlag) | Litze |
 |---|---|---|---|
-| 4 | Verteiler + | rot | 0,14 mm² |
-| 6 | Verteiler − | schwarz | 0,14 mm² |
 | 7 | PTT (NO, Schalter-Mitte) | lila (gelötet 19.12.) | 28 AWG |
 | 9 | PTT (C, GND) | gelb (gelötet 19.12.) | 28 AWG |
 | 8 | LTE RX (Stiftleiste) | grün | 28 AWG |
 | 10 | LTE TX (Stiftleiste) | blau | 28 AWG |
 
 Strom bekommen LTE-Platine und Verstärker **nicht vom Zero**, sondern vom **5-V-Verteiler** (Axel 19.12.).
-Am Zero hängen deshalb nur 6 Drähte (Pin 4, 6, 7, 8, 9, 10); Pin 2 und 14 bleiben frei.
+**Wie gebaut (20.12.):** Auch der Zero bekommt seinen Strom vom Verteiler, aber über ein **Micro-USB-Kabel an
+der äußeren Buchse (PWR)** – Pin 4 und 6 sind **nicht** gelötet. Am Zero hängen nur 4 Drähte (Pin 7, 8, 9, 10);
+Pin 2, 4, 6 und 14 bleiben frei.
 
 ### 5-V-Verteiler
 
@@ -46,17 +46,17 @@ Zwei Lötstützpunkte (oder ein Stück Lochrasterplatine mit zwei Bahnen), je **
 
 | Punkt | Bahn + (rot) | Bahn − (schwarz) |
 |---|---|---|
-| 1 rein | vom Ein/Aus-Schalter (Stufe 4) | vom GND-Ausgang der IP5328P (Stufe 4) |
-| 2 | Zero Pin 4 | Zero Pin 6 |
+| 1 rein | vom Ein/Aus-Schalter (Stufe 4) | vom USB-A-Ausgang der IP5328P, Minus (Stufe 4) |
+| 2 | Zero (Micro-USB-Kabel an PWR, +) | Zero (Micro-USB-Kabel an PWR, −) |
 | 3 | PAM8302 VIN | PAM8302 GND |
 | 4 | LTE 5V (Dupont) | LTE GND (Dupont) |
 | 5 | Reserve | Reserve |
 
 Alle Stromdrähte 0,14 mm². Der Elko 1000 µF sitzt am LTE-Ende zwischen 5V und GND (Minus an GND),
-kurz vor den Dupont-Steckern. Bis Stufe 3 kommt der Strom vom Netzteil an der PWR-Buchse des
-Zero über Pin 4/6 in den Verteiler, ab Stufe 4 umgekehrt vom Akku über den Verteiler in den Zero.
+kurz vor den Dupont-Steckern. Bis Stufe 3 versorgt das Netzteil den Zero direkt an der PWR-Buchse; ab Stufe 4
+kommt der Strom vom Akku über Schalter und Verteiler per Micro-USB-Kabel an die PWR-Buchse.
 
-0,14 mm² bei 12 cm: rund 15 mΩ je Draht, bei 3 A Spitze (Zero + LTE über Pin 4/6) etwa 0,1 V Abfall hin und
+0,14 mm² bei 12 cm: rund 15 mΩ je Draht, bei 3 A Spitze (Zero + LTE über den Verteiler) etwa 0,1 V Abfall hin und
 zurück – ausreichend, Leitungen nicht länger machen.
 
 Ablauf: Display abziehen, Zero ohne Strom → Drähte abisolieren (2 mm) und vorverzinnen →
@@ -70,8 +70,8 @@ Polung; vertauscht ginge es auch). Durchgangstest 19.12.: Display-Buchsen 7, 8, 
 | Pin | Signal | Anschluss |
 |---|---|---|
 | 2 | 5 V | frei (LTE-Strom kommt vom Verteiler) |
-| 4 | 5 V | 5-V-Verteiler + (Strom für alles) |
-| 6 | GND | 5-V-Verteiler − |
+| 4 | 5 V | frei (Zero-Strom über Micro-USB PWR) |
+| 6 | GND | frei |
 | 7 | GPIO4 | PTT-Taster NO |
 | 8 | GPIO14 (TX) | LTE-Stiftleiste RX |
 | 9 | GND | PTT-Taster C |
@@ -95,7 +95,7 @@ Prüfen: Taster gedrückt halten → sendet wie PTT auf dem Display; loslassen �
 
 ## Stufe 2 – Lautsprecher
 
-- 5-V-Verteiler bauen (siehe unten): + an **Pin 4**, − an **Pin 6**.
+- 5-V-Verteiler bauen (siehe oben). Der Zero bleibt bis Stufe 4 am Netzteil (PWR-Buchse).
 - PAM8302: VIN und GND an den Verteiler; A+ an die Spitze, A− an die Masse des grünen
   Kopfhörer-Ausgangs der Sabrent (Klinkenstecker mit Litze); Lautsprecher an + und − des PAM8302
   (Lautsprecher nie an Masse). Lautsprecherdrähte: **weiß (+)**, **grau (−)**.
@@ -149,8 +149,10 @@ und den Aufbau melden. Internet über LTE (PPP) folgt als eigener Schritt.
 
 - **Netzteil vom Zero abziehen.**
 - Akku an **B+ / B−** der IP5328P (Polung prüfen).
-- 5-V-Ausgang + der IP5328P über den **KCD11** an Verteiler +, GND-Ausgang der IP5328P an
-  Verteiler −. (Annahme: die USB-A-Buchsen sind die 5-V-Ausgänge – mit dem Messgerät prüfen.)
+- 5 V gibt die IP5328P nur an der **USB-A-Buchse** aus (Micro-USB/USB-C sind Eingänge). USB-A-Kabel mit
+  **nur Plus und Minus** (Datenleitungen offen, sonst schaltet die Platine auf Schnellladen mit 9 V).
+  Plus über den **KCD11** an Verteiler +, Minus an Verteiler −.
+- Zero: Micro-USB-Kabel vom Verteiler an die äußere Buchse **PWR**.
 
 Prüfen:
 
