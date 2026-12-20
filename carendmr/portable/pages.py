@@ -19,6 +19,7 @@ MAIN, MENU, FAVS, ENTRY, HEARD = "main", "menu", "favs", "entry", "heard"
 TITLES = {MENU: "Menü", FAVS: "Favoriten", ENTRY: "TG eingeben", HEARD: "Zuletzt gehört"}
 MENU_ITEMS = ((FAVS, "Favoriten"), (ENTRY, "TG eingeben"), (HEARD, "Zuletzt gehört"),
               (MAIN, "Zurück"))
+ANNOUNCE_ACTION = "toggle:announce"     # Menüknopf „Ansagen: Ein/Aus“ (0.2.1.400)
 ROWS_PER_PAGE = 6
 MAX_DIGITS = 7
 BACK_ZONE = Box(WIDTH - PAD - 80, 3, 80, HEADER_H - 6, BLUE)
@@ -44,6 +45,7 @@ class UiView:
     digits: str = ""
     rows: tuple[Row, ...] = field(default_factory=tuple)
     total: int = 0                   # Einträge insgesamt (Blättern)
+    announce: bool = False           # Sprachansagen eingeschaltet (Menüknopf)
 
 
 def _grid(keys_rows, top: int, bottom: int):
@@ -60,8 +62,9 @@ def _grid(keys_rows, top: int, bottom: int):
 def page_zones(view: UiView) -> list[tuple[str, Box]]:
     zones: list[tuple[str, Box]] = [("back", BACK_ZONE)]
     if view.page == MENU:
-        zones += [(f"open:{page}", box) for page, box in
-                  _grid([[page] for page, _ in MENU_ITEMS], LIST_Y, HEIGHT - PAD)]
+        keys = [f"open:{page}" for page, _ in MENU_ITEMS]
+        keys.insert(len(keys) - 1, ANNOUNCE_ACTION)       # vor „Zurück“
+        zones += [(key, box) for key, box in _grid([[k] for k in keys], LIST_Y, HEIGHT - PAD)]
     elif view.page in (FAVS, HEARD):
         for index in range(len(view.rows)):
             zones.append((f"row:{view.offset + index}",
@@ -71,6 +74,10 @@ def page_zones(view: UiView) -> list[tuple[str, Box]]:
         zones += [(key if key in KEY_LABELS else f"digit:{key}", box)
                   for key, box in _grid(KEYPAD, LIST_Y + ENTRY_FIELD_H + GAP, HEIGHT - PAD)]
     return [(action, box) for action, box in zones if box is not None]
+
+
+def announce_label(enabled: bool) -> str:
+    return "Ansagen: Ein" if enabled else "Ansagen: Aus"
 
 
 def action_at(view: UiView, x: float, y: float) -> str | None:
@@ -93,6 +100,10 @@ def page_layout(view: UiView, clock: str = "") -> list:
             label = dict(MENU_ITEMS)[action.split(":", 1)[1]]
             ops.append(Box(box.x, box.y, box.w, box.h, PANEL))
             ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, label, 24, TEXT, True, "mm"))
+        elif action == ANNOUNCE_ACTION:
+            ops.append(Box(box.x, box.y, box.w, box.h, GREEN if view.announce else PANEL))
+            ops.append(Text(box.x + box.w // 2, box.y + box.h // 2,
+                            announce_label(view.announce), 24, TEXT, True, "mm"))
         elif action.startswith("row:"):
             row = view.rows[int(action.split(":", 1)[1]) - view.offset]
             ops.append(Box(box.x, box.y, box.w, box.h, GREEN if row.active else PANEL))

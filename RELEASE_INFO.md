@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.399
+# CarenDMR 0.2.1.400
+
+DigiFunkPortable: Sprachansagen standardmäßig aus (Menü „Ansagen: Ein/Aus“), stattdessen Doppelpiep bei Verbindung und tiefer Ton bei Abriss.
+
+Aus 0.2.1.399:
 
 DigiFunkPortable: LTE-Strom über den 5-V-Verteiler, am Zero nur noch 6 Drähte.
 

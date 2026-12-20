@@ -11,6 +11,7 @@ from carendmr.box.hardware import BoxHardware
 from carendmr.box.keypad.controller import PTT
 
 from .config import PortableConfig, load_portable_config
+from .sound import AnnounceSetting, make_voice_factory, start_connection_tones
 
 _log = logging.getLogger("carendmr.portable")
 STOP_MESSAGE = "DigiFunkPortable beendet"
@@ -47,7 +48,7 @@ def no_vibration(_gpio_pin: int):
     return (lambda: None), (lambda: None)
 
 
-def make_status_display(config: PortableConfig):
+def make_status_display(config: PortableConfig, setting: AnnounceSetting | None = None):
     """Anzeige 320 × 480 (hochkant) auf ``config.framebuffer`` plus Touch (gleiche Signatur wie die Box)."""
 
     def start(project_root: Path, actions, controller=None) -> Callable[[str], None]:
@@ -83,7 +84,7 @@ def make_status_display(config: PortableConfig):
         ui = None
         if controller is not None:
             install_save_current(actions)
-            ui = PortableUi(actions, controller.feed)
+            ui = PortableUi(actions, controller.feed, announce=setting)
 
         def collect():
             now = time.monotonic()
@@ -125,10 +126,13 @@ def make_status_display(config: PortableConfig):
 
 def portable_hardware(project_root: Path, config: PortableConfig | None = None) -> BoxHardware:
     config = config or load_portable_config(project_root)
+    setting = AnnounceSetting(project_root, config.announcements)
     return BoxHardware(
         button_source=make_button_source(config),
         vibration=no_vibration,
-        status_display=make_status_display(config),
+        voice=make_voice_factory(setting),          # Ansagen schaltbar, Vorgabe aus
+        status_display=make_status_display(config, setting),
+        on_started=start_connection_tones,          # Doppelpiep verbunden, tiefer Ton weg
         remote_maintenance=False,   # keine Fernwartung (Tailscale) im ersten Schritt
         self_update=False,          # Update-Weg der Box (box-stabil) gilt hier nicht
     )

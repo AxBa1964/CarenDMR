@@ -13,7 +13,7 @@ import time
 from typing import Callable
 
 from . import pages
-from .pages import ENTRY, FAVS, HEARD, MAIN, MAX_DIGITS, MENU, ROWS_PER_PAGE, Row, UiView
+from .pages import ANNOUNCE_ACTION, ENTRY, FAVS, HEARD, MAIN, MAX_DIGITS, MENU, ROWS_PER_PAGE, Row, UiView
 from .render import MENU_ZONE, key_at
 
 _log = logging.getLogger("carendmr.portable")
@@ -43,8 +43,10 @@ def install_save_current(actions) -> None:
 class PortableUi:
     def __init__(self, actions, feed: Callable[[str, bool, float], None], *,
                  clock: Callable[[], float] = time.monotonic,
-                 run: Callable[[Callable[[], None]], None] | None = None) -> None:
+                 run: Callable[[Callable[[], None]], None] | None = None,
+                 announce=None) -> None:
         self._actions = actions
+        self._announce = announce          # AnnounceSetting (Ansagen ein/aus) oder None
         self._feed = feed
         self._clock = clock
         self._run = run or (lambda job: threading.Thread(target=job, daemon=True).start())
@@ -86,13 +88,14 @@ class PortableUi:
 
     def view(self) -> UiView:
         with self._lock:
+            announce = bool(getattr(self._announce, "enabled", False))
             if self.page not in (FAVS, HEARD):
-                return UiView(self.page, digits=self.digits)
+                return UiView(self.page, digits=self.digits, announce=announce)
             entries = self._entries()
             self.offset = max(0, min(self.offset, max(0, len(entries) - 1)))
             shown = entries[self.offset:self.offset + ROWS_PER_PAGE]
             return UiView(self.page, self.offset, rows=tuple(self._row(e) for e in shown),
-                          total=len(entries))
+                          total=len(entries), announce=announce)
 
     # ------------------------------------------------------------ Touch
     def press(self, x: float, y: float) -> None:
@@ -129,6 +132,9 @@ class PortableUi:
     def _do(self, action: str) -> None:
         if action == "back":
             self._open(MAIN if self.page == MENU else MENU)
+        elif action == ANNOUNCE_ACTION:
+            if self._announce is not None:
+                self._announce.toggle()
         elif action.startswith("open:"):
             self._open(action.split(":", 1)[1])
         elif action in ("up", "down"):

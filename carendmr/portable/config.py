@@ -79,6 +79,7 @@ class PortableConfig:
     framebuffer: str = ""           # leer = automatisch suchen (find_display_framebuffer)
     ptt_gpio: int = DEFAULT_PTT_GPIO
     touch: TouchCalibration = field(default_factory=TouchCalibration)
+    announcements: bool = False     # Sprachansagen (Vorgabe aus, 0.2.1.400) – sonst nur Töne
 
     @property
     def device(self) -> Path:
@@ -126,4 +127,6 @@ def load_portable_config(project_root: Path) -> PortableConfig:
             invert_x=bool(raw.get("invert_x", touch.invert_x)),
             invert_y=bool(raw.get("invert_y", touch.invert_y)),
         )
-    return PortableConfig(framebuffer=framebuffer, ptt_gpio=ptt, touch=touch)
+    announcements = data.get("announcements", config.announcements) is True
+    return PortableConfig(framebuffer=framebuffer, ptt_gpio=ptt, touch=touch,
+                          announcements=announcements)

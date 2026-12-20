@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1.400 – DigiFunkPortable: Ansagen standardmäßig aus, Töne bei Verbindung
+
+- **Wunsch Axel 20.12. („jetzt umsetzen“):** Das Handgerät ist für Sehende – Sprachansagen sind ab jetzt
+  standardmäßig aus, im Menü schaltet „Ansagen: Aus/Ein“ sie um (gespeichert in `config/portable.local.json`,
+  `announcements`). Ohne Ansagen lädt der Zero keine Stimme.
+- Stattdessen Töne: heller Doppelpiep, wenn die Verbindung zum Server steht; tiefer Ton, wenn sie abreißt.
+  Talkgroup-Wechsel piepen nicht. `carendmr/portable/sound.py` (über `BoxHardware.voice`/`on_started`);
+  die Box (`carendmr/box/`) bleibt unverändert. Test `tests/test_portable_ansagen_021400.py`.
+
 ## 0.2.1.399 – DigiFunkPortable: LTE-Strom über den 5-V-Verteiler
 
 - Axel 19.12.: LTE 5V/GND kommen per Dupont an den 5-V-Verteiler statt an Zero Pin 2/14. Am Zero nur noch

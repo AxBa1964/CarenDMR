@@ -134,12 +134,22 @@ Menü (0.2.1.386):
 - **Favoriten:** Liste mit „Auf“/„Ab“; antippen verbindet (9990 Papagei automatisch privat).
 - **TG eingeben:** Ziffernblock, `<-` löscht, „OK“ verbindet und legt die TG als Favorit an.
 - **Zuletzt gehört:** Rufer mit TG; antippen wechselt auf diese TG.
+- **Ansagen: Aus/Ein** (0.2.1.400): schaltet die Sprachansagen um (grün = ein). Vorgabe **aus**;
+  gespeichert in `config/portable.local.json` (`"announcements": true/false`).
 - **Zurück** führt jeweils eine Seite zurück.
 
 Schrift: Ohne `fonts-dejavu-core` nimmt Pillow eine Ersatzschrift; alle Beschriftungen sind
 deshalb einfache Zeichen (vorher kamen „−“ und „◯“ als Kästchen).
 
 Die PTT-Taste am Gehäuse (Mikroschalter) hängt an **GPIO4 (Pin 7)** gegen GND.
-Ansagen kommen über espeak-ng (ohne Piper). Log: `logs/box_keypad.log`.
+Ansagen (nur wenn eingeschaltet) kommen über espeak-ng (ohne Piper); bei ausgeschalteten Ansagen
+wird gar keine Stimme geladen. Statt Ansagen gibt es Töne (0.2.1.400, immer an):
+
+| Ton | Bedeutung |
+|---|---|
+| heller Doppelpiep | Verbindung zum BrandMeister-Server steht (Start und nach einem Abriss) |
+| tiefer Ton | Verbindung abgerissen (das Gerät verbindet selbst neu) |
+
+Ein Talkgroup-Wechsel piept nicht. Log: `logs/box_keypad.log`.
 
 Noch offen: Autostart als Dienst, Akku/IP5328P, LTE (A7670E über UART), Gehäuse.
