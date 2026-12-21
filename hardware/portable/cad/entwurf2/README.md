@@ -1,4 +1,4 @@
-# DigiFunkPortable – Gehäuseentwurf 2 (0.2.1.401, stützfrei 0.2.1.402)
+# DigiFunkPortable – Gehäuseentwurf 2 (0.2.1.401, stützfrei 0.2.1.402, druckfertig gedreht 0.2.1.403)
 
 Entwurf vom 20.12.2026 mit allen gemessenen Maßen (`docs/portable/hardware/HARDWARE_PORTABLE.md`).
 Entwurf 1 bleibt unverändert in `../` zum Vergleich. Bauteile als farbige Quader. Druck: Bambu Lab H2S.
@@ -78,7 +78,12 @@ das waren die 4 flachen Decken der Schraubensenkungen und die 2 frei schwebenden
 - In Bambu Studio „Stützen aktivieren“ **aus** lassen. Kommt trotzdem eine Meldung: Bild schicken.
 
 
+Seit 0.2.1.403 liegen STL und 3MF **schon richtig auf der Platte** (vorher standen sie hochkant, Bambu Studio
+meldete „schwebende Regionen“). Nicht drehen, kein „Auf Fläche legen“ nötig. Die STEP-Dateien bleiben in
+Gerätelage (für CAD).
+
 - `schale_vorne.3mf` in Bambu Studio öffnen, bei „Als ein Objekt mit mehreren Teilen laden?“ **Ja**,
-  Teil „schrift“ das zweite Filament zuweisen. Mit der Front nach unten drucken; Stützen nur im Displayfenster-Rand nötig, sonst keine.
-- `schale_hinten.3mf` mit der Rückwand nach unten, ohne Stützen.
-- `ptt_taste.3mf` flach, Noppen nach oben.
+  Teil „schrift“ das zweite Filament zuweisen. Liegt mit der Front (Schrift) auf der Platte.
+- `schale_hinten.3mf` liegt mit der Rückwand auf der Platte.
+- `ptt_taste.3mf` liegt mit dem Kragen auf der Platte, Noppen oben.
+- Schraubdome oben: 45°-Schräge zur Seitenwand statt Kegel (die Kegelspitze schwebte).

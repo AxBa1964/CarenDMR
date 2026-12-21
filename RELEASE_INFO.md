@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.402
+# CarenDMR 0.2.1.403
+
+DigiFunkPortable: Gehäusedateien (STL/3MF) liegen druckfertig auf der Platte, keine schwebenden Regionen mehr.
+
+Aus 0.2.1.402:
 
 DigiFunkPortable: Gehäuse-Entwurf 2 ohne Stützen druckbar (Senkungen, Fasen, Soundkarten-Rinne; Antenne an der linken Seitenwand).
 

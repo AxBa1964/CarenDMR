@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM, DigiFunkPortable)
 
-Quelle für den Projektstand von CarenDMR. Stand: 20.12.2026, Version 0.2.1.402.
+Quelle für den Projektstand von CarenDMR. Stand: 20.12.2026, Version 0.2.1.403.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -93,7 +93,7 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 - [ ] **Tisch-Prototyp (Nutzer, vor dem Gehäuse):** Stufen 1–4 nach `docs/portable/hardware/VERDRAHTUNG_PORTABLE.md`
       (PTT, Lautsprecher, LTE mit AT-Test, Akku/Schalter – Neustart beim Laden?).
 - [ ] LTE A7670X (Waveshare-HAT) per Draht an UART (`disable-bt`, PPP; PWRKEY-Start prüfen, Steckleiste entfernen), 90°-OTG-Stecker andersherum.
-- [ ] **Gehäuse-Entwurf 2 (0.2.1.402, ohne Stützen) ansehen und probedrucken (Nutzer, H2S):** `hardware/portable/cad/entwurf2/`,
+- [ ] **Gehäuse-Entwurf 2 (0.2.1.403, ohne Stützen, druckfertig gedreht) ansehen und probedrucken (Nutzer, H2S):** `hardware/portable/cad/entwurf2/`,
       64 × 165 × 42 mm, Halter eingebaut. Noch zu messen/prüfen: Bauteilhöhe LTE ohne Stecker (angenommen 7 mm),
       Lage der 6-pol. Stiftleiste und Löcher der LTE-Platine, Seite der USB-A-Buchse an der IP5328P.
       Offen: gewinkelte Klinkenstecker (macht das Gerät kürzer), Halter für PTT-Schalter, GPS-Antenne später.

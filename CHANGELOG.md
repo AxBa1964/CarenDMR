@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1.403 – DigiFunkPortable: Gehäusedateien druckfertig gedreht
+
+- **Axel 21.12.:** Bambu Studio meldete bei der Vorderschale mit Schriftzug „schwebende Regionen“. Ursache: Die
+  STL/3MF lagen in Gerätelage (Länge = Z), die Schale stand hochkant und die Buchstaben hingen in der Luft.
+  STL und 3MF von Entwurf 2 sind jetzt gedreht: Vorderschale auf der Front (Schrift unten), Rückschale auf der
+  Rückwand, PTT-Taste auf dem Kragen. STEP bleibt in Gerätelage.
+- Schraubdome oben: 45°-Schräge zur Seitenwand statt Kegel (Kegelspitze schwebte). Prüfung mit Schichtschnitten:
+  keine schwebenden Inseln mehr. Test erweitert.
+
 ## 0.2.1.402 – DigiFunkPortable: Gehäuse ohne Stützen druckbar
 
 - **Axel 20.12.:** Bambu Studio meldete an der Rückschale 6 nicht gestützte Überhänge – die 4 flachen Decken der

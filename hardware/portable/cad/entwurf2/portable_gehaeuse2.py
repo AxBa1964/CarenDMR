@@ -125,8 +125,8 @@ USBC = (9.5, 3.8)                    # Ladebuchse rechts, Lage wie Entwurf 1 (IP
 USBC_Z = IP5328P.z + IP5328P.h / 2
 MIC_HOLE = (MIC.x + 3.0, MIC.z + 3.0, 1.5)
 LED_Z = IP5328P.z + 20.0
-BOSSES = ((5.5, 4.5), (W - 5.5, 4.5), (4.5, L - 4.5), (W - 4.5, L - 4.5))   # X, Z
-BOSS_TOP_Y = DISPLAY.y + DISPLAY.d + 0.2 + 3.0   # oben über dem Display: Dom ab hier, darunter 45°-Kegel
+BOSSES = ((5.5, 4.5), (W - 5.5, 4.5), (4.0, L - 4.5), (W - 4.0, L - 4.5))   # X, Z
+BOSS_TOP_Y = 12.0                    # oben über dem Display: Dom ab hier, darunter 45°-Schräge zur Seitenwand
 
 # Halter
 SPEAKER_CX = SPEAKER.x + SPEAKER.w / 2
@@ -201,10 +201,14 @@ def shell() -> cq.Workplane:
     for x, z in BOSSES:
         if z < L / 2:                                       # unten: bis zur Front
             body = body.union(_ycyl(x, z, 6.0, WALL - 0.1, IN_Y1 + 0.1))
-        else:                                               # oben über dem Display: 45°-Kegel als Unterseite
-            body = body.union(_ycyl(x, z, 6.0, BOSS_TOP_Y, IN_Y1 + 0.1))
-            body = body.union(cq.Workplane("XY").add(cq.Solid.makeCone(
-                0.0, 3.0, 3.0, cq.Vector(x, BOSS_TOP_Y - 3.0, z), cq.Vector(0, 1, 0))))
+        else:                                               # oben über dem Display: 45°-Schräge von der Seitenwand
+            body = body.union(_ycyl(x, z, 6.0, BOSS_TOP_Y, IN_Y1 + 0.1))   # (0.2.1.403: Kegelspitze schwebte)
+            wall, reach = (IN_X0, x + 3.0) if x < W / 2 else (IN_X1, x - 3.0)
+            y0 = BOSS_TOP_Y - abs(reach - wall)
+            wedge = (cq.Workplane("XY").polyline([(wall, y0), (reach, BOSS_TOP_Y), (reach, BOSS_TOP_Y + 0.5),
+                                                  (wall, BOSS_TOP_Y + 0.5)]).close()
+                     .extrude(IN_Z1 + 0.1 - (z - 3.0)).translate((0, 0, z - 3.0)))
+            body = body.union(wedge)
     return body.union(holders())
 
 
@@ -275,13 +279,37 @@ def logo() -> cq.Workplane:
     return text.translate((W / 2 - (bb.xmin + bb.xmax) / 2, 0, zc - (bb.zmin + bb.zmax) / 2))
 
 
+# Druckrichtung (0.2.1.403): Im Modell zeigt Z entlang der Gerätelänge. Slicer nehmen Z als „oben“ – ohne
+# Drehung stand die Schale hochkant auf der Unterkante und die Schrift schwebte (Bambu Studio: „schwebende
+# Regionen“). STL und 3MF werden deshalb druckfertig gedreht: Front bzw. Rückwand bzw. PTT-Kragen auf der Platte.
+PRINT_ROTATION = {
+    "schale_vorne": ((1, 0, 0), 90.0),        # Front (Y = 0) nach unten, Schale öffnet nach oben
+    "schale_hinten": ((1, 0, 0), -90.0),      # Rückwand (Y = T) nach unten
+    "ptt_taste": ((0, 1, 0), 90.0),           # Kragen nach unten, Noppen nach oben
+}
+
+
+def print_pose(name: str, *bodies: cq.Workplane) -> list[cq.Workplane]:
+    """Dreht Körper (gemeinsam, damit Schale und Schrift zusammenpassen) in Druckrichtung, Unterseite auf Z = 0."""
+    axis, angle = PRINT_ROTATION[name]
+    turned = [b.rotate((0, 0, 0), axis, angle) for b in bodies]
+    boxes = [t.val().BoundingBox() for t in turned]
+    dx, dy, dz = (-min(getattr(bb, k) for bb in boxes) for k in ("xmin", "ymin", "zmin"))
+    return [t.translate((dx, dy, dz)) for t in turned]
+
+
 def export(out: Path) -> list[Path]:
+    """STEP in Modellkoordinaten (für CAD), STL und 3MF druckfertig gedreht."""
     written = []
     h = halves()
     key, text = ptt_key(), logo()
-    parts = {**h, "ptt_taste": key, "schale_vorne_schrift": text}
-    for name, wp in parts.items():
-        for ext in ("stl", "step"):
+    front, front_text = print_pose("schale_vorne", h["schale_vorne"], text)
+    (back,) = print_pose("schale_hinten", h["schale_hinten"])
+    (key_p,) = print_pose("ptt_taste", key)
+    model = {**h, "ptt_taste": key, "schale_vorne_schrift": text}
+    printed = {"schale_vorne": front, "schale_hinten": back, "ptt_taste": key_p, "schale_vorne_schrift": front_text}
+    for name in model:
+        for ext, wp in (("stl", printed[name]), ("step", model[name])):
             path = out / ext / f"{name}.{ext}"
             path.parent.mkdir(parents=True, exist_ok=True)
             cq.exporters.export(wp, str(path))
@@ -289,9 +317,9 @@ def export(out: Path) -> list[Path]:
     d = out / "3mf"
     d.mkdir(parents=True, exist_ok=True)
     written.append(tf.write_3mf(d / "schale_vorne.3mf", "schale_vorne",
-                                [("koerper", h["schale_vorne"], "#D0D3D4"), ("schrift", text, "#1A1A1A")]))
-    written.append(tf.write_3mf(d / "schale_hinten.3mf", "schale_hinten", [("koerper", h["schale_hinten"], "#AAB2B7")]))
-    written.append(tf.write_3mf(d / "ptt_taste.3mf", "ptt_taste", [("taste", key, "#E67E22")]))
+                                [("koerper", front, "#D0D3D4"), ("schrift", front_text, "#1A1A1A")]))
+    written.append(tf.write_3mf(d / "schale_hinten.3mf", "schale_hinten", [("koerper", back, "#AAB2B7")]))
+    written.append(tf.write_3mf(d / "ptt_taste.3mf", "ptt_taste", [("taste", key_p, "#E67E22")]))
     return written
 
 

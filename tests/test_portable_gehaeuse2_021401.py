@@ -102,3 +102,18 @@ def test_printable_without_supports(g):
     centre = ((a + b + c) / 3)[bad]
     usbc = np.abs(centre[:, 0] - (g.W - g.WALL / 2)) < g.WALL                   # Brücke Ladebuchse
     assert area[bad][~usbc].sum() < 2.0
+
+
+def test_print_files_lie_flat(g):
+    """0.2.1.403: STL/3MF druckfertig gedreht (Bambu Studio meldete schwebende Regionen, weil die Schale hochkant
+    stand). Vorderschale mit der Front auf der Platte, Schrift darin, Rückschale mit der Rückwand, Taste flach."""
+    h = g.halves()
+    front, text = g.print_pose("schale_vorne", h["schale_vorne"], g.logo())
+    (back,) = g.print_pose("schale_hinten", h["schale_hinten"])
+    (key,) = g.print_pose("ptt_taste", g.ptt_key())
+    fb, tb, bb, kb = (w.val().BoundingBox() for w in (front, text, back, key))
+    assert fb.zlen == pytest.approx(g.SPLIT, abs=0.05) and fb.ylen == pytest.approx(g.L, abs=0.2)
+    assert bb.zlen == pytest.approx(g.T - g.SPLIT, abs=0.05)
+    assert tb.zmin == pytest.approx(min(fb.zmin, tb.zmin)) and tb.zmax < 1.0          # Schrift unten in der Front
+    assert kb.zlen < 6.0
+    assert "BOSS_TOP_Y" in SCRIPT.read_text(encoding="utf-8") and "makeCone(\n                0.0" not in SCRIPT.read_text(encoding="utf-8")
