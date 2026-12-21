@@ -157,7 +157,7 @@ def _box(x0, x1, y0, y1, z0, z1) -> cq.Workplane:
 
 def holders() -> cq.Workplane:
     """Feste Halter statt Klebepad."""
-    h = _box(0, 0.01, 0, 0.01, 0, 0.01)
+    h = _box(SPEAKER_POSTS[0] - 1, SPEAKER_POSTS[0] + 1, WALL - 0.1, WALL + 1, SPEAKER_LUG_Z - 1, SPEAKER_LUG_Z + 1)  # Startkörper im Dom
     # Lautsprecher: 2 Schraubdome bis zur Laschen-Oberkante (M2 selbstschneidend)
     for x in SPEAKER_POSTS:
         h = h.union(_ycyl(x, SPEAKER_LUG_Z, 5.0, WALL - 0.1, WALL + SPEAKER_LUG_DEPTH))
@@ -276,7 +276,12 @@ def logo() -> cq.Workplane:
         bb = text.val().BoundingBox()
     grille_top = SPEAKER.z + 4.0 + 6 * 3.9 + 1.1
     zc = (WINDOW[2] + grille_top) / 2
-    return text.translate((W / 2 - (bb.xmin + bb.xmax) / 2, 0, zc - (bb.zmin + bb.zmax) / 2))
+    text = text.translate((W / 2 - (bb.xmin + bb.xmax) / 2, 0, zc - (bb.zmin + bb.zmax) / 2))
+    letters = text.solids().vals()                       # Buchstaben überlappen sich → zu einem Körper verschmelzen
+    merged = cq.Workplane("XY").add(letters[0])
+    for solid in letters[1:]:
+        merged = merged.union(cq.Workplane("XY").add(solid))
+    return merged.clean()
 
 
 # Druckrichtung (0.2.1.403): Im Modell zeigt Z entlang der Gerätelänge. Slicer nehmen Z als „oben“ – ohne

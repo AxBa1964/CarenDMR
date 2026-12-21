@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.403
+# CarenDMR 0.2.1.404
+
+DigiFunkPortable: Vorderschale ohne offene Kanten (Bambu Studio meldet keine Netzfehler mehr).
+
+Aus 0.2.1.403:
 
 DigiFunkPortable: Gehäusedateien (STL/3MF) liegen druckfertig auf der Platte, keine schwebenden Regionen mehr.
 

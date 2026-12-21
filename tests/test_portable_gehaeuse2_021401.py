@@ -117,3 +117,18 @@ def test_print_files_lie_flat(g):
     assert tb.zmin == pytest.approx(min(fb.zmin, tb.zmin)) and tb.zmax < 1.0          # Schrift unten in der Front
     assert kb.zlen < 6.0
     assert "BOSS_TOP_Y" in SCRIPT.read_text(encoding="utf-8") and "makeCone(\n                0.0" not in SCRIPT.read_text(encoding="utf-8")
+
+
+def test_print_meshes_are_closed(g):
+    """0.2.1.404: Bambu Studio meldete offene/nicht-mannigfaltige Kanten – Ursache war ein Hilfskörper (0,01 mm)
+    und ein abgetrenntes Stück der Schrift. Jedes Druckteil ist jetzt ein geschlossenes Netz."""
+    trimesh = pytest.importorskip("trimesh")
+    import tastenfeld as tf
+    h = g.halves()
+    for name, body in (("schale_vorne", h["schale_vorne"]), ("schale_hinten", h["schale_hinten"]),
+                       ("ptt_taste", g.ptt_key()), ("schrift", g.logo())):
+        if name != "schrift":
+            assert len(body.solids().vals()) == 1, name
+        v, t = tf._mesh(body)
+        mesh = trimesh.Trimesh(v, t, process=False)
+        assert mesh.is_watertight and mesh.is_winding_consistent and mesh.volume > 0, name

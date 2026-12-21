@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.404 – DigiFunkPortable: Vorderschale mit geschlossenem Netz
+
+- **Axel 21.12.:** Bambu Studio meldete bei `schale_vorne` 627 offene und 2191 nicht-mannigfaltige Kanten sowie
+  umgekehrte Flächen. Ursache: ein winziger Hilfskörper (0,01 mm) an der Ecke außerhalb der Schale und ein
+  abgetrenntes Stück, weil sich die Buchstaben von „DK7EE“ überlappten. Hilfskörper entfernt, Buchstaben vor dem
+  Einlassen verschmolzen. Alle 3MF-Teile sind jetzt geschlossene Netze mit richtig ausgerichteten Flächen (Test).
+
 ## 0.2.1.403 – DigiFunkPortable: Gehäusedateien druckfertig gedreht
 
 - **Axel 21.12.:** Bambu Studio meldete bei der Vorderschale mit Schriftzug „schwebende Regionen“. Ursache: Die

@@ -87,3 +87,4 @@ Gerätelage (für CAD).
 - `schale_hinten.3mf` liegt mit der Rückwand auf der Platte.
 - `ptt_taste.3mf` liegt mit dem Kragen auf der Platte, Noppen oben.
 - Schraubdome oben: 45°-Schräge zur Seitenwand statt Kegel (die Kegelspitze schwebte).
+- Seit 0.2.1.404 sind alle Netze geschlossen (vorher meldete Bambu Studio offene und nicht-mannigfaltige Kanten).
