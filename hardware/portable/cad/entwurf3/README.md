@@ -96,3 +96,23 @@ Zwei Module, jedes für sich prüfbar; die Schalen trennen sich an der Trennwand
 - Höhe der Zero-Platine hinter dem Display (≈ 10 mm) und die SD-Seite.
 - Lage des Zero oben hinter dem Display (hängt von der Drehrichtung der Anzeige ab).
 - Länge der RJ45-Buchse auf der Platine.
+
+## Passproben (0.2.1.408)
+
+Fünf kleine Teile vor den Schalen. Maße kommen aus `kloetzchen.py` (bzw. DigiFunk), also genau die des
+späteren Gehäuses. Erzeugt mit `passproben.py` (manifold3d + trimesh), Dateien in `out/3mf` und `out/stl`,
+Vorschau `passproben_vorschau.png`. Alle Teile liegen druckfertig flach auf der Platte, sind geschlossene
+Netze aus einem Stück und drucken ohne Stützen (Bambu Lab H2S, PETG, 0,2 mm). Druckzeit zeigt Bambu Studio;
+Material laut Volumen (100 % gerechnet) je Probe ≈ 10–22 g.
+
+| Datei | Einlegen | Muss passen | Zurückmelden |
+|---|---|---|---|
+| `passprobe_1_display` (Rahmen + 2 Niederhalter) | Display mit aufgestecktem Zero, Glas nach unten | Display liegt ohne Klemmen zwischen den Rippen (0,3 Spiel), Bildfläche ganz im Fenster, Niederhalter mit M2,5 × 8 auf den Domen drücken die Platine fest | Spiel zu groß/zu klein? Fenster verdeckt etwas? Wackelt das Display? |
+| `passprobe_2_tasten_mic` (Front + Träger) | 2 Gateron in den Träger, Träger mit 2 × M2,5 × 8 auf die Pfosten, 2 DigiFunk-Kappen; RJ45-Platine auf die Auflagen | Kappen bündig, laufen frei, Taster rasten im Träger; RJ45-Buchse sitzt im Ausschnitt, Platine liegt auf, 4 Löcher treffen | Kappen klemmen oder stehen vor? Buchse zu hoch/tief? Wie viel? |
+| `passprobe_3_lautsprecher` | Lautsprecher, Laschen oben/unten, 2 × M2 | Körper in der Tasche (0,5 Luft), Laschen liegen auf den Domen (Mitte 37,0), Schrauben fassen | Passt er ohne Druck? Löcher treffen? |
+| `passprobe_4_schalenecke` (vorne + hinten) | Rückecke auf die Vorderecke stecken, M2,5 × 8 von hinten | Zentrierrand führt, Clip rastet hörbar, Schraube zieht zusammen, kein Spalt | Rastet der Clip? Zu stramm/locker? Spalt an der Trennebene? |
+| `passprobe_5_akku_lade` | Akku ins Fach, IP5328P auf die 4 Stifte | Akku sitzt mit 0,5 Luft, Griffmulden reichen; Stifte treffen die Löcher der Ladeplatine | **Lochbild ist geschätzt (Mitte 2,6 mm vom Rand).** Treffen die Stifte? Sonst Lochabstand messen und nennen |
+
+Abweichung zum späteren Gehäuse: In Probe 2 sitzt der Tastenträger auf zwei Pfosten neben den Tasten; im
+Gehäuse hängt er an Leisten an Decke und Boden (zwischen 9 Kappen ist kein Platz für Dome). Höhe 12,3 hinter
+der Blende ist gleich.

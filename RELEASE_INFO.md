@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.407
+# CarenDMR 0.2.1.408
+
+DigiFunkPortable: fünf Passproben (Display, Tasten mit Mikrofonbuchse, Lautsprecher, Schalenecke, Akku/Ladeplatine) als Druckdateien mit Prüfliste.
+
+Aus 0.2.1.407:
 
 DigiFunkPortable: Schriftzug „DigiFunk Portable by DK7EE“ (7 in Versalhöhe) und Ladeplatine mit USB-C in der linken Wand im Klötzchenmodell; Box 87 mm tief mit Platz zum Montieren.
 

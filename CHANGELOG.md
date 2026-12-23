@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1.408 – DigiFunkPortable: Passproben für Entwurf 3
+
+- **Axel 23.12.:** „Jetzt umsetzen“ für fünf kleine Passproben (nicht das ganze Gehäuse):
+  Display-Rahmen mit Niederhaltern, Tasten mit RJ45 (Mikrofonbuchse) und Tastenträger, Lautsprecheraufnahme,
+  Schalenecke vorne/hinten mit Zentrierrand, Clip und Schraubdom, Akkufach mit Stiften für die IP5328P.
+- `hardware/portable/cad/entwurf3/passproben.py` (manifold3d + trimesh), Maße aus `kloetzchen.py`/DigiFunk;
+  3MF/STL in `out/`, Vorschau `passproben_vorschau.png`, Prüfliste je Teil im README.
+- Geprüft: geschlossene Netze, je ein Stück, flach auf der Platte, keine Unterseite flacher als 45° (waagerechte
+  Löcher als Tropfen, Senkungen als 45°-Kegel), Schalenecken stecken ohne Überschneidung zusammen.
+- Lautsprecherdome stehen außerhalb des Körpers (Fehler aus Entwurf 2). Lochbild IP5328P geschätzt.
+
 ## 0.2.1.407 – DigiFunkPortable: Schriftzug und Ladeplatine im Klötzchenmodell
 
 - **Axel 23.12.:** Weißer Schriftzug unter dem Display wie beim DigiFunk: „DigiFunk Portable“ in Pacifico und
