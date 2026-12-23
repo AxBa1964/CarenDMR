@@ -65,11 +65,14 @@ Annahmen und Druckhinweise im README dort.
 standen neben dem Körper – nur 32,1 mm frei. Neu: Dome nur außerhalb des Körpers.
 
 **Entwurf 3 (0.2.1.405, Klötzchenmodell, nur Bilder):** `hardware/portable/cad/entwurf3/` – portable Box quer
-192 × 72 × 72 mm (B × H × T). Front: Display quer links, 3 × 3 Gateron wie DigiFunk (F1–F4, +, −, ◀, OK, ▶),
+192 × 72 × 87 mm (B × H × T, seit 0.2.1.407 15 mm tiefer für die Montage). Front: Display quer links, 3 × 3 Gateron wie DigiFunk (F1–F4, +, −, ◀, OK, ▶),
 rechts Lautsprecher (Laschen oben/unten) über der RJ45-Buchse (Yaesu-Handmikro, PTT über Pin 7/9, kein Relais).
 Hinten hinter einer Trennwand: IP5328P, Akku im eigenen Fach, Sabrent quer, LTE an der Rückwand.
 Neu gemessen 23.12.: Lautsprecher-Laschen 39,2 mm außen, Loch Ø 2,2 (Mitte 37,0), Laschen an den 31-mm-Seiten;
 LTE-Löcher 61,0 × ≈ 26 außen, Ø ≈ 2,8 → Raster 58 × 23; LTE mit Leiste und Buchse 28 mm hoch.
+IP5328P (Fotos 19./23.12.): an einer langen Kante USB-A, USB-C (Mitte), USB-A; Micro-USB + Taster an einer kurzen Kante,
+4 Lade-LEDs an der anderen. 5 V: Plus/Minus direkt an die Lötfahnen der USB-A-Buchse auf der LED-Seite gelötet (kein
+Stecker). Laden über USB-C (Axel 23.12.). Schriftzug vorn: „DigiFunk Portable“ (Pacifico) + „by DK7EE“ (Blockschrift).
 
 ## Belegte Pins
 

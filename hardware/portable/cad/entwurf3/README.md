@@ -1,4 +1,4 @@
-# DigiFunkPortable – Entwurf 3: Klötzchenmodell (0.2.1.405, ergänzt 0.2.1.406)
+# DigiFunkPortable – Entwurf 3: Klötzchenmodell (0.2.1.405, ergänzt 0.2.1.406/0.2.1.407)
 
 Nur zum Anschauen, **keine Druckdateien**. Alle Teile als Quader in Originalgröße, damit jeder Abstand
 sichtbar ist, bevor gedruckt wird. Gehäuse mit Haltern und Passproben kommen erst nach Axels Freigabe.
@@ -7,8 +7,9 @@ Vorgabe Axel 23.12.2026 (Skizze): portable Box quer, Front so eng wie möglich, 
 Display quer links (Zero bleibt aufgesteckt), daneben 3 × 3 Gateron, rechts Lautsprecher über der
 RJ45-Buchse für das Yaesu-Handmikro. Kein Relais, keine eingebaute Kapsel, keine PTT-Taste vorn.
 
-**Außenmaß 192 × 72 × 72 mm** (Breite × Höhe × Tiefe). Axel hatte ≈ 70 mm Tiefe freigegeben; gerechnet
-sind 72 mm, damit die LTE-Leiste 1,5 mm Luft zur Trennwand hat.
+**Außenmaß 192 × 72 × 87 mm** (Breite × Höhe × Tiefe). Seit 0.2.1.407 15 mm tiefer (Axel 23.12.: „lieber nach
+hinten 1–2 cm länger und mehr Platz zum Montieren“): Trennwand bei 42 mm (6 mm Luft hinter den Zero-Drähten),
+Technikschicht 41,5 mm tief, keine Engstelle unter 2 mm mehr.
 
 | Ansicht | Bild |
 |---|---|
@@ -34,7 +35,7 @@ cd C:\ABDevelop\CarenDMR
 - **Frontschicht innen:** Zero mit Kühlkörper bis 29 mm hinter dem Glas, darunter 4 mm Drähte; Tastenträger
   3 mm bei 15,3 mm (wie DigiFunk), an Leisten von Decke und Boden geschraubt (zwischen 9 Kappen ist kein Platz für Dome);
   hinter dem Lautsprecher die beiden Verteiler übereinander.
-- **Trennwand** bei 37 mm mit Kabeldurchbrüchen.
+- **Trennwand** bei 42 mm mit Kabeldurchbrüchen – sie ist die Vorderseite der Rückschale (Trennebene der Schalen).
 - **Technikschicht:** links IP5328P (Ladebuchse links außen) und dahinter der Akku in eigenem Fach;
   unten Sabrent quer mit geraden Klinken nach rechts, OTG links (Kabel 11,5 cm reicht zum Zero);
   rechts oben die LTE-Platine an 4 Domen der Rückwand (Raster 58 × 23), Leiste zeigt nach vorn zur Trennwand,
@@ -52,24 +53,46 @@ cd C:\ABDevelop\CarenDMR
   zum PWR-Stecker, ≈ 12 cm – das Kabel wird auf Länge gebaut, kein Stecker muss durch die Trennwand.
 - **D2** (12 × 16 mm, rechts oben): LTE-UART und 5 V, Klinken-Leitungen zu PAM8302 und RJ45. **D3** (12 × 10 mm):
   Akku/IP5328P → Ein/Aus → Verteiler. Durch D2/D3 gehen nur Litzen, die Stecker bleiben auf ihrer Seite.
-- **IP5328P:** gerader USB-A-Stecker (nur Plus/Minus) statt Winkelstecker, mit Knick 45 mm lang. Ladebuchse in der
-  **linken Seitenwand**, Platine 1 mm hinter der Wand (Lage der Buchse an der Platine noch offen).
+- **IP5328P (0.2.1.407, Fotos 19./23.12.):** steht **hochkant**, die Buchsenkante (USB-A, USB-C, USB-A) zur linken Wand.
+  Geladen wird über **USB-C mittig in der linken Wand** (Axel); Öffnung für den Steckergriff ≈ 13 × 8 mm, die Buchse
+  sitzt ≈ 4 mm hinter der Außenseite (USB-A stehen 3 mm über). Kein USB-A-Stecker: Plus/Minus sind an die Lötfahnen
+  der USB-A-Buchse auf der LED-Seite (oben) gelötet, Litzen hinter der Platine vor dem Akkufach.
+  Micro-USB und Taster an der unteren kurzen Kante (Taster mit Stift durch den Boden erreichbar),
+  Lade-LEDs an der oberen kurzen Kante – sie leuchten zur Trennwand und sind **von außen nicht sichtbar**.
 - **SD-Karte:** steht 2,5 mm über den Zero, 12 mm von der linken Wand. Von außen ist sie nicht erreichbar,
   Wechsel nur bei geöffnetem Gehäuse (Updates laufen per `git pull`).
+- **Schriftzug (0.2.1.407):** weiß unter dem Display wie beim DigiFunk: „DigiFunk Portable“ in Pacifico
+  (7 mm, DigiFunk 11 mm) und „by DK7EE“ in fetter Blockschrift 4,2 mm – Pacifico hat eine kleine Ziffer 7
+  (Mediävalziffer), die Blockschrift hat die 7 in Versalhöhe. Display und Tasten dafür 5 mm nach oben.
 - **PAM8302** steht jetzt hochkant neben den Verteilern hinter dem Lautsprecher (kurze Wege).
 
 ## Prüfung (`check()`)
 
-Alle Teile liegen im Gehäuse, keine Überschneidung, die Durchbrüche D1–D3 sind frei, die OTG-Buchse passt durch D1.
-Engstellen unter 2 mm zwischen Baugruppen: nur die Trennwand (1,0 mm zu Zero-Drähten, IP5328P, USB-A-Stecker;
-1,5 mm zur LTE-Leiste).
+Alle Teile liegen im Gehäuse, keine Überschneidung, die Durchbrüche D1–D3 und der USB-C-Ladezugang sind frei,
+die OTG-Buchse passt durch D1. Keine Engstelle unter 2 mm zwischen Baugruppen. Abstände (0.2.1.407):
+Zero-Drähte → Trennwand 6 mm, Trennwand → IP5328P 4 mm, LTE-Leiste → Trennwand 11,5 mm, LTE → Akku > 10 mm.
+
+## Einbaureihenfolge (ohne etwas wieder auszubauen)
+
+Zwei Module, jedes für sich prüfbar; die Schalen trennen sich an der Trennwand.
+
+1. **Frontschale** (Sichtseite nach unten): Kappen in die Blende, Gateron in den Träger, Träger an die Leisten schrauben,
+   9 Tastendrähte + Masse-Ring löten.
+2. Lautsprecher in die Tasche, 2 Schrauben M2; RJ45-Platine auf die Auflagen, 2 × M2,5 × 8.
+3. Verteiler und PAM8302 hinter den Lautsprecher, Lautsprecher- und Mikrofondrähte anlöten.
+4. Display mit aufgestecktem Zero (Drähte unten schon gelötet) einlegen, Niederhalter schrauben, beide Micro-USB-Stecker stecken.
+5. **Rückschale** (Rückwand nach unten): Klebeantenne, LTE an die 4 Dome, Dupont stecken.
+6. Sabrent mit OTG-Buchse in die Rinne, Ein/Aus in die Decke, IP5328P hochkant in die Schienen (USB-C an der Wandöffnung),
+   zuletzt Akku ins eigene Fach.
+7. Litzen durch D1–D3 zur Frontschale, OTG-Buchse mit Sabrent-Stecker durch D1, verbinden, Schalen über
+   Zentrierrand und Clips zusammenstecken, verschrauben.
 
 ## Schätzwerte (im Bild schraffiert bzw. mit Strich, in der Legende „≈“)
 
 - Gateron unter dem Träger: MX-Norm (5 mm Gehäuse + 3,3 mm Beinchen), im Repo nicht gemessen.
 - Drahtraum hinter Zero, Tasten, RJ45; Dupont-Knick an der LTE-Platine; u.FL-Kabelraum.
 - Lautsprecher-Laschen (Breite 8, Gesamthöhe ≈ 46 vom Foto 19.12.).
-- Stecker: Micro-USB, gerader USB-A, OTG-Buchse (Maße nicht gemessen); Seite der USB-A-Buchse und der Ladebuchse an der IP5328P.
+- Stecker: Micro-USB, OTG-Buchse, Griff des USB-C-Ladesteckers (Maße nicht gemessen); Lage der Lötlitzen an der IP5328P.
 - Höhe der Zero-Platine hinter dem Display (≈ 10 mm) und die SD-Seite.
 - Lage des Zero oben hinter dem Display (hängt von der Drehrichtung der Anzeige ab).
 - Länge der RJ45-Buchse auf der Platine.

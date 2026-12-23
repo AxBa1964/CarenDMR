@@ -12,7 +12,7 @@ import kloetzchen as k  # noqa: E402
 
 
 def test_measured_values_from_axel_and_digifunk():
-    assert (k.W, k.H, k.D) == (192.0, 72.0, 72.0)
+    assert (k.W, k.H, k.D) == (192.0, 72.0, 87.0)      # 0.2.1.407: 15 mm tiefer
     assert k.SW_PITCH == 19.5 and k.SW_OPENING == 15.2 and k.CAP_HEAD == 14.4 and k.FRONT == 3.0
     assert k.SPEAKER_LUG_PITCH == 37.0 and k.SPEAKER_LUG_HOLE == 2.2
     assert k.LTE == (65.0, 30.5, 28.0) and k.LTE_HOLES == (58.0, 23.0)
@@ -24,7 +24,7 @@ def test_no_part_outside_and_no_overlap():
     r = k.check()
     assert r["outside"] == [] and r["overlaps"] == []
     assert r["blocked"] == [] and r["otg_fits"]
-    assert all(g >= 1.0 for _, _, g in r["tight"])
+    assert r["tight"] == []                              # 0.2.1.407: nichts unter 2 mm
 
 
 def test_nine_keys_with_labels_and_no_relay():
@@ -37,12 +37,13 @@ def test_nine_keys_with_labels_and_no_relay():
 def test_plugs_cables_and_straight_usb_a():
     """0.2.1.406: Micro-USB am Zero, SD-Karte, gerader USB-A, Durchbrüche."""
     names = [p.name for p in k.PARTS]
-    for needle in ("Micro-USB USB + Knick", "Micro-USB PWR + Knick", "SD-Karte (Zugang nur offen)", "USB-A gerade + Knick"):
+    for needle in ("Micro-USB USB + Knick", "Micro-USB PWR + Knick", "SD-Karte (Zugang nur offen)",
+                   "USB-A LED-Seite, Litzen +/−"):
         assert needle in names, needle
-    assert not any("Winkel" in n for n in names)
+    assert not any("Winkel" in n or "USB-A gerade" in n for n in names)   # 0.2.1.407: Litzen direkt angelötet
     assert set(k.PASSAGES) == {"D1 OTG-Kabel", "D2 LTE/Ton/Strom rechts", "D3 Akku/Schalter → Verteiler"}
-    ip = next(p for p in k.PARTS if p.name == "IP5328P").box
-    assert ip[0] - k.IN_X[0] <= 1.0          # Ladebuchse an der linken Wand
+    over = next(p for p in k.PARTS if p.name == "IP5328P Buchsen-Überstand").box
+    assert over[0] - k.IN_X[0] <= 1.0        # 0.2.1.407: USB-C-Ladebuchse direkt hinter der linken Wand
 
 
 def test_speaker_domes_outside_body():
@@ -63,7 +64,19 @@ def test_pictures_and_docs():
         assert (CAD / f"kloetzchen_{name}.png").is_file(), name
     assert not list(CAD.glob("*.stl")) and not list(CAD.glob("*.3mf"))
     readme = (CAD / "README.md").read_text(encoding="utf-8")
-    assert "192 × 72 × 72" in readme and "keine Druckdateien" in readme
+    assert "192 × 72 × 87" in readme and "keine Druckdateien" in readme and "Einbaureihenfolge" in readme
     sheet = (ROOT / "docs" / "portable" / "hardware" / "HARDWARE_PORTABLE.md").read_text(encoding="utf-8")
     assert "entwurf3" in sheet and "39,2" in sheet and "58 × 23" in sheet
     assert "entwurf3" in (ROOT / "docs" / "DOKU_UEBERSICHT.md").read_text(encoding="utf-8")
+
+
+def test_logo_under_display_with_full_height_seven():
+    """0.2.1.407: „DigiFunk Portable“ (Pacifico wie DigiFunk) + „by DK7EE“ fett, die 7 in Versalhöhe."""
+    assert k.LOGO_FONT.is_file()
+    lay = k.logo_layout()
+    disp = k.PARTS[0].box
+    assert lay["seven_ratio"] >= 0.95
+    assert disp[0] <= lay["x0"] and lay["x1"] <= disp[1]
+    assert lay["z0"] >= 2.5 and lay["z1"] < disp[4]
+    caps = [p.box for p in k.PARTS if p.name.startswith("Kappe")]
+    assert min(c[4] for c in caps) >= lay["z1"] - 1.0

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.406
+# CarenDMR 0.2.1.407
+
+DigiFunkPortable: Schriftzug „DigiFunk Portable by DK7EE“ (7 in Versalhöhe) und Ladeplatine mit USB-C in der linken Wand im Klötzchenmodell; Box 87 mm tief mit Platz zum Montieren.
+
+Aus 0.2.1.406:
 
 DigiFunkPortable: Klötzchenmodell mit Micro-USB-Steckern, Kabelwegen und Durchbrüchen in der Trennwand.
 

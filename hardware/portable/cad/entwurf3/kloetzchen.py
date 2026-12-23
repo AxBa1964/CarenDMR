@@ -1,9 +1,8 @@
-"""DigiFunkPortable – Entwurf 3, Klötzchenmodell (0.2.1.405, ergänzt 0.2.1.406).
+"""DigiFunkPortable – Entwurf 3, Klötzchenmodell (0.2.1.405, ergänzt 0.2.1.406/0.2.1.407).
 
 Nur zum Anschauen: alle Teile als Quader in Originalgröße, keine Druckdateien.
 Axel 23.12.2026: portable Box quer, Front so eng wie möglich (Display links, 3 × 3 Gateron,
-rechts Lautsprecher über der RJ45-Buchse), nach hinten großzügig (Axel: ≈ 70 mm; gerechnet 72 mm, damit die LTE-Leiste
-Luft zur Trennwand hat), Zero bleibt aufs
+rechts Lautsprecher über der RJ45-Buchse), nach hinten großzügig (Axel 23.12.: lieber 1–2 cm tiefer und Platz zum Montieren → 87 mm), Zero bleibt aufs
 Display gesteckt, nur Yaesu-Handmikro (kein Relais, keine Kapsel).
 
 Koordinaten (mm): X = Breite von links (von vorn gesehen), Y = Tiefe ab Sichtseite der Front,
@@ -23,7 +22,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 # ------------------------------------------------------------------ Gehäuse
-W, D, H = 192.0, 72.0, 72.0          # außen: Breite × Tiefe × Höhe
+W, D, H = 192.0, 87.0, 72.0          # außen: Breite × Tiefe × Höhe
 WALL = 2.0                           # Seiten, Boden, Decke, Rückwand
 FRONT = 3.0                          # Blende wie DigiFunk (front_t 3,0), Kappen bündig
 IN_X = (WALL, W - WALL)
@@ -71,7 +70,15 @@ ZERO_PORTS_X = {"HDMI": 12.4, "USB": 41.4, "PWR": 54.0}   # Raspberry-Pi-Maßzei
 MICRO_USB_PLUG = (8.0, 6.0, 20.0)   # gerader Stecker B × T × L mit Knickschutz – Schätzwert
 CABLE_BEND = 10.0                    # Biegeraum hinter einem Stecker – Schätzwert
 USB_A_STRAIGHT = (16.0, 8.0, 37.0)  # gerader USB-A-Stecker mit Knickschutz – Schätzwert
+IP_OVERHANG = 3.0                    # USB-A steht 3 mm über die Platine (20.12.)
+USB_C_PLUG_GRIP = (13.0, 8.0)        # Wandöffnung für den Griff eines USB-C-Ladesteckers – Schätzwert
 OTG_SOCKET = (9.0, 20.0, 12.0)      # USB-A-Buchse am OTG-Kabel (X × Y × Z im Modell) – Schätzwert
+
+DISPLAY_Z0 = 13.0                    # Display oben, darunter Platz für den Schriftzug (0.2.1.407)
+LOGO_FONT = Path(__file__).resolve().parents[3] / "digifunk" / "cad" / "fonts" / "Pacifico-Regular.ttf"
+LOGO_TEXT, LOGO_EM = "DigiFunk Portable", 7.0     # Schreibschrift wie DigiFunk (dort 11 mm)
+BY_TEXT, BY_EM = "by DK7EE", 4.2                  # wie DigiFunk: Blockschrift fett, damit die 7 Versalhöhe hat
+LOGO_GAP = 4.0
 
 # Durchbrüche in der Trennwand (x0, x1, z0, z1): durch D1 muss die OTG-Buchse samt Sabrent-Stecker passen
 PASSAGES = {
@@ -102,7 +109,7 @@ class Part:
 GROUPS = (("Display", "display"), ("Zero", "display"), ("Drähte unter", "display"), ("Kappe", "tasten"),
           ("Gateron", "tasten"), ("Tastenträger", "tasten"), ("Drähte Tasten", "tasten"), ("RJ45", "rj45"),
           ("Drähte RJ45", "rj45"), ("Lautsprecher", "ls"), ("Schraubdom LS", "ls"), ("Lasche LS", "ls"),
-          ("IP5328P", "strom"), ("USB-A", "strom"), ("Micro-USB", "display"), ("SD-Karte", "display"), ("OTG", "ton"), ("Sabrent", "ton"), ("Klinke", "ton"),
+          ("IP5328P", "strom"), ("USB-A LED-Seite", "strom"), ("Micro-USB", "display"), ("SD-Karte", "display"), ("OTG", "ton"), ("Sabrent", "ton"), ("Klinke", "ton"),
           ("LTE", "lte"), ("Dupont", "lte"), ("u.FL", "lte"))
 
 
@@ -117,7 +124,7 @@ def _parts() -> list[Part]:
         p.append(Part(len(p) + 1, name, box, color, group=_group(name), **k))
 
     # --- Frontschicht: Display mit Zero
-    dx0, dz0 = 4.0, (H - DISPLAY_MODULE[1]) / 2
+    dx0, dz0 = 4.0, DISPLAY_Z0
     dx1, dz1 = dx0 + DISPLAY_MODULE[0], dz0 + DISPLAY_MODULE[1]
     add("Display 3,5\" quer", (dx0, dx1, FRONT, FRONT + DISPLAY_T, dz0, dz1), "#1b3f8f")
     zx0 = dx0 + 10.0
@@ -137,7 +144,7 @@ def _parts() -> list[Part]:
     # --- Tastenfeld 3 × 3 (DigiFunk-Maße)
     field = 2 * SW_PITCH + SW_OPENING                      # 54,2
     kx0 = dx1 + 4.0
-    kz0 = (H - field) / 2
+    kz0 = dz0 + (DISPLAY_MODULE[1] - field) / 2          # mittig zum Display
     plate_y = FRONT + CAP_GAP + CAP_SHELL_H + CAP_BOTTOM_ABOVE_PLATE   # 15,3 wie DigiFunk
     for r in range(3):
         for c in range(3):
@@ -185,25 +192,32 @@ def _parts() -> list[Part]:
         note="neben den Verteilern, kurze Wege zum Lautsprecher")
 
     # --- Trennwand
-    wall_y = 37.0
+    wall_y = 42.0                                          # 6 mm Luft hinter den Zero-Drähten
     add("Trennwand (mit Kabeldurchbrüchen)", (IN_X[0], IN_X[1], wall_y, wall_y + 1.5, IN_Z[0], IN_Z[1]), "#bdc3c7")
     ty = wall_y + 1.5                                       # Technikschicht ab hier
 
     # --- Technikschicht links: IP5328P, Akku im eigenen Fach
-    add("IP5328P", (3.0, 3.0 + IP5328P[0], ty + 1.0, ty + 1.0 + IP5328P[2], 30.0, 30.0 + IP5328P[1]), "#c0392b",
-        note="Ladebuchse links außen")
-    ua = 3.0 + IP5328P[0]
-    add("USB-A gerade + Knick", (ua, ua + 3.0 + USB_A_STRAIGHT[2] + CABLE_BEND / 2, ty + 1.0, ty + 1.0 + USB_A_STRAIGHT[1],
-                                 30.0, 30.0 + USB_A_STRAIGHT[0]), "#922b21", est=True,
-        note="gerader Stecker, nur Plus/Minus; Seite der Buchse = Annahme")
-    by0 = ty + 1.0 + IP5328P[2] + 5.0
+    # Fotos 19./23.12.: an einer langen Kante USB-A (LED-Seite), USB-C (Mitte), USB-A; Micro-USB + Taster an der einen,
+    # Lade-LEDs an der anderen kurzen Kante. Axel 23.12.: geladen wird über USB-C → Platine hochkant, Buchsenkante zur
+    # linken Wand, USB-C mittig in der linken Wand. Kein USB-A-Stecker: Plus/Minus sind direkt an die Lötfahnen der
+    # USB-A-Buchse auf der LED-Seite (oben) gelötet.
+    ipx0 = IN_X[0] + 1.0 + IP_OVERHANG
+    iy0 = ty + 4.0
+    add("IP5328P (hochkant)", (ipx0, ipx0 + IP5328P[1], iy0, iy0 + IP5328P[2], IN_Z[0] + 1.0, IN_Z[0] + 1.0 + IP5328P[0]),
+        "#c0392b", note="LEDs oben, Micro-USB + Taster unten")
+    add("IP5328P Buchsen-Überstand", (IN_X[0] + 1.0, ipx0, iy0, iy0 + IP5328P[2], IN_Z[0] + 1.0,
+                                      IN_Z[0] + 1.0 + IP5328P[0]), "#922b21")
+    add("USB-A LED-Seite, Litzen +/−", (ipx0, ipx0 + 18.0, iy0 + IP5328P[2], iy0 + IP5328P[2] + 2.8,
+                                        IN_Z[0] + 1.0 + IP5328P[0] - 18.0, IN_Z[0] + 1.0 + IP5328P[0] - 2.0), "#922b21",
+        est=True, note="Lötfahnen hinten, Knick zwischen Platine und Akkufach")
+    by0 = iy0 + IP5328P[2] + 7.0                          # Litzen 2,8 + Fachwand 1,2 + 3 Luft
     add("Akku (eigenes Fach)", (4.0, 4.0 + BATTERY[0], by0, by0 + BATTERY[2], 26.0, 26.0 + BATTERY[1]), "#e5a823")
     add("Ein/Aus KCD11 (Decke)", (74.0, 74.0 + KCD11[0], by0, by0 + KCD11[1], H - KCD11[2], H), "#111111",
         in_wall=True)
 
     # --- Technikschicht unten: Soundkarte quer, Klinken nach rechts
     sz0 = IN_Z[0] + 2.0
-    sy0 = ty + 2.0
+    sy0 = ty + 5.0
     add("OTG-Buchse", (85.0 - OTG_SOCKET[0], 85.0, sy0, sy0 + OTG_SOCKET[1], sz0, sz0 + OTG_SOCKET[2]), "#566573",
         est=True)
     add("Sabrent", (85.0, 85.0 + SABRENT[0], sy0, sy0 + SABRENT[1], sz0, sz0 + SABRENT[2]), "#7f8c8d")
@@ -270,6 +284,12 @@ def check(parts: list[Part] = PARTS, tight_mm: float = 2.0) -> dict:
     for name, (x0, x1, z0, z1) in PASSAGES.items():
         hole = (x0, x1, wall.box[2] - 1.0, wall.box[3] + 1.0, z0, z1)
         blocked += [(name, p.name) for p in parts if p is not wall and _overlap(hole, p.box) > 1e-3]
+    ip = next(p for p in parts if p.name.startswith("IP5328P (hochkant)")).box
+    cz = (ip[4] + ip[5]) / 2
+    cy = (ip[2] + ip[3]) / 2
+    path = (0.0, IN_X[0] + 1.0, cy - USB_C_PLUG_GRIP[1] / 2, cy + USB_C_PLUG_GRIP[1] / 2,
+            cz - USB_C_PLUG_GRIP[0] / 2, cz + USB_C_PLUG_GRIP[0] / 2)
+    blocked += [("USB-C-Ladezugang", p.name) for p in parts if _overlap(path, p.box) > 1e-3]
     x0, x1, z0, z1 = PASSAGES["D1 OTG-Kabel"]
     otg_fits = (x1 - x0) >= OTG_SOCKET[1] + 2.0 and (z1 - z0) >= OTG_SOCKET[2] + 2.0
     return {"outside": outside, "overlaps": overlaps, "tight": tight, "blocked": blocked, "otg_fits": otg_fits}
@@ -362,6 +382,52 @@ def _section(out: Path, axes: str, title: str) -> Path:
     return path
 
 
+def logo_layout() -> dict:
+    """Lage des Schriftzugs (mm): mittig unter dem Display, 3 mm Rand unten (wie DigiFunk)."""
+    from PIL import ImageFont
+    em = 1000
+    lf = ImageFont.truetype(str(LOGO_FONT), em)
+    bf = _font_bold(em)
+    lb, bb = lf.getbbox(LOGO_TEXT), bf.getbbox(BY_TEXT)
+    lw, lh = (lb[2] - lb[0]) / em * LOGO_EM, (lb[3] - lb[1]) / em * LOGO_EM
+    bw, bh = (bb[2] - bb[0]) / em * BY_EM, (bb[3] - bb[1]) / em * BY_EM
+    width = lw + LOGO_GAP + bw
+    disp = PARTS[0].box
+    x0 = (disp[0] + disp[1]) / 2 - width / 2
+    z0 = 3.0
+    return {"x0": x0, "x1": x0 + width, "z0": z0, "z1": z0 + lh, "logo_w": lw, "logo_h": lh, "by_w": bw, "by_h": bh,
+            "seven_ratio": _seven_ratio(bf)}
+
+
+def _font_bold(size: int):
+    from PIL import ImageFont
+    for name in ("DejaVuSans-Bold.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "arialbd.ttf"):
+        try:
+            return ImageFont.truetype(name, size)
+        except OSError:
+            continue
+    return ImageFont.load_default()
+
+
+def _seven_ratio(font) -> float:
+    """Höhe der 7 im Verhältnis zur Höhe des D (1,0 = Versalhöhe)."""
+    s7, sd = font.getbbox("7"), font.getbbox("D")
+    return (s7[3] - s7[1]) / (sd[3] - sd[1])
+
+
+def _logo(d, pt, s):
+    from PIL import ImageFont
+    lay = logo_layout()
+    lf = ImageFont.truetype(str(LOGO_FONT), int(LOGO_EM * s))
+    bf = _font_bold(int(BY_EM * s))
+    lb = lf.getbbox(LOGO_TEXT)
+    X, Y = pt(lay["x0"], lay["z1"])
+    d.text((X - lb[0], Y - lb[1]), LOGO_TEXT, fill="white", font=lf)
+    bb = bf.getbbox(BY_TEXT)
+    X2, Y2 = pt(lay["x0"] + lay["logo_w"] + LOGO_GAP, lay["z0"] + 1.6 + lay["by_h"])
+    d.text((X2 - bb[0], Y2 - bb[1]), BY_TEXT, fill="white", font=bf)
+
+
 def _front(out: Path) -> Path:
     from PIL import Image, ImageDraw
     s, m = 6.0, 50
@@ -404,6 +470,7 @@ def _front(out: Path) -> Path:
     X, Y = pt(jx, jz + RJ_CUT[1] / 2 + 1.0)
     tw = d.textlength("MIC", font=f)
     d.text((X - tw / 2, Y - 20), "MIC", fill="white", font=f)
+    _logo(d, pt, s)
     d.text((m, 8), f"Entwurf 3 – Front {W:.0f} × {H:.0f} mm (Tiefe {D:.0f} mm), Tasten Raster {SW_PITCH} wie DigiFunk",
            fill=(0, 0, 0), font=fb)
     d.text((m, int(H * s) + m + 50), "Beschriftung weiß, bündig in der Kappe; Belegung ist ein Vorschlag, später frei belegbar.",

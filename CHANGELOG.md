@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1.407 – DigiFunkPortable: Schriftzug und Ladeplatine im Klötzchenmodell
+
+- **Axel 23.12.:** Weißer Schriftzug unter dem Display wie beim DigiFunk: „DigiFunk Portable“ in Pacifico und
+  „by DK7EE“ in fetter Blockschrift – so hat die 7 Versalhöhe (Pacifico hat eine kleine Mediävalziffer 7, daher sah
+  „DK7EE“ an Entwurf 1/2 schlecht aus). Display und Tasten 5 mm nach oben. Frontbild mit echten Buchstabenformen.
+- IP5328P nach den Fotos: hochkant, Buchsenkante zur linken Wand, Laden über USB-C mittig in der linken Wand
+  (Zugang für den Steckergriff wird geprüft). Kein USB-A-Stecker mehr: Litzen direkt an der USB-A-Buchse der LED-Seite.
+  Lade-LEDs sind von außen nicht sichtbar (Hinweis im README).
+- **Axel 23.12.:** „Lieber 1–2 cm tiefer und Platz zum Montieren.“ Tiefe 72 → 87 mm, Trennwand bei 42 mm; keine
+  Engstelle unter 2 mm mehr. Einbaureihenfolge in zwei Modulen (Front- und Rückschale) im README.
+
 ## 0.2.1.406 – DigiFunkPortable: Klötzchenmodell mit Steckern und Kabelwegen
 
 - Ergänzt in `hardware/portable/cad/entwurf3/`: zwei gerade Micro-USB-Stecker am Zero (USB/OTG und PWR) mit Knick,
