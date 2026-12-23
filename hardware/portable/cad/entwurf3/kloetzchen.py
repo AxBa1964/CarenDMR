@@ -1,4 +1,4 @@
-"""DigiFunkPortable – Entwurf 3, Klötzchenmodell (0.2.1.405).
+"""DigiFunkPortable – Entwurf 3, Klötzchenmodell (0.2.1.405, ergänzt 0.2.1.406).
 
 Nur zum Anschauen: alle Teile als Quader in Originalgröße, keine Druckdateien.
 Axel 23.12.2026: portable Box quer, Front so eng wie möglich (Display links, 3 × 3 Gateron,
@@ -67,6 +67,18 @@ PAM8302 = (24.0, 15.0, 2.0)
 KCD11 = (14.8, 10.3, 16.5)           # Ausschnitt, Gesamthöhe
 ANTENNA = (72.0, 21.0, 0.3)
 OTG_CABLE = 115.0
+ZERO_PORTS_X = {"HDMI": 12.4, "USB": 41.4, "PWR": 54.0}   # Raspberry-Pi-Maßzeichnung Zero 2 W, ab SD-Seite
+MICRO_USB_PLUG = (8.0, 6.0, 20.0)   # gerader Stecker B × T × L mit Knickschutz – Schätzwert
+CABLE_BEND = 10.0                    # Biegeraum hinter einem Stecker – Schätzwert
+USB_A_STRAIGHT = (16.0, 8.0, 37.0)  # gerader USB-A-Stecker mit Knickschutz – Schätzwert
+OTG_SOCKET = (9.0, 20.0, 12.0)      # USB-A-Buchse am OTG-Kabel (X × Y × Z im Modell) – Schätzwert
+
+# Durchbrüche in der Trennwand (x0, x1, z0, z1): durch D1 muss die OTG-Buchse samt Sabrent-Stecker passen
+PASSAGES = {
+    "D1 OTG-Kabel": (48.0, 80.0, 4.0, 20.0),
+    "D2 LTE/Ton/Strom rechts": (140.0, 152.0, 50.0, 66.0),
+    "D3 Akku/Schalter → Verteiler": (90.0, 102.0, 58.0, 68.0),
+}
 
 LABELS = (("F1", "F2", "F3"), ("F4", "+", "−"), ("◀", "OK", "▶"))   # Vorschlag Belegung
 
@@ -90,7 +102,7 @@ class Part:
 GROUPS = (("Display", "display"), ("Zero", "display"), ("Drähte unter", "display"), ("Kappe", "tasten"),
           ("Gateron", "tasten"), ("Tastenträger", "tasten"), ("Drähte Tasten", "tasten"), ("RJ45", "rj45"),
           ("Drähte RJ45", "rj45"), ("Lautsprecher", "ls"), ("Schraubdom LS", "ls"), ("Lasche LS", "ls"),
-          ("IP5328P", "strom"), ("USB-A", "strom"), ("OTG", "ton"), ("Sabrent", "ton"), ("Klinke", "ton"),
+          ("IP5328P", "strom"), ("USB-A", "strom"), ("Micro-USB", "display"), ("SD-Karte", "display"), ("OTG", "ton"), ("Sabrent", "ton"), ("Klinke", "ton"),
           ("LTE", "lte"), ("Dupont", "lte"), ("u.FL", "lte"))
 
 
@@ -111,6 +123,14 @@ def _parts() -> list[Part]:
     zx0 = dx0 + 10.0
     add("Zero 2 W + Kühlkörper", (zx0, zx0 + ZERO[0], FRONT + DISPLAY_T, FRONT + GLASS_TO_ZERO_CONTACTS,
                                   dz1 - ZERO[1], dz1), "#1a7a3a", note="Lage oben = Annahme (Drehrichtung)")
+    pb = FRONT + DISPLAY_T + 10.0                          # Zero-Platine ≈ 10 mm hinter dem Display – Schätzwert
+    for port in ("USB", "PWR"):
+        cx = zx0 + ZERO_PORTS_X[port]
+        add(f"Micro-USB {port} + Knick", (cx - MICRO_USB_PLUG[0] / 2, cx + MICRO_USB_PLUG[0] / 2, pb, pb + MICRO_USB_PLUG[1],
+                                          dz1 - ZERO[1] - MICRO_USB_PLUG[2] - CABLE_BEND, dz1 - ZERO[1]), "#5d6d7e",
+            est=True, note="gerader Stecker; 90° knickte nach innen")
+    add("SD-Karte (Zugang nur offen)", (zx0 - 2.5, zx0, pb - 1.0, pb + 1.0, dz1 - 20.0, dz1 - 9.0), "#f4d03f",
+        est=True, note="SD-Seite = Annahme")
     add("Drähte unter dem Zero", (zx0, zx0 + ZERO[0], FRONT + GLASS_TO_ZERO_CONTACTS, FRONT + GLASS_TO_ZERO_CONTACTS + 4.0,
                                   dz1 - ZERO[1], dz1), "#7dcea0", est=True)
 
@@ -160,6 +180,9 @@ def _parts() -> list[Part]:
     vy0 = FRONT + SPEAKER_DEPTH + 2.0
     add("Verteiler +5 V", (vx0, vx0 + DISTRIBUTOR[0], vy0, vy0 + DISTRIBUTOR[1], 22.0, 22.0 + DISTRIBUTOR[2]), "#e74c3c")
     add("Verteiler GND", (vx0, vx0 + DISTRIBUTOR[0], vy0, vy0 + DISTRIBUTOR[1], 46.0, 46.0 + DISTRIBUTOR[2]), "#2c3e50")
+    px = vx0 + DISTRIBUTOR[0] + 2.0
+    add("PAM8302 (hochkant)", (px, px + PAM8302[2], vy0, vy0 + PAM8302[1], 22.0, 22.0 + PAM8302[0]), "#8e44ad",
+        note="neben den Verteilern, kurze Wege zum Lautsprecher")
 
     # --- Trennwand
     wall_y = 37.0
@@ -167,10 +190,12 @@ def _parts() -> list[Part]:
     ty = wall_y + 1.5                                       # Technikschicht ab hier
 
     # --- Technikschicht links: IP5328P, Akku im eigenen Fach
-    add("IP5328P", (4.0, 4.0 + IP5328P[0], ty + 1.0, ty + 1.0 + IP5328P[2], 30.0, 30.0 + IP5328P[1]), "#c0392b",
+    add("IP5328P", (3.0, 3.0 + IP5328P[0], ty + 1.0, ty + 1.0 + IP5328P[2], 30.0, 30.0 + IP5328P[1]), "#c0392b",
         note="Ladebuchse links außen")
-    add("USB-A-Winkelstecker", (69.0, 88.0, ty + 1.0, ty + 8.0, 40.0, 56.0), "#922b21", est=True,
-        note="Seite der USB-A-Buchse = Annahme")
+    ua = 3.0 + IP5328P[0]
+    add("USB-A gerade + Knick", (ua, ua + 3.0 + USB_A_STRAIGHT[2] + CABLE_BEND / 2, ty + 1.0, ty + 1.0 + USB_A_STRAIGHT[1],
+                                 30.0, 30.0 + USB_A_STRAIGHT[0]), "#922b21", est=True,
+        note="gerader Stecker, nur Plus/Minus; Seite der Buchse = Annahme")
     by0 = ty + 1.0 + IP5328P[2] + 5.0
     add("Akku (eigenes Fach)", (4.0, 4.0 + BATTERY[0], by0, by0 + BATTERY[2], 26.0, 26.0 + BATTERY[1]), "#e5a823")
     add("Ein/Aus KCD11 (Decke)", (74.0, 74.0 + KCD11[0], by0, by0 + KCD11[1], H - KCD11[2], H), "#111111",
@@ -179,12 +204,13 @@ def _parts() -> list[Part]:
     # --- Technikschicht unten: Soundkarte quer, Klinken nach rechts
     sz0 = IN_Z[0] + 2.0
     sy0 = ty + 2.0
-    add("OTG-Buchse", (76.0, 85.0, sy0, sy0 + 20.0, sz0, sz0 + SABRENT[2]), "#566573")
+    add("OTG-Buchse", (85.0 - OTG_SOCKET[0], 85.0, sy0, sy0 + OTG_SOCKET[1], sz0, sz0 + OTG_SOCKET[2]), "#566573",
+        est=True)
     add("Sabrent", (85.0, 85.0 + SABRENT[0], sy0, sy0 + SABRENT[1], sz0, sz0 + SABRENT[2]), "#7f8c8d")
     for i, (nm, col) in enumerate((("Klinke Kopfhörer", "#27ae60"), ("Klinke Mikrofon", "#e84393"))):
         y = sy0 + 1.5 + i * 11.5
         add(nm, (145.0, 145.0 + JACK_LEN, y, y + JACK_D, sz0 + 1.0, sz0 + 1.0 + JACK_D), col)
-    add("PAM8302", (92.0, 92.0 + PAM8302[0], ty + 1.0, ty + 1.0 + PAM8302[2], 22.0, 22.0 + PAM8302[1]), "#8e44ad")
+
 
     # --- Technikschicht rechts oben: LTE an der Rückwand, Leiste zeigt nach vorn
     lx1 = IN_X[1] - 5.0                                     # 5 mm für u.FL-Kabel
@@ -193,7 +219,7 @@ def _parts() -> list[Part]:
     add("LTE A7670X mit Leiste", (lx0, lx1, IN_Y[1] - 2.0 - LTE[2], IN_Y[1] - 2.0, lz1 - LTE[1], lz1), "#16325c",
         note="4 Dome M2,5 im Raster 58 × 23 an der Rückwand")
     add("LTE-Dome", (lx0 + 3.5, lx1 - 3.5, IN_Y[1] - 2.0, IN_Y[1], lz1 - LTE[1] + 3.5, lz1 - 3.5), "#2e4a7a")
-    add("Dupont + Knick (6-pol.)", (lx0 - 15.0, lx0, IN_Y[1] - 24.0, IN_Y[1] - 2.0, lz1 - 22.0, lz1 - 6.0), "#f1c40f",
+    add("Dupont + Knick (6-pol.)", (lx0 - 15.0, lx0, IN_Y[1] - 24.0, IN_Y[1] - 2.0, lz1 - 20.0, lz1 - 4.0), "#f1c40f",
         est=True)
     add("u.FL-Kabel", (lx1, IN_X[1], IN_Y[1] - 8.0, IN_Y[1] - 2.0, lz1 - 20.0, lz1 - 4.0), "#b7950b", est=True)
     add("LTE-Klebeantenne", (112.0, 112.0 + ANTENNA[0], IN_Y[1] - ANTENNA[2], IN_Y[1], sz0 + SABRENT[2] + 1.0,
@@ -238,7 +264,15 @@ def check(parts: list[Part] = PARTS, tight_mm: float = 2.0) -> dict:
             g = _gap(a.box, b.box)
             if g < tight_mm:
                 tight.append((a.name, b.name, round(g, 2)))
-    return {"outside": outside, "overlaps": overlaps, "tight": tight}
+    # Durchbrüche: frei von Teilen in der Trennwand-Ebene, OTG-Buchse passt durch D1
+    wall = next(p for p in parts if p.name.startswith("Trennwand"))
+    blocked = []
+    for name, (x0, x1, z0, z1) in PASSAGES.items():
+        hole = (x0, x1, wall.box[2] - 1.0, wall.box[3] + 1.0, z0, z1)
+        blocked += [(name, p.name) for p in parts if p is not wall and _overlap(hole, p.box) > 1e-3]
+    x0, x1, z0, z1 = PASSAGES["D1 OTG-Kabel"]
+    otg_fits = (x1 - x0) >= OTG_SOCKET[1] + 2.0 and (z1 - z0) >= OTG_SOCKET[2] + 2.0
+    return {"outside": outside, "overlaps": overlaps, "tight": tight, "blocked": blocked, "otg_fits": otg_fits}
 
 
 # ------------------------------------------------------------------ Bilder (Pillow)
@@ -475,6 +509,8 @@ def report() -> str:
     lines = [f"Außen {W:.0f} × {D:.0f} × {H:.0f} mm (B × T × H), {len(PARTS)} Teile"]
     lines.append("außerhalb: " + (", ".join(r["outside"]) or "keine"))
     lines.append("Überschneidungen: " + (", ".join(f"{a} / {b}" for a, b in r["overlaps"]) or "keine"))
+    lines.append("Durchbrüche verdeckt: " + (", ".join(f"{a} / {b}" for a, b in r["blocked"]) or "keine"))
+    lines.append(f"OTG-Buchse passt durch D1: {'ja' if r['otg_fits'] else 'NEIN'}")
     lines.append("Engstellen < 2 mm zwischen Baugruppen:")
     lines += [f"  {a} / {b}: {g} mm" for a, b, g in r["tight"]] or ["  keine"]
     return "\n".join(lines)

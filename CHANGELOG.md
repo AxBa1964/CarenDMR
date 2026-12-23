@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.406 – DigiFunkPortable: Klötzchenmodell mit Steckern und Kabelwegen
+
+- Ergänzt in `hardware/portable/cad/entwurf3/`: zwei gerade Micro-USB-Stecker am Zero (USB/OTG und PWR) mit Knick,
+  SD-Karte, gerader USB-A-Stecker an der IP5328P statt Winkelstecker, OTG-Buchse in Schätzmaß, PAM8302 hochkant neben
+  den Verteilern. Drei Durchbrüche in der Trennwand (D1 OTG 32 × 16, D2 rechts 12 × 16, D3 Strom 12 × 10);
+  `check()` prüft, dass sie frei sind und die OTG-Buchse durch D1 passt. Ladebuchse links, SD nur bei offenem Gehäuse.
+
 ## 0.2.1.405 – DigiFunkPortable: Entwurf 3 als Klötzchenmodell
 
 - **Axel 23.12. („Jetzt umsetzen, 70 mm tief“):** Neue Form statt Handgerät – portable Box quer nach Axels Skizze.

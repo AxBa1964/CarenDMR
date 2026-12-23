@@ -23,6 +23,7 @@ def test_measured_values_from_axel_and_digifunk():
 def test_no_part_outside_and_no_overlap():
     r = k.check()
     assert r["outside"] == [] and r["overlaps"] == []
+    assert r["blocked"] == [] and r["otg_fits"]
     assert all(g >= 1.0 for _, _, g in r["tight"])
 
 
@@ -31,6 +32,17 @@ def test_nine_keys_with_labels_and_no_relay():
     assert [c.name.split(" ", 1)[1] for c in caps] == ["F1", "F2", "F3", "F4", "+", "−", "◀", "OK", "▶"]
     names = " ".join(p.name for p in k.PARTS)
     assert "Relais" not in names and "PTT" not in names and "RJ45-Buchse (MIC)" in names
+
+
+def test_plugs_cables_and_straight_usb_a():
+    """0.2.1.406: Micro-USB am Zero, SD-Karte, gerader USB-A, Durchbrüche."""
+    names = [p.name for p in k.PARTS]
+    for needle in ("Micro-USB USB + Knick", "Micro-USB PWR + Knick", "SD-Karte (Zugang nur offen)", "USB-A gerade + Knick"):
+        assert needle in names, needle
+    assert not any("Winkel" in n for n in names)
+    assert set(k.PASSAGES) == {"D1 OTG-Kabel", "D2 LTE/Ton/Strom rechts", "D3 Akku/Schalter → Verteiler"}
+    ip = next(p for p in k.PARTS if p.name == "IP5328P").box
+    assert ip[0] - k.IN_X[0] <= 1.0          # Ladebuchse an der linken Wand
 
 
 def test_speaker_domes_outside_body():

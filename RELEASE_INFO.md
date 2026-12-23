@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.405
+# CarenDMR 0.2.1.406
+
+DigiFunkPortable: Klötzchenmodell mit Micro-USB-Steckern, Kabelwegen und Durchbrüchen in der Trennwand.
+
+Aus 0.2.1.405:
 
 DigiFunkPortable: Entwurf 3 (portable Box quer, 192 × 72 × 72 mm) als Klötzchenmodell mit Bildern zum Anschauen, noch keine Druckdateien.
 

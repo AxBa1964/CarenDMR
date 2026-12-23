@@ -1,4 +1,4 @@
-# DigiFunkPortable – Entwurf 3: Klötzchenmodell (0.2.1.405)
+# DigiFunkPortable – Entwurf 3: Klötzchenmodell (0.2.1.405, ergänzt 0.2.1.406)
 
 Nur zum Anschauen, **keine Druckdateien**. Alle Teile als Quader in Originalgröße, damit jeder Abstand
 sichtbar ist, bevor gedruckt wird. Gehäuse mit Haltern und Passproben kommen erst nach Axels Freigabe.
@@ -41,16 +41,35 @@ cd C:\ABDevelop\CarenDMR
   nicht zum Akku; Dupont-Seite links mit 15 mm Platz; Klebeantenne innen an der Rückwand unter dem LTE;
   Ein/Aus KCD11 in der Decke.
 
+## Stecker, Kabelwege, Zugänge (0.2.1.406)
+
+- **Zero:** zwei **gerade** Micro-USB-Stecker (USB = OTG, PWR = Strom) nach unten in den freien Raum unter dem
+  Zero, je 8 × 6 × 20 mm plus 10 mm Knick (der 90°-Stecker knickte nach innen). Lage nach der
+  Raspberry-Pi-Maßzeichnung: USB 41,4 mm, PWR 54,0 mm ab der SD-Seite.
+- **OTG-Kabel (11,5 cm):** vom Zero nach unten, durch **D1** (32 × 16 mm, die USB-A-Buchse des Kabels passt mit
+  Sabrent-Stecker hindurch) zur Sabrent – Weg ≈ 7 cm, der Rest wird gelegt.
+- **Strom zum Zero:** Micro-USB-Kabel vom Verteiler (hinter dem Lautsprecher) im 8-mm-Kanal hinter den Tastendrähten
+  zum PWR-Stecker, ≈ 12 cm – das Kabel wird auf Länge gebaut, kein Stecker muss durch die Trennwand.
+- **D2** (12 × 16 mm, rechts oben): LTE-UART und 5 V, Klinken-Leitungen zu PAM8302 und RJ45. **D3** (12 × 10 mm):
+  Akku/IP5328P → Ein/Aus → Verteiler. Durch D2/D3 gehen nur Litzen, die Stecker bleiben auf ihrer Seite.
+- **IP5328P:** gerader USB-A-Stecker (nur Plus/Minus) statt Winkelstecker, mit Knick 45 mm lang. Ladebuchse in der
+  **linken Seitenwand**, Platine 1 mm hinter der Wand (Lage der Buchse an der Platine noch offen).
+- **SD-Karte:** steht 2,5 mm über den Zero, 12 mm von der linken Wand. Von außen ist sie nicht erreichbar,
+  Wechsel nur bei geöffnetem Gehäuse (Updates laufen per `git pull`).
+- **PAM8302** steht jetzt hochkant neben den Verteilern hinter dem Lautsprecher (kurze Wege).
+
 ## Prüfung (`check()`)
 
-Alle Teile liegen im Gehäuse, keine Überschneidung. Engstellen unter 2 mm zwischen Baugruppen: nur die
-Trennwand (1,0 mm zu Zero-Drähten, IP5328P, USB-A-Stecker, PAM8302; 1,5 mm zur LTE-Leiste).
+Alle Teile liegen im Gehäuse, keine Überschneidung, die Durchbrüche D1–D3 sind frei, die OTG-Buchse passt durch D1.
+Engstellen unter 2 mm zwischen Baugruppen: nur die Trennwand (1,0 mm zu Zero-Drähten, IP5328P, USB-A-Stecker;
+1,5 mm zur LTE-Leiste).
 
 ## Schätzwerte (im Bild schraffiert bzw. mit Strich, in der Legende „≈“)
 
 - Gateron unter dem Träger: MX-Norm (5 mm Gehäuse + 3,3 mm Beinchen), im Repo nicht gemessen.
 - Drahtraum hinter Zero, Tasten, RJ45; Dupont-Knick an der LTE-Platine; u.FL-Kabelraum.
 - Lautsprecher-Laschen (Breite 8, Gesamthöhe ≈ 46 vom Foto 19.12.).
-- USB-A-Winkelstecker der IP5328P – auch die Seite der Buchse ist eine Annahme.
+- Stecker: Micro-USB, gerader USB-A, OTG-Buchse (Maße nicht gemessen); Seite der USB-A-Buchse und der Ladebuchse an der IP5328P.
+- Höhe der Zero-Platine hinter dem Display (≈ 10 mm) und die SD-Seite.
 - Lage des Zero oben hinter dem Display (hängt von der Drehrichtung der Anzeige ab).
 - Länge der RJ45-Buchse auf der Platine.
