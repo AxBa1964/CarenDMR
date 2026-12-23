@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM, DigiFunkPortable)
 
-Quelle für den Projektstand von CarenDMR. Stand: 20.12.2026, Version 0.2.1.404.
+Quelle für den Projektstand von CarenDMR. Stand: 23.12.2026, Version 0.2.1.405.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -93,10 +93,9 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 - [ ] **Tisch-Prototyp (Nutzer, vor dem Gehäuse):** Stufen 1–4 nach `docs/portable/hardware/VERDRAHTUNG_PORTABLE.md`
       (PTT, Lautsprecher, LTE mit AT-Test, Akku/Schalter – Neustart beim Laden?).
 - [ ] LTE A7670X (Waveshare-HAT) per Draht an UART (`disable-bt`, PPP; PWRKEY-Start prüfen, Steckleiste entfernen), 90°-OTG-Stecker andersherum.
-- [ ] **Gehäuse-Entwurf 2 (0.2.1.404, ohne Stützen, druckfertig, geschlossene Netze) ansehen und probedrucken (Nutzer, H2S):** `hardware/portable/cad/entwurf2/`,
-      64 × 165 × 42 mm, Halter eingebaut. Noch zu messen/prüfen: Bauteilhöhe LTE ohne Stecker (angenommen 7 mm),
-      Lage der 6-pol. Stiftleiste und Löcher der LTE-Platine, Seite der USB-A-Buchse an der IP5328P.
-      Offen: gewinkelte Klinkenstecker (macht das Gerät kürzer), Halter für PTT-Schalter, GPS-Antenne später.
+- [ ] **Entwurf 3 Klötzchenmodell (0.2.1.405) ansehen (Nutzer):** `hardware/portable/cad/entwurf3/` – portable Box quer
+      192 × 72 × 72 mm, 9 Gateron wie DigiFunk, LS über RJ45. Danach (nach Freigabe) Gehäuse mit Haltern, erst Passproben.
+      Offen: Seite USB-A an der IP5328P, Tasten-/Software-Anbindung (9 GPIOs). Entwurf 2 ist verworfen (23.12.).
 
 ## Offene Entscheidungen
 

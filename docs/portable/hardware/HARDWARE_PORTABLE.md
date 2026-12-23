@@ -61,6 +61,16 @@ PAM8302 in Schienen, Platz für GPS, LTE-Klebeantenne innen an der linken Seiten
 seit 0.2.1.402 ohne Stützen druckbar.
 Annahmen und Druckhinweise im README dort.
 
+**Entwurf 2 verworfen (Axel 21./23.12.).** Ursache Lautsprecher: Domabstand stimmte (37,1 mm), aber die Dome Ø 5
+standen neben dem Körper – nur 32,1 mm frei. Neu: Dome nur außerhalb des Körpers.
+
+**Entwurf 3 (0.2.1.405, Klötzchenmodell, nur Bilder):** `hardware/portable/cad/entwurf3/` – portable Box quer
+192 × 72 × 72 mm (B × H × T). Front: Display quer links, 3 × 3 Gateron wie DigiFunk (F1–F4, +, −, ◀, OK, ▶),
+rechts Lautsprecher (Laschen oben/unten) über der RJ45-Buchse (Yaesu-Handmikro, PTT über Pin 7/9, kein Relais).
+Hinten hinter einer Trennwand: IP5328P, Akku im eigenen Fach, Sabrent quer, LTE an der Rückwand.
+Neu gemessen 23.12.: Lautsprecher-Laschen 39,2 mm außen, Loch Ø 2,2 (Mitte 37,0), Laschen an den 31-mm-Seiten;
+LTE-Löcher 61,0 × ≈ 26 außen, Ø ≈ 2,8 → Raster 58 × 23; LTE mit Leiste und Buchse 28 mm hoch.
+
 ## Belegte Pins
 
 Display: SPI0 (GPIO7–11), GPIO17 (Touch-Interrupt), GPIO22, GPIO24 (DC), GPIO25 (Reset).

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.1.405 – DigiFunkPortable: Entwurf 3 als Klötzchenmodell
+
+- **Axel 23.12. („Jetzt umsetzen, 70 mm tief“):** Neue Form statt Handgerät – portable Box quer nach Axels Skizze.
+  `hardware/portable/cad/entwurf3/kloetzchen.py` (nur Pillow) zeigt alle 41 Teile als Quader in Originalgröße:
+  Front 192 × 72 mm mit Display quer, 3 × 3 Gateron in DigiFunk-Maßen (F1–F4, +, −, ◀, OK, ▶), Lautsprecher über
+  der RJ45-Buchse; dahinter Trennwand und Technikschicht (IP5328P, Akku im eigenen Fach, Sabrent, LTE an der Rückwand).
+  Tiefe 72 mm statt 70, damit die LTE-Leiste Luft zur Trennwand hat. Keine Druckdateien.
+- Rechnerische Prüfung: alle Teile im Gehäuse, keine Überschneidung, Engstellen < 2 mm werden genannt. Schätzwerte
+  sind markiert. Fünf Bilder (Front, oben, rechts, hinten, Explosion).
+- Neue Maße im Hardware-Blatt: Lautsprecher-Laschen 39,2 außen / Ø 2,2 (Mitte 37,0) an den 31-mm-Seiten,
+  LTE-Löcher Raster 58 × 23. Ursache Entwurf 2 Lautsprecher: Dome Ø 5 neben dem Körper (nur 32,1 mm frei).
+
 ## 0.2.1.404 – DigiFunkPortable: Vorderschale mit geschlossenem Netz
 
 - **Axel 21.12.:** Bambu Studio meldete bei `schale_vorne` 627 offene und 2191 nicht-mannigfaltige Kanten sowie

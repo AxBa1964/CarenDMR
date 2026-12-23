@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.404
+# CarenDMR 0.2.1.405
+
+DigiFunkPortable: Entwurf 3 (portable Box quer, 192 × 72 × 72 mm) als Klötzchenmodell mit Bildern zum Anschauen, noch keine Druckdateien.
+
+Aus 0.2.1.404:
 
 DigiFunkPortable: Vorderschale ohne offene Kanten (Bambu Studio meldet keine Netzfehler mehr).
 

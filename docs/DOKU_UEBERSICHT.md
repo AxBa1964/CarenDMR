@@ -77,7 +77,7 @@ eigener Hardware-Schicht; `carendmr/box/` wird dafür nicht geändert.
 | **Software:** Pi Zero einrichten, Display, Touch, Start | `docs/portable/software/PORTABLE_EINRICHTUNG.md` |
 | **Software:** Code | `carendmr/portable/`, Start `main.py --portable`, Touch-Test `main.py --portable-touch-test` |
 | **Hardware:** Hardware-Blatt, Pins, Teile | `docs/portable/hardware/HARDWARE_PORTABLE.md` |
-| **Hardware:** Gehäuse (3D-Druck): Entwurf 1, Entwurf 2 mit allen Maßen und Haltern | `hardware/portable/cad/`, `hardware/portable/cad/entwurf2/` |
+| **Hardware:** Gehäuse (3D-Druck): Entwurf 1, Entwurf 2 (verworfen 23.12.), Entwurf 3 portable Box quer (Klötzchenmodell) | `hardware/portable/cad/`, `hardware/portable/cad/entwurf2/`, `hardware/portable/cad/entwurf3/` |
 | **Hardware:** Verdrahtung Tisch-Prototyp (4 Stufen, Zeichnungen) | `docs/portable/hardware/VERDRAHTUNG_PORTABLE.md`, Bilder `hardware/portable/` |
 | Offene Punkte | `docs/offene-punkte.md`, Abschnitt 6 |
 
