@@ -139,10 +139,10 @@ die H2S ohne Stützen. Die USB-C-Öffnung hat oben einen 45°-Giebel, waagerecht
 | 9 Gateron | Tastenträger wie DigiFunk; unten auf einem Block verschraubt, oben in einer Nut an der Decke | 2 × M2,5 × 8 |
 | 9 Kappen | bündig in der Blende, Öffnung 15,2 (DigiFunk) | – |
 | RJ45-Platine | Ausschnitt 16,6 × 13,6, 2 Auflagen 5 mm, 4 Löcher (Probe 2) | 2–4 × M2,5 × 8 |
-| Lautsprecher | Tasche 0,5 Luft, Dome außerhalb des Körpers, Mitte 37,0 (Probe 3) | 2 × M2 |
+| Lautsprecher | Tasche 0,5 Luft mit Kabelöffnung 12 mm an beiden Seiten ohne Lasche, Dome außerhalb des Körpers, Mitte 37,0 (Probe 3) | 2 × M2 |
 | Verteiler +5 V / GND, PAM8302 | Taschen vorn an der Trennwand (0,3 Spiel, ggf. Tropfen Heißkleber) | – |
 | Trennwand | liegt auf der Auflage im Rand der Vorderschale, 4 Rastnasen | – |
-| IP5328P | auf 4 Stiften des IP-Trägers (Lochbild wie Probe 5 – **geschätzt**); Träger an Rippen der Rückschale, vorn hält die Trennwand | – |
+| IP5328P | auf 4 Stiften Ø 2,6 des IP-Trägers (Lochbild gemessen: 58,5 lang, kurze Seite wie Probe 5); Träger an Rippen der Rückschale, vorn hält die Trennwand | – |
 | Akku | Fach mit 0,5 Luft, hinten 2 Auflagen, vorn 4 Finger des IP-Trägers | – |
 | Sabrent | 3 Bodenrippen, hinten Sockel mit Nase, vorn liegt sie an der Trennwand an | – |
 | LTE A7670X mit Leiste | 4 Dome 6 mm an der Rückwand, Raster 58 × 23 | 4 × M2,5 × 8 |

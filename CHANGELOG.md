@@ -1,5 +1,22 @@
 # Changelog
 
+## 0.2.1.410 – DigiFunkPortable: Kabelöffnung an der Lautsprechertasche
+
+- **Axel 23.12. (Passprobe 3, Foto):** Lautsprecher passt; das Kabel mit Vergussklecks tritt mittig an einer Seite
+  ohne Lasche aus, dort musste der Rand ausgebrochen werden. Jetzt 12 mm breite Öffnung bis zur Platte an beiden
+  Seiten ohne Lasche – in Passprobe 3 und in der Vorderschale.
+- **Axel 23.12. (Passprobe 2):** RJ45-Aufnahme passt, die Schraublöcher waren zu groß (Tropfenform im liegenden
+  Druck). Waagerecht gedruckte Gewindelöcher jetzt rund Ø 2,0 für M2,5 direkt ins Plastik (RJ45-Auflagen,
+  seitliche Schraubblöcke), Probe 2 und Vorderschale.
+- **Axel 23.12. (Passprobe 1, alte Fassung):** Führungsrippen passen in beiden Richtungen, nur die Dome standen je
+  ≈ 1 mm im Weg – in 0.2.1.409 schon behoben (Dome unter dem Display).
+- **Axel 23.12. (Passprobe 5):** Akku passt. IP5328P lange Seite gemessen 61,5 mm außen, Loch 3,0 → Mitte 58,5
+  (geschätzt waren 59,8); kurze Seite passt. Stifte Ø 2,6.
+- **Passprobe 4:** etwas weniger Spiel gewünscht – Zentrierrand je Seite 0,2 → 0,1 mm, Nut für die Clips etwas
+  größer, damit die Schalen ganz zusammengehen. Einrasten der Clips noch nicht geprüft.
+- **Tasten (Probe 2):** passen. Öffnungen mit runden Ecken r 1,4 (Kappe r 1,0, überall 0,4 Luft) und außen 0,4-Fase,
+  Kappenkopf oben 0,4 gefast.
+
 ## 0.2.1.409 – DigiFunkPortable: Gehäuse Entwurf 3
 
 - **Axel 23.12.:** „Konstruiere jetzt schon mal das Gehäuse auf Basis dessen, wie du die Teile erprobt hast.“

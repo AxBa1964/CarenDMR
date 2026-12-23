@@ -34,13 +34,17 @@ CLEAR = 0.3                  # Spiel Bauteil ↔ Rippe/Ausschnitt
 RIB_W = 1.6
 SCREW_PILOT = 2.2            # M2,5 × 8 selbstschneidend (DigiFunk)
 SCREW_THROUGH = 2.8
+SCREW_PILOT_H = 2.0          # 0.2.1.410: waagerecht gedruckte Gewindelöcher rund Ø 2,0 (Tropfen waren zu groß, Axel 23.12.)
 BOSS_D = 6.0
 SPK_PILOT = 1.8              # M2 selbstschneidend in die Lautsprecherdome
 SPK_BOSS_D = 5.0
+SPK_CABLE_NOTCH = 12.0       # 0.2.1.410: Kabel mit Vergussklecks tritt mittig an den Seiten ohne Laschen aus (Axel 23.12.)
 
 # IP5328P-Lochbild: aus dem Foto vom 19.12. geschätzt (Lochmitten ≈ 2,6 mm von den Kanten) → Probe klärt es
-IP_HOLE_INSET = 2.6
-IP_PIN_D = 2.0
+IP_HOLE_INSET = 2.6          # kurze Richtung: passt (Probe 5, Axel 23.12.)
+IP_HOLE_INSET_LONG = 3.25    # 0.2.1.410: lange Richtung gemessen 61,5 außen − 3,0 Loch = 58,5 Mitte → (65 − 58,5) / 2
+IP_HOLE_D = 3.0              # gemessen (Axel 23.12.)
+IP_PIN_D = 2.6               # 0,4 Spiel zum Loch 3,0
 IP_STANDOFF_H = 3.0          # Bauteile oben; 3 mm Luft für die Lötstellen unter der Platine
 
 
@@ -180,17 +184,34 @@ def keys_mic():
 
 
 def _hole_y(x, y0, y1, z):
-    """Loch Ø 2,2 entlang Y (in der Gerätelage senkrecht von oben in die Auflage).
+    """Gewindeloch für M2,5 entlang Y (in der Gerätelage senkrecht von oben in die Auflage).
 
-    Im Druck liegt es waagerecht, darum Tropfenform (Spitze nach oben, 45°) – druckt ohne Stützen."""
+    Im Druck liegt es waagerecht. 0.2.1.410: rund Ø 2,0 statt Tropfen Ø 2,2 – der Tropfen druckte zu groß, die
+    Schraube fasste nicht (Axel, Probe 2). Die kleine Rundung oben überbrückt der Drucker ohne Stützen."""
     m = _m()
-    r = SCREW_PILOT / 2
-    pts = [(r * math.cos(2 * math.pi * i / SEG), r * math.sin(2 * math.pi * i / SEG)) for i in range(SEG)]
-    tip = [(r * math.cos(math.radians(45)), r * math.sin(math.radians(45))), (0.0, r * math.sqrt(2)),
-           (-r * math.cos(math.radians(45)), r * math.sin(math.radians(45)))]
-    cs = m.CrossSection([pts]) + m.CrossSection([tip + [(0.0, 0.0)]])
-    solid = m.Manifold.extrude(cs, y1 - y0).rotate([90, 0, 0])
-    return solid.translate([x, y1, z])
+    c = m.Manifold.cylinder(y1 - y0, SCREW_PILOT_H / 2, SCREW_PILOT_H / 2, SEG).rotate([-90, 0, 0])
+    return c.translate([x, y0, z])
+
+
+def small_hole_faces(tm, down):
+    """Abwärts zeigende Flächen, die nur Kuppen kleiner waagerechter Löcher sind (Breite ≤ 1,6 mm, gekrümmt)."""
+    import numpy as np
+    import trimesh
+    idx = np.nonzero(down)[0]
+    if len(idx) == 0:
+        return np.zeros(len(down), bool)
+    pos = {f: k for k, f in enumerate(idx)}
+    edges = [(pos[a], pos[b]) for a, b in tm.face_adjacency if a in pos and b in pos]
+    comps = trimesh.graph.connected_components(edges, nodes=np.arange(len(idx)), min_len=1)
+    out = np.zeros(len(down), bool)
+    for comp in comps:
+        faces = idx[comp]
+        pts = tm.triangles[faces].reshape(-1, 3)
+        ext = pts.max(axis=0) - pts.min(axis=0)
+        nz = tm.face_normals[faces][:, 2]
+        if min(ext[0], ext[1]) <= 1.6 and ext[2] <= 0.6 and nz.max() - nz.min() > 0.05:
+            out[faces] = True
+    return out
 
 
 def key_carrier():
@@ -225,6 +246,9 @@ def speaker():
                 FRONT_T - 0.5, wall_h + 1)
     parts = [plate, outer - inner]
     cuts = []
+    for sx in (-1, 1):                                  # Kabelöffnung an beiden Seiten ohne Lasche, bis zur Platte
+        x = cx + sx * (pocket_in[0] / 2 + 0.6)
+        cuts.append(box(x - 1.5, x + 1.5, cy - SPK_CABLE_NOTCH / 2, cy + SPK_CABLE_NOTCH / 2, FRONT_T - 0.01, wall_h + 1))
     for s in (-1, 1):
         y = cy + s * K.SPEAKER_LUG_PITCH / 2
         parts.append(cyl(cx, y, FRONT_T - 0.01, FRONT_T + K.SPEAKER_LUG_DEPTH, SPK_BOSS_D))
@@ -245,7 +269,7 @@ def speaker():
 # ---------------------------------------------------------------- 4 Schalenecke
 
 SHELL_WALL = 2.0
-LIP_T, LIP_GAP, LIP_H = 1.2, 0.2, 4.0
+LIP_T, LIP_GAP, LIP_H = 1.2, 0.1, 4.0   # 0.2.1.410: Spiel je Seite 0,2 → 0,1 (Axel: etwas weniger Spalt)
 BUMP = 0.5
 CORNER = 34.0
 
@@ -334,7 +358,7 @@ def battery_ip():
     parts = [plate]
     # Ladeplatine: 4 Dome mit Stift Ø 2,0 im geschätzten Lochbild
     x0, y0 = (W - iw) / 2, m
-    for hx in (IP_HOLE_INSET, iw - IP_HOLE_INSET):
+    for hx in (IP_HOLE_INSET_LONG, iw - IP_HOLE_INSET_LONG):
         for hy in (IP_HOLE_INSET, ih - IP_HOLE_INSET):
             parts.append(cyl(x0 + hx, y0 + hy, 1.99, 2.0 + IP_STANDOFF_H, 4.5))
             parts.append(cyl(x0 + hx, y0 + hy, 2.0 + IP_STANDOFF_H - 0.01, 2.0 + IP_STANDOFF_H + 2.5, IP_PIN_D))
@@ -387,6 +411,7 @@ def check(p: dict | None = None) -> dict:
             n = tm.face_normals
             centers = tm.triangles_center
             down = (n[:, 2] < -0.72) & (centers[:, 2] > 0.05)       # flacher als 44° nach unten, nicht auf der Platte
+            down &= ~small_hole_faces(tm, down)
             area = float(tm.area_faces[down].sum())
             res[f"{name}/{sub}"] = {"watertight": bool(tm.is_watertight), "pieces": pieces, "zmin": zmin,
                                     "overhang_mm2": round(area, 1), "size": [round(float(v), 1) for v in tm.extents]}

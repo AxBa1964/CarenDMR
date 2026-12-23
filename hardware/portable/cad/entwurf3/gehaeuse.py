@@ -233,7 +233,7 @@ def front_shell():
     # ---- Tasten: Öffnungen, Block unten (2 Schrauben), Nut oben
     for cx, cz in _cap_centres():
         o = K.SW_OPENING / 2
-        cut.append(box(cx - o, cx + o, -1, FRONT + 1, cz - o, cz + o))
+        cut.append(rounded_opening(cx, cz, K.SW_OPENING, KEY_OPEN_R))
     plate_y = carrier[2]
     kx0, kx1 = carrier[0] + 1.9, carrier[1] - 1.9
     caps_z0 = min(c[1] for c in _cap_centres()) - K.CAP_BODY / 2
@@ -254,14 +254,16 @@ def front_shell():
         a, b = sorted((ccx + sx * 12.0, ccx + sx * (K.RJ_PCB[0] / 2 + 0.4)))
         add.append(box(a, b, FRONT - 0.01, FRONT + 20.0, WALL - 0.01, pcb_bottom))
         for hy in (5.0, 16.0):
-            cut.append(rod((ccx + sx * 14.0, FRONT + hy, 0.8), "z", pcb_bottom - 0.8 + 1.0, P.SCREW_PILOT,
-                           up=(0, 1, 0)))
+            cut.append(rod((ccx + sx * 14.0, FRONT + hy, 0.8), "z", pcb_bottom - 0.8 + 1.0, P.SCREW_PILOT_H))
     # ---- Lautsprecher: Tasche, 2 Dome außerhalb des Körpers, Gitter
     bx0, bx1, _, _, bz0, bz1 = spk
     scx, scz = (bx0 + bx1) / 2, (bz0 + bz1) / 2
     wall_y1 = FRONT + K.SPEAKER_LUG_DEPTH - 1.4
     add.append(box(bx0 - 0.5 - 1.2, bx1 + 0.5 + 1.2, FRONT - 0.01, wall_y1, bz0 - 0.5 - 1.2, bz1 + 0.5 + 1.2)
                - box(bx0 - 0.5, bx1 + 0.5, FRONT - 1, wall_y1 + 1, bz0 - 0.5, bz1 + 0.5))
+    for sx in (-1, 1):                                  # Kabelöffnung (Passprobe 3, Axel 23.12.)
+        x = scx + sx * ((bx1 - bx0) / 2 + 0.5 + 0.6)
+        cut.append(box(x - 1.5, x + 1.5, FRONT - 0.01, wall_y1 + 1, scz - P.SPK_CABLE_NOTCH / 2, scz + P.SPK_CABLE_NOTCH / 2))
     for s in (-1, 1):
         z = scz + s * K.SPEAKER_LUG_PITCH / 2
         add.append(rod((scx, FRONT - 0.01, z), "y", K.SPEAKER_LUG_DEPTH + 0.01, P.SPK_BOSS_D))
@@ -280,7 +282,7 @@ def front_shell():
             add.append(box(*((LIP_OUT - 0.01, BLOCK_IN) if side == "links" else (W - BLOCK_IN, W - LIP_OUT + 0.01)),
                            RIM - 0.01, RIM + 6.0, z - BLOCK_Z, z + BLOCK_Z))
             x0 = WALL - 0.5 if side == "links" else W - BLOCK_IN + 0.4
-            cut.append(rod((x0, SIDE_SCREW_Y, z), "x", BLOCK_IN - WALL + 0.1, P.SCREW_PILOT, up=(0, 1, 0)))
+            cut.append(rod((x0, SIDE_SCREW_Y, z), "x", BLOCK_IN - WALL + 0.1, P.SCREW_PILOT_H))
     # ---- Clips im Zentrierrand: Zunge zwischen zwei Schlitzen, Nase außen
     for side in ("unten", "oben"):
         for xc in CLIPS_X:
@@ -300,11 +302,39 @@ def front_shell():
     return body - logo_pocket()
 
 
+def groove(side: str, xc: float):
+    """Nut für die Nase, rundum 0,2–0,3 größer, damit die Schalen sicher ganz zusammengehen (0.2.1.410)."""
+    b = P.BUMP
+    y0 = RIM + 1.2
+    prof = [(0.0, -0.45), (b + 0.2, b - 0.25), (b + 0.2, b + 1.25), (0.0, 2 * b + 1.45)]
+    return wall_feature(side, [(WALL + 0.11 - u, y0 + v) for u, v in prof], (xc - 4.6, xc + 4.6))
+
+
 def nose(side: str, xc: float, half: float, face_in: float, y0: float):
     """Trapez wie Passprobe 4: schmale Seite außen, 45°-Flanken (Profil: Vorsprung u, Tiefe v)."""
     b = P.BUMP
     prof = [(0.0, 0.0), (b, b), (b, b + 1.0), (0.0, 2 * b + 1.0)]
     return wall_feature(side, [(face_in - u, y0 + v) for u, v in prof], (xc - half, xc + half))
+
+
+KEY_OPEN_R = 1.4            # 0.2.1.410: Ecken der Tastenöffnung gerundet (Kappenkopf r 1,0 + 0,4 Luft)
+KEY_OPEN_CHAMFER = 0.4      # Fase außen an der Öffnung
+
+
+def rounded_opening(cx: float, cz: float, size: float, r: float):
+    """Quadratische Öffnung mit runden Ecken durch die Blende, außen 0,4 × 45° angefast."""
+    h = size / 2 - r
+    pts = []
+    for y, grow in ((-1.0, KEY_OPEN_CHAMFER), (0.0, KEY_OPEN_CHAMFER), (KEY_OPEN_CHAMFER, 0.0), (FRONT + 1, 0.0)):
+        rr = r + grow
+        for sx in (-1, 1):
+            for sz in (-1, 1):
+                for i in range(12):
+                    a = math.pi / 2 * i / 11
+                    pts.append((cx + sx * (h + rr * math.cos(a)), y, cz + sz * (h + rr * math.sin(a))))
+    lo = [p for p in pts if p[1] <= KEY_OPEN_CHAMFER + 1e-9]
+    hi = [p for p in pts if p[1] >= KEY_OPEN_CHAMFER - 1e-9]
+    return hull(lo) + hull(hi)
 
 
 def logo_pocket():
@@ -327,7 +357,7 @@ def rear_shell():
     # Nuten für die Clips (wie Passprobe 4: etwas größer als die Nase)
     for side in ("unten", "oben"):
         for xc in CLIPS_X:
-            cut.append(nose(side, xc, 4.6, WALL + 0.11, RIM + 1.2))
+            cut.append(groove(side, xc))
     # Schraublöcher seitlich (Tropfen, Spitze im Druck nach oben = −Y)
     for side in ("links", "rechts"):
         for z in SIDE_SCREW_Z:
@@ -405,7 +435,7 @@ def ip_traeger():
         plate = plate - box(0, SIDE_NOTCH, y0 - 1, y1 + 1, z - BLOCK_Z - 0.2, z + BLOCK_Z + 0.2)
     parts_ = [plate]
     for hx in (ip[0] + P.IP_HOLE_INSET, ip[1] - P.IP_HOLE_INSET):
-        for hz in (ip[4] + P.IP_HOLE_INSET, ip[5] - P.IP_HOLE_INSET):
+        for hz in (ip[4] + P.IP_HOLE_INSET_LONG, ip[5] - P.IP_HOLE_INSET_LONG):   # lange Seite 58,5 (gemessen)
             parts_.append(rod((hx, y1 - 0.01, hz), "y", P.IP_STANDOFF_H + 0.01, IPT_PIN_D_STANDOFF))
             parts_.append(rod((hx, y1 + P.IP_STANDOFF_H - 0.01, hz), "y", 2.5, P.IP_PIN_D))
     ak = part("Akku")
@@ -430,6 +460,7 @@ def tastentraeger():
 
 # ---------------------------------------------------------------- Kappen (DigiFunk-Form, CadQuery)
 
+CAP_TOP_CHAMFER = 0.4      # 0.2.1.410 (Axel: Kanten leicht abrunden, damit nichts klemmt)
 CAP_KINDS = {"F1": "F1", "F2": "F2", "F3": "F3", "F4": "F4", "+": "plus", "−": "minus", "◀": "left", "OK": "OK",
              "▶": "right"}
 
@@ -461,7 +492,8 @@ def caps_3mf(out: Path) -> list[Path]:
         shell = tf._shell(18.0, 18.0, tf.CAP_TOP, tf.CAP_TOP, p.cap_shell_h)
         stem, cross = tf._stem(0, 0, p.cap_shell_h - 1.4)
         head = (cq.Workplane("XY").rect(p.cap_top, p.cap_top).extrude(p.cap_prism_h)
-                .edges("|Z").fillet(p.cap_corner).translate((0, 0, p.cap_shell_h - 0.01)))
+                .edges("|Z").fillet(p.cap_corner).edges(">Z").chamfer(CAP_TOP_CHAMFER)   # 0.2.1.410: Kante außen gebrochen
+                .translate((0, 0, p.cap_shell_h - 0.01)))
         body = shell.union(stem).union(head).cut(cross)
         sign = symbol(kind, top - p.sym_depth, p.sym_depth)
         body = body.cut(sign)
@@ -518,6 +550,7 @@ def check(pp: dict | None = None) -> dict:
             n, c = tm.face_normals, tm.triangles_center
             floor_z = LABEL_DEPTH + 0.05 if sub == "schale" and name == "schale_vorne" else 0.05   # Schrift füllt die Tasche
             down = (n[:, 2] < -0.72) & (c[:, 2] > floor_z)
+            down &= ~P.small_hole_faces(tm, down)
             res[f"{name}/{sub}"] = {"watertight": bool(tm.is_watertight), "pieces": len(man.decompose()),
                                     "zmin": round(float(tm.bounds[0][2]), 4),
                                     "overhang_mm2": round(float(tm.area_faces[down].sum()), 1),

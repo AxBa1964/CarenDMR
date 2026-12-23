@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.409
+# CarenDMR 0.2.1.410
+
+DigiFunkPortable: Gehäuse nach den Passproben nachgezogen (Kabelöffnung Lautsprecher, Gewindelöcher Ø 2,0, Lochbild IP5328P 58,5, weniger Schalenspiel, gerundete Tastenöffnungen).
+
+Aus 0.2.1.409:
 
 DigiFunkPortable: Gehäuse Entwurf 3 druckfertig (Schalen, Trennwand, Träger, 9 Kappen) mit Haltern für alle Teile; Passprobe 1 korrigiert.
 

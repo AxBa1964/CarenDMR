@@ -73,3 +73,33 @@ def test_passprobe_display_no_longer_hits_display():
     oy = p.DISP_BOSS_OFF + p.BOSS_D / 2 + 2.0
     disp = p.box(ox, ox + 85.5, oy, oy + 56.0, p.FRONT_T, p.FRONT_T + 6.4)
     assert (b ^ disp).volume() < 1e-3
+
+
+def test_speaker_cable_opening_0_2_1_410():
+    """Axel 23.12.: Kabel tritt seitlich aus – Öffnung im Taschenrand (Probe und Gehäuse)."""
+    g = _g()
+    p, k = g.P, g.K
+    spk = g.part("Lautsprecher")
+    x = spk[0] - 0.5 - 0.6
+    z = (spk[4] + spk[5]) / 2
+    probe = g.box(x - 0.3, x + 0.3, k.FRONT + 0.5, k.FRONT + 3.0, z - 4, z + 4)
+    assert (g.front_shell() ^ probe).volume() < 1e-3
+    assert p.SPK_CABLE_NOTCH >= 10.0
+
+
+def test_horizontal_thread_holes_round_2_0_mm_0_2_1_410():
+    """Axel 23.12. (Probe 2): Tropfenlöcher zu groß – waagerechte Gewindelöcher jetzt rund Ø 2,0."""
+    src = (CAD / "gehaeuse.py").read_text(encoding="utf-8") + (CAD / "passproben.py").read_text(encoding="utf-8")
+    assert "SCREW_PILOT_H = 2.0" in src
+    assert "P.SCREW_PILOT, up=(0, 1, 0)" not in src
+
+
+def test_probe_feedback_values_0_2_1_410():
+    """Axel 23.12.: IP5328P lange Seite 61,5 außen / Loch 3,0; Schalenspiel kleiner; Tastenöffnung gerundet."""
+    g = _g()
+    p = g.P
+    assert abs((65.0 - 2 * p.IP_HOLE_INSET_LONG) - (61.5 - 3.0)) < 1e-6
+    assert p.IP_PIN_D < p.IP_HOLE_D
+    assert p.LIP_GAP == 0.1
+    assert g.KEY_OPEN_R - 1.0 >= 0.4 - 1e-9            # Kappenecke r 1,0 → überall 0,4 Luft
+    assert g.passproben_corner_ok() if hasattr(g, "passproben_corner_ok") else p.corner_overlap() < 0.01
