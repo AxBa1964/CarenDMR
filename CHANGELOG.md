@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.1.409 – DigiFunkPortable: Gehäuse Entwurf 3
+
+- **Axel 23.12.:** „Konstruiere jetzt schon mal das Gehäuse auf Basis dessen, wie du die Teile erprobt hast.“
+  `hardware/portable/cad/entwurf3/gehaeuse.py`: Vorderschale (Blende mit weißer Schrift), Rückschale, Trennwand,
+  IP-Träger, Tastenträger, 2 Niederhalter und 9 Kappen (DigiFunk-Form, Zeichen F1–F4, +, −, ◀, OK, ▶).
+  Lagen aus dem Klötzchenmodell, Halter aus den Passproben; Halterliste und Einbaureihenfolge im README.
+- Halter für alle Teile: Display (Rippen, Keile, Dome, Niederhalter), Tastenträger (Block + Nut), RJ45-Auflagen,
+  Lautsprechertasche, Verteiler/PAM in Taschen an der Trennwand, IP-Träger mit Stiften, Akkufach + Finger,
+  Sabrent-Rippen/Sockel/Nase, LTE-Dome 6 mm, Ein/Aus in der Decke; Schalen mit Zentrierrand, 4 Clips, 4 Schrauben.
+- Klötzchenmodell nachgezogen: RJ45 auf 5-mm-Auflagen (Lautsprecher 3,5 mm höher), LTE auf 6-mm-Domen,
+  Verteiler/PAM an der Trennwand, IP5328P 2 mm weiter hinten (IP-Träger davor), Sabrent an der Trennwand, D2 1 mm links.
+- **Passprobe 1 korrigiert:** Die Dome standen in 0.2.1.408 1,9 mm im Display. Jetzt unter dem Display, oben Keile.
+- Prüfung: alle Druckteile geschlossen, flach, ohne Stützen (einzige Brücke Ein/Aus 14,8 mm), in Gerätelage keine
+  Überschneidung mit Bauteilen.
+
 ## 0.2.1.408 – DigiFunkPortable: Passproben für Entwurf 3
 
 - **Axel 23.12.:** „Jetzt umsetzen“ für fünf kleine Passproben (nicht das ganze Gehäuse):

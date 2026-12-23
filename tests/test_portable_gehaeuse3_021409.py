@@ -1,0 +1,75 @@
+"""0.2.1.409: DigiFunkPortable Entwurf 3 – Gehäuse aus Klötzchenmodell und Passproben."""
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+CAD = ROOT / "hardware" / "portable" / "cad" / "entwurf3"
+OUT = CAD / "out" / "3mf"
+FILES = ("schale_vorne", "schale_hinten", "trennwand", "ip_traeger", "tastentraeger", "niederhalter", "kappen_alle")
+CAPS = ("f1", "f2", "f3", "f4", "plus", "minus", "left", "ok", "right")
+
+
+def test_print_files_exist():
+    for n in FILES:
+        assert (OUT / f"{n}.3mf").stat().st_size > 1000, n
+    for c in CAPS:
+        assert (OUT / f"kappe_{c}.3mf").exists(), c
+    for img in ("gehaeuse_front", "gehaeuse_explosion", "gehaeuse_vorne_innen", "gehaeuse_hinten_innen"):
+        assert (CAD / f"{img}.png").exists()
+
+
+def test_readme_lists_all_holders():
+    text = (CAD / "README.md").read_text(encoding="utf-8")
+    assert "## Gehäuse (0.2.1.409)" in text
+    for needle in ("Display mit Zero", "Gateron", "RJ45-Platine", "Lautsprecher", "Verteiler", "IP5328P", "Akku",
+                   "Sabrent", "LTE A7670X", "KCD11", "Klebeantenne", "Schalen", "Einbaureihenfolge"):
+        assert needle in text, needle
+
+
+def test_uses_klotz_model_and_probes():
+    src = (CAD / "gehaeuse.py").read_text(encoding="utf-8")
+    assert "import kloetzchen as K" in src and "import passproben as P" in src
+    for needle in ("P.display_wedge_profile", "P.DISP_BOSS_OFF", "P.SPK_BOSS_D", "K.SPEAKER_LUG_PITCH", "P.IP_HOLE_INSET",
+                   "K.LTE_HOLES", "P.LIP_GAP", "P.BUMP", "K.RJ_CUT"):
+        assert needle in src, needle
+
+
+def _g():
+    pytest.importorskip("manifold3d")
+    pytest.importorskip("trimesh")
+    pytest.importorskip("matplotlib")
+    sys.path.insert(0, str(CAD))
+    import gehaeuse
+    return gehaeuse
+
+
+def test_printable_closed_flat():
+    g = _g()
+    res = g.check()
+    for name, r in res.items():
+        assert r["watertight"], name
+        assert abs(r["zmin"]) < 1e-3, name
+        if not name.endswith("/schrift"):
+            assert r["pieces"] == 1, name
+        limit = g.BRIDGES.get(name.split("/")[0], 0.0)
+        assert r["overhang_mm2"] <= limit, (name, r["overhang_mm2"])
+        assert max(r["size"][:2]) < 320, name
+
+
+def test_assembly_without_clash():
+    g = _g()
+    assert g.assembly() == {}
+
+
+def test_passprobe_display_no_longer_hits_display():
+    g = _g()
+    p = g.P
+    b, _ = p.display_frame()
+    ox = 3.5 + p.RIB_W + p.CLEAR
+    oy = p.DISP_BOSS_OFF + p.BOSS_D / 2 + 2.0
+    disp = p.box(ox, ox + 85.5, oy, oy + 56.0, p.FRONT_T, p.FRONT_T + 6.4)
+    assert (b ^ disp).volume() < 1e-3

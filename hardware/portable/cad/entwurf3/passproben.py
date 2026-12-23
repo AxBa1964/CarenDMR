@@ -66,6 +66,12 @@ def union(parts):
     return out
 
 
+def prism_x(pts_yz, x0, x1):
+    """Konvexes Prisma entlang X aus einem Profil (y, z)."""
+    m = _m()
+    return m.Manifold.hull_points([(x, y, z) for x in (x0, x1) for y, z in pts_yz])
+
+
 def prism_xz(pts, y0, y1):
     """Prisma aus einem Profil in der XZ-Ebene, entlang Y von y0 bis y1."""
     m = _m()
@@ -78,40 +84,62 @@ def prism_xz(pts, y0, y1):
 
 # ---------------------------------------------------------------- 1 Display-Rahmen
 
+# Display-Halter (0.2.1.409): gleiche Lage wie im Gehäuse (Werte relativ zur Displaykante)
+DISP_TOP_GAP = 1.0           # Displayoberkante ↔ Decke
+DISP_WEDGE = 3.5             # 45°-Keil über der oberen Rückkante
+DISP_BOSS_OFF = CLEAR + BOSS_D / 2   # Dom unter dem Display, berührt es nicht
+DISP_BOSS_X = (0.25, 0.75)   # Anteil der Displaybreite
+
+
+def display_wedge_profile(top_face: float, back: float):
+    """45°-Keil: hält die obere Rückkante, Fläche läuft 0,2 hinter der Display-Rückseite durch die Oberkante.
+
+    ``top_face`` = Innenfläche der Decke (Höhe), ``back`` = Tiefe der Display-Rückseite.
+    Rückgabe: Punkte (Tiefe, Höhe)."""
+    d0 = back - DISP_TOP_GAP + 0.2
+    return [(d0, top_face), (d0 + DISP_WEDGE, top_face - DISP_WEDGE), (d0 + DISP_WEDGE, top_face)]
+
+
 def display_frame():
+    """Ausschnitt des Gehäuses um das Display: Fenster, Führungsrippen, oben 2 Keile, unten 2 Dome + Niederhalter."""
     mw, mh = K.DISPLAY_MODULE
     bl, br, bb, bt = K.DISPLAY_BORDER
-    margin = 3.5                                       # Dom Ø 6 muss ganz auf der Platte stehen
-    ox = oy = margin + RIB_W + CLEAR                   # Modulecke im Teil
+    m = _m()
+    ox = 3.5 + RIB_W + CLEAR                           # Modulecke im Teil
+    oy = DISP_BOSS_OFF + BOSS_D / 2 + 2.0              # unten Platz für die Dome
+    top = oy + mh + DISP_TOP_GAP                       # entspricht der Decke im Gehäuse
     W = mw + 2 * ox
-    H = mh + 2 * oy
+    H = top + RIB_W + 1.0
+    z1 = FRONT_T + K.DISPLAY_T                         # Rückseite Display-Platine
     plate = box(0, W, 0, H, 0, FRONT_T)
     win = box(ox + bl, ox + mw - br, oy + bb, oy + mh - bt, -1, FRONT_T + 1)
-    z1 = FRONT_T + K.DISPLAY_T                         # Rückseite Display-Platine
-    ribs = []
-    gap = 14.0                                         # Rippen als Stücke, Ecken frei für Fingernagel
+    gap = 14.0
+    parts = [plate]
     for (x0, x1, y0, y1) in (
-            (margin, margin + RIB_W, oy + gap / 2, oy + mh - gap / 2),
-            (W - margin - RIB_W, W - margin, oy + gap / 2, oy + mh - gap / 2),
-            (ox + gap / 2, ox + mw - gap / 2, margin, margin + RIB_W),
-            (ox + gap / 2, ox + mw - gap / 2, H - margin - RIB_W, H - margin)):
-        ribs.append(box(x0, x1, y0, y1, FRONT_T - 0.01, z1 - 1.0))
-    # Niederhalter-Dome links und rechts mittig, Oberkante = Rückseite Display-Platine
-    bosses, holes = [], []
-    for x in (margin + RIB_W / 2, W - margin - RIB_W / 2):
-        for y in (oy + mh / 2,):
-            bosses.append(cyl(x, y, FRONT_T - 0.01, z1, BOSS_D))
-            holes.append(cyl(x, y, FRONT_T + 0.8, z1 + 1, SCREW_PILOT))
-    body = union([plate] + ribs + bosses) - win
+            (ox - CLEAR - RIB_W, ox - CLEAR, oy + gap / 2, oy + mh - gap / 2),
+            (ox + mw + CLEAR, ox + mw + CLEAR + RIB_W, oy + gap / 2, oy + mh - gap / 2),
+            (ox + gap / 2, ox + mw - gap / 2, oy - CLEAR - RIB_W, oy - CLEAR)):
+        parts.append(box(x0, x1, y0, y1, FRONT_T - 0.01, z1 - 1.0))
+    wedge_top = z1 - DISP_TOP_GAP + 0.2 + DISP_WEDGE
+    parts.append(box(ox, ox + mw, top, top + RIB_W, FRONT_T - 0.01, wedge_top))      # steht für die Decke
+    prof = display_wedge_profile(top, z1)
+    for xa in (ox + 2.0, ox + mw - 8.0):
+        parts.append(prism_x([(h, d) for d, h in prof], xa, xa + 6.0))     # (y = Höhe, z = Tiefe)
+    holes = []
+    for f in DISP_BOSS_X:
+        x, y = ox + f * mw, oy - DISP_BOSS_OFF
+        parts.append(cyl(x, y, FRONT_T - 0.01, z1, BOSS_D))
+        holes.append(cyl(x, y, FRONT_T + 0.8, z1 + 1, SCREW_PILOT))
+    body = union(parts) - win
     for h in holes:
         body = body - h
     return body, (W, H)
 
 
 def clamp_tab():
-    """Niederhalter: liegt auf dem Dom und ≈ 4 mm auf dem Rand der Display-Platine (Rückseite)."""
-    t = box(0, 8.5, 0, 8.0, 0, 2.0)
-    return t - cyl(3.5, 4.0, -1, 3, SCREW_THROUGH)
+    """Niederhalter: liegt auf dem Dom und ≈ 4,7 mm auf dem unteren Rand der Display-Platine (Rückseite)."""
+    t = box(0, 8.0, 0, 12.0, 0, 2.0)
+    return t - cyl(4.0, 4.0, -1, 3, SCREW_THROUGH)
 
 
 # ---------------------------------------------------------------- 2 Tasten + MIC
@@ -330,7 +358,7 @@ def parts() -> dict:
     bat, _ = battery_ip()
     return {
         "passprobe_1_display": [("rahmen", disp), ("niederhalter_a", clamp_tab().translate([0, -14, 0])),
-                                ("niederhalter_b", clamp_tab().translate([16, -14, 0]))],
+                                ("niederhalter_b", clamp_tab().translate([12, -14, 0]))],
         "passprobe_2_tasten_mic": [("front", keys), ("traeger", key_carrier().translate([0, -30, 0]))],
         "passprobe_3_lautsprecher": [("front", spk)],
         "passprobe_4_schalenecke": [("vorne", shell_corner_front()), ("hinten", shell_corner_rear().translate([40, 0, 0]))],

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.408
+# CarenDMR 0.2.1.409
+
+DigiFunkPortable: Gehäuse Entwurf 3 druckfertig (Schalen, Trennwand, Träger, 9 Kappen) mit Haltern für alle Teile; Passprobe 1 korrigiert.
+
+Aus 0.2.1.408:
 
 DigiFunkPortable: fünf Passproben (Display, Tasten mit Mikrofonbuchse, Lautsprecher, Schalenecke, Akku/Ladeplatine) als Druckdateien mit Prüfliste.
 

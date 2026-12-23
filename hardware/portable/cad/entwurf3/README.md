@@ -74,18 +74,7 @@ Zero-Drähte → Trennwand 6 mm, Trennwand → IP5328P 4 mm, LTE-Leiste → Tren
 
 ## Einbaureihenfolge (ohne etwas wieder auszubauen)
 
-Zwei Module, jedes für sich prüfbar; die Schalen trennen sich an der Trennwand.
-
-1. **Frontschale** (Sichtseite nach unten): Kappen in die Blende, Gateron in den Träger, Träger an die Leisten schrauben,
-   9 Tastendrähte + Masse-Ring löten.
-2. Lautsprecher in die Tasche, 2 Schrauben M2; RJ45-Platine auf die Auflagen, 2 × M2,5 × 8.
-3. Verteiler und PAM8302 hinter den Lautsprecher, Lautsprecher- und Mikrofondrähte anlöten.
-4. Display mit aufgestecktem Zero (Drähte unten schon gelötet) einlegen, Niederhalter schrauben, beide Micro-USB-Stecker stecken.
-5. **Rückschale** (Rückwand nach unten): Klebeantenne, LTE an die 4 Dome, Dupont stecken.
-6. Sabrent mit OTG-Buchse in die Rinne, Ein/Aus in die Decke, IP5328P hochkant in die Schienen (USB-C an der Wandöffnung),
-   zuletzt Akku ins eigene Fach.
-7. Litzen durch D1–D3 zur Frontschale, OTG-Buchse mit Sabrent-Stecker durch D1, verbinden, Schalen über
-   Zentrierrand und Clips zusammenstecken, verschrauben.
+Stand 0.2.1.409 (Gehäuse): siehe Abschnitt „Gehäuse“ unten.
 
 ## Schätzwerte (im Bild schraffiert bzw. mit Strich, in der Legende „≈“)
 
@@ -113,6 +102,72 @@ Material laut Volumen (100 % gerechnet) je Probe ≈ 10–22 g.
 | `passprobe_4_schalenecke` (vorne + hinten) | Rückecke auf die Vorderecke stecken, M2,5 × 8 von hinten | Zentrierrand führt, Clip rastet hörbar, Schraube zieht zusammen, kein Spalt | Rastet der Clip? Zu stramm/locker? Spalt an der Trennebene? |
 | `passprobe_5_akku_lade` | Akku ins Fach, IP5328P auf die 4 Stifte | Akku sitzt mit 0,5 Luft, Griffmulden reichen; Stifte treffen die Löcher der Ladeplatine | **Lochbild ist geschätzt (Mitte 2,6 mm vom Rand).** Treffen die Stifte? Sonst Lochabstand messen und nennen |
 
+**0.2.1.409, Probe 1 korrigiert:** In 0.2.1.408 standen die beiden Dome 1,9 mm im Display (Fehler von mir) –
+dieser Druck passt nicht. Neu: Dome **unter** dem Display (berühren es nicht), oben zwei 45°-Keile über der
+Rückkante, Niederhalter 12 × 8 mm. Probe 1 bitte mit der neuen Datei drucken.
+
 Abweichung zum späteren Gehäuse: In Probe 2 sitzt der Tastenträger auf zwei Pfosten neben den Tasten; im
 Gehäuse hängt er an Leisten an Decke und Boden (zwischen 9 Kappen ist kein Platz für Dome). Höhe 12,3 hinter
 der Blende ist gleich.
+
+## Gehäuse (0.2.1.409)
+
+Axel 23.12.: „Konstruiere jetzt schon mal das Gehäuse auf Basis dessen, wie du die Teile erprobt hast.“
+`gehaeuse.py` nimmt alle Lagen aus `kloetzchen.py` und die Halter aus `passproben.py`; passt eine Probe nicht,
+werden dort die Maße geändert und das Gehäuse neu erzeugt. Außen 192 × 72 × 87 mm, Trennebene bei 42 mm.
+
+### Druckteile (`out/3mf`, druckfertig auf der Platte, ohne Stützen)
+
+| Datei | Lage auf der Platte | ≈ Material (100 %) |
+|---|---|---|
+| `schale_vorne.3mf` (Schale schwarz + Schrift weiß) | Sichtseite unten | 104 g |
+| `schale_hinten.3mf` | Rückwand unten | 123 g |
+| `trennwand.3mf` | Rückseite unten, Taschen oben | 23 g |
+| `ip_traeger.3mf` | Platte unten, Stifte und Finger oben | 10 g |
+| `tastentraeger.3mf` | flach, Taschen oben (wie DigiFunk) | 8 g |
+| `niederhalter.3mf` | 2 Stück, flach | < 1 g |
+| `kappen_alle.3mf` (oder einzeln `kappe_*.3mf`) | Zeichen unten, schwarz + weiß | – |
+
+Einzige Brücke: der Ausschnitt für den Ein/Aus-Schalter in der Decke der Rückschale (14,8 mm) – Brücken druckt
+die H2S ohne Stützen. Die USB-C-Öffnung hat oben einen 45°-Giebel, waagerechte Schraublöcher sind Tropfen.
+
+### Halter (alle Teile)
+
+| Teil | Halter | Schrauben |
+|---|---|---|
+| Display mit Zero | Rippen links/rechts/unten (0,3 Spiel), oben 2 Keile 45° an der Decke, unten 2 Dome + 2 Niederhalter (wie Probe 1) | 2 × M2,5 × 8 |
+| 9 Gateron | Tastenträger wie DigiFunk; unten auf einem Block verschraubt, oben in einer Nut an der Decke | 2 × M2,5 × 8 |
+| 9 Kappen | bündig in der Blende, Öffnung 15,2 (DigiFunk) | – |
+| RJ45-Platine | Ausschnitt 16,6 × 13,6, 2 Auflagen 5 mm, 4 Löcher (Probe 2) | 2–4 × M2,5 × 8 |
+| Lautsprecher | Tasche 0,5 Luft, Dome außerhalb des Körpers, Mitte 37,0 (Probe 3) | 2 × M2 |
+| Verteiler +5 V / GND, PAM8302 | Taschen vorn an der Trennwand (0,3 Spiel, ggf. Tropfen Heißkleber) | – |
+| Trennwand | liegt auf der Auflage im Rand der Vorderschale, 4 Rastnasen | – |
+| IP5328P | auf 4 Stiften des IP-Trägers (Lochbild wie Probe 5 – **geschätzt**); Träger an Rippen der Rückschale, vorn hält die Trennwand | – |
+| Akku | Fach mit 0,5 Luft, hinten 2 Auflagen, vorn 4 Finger des IP-Trägers | – |
+| Sabrent | 3 Bodenrippen, hinten Sockel mit Nase, vorn liegt sie an der Trennwand an | – |
+| LTE A7670X mit Leiste | 4 Dome 6 mm an der Rückwand, Raster 58 × 23 | 4 × M2,5 × 8 |
+| Ein/Aus KCD11 | Ausschnitt in der Decke (rastet ein) | – |
+| Klebeantenne | innen an der Rückwand | – |
+| Schalen | Zentrierrand mit 4 Clips (Probe 4), 4 Schrauben seitlich durch die Rückschale | 4 × M2,5 × 8 |
+
+### Einbaureihenfolge
+
+1. **Vorderschale** (Sichtseite nach unten): Kappen in die Öffnungen, Gateron in den Tastenträger, Träger oben in
+   die Nut schieben, unten verschrauben, Tastendrähte + Masse-Ring löten.
+2. Lautsprecher in die Tasche (2 × M2), RJ45-Platine auf die Auflagen.
+3. Display mit aufgestecktem Zero (Drähte unten gelötet): oben unter die Keile, unten absenken, 2 Niederhalter
+   schrauben, beide Micro-USB-Stecker stecken.
+4. **Trennwand:** Verteiler und PAM8302 in die Taschen, Drähte anlöten, Litzen durch D1–D3 führen; Trennwand auf
+   die Auflage im Rand drücken (rastet ein).
+5. **Rückschale** (Rückwand nach unten): Klebeantenne, LTE an die 4 Dome, Dupont stecken; Sabrent mit OTG-Buchse
+   unter die Nase schieben; Ein/Aus einrasten; Akku ins Fach; IP5328P auf den IP-Träger, Träger vor die Rippen stellen.
+6. Litzen verbinden, Rückschale über den Zentrierrand schieben (Clips rasten), 4 Schrauben seitlich.
+
+### Prüfung (`check()`, `assembly()`)
+
+Alle Druckteile: geschlossene Netze, ein Stück (Schrift: einzelne Buchstaben), liegen auf z = 0, keine Unterseite
+flacher als 45° außer der Brücke. In Gerätelage überschneiden sich Schalen, Trennwand, IP-Träger, Tastenträger und
+alle Bauteile des Klötzchenmodells nicht (Gateron je Taste als Quader nach MX-Norm).
+
+Offen und geschätzt: Lochbild der IP5328P (Probe 5), Gateron unter dem Träger (MX-Norm), Laschenbreite am
+Lautsprecher, Lage der Lötlitzen. Ergebnisse der Passproben bitte melden, dann wird nachgezogen.

@@ -55,6 +55,8 @@ SPEAKER_WITH_LUGS = 46.0             # Schätzwert (Foto 19.12.)
 RJ_PCB = (34.2, 27.0, 1.5)           # DigiFunk, gemessen 07.12.
 RJ_JACK = (16.0, 13.0)
 RJ_CUT = (16.6, 13.6)
+RJ_STANDOFF = 5.0                    # 0.2.1.409: Auflagen unter der RJ45-Platine (Schrauben M2,5 × 8)
+LTE_STANDOFF = 6.0                   # 0.2.1.409: Dome an der Rückwand, damit M2,5 × 8 nicht durchsticht
 LTE = (65.0, 30.5, 28.0)             # mit Leiste und Buchse 28 hoch (Axel 23.12.)
 LTE_HOLES = (58.0, 23.0)             # Mitte–Mitte, Fotos 23.12.
 BATTERY = (65.0, 40.0, 12.0)
@@ -83,9 +85,11 @@ LOGO_GAP = 4.0
 # Durchbrüche in der Trennwand (x0, x1, z0, z1): durch D1 muss die OTG-Buchse samt Sabrent-Stecker passen
 PASSAGES = {
     "D1 OTG-Kabel": (48.0, 80.0, 4.0, 20.0),
-    "D2 LTE/Ton/Strom rechts": (140.0, 152.0, 50.0, 66.0),
+    "D2 LTE/Ton/Strom rechts": (139.0, 151.0, 50.0, 66.0),   # 0.2.1.409: 1 mm nach links (Tasche Verteiler)
     "D3 Akku/Schalter → Verteiler": (90.0, 102.0, 58.0, 68.0),
 }
+
+WALL_Y = 42.0                        # Trennwand: 6 mm Luft hinter den Zero-Drähten
 
 LABELS = (("F1", "F2", "F3"), ("F4", "+", "−"), ("◀", "OK", "▶"))   # Vorschlag Belegung
 
@@ -110,7 +114,8 @@ GROUPS = (("Display", "display"), ("Zero", "display"), ("Drähte unter", "displa
           ("Gateron", "tasten"), ("Tastenträger", "tasten"), ("Drähte Tasten", "tasten"), ("RJ45", "rj45"),
           ("Drähte RJ45", "rj45"), ("Lautsprecher", "ls"), ("Schraubdom LS", "ls"), ("Lasche LS", "ls"),
           ("IP5328P", "strom"), ("USB-A LED-Seite", "strom"), ("Micro-USB", "display"), ("SD-Karte", "display"), ("OTG", "ton"), ("Sabrent", "ton"), ("Klinke", "ton"),
-          ("LTE", "lte"), ("Dupont", "lte"), ("u.FL", "lte"))
+          ("LTE", "lte"), ("Dupont", "lte"), ("u.FL", "lte"), ("Verteiler", "trennwand"),
+          ("PAM8302", "trennwand"), ("Trennwand", "trennwand"))
 
 
 def _group(name: str) -> str:
@@ -165,7 +170,7 @@ def _parts() -> list[Part]:
     # --- rechte Spalte: RJ45 unten, Lautsprecher darüber
     cx0 = kx0 + field + 2.4 + 2.0
     ccx = cx0 + RJ_PCB[0] / 2
-    pcb_z0 = IN_Z[0] + 1.5
+    pcb_z0 = IN_Z[0] + RJ_STANDOFF
     add("RJ45-Platine", (cx0, cx0 + RJ_PCB[0], FRONT, FRONT + RJ_PCB[1], pcb_z0, pcb_z0 + RJ_PCB[2]), "#117864")
     jz0 = pcb_z0 + RJ_PCB[2]
     add("RJ45-Buchse (MIC)", (ccx - RJ_JACK[0] / 2, ccx + RJ_JACK[0] / 2, 0.5, FRONT + 18.0, jz0, jz0 + RJ_JACK[1]),
@@ -183,16 +188,18 @@ def _parts() -> list[Part]:
         lz = (lug_z0, lz_c - SPEAKER_BODY[1] / 2) if s < 0 else (lz_c + SPEAKER_BODY[1] / 2, lug_z0 + SPEAKER_WITH_LUGS)
         add(f"Lasche LS {nm}", (ccx - 4.0, ccx + 4.0, FRONT + SPEAKER_LUG_DEPTH, FRONT + SPEAKER_LUG_DEPTH + 0.8, *lz),
             "#34495e", est=True)
+    # 0.2.1.409: Verteiler und PAM8302 sitzen in Taschen auf der Vorderseite der Trennwand (dort druckbar)
     vx0 = cx0 + 1.0
-    vy0 = FRONT + SPEAKER_DEPTH + 2.0
-    add("Verteiler +5 V", (vx0, vx0 + DISTRIBUTOR[0], vy0, vy0 + DISTRIBUTOR[1], 22.0, 22.0 + DISTRIBUTOR[2]), "#e74c3c")
-    add("Verteiler GND", (vx0, vx0 + DISTRIBUTOR[0], vy0, vy0 + DISTRIBUTOR[1], 46.0, 46.0 + DISTRIBUTOR[2]), "#2c3e50")
+    vy0 = WALL_Y - 0.5 - DISTRIBUTOR[1]
+    add("Verteiler +5 V", (vx0, vx0 + DISTRIBUTOR[0], vy0, vy0 + DISTRIBUTOR[1], 20.0, 20.0 + DISTRIBUTOR[2]), "#e74c3c")
+    add("Verteiler GND", (vx0, vx0 + DISTRIBUTOR[0], vy0, vy0 + DISTRIBUTOR[1], 44.0, 44.0 + DISTRIBUTOR[2]), "#2c3e50")
     px = vx0 + DISTRIBUTOR[0] + 2.0
-    add("PAM8302 (hochkant)", (px, px + PAM8302[2], vy0, vy0 + PAM8302[1], 22.0, 22.0 + PAM8302[0]), "#8e44ad",
+    py0 = WALL_Y - 0.5 - PAM8302[1]
+    add("PAM8302 (hochkant)", (px, px + PAM8302[2], py0, py0 + PAM8302[1], 20.0, 20.0 + PAM8302[0]), "#8e44ad",
         note="neben den Verteilern, kurze Wege zum Lautsprecher")
 
     # --- Trennwand
-    wall_y = 42.0                                          # 6 mm Luft hinter den Zero-Drähten
+    wall_y = WALL_Y
     add("Trennwand (mit Kabeldurchbrüchen)", (IN_X[0], IN_X[1], wall_y, wall_y + 1.5, IN_Z[0], IN_Z[1]), "#bdc3c7")
     ty = wall_y + 1.5                                       # Technikschicht ab hier
 
@@ -202,7 +209,7 @@ def _parts() -> list[Part]:
     # linken Wand, USB-C mittig in der linken Wand. Kein USB-A-Stecker: Plus/Minus sind direkt an die Lötfahnen der
     # USB-A-Buchse auf der LED-Seite (oben) gelötet.
     ipx0 = IN_X[0] + 1.0 + IP_OVERHANG
-    iy0 = ty + 4.0
+    iy0 = ty + 6.0                                          # 0.2.1.409: davor die IP-Trägerplatte
     add("IP5328P (hochkant)", (ipx0, ipx0 + IP5328P[1], iy0, iy0 + IP5328P[2], IN_Z[0] + 1.0, IN_Z[0] + 1.0 + IP5328P[0]),
         "#c0392b", note="LEDs oben, Micro-USB + Taster unten")
     add("IP5328P Buchsen-Überstand", (IN_X[0] + 1.0, ipx0, iy0, iy0 + IP5328P[2], IN_Z[0] + 1.0,
@@ -217,8 +224,8 @@ def _parts() -> list[Part]:
 
     # --- Technikschicht unten: Soundkarte quer, Klinken nach rechts
     sz0 = IN_Z[0] + 2.0
-    sy0 = ty + 5.0
-    add("OTG-Buchse", (85.0 - OTG_SOCKET[0], 85.0, sy0, sy0 + OTG_SOCKET[1], sz0, sz0 + OTG_SOCKET[2]), "#566573",
+    sy0 = ty + 0.5                                          # 0.2.1.409: Sabrent liegt an der Trennwand an
+    add("OTG-Buchse", (85.0 - OTG_SOCKET[0], 85.0, sy0 + 1.5, sy0 + 1.5 + OTG_SOCKET[1], sz0, sz0 + OTG_SOCKET[2]), "#566573",
         est=True)
     add("Sabrent", (85.0, 85.0 + SABRENT[0], sy0, sy0 + SABRENT[1], sz0, sz0 + SABRENT[2]), "#7f8c8d")
     for i, (nm, col) in enumerate((("Klinke Kopfhörer", "#27ae60"), ("Klinke Mikrofon", "#e84393"))):
@@ -230,12 +237,12 @@ def _parts() -> list[Part]:
     lx1 = IN_X[1] - 5.0                                     # 5 mm für u.FL-Kabel
     lx0 = lx1 - LTE[0]
     lz1 = IN_Z[1] - 1.0
-    add("LTE A7670X mit Leiste", (lx0, lx1, IN_Y[1] - 2.0 - LTE[2], IN_Y[1] - 2.0, lz1 - LTE[1], lz1), "#16325c",
+    add("LTE A7670X mit Leiste", (lx0, lx1, IN_Y[1] - LTE_STANDOFF - LTE[2], IN_Y[1] - LTE_STANDOFF, lz1 - LTE[1], lz1), "#16325c",
         note="4 Dome M2,5 im Raster 58 × 23 an der Rückwand")
-    add("LTE-Dome", (lx0 + 3.5, lx1 - 3.5, IN_Y[1] - 2.0, IN_Y[1], lz1 - LTE[1] + 3.5, lz1 - 3.5), "#2e4a7a")
-    add("Dupont + Knick (6-pol.)", (lx0 - 15.0, lx0, IN_Y[1] - 24.0, IN_Y[1] - 2.0, lz1 - 20.0, lz1 - 4.0), "#f1c40f",
+    add("LTE-Dome", (lx0 + 3.5, lx1 - 3.5, IN_Y[1] - LTE_STANDOFF, IN_Y[1], lz1 - LTE[1] + 3.5, lz1 - 3.5), "#2e4a7a")
+    add("Dupont + Knick (6-pol.)", (lx0 - 15.0, lx0, IN_Y[1] - LTE_STANDOFF - 22.0, IN_Y[1] - LTE_STANDOFF, lz1 - 20.0, lz1 - 4.0), "#f1c40f",
         est=True)
-    add("u.FL-Kabel", (lx1, IN_X[1], IN_Y[1] - 8.0, IN_Y[1] - 2.0, lz1 - 20.0, lz1 - 4.0), "#b7950b", est=True)
+    add("u.FL-Kabel", (lx1, IN_X[1], IN_Y[1] - LTE_STANDOFF - 6.0, IN_Y[1] - LTE_STANDOFF, lz1 - 20.0, lz1 - 4.0), "#b7950b", est=True)
     add("LTE-Klebeantenne", (112.0, 112.0 + ANTENNA[0], IN_Y[1] - ANTENNA[2], IN_Y[1], sz0 + SABRENT[2] + 1.0,
                              sz0 + SABRENT[2] + 1.0 + ANTENNA[1]), "#d4ac0d", note="Rückwand innen, weg vom Akku")
     return p
@@ -260,6 +267,13 @@ def _gap(a, b) -> float:
     return math.sqrt(sum(x * x for x in d))
 
 
+INTENDED_CONTACT = (("Trennwand", "Sabrent"),)   # 0.2.1.409: Trennwand hält die Sabrent nach vorn (0,5 Spiel)
+
+
+def _intended(a: str, b: str) -> bool:
+    return any((a.startswith(x) and b.startswith(y)) or (a.startswith(y) and b.startswith(x)) for x, y in INTENDED_CONTACT)
+
+
 def check(parts: list[Part] = PARTS, tight_mm: float = 2.0) -> dict:
     outside, overlaps, tight = [], [], []
     for p in parts:
@@ -274,7 +288,7 @@ def check(parts: list[Part] = PARTS, tight_mm: float = 2.0) -> dict:
             continue
         if _overlap(a.box, b.box) > 1e-3:
             overlaps.append((a.name, b.name))
-        elif not (a.group and a.group == b.group):
+        elif not (a.group and a.group == b.group) and not _intended(a.name, b.name):
             g = _gap(a.box, b.box)
             if g < tight_mm:
                 tight.append((a.name, b.name, round(g, 2)))

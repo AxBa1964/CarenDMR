@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM, DigiFunkPortable)
 
-Quelle für den Projektstand von CarenDMR. Stand: 23.12.2026, Version 0.2.1.408.
+Quelle für den Projektstand von CarenDMR. Stand: 23.12.2026, Version 0.2.1.409.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -93,9 +93,9 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 - [ ] **Tisch-Prototyp (Nutzer, vor dem Gehäuse):** Stufen 1–4 nach `docs/portable/hardware/VERDRAHTUNG_PORTABLE.md`
       (PTT, Lautsprecher, LTE mit AT-Test, Akku/Schalter – Neustart beim Laden?).
 - [ ] LTE A7670X (Waveshare-HAT) per Draht an UART (`disable-bt`, PPP; PWRKEY-Start prüfen, Steckleiste entfernen), 90°-OTG-Stecker andersherum.
-- [ ] **Entwurf 3 Passproben drucken und zurückmelden (Nutzer, 0.2.1.408):** `hardware/portable/cad/entwurf3/out/3mf/passprobe_*.3mf`,
-      Prüfliste im README dort. Portable Box quer 192 × 72 × 87 mm (Klötzchenmodell 0.2.1.407). Danach (nach Freigabe) Gehäuse.
-      Lochbild IP5328P in Probe 5 nur geschätzt.
+- [ ] **Entwurf 3 Passproben zurückmelden, Gehäuse drucken (Nutzer, 0.2.1.409):** `hardware/portable/cad/entwurf3/out/3mf/`
+      – Gehäuse (Schalen, Trennwand, IP-Träger, Tastenträger, Niederhalter, 9 Kappen) mit Halterliste im README.
+      Probe 1 (Display) in 0.2.1.409 korrigiert, neu drucken. Lochbild IP5328P geschätzt; nicht passende Proben → nachziehen.
       Offen: Lade-LEDs der IP5328P von außen nicht sichtbar, Tasten-/Software-Anbindung (9 GPIOs). Entwurf 2 verworfen.
 
 ## Offene Entscheidungen
