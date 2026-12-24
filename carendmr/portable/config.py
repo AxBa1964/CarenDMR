@@ -26,7 +26,7 @@ CONFIG_FILE = "portable.local.json"
 DISPLAY_GPIOS = frozenset({7, 8, 9, 10, 11, 17, 22, 24, 25})
 DEFAULT_PTT_GPIO = 4            # Pin 7
 UART_GPIOS = frozenset({14, 15})   # LTE (Pin 8/10)
-DEFAULT_ROTATION = 90
+DEFAULT_ROTATION = 270          # 0.2.1.414: Foto Axel 24.12. (Konsole lief von unten nach oben)
 
 # Die 9 Tasten der Front (F1 F2 F3 / F4 + − / ◀ OK ▶), Lötplan
 # docs/portable/hardware/ZUSAMMENBAU_ENTWURF3.md: Pin 29, 31, 32, 33, 35, 36, 37, 38, 40.

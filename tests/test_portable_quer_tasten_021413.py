@@ -66,7 +66,7 @@ def test_vorgaben_tasten_frei_von_display_uart_und_ptt():
     cfg = PortableConfig()
     pins = list(DEFAULT_KEY_GPIOS.values())
     assert len(set(pins)) == 9 and not set(pins) & DISPLAY_GPIOS and not set(pins) & {4, 14, 15}
-    assert tuple(DEFAULT_KEY_ACTIONS) == KEY_NAMES and cfg.rotation == 90
+    assert tuple(DEFAULT_KEY_ACTIONS) == KEY_NAMES and cfg.rotation == 270
     assert DEFAULT_KEY_ACTIONS["OK"] == "menu" and DEFAULT_KEY_ACTIONS["F1"] == "fav1"
 
 
@@ -87,10 +87,10 @@ def test_drehung_umschalten_behaelt_andere_eintraege(tmp_path):
     (tmp_path / "config").mkdir()
     path = tmp_path / "config" / "portable.local.json"
     path.write_text('{"announcements": true}', encoding="utf-8")
+    assert set_rotation(tmp_path) == 90                 # Vorgabe 270 → 90
     assert set_rotation(tmp_path) == 270
-    assert set_rotation(tmp_path) == 90
     data = json.loads(path.read_text(encoding="utf-8"))
-    assert data == {"announcements": True, "rotation": 90}
+    assert data == {"announcements": True, "rotation": 270}
     with pytest.raises(ValueError):
         set_rotation(tmp_path, 180)
 

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.413
+# CarenDMR 0.2.1.414
+
+DigiFunkPortable: Bilddrehung 270° als Vorgabe (passend zum Einbau), Konsole `fbcon=rotate:1`.
+
+Aus 0.2.1.413:
 
 DigiFunkPortable: Bild quer (480 × 320, Drehung umschaltbar) und 9 Tasten an GPIO mit änderbarer Belegung.
 

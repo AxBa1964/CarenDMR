@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1.414 – DigiFunkPortable: Drehung 270° als Vorgabe
+
+- Foto Axel 24.12.: Die ungedrehte Konsole läuft im Gehäuse von unten nach oben. Daraus folgt Drehung
+  **270°** (vorher 90°, stand auf dem Kopf) und für die Konsole `fbcon=rotate:1`. Anleitung mit einem Befehl,
+  der einen alten Eintrag (`rotate:3`) ersetzt.
+- Offene Punkte: Autostart-Dienst (Plan), Verhalten der IP5328P (Sperre bis zum ersten Laden, Abschalten unter
+  300 mW nach 32 s, kurzer Ausfall beim Abziehen des Ladekabels laut Datenblatt) am Gerät prüfen.
+
 ## 0.2.1.413 – DigiFunkPortable: Querformat und 9 Tasten
 
 - Axel 24.12. („Jetzt umsetzen“): Anzeige, Menü, Listen und TG-Eingabe quer 480 × 320. Das Overlay bleibt

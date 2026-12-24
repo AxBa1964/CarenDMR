@@ -159,8 +159,9 @@ Noch offen: Autostart als Dienst, Akku/IP5328P, LTE (A7670E über UART), Gehäus
 
 ## 7. Querformat und 9 Tasten (0.2.1.413, portable Box)
 
-Das Bild wird quer (480 × 320) gezeichnet und um **90°** gedreht aufs Display gegeben. Touch
-dreht mit. Steht das Bild auf dem Kopf, einmal umschalten (90° ↔ 270°, zeigt danach das
+Das Bild wird quer (480 × 320) gezeichnet und um **270°** gedreht aufs Display gegeben (seit
+0.2.1.414; so steht das Display in der portablen Box, Foto Axel 24.12.: ungedrehte Konsole lief von
+unten nach oben). Touch dreht mit. Steht das Bild auf dem Kopf, einmal umschalten (90° ↔ 270°, zeigt danach das
 Testbild):
 
 ```bash
@@ -169,19 +170,16 @@ cd ~/CarenDMR
 ```
 
 Die Startmeldungen beim Hochfahren (Konsole) dreht das Programm nicht. Dafür einmalig, passend zur
-Drehung: bei 90° `rotate:3`, bei 270° `rotate:1` (ob es stimmt, zeigt der Neustart):
+Drehung: bei 270° `rotate:1` (Vorgabe), bei 90° `rotate:3`. Der Befehl entfernt einen alten Eintrag
+und setzt `rotate:1`:
 
 ```bash
-grep -q "fbcon=rotate" /boot/firmware/cmdline.txt || sudo sed -i 's/$/ fbcon=rotate:3/' /boot/firmware/cmdline.txt
+sudo sed -i 's/ fbcon=rotate:[0-9]//g; s/$/ fbcon=rotate:1/' /boot/firmware/cmdline.txt
+cat /boot/firmware/cmdline.txt
 sudo reboot
 ```
 
-Falsch herum? `rotate:3` gegen `rotate:1` tauschen:
-
-```bash
-sudo sed -i 's/fbcon=rotate:3/fbcon=rotate:1/' /boot/firmware/cmdline.txt
-sudo reboot
-```
+Die Datei muss **eine** Zeile bleiben, am Ende genau einmal `fbcon=rotate:1`.
 
 **Tasten prüfen** (meldet je Druck Taste, GPIO und Aktion, Strg+C beendet; vorher `--portable`
 beenden):
