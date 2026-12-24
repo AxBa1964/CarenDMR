@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1.411 – DigiFunkPortable: Zusammenbau-Anleitung Prototyp
+
+- Neu `docs/portable/hardware/ZUSAMMENBAU_ENTWURF3.md`: Schritt für Schritt vom Löten bis zum Schließen, mit
+  Bildern, Schraubenliste und Einbaureihenfolge (RJ45 vor dem Lautsprecher, Axel 24.12.).
+- 9 Tasten direkt an GPIO (Pin 29, 31, 32, 33, 35, 36, 37, 38, 40, Masse-Ring an Pin 30), keine Widerstände.
+- Mikrofonbuchse RJ45 (Yaesu) ohne Relais: PTT Stift 6 an Pin 7 (GPIO4, ersetzt den Mikroschalter), GND Stift 7
+  an Pin 9, +5 V Stift 3 an den Verteiler, MIC über 1 µF an die rosa Buchse der Sabrent.
+- Probe vor dem Löten: Zero steht laut Foto ≈ 3 mm auf der Tastenseite über; linke Tastenspalte prüfen.
+- Software noch hochkant und nur PTT – Querformat und 9 Tasten als offener Punkt.
+
 ## 0.2.1.410 – DigiFunkPortable: Kabelöffnung an der Lautsprechertasche
 
 - **Axel 23.12. (Passprobe 3, Foto):** Lautsprecher passt; das Kabel mit Vergussklecks tritt mittig an einer Seite

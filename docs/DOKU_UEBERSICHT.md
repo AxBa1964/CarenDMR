@@ -79,6 +79,7 @@ eigener Hardware-Schicht; `carendmr/box/` wird dafür nicht geändert.
 | **Hardware:** Hardware-Blatt, Pins, Teile | `docs/portable/hardware/HARDWARE_PORTABLE.md` |
 | **Hardware:** Gehäuse (3D-Druck): Entwurf 1, Entwurf 2 (verworfen 23.12.), Entwurf 3 portable Box quer (Klötzchenmodell) | `hardware/portable/cad/`, `hardware/portable/cad/entwurf2/`, `hardware/portable/cad/entwurf3/` |
 | **Hardware:** Verdrahtung Tisch-Prototyp (4 Stufen, Zeichnungen) | `docs/portable/hardware/VERDRAHTUNG_PORTABLE.md`, Bilder `hardware/portable/` |
+| **Hardware:** Zusammenbau Prototyp Entwurf 3 (Tasten, Mikrofonbuchse, Einbaureihenfolge) | `docs/portable/hardware/ZUSAMMENBAU_ENTWURF3.md` |
 | Offene Punkte | `docs/offene-punkte.md`, Abschnitt 6 |
 
 ## PC-Client (`docs/pc-client/`)

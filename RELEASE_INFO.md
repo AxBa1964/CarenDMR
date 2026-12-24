@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.410
+# CarenDMR 0.2.1.411
+
+DigiFunkPortable: Zusammenbau-Anleitung für den Prototyp (Entwurf 3) mit Tasten- und Mikrofon-Verdrahtung.
+
+Aus 0.2.1.410:
 
 DigiFunkPortable: Gehäuse nach den Passproben nachgezogen (Kabelöffnung Lautsprecher, Gewindelöcher Ø 2,0, Lochbild IP5328P 58,5, weniger Schalenspiel, gerundete Tastenöffnungen).
 

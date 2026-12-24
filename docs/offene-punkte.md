@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM, DigiFunkPortable)
 
-Quelle für den Projektstand von CarenDMR. Stand: 23.12.2026, Version 0.2.1.410.
+Quelle für den Projektstand von CarenDMR. Stand: 24.12.2026, Version 0.2.1.411.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -93,10 +93,11 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 - [ ] **Tisch-Prototyp (Nutzer, vor dem Gehäuse):** Stufen 1–4 nach `docs/portable/hardware/VERDRAHTUNG_PORTABLE.md`
       (PTT, Lautsprecher, LTE mit AT-Test, Akku/Schalter – Neustart beim Laden?).
 - [ ] LTE A7670X (Waveshare-HAT) per Draht an UART (`disable-bt`, PPP; PWRKEY-Start prüfen, Steckleiste entfernen), 90°-OTG-Stecker andersherum.
-- [ ] **Entwurf 3 Passproben zurückmelden, Gehäuse drucken (Nutzer, 0.2.1.409):** `hardware/portable/cad/entwurf3/out/3mf/`
-      – Gehäuse (Schalen, Trennwand, IP-Träger, Tastenträger, Niederhalter, 9 Kappen) mit Halterliste im README.
-      Probe 1 (Display) in 0.2.1.409 korrigiert, neu drucken. Lochbild IP5328P geschätzt; nicht passende Proben → nachziehen.
-      Offen: Lade-LEDs der IP5328P von außen nicht sichtbar, Tasten-/Software-Anbindung (9 GPIOs). Entwurf 2 verworfen.
+- [ ] **Prototyp Entwurf 3 zusammenbauen (Nutzer, Teile gedruckt 24.12.):** `docs/portable/hardware/ZUSAMMENBAU_ENTWURF3.md`
+      – zuerst Schritt 0 (linke Tastenspalte gegen den Zero, ≈ 3 mm Überstand), Clips rasten?
+      Offen: Lade-LEDs der IP5328P von außen nicht sichtbar. Später: Unterschale mit Hinterwand, Frontplatte und
+      Deckel einzeln (Axel 24.12.), danach ggf. Pi 4.
+- [ ] **Software Querformat 480 × 320 und 9 Tasten (GPIO 5, 6, 12, 13, 19, 16, 26, 20, 21), frei belegbar** – nach „Jetzt umsetzen“.
 
 ## Offene Entscheidungen
 
