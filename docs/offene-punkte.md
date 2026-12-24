@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM, DigiFunkPortable)
 
-Quelle für den Projektstand von CarenDMR. Stand: 24.12.2026, Version 0.2.1.411.
+Quelle für den Projektstand von CarenDMR. Stand: 24.12.2026, Version 0.2.1.412.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im

@@ -25,3 +25,8 @@ def test_images_exist():
     for name in ("gehaeuse_front.png", "gehaeuse_explosion.png", "gehaeuse_vorne_innen.png", "gehaeuse_hinten_innen.png"):
         assert name in text
         assert (ROOT / "hardware" / "portable" / "cad" / "entwurf3" / name).is_file()
+
+
+def test_front_soldering_0_2_1_412():
+    text = DOC.read_text(encoding="utf-8")
+    assert "vorn an die Stifte" in text and "Fuß" in text

@@ -1,6 +1,6 @@
 # DigiFunkPortable – Zusammenbau Prototyp (Gehäuse Entwurf 3, Pi Zero 2 W)
 
-Stand 0.2.1.411 (24.12.2026). Gilt für die gedruckten Teile aus 0.2.1.410 (`hardware/portable/cad/entwurf3/`).
+Stand 0.2.1.412 (24.12.2026). Gilt für die gedruckten Teile aus 0.2.1.410 (`hardware/portable/cad/entwurf3/`).
 Axel 24.12.: Prototyp so bauen; später neue Aufteilung (Unterschale mit Hinterwand, Frontplatte und Deckel
 einzeln). Die Elektrik der Stufen 1–4 (Verteiler, PAM8302, LTE, Akku) steht in `VERDRAHTUNG_PORTABLE.md` –
 hier steht, **was wohin kommt** und was für Gehäuse, Tasten und Mikrofonbuchse **neu** gelötet wird.
@@ -41,13 +41,14 @@ Display mit aufgestecktem Zero, Glas nach unten, in die Vorderschale legen (oben
 
 Stößt etwas an: Maß melden (wie viele mm, welche Seite), dann wird nachgebessert. Erst danach löten.
 
-Die Lötpunkte 29–40 liegen am **anderen** Ende der Leiste (Pin 1 und die SD-Karte sind auf der Tastenseite).
-Die Tastendrähte laufen also unter dem Zero entlang zum Tastenfeld, 12 cm reichen.
+Die Stifte 29–40 liegen am **anderen** Ende der Leiste (Pin 1 und die SD-Karte sind auf der Tastenseite).
+Die Tastendrähte laufen also am Zero entlang zum Tastenfeld, 12 cm reichen.
 
 ## Schritt 1 – Drähte am Zero (einmal löten, 12 cm)
 
 Schon da (19./20.12.): Pin 7 lila, Pin 9 gelb (bisher Mikroschalter-PTT), Pin 8 grün und Pin 10 blau (LTE).
-**Neu für die 9 Tasten** – unten am Zero an die Leiste, alle in einer Sitzung, je 12 cm:
+**Neu für die 9 Tasten** – **vorn an die Stifte** (Axel 24.12.: nicht wieder hinten am Zero löten), alle in
+einer Sitzung, je 12 cm:
 
 | Taste (Front) | Zero-Pin | GPIO |
 |---|---|---|
@@ -62,9 +63,21 @@ Schon da (19./20.12.): Pin 7 lila, Pin 9 gelb (bisher Mikroschalter-PTT), Pin 8 
 | ▶ | 40 | 21 |
 | Masse-Ring | 30 | GND |
 
-Damit sind es 10 neue Drähte. Die Pins 29–40 liegen außerhalb der Display-Buchse. Pull-up kommt intern aus
-dem Zero, Widerstände braucht es nicht (gedrückt = gegen GND, wie bei der PTT).
-Nach dem Löten ohne Strom: Nachbarpins auf Brücken prüfen.
+Damit sind es 10 neue Drähte. Pull-up kommt intern aus dem Zero, Widerstände braucht es nicht (gedrückt =
+gegen GND, wie bei der PTT).
+
+**Vorn an den Stiften löten:** Die Display-Buchse steckt nur auf Pin 1–26, die Stifte 27–40 stehen frei im Spalt
+zwischen Zero und Display.
+
+1. Vorher mit aufgestecktem Zero schauen: Ist neben den Stiften 29–40 Platz bis zur Displayrückseite und zum
+   Kühlkörper? Für Lötstelle und flach umgelegten Draht reichen ≈ 3 mm.
+2. Zero abziehen. Jeden Draht am **Fuß** des Stifts löten, direkt über dem schwarzen Kunststoff, nicht an der
+   Spitze. Den Draht flach zur Außenkante des Zero umlegen und mit Schrumpfschlauch 1,5 mm isolieren.
+3. Die Stifte 27, 28, 34 und 39 bleiben frei. Nachbarstifte ohne Strom auf Brücken prüfen.
+4. Zero wieder aufstecken. Die Drähte laufen über die lange Außenkante des Zero heraus und dann zum Tastenfeld.
+
+Dupont-Buchsen passen nicht in den Spalt, sie sind ≈ 14 mm hoch. Gehört der Kühlkörper bis über die Stifte,
+die Drähte doch hinten an die Lötpunkte 29–40 löten (wie Pin 7–10).
 
 ## Schritt 2 – Tastenfeld (auf dem Tisch)
 

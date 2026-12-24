@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.412 – DigiFunkPortable: Tastendrähte vorn an die Stifte
+
+- Axel 24.12.: Tastendrähte nicht wieder hinten am Zero löten. Anleitung: Stifte 29–40 stehen neben der
+  Display-Buchse frei; Zero abziehen, am Fuß der Stifte löten, flach umlegen, Schrumpfschlauch; vorher Platz zum
+  Kühlkörper prüfen. Dupont-Buchsen passen nicht in den Spalt.
+
 ## 0.2.1.411 – DigiFunkPortable: Zusammenbau-Anleitung Prototyp
 
 - Neu `docs/portable/hardware/ZUSAMMENBAU_ENTWURF3.md`: Schritt für Schritt vom Löten bis zum Schließen, mit

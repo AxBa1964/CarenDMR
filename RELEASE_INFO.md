@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.411
+# CarenDMR 0.2.1.412
+
+DigiFunkPortable: Tastendrähte vorn an die freien Stifte 29–40 löten (Zusammenbau-Anleitung).
+
+Aus 0.2.1.411:
 
 DigiFunkPortable: Zusammenbau-Anleitung für den Prototyp (Entwurf 3) mit Tasten- und Mikrofon-Verdrahtung.
 
