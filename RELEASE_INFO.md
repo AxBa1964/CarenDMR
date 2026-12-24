@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.412
+# CarenDMR 0.2.1.413
+
+DigiFunkPortable: Bild quer (480 × 320, Drehung umschaltbar) und 9 Tasten an GPIO mit änderbarer Belegung.
+
+Aus 0.2.1.412:
 
 DigiFunkPortable: Tastendrähte vorn an die freien Stifte 29–40 löten (Zusammenbau-Anleitung).
 

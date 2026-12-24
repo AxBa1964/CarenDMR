@@ -7,6 +7,10 @@ gehalten (``dtoverlay=piscreen,speed=16000000,rotate=0`` → 320 × 480). Der To
 nicht mit; gemessen hochkant (18.12., ``--portable-touch-test``): oben links roh
 (356, 304), oben rechts (338, 3658), unten rechts (3765, 3698) → Bildschirm-X = Roh-Y,
 Bildschirm-Y = Roh-X, nichts gespiegelt.
+
+Seit 0.2.1.413 (portable Box, Axel 24.12.2026) wird quer gezeichnet: das Overlay bleibt bei
+``rotate=0``, ``rotation`` (90 oder 270) dreht Bild und Touch in der Software. Dazu 9 Tasten
+an GPIO (``key_gpios``) mit änderbarer Belegung (``key_actions``).
 """
 from __future__ import annotations
 
@@ -21,6 +25,22 @@ CONFIG_FILE = "portable.local.json"
 # GPIO17 Touch-Interrupt, GPIO22 Beleuchtung, GPIO24 DC, GPIO25 Reset).
 DISPLAY_GPIOS = frozenset({7, 8, 9, 10, 11, 17, 22, 24, 25})
 DEFAULT_PTT_GPIO = 4            # Pin 7
+UART_GPIOS = frozenset({14, 15})   # LTE (Pin 8/10)
+DEFAULT_ROTATION = 90
+
+# Die 9 Tasten der Front (F1 F2 F3 / F4 + − / ◀ OK ▶), Lötplan
+# docs/portable/hardware/ZUSAMMENBAU_ENTWURF3.md: Pin 29, 31, 32, 33, 35, 36, 37, 38, 40.
+KEY_NAMES = ("F1", "F2", "F3", "F4", "PLUS", "MINUS", "LEFT", "OK", "RIGHT")
+DEFAULT_KEY_GPIOS = {"F1": 5, "F2": 6, "F3": 12, "F4": 13, "PLUS": 19, "MINUS": 16,
+                     "LEFT": 26, "OK": 20, "RIGHT": 21}
+# Was eine Taste tut. fav1–4: kurz Platz wählen, lang speichern; louder/quieter: Lautstärke;
+# mute: kurz stumm, 3 s halten = aus; ptt: senden; prev/next: voriger/nächster Favorit;
+# menu: Menü auf/zurück; none: nichts.
+KEY_ACTIONS = ("fav1", "fav2", "fav3", "fav4", "louder", "quieter", "mute", "ptt",
+               "prev", "next", "menu", "none")
+DEFAULT_KEY_ACTIONS = {"F1": "fav1", "F2": "fav2", "F3": "fav3", "F4": "fav4",
+                       "PLUS": "louder", "MINUS": "quieter", "LEFT": "prev", "OK": "menu",
+                       "RIGHT": "next"}
 
 _log = logging.getLogger("carendmr.portable")
 
@@ -80,6 +100,9 @@ class PortableConfig:
     ptt_gpio: int = DEFAULT_PTT_GPIO
     touch: TouchCalibration = field(default_factory=TouchCalibration)
     announcements: bool = False     # Sprachansagen (Vorgabe aus, 0.2.1.400) – sonst nur Töne
+    rotation: int = DEFAULT_ROTATION   # Querbild um 90° oder 270° aufs Display drehen (0.2.1.413)
+    key_gpios: dict = field(default_factory=lambda: dict(DEFAULT_KEY_GPIOS))
+    key_actions: dict = field(default_factory=lambda: dict(DEFAULT_KEY_ACTIONS))
 
     @property
     def device(self) -> Path:
@@ -128,5 +151,66 @@ def load_portable_config(project_root: Path) -> PortableConfig:
             invert_y=bool(raw.get("invert_y", touch.invert_y)),
         )
     announcements = data.get("announcements", config.announcements) is True
+    rotation = _int(data.get("rotation"), DEFAULT_ROTATION)
+    if rotation not in (90, 270):
+        _log.warning("rotation %s ungültig (90 oder 270) – %s gilt", rotation, DEFAULT_ROTATION)
+        rotation = DEFAULT_ROTATION
     return PortableConfig(framebuffer=framebuffer, ptt_gpio=ptt, touch=touch,
-                          announcements=announcements)
+                          announcements=announcements, rotation=rotation,
+                          key_gpios=_key_gpios(data.get("key_gpios"), ptt),
+                          key_actions=_key_actions(data.get("key_actions")))
+
+
+def _key_gpios(raw, ptt: int) -> dict:
+    """Eigene Pins je Taste; belegte, doppelte oder ungültige Pins fallen auf die Vorgabe zurück."""
+    result = dict(DEFAULT_KEY_GPIOS)
+    if isinstance(raw, dict):
+        for name in KEY_NAMES:
+            if name in raw:
+                result[name] = _int(raw.get(name), -1)
+    used: set[int] = set()
+    for name in KEY_NAMES:
+        pin = result[name]
+        bad = (not 2 <= pin <= 27 or pin in DISPLAY_GPIOS or pin in UART_GPIOS or pin == ptt
+               or pin in used)
+        if bad:
+            _log.warning("key_gpios %s=%s ist belegt oder ungültig – Taste aus", name, pin)
+            del result[name]
+            continue
+        used.add(pin)
+    return result
+
+
+def _key_actions(raw) -> dict:
+    result = dict(DEFAULT_KEY_ACTIONS)
+    if isinstance(raw, dict):
+        for name in KEY_NAMES:
+            action = str(raw.get(name, result[name])).strip().lower()
+            if action in KEY_ACTIONS:
+                result[name] = action
+            else:
+                _log.warning("key_actions %s=%s unbekannt – %s gilt", name, action, result[name])
+    return result
+
+
+def set_rotation(project_root: Path, rotation: int | None = None) -> int:
+    """Drehung in ``portable.local.json`` setzen (ohne Angabe: 90 ↔ 270 umschalten).
+
+    Andere Einträge der Datei bleiben erhalten. Gibt die neue Drehung zurück."""
+    path = Path(project_root) / "config" / CONFIG_FILE
+    data: dict = {}
+    if path.is_file():
+        try:
+            loaded = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                data = loaded
+        except (OSError, ValueError):
+            data = {}
+    if rotation is None:
+        rotation = 270 if _int(data.get("rotation"), DEFAULT_ROTATION) == 90 else 90
+    if rotation not in (90, 270):
+        raise ValueError("Drehung muss 90 oder 270 sein")
+    data["rotation"] = rotation
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return rotation

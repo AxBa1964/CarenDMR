@@ -42,7 +42,10 @@ scp axel@digifunk.local:CarenDMR/native/libcarendmr_md380_bridge.so native/
 beim Funken läuft aber nie beides gleichzeitig. Papagei-Test mit USB-Soundkarte und
 Elektret-Kapsel: sauber, ohne Aussetzer. **Ergebnis: Der Zero 2 W reicht.**
 
-## 3. Display hochkant
+## 3. Display (Overlay hochkant, Bild quer)
+
+**Seit 0.2.1.413 (portable Box):** Das Overlay bleibt bei `rotate=0`. Das Programm zeichnet quer
+480 × 320 und dreht das Bild selbst (Abschnitt 7). Nicht auf `rotate=90/270` umstellen.
 
 Nur der ältere Treiber (fbtft) zeigt ein Bild; mit `,drm` blieb das Display weiß (24 und
 16 MHz geprüft). Das Overlay `piscreen` ist in Pi OS eingebaut (ILI9486 an SPI0, DC GPIO24,
@@ -85,8 +88,8 @@ cd ~/CarenDMR
 .venv/bin/python main.py --portable-touch-test
 ```
 
-Oben links tippen muss etwa `x=0 y=0` zeigen, unten rechts etwa `x=319 y=479`, unten
-mittig `ptt`. Der Test zeichnet die Bedienoberfläche als Testbild; jedes angetippte Feld wird genannt. Sind Werte vertauscht oder gespiegelt, in `config/portable.local.json`
+Seit 0.2.1.413 (quer): oben links tippen muss etwa `x=0 y=0` zeigen, unten rechts etwa
+`x=479 y=319` und `ptt`. Der Test zeichnet die Bedienoberfläche als Testbild; jedes angetippte Feld wird genannt. Sind Werte vertauscht oder gespiegelt, in `config/portable.local.json`
 einstellen (Datei anlegen, nur die abweichenden Werte):
 
 ```json
@@ -153,3 +156,61 @@ wird gar keine Stimme geladen. Statt Ansagen gibt es Töne (0.2.1.400, immer an)
 Ein Talkgroup-Wechsel piept nicht. Log: `logs/box_keypad.log`.
 
 Noch offen: Autostart als Dienst, Akku/IP5328P, LTE (A7670E über UART), Gehäuse.
+
+## 7. Querformat und 9 Tasten (0.2.1.413, portable Box)
+
+Das Bild wird quer (480 × 320) gezeichnet und um **90°** gedreht aufs Display gegeben. Touch
+dreht mit. Steht das Bild auf dem Kopf, einmal umschalten (90° ↔ 270°, zeigt danach das
+Testbild):
+
+```bash
+cd ~/CarenDMR
+.venv/bin/python main.py --portable-drehen
+```
+
+Die Startmeldungen beim Hochfahren (Konsole) dreht das Programm nicht. Dafür einmalig, passend zur
+Drehung: bei 90° `rotate:3`, bei 270° `rotate:1` (ob es stimmt, zeigt der Neustart):
+
+```bash
+grep -q "fbcon=rotate" /boot/firmware/cmdline.txt || sudo sed -i 's/$/ fbcon=rotate:3/' /boot/firmware/cmdline.txt
+sudo reboot
+```
+
+Falsch herum? `rotate:3` gegen `rotate:1` tauschen:
+
+```bash
+sudo sed -i 's/fbcon=rotate:3/fbcon=rotate:1/' /boot/firmware/cmdline.txt
+sudo reboot
+```
+
+**Tasten prüfen** (meldet je Druck Taste, GPIO und Aktion, Strg+C beendet; vorher `--portable`
+beenden):
+
+```bash
+cd ~/CarenDMR
+.venv/bin/python main.py --portable-tasten-test
+```
+
+Lötplan: `docs/portable/hardware/ZUSAMMENBAU_ENTWURF3.md`. Startbelegung:
+
+| Taste | GPIO (Pin) | Aktion | auf der Betriebsseite | im Menü / in Listen |
+|---|---|---|---|---|
+| F1–F4 | 5, 6, 12, 13 (29, 31, 32, 33) | `fav1`–`fav4` | Platz 1–4 wählen, lang = speichern | Menü: Favoriten, TG eingeben, Zuletzt gehört, Ansagen; Listen: Zeile 1–4 wählen |
+| + / − | 19, 16 (35, 36) | `louder` / `quieter` | lauter / leiser | ebenso |
+| ◀ / ▶ | 26, 21 (37, 40) | `prev` / `next` | voriger / nächster Favorit | Listen: Auf / Ab; TG eingeben: ◀ löscht |
+| OK | 20 (38) | `menu` | Menü öffnen | zurück; TG eingeben mit Nummer: verbinden |
+| PTT (Mikrofon) | 4 (7) | – | senden, solange gedrückt | ebenso |
+
+**Belegung ändern** in `config/portable.local.json` (nur abweichende Einträge). Mögliche Aktionen:
+`fav1`–`fav4`, `louder`, `quieter`, `mute` (kurz stumm, 3 s halten = aus), `ptt`, `prev`, `next`,
+`menu`, `none`. Andere Pins nur, wenn sie frei sind (nicht Display, LTE, PTT):
+
+```json
+{
+  "rotation": 90,
+  "key_actions": {"F4": "mute"},
+  "key_gpios": {"F1": 5}
+}
+```
+
+Neu starten, damit es gilt.

@@ -51,8 +51,8 @@ def _center(view, action):
 
 def _inside(op) -> bool:
     if isinstance(op, Box):
-        return op.x >= 0 and op.y >= 0 and op.x + op.w <= 320 and op.y + op.h <= 480
-    return 0 <= op.x <= 320 and 0 <= op.y <= 480
+        return op.x >= 0 and op.y >= 0 and op.x + op.w <= 480 and op.y + op.h <= 320
+    return 0 <= op.x <= 480 and 0 <= op.y <= 320
 
 
 def test_menueknopf_oeffnet_menue_und_zurueck():
@@ -98,19 +98,19 @@ def test_blaettern_in_langer_liste():
     ui, actions, _ = _ui()
     actions.favs = [BoxChannel(1000 + i, f"T{i}") for i in range(14)]
     ui._open(FAVS)
-    assert len(ui.view().rows) == 6
+    assert len(ui.view().rows) == 5                    # quer: 5 Zeilen (0.2.1.413)
     ui.press(*_center(ui.view(), "down"))
-    assert ui.view().offset == 6
+    assert ui.view().offset == 5
     ui.press(*_center(ui.view(), "down"))
     ui.press(*_center(ui.view(), "down"))
     assert ui.view().offset == 13 and len(ui.view().rows) == 1
     ui.press(*_center(ui.view(), "up"))
-    assert ui.view().offset == 7
+    assert ui.view().offset == 8
 
 
 def test_betriebsseite_gibt_tasten_weiter():
     ui, _a, fed = _ui()
-    ui.press(160, 440)
+    ui.press(420, 290)
     ui.release()
     assert fed == [(PTT, True), (PTT, False)]
 
@@ -125,7 +125,7 @@ def test_platz_lang_speichert_aktive_tg():
 def test_alle_seiten_passen_und_nur_latin1():
     status = DisplayStatus(talkgroup=262, talkgroup_name="Deutschland", ready=True, clock="19:00",
                            hotlist=tuple(HotSlot(i) for i in range(1, 5)))
-    rows = tuple(Row(f"TG {i}", "Name") for i in range(6))
+    rows = tuple(Row(f"TG {i}", "Name") for i in range(pages.ROWS_PER_PAGE))
     views = [UiView(MENU), UiView(FAVS, rows=rows, total=10), UiView(HEARD), UiView(ENTRY, digits="2623"),
              UiView(ENTRY)]
     for view in views:
@@ -134,7 +134,7 @@ def test_alle_seiten_passen_und_nur_latin1():
             if isinstance(op, Text):
                 op.text.encode("latin-1")
         image = render.render_image((status, view))
-        assert image.size == (320, 480)
+        assert image.size == (480, 320)
     for op in render.layout(status):
         if isinstance(op, Text):
             op.text.encode("latin-1")

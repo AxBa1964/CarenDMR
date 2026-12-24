@@ -1,15 +1,19 @@
-"""Bildaufbau des DigiFunkPortable (320 × 480 hochkant, Touch-Knöpfe).
+"""Bildaufbau des DigiFunkPortable (480 × 320 quer, Touch-Knöpfe; seit 0.2.1.413).
 
 ``layout`` ist reine Logik (Rechtecke und Texte, ohne Pillow testbar), ``zones``
 liefert die antippbaren Felder als (Tastenname, Rechteck). Die Tastennamen sind
 die der Box (``carendmr/box/keypad/controller.py``), damit dieselben Gesten gelten.
 
-Aufteilung (von oben, wie ein Handy gehalten):
-- Kopfzeile: Netz, Verbindungszustand, Uhrzeit
+Aufteilung (von oben, Gerät quer in der portablen Box, Axel 24.12.2026):
+- Kopfzeile: Netz, Verbindungszustand, Uhrzeit, Menü
 - Talkgroup groß mit Name, Rufart, Lautstärke
 - Band „wer spricht“
-- Hotlist 1–4 (2 × 2), Knöpfe − + ◯
-- unten großer PTT-Knopf (halten = senden)
+- Hotlist 1–4 nebeneinander
+- unten Knöpfe − + Stumm und PTT (halten = senden)
+
+Das Bild wird immer quer gezeichnet. Das Display bleibt im Overlay hochkant (``rotate=0``,
+320 × 480); ``to_panel`` dreht das Bild um 90° oder 270° (``rotation`` in
+``portable.local.json``), passend dazu dreht ``screen_point`` die Touch-Punkte.
 """
 from __future__ import annotations
 
@@ -20,17 +24,18 @@ from carendmr.box.display.render import (
 from carendmr.box.display.status import DisplayStatus
 from carendmr.box.keypad.controller import FAV, LOUDER, POWER, PTT, QUIETER
 
-WIDTH, HEIGHT = 320, 480          # hochkant, wie ein Handy (Wunsch Axel 18.12.)
+WIDTH, HEIGHT = 480, 320          # quer (portable Box, Axel 24.12.2026)
+PANEL_W, PANEL_H = 320, 480       # das Display selbst (Overlay rotate=0)
+ROTATIONS = (90, 270)
 PAD, GAP = 6, 6
 HEADER_H = 34
 INNER_W = WIDTH - 2 * PAD
 TG_Y = HEADER_H + 4
-BAND_Y, BAND_H = 124, 60
-HOT_Y, HOT_H = BAND_Y + BAND_H + GAP, 56          # 2 × 2 Plätze
-CTRL_Y = HOT_Y + 2 * HOT_H + GAP * 2
-CTRL_H = 60
-PTT_Y = CTRL_Y + CTRL_H + GAP
-PTT_H = HEIGHT - PAD - PTT_Y
+BAND_Y, BAND_H = 124, 54
+HOT_Y, HOT_H = BAND_Y + BAND_H + GAP, 58          # 4 Plätze nebeneinander
+CTRL_Y = HOT_Y + HOT_H + GAP
+CTRL_H = HEIGHT - PAD - CTRL_Y
+PTT_W = 180
 
 # Nur Zeichen, die auch Pillows Ersatzschrift kennt (ohne DejaVu kamen „−“ und „◯“ als Kästchen, 18.12.).
 MENU_ZONE = Box(WIDTH - PAD - 70, 3, 70, HEADER_H - 6, BLUE)
@@ -44,11 +49,32 @@ def _row(keys, y: int, h: int) -> list[tuple[str, Box]]:
 
 
 def zones(width: int = WIDTH, height: int = HEIGHT) -> list[tuple[str, Box]]:
-    """Antippbare Felder (Tastenname, Rechteck) für 320 × 480 hochkant."""
-    result = _row(FAV[:2], HOT_Y, HOT_H) + _row(FAV[2:], HOT_Y + HOT_H + GAP, HOT_H)
-    result += _row((QUIETER, LOUDER, POWER), CTRL_Y, CTRL_H)
-    result.append((PTT, Box(PAD, PTT_Y, INNER_W, PTT_H, PANEL)))
+    """Antippbare Felder (Tastenname, Rechteck) für 480 × 320 quer."""
+    result = _row(FAV, HOT_Y, HOT_H)
+    keys = (QUIETER, LOUDER, POWER)
+    rest = INNER_W - PTT_W - GAP
+    w = (rest - GAP * (len(keys) - 1)) // len(keys)
+    result += [(key, Box(PAD + i * (w + GAP), CTRL_Y, w, CTRL_H, PANEL)) for i, key in enumerate(keys)]
+    result.append((PTT, Box(WIDTH - PAD - PTT_W, CTRL_Y, PTT_W, CTRL_H, PANEL)))
     return result
+
+
+def to_panel(image, rotation: int = 90, width: int = PANEL_W, height: int = PANEL_H):
+    """Quer gezeichnetes Bild für das hochkant eingestellte Display drehen.
+
+    Ist der Framebuffer selbst quer (Overlay mit rotate=90/270), bleibt das Bild ungedreht."""
+    if width >= height or image.size[0] < image.size[1]:
+        return image
+    return image.rotate(270 if rotation == 270 else 90, expand=True)
+
+
+def screen_point(px: float, py: float, rotation: int = 90) -> tuple[float, float]:
+    """Punkt auf dem hochkant eingestellten Display (320 × 480) → Punkt im Querbild (480 × 320).
+
+    Umkehrung von ``to_panel`` (Pillow dreht gegen den Uhrzeigersinn)."""
+    if rotation == 270:
+        return py, HEIGHT - 1 - px
+    return WIDTH - 1 - py, px
 
 
 def key_at(x: float, y: float, width: int = WIDTH, height: int = HEIGHT) -> str | None:
@@ -84,9 +110,9 @@ def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT) -> l
         prefix = "YSF" if status.network == "YSF" else "TG"
         ops.append(Text(PAD, TG_Y, f"{prefix} {status.talkgroup}", 34, TEXT, True))
         if status.talkgroup_name:
-            ops.append(Text(PAD, TG_Y + 42, status.talkgroup_name[:24], 20, TEXT))
+            ops.append(Text(PAD, TG_Y + 42, status.talkgroup_name[:36], 20, TEXT))
     vol = "stumm" if status.muted else f"Lautst. {status.volume_level}/{max(1, status.volume_levels)}"
-    ops.append(Text(PAD, TG_Y + 68, _call_type_text(status)[:28], 13, MUTED_TEXT))
+    ops.append(Text(PAD, TG_Y + 68, _call_type_text(status)[:44], 13, MUTED_TEXT))
     ops.append(Text(WIDTH - PAD, TG_Y + 68, vol, 13, MUTED_TEXT, False, "ra"))
 
     # --- Band „wer spricht“
@@ -96,17 +122,17 @@ def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT) -> l
     elif status.speaker is not None:
         sp = status.speaker
         ops.append(Box(PAD, BAND_Y, INNER_W, BAND_H, GREEN))
-        ops.append(Text(PAD + 6, BAND_Y + 4, sp.callsign[:12], 26, TEXT, True))
+        ops.append(Text(PAD + 6, BAND_Y + 3, sp.callsign[:12], 26, TEXT, True))
         detail = " · ".join(p for p in (sp.name, sp.city) if p)
         if detail:
-            ops.append(Text(PAD + 6, BAND_Y + 36, detail[:30], 15, TEXT))
+            ops.append(Text(PAD + 6, BAND_Y + 33, detail[:46], 15, TEXT))
     else:
         ops.append(Box(PAD, BAND_Y, INNER_W, BAND_H, PANEL))
         last = status.recent[0].callsign if status.recent else ""
         text = f"Ruhe · zuletzt {last}" if last else "Ruhe - niemand spricht"
-        ops.append(Text(mid, BAND_Y + BAND_H // 2, text[:30], 16, MUTED_TEXT, False, "mm"))
+        ops.append(Text(mid, BAND_Y + BAND_H // 2, text[:44], 16, MUTED_TEXT, False, "mm"))
 
-    # --- Hotlist 1–4 (2 × 2)
+    # --- Hotlist 1–4 (nebeneinander)
     for index, key in enumerate(FAV, start=1):
         box = zone[key]
         slot = next((h for h in status.hotlist if h.slot == index), None)
@@ -116,9 +142,9 @@ def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT) -> l
         if slot is None or slot.talkgroup is None:
             ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, "frei", 16, MUTED_TEXT, False, "mm"))
             continue
-        ops.append(Text(box.x + box.w // 2, box.y + 19, str(slot.talkgroup)[:7], 20, TEXT, True, "mm"))
+        ops.append(Text(box.x + box.w // 2, box.y + 20, str(slot.talkgroup)[:7], 20, TEXT, True, "mm"))
         if slot.name:
-            ops.append(Text(box.x + box.w // 2, box.y + 42, slot.name[:16], 14, TEXT, False, "mm"))
+            ops.append(Text(box.x + box.w // 2, box.y + 43, slot.name[:13], 14, TEXT, False, "mm"))
 
     # --- Knöpfe − + ◯
     for key, label in CONTROL_LABELS.items():
@@ -128,20 +154,21 @@ def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT) -> l
         size = 18 if key == POWER else 34
         ops.append(Text(box.x + box.w // 2, box.y + box.h // 2 - 7, label, size, TEXT, True, "mm"))
         if key == POWER:
-            ops.append(Text(box.x + box.w // 2, box.y + box.h - 10, "3 s halten = aus", 11,
+            ops.append(Text(box.x + box.w // 2, box.y + box.h - 10, "3 s = aus", 11,
                             MUTED_TEXT, False, "mm"))
 
-    # --- PTT (unten, ganze Breite)
+    # --- PTT (unten rechts)
     box = zone[PTT]
+    cx = box.x + box.w // 2
     ops.append(Box(box.x, box.y, box.w, box.h, RED if status.transmitting else (90, 30, 30)))
-    ops.append(Text(mid, box.y + box.h // 2 - 10, "PTT", 34, TEXT, True, "mm"))
-    ops.append(Text(mid, box.y + box.h // 2 + 22,
-                    "sendet" if status.transmitting else "halten = senden", 14, TEXT, False, "mm"))
+    ops.append(Text(cx, box.y + box.h // 2 - 12, "PTT", 30, TEXT, True, "mm"))
+    ops.append(Text(cx, box.y + box.h // 2 + 18,
+                    "sendet" if status.transmitting else "halten = senden", 13, TEXT, False, "mm"))
     return ops
 
 
 def render_image(status, width: int = WIDTH, height: int = HEIGHT):
-    """Zeichnet in ein Pillow-RGB-Bild (320 × 480; der Framebuffer skaliert sonst).
+    """Zeichnet in ein Pillow-RGB-Bild (480 × 320 quer; fürs Display danach ``to_panel``).
 
     ``status`` ist ein ``DisplayStatus`` (Betriebsseite) oder ein Paar
     ``(DisplayStatus, UiView)`` – dann zeigt eine andere Seite ihr eigenes Bild."""

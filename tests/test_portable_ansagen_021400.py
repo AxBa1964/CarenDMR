@@ -88,7 +88,7 @@ def test_menue_passt_auf_den_bildschirm():
     for action, box in pages.page_zones(pages.UiView(MENU)):
         if action == "back":
             continue
-        assert box.y >= 0 and box.y + box.h <= 480 and box.h >= 60
+        assert box.y >= 0 and box.y + box.h <= 320 and box.h >= 60
 
 
 class _Op:

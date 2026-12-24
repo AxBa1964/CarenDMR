@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1.413 – DigiFunkPortable: Querformat und 9 Tasten
+
+- Axel 24.12. („Jetzt umsetzen“): Anzeige, Menü, Listen und TG-Eingabe quer 480 × 320. Das Overlay bleibt
+  `rotate=0`; das Programm dreht Bild und Touch um 90° oder 270° (`rotation` in `portable.local.json`,
+  umschalten mit `main.py --portable-drehen`). Konsole beim Hochfahren: `fbcon=rotate` (Anleitung).
+- 9 Tasten der Front an GPIO 5, 6, 12, 13, 19, 16, 26, 20, 21 (Pin 29–40) mit Startbelegung F1–F4 = Plätze,
+  + / − = Lautstärke, ◀ / ▶ = voriger/nächster Favorit, OK = Menü. Im Menü und in Listen wählen F1–F4,
+  ◀ / ▶ blättern, OK geht zurück. Belegung änderbar (`key_actions`, `key_gpios`).
+- `main.py --portable-tasten-test`: meldet je Druck Taste, GPIO und Aktion.
+- Box und DigiFunk unverändert.
+
 ## 0.2.1.412 – DigiFunkPortable: Tastendrähte vorn an die Stifte
 
 - Axel 24.12.: Tastendrähte nicht wieder hinten am Zero löten. Anleitung: Stifte 29–40 stehen neben der

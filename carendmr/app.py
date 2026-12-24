@@ -103,7 +103,17 @@ def _build_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--portable",
         action="store_true",
-        help="DigiFunkPortable: Handgerät mit 3,5-Zoll-Touch (hochkant 320 × 480), Pi Zero 2 W",
+        help="DigiFunkPortable: portable Box mit 3,5-Zoll-Touch (quer 480 × 320) und 9 Tasten, Pi Zero 2 W",
+    )
+    parser.add_argument(
+        "--portable-drehen",
+        action="store_true",
+        help="DigiFunkPortable: Bild um 180° drehen (Drehung 90° ↔ 270°) und Testbild zeigen",
+    )
+    parser.add_argument(
+        "--portable-tasten-test",
+        action="store_true",
+        help="DigiFunkPortable: 9 Tasten und PTT prüfen (meldet je Druck Taste, GPIO, Aktion)",
     )
     parser.add_argument(
         "--portable-touch-test",
@@ -457,6 +467,12 @@ def run(argv: Sequence[str] | None = None) -> int:
     if args.box_onboarding:
         from carendmr.box.onboarding import run_onboarding_command
         return run_onboarding_command(project_root, force=args.force)
+    if args.portable_drehen:
+        from carendmr.portable.hardware import run_rotate
+        return run_rotate(project_root)
+    if args.portable_tasten_test:
+        from carendmr.portable.hardware import run_key_test
+        return run_key_test(project_root)
     if args.portable_touch_test:
         from carendmr.portable.hardware import run_touch_test
         return run_touch_test(project_root)

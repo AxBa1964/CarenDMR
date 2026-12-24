@@ -21,18 +21,23 @@ from carendmr.box.display.touch import (
 )
 
 from .config import TouchCalibration
-from .render import HEIGHT, WIDTH, key_at
+from .render import PANEL_H, PANEL_W, key_at, screen_point
 
 _log = logging.getLogger("carendmr.portable")
 
 
 class PressDecoder:
-    """evdev → ``on_press(x, y)`` beim Aufsetzen, ``on_release()`` beim Abheben."""
+    """evdev → ``on_press(x, y)`` beim Aufsetzen, ``on_release()`` beim Abheben.
+
+    Die Kalibrierung gilt für das hochkant eingestellte Display (320 × 480); ``rotation``
+    rechnet den Punkt ins Querbild um (wie ``render.to_panel``)."""
 
     def __init__(self, calibration: TouchCalibration, on_press: Callable[[float, float], None],
-                 on_release: Callable[[], None], *, width: int = WIDTH, height: int = HEIGHT,
+                 on_release: Callable[[], None], *, width: int = PANEL_W, height: int = PANEL_H,
+                 rotation: int = 90,
                  on_raw: Callable[[int, int], None] | None = None) -> None:
         self._cal = calibration
+        self._rotation = rotation
         self._on_raw = on_raw
         self._on_press, self._on_release = on_press, on_release
         self._w, self._h = width, height
@@ -61,7 +66,7 @@ class PressDecoder:
                 if self._on_raw is not None:
                     self._on_raw(self._x, self._y)
                 x, y = self._cal.to_pixels(self._x, self._y, self._w, self._h)
-                self._on_press(x, y)
+                self._on_press(*screen_point(x, y, self._rotation))
 
 
 class TouchKeys:
@@ -97,9 +102,11 @@ class PortableTouchReader:
                  target=None,
                  devices_file: Path = Path("/proc/bus/input/devices"),
                  input_dir: Path = Path("/dev/input"),
+                 rotation: int = 90,
                  on_raw: Callable[[int, int], None] | None = None) -> None:
         """``target`` (mit ``press(x, y)``/``release()``, z. B. ``PortableUi``) oder ``feed``."""
         self._cal = calibration
+        self._rotation = rotation
         self._on_raw = on_raw
         self.keys = target if target is not None else TouchKeys(feed)
         self._devices_file, self._input_dir = Path(devices_file), Path(input_dir)
@@ -137,7 +144,8 @@ class PortableTouchReader:
             raise RuntimeError("kein Touch-Gerät gefunden")
         path = self._input_dir / handler
         _log.info("Touch: %s, Kalibrierung %s", path, self._cal)
-        decoder = PressDecoder(self._cal, self.keys.press, self.keys.release, on_raw=self._on_raw)
+        decoder = PressDecoder(self._cal, self.keys.press, self.keys.release,
+                               rotation=self._rotation, on_raw=self._on_raw)
         with open(path, "rb", buffering=0) as handle:
             while not self._stop.is_set():
                 ready, _, _ = select.select([handle], [], [], 0.5)

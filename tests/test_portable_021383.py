@@ -1,4 +1,4 @@
-"""0.2.1.383: DigiFunkPortable – Anzeige hochkant 320 × 480, Touch mit Halten, nur PTT am GPIO."""
+"""0.2.1.383: DigiFunkPortable – Anzeige, Touch mit Halten, PTT am GPIO (seit 0.2.1.413 quer 480 × 320)."""
 from __future__ import annotations
 
 import json
@@ -31,11 +31,11 @@ def _status(**kw) -> DisplayStatus:
 
 def _inside(op) -> bool:
     if isinstance(op, Box):
-        return op.x >= 0 and op.y >= 0 and op.x + op.w <= 320 and op.y + op.h <= 480
-    return 0 <= op.x <= 320 and 0 <= op.y <= 480
+        return op.x >= 0 and op.y >= 0 and op.x + op.w <= 480 and op.y + op.h <= 320
+    return 0 <= op.x <= 480 and 0 <= op.y <= 320
 
 
-def test_layout_passt_hochkant_in_320x480_in_allen_zustaenden():
+def test_layout_passt_quer_in_480x320_in_allen_zustaenden():
     states = [
         _status(),
         _status(transmitting=True),
@@ -59,10 +59,10 @@ def test_zonen_ueberlappen_nicht_und_decken_alle_tasten_ab():
             assert apart, (a, b)
 
 
-def test_key_at_findet_ptt_unten_und_platz_1_links_oben():
-    assert render.key_at(160, 440) == PTT
+def test_key_at_findet_ptt_unten_rechts_und_plaetze_nebeneinander():
+    assert render.key_at(420, 290) == PTT
     assert render.key_at(30, render.HOT_Y + 10) == FAV[0]
-    assert render.key_at(300, render.HOT_Y + render.HOT_H + 20) == FAV[3]
+    assert render.key_at(450, render.HOT_Y + 10) == FAV[3]
     assert render.key_at(200, 10) is None          # Kopfzeile ist kein Knopf
 
 
@@ -71,9 +71,9 @@ def test_senden_zeigt_rotes_band_und_ptt_text():
     assert "SENDEN" in texts and "sendet" in texts
 
 
-def test_render_image_ist_hochkant():
+def test_render_image_ist_quer():
     image = render.render_image(_status(speaker=Speaker("DK7EE", "Axel")))
-    assert image.size == (320, 480)
+    assert image.size == (480, 320)
 
 
 def test_kalibrierung_quer_bildet_gemessene_ecken_ab():
@@ -106,13 +106,14 @@ def test_press_decoder_meldet_druecken_und_loslassen():
     dec.feed(EV_SYN, 0, 0)
     dec.feed(EV_KEY, BTN_TOUCH, 0)
     dec.feed(EV_SYN, 0, 0)
-    assert events == [("raw", 3860, 3710), ("press", 319, 479), ("release",)]
+    # Hochkant-Ecke unten rechts (319, 479) liegt quer (Drehung 90°) oben links.
+    assert events == [("raw", 3860, 3710), ("press", 0, 319), ("release",)]
 
 
 def test_touch_keys_halten_auf_ptt_gibt_druecken_und_loslassen():
     fed = []
     keys = TouchKeys(lambda k, p, t: fed.append((k, p)), clock=lambda: 1.0)
-    keys.press(160, 440)
+    keys.press(420, 290)
     keys.release()
     keys.press(160, 10)                   # kein Feld
     keys.release()
@@ -139,7 +140,7 @@ def test_ptt_auf_display_pin_wird_abgelehnt(tmp_path):
     assert load_portable_config(tmp_path) == PortableConfig()
 
 
-def test_button_source_belegt_nur_ptt_und_ueberlebt_fehlendes_gpio():
+def test_button_source_belegt_ptt_und_9_tasten_und_ueberlebt_fehlendes_gpio():
     seen = {}
 
     def fake(gpio_map, feed):
@@ -147,13 +148,14 @@ def test_button_source_belegt_nur_ptt_und_ueberlebt_fehlendes_gpio():
         return type("S", (), {"errors": [], "close": lambda self: None})()
 
     source = make_button_source(PortableConfig(), gpio_factory=fake)({"fav1": 17, "x": 25}, None)
-    assert seen == {PTT: 4} and source.errors == []
+    assert seen[PTT] == 4 and len(seen) == 10 and source.errors == []
+    assert seen["key:F1"] == 5 and seen["key:RIGHT"] == 21
 
     def broken(gpio_map, feed):
         raise ImportError("gpiozero fehlt")
 
     source = make_button_source(PortableConfig(), gpio_factory=broken)({}, None)
-    assert source.errors and source.errors[0][0] == PTT
+    assert source.errors and source.errors[0][0] == PTT and len(source.errors) == 10
     source.close()
 
 

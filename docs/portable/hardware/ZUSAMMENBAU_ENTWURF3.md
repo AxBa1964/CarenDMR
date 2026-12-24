@@ -152,10 +152,8 @@ Löst die PTT im Betrieb ohne Drücken aus: zusätzlich 10 kΩ von Stift 6 nach 
 4. Prüfen wie Stufe 4 in `VERDRAHTUNG_PORTABLE.md` (Schalter, Laden im Betrieb, `vcgencmd get_throttled`),
    dann Mikrofon-PTT und Papagei TG 9990.
 
-## Software – Stand 0.2.1.411
+## Software – Stand 0.2.1.413
 
-- **PTT über die Mikrofonbuchse geht schon:** Sie hängt an GPIO4 wie der bisherige Mikroschalter.
-- **Fehlt noch:** Querformat 480 × 320 (bisher hochkant 320 × 480, `rotate=0`) und die 9 Tasten
-  (bisher liest `carendmr/portable/hardware.py` nur die PTT). Belegung später frei einstellbar wie beim DigiFunk.
-  Eigener Schritt nach Axels „Jetzt umsetzen“. Bis dahin geht alles wie bisher über den Touch – das Bild steht
-  dann nur quer im Gehäuse.
+- **PTT über die Mikrofonbuchse:** GPIO4 wie der bisherige Mikroschalter.
+- **Querformat und 9 Tasten:** seit 0.2.1.413, Einrichtung, Drehen, Tasten-Test und Belegung in
+  `docs/portable/software/PORTABLE_EINRICHTUNG.md`, Abschnitt 7.

@@ -25,21 +25,65 @@ class _NoButtons:
         pass
 
 
-def make_button_source(config: PortableConfig, gpio_factory=None):
-    """Nur die PTT-Taste am GPIO (die Box-Belegung kollidiert mit dem Display).
+KEY_PREFIX = "key:"
 
-    Fehlt gpiozero/lgpio, läuft das Gerät trotzdem – PTT dann nur am Bildschirm."""
+
+class KeyRouter:
+    """Verteilt GPIO-Ereignisse: PTT an den Box-Controller, die 9 Tasten über ihre
+    Aktion (``key_actions``) an die Oberfläche (``PortableUi.key``).
+
+    Die Oberfläche entsteht erst mit der Anzeige; bis dahin gehen Controller-Aktionen
+    (Plätze, Lautstärke, PTT) direkt an den Controller."""
+
+    def __init__(self, config: PortableConfig) -> None:
+        self._actions = dict(config.key_actions)
+        self.feed_controller: Callable[[str, bool, float], None] | None = None
+        self.ui = None
+
+    def feed(self, name: str, pressed: bool, now: float) -> None:
+        if not name.startswith(KEY_PREFIX):
+            if self.feed_controller is not None:
+                self.feed_controller(name, pressed, now)
+            return
+        action = self._actions.get(name[len(KEY_PREFIX):], "none")
+        _log.info("Taste %s (%s) %s", name[len(KEY_PREFIX):], action, "gedrückt" if pressed else "los")
+        if action == "none":
+            return
+        if self.ui is not None:
+            self.ui.key(action, pressed)
+            return
+        from .ui import CONTROLLER_KEYS
+
+        key = CONTROLLER_KEYS.get(action)
+        if key is not None and self.feed_controller is not None:
+            self.feed_controller(key, pressed, now)
+
+
+def gpio_map(config: PortableConfig) -> dict[str, int]:
+    """PTT plus die 9 Tasten (``key:F1`` …) → GPIO."""
+    result = {PTT: config.ptt_gpio}
+    result.update({f"{KEY_PREFIX}{name}": pin for name, pin in config.key_gpios.items()})
+    return result
+
+
+def make_button_source(config: PortableConfig, gpio_factory=None, router: KeyRouter | None = None):
+    """PTT und die 9 Tasten der Front am GPIO (die Box-Belegung kollidiert mit dem Display).
+
+    Fehlt gpiozero/lgpio, läuft das Gerät trotzdem – Bedienung dann nur am Bildschirm."""
+    router = router or KeyRouter(config)
 
     def factory(_box_gpio_map: dict[str, int], feed: Callable[[str, bool, float], None]):
+        router.feed_controller = feed
+        pins = gpio_map(config)
         try:
             if gpio_factory is None:
                 from carendmr.box.keypad.gpio_source import GpioButtonSource as source
             else:
                 source = gpio_factory
-            return source({PTT: config.ptt_gpio}, feed)
+            return source(pins, router.feed)
         except Exception as error:
-            _log.warning("PTT-Taste GPIO%s nicht verfügbar: %s", config.ptt_gpio, error)
-            return _NoButtons([(PTT, config.ptt_gpio, str(error))])
+            _log.warning("Tasten am GPIO nicht verfügbar: %s", error)
+            return _NoButtons([(name, pin, str(error)) for name, pin in pins.items()])
     return factory
 
 
@@ -48,8 +92,9 @@ def no_vibration(_gpio_pin: int):
     return (lambda: None), (lambda: None)
 
 
-def make_status_display(config: PortableConfig, setting: AnnounceSetting | None = None):
-    """Anzeige 320 × 480 (hochkant) auf ``config.framebuffer`` plus Touch (gleiche Signatur wie die Box)."""
+def make_status_display(config: PortableConfig, setting: AnnounceSetting | None = None,
+                        router: KeyRouter | None = None):
+    """Anzeige 480 × 320 (quer, gedreht um ``config.rotation``) plus Touch (gleiche Signatur wie die Box)."""
 
     def start(project_root: Path, actions, controller=None) -> Callable[[str], None]:
         if os.environ.get("CARENDMR_BOX_DISPLAY", "").strip() == "0":
@@ -66,7 +111,7 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
         from carendmr.box.keypad.status_info import box_status
         from carendmr.box.talkgroup_names import TalkgroupNames
 
-        from .render import render_image, render_message
+        from .render import render_image, render_message, to_panel
         from .touch import PortableTouchReader
 
         names = TalkgroupNames(project_root)
@@ -85,6 +130,8 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
         if controller is not None:
             install_save_current(actions)
             ui = PortableUi(actions, controller.feed, announce=setting)
+            if router is not None:
+                router.ui = ui
 
         def collect():
             now = time.monotonic()
@@ -100,14 +147,15 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
             collect,
             framebuffer_factory=lambda: Framebuffer(device, Path("/sys/class/graphics") / device.name),
             connected=device.exists,
-            render=render_image,
+            render=lambda status, width, height: to_panel(render_image(status), config.rotation,
+                                                          width, height),
         )
         display.start()
-        _log.info("Anzeige: %s", device)
+        _log.info("Anzeige: %s, quer, Drehung %s°", device, config.rotation)
 
         touch = None
         if ui is not None and os.environ.get("CARENDMR_BOX_TOUCH", "").strip() != "0":
-            touch = PortableTouchReader(config.touch, target=ui)
+            touch = PortableTouchReader(config.touch, target=ui, rotation=config.rotation)
             touch.start()
 
         def stop(message: str = "") -> None:
@@ -116,8 +164,8 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
             display.close("")
             if message:
                 try:
-                    Framebuffer(device, Path("/sys/class/graphics") / device.name).show(
-                        render_message(STOP_MESSAGE))
+                    fb = Framebuffer(device, Path("/sys/class/graphics") / device.name)
+                    fb.show(to_panel(render_message(STOP_MESSAGE), config.rotation, fb.width, fb.height))
                 except Exception:
                     pass
         return stop
@@ -127,11 +175,12 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
 def portable_hardware(project_root: Path, config: PortableConfig | None = None) -> BoxHardware:
     config = config or load_portable_config(project_root)
     setting = AnnounceSetting(project_root, config.announcements)
+    router = KeyRouter(config)
     return BoxHardware(
-        button_source=make_button_source(config),
+        button_source=make_button_source(config, router=router),
         vibration=no_vibration,
         voice=make_voice_factory(setting),          # Ansagen schaltbar, Vorgabe aus
-        status_display=make_status_display(config, setting),
+        status_display=make_status_display(config, setting, router),
         on_started=start_connection_tones,          # Doppelpiep verbunden, tiefer Ton weg
         remote_maintenance=False,   # keine Fernwartung (Tailscale) im ersten Schritt
         self_update=False,          # Update-Weg der Box (box-stabil) gilt hier nicht
@@ -150,14 +199,15 @@ def _show_test_screen(config: PortableConfig, say: Callable[[str], None]) -> Non
         from carendmr.box.display.framebuffer import Framebuffer
         from carendmr.box.display.status import DisplayStatus, HotSlot
 
-        from .render import render_image
+        from .render import render_image, to_panel
 
         status = DisplayStatus(talkgroup=262, talkgroup_name="Touch-Test", ready=True,
                                clock=time.strftime("%H:%M"), volume_level=5,
                                hotlist=tuple(HotSlot(i) for i in range(1, 5)))
         device = config.device
-        Framebuffer(device, Path("/sys/class/graphics") / device.name).show(render_image(status))
-        say(f"Testbild auf {device} gezeichnet.")
+        fb = Framebuffer(device, Path("/sys/class/graphics") / device.name)
+        fb.show(to_panel(render_image(status), config.rotation, fb.width, fb.height))
+        say(f"Testbild auf {device} gezeichnet (quer, Drehung {config.rotation}°).")
     except Exception as error:
         say(f"Testbild nicht gezeichnet: {error}")
 
@@ -173,13 +223,13 @@ def run_touch_test(project_root: Path, *, say: Callable[[str], None] = print,
     config = load_portable_config(project_root)
     say(f"Touch-Test, Kalibrierung: {config.touch}")
     _show_test_screen(config, say)
-    say("Bitte die Felder auf dem Display antippen (z. B. 1, 4, −, ◯, PTT). Strg+C beendet.")
+    say("Bitte die Felder auf dem Display antippen (z. B. 1, 4, −, Stumm, PTT). Strg+C beendet.")
 
     def feed(key: str, pressed: bool, _now: float) -> None:
         if pressed:
             say(f"gedrückt: {key}")
 
-    reader = PortableTouchReader(config.touch, feed,
+    reader = PortableTouchReader(config.touch, feed, rotation=config.rotation,
                                  on_raw=lambda rx, ry: say(f"roh X={rx} Y={ry}"))
     original_press = reader.keys.press
 
@@ -195,4 +245,49 @@ def run_touch_test(project_root: Path, *, say: Callable[[str], None] = print,
         pass
     finally:
         reader.close()
+    return 0
+
+
+def run_rotate(project_root: Path, *, say: Callable[[str], None] = print) -> int:
+    """Querbild um 180° drehen (90° ↔ 270°), danach das Testbild zeigen."""
+    from .config import set_rotation
+
+    rotation = set_rotation(project_root)
+    say(f"Drehung jetzt {rotation}°. Gilt ab dem nächsten Start von --portable.")
+    _show_test_screen(load_portable_config(project_root), say)
+    return 0
+
+
+def run_key_test(project_root: Path, *, say: Callable[[str], None] = print,
+                 seconds: float | None = None, gpio_factory=None) -> int:
+    """Tasten prüfen: meldet je Druck Taste, GPIO und Aktion (Strg+C beendet)."""
+    import threading
+
+    config = load_portable_config(project_root)
+    pins = gpio_map(config)
+    say("Tasten-Test: " + ", ".join(f"{n.replace(KEY_PREFIX, '')}=GPIO{p}" for n, p in pins.items()))
+
+    def feed(name: str, pressed: bool, _now: float) -> None:
+        key = name.replace(KEY_PREFIX, "")
+        action = "senden" if name == PTT else config.key_actions.get(key, "none")
+        say(f"{key} (GPIO{pins.get(name, '?')}, {action}) {'gedrückt' if pressed else 'los'}")
+
+    try:
+        if gpio_factory is None:
+            from carendmr.box.keypad.gpio_source import GpioButtonSource as source
+        else:
+            source = gpio_factory
+        buttons = source(pins, feed)
+    except Exception as error:
+        say(f"GPIO nicht verfügbar: {error}")
+        return 1
+    for name, pin, error in getattr(buttons, "errors", []):
+        say(f"{name} GPIO{pin} nicht belegbar: {error}")
+    stop = threading.Event()
+    try:
+        stop.wait(seconds)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        buttons.close()
     return 0

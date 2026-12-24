@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM, DigiFunkPortable)
 
-Quelle für den Projektstand von CarenDMR. Stand: 24.12.2026, Version 0.2.1.412.
+Quelle für den Projektstand von CarenDMR. Stand: 24.12.2026, Version 0.2.1.413.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -97,7 +97,9 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
       – zuerst Schritt 0 (linke Tastenspalte gegen den Zero, ≈ 3 mm Überstand), Clips rasten?
       Offen: Lade-LEDs der IP5328P von außen nicht sichtbar. Später: Unterschale mit Hinterwand, Frontplatte und
       Deckel einzeln (Axel 24.12.), danach ggf. Pi 4.
-- [ ] **Software Querformat 480 × 320 und 9 Tasten (GPIO 5, 6, 12, 13, 19, 16, 26, 20, 21), frei belegbar** – nach „Jetzt umsetzen“.
+- [ ] **Pi-Test 0.2.1.413 (Nutzer):** Querformat (Drehung 90/270, `--portable-drehen`), Konsole `fbcon=rotate`,
+      Touch quer, 9 Tasten (`--portable-tasten-test`), Bedienung Menü/Listen mit Tasten
+      (`docs/portable/software/PORTABLE_EINRICHTUNG.md`, Abschnitt 7).
 
 ## Offene Entscheidungen
 
