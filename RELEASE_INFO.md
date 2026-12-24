@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.414
+# CarenDMR 0.2.1.415
+
+DigiFunkPortable: Ursache der klemmenden Tasten für die nächste Gehäusefassung vorgemerkt.
+
+Aus 0.2.1.414:
 
 DigiFunkPortable: Bilddrehung 270° als Vorgabe (passend zum Einbau), Konsole `fbcon=rotate:1`.
 

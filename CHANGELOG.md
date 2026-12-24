@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.2.1.415 – DigiFunkPortable: Ursache klemmende Tasten vorgemerkt
+
+- Axel 24.12.: Tasten bleiben gedrückt in der Blende. Ursache aus der Konstruktion: Kopf 3,3 mm in der Blende,
+  Hub 4,0 mm – der Kopf tritt hinten ganz aus und hakt beim Zurückfedern an der Hinterkante. Für die nächste
+  Gehäusefassung in `docs/offene-punkte.md` vorgemerkt (Kopf länger oder Hubbegrenzung, Fase hinten).
+
 ## 0.2.1.414 – DigiFunkPortable: Drehung 270° als Vorgabe
 
 - Foto Axel 24.12.: Die ungedrehte Konsole läuft im Gehäuse von unten nach oben. Daraus folgt Drehung
