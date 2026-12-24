@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.415
+# CarenDMR 0.2.1.416
+
+DigiFunkPortable: Tastenausschnitte in der Vorderschale 16,2 statt 15,2 mm (Kappen klemmten).
+
+Aus 0.2.1.415:
 
 DigiFunkPortable: Ursache der klemmenden Tasten für die nächste Gehäusefassung vorgemerkt.
 

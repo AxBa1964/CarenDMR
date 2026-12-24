@@ -103,3 +103,13 @@ def test_probe_feedback_values_0_2_1_410():
     assert p.LIP_GAP == 0.1
     assert g.KEY_OPEN_R - 1.0 >= 0.4 - 1e-9            # Kappenecke r 1,0 → überall 0,4 Luft
     assert g.passproben_corner_ok() if hasattr(g, "passproben_corner_ok") else p.corner_overlap() < 0.01
+
+
+def test_tastenausschnitt_16_2_0_2_1_416():
+    """Axel 24.12.: je Seite 0,5 mm mehr; Stege und Kappenunterteil bleiben ausreichend."""
+    g = _g()
+    k = g.K
+    assert k.SW_CUT == 16.2 and k.SW_OPENING == 15.2
+    assert k.SW_PITCH - k.SW_CUT >= 3.0                 # Steg
+    assert k.CAP_BODY > k.SW_CUT                        # Kappe kann vorn nicht durchrutschen
+    assert "rounded_opening(cx, cz, K.SW_CUT" in (Path(g.__file__)).read_text(encoding="utf-8")

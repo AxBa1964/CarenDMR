@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM, DigiFunkPortable)
 
-Quelle für den Projektstand von CarenDMR. Stand: 24.12.2026, Version 0.2.1.415.
+Quelle für den Projektstand von CarenDMR. Stand: 24.12.2026, Version 0.2.1.416.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -94,6 +94,7 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
       der Gateron fährt 4,0 mm → beim Drücken verlässt der Kopf die Öffnung ganz und hakt beim Zurückfedern an
       der scharfen Hinterkante. Abhilfe: Kopf länger als der Hub (≈ 5 mm) oder Hubbegrenzung, dazu Fase 45°
       ≈ 1 mm an der Rückseite jeder Öffnung. DigiFunk nutzt dieselben Maße – dort prüfen.
+      Erledigt 0.2.1.416: Ausschnitt 16,2 statt 15,2 (Axel); Vorderschale neu drucken und berichten.
 - [ ] **Strom IP5328P prüfen (Nutzer):** nach einmal Laden ohne Kabel starten? Schalter aus → nach 32 s
       schläft die IP5328P (Last < 300 mW): weckt Schalter-ein sie, oder braucht es den Taster? Ladekabel
       abziehen im Betrieb → startet der Zero neu (Datenblatt: Ausgang fällt kurz auf 0 V)?

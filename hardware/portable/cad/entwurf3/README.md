@@ -137,7 +137,7 @@ die H2S ohne Stützen. Die USB-C-Öffnung hat oben einen 45°-Giebel, waagerecht
 |---|---|---|
 | Display mit Zero | Rippen links/rechts/unten (0,3 Spiel), oben 2 Keile 45° an der Decke, unten 2 Dome + 2 Niederhalter (wie Probe 1) | 2 × M2,5 × 8 |
 | 9 Gateron | Tastenträger wie DigiFunk; unten auf einem Block verschraubt, oben in einer Nut an der Decke | 2 × M2,5 × 8 |
-| 9 Kappen | bündig in der Blende, Öffnung 15,2 (DigiFunk) | – |
+| 9 Kappen | bündig in der Blende, Ausschnitt 16,2 (seit 0.2.1.416 je Seite 0,5 mehr als DigiFunk 15,2, Kappen klemmten) | – |
 | RJ45-Platine | Ausschnitt 16,6 × 13,6, 2 Auflagen 5 mm, 4 Löcher (Probe 2) | 2–4 × M2,5 × 8 |
 | Lautsprecher | Tasche 0,5 Luft mit Kabelöffnung 12 mm an beiden Seiten ohne Lasche, Dome außerhalb des Körpers, Mitte 37,0 (Probe 3) | 2 × M2 |
 | Verteiler +5 V / GND, PAM8302 | Taschen vorn an der Trennwand (0,3 Spiel, ggf. Tropfen Heißkleber) | – |

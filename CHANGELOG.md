@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.416 – DigiFunkPortable: Tastenausschnitte 0,5 mm größer
+
+- Axel 24.12.: Kappen klemmen, Ausschnitt in der Frontplatte je Seite 0,5 mm größer – 16,2 statt 15,2 mm
+  (`SW_CUT` in `kloetzchen.py`), Lage der Tasten unverändert. Luft am Kappenkopf jetzt 0,9 mm je Seite, Stege
+  zwischen den Tasten 3,3 mm. Die Kappe hält weiter am Gateron; vorn rutscht sie nicht heraus, weil ihr
+  Unterteil bis 18 mm breit wird. Nur die Vorderschale ist neu.
+
 ## 0.2.1.415 – DigiFunkPortable: Ursache klemmende Tasten vorgemerkt
 
 - Axel 24.12.: Tasten bleiben gedrückt in der Blende. Ursache aus der Konstruktion: Kopf 3,3 mm in der Blende,

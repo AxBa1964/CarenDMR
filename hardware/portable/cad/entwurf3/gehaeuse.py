@@ -232,8 +232,7 @@ def front_shell():
         cut.append(rod((x, FRONT + 0.8, z), "y", dback - FRONT, P.SCREW_PILOT))
     # ---- Tasten: Öffnungen, Block unten (2 Schrauben), Nut oben
     for cx, cz in _cap_centres():
-        o = K.SW_OPENING / 2
-        cut.append(rounded_opening(cx, cz, K.SW_OPENING, KEY_OPEN_R))
+        cut.append(rounded_opening(cx, cz, K.SW_CUT, KEY_OPEN_R))
     plate_y = carrier[2]
     kx0, kx1 = carrier[0] + 1.9, carrier[1] - 1.9
     caps_z0 = min(c[1] for c in _cap_centres()) - K.CAP_BODY / 2
