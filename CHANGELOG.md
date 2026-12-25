@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.1.421 – DigiFunkPortable: Internet-Automatik WLAN ↔ LTE
+
+- Axel 25.12. („Jetzt umsetzen“): Ist ein gespeichertes WLAN da, läuft alles darüber; fällt es weg,
+  übernimmt LTE; kommt es zurück, geht es wieder darüber. Bisher gab es für LTE nichts im Programm
+  (am 20.12. lief PPP nur von Hand), deshalb übernahm LTE unterwegs nicht.
+- Neu `packaging/install_portable_internet.sh` (sudo, mit `--pruefen`, `--entfernen`, `--apn`): Dienst
+  `carendmr-lte` (pppd über `/dev/serial0`, `persist`, eigene Dateien `peers/chatscripts/carendmr-lte`),
+  Internetweg LTE mit Metrik 900 (WLAN 600 hat Vorrang), DNS passend zum aktiven Weg über
+  `/usr/local/sbin/carendmr-dns` (NetworkManager `dns=none`). WLAN-Verbindungen bleiben unverändert,
+  NetworkManager wird nicht neu gestartet (SSH bleibt).
+- `carendmr/portable/internet.py`: zeigt oben links neben der Uhr WLAN/LTE/offline und verbindet DMR bei
+  einem Wegwechsel neu (UDP-Kanal hängt an der alten Absenderadresse), nie während des Sendens.
+- Doku `docs/portable/software/PORTABLE_EINRICHTUNG.md` Abschnitt 9. Tests:
+  `tests/test_portable_internet_021421.py`. Am Gerät noch nicht getestet.
+
 ## 0.2.1.420 – DigiFunkPortable: ohne PTT-Feld, Lautstärkewert, leise Töne wirklich leiser
 
 - Axel 25.12. („Jetzt umsetzen“): PTT-Feld vom Bildschirm entfernt (gesendet wird mit der Sprechtaste am

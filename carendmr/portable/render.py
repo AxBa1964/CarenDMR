@@ -49,6 +49,7 @@ CONTROL_LABELS = {ENTRY_KEY: "TG eingeben", HEARD_KEY: "Zuletzt gehört"}
 ENTRY_W = (INNER_W - GAP) // 2
 BROWSE_KEY = "browse"                                 # Band beim Blättern: Tippen = verbinden
 BROWSE_ZONE = Box(PAD, BAND_Y, INNER_W, BAND_H, BLUE)
+INTERNET_COLORS = {"WLAN": GREEN, "LTE": TEXT, "offline": RED}   # Kopfzeile (0.2.1.421)
 
 
 def _row(keys, y: int, h: int) -> list[tuple[str, Box]]:
@@ -91,10 +92,11 @@ def key_at(x: float, y: float, width: int = WIDTH, height: int = HEIGHT) -> str 
 
 
 def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT,
-           browse: tuple | None = None) -> list:
+           browse: tuple | None = None, internet: str = "") -> list:
     """Liste aus Box/Text in Zeichenreihenfolge.
 
-    ``browse`` = (Talkgroup, Name) des gerade geblätterten Favoriten oder None."""
+    ``browse`` = (Talkgroup, Name) des gerade geblätterten Favoriten oder None.
+    ``internet`` = „WLAN“, „LTE“ oder „offline“ (links neben der Uhr, 0.2.1.421)."""
     ops: list = [Box(0, 0, WIDTH, HEIGHT, BACKGROUND)]
     zone = dict(zones())
     mid = WIDTH // 2
@@ -108,6 +110,8 @@ def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT,
     ops.append(Text(PAD + 58, 9, state.replace("…", "..."), 14, color, True))
     menu = MENU_ZONE
     ops.append(Text(menu.x - 8, 8, status.clock, 16, MUTED_TEXT, False, "ra"))
+    if internet:
+        ops.append(Text(menu.x - 62, 10, internet, 13, INTERNET_COLORS.get(internet, MUTED_TEXT), True, "ra"))
     ops.append(Box(menu.x, menu.y, menu.w, menu.h, BLUE))
     ops.append(Text(menu.x + menu.w // 2, menu.y + menu.h // 2, "Menü", 15, TEXT, True, "mm"))
 
@@ -179,6 +183,7 @@ def render_image(status, width: int = WIDTH, height: int = HEIGHT):
 
     ops = None
     browse = None
+    internet = ""
     if isinstance(status, tuple):
         status, view = status
         if view.page != "main":
@@ -186,8 +191,9 @@ def render_image(status, width: int = WIDTH, height: int = HEIGHT):
 
             ops = page_layout(view, status.clock)
         browse = view.browse
+        internet = view.internet
     if ops is None:
-        ops = layout(status, browse=browse)
+        ops = layout(status, browse=browse, internet=internet)
     image = Image.new("RGB", (WIDTH, HEIGHT), BACKGROUND)
     draw = ImageDraw.Draw(image)
     for op in ops:

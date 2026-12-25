@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.420
+# CarenDMR 0.2.1.421
+
+DigiFunkPortable: Internet-Automatik – WLAN hat Vorrang, LTE übernimmt, Anzeige WLAN/LTE oben.
+
+Aus 0.2.1.420:
 
 DigiFunkPortable: ohne PTT-Feld, Lautstärkewert in den Einstellungen, Töne bei „Leise“ halb so laut.
 

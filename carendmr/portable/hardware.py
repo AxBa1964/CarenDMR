@@ -127,11 +127,19 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
         from .settings import PortableSettings
         from .ui import PortableUi, install_save_current
 
+        from .internet import InternetWatch, reconnect_dmr
+
+        # WLAN/LTE: Weg anzeigen, bei einem Wechsel DMR neu verbinden (0.2.1.421)
+        internet = InternetWatch(reconnect_dmr(actions))
+        if os.environ.get("CARENDMR_PORTABLE_INTERNET", "").strip() != "0":
+            internet.start()
+
         ui = None
         if controller is not None:
             install_save_current(actions)
             ui = PortableUi(actions, controller.feed, announce=setting,
-                            settings=PortableSettings(actions, announce=setting, tones=tones))
+                            settings=PortableSettings(actions, announce=setting, tones=tones),
+                            internet=lambda: internet.path)
             if router is not None:
                 router.ui = ui
 
@@ -161,6 +169,7 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
             touch.start()
 
         def stop(message: str = "") -> None:
+            internet.close()
             if touch is not None:
                 touch.close()
             display.close("")

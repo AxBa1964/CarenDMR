@@ -59,6 +59,7 @@ class UiView:
     browse: tuple | None = None      # (TG, Name) beim Blättern auf der Betriebsseite
     settings: tuple = ()             # (Schlüssel, Wert, hervorgehoben) je Einstellungszeile
     confirm_shutdown: bool = False   # „Ausschalten“ einmal getippt – nochmal = aus
+    internet: str = ""               # „WLAN“, „LTE“, „offline“ oder leer (0.2.1.421)
 
 
 def _grid(keys_rows, top: int, bottom: int, left: int = PAD, width: int = INNER_W):

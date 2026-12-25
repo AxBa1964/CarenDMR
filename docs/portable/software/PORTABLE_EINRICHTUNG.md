@@ -168,7 +168,7 @@ wird gar keine Stimme geladen. Statt Ansagen gibt es Töne (0.2.1.400, Stärke s
 
 Ein Talkgroup-Wechsel piept nicht. Log: `logs/box_keypad.log`.
 
-Noch offen: LTE (A7670E über UART). Autostart: Abschnitt 8.
+LTE und WLAN: Abschnitt 9. Autostart: Abschnitt 8.
 
 ## 7. Querformat und 9 Tasten (0.2.1.413, portable Box)
 
@@ -272,3 +272,53 @@ Autostart ganz abschalten:
 ```bash
 sudo systemctl disable --now carendmr-portable
 ```
+
+## 9. Internet: WLAN und LTE (0.2.1.421)
+
+Prinzip: Ist ein gespeichertes WLAN da, läuft alles darüber. Fällt es weg, übernimmt LTE (A7670E an
+`/dev/serial0`). Kommt das WLAN zurück, geht es wieder darüber. Oben in der Anzeige steht links neben der
+Uhr, welcher Weg gerade gilt: **WLAN** (grün), **LTE** (weiß) oder **offline** (rot). Beim Wechsel
+verbindet das Gerät DMR selbst neu (kurze Unterbrechung, kein Ton nötig).
+
+So funktioniert es: Der Dienst `carendmr-lte` hält die LTE-Verbindung (pppd) ständig offen und trägt sie
+mit Metrik 900 als Internetweg ein. Das WLAN hat bei NetworkManager Metrik 600 und damit Vorrang. Die
+WLAN-Verbindungen selbst werden nicht verändert, SSH über WLAN bleibt also erreichbar. Die Handdateien
+`/etc/ppp/peers/lte` und `/etc/chatscripts/lte` vom 20.12. bleiben liegen, werden aber nicht mehr benutzt.
+
+Voraussetzung: SIM ohne PIN, serielle Konsole aus (raspi-config → Interface Options → Serial Port:
+Login-Shell **nein**, Schnittstelle **ja**), in `config.txt` `enable_uart=1` und `dtoverlay=disable-bt`.
+
+Einrichten (zu Hause, im WLAN):
+
+```bash
+cd ~/CarenDMR
+git pull
+sudo bash packaging/install_portable_internet.sh
+```
+
+Anderer Anbieter als Telekom/congstar: APN mitgeben, z. B. `--apn web.vodafone.de`:
+
+```bash
+cd ~/CarenDMR
+sudo bash packaging/install_portable_internet.sh --apn web.vodafone.de
+```
+
+Prüfen (ändert nichts; zeigt Dienst, Wege, DNS und die letzten LTE-Meldungen):
+
+```bash
+cd ~/CarenDMR
+sudo bash packaging/install_portable_internet.sh --pruefen
+```
+
+Test: WLAN am Router oder Handy-Hotspot abschalten. Nach einigen Sekunden steht oben **LTE** und DMR ist
+wieder verbunden. WLAN wieder an: oben steht **WLAN**.
+
+Alles zurück auf den Stand vorher:
+
+```bash
+cd ~/CarenDMR
+sudo bash packaging/install_portable_internet.sh --entfernen
+```
+
+Wählt LTE nicht ein, stehen die Gründe in `journalctl -u carendmr-lte -n 50`. Häufig: Modul nicht
+eingeschaltet (Taste PWRKEY auf der LTE-Platine), Antenne, SIM-PIN noch aktiv.

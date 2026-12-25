@@ -69,10 +69,11 @@ class PortableUi:
     def __init__(self, actions, feed: Callable[[str, bool, float], None], *,
                  clock: Callable[[], float] = time.monotonic,
                  run: Callable[[Callable[[], None]], None] | None = None,
-                 announce=None, settings=None) -> None:
+                 announce=None, settings=None, internet: Callable[[], str] | None = None) -> None:
         self._actions = actions
         self._announce = announce          # AnnounceSetting (Ansagen ein/aus) oder None
         self._settings = settings          # PortableSettings oder None
+        self._internet = internet          # liefert „WLAN“/„LTE“/„offline“ (0.2.1.421)
         self._browse: int | None = None    # Index des geblätterten Favoriten
         self._browse_until = 0.0
         self._confirm_until = 0.0
@@ -136,7 +137,8 @@ class PortableUi:
                 channel = self._browsed()
                 browse = None if channel is None else (
                     channel.talkgroup, (getattr(channel, "name", "") or "").strip())
-                return UiView(MAIN, announce=announce, browse=browse)
+                internet = self._internet() if self._internet is not None else ""
+                return UiView(MAIN, announce=announce, browse=browse, internet=internet)
             if self.page == SETTINGS:
                 values = self._settings.values() if self._settings is not None else ()
                 return UiView(SETTINGS, announce=announce, settings=values)
