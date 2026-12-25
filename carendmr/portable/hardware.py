@@ -202,7 +202,7 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
 def portable_hardware(project_root: Path, config: PortableConfig | None = None,
                       exit_request: "ExitRequest | None" = None) -> BoxHardware:
     config = config or load_portable_config(project_root)
-    setting = AnnounceSetting(project_root, config.announcements)
+    setting = AnnounceSetting(project_root, config.announcements, config.announce_level)
     tones = ToneSetting(project_root, config.tones)
     router = KeyRouter(config)
     exit_request = exit_request or ExitRequest()

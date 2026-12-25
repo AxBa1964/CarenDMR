@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.2.1.425 – DigiFunkPortable: Ansagen Aus / Wesentlich / Alles
+
+- Axel 25.12.: Einstellungen → Klang → Ansagen schaltet reihum Aus (Vorgabe) → Wesentlich → Alles.
+  „Wesentlich“ spricht nur Verbindung zur TG („bereit“, „verbinde“, „wieder verbunden“) und Fehler
+  (Internet/WLAN, BrandMeister-Server, „nicht möglich“); Lautstärke, Plätze, Blättern, wer spricht usw.
+  schweigen (`sound.is_essential`).
+- Gespeichert als `announce_level` in `portable.local.json`; `announcements` (ein/aus) bleibt, ein alter
+  Stand mit `true` gilt als „Alles“. Box unverändert.
+- Tests: `tests/test_portable_ansagestufen_021425.py`, angepasste Ansagen-Tests. Am Gerät noch nicht getestet.
+
 ## 0.2.1.424 – DigiFunkPortable: LTE-Seite mit Internet-Modus
 
 - Axel 25.12.: Einstellungen → Verbindung → „LTE …“ zeigt Zustand (verbunden mit IP, wählt ein, aus),

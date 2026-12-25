@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM, DigiFunkPortable)
 
-Quelle für den Projektstand von CarenDMR. Stand: 25.12.2026, Version 0.2.1.424.
+Quelle für den Projektstand von CarenDMR. Stand: 25.12.2026, Version 0.2.1.425.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -92,8 +92,8 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
       (vorher `install_portable_service.sh` erneut für die reboot-/nmcli-Regel; Abschnitt 10).
       0.2.1.423: WLAN suchen, Kennwort tippen, speichern, Rangfolge, löschen (Abschnitt 11).
       0.2.1.424: LTE-Seite, Modus Automatisch/Nur WLAN/Nur LTE (Abschnitt 12, Internet-Skript erneut ausführen).
-- [ ] **Plan Axel 25.12. (freigegeben, Schritt für Schritt):** Seite Funkbetrieb; Ansagen „Alles / Nur Wesentliches / Aus“ (wesentlich = TG verbunden
-      und bereit, Fehler WLAN/BrandMeister); danach Sendezeit-Vorwarnung, Serverwechsel, Systeminfo, Display aus,
+      0.2.1.425: Ansagen Aus/Wesentlich/Alles (Klang).
+- [ ] **Plan Axel 25.12. (freigegeben, Schritt für Schritt):** Seite Funkbetrieb mit Sendezeit-Vorwarnung, Serverwechsel, Systeminfo, Display aus,
       F1–F4 frei belegbar. Nicht fürs Portable: Logbuch, Runden, Funkfreunde, Spektrum, Mitschnitte,
       Sprachassistent, Web-Verwaltung, Bluetooth (UART gehört dem LTE).
 - [ ] **Pi-Test 0.2.1.419 (Nutzer):** neue Bedienung – ◀/▶ blättern, OK verbindet (8 s), unten „TG eingeben“

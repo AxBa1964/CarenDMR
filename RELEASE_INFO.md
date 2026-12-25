@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.424
+# CarenDMR 0.2.1.425
+
+DigiFunkPortable: Ansagen in drei Stufen Aus / Wesentlich / Alles.
+
+Aus 0.2.1.424:
 
 DigiFunkPortable: LTE-Seite mit Internet-Modus Automatisch / Nur WLAN / Nur LTE.
 

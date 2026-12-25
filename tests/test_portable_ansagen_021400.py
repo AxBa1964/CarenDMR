@@ -39,7 +39,8 @@ def test_umschalten_speichert_und_behaelt_andere_eintraege(tmp_path):
     setting = AnnounceSetting(tmp_path, False)
     assert setting.toggle() is True
     data = json.loads(path.read_text(encoding="utf-8"))
-    assert data == {"ptt_gpio": 5, "touch": {"x_min": 100}, "announcements": True}
+    assert data == {"ptt_gpio": 5, "touch": {"x_min": 100}, "announcements": True,
+                    "announce_level": "alles"}                      # Stufe seit 0.2.1.425
     assert load_portable_config(tmp_path).announcements is True
     setting.toggle()
     assert load_portable_config(tmp_path).announcements is False
@@ -48,7 +49,7 @@ def test_umschalten_speichert_und_behaelt_andere_eintraege(tmp_path):
 def test_umschalten_legt_datei_an(tmp_path):
     AnnounceSetting(tmp_path).set(True)
     assert json.loads((tmp_path / "config" / "portable.local.json").read_text("utf-8")) == {
-        "announcements": True}
+        "announcements": True, "announce_level": "alles"}
 
 
 def test_stimme_schweigt_und_laedt_nichts_wenn_aus(tmp_path):
@@ -82,7 +83,7 @@ def test_ansagen_schalter_auf_der_einstellungsseite(tmp_path):
     assert dict((k, t) for k, t, _ in ui.view().settings)["announce"] == "Aus"
     ui.press(box.x + box.w / 2, box.y + box.h / 2)
     assert setting.enabled is True and ui.page == pages.SOUND
-    assert dict((k, t) for k, t, _ in ui.view().settings)["announce"] == "Ein"
+    assert dict((k, t) for k, t, _ in ui.view().settings)["announce"] == "Wesentlich"   # 0.2.1.425: Aus → Wesentlich → Alles
 
 
 def test_menue_passt_auf_den_bildschirm():

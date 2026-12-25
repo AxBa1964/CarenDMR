@@ -8,6 +8,10 @@ Das Handgerät ist für Sehende: Sprachansagen sind standardmäßig AUS (Wunsch 
   nach einem Abriss wieder verbunden),
 - tiefer Ton, wenn sie abreißt (Funkzustand ERROR, wie der Box-Verbindungswächter).
 
+Seit 0.2.1.425 (Axel 25.12.2026) drei Stufen: **Aus** (Vorgabe), **Wesentlich** (nur „TG … bereit“ bzw.
+„verbinde“ und Fehler wie WLAN/Internet weg, BrandMeister antwortet nicht) und **Alles** (wie die Box).
+Gespeichert unter ``announce_level``; ``announcements`` (ein/aus) bleibt für ältere Stände erhalten.
+
 Ein gewollter Talkgroup-Wechsel löst keinen Ton aus. Die Box (``carendmr/box``) bleibt
 unverändert: Die Stimme kommt über ``BoxHardware.voice``, die Töne über ``on_started``.
 """
@@ -27,30 +31,62 @@ CHECK_INTERVAL = 1.0            # Sekunden zwischen zwei Blicken auf die Verbind
 TONE_RATE = 48000
 
 
-class AnnounceSetting:
-    """Ansagen ein/aus – liest beim Start, speichert beim Umschalten."""
+ANNOUNCE_LEVELS = ("aus", "wesentlich", "alles")
+ANNOUNCE_LABELS = {"aus": "Aus", "wesentlich": "Wesentlich", "alles": "Alles"}
 
-    def __init__(self, project_root: Path, enabled: bool = False) -> None:
+# „Wesentlich“: Verbindung zur TG und Fehler. Alles andere (Lautstärke, Plätze, Blättern, wer spricht,
+# Ziffern der TG-Eingabe, AGC …) schweigt.
+_ESSENTIAL = ("bereit", "verbinde", "verbunden", "verbindung", "internet", "wlan", "brandmeister",
+              "server", "nicht möglich", "abgelehnt", "fehl", "gestört", "herunter")
+
+
+def is_essential(text: str) -> bool:
+    low = str(text or "").lower()
+    return any(word in low for word in _ESSENTIAL)
+
+
+class AnnounceSetting:
+    """Ansagen aus/wesentlich/alles – liest beim Start, speichert beim Umschalten."""
+
+    def __init__(self, project_root: Path, enabled: bool = False, level: str | None = None) -> None:
         self._path = Path(project_root) / "config" / CONFIG_FILE
-        self._enabled = bool(enabled)
+        self._level = level if level in ANNOUNCE_LEVELS else ("alles" if enabled else "aus")
         self._lock = threading.Lock()
 
     @property
     def enabled(self) -> bool:
-        return self._enabled
+        return self._level != "aus"
+
+    @property
+    def level(self) -> str:
+        return self._level
+
+    def allows(self, text: str) -> bool:
+        return self._level == "alles" or (self._level == "wesentlich" and is_essential(text))
 
     def set(self, enabled: bool) -> None:
+        self.set_level("alles" if enabled else "aus")
+
+    def set_level(self, level: str) -> None:
+        if level not in ANNOUNCE_LEVELS:
+            return
         with self._lock:
-            self._enabled = bool(enabled)
+            self._level = level
             self._save()
-        _log.info("Ansagen: %s", "ein" if self._enabled else "aus")
+        _log.info("Ansagen: %s", level)
 
     def toggle(self) -> bool:
-        self.set(not self._enabled)
-        return self._enabled
+        self.set(not self.enabled)
+        return self.enabled
+
+    def cycle(self) -> str:
+        """Aus → Wesentlich → Alles → Aus (Einstellungen → Klang)."""
+        self.set_level(ANNOUNCE_LEVELS[(ANNOUNCE_LEVELS.index(self._level) + 1) % len(ANNOUNCE_LEVELS)])
+        return self._level
 
     def _save(self) -> None:
-        save_key(self._path, "announcements", self._enabled)
+        save_key(self._path, "announcements", self.enabled)
+        save_key(self._path, "announce_level", self._level)
 
 
 def save_key(path: Path, key: str, value) -> None:
@@ -117,8 +153,9 @@ class SwitchableVoice:
         self._lock = threading.Lock()
 
     def speak(self, text: str, stop: threading.Event) -> None:
-        if not self._setting.enabled:
-            _log.info("Ansage (aus): %s", text)
+        allows = getattr(self._setting, "allows", None)
+        if not (allows(text) if callable(allows) else self._setting.enabled):
+            _log.info("Ansage (%s): %s", getattr(self._setting, "level", "aus"), text)
             return
         with self._lock:
             if self._voice is None:

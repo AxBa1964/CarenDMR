@@ -101,6 +101,7 @@ class PortableConfig:
     ptt_gpio: int = DEFAULT_PTT_GPIO
     touch: TouchCalibration = field(default_factory=TouchCalibration)
     announcements: bool = False     # Sprachansagen (Vorgabe aus, 0.2.1.400) – sonst nur Töne
+    announce_level: str = "aus"     # aus / wesentlich / alles (0.2.1.425); fehlt → aus „announcements“
     rotation: int = DEFAULT_ROTATION   # Querbild um 90° oder 270° aufs Display drehen (0.2.1.413)
     key_gpios: dict = field(default_factory=lambda: dict(DEFAULT_KEY_GPIOS))
     key_actions: dict = field(default_factory=lambda: dict(DEFAULT_KEY_ACTIONS))
@@ -153,6 +154,9 @@ def load_portable_config(project_root: Path) -> PortableConfig:
             invert_y=bool(raw.get("invert_y", touch.invert_y)),
         )
     announcements = data.get("announcements", config.announcements) is True
+    announce_level = str(data.get("announce_level", "")).strip().lower()
+    if announce_level not in ("aus", "wesentlich", "alles"):
+        announce_level = "alles" if announcements else "aus"
     rotation = _int(data.get("rotation"), DEFAULT_ROTATION)
     if rotation not in (90, 270):
         _log.warning("rotation %s ungültig (90 oder 270) – %s gilt", rotation, DEFAULT_ROTATION)
@@ -162,7 +166,8 @@ def load_portable_config(project_root: Path) -> PortableConfig:
         _log.warning("tones %s unbekannt (leise, laut, aus) – leise gilt", tones)
         tones = "leise"
     return PortableConfig(framebuffer=framebuffer, ptt_gpio=ptt, touch=touch,
-                          announcements=announcements, rotation=rotation, tones=tones,
+                          announcements=announcements, announce_level=announce_level,
+                          rotation=rotation, tones=tones,
                           key_gpios=_key_gpios(data.get("key_gpios"), ptt),
                           key_actions=_key_actions(data.get("key_actions")))
 

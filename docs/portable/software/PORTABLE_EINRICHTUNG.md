@@ -329,7 +329,7 @@ Menü → **Einstellungen** ist ein Untermenü (F1–F3 wählen, OK geht eine Eb
 
 | Kachel | Inhalt |
 |---|---|
-| Klang | Mikrofon (dB), Lautstärke, AGC, Töne, Ansagen |
+| Klang | Mikrofon (dB), Lautstärke, AGC, Töne, Ansagen (Aus / Wesentlich / Alles, seit 0.2.1.425) |
 | Verbindung | Internet über (WLAN/LTE/offline), aktives WLAN mit IP, LTE-Zustand |
 | System | Version, Stand; Update suchen, Einspielen, App neu starten, Gerät neu starten |
 
@@ -371,3 +371,7 @@ Der Modus bleibt nach einem Neustart erhalten. Die Rechte dafür richtet
 `install_portable_internet.sh` ein (Abschnitt 9, nach dem Update einmal erneut ausführen). Empfangsstärke
 und Anbieter gehen nicht, solange LTE verbunden ist (das Modul hat nur die eine serielle Leitung). Den APN
 ändert `install_portable_internet.sh --apn …`.
+
+Ansagen (0.2.1.425): **Aus** (Vorgabe) spricht nie, **Wesentlich** nur „TG … bereit“ bzw. „verbinde“ und
+Fehler (Internet/WLAN weg, BrandMeister antwortet nicht), **Alles** spricht wie die Box (Lautstärke,
+Plätze, wer spricht …). Antippen schaltet reihum.

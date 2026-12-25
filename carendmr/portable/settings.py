@@ -54,11 +54,13 @@ class PortableSettings:
             vol_text = "?"
         agc = bool(getattr(self._actions.operation, "agc_enabled", False))
         tones = getattr(self._tones, "level", "leise")
-        announce = bool(getattr(self._announce, "enabled", False))
+        from .sound import ANNOUNCE_LABELS
+
+        level = getattr(self._announce, "level", "aus")
         return (("mic", mic_text, False), ("vol", vol_text, False),
                 ("agc", "Ein" if agc else "Aus", agc),
                 ("tones", TONE_LABELS.get(tones, tones), tones != "aus"),
-                ("announce", "Ein" if announce else "Aus", announce))
+                ("announce", ANNOUNCE_LABELS.get(level, level), level != "aus"))
 
     # ----------------------------------------------------------- Ändern
     def change(self, key: str, step: int = 0) -> None:
@@ -71,7 +73,8 @@ class PortableSettings:
         elif key == "tones" and self._tones is not None:
             self._tones.cycle()
         elif key == "announce" and self._announce is not None:
-            self._announce.toggle()
+            cycle = getattr(self._announce, "cycle", None)
+            cycle() if callable(cycle) else self._announce.toggle()
 
     def _change_mic(self, step: int) -> None:
         audio = self._audio()
