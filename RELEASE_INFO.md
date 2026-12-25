@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.422
+# CarenDMR 0.2.1.423
+
+DigiFunkPortable: WLAN am Gerät suchen, verbinden, speichern (Bildschirmtastatur).
+
+Aus 0.2.1.422:
 
 DigiFunkPortable: Einstellungen als Untermenü (Klang, Verbindung, System), Update am Display.
 

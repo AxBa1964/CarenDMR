@@ -17,7 +17,7 @@ def test_einrichtung_nur_poweroff_und_eigener_dienst():
     text = (PKG / "install_portable_service.sh").read_text(encoding="utf-8")
     assert "carendmr-portable.service" in text and "systemctl enable carendmr-portable.service" in text
     assert "NOPASSWD: ${SYSTEMCTL} poweroff" in text
-    assert "nmcli" not in text and "tailscale" not in text
+    assert "nmcli connection" not in text and "tailscale" not in text   # nmcli nur in sudoers (0.2.1.423)
 
 
 def test_box_dienst_unveraendert_und_anleitung():

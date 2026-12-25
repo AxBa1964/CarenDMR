@@ -342,3 +342,16 @@ zweites Tippen. Damit der Geräte-Neustart ohne Kennwort geht, den Autostart ein
 cd ~/CarenDMR
 sudo bash packaging/install_portable_service.sh
 ```
+
+## 11. WLAN am Gerät (0.2.1.423)
+
+Einstellungen → Verbindung → **WLAN …** zeigt die gespeicherten Netze in ihrer Rangfolge (oben =
+bevorzugt, grün = verbunden). Ein Netz antippen (oder F1–F4): Verbinden, Nach oben, Nach unten,
+Löschen (zweimal tippen). **Suchen** zeigt die Netze in Reichweite: ein gespeichertes verbindet sofort,
+bei einem neuen kommt die Bildschirmtastatur fürs Kennwort (ABC = groß, #+= = Sonderzeichen, ◀ löscht,
+OK = weiter), danach „speichern als“ Zuhause, Handy, OV oder Sonstiges (bestimmt Name und Rang).
+Gespeichert wird nur, wenn die Testverbindung klappt. Firmen-WLAN (802.1X) geht nicht.
+
+Achtung: Verbinden mit einem anderen Netz trennt eine laufende SSH-Sitzung über das alte WLAN.
+Damit der Dienst nmcli ohne Kennwort aufrufen darf, den Autostart einmal neu einrichten
+(Abschnitt 10, `install_portable_service.sh`). Ob es ohne diese Regel geht (polkit), ist ungeprüft.

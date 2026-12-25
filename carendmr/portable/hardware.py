@@ -93,6 +93,14 @@ def no_vibration(_gpio_pin: int):
     return (lambda: None), (lambda: None)
 
 
+def _portable_wifi():
+    """WLAN-Seiten nur, wenn NetworkManager (nmcli) da ist (0.2.1.423)."""
+    from .wifi import PortableWifi
+
+    wifi = PortableWifi()
+    return wifi if wifi._wifi.available() else None
+
+
 def make_status_display(config: PortableConfig, setting: AnnounceSetting | None = None,
                         router: KeyRouter | None = None, tones: ToneSetting | None = None,
                         exit_request=None):
@@ -144,7 +152,8 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
                             settings=PortableSettings(actions, announce=setting, tones=tones),
                             internet=lambda: internet.path,
                             connection=ConnectionInfo(internet),
-                            system=PortableSystem(project_root, exit_request))
+                            system=PortableSystem(project_root, exit_request),
+                            wifi=_portable_wifi())
             if router is not None:
                 router.ui = ui
 

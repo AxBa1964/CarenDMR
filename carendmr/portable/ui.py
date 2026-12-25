@@ -20,6 +20,10 @@ Weg der Box ``actions.shutdown`` – im Dienst also sauber herunterfahren).
 Seit 0.2.1.422: Einstellungen → Klang / Verbindung / System. „Zurück“ (und OK) geht eine Ebene
 hoch (``pages.PARENT``). Auf Seiten mit Knöpfen lösen F1–F4 die ersten vier Knöpfe aus.
 "Gerät neu starten“ verlangt wie „Ausschalten“ ein zweites Tippen.
+
+Seit 0.2.1.423: Verbindung → WLAN … (gespeicherte Netze, Rangfolge, löschen), Suchen (Netze in
+Reichweite), Kennwort über die Bildschirmtastatur, danach „speichern als“ Zuhause/Handy/OV/Sonstiges.
+Die Arbeit macht ``wifi.PortableWifi`` im Hintergrund.
 """
 from __future__ import annotations
 
@@ -30,8 +34,9 @@ from typing import Callable
 
 from . import pages
 from .pages import (
-    ANNOUNCE_ACTION, ENTRY, FAVS, HEARD, MAIN, MAX_DIGITS, MENU, NET, PARENT, ROWS_PER_PAGE,
-    SETTINGS, SHUTDOWN_ACTION, SOUND, SYSTEM, Row, UiView,
+    ANNOUNCE_ACTION, ENTRY, FAVS, HEARD, INFO_PAGES, KEYBOARD, LIST_PAGES, MAIN, MAX_DIGITS,
+    MAX_PASSWORD, MENU, NET, PARENT, ROWS_PER_PAGE, SETTINGS, SHUTDOWN_ACTION, SOUND, SYSTEM, WIFI,
+    WIFI_KIND, WIFI_PROFILE, WIFI_SCAN, WIFI_SCAN_ACTION, Row, UiView,
 )
 from carendmr.box.keypad.controller import FAV, LOUDER, POWER, PTT, QUIETER
 
@@ -74,7 +79,7 @@ class PortableUi:
                  clock: Callable[[], float] = time.monotonic,
                  run: Callable[[Callable[[], None]], None] | None = None,
                  announce=None, settings=None, internet: Callable[[], str] | None = None,
-                 connection=None, system=None) -> None:
+                 connection=None, system=None, wifi=None) -> None:
         self._actions = actions
         self._announce = announce          # AnnounceSetting (Ansagen ein/aus) oder None
         self._settings = settings          # PortableSettings oder None
@@ -82,6 +87,12 @@ class PortableUi:
         self._connection = connection      # internet.ConnectionInfo (Seite Verbindung, 0.2.1.422)
         self._system = system              # system.PortableSystem (Seite System)
         self._confirm_action = ""          # „Gerät neu starten“: wartet auf zweites Tippen
+        self._wifi = wifi                  # wifi.PortableWifi (0.2.1.423)
+        self._wifi_uuid = ""               # gewähltes gespeichertes Netz
+        self._wifi_target = ("", "psk")    # (SSID, Sicherheit) des neuen Netzes
+        self.kb_text = ""
+        self.kb_mode = "abc"
+        self._kb_message = ""
         self._browse: int | None = None    # Index des geblätterten Favoriten
         self._browse_until = 0.0
         self._confirm_until = 0.0
@@ -106,6 +117,10 @@ class PortableUi:
         entries = []
         if self.page == FAVS:
             entries = _favorites(self._actions)
+        elif self.page == WIFI and self._wifi is not None:
+            entries = list(self._wifi.saved)
+        elif self.page == WIFI_SCAN and self._wifi is not None:
+            entries = list(self._wifi.found)
         elif self.page == HEARD:
             try:
                 entries = list(self._actions.operation.recent_heard(30))
@@ -115,6 +130,15 @@ class PortableUi:
         return entries
 
     def _row(self, entry) -> Row:
+        if self.page == WIFI:
+            state = "verbunden" if entry.active else "in Reichweite" if entry.in_range else ""
+            rank = self._entries().index(entry) + 1 if entry in self._entries() else 0
+            return Row(f"{rank}. {entry.name}", " · ".join(p for p in (entry.ssid, state) if p), entry.active)
+        if self.page == WIFI_SCAN:
+            security = {"open": "offen", "psk": "Kennwort", "sae": "Kennwort (WPA3)",
+                        "enterprise": "Firmen-Anmeldung"}.get(entry.security, entry.security)
+            parts = (f"{entry.signal} %", security, "gespeichert" if entry.known else "")
+            return Row(entry.ssid, " · ".join(p for p in parts if p), entry.active)
         current = getattr(self._actions.operation, "talkgroup", None)
         tg = getattr(entry, "talkgroup", None)
         if self.page == FAVS:
@@ -154,17 +178,29 @@ class PortableUi:
                 return UiView(SOUND, announce=announce, settings=values)
             if self.page == NET:
                 lines = self._connection.lines() if self._connection is not None else ()
-                return UiView(NET, announce=announce, lines=tuple(lines))
+                buttons = (("open:wifi", "WLAN ...", True),) if self._wifi is not None else ()
+                return UiView(NET, announce=announce, lines=tuple(lines), buttons=buttons)
             if self.page == SYSTEM:
                 return self._system_view(announce)
-            if self.page not in (FAVS, HEARD):
+            if self.page == WIFI_PROFILE:
+                return self._wifi_profile_view(announce)
+            if self.page == WIFI_KIND:
+                from .wifi import KINDS
+
+                return UiView(WIFI_KIND, announce=announce, lines=(("Netz", self._wifi_target[0]),),
+                              buttons=tuple((f"do:kind:{k}", label, True) for k, label in KINDS))
+            if self.page == KEYBOARD:
+                return UiView(KEYBOARD, announce=announce, text=self.kb_text, kb_mode=self.kb_mode,
+                              message=self._kb_message)
+            if self.page not in LIST_PAGES:
                 return UiView(self.page, digits=self.digits, announce=announce,
                               confirm_shutdown=self._clock() < self._confirm_until)
             entries = self._entries()
             self.offset = max(0, min(self.offset, max(0, len(entries) - 1)))
             shown = entries[self.offset:self.offset + ROWS_PER_PAGE]
+            message = self._wifi.message if self._wifi is not None and self.page in (WIFI, WIFI_SCAN) else ""
             return UiView(self.page, self.offset, rows=tuple(self._row(e) for e in shown),
-                          total=len(entries), announce=announce)
+                          total=len(entries), announce=announce, message=message)
 
     def _system_view(self, announce: bool) -> UiView:
         system = self._system
@@ -177,6 +213,26 @@ class PortableUi:
                    ("do:restart", "App neu starten", not busy),
                    ("do:reboot", "Nochmal = Neustart" if confirm else "Gerät neu starten", not busy))
         return UiView(SYSTEM, announce=announce, lines=tuple(system.lines()), buttons=buttons)
+
+    def _wifi_profile_view(self, announce: bool) -> UiView:
+        wifi = self._wifi
+        profile = wifi.profile(self._wifi_uuid) if wifi is not None else None
+        if profile is None:
+            return UiView(WIFI_PROFILE, announce=announce, lines=(("Netz", "nicht mehr da"),),
+                          message=getattr(wifi, "message", ""))
+        order = [p.uuid for p in wifi.saved]
+        rank = order.index(profile.uuid) + 1
+        state = "verbunden" if profile.active else "in Reichweite" if profile.in_range else "nicht in Reichweite"
+        busy = bool(wifi.busy)
+        confirm = self._confirm_action == "do:wifi_remove" and self._clock() < self._confirm_until
+        buttons = (("do:wifi_connect", "Verbinden", not busy and not profile.active),
+                   ("do:wifi_remove", "Nochmal = löschen" if confirm else "Löschen", not busy),
+                   ("do:wifi_up", "Nach oben", not busy and rank > 1),
+                   ("do:wifi_down", "Nach unten", not busy and rank < len(order)))
+        return UiView(WIFI_PROFILE, announce=announce, message=wifi.message,
+                      lines=(("Name", profile.name), ("Netz", profile.ssid),
+                             ("Rang", f"{rank} von {len(order)}"), ("Zustand", state)),
+                      buttons=buttons)
 
     # ------------------------------------------------------------ Touch
     def press(self, x: float, y: float) -> None:
@@ -243,17 +299,21 @@ class PortableUi:
         if action == "menu":
             if self.page == ENTRY and self.digits:
                 self._do("ok")
+            elif self.page == KEYBOARD:
+                self._do("kb:ok")
             else:
                 self._do("back")
         elif self.page == MENU and number is not None:
             self._do(pages.menu_actions()[number])
         elif self.page == SETTINGS and number is not None:
             self._do(pages.settings_actions()[number])
-        elif self.page in (NET, SYSTEM) and number is not None:
+        elif self.page == KEYBOARD and action == "prev":
+            self._do("kb:del")
+        elif self.page in INFO_PAGES and number is not None:
             buttons = self.view().buttons
             if number < len(buttons) and buttons[number][2]:
                 self._do(buttons[number][0])
-        elif self.page in (FAVS, HEARD):
+        elif self.page in LIST_PAGES:
             if action in ("prev", "next"):
                 self._do("up" if action == "prev" else "down")
             elif number is not None:
@@ -298,10 +358,22 @@ class PortableUi:
             self._confirm_until = 0.0
             self._confirm_action = ""
             self._cache = ("", -1e9, [])
+            self._kb_message = ""
+        if page == WIFI and self._wifi is not None:
+            self._wifi.refresh()
 
     def _do(self, action: str) -> None:
         if action == "back":
             self._open(PARENT.get(self.page, MENU))
+        elif action == WIFI_SCAN_ACTION:
+            if self._wifi is not None:
+                if self.page != WIFI_SCAN:
+                    self._open(WIFI_SCAN)
+                self._wifi.scan()
+        elif action.startswith("do:wifi_") or action.startswith("do:kind:"):
+            self._wifi_action(action)
+        elif action.startswith("ch:") or action.startswith("kb:"):
+            self._keyboard(action)
         elif action.startswith("do:"):
             self._system_action(action)
         elif action == ANNOUNCE_ACTION:
@@ -358,12 +430,79 @@ class PortableUi:
                 self._confirm_action = action
                 self._confirm_until = self._clock() + CONFIRM_SECONDS
 
+    def _keyboard(self, action: str) -> None:
+        with self._lock:
+            self._kb_message = ""
+            if action.startswith("ch:") or action == "kb:space":
+                if len(self.kb_text) < MAX_PASSWORD:
+                    self.kb_text += " " if action == "kb:space" else action[3:]
+            elif action == "kb:del":
+                self.kb_text = self.kb_text[:-1]
+            elif action == "kb:shift":
+                self.kb_mode = "abc" if self.kb_mode == "ABC" else "ABC"
+            elif action == "kb:sym":
+                self.kb_mode = "abc" if self.kb_mode == "sym" else "sym"
+        if action == "kb:ok":
+            if len(self.kb_text) < 8:
+                self._kb_message = "mindestens 8 Zeichen"
+            else:
+                self._open(WIFI_KIND)
+
+    def _wifi_action(self, action: str) -> None:
+        wifi = self._wifi
+        if wifi is None:
+            return
+        if action.startswith("do:kind:"):
+            ssid, security = self._wifi_target
+            wifi.add(ssid, self.kb_text if security != "open" else "", action.split(":", 2)[2], security)
+            self.kb_text = ""
+            self._open(WIFI)
+            return
+        uuid = self._wifi_uuid
+        if action == "do:wifi_connect":
+            wifi.connect(uuid)
+        elif action in ("do:wifi_up", "do:wifi_down"):
+            wifi.shift(uuid, -1 if action == "do:wifi_up" else 1)
+        elif action == "do:wifi_remove":
+            if self._confirm_action == action and self._clock() < self._confirm_until:
+                self._confirm_action, self._confirm_until = "", 0.0
+                wifi.remove(uuid)
+                self._open(WIFI)
+            else:
+                self._confirm_action = action
+                self._confirm_until = self._clock() + CONFIRM_SECONDS
+
+    def _choose_wifi(self, entry) -> None:
+        wifi = self._wifi
+        if self.page == WIFI:
+            self._open(WIFI_PROFILE)
+            self._wifi_uuid = entry.uuid
+            return
+        known = wifi.profile_for_ssid(entry.ssid)
+        if known is not None:
+            wifi.connect(known.uuid)
+            self._open(WIFI)
+            return
+        if entry.security == "enterprise":
+            wifi.message = "Firmen-WLAN geht hier nicht"
+            return
+        self._wifi_target = (entry.ssid, entry.security)
+        if entry.security == "open":
+            self._open(WIFI_KIND)
+            return
+        self._open(KEYBOARD)
+        self.kb_text, self.kb_mode = "", "abc"
+
     def _choose(self, index: int) -> None:
         page = self.page
         entries = self._entries(fresh=True)
         if not 0 <= index < len(entries):
             return
         entry = entries[index]
+        if page in (WIFI, WIFI_SCAN):
+            if self._wifi is not None:
+                self._choose_wifi(entry)
+            return
         self._open(MAIN)
         if page == FAVS:
             def job() -> None:

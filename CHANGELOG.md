@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1.423 – DigiFunkPortable: WLAN suchen, verbinden, speichern
+
+- Axel 25.12. (wie beim DigiFunk): Einstellungen → Verbindung → „WLAN …“ mit gespeicherten Netzen in
+  Rangfolge (Verbinden, Nach oben/unten, Löschen mit zweitem Tippen), „Suchen“ (Netze in Reichweite mit
+  Signal und Sicherheit), Bildschirmtastatur fürs Kennwort (abc/ABC/Sonderzeichen, Latin-1), danach
+  „speichern als“ Zuhause/Handy/OV/Sonstiges (Name und Rang wie beim DigiFunk).
+- `carendmr/portable/wifi.py` nutzt `carendmr/digifunk/wifi_profiles.py` (nmcli, unverändert) im
+  Hintergrund. `install_portable_service.sh`: sudoers-Regel auch für nmcli.
+- Doku `PORTABLE_EINRICHTUNG.md` Abschnitt 11. Tests: `tests/test_portable_wlan_021423.py`.
+  Am Gerät noch nicht getestet.
+
 ## 0.2.1.422 – DigiFunkPortable: Einstellungen als Untermenü, Update am Display
 
 - Axel 25.12. („Jetzt umsetzen“, Abgleich mit DigiFunk): Menü → Einstellungen ist jetzt ein Untermenü

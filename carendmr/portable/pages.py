@@ -24,13 +24,32 @@ from .render import GAP, HEADER_H, HEIGHT, INNER_W, PAD, WIDTH
 
 MAIN, MENU, FAVS, ENTRY, HEARD, SETTINGS = "main", "menu", "favs", "entry", "heard", "settings"
 SOUND, NET, SYSTEM = "sound", "net", "system"          # Untermenü Einstellungen (0.2.1.422)
+WIFI, WIFI_SCAN, WIFI_PROFILE, WIFI_KIND, KEYBOARD = "wifi", "wifiscan", "wifiprofile", "wifikind", "keyboard"
+LIST_PAGES = (FAVS, HEARD, WIFI, WIFI_SCAN)             # Liste mit Auf/Ab rechts
+INFO_PAGES = (NET, SYSTEM, WIFI_PROFILE, WIFI_KIND)     # Zeilen oben, Knöpfe darunter
 TITLES = {MENU: "Menü", FAVS: "Favoriten", ENTRY: "TG eingeben", HEARD: "Zuletzt gehört",
-          SETTINGS: "Einstellungen", SOUND: "Klang", NET: "Verbindung", SYSTEM: "System"}
+          SETTINGS: "Einstellungen", SOUND: "Klang", NET: "Verbindung", SYSTEM: "System",
+          WIFI: "WLAN", WIFI_SCAN: "WLAN suchen", WIFI_PROFILE: "WLAN-Netz", WIFI_KIND: "Netz speichern als",
+          KEYBOARD: "Kennwort"}
 SETTINGS_ITEMS = ((SOUND, "Klang"), (NET, "Verbindung"), (SYSTEM, "System"))
-PARENT = {MENU: MAIN, SETTINGS: MENU, SOUND: SETTINGS, NET: SETTINGS, SYSTEM: SETTINGS}
+PARENT = {MENU: MAIN, SETTINGS: MENU, SOUND: SETTINGS, NET: SETTINGS, SYSTEM: SETTINGS,
+          WIFI: NET, WIFI_SCAN: WIFI, WIFI_PROFILE: WIFI, KEYBOARD: WIFI_SCAN, WIFI_KIND: WIFI_SCAN}
 MENU_ITEMS = ((FAVS, "Favoriten"), (ENTRY, "TG eingeben"), (HEARD, "Zuletzt gehört"),
               (SETTINGS, "Einstellungen"), (MAIN, "Zurück"))
-PAGE_LABELS = {**dict(MENU_ITEMS), **dict(SETTINGS_ITEMS), MENU: "Zurück"}
+PAGE_LABELS = {**dict(MENU_ITEMS), **dict(SETTINGS_ITEMS), MENU: "Zurück", WIFI: "WLAN ..."}
+WIFI_SCAN_ACTION = "do:wifi_scan"       # dritter Knopf in der Spalte rechts der WLAN-Listen
+
+# Bildschirmtastatur fürs WLAN-Kennwort (0.2.1.423): 4 Reihen à 10 Zeichen, unten Umschalten,
+# Sonderzeichen, Leerzeichen, Löschen, OK. Nur Latin-1 (Ersatzschrift).
+KB_ROWS = {
+    "abc": ("1234567890", "qwertzuiop", "asdfghjkl-", "yxcvbnm._@"),
+    "ABC": ("1234567890", "QWERTZUIOP", "ASDFGHJKL-", "YXCVBNM._@"),
+    "sym": ('!"#$%&/()=', "?+*~'<>|\\;", ":,-_[]{}^°", "§µ²³`´äöüß"),
+}
+KB_BOTTOM = (("kb:shift", 2), ("kb:sym", 2), ("kb:space", 3), ("kb:del", 2), ("kb:ok", 1))
+KB_GAP = 4
+KB_FIELD_H = 40
+MAX_PASSWORD = 63
 INFO_LINE_H = 34
 INFO_LABEL_W = 150
 ANNOUNCE_ACTION = "toggle:announce"     # Ansagen ein/aus (seit 0.2.1.419 in den Einstellungen)
@@ -71,6 +90,9 @@ class UiView:
     confirm_shutdown: bool = False   # „Ausschalten“ einmal getippt – nochmal = aus
     internet: str = ""               # „WLAN“, „LTE“, „offline“ oder leer (0.2.1.421)
     lines: tuple = ()                # Infoseiten: (Beschriftung, Wert) je Zeile (0.2.1.422)
+    message: str = ""                # WLAN: letzter Stand („Suche Netze ...“) in der Kopfzeile
+    text: str = ""                   # Tastatur: bisher getippt
+    kb_mode: str = "abc"             # Tastatur: abc / ABC / sym
     buttons: tuple = ()              # Infoseiten: (Aktion, Beschriftung, aktiv) je Knopf
 
 
@@ -107,6 +129,34 @@ def button_zones(view: UiView) -> list[tuple[str, Box]]:
     return _grid(rows, top, HEIGHT - PAD)
 
 
+def keyboard_zones(mode: str = "abc") -> list[tuple[str, Box]]:
+    rows = KB_ROWS.get(mode, KB_ROWS["abc"])
+    top = LIST_Y + KB_FIELD_H + GAP
+    height = (HEIGHT - PAD - top - KB_GAP * len(rows)) // (len(rows) + 1)
+    width = (INNER_W - KB_GAP * 9) // 10
+    result = []
+    for r, chars in enumerate(rows):
+        y = top + r * (height + KB_GAP)
+        for c, char in enumerate(chars):
+            result.append((f"ch:{char}", Box(PAD + c * (width + KB_GAP), y, width, height, PANEL)))
+    y = top + len(rows) * (height + KB_GAP)
+    units = sum(u for _a, u in KB_BOTTOM)
+    unit = (INNER_W - KB_GAP * (len(KB_BOTTOM) - 1)) / units
+    x = float(PAD)
+    for action, u in KB_BOTTOM:
+        w = int(unit * u)
+        result.append((action, Box(int(x), y, w, height, PANEL)))
+        x += unit * u + KB_GAP
+    return result
+
+
+def keyboard_label(action: str, mode: str) -> str:
+    if action.startswith("ch:"):
+        return action[3:]
+    return {"kb:shift": "abc" if mode == "ABC" else "ABC", "kb:sym": "abc" if mode == "sym" else "#+=",
+            "kb:space": "Leer", "kb:del": "<-", "kb:ok": "OK"}.get(action, "")
+
+
 def setting_zones() -> list[tuple[str, Box]]:
     """Einstellungszeilen: bei Mikrofon/Lautstärke − und +, sonst ein Knopf über den Rest."""
     from .settings import ROWS
@@ -130,18 +180,21 @@ def page_zones(view: UiView) -> list[tuple[str, Box]]:
         keys = menu_actions()
         rows = [keys[i:i + MENU_COLUMNS] for i in range(0, len(keys), MENU_COLUMNS)]
         zones += [(key, box) for key, box in _grid(rows, LIST_Y, HEIGHT - PAD)]
-    elif view.page in (FAVS, HEARD):
+    elif view.page in LIST_PAGES:
         for index in range(len(view.rows)):
             zones.append((f"row:{view.offset + index}",
                           Box(PAD, LIST_Y + index * (ROW_H + GAP), LIST_W, ROW_H, PANEL)))
-        zones += _grid((("up",), ("down",)), LIST_Y, HEIGHT - PAD, WIDTH - PAD - SCROLL_W, SCROLL_W)
+        column = (("up",), ("down",)) if view.page in (FAVS, HEARD) else (("up",), ("down",), (WIFI_SCAN_ACTION,))
+        zones += _grid(column, LIST_Y, HEIGHT - PAD, WIDTH - PAD - SCROLL_W, SCROLL_W)
+    elif view.page == KEYBOARD:
+        zones += keyboard_zones(view.kb_mode)
     elif view.page == SETTINGS:
         keys = settings_actions()
         rows = [keys[i:i + MENU_COLUMNS] for i in range(0, len(keys), MENU_COLUMNS)]
         zones += [(key, box) for key, box in _grid(rows, LIST_Y, HEIGHT - PAD)]
     elif view.page == SOUND:
         zones += setting_zones()
-    elif view.page in (NET, SYSTEM):
+    elif view.page in INFO_PAGES:
         zones += button_zones(view)
     elif view.page == ENTRY:
         zones += [(key if key in KEY_LABELS else f"digit:{key}", box)
@@ -163,6 +216,9 @@ def action_at(view: UiView, x: float, y: float) -> str | None:
 def page_layout(view: UiView, clock: str = "") -> list:
     ops: list = [Box(0, 0, WIDTH, HEIGHT, BACKGROUND), Box(0, 0, WIDTH, HEADER_H, PANEL)]
     ops.append(Text(PAD, 8, TITLES.get(view.page, ""), 17, TEXT, True))
+    if view.message:
+        title = TITLES.get(view.page, "")
+        ops.append(Text(PAD + 12 * len(title) + 14, 11, view.message[:30 - len(title)], 13, MUTED_TEXT, False))
     ops.append(Text(BACK_ZONE.x - 8, 8, clock, 16, MUTED_TEXT, False, "ra"))
     zones = page_zones(view)
     for action, box in zones:
@@ -177,9 +233,17 @@ def page_layout(view: UiView, clock: str = "") -> list:
             ops.append(Box(box.x, box.y, box.w, box.h, RED))
             label = "Nochmal = aus" if view.confirm_shutdown else "Ausschalten"
             ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, label, 24, TEXT, True, "mm"))
+        elif action == WIFI_SCAN_ACTION and view.page in (WIFI, WIFI_SCAN):
+            ops.append(Box(box.x, box.y, box.w, box.h, BLUE))
+            ops.append(Text(box.x + box.w // 2, box.y + box.h // 2,
+                            "Neu" if view.page == WIFI_SCAN else "Suchen", 18, TEXT, True, "mm"))
+        elif action.startswith("ch:") or action.startswith("kb:"):
+            ops.append(Box(box.x, box.y, box.w, box.h, GREEN if action == "kb:ok" else PANEL))
+            ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, keyboard_label(action, view.kb_mode),
+                            20, TEXT, True, "mm"))
         elif action.startswith("do:"):
             label, on = next(((lbl, on) for act, lbl, on in view.buttons if act == action), ("", False))
-            color = RED if action == "do:reboot" else PANEL
+            color = RED if action in ("do:reboot", "do:wifi_remove") else PANEL
             ops.append(Box(box.x, box.y, box.w, box.h, color))
             ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, label, 20,
                             TEXT if on else MUTED_TEXT, True, "mm"))
@@ -213,10 +277,16 @@ def page_layout(view: UiView, clock: str = "") -> list:
             color = GREEN if action == "ok" else PANEL
             ops.append(Box(box.x, box.y, box.w, box.h, color))
             ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, label, 30, TEXT, True, "mm"))
-    if view.page in (FAVS, HEARD) and not view.rows:
-        text = "Keine Favoriten" if view.page == FAVS else "Noch niemand gehört"
+    if view.page in LIST_PAGES and not view.rows:
+        text = {FAVS: "Keine Favoriten", HEARD: "Noch niemand gehört", WIFI: "Kein Netz gespeichert",
+                WIFI_SCAN: "Noch kein Netz gefunden"}[view.page]
         ops.append(Text(PAD + LIST_W // 2, LIST_Y + 60, text, 20, MUTED_TEXT, False, "mm"))
-    if view.page in (NET, SYSTEM):
+    if view.page == KEYBOARD:
+        ops.append(Box(PAD, LIST_Y, INNER_W, KB_FIELD_H, PANEL))
+        shown = (view.text[-32:] + "_") if view.text else "Kennwort eingeben"
+        ops.append(Text(PAD + 8, LIST_Y + KB_FIELD_H // 2, shown, 20 if view.text else 17,
+                        TEXT if view.text else MUTED_TEXT, True, "lm"))
+    if view.page in INFO_PAGES:
         for index, (label, value) in enumerate(view.lines):
             y = LIST_Y + index * INFO_LINE_H + INFO_LINE_H // 2
             ops.append(Text(PAD + 4, y, label, 17, MUTED_TEXT, True, "lm"))
