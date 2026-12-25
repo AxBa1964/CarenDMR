@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.426
+# CarenDMR 0.2.1.427
+
+DigiFunkPortable: Gehäuse Entwurf 4 mit Unterteil, Deckel und Pi 4 (Vorderschale bleibt).
+
+Aus 0.2.1.426:
 
 DigiFunkPortable: Betrieb (Sendezeit, Vorwarnung, Serverwechsel, Display aus), Tasten F1–F4, Mikrofontest.
 

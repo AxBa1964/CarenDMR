@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.1.427 – DigiFunkPortable: Gehäuse Entwurf 4 (Unterteil, Deckel, Pi 4)
+
+- Axel 25.12.: Vorderschale aus Entwurf 3 bleibt, dahinter Unterteil (Boden, Seiten, Rückwand aus einem Stück)
+  und Deckel von oben; Pi 4 statt Zero per Flachband ans Display (`hardware/portable/cad/entwurf4/gehaeuse4.py`).
+- Anschluss wie die alte Rückschale (Zentrierrand, Clip-Nuten unten, Taschen für die oberen Clips im Deckel,
+  4 Schrauben seitlich); Deckel mit 4 Domen an den Seitenwänden.
+- Halter alle am Boden: IP5328P auf 4 Sockeln (USB-C-Höhe fest, Öffnung links), Akku-Rahmen, LTE-Dome, Taschen
+  für Verteiler und PAM, Sattel für die Sabrent (steckt direkt im Pi), Pi-Träger auf 4 Säulen und Wandleiste.
+- Ein/Aus in der Rückwand oben links, SD-Schlitz links, Lüftung in Rückwand und Deckel. Außen 192 × 122 × 72.
+- Prüfung: keine Überschneidung (Teile, Vorderschale, Unterteil, Deckel, Träger), Netze geschlossen, stützfrei;
+  Passprobe USB-C; beschrifteter Plan `e4_plan.png`. Test `tests/test_portable_gehaeuse4_021427.py`.
+
 ## 0.2.1.426 – DigiFunkPortable: Betrieb, Tasten F1–F4, Mikrofontest
 
 - Axel 25.12. (Abgleich mit DigiFunk): Einstellungen um **Betrieb** und **Tasten** erweitert
