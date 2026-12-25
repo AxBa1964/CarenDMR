@@ -47,29 +47,40 @@ class Part:
 
 
 # ---------------------------------------------------------------- Lage der Teile (Gerätelage)
+# 0.2.1.428 nach Axels Skizze 25.12.: nichts übereinander. Vorn liegt der Pi (links, USB-C-Kante vorn,
+# Sabrent rechts daneben im Pi), rechts daneben liegt das LTE-Modul, ganz hinten stehen Akku und
+# Ladeplatine hochkant. Deckel schräg: vorn 72 hoch wie die Vorderschale, hinten 48.
 
-PI_X0, PI_Y0 = 5.0, 49.0                      # Pi 4: USB-C-Kante vorn, GPIO hinten, USB/LAN rechts
-PI_PLATE_Z = (24.0, 27.0)                     # Pi-Träger
-PI_STANDOFF = 3.0
-PI_BOARD_Z = PI_PLATE_Z[1] + PI_STANDOFF      # 30,0
+H_REAR = 48.0
+SLOPE_Y0 = RIM + 6.0                          # Schräge beginnt hinter Zentrierrand und Schraubblöcken
+SLOPE = (H - H_REAR) / (D - SLOPE_Y0)         # ≈ 0,32 → 17,5°
+
+
+def top_at(y: float) -> float:
+    """Außenhöhe des Gehäuses an der Tiefe y (Oberseite Deckel)."""
+    return H - max(0.0, y - SLOPE_Y0) * SLOPE
+
+
+LID_T = 2.0
+PI_X0, PI_Y0 = 7.0, 48.5                      # Pi 4: USB-C-Kante vorn, GPIO hinten, USB rechts
+PI_STANDOFF = 5.0
+PI_BOARD_Z = WALL + PI_STANDOFF               # 7,0
 PI_T = 1.4
-PI_TOP = PI_BOARD_Z + PI_T                    # 31,4
+PI_TOP = PI_BOARD_Z + PI_T
 PI_HOLES = [(PI_X0 + x, PI_Y0 + y) for x in (3.5, 61.5) for y in (3.5, 52.5)]
-PILLARS = [(39.0, 51.5), (39.0, 102.5), (92.0, 51.5), (92.0, 102.5)]   # Säulen für den Pi-Träger
-PILLAR_D = 7.0
-
-IP = (3.0, 35.5, 47.0, 112.0, 7.0, 12.7)      # IP5328P flach, USB-Kante zur linken Wand, Sockel 5 mm
-IP_STANDOFF_D = 6.0
-USB_C_Z = IP[4] + 1.6 + 1.6                   # Mitte Buchse ≈ 10,2 (Platine 1,6 + halbe Buchse)
-USB_C_Y = (IP[2] + IP[3]) / 2                 # Mitte der langen Kante
-AKKU = (43.0, 83.0, 50.0, 115.0, 2.0, 14.0)   # 124065 flach: 40 × 65 × 12
-LTE = (121.0, 186.0, 87.0, 117.5, 9.0, 37.0)  # A7670X auf 7-mm-Domen (Stifte der Leiste darunter), mit 40-pol. Leiste
+SAB_Y = PI_Y0 + 9.0                           # vordere USB-Buchse (Herstellerzeichnung: 9 von der USB-C-Kante)
+SAB_Z = PI_TOP + 4.0                          # untere Buchse des Stapels (geschätzt)
+LTE = (120.0, 185.0, 70.0, 100.5, 9.0, 37.0)  # A7670X liegend auf 7-mm-Domen, mit 40-pol. Leiste
 LTE_DOME_H = 7.0
-SAB_Y = PI_Y0 + 27.0                          # mittlere USB-Buchse (Herstellerzeichnung)
-SAB_Z = PI_TOP + 11.8                         # obere Buchse des Stapels (geschätzt)
-SWITCH = (10.0, 24.8, IN_Y1 - 14.0, IN_Y1, 55.0, 65.3)   # KCD11: Ausschnitt 14,8 × 10,3, 14 tief
-SD_SLOT = (PI_Y0 + 22.0, PI_Y0 + 34.0, PI_PLATE_Z[1] + 0.5, PI_BOARD_Z + 1.0)   # Schlitz in der linken Wand
-LID_SCREWS = [(5.5, 54.0), (5.5, 114.0), (W - 5.5, 54.0), (W - 5.5, 114.0)]
+AKKU = (10.0, 75.0, 107.0, 119.0, 2.5, 42.5)  # 124065 hochkant: 65 lang, 12 dick, 40 hoch
+IP = (80.0, 145.0, 107.0, 112.7, 3.0, 35.5)   # IP5328P hochkant, Bauteile nach vorn, USB-Kante oben
+IP_PLATE_Y = (113.2, 115.2)                   # Halteplatte hinter der IP-Platine (3 mm für Lötstellen)
+SWITCH = (155.0, 169.8, IN_Y1 - 14.0, IN_Y1, 8.0, 18.3)   # KCD11 in der Rückwand rechts unten (von hinten links)
+USBC_PANEL = (174.0, 186.0, IN_Y1 - 12.0, IN_Y1, 9.0, 17.0)  # USB-C-Einbaubuchse (Schätzwert, Teil neu)
+BUEGEL_Y, BUEGEL_Z = 82.0, 28.0               # Aufnahme für den Gerätebügel, je Seite
+BUEGEL_PAD_D, BUEGEL_PAD_T = 24.0, 4.0
+NUT_AF, NUT_T = 8.4, 4.2                      # M5-Mutter (SW 8) mit Luft
+LID_SCREWS = [(5.5, 54.0), (5.5, 106.0), (W - 5.5, 54.0), (W - 5.5, 106.0)]
 
 
 def parts() -> list[Part]:
@@ -78,83 +89,96 @@ def parts() -> list[Part]:
     px1, py1 = PI_X0 + 85.0, PI_Y0 + 56.0
     a(Part("Pi 4 Platine", (PI_X0, px1, PI_Y0, py1, PI_BOARD_Z, PI_TOP), "#2e8b57"))
     a(Part("Pi 4 Bauteile (Hülle, USB 16 hoch)", (PI_X0, px1, PI_Y0, py1, PI_TOP, PI_TOP + 16.0), "#3cb371", True))
-    a(Part("Pi 4 USB/LAN-Überstand", (px1, px1 + 2.5, PI_Y0 + 1.0, py1 - 1.0, PI_TOP, PI_TOP + 16.0), "#3cb371", True))
-    a(Part("SD-Karte", (PI_X0 - 2.5, PI_X0 + 12.0, PI_Y0 + 22.5, PI_Y0 + 33.5, PI_BOARD_Z - 1.4, PI_BOARD_Z), "#1f3a93", True))
+    a(Part("Pi 4 USB-Überstand", (px1, px1 + 2.5, PI_Y0 + 1.0, py1 - 1.0, PI_TOP, PI_TOP + 16.0), "#3cb371", True))
     a(Part("Flachband zum Display (Stecker + Bogen)", (PI_X0 + 7.0, PI_X0 + 58.0, py1 - 8.0, py1, PI_TOP + 16.0,
-                                                       PI_TOP + 29.0), "#999999", True))
-    a(Part("USB-C-Stecker Pi (Strom)", (PI_X0 + 5.2, PI_X0 + 17.2, 22.0, PI_Y0 - 0.2, PI_BOARD_Z - 1.0,
+                                                       PI_TOP + 30.0), "#999999", True))
+    a(Part("USB-C-Stecker Pi (Strom)", (PI_X0 + 5.2, PI_X0 + 17.2, 22.0, PI_Y0 - 0.2, PI_TOP - 2.0,
                                          PI_TOP + 5.0), "#555555", True))
     a(Part("Sabrent", (px1 + 2.5, px1 + 50.5, SAB_Y - 12.2, SAB_Y + 12.2, SAB_Z - 6.0, SAB_Z + 6.0), "#d4ac0d", True))
     a(Part("Klinkenstecker 2×", (px1 + 50.5, px1 + 85.5, SAB_Y - 9.0, SAB_Y + 9.0, SAB_Z - 4.9, SAB_Z + 4.9), "#7d6608"))
-    a(Part("Kabelbogen Klinken", (px1 + 85.5, px1 + 96.0, SAB_Y - 9.0, SAB_Y + 9.0, SAB_Z - 4.9, SAB_Z + 4.9), "#7d6608", True))
-    a(Part("IP5328P", IP, "#a04000"))
-    a(Part("Akku 4000 mAh", AKKU, "#c0392b"))
+    a(Part("Kabelbogen Klinken", (px1 + 85.5, px1 + 94.0, SAB_Y - 9.0, SAB_Y + 9.0, SAB_Z - 4.9, SAB_Z + 4.9), "#7d6608", True))
     a(Part("LTE A7670X mit Leiste", LTE, "#2874a6"))
-    a(Part("Verteiler +5 V", (124.0, 146.0, 68.0, 82.0, 2.0, 24.0), "#e74c3c"))
-    a(Part("Verteiler GND", (150.0, 172.0, 68.0, 82.0, 2.0, 24.0), "#34495e"))
-    a(Part("PAM8302", (160.0, 184.0, 50.0, 65.0, 2.0, 4.0), "#8e44ad"))
+    a(Part("Verteiler +5 V", (96.0, 118.0, 73.0, 87.0, 2.0, 24.0), "#e74c3c"))
+    a(Part("Verteiler GND", (96.0, 118.0, 89.0, 103.0, 2.0, 24.0), "#34495e"))
+    a(Part("PAM8302", (160.0, 184.0, 48.5, 63.5, 2.0, 4.0), "#8e44ad"))
+    a(Part("Akku 4000 mAh (hochkant)", AKKU, "#c0392b"))
+    a(Part("IP5328P (hochkant)", IP, "#a04000"))
+    a(Part("USB-C-Kabel Ladebuchse → IP5328P", (146.0, 174.0, 104.0, 112.0, 30.0, 38.0), "#555555", True))
     a(Part("Ein/Aus KCD11 (Körper)", (SWITCH[0] + 0.8, SWITCH[1] - 0.8, SWITCH[2], SWITCH[3], SWITCH[4] + 0.6,
                                        SWITCH[5] - 0.6), "#222222"))
-    a(Part("LTE-Klebeantenne", (W - WALL - 0.4, W - WALL, 48.0, 120.0, 28.0, 49.0), "#5dade2"))
+    a(Part("USB-C-Einbaubuchse", USBC_PANEL, "#222222", True))
+    a(Part("LTE-Klebeantenne", (W - WALL - 0.4, W - WALL, 48.0, 120.0, 2.2, 23.2), "#5dade2"))
     return p
 
 
 # ---------------------------------------------------------------- Unterteil
 
+def _side_profile(y0, y1, z_bottom, drop):
+    """Profil (y, z) unter der Schräge (mit Knick bei SLOPE_Y0): von z_bottom bis top_at(y) − drop."""
+    return [(y0, z_bottom), (y1, z_bottom), (y1, top_at(y1) - drop), (SLOPE_Y0, H - drop), (y0, H - drop)]
+
+
 def _boss(x_wall: float, yc: float, side: int):
-    """Schraubdom für den Deckel an der Seitenwand oben, unten 45° (stützfrei)."""
-    near = x_wall
-    far = x_wall + side * 7.0
+    """Schraubdom für den Deckel an der Seitenwand oben, folgt der Schräge, unten 45° (stützfrei)."""
+    near, far = x_wall, x_wall + side * 7.0
     pts = []
     for y in (yc - 4.0, yc + 4.0):
-        pts += [(near, y, TOP - 19.0), (far, y, TOP - 12.0), (far, y, TOP), (near, y, TOP)]
+        t = top_at(y) - LID_T - 0.05
+        pts += [(near, y, t - 19.0), (far, y, t - 12.0), (far, y, t), (near, y, t)]
+    return hull(pts)
+
+
+def _gussets_boss(p0, axis_sign: int, length: float, d: float):
+    """Waagerechter Dom entlang −Y aus einer senkrechten Platte, unten 45° abgestützt."""
+    x, y, z = p0
+    pts = []
+    for k in range(G.SEG):
+        a = 2 * math.pi * k / G.SEG
+        pts.append((x + d / 2 * math.cos(a), y, z + d / 2 * math.sin(a)))
+        pts.append((x + d / 2 * math.cos(a), y + axis_sign * length, z + d / 2 * math.sin(a)))
+    pts.append((x, y, z - d / 2 - length))
     return hull(pts)
 
 
 def tray():
-    shell = box(0, W, RIM, D, 0, TOP) - box(WALL, W - WALL, RIM - 1, IN_Y1, WALL, TOP + 1)
+    outer = prism(_side_profile(RIM, D, 0.0, LID_T + 0.05), "x", 0, W)
+    inner = prism(_side_profile(RIM - 1, IN_Y1, WALL, -20.0), "x", WALL, W - WALL)
+    shell = outer - inner
     add, cut = [], []
-    # Anschluss Vorderschale: Nuten für die unteren Clips, 4 Schrauben seitlich (Tropfen, Spitze im Druck oben)
     for xc in G.CLIPS_X:
         cut.append(G.groove("unten", xc))
     for side in ("links", "rechts"):
         for z in G.SIDE_SCREW_Z:
             x0 = -1.0 if side == "links" else W - WALL - 0.5
             cut.append(rod((x0, G.SIDE_SCREW_Y, z), "x", WALL + 1.5, P.SCREW_THROUGH, up=(0, 0, 1)))
-    # Deckel: 4 Dome an den Seitenwänden oben
+    # Gerätebügel: außen Verstärkung Ø 24 × 4, innen Mutterfalle M5, Loch 5,5
+    for side in (-1, 1):
+        xw = 0.0 if side < 0 else W
+        xin = xw + (0.01 if side < 0 else -0.01)                        # Wandaußenseite (leicht in der Wand)
+        xout = xw - BUEGEL_PAD_T if side < 0 else xw + BUEGEL_PAD_T
+        h = BUEGEL_PAD_D / 2                                              # Verstärkung 24 × 24 × 4, unten 45°
+        add.append(prism([(xin, BUEGEL_Z - h - BUEGEL_PAD_T), (xout, BUEGEL_Z - h), (xout, BUEGEL_Z + h),
+                           (xin, BUEGEL_Z + h)], "y", BUEGEL_Y - h, BUEGEL_Y + h))
+        cut.append(rod((xw - 6.0 if side < 0 else W - WALL - 1.0, BUEGEL_Y, BUEGEL_Z), "x",
+                       WALL + BUEGEL_PAD_T + 8.0, 5.5, up=(0, 0, 1)))
+        r = NUT_AF / math.sqrt(3)                                       # Sechskant, flache Seite oben
+        hexa = [(BUEGEL_Y + r * math.cos(math.pi / 3 * k), BUEGEL_Z + r * math.sin(math.pi / 3 * k)) for k in range(6)]
+        xa, xb = (WALL - NUT_T + 2.0, WALL + 0.01) if side < 0 else (W - WALL - 0.01, W - WALL + NUT_T - 2.0)
+        cut.append(prism([(y, z) for y, z in hexa], "x", min(xa, xb), max(xa, xb)))
     for x, y in LID_SCREWS:
         side = 1 if x < W / 2 else -1
         add.append(_boss(WALL - 0.01 if side > 0 else W - WALL + 0.01, y, side))
-        cut.append(rod((x, y, TOP - 10.0), "z", 10.5, P.SCREW_PILOT))
-    # IP5328P: 4 Sockel 5 mm mit Gewindeloch (M2,5 × 6 selbstschneidend), Lochbild aus Passprobe 5
-    for hx in (IP[0] + P.IP_HOLE_INSET, IP[1] - P.IP_HOLE_INSET):
-        for hy in (IP[2] + P.IP_HOLE_INSET_LONG, IP[3] - P.IP_HOLE_INSET_LONG):
-            add.append(rod((hx, hy, WALL - 0.01), "z", IP[4] - WALL + 0.01, IP_STANDOFF_D))
-            cut.append(rod((hx, hy, WALL + 0.8), "z", IP[4], P.SCREW_PILOT))
-    # USB-C-Ladeöffnung links: 13 (Y) × 8 (Z), oben 45°-Giebel statt Brücke
-    gw, gh = K.USB_C_PLUG_GRIP
-    cut.append(prism([(USB_C_Y - gw / 2, USB_C_Z - gh / 2), (USB_C_Y + gw / 2, USB_C_Z - gh / 2),
-                      (USB_C_Y + gw / 2, USB_C_Z + gh / 2), (USB_C_Y, USB_C_Z + gh / 2 + gw / 2),
-                      (USB_C_Y - gw / 2, USB_C_Z + gh / 2)], "x", -1, WALL + 1))
-    # SD-Karte: Schlitz in der linken Wand (Karte mit Pinzette greifbar)
-    y0, y1, z0, z1 = SD_SLOT
-    cut.append(prism([(y0, z0), (y1, z0), (y1, z1), ((y0 + y1) / 2, z1 + (y1 - y0) / 2), (y0, z1)], "x", -1, WALL + 1))
-    # Akku: Rahmen 1,6 × 8, 0,5 Luft
-    a = AKKU
-    add.append(box(a[0] - 2.1, a[1] + 2.1, a[2] - 2.1, a[3] + 2.1, WALL - 0.01, WALL + 8.0)
-               - box(a[0] - 0.5, a[1] + 0.5, a[2] - 0.5, a[3] + 0.5, WALL, WALL + 9.0))
-    # Pi-Träger: 4 Säulen mit Gewindeloch, Leiste an der linken Wand (unten 45°)
-    for x, y in PILLARS:
-        add.append(rod((x, y, WALL - 0.01), "z", PI_PLATE_Z[0] - WALL + 0.01, PILLAR_D))
-        cut.append(rod((x, y, PI_PLATE_Z[0] - 9.0), "z", 9.5, P.SCREW_PILOT))
-    ly0, ly1 = PI_Y0 + 2.0, PI_Y0 + 56.0
-    add.append(prism([(WALL - 0.01, PI_PLATE_Z[0] - 6.0), (WALL + 3.0, PI_PLATE_Z[0] - 3.0),
-                      (WALL + 3.0, PI_PLATE_Z[0]), (WALL - 0.01, PI_PLATE_Z[0])], "y", ly0, ly1))
-    # Sabrent: Sattel mit Mulde, zugleich Schutzwand zwischen Akku/Pi und LTE
+        t = top_at(y) - LID_T
+        cut.append(rod((x, y, t - 10.0), "z", 10.5, P.SCREW_PILOT))
+    # Pi 4: 4 Abstandshalter 5 mm
+    for x, y in PI_HOLES:
+        add.append(rod((x, y, WALL - 0.01), "z", PI_STANDOFF + 0.01, 6.0))
+        cut.append(rod((x, y, WALL + 0.8), "z", PI_STANDOFF + 1.0, P.SCREW_PILOT))
+    # Sabrent: Sattel unter dem Körper
     sz0 = SAB_Z - 6.0 - 0.3
-    sad = box(106.0, 116.0, SAB_Y - 14.5, SAB_Y + 14.5, WALL - 0.01, sz0 + 3.0)
-    sad = sad - box(105.0, 117.0, SAB_Y - 12.5, SAB_Y + 12.5, sz0, sz0 + 10.0)
-    add.append(sad)
+    sx0 = PI_X0 + 85.0 + 8.0
+    sad = box(sx0, sx0 + 10.0, max(SAB_Y - 14.5, RIM + 7.0), SAB_Y + 13.5, WALL - 0.01, sz0 + 3.0)
+    add.append(sad - box(sx0 - 1, sx0 + 11, SAB_Y - 12.5, SAB_Y + 12.5, sz0, sz0 + 10.0))
     # LTE: 4 Dome im Raster 58 × 23
     lcx, lcy = (LTE[0] + LTE[1]) / 2, (LTE[2] + LTE[3]) / 2
     for sx in (-1, 1):
@@ -162,22 +186,41 @@ def tray():
             x, y = lcx + sx * K.LTE_HOLES[0] / 2, lcy + sy * K.LTE_HOLES[1] / 2
             add.append(rod((x, y, WALL - 0.01), "z", LTE_DOME_H + 0.01, 5.5))
             cut.append(rod((x, y, WALL + 1.0), "z", LTE_DOME_H, P.SCREW_PILOT))
-    # Verteiler und PAM: Taschen am Boden (0,3 Luft, Rand 1,2 × 7 bzw. × 3)
+    # Verteiler und PAM: Taschen am Boden
     for pr in parts():
         if pr.name.startswith(("Verteiler", "PAM")):
             b = pr.box
             hgt = 7.0 if pr.name.startswith("Verteiler") else 3.0
             add.append(box(b[0] - 1.5, b[1] + 1.5, b[2] - 1.5, b[3] + 1.5, WALL - 0.01, WALL + hgt)
                        - box(b[0] - 0.3, b[1] + 0.3, b[2] - 0.3, b[3] + 0.3, WALL, WALL + hgt + 1))
-    # Ein/Aus: Ausschnitt in der Rückwand (einzige Brücke 14,8 mm)
+    # Akku hochkant: Schacht 1,6 × 18 hoch, 0,5 Luft
+    a = AKKU
+    add.append(box(a[0] - 2.1, a[1] + 2.1, a[2] - 2.1, IN_Y1 + 0.01, WALL - 0.01, WALL + 18.0)
+               - box(a[0] - 0.5, a[1] + 0.5, a[2] - 0.5, a[3] + 0.5, WALL, WALL + 19.0))
+    # IP5328P hochkant: Halteplatte mit 4 waagerechten Domen (unten 45°), Lochbild aus Passprobe 5
+    py0, py1 = IP_PLATE_Y
+    add.append(box(IP[0] - 2.0, IP[1] + 2.0, py0, IN_Y1 + 0.01, WALL - 0.01, IP[5] + 1.0))
+    holes = [(hx, hz) for hx in (IP[0] + P.IP_HOLE_INSET_LONG, IP[1] - P.IP_HOLE_INSET_LONG)
+             for hz in (IP[4] + P.IP_HOLE_INSET, IP[5] - P.IP_HOLE_INSET)]
+    for hx, hz in holes:
+        add.append(_gussets_boss((hx, py0 + 0.01, hz), -1, py0 - IP[3], 5.0))
+        cut.append(rod((hx, IP[3] - 0.5, hz), "y", 8.0, P.SCREW_PILOT_H))
+    # Rückwand: Ein/Aus (Brücke 14,8) und USB-C-Einbaubuchse (Giebel)
     s = SWITCH
     cut.append(box(s[0], s[1], IN_Y1 - 1, D + 1, s[4], s[5]))
-    # Lüftung: Schlitze in der Rückwand oben rechts (je 2 × 10, Giebel)
-    for i in range(14):
-        x = 70.0 + i * 8.0
+    u = USBC_PANEL
+    ucx, ucz = (u[0] + u[1]) / 2, (u[4] + u[5]) / 2
+    gw, gh = 10.0, 4.5                                                 # Durchbruch Buchse (Schätzwert)
+    cut.append(prism([(ucx - gw / 2, ucz - gh / 2), (ucx + gw / 2, ucz - gh / 2), (ucx + gw / 2, ucz + gh / 2),
+                      (ucx, ucz + gh / 2 + gw / 2), (ucx - gw / 2, ucz + gh / 2)], "y", IN_Y1 - 1, D + 1))
+    # Lüftung: Schlitze in der Rückwand oben (je 2 × 10, Giebel)
+    for i in range(12):
+        x = 20.0 + i * 11.0
+        if SWITCH[0] - 3 < x < USBC_PANEL[1] + 3:
+            continue
         pts = []
         for y in (IN_Y1 - 1, D + 1):
-            pts += [(x - 1.0, y, 54.0), (x + 1.0, y, 54.0), (x + 1.0, y, 64.0), (x, y, 65.0), (x - 1.0, y, 64.0)]
+            pts += [(x - 1.0, y, 26.0), (x + 1.0, y, 26.0), (x + 1.0, y, 36.0), (x, y, 37.0), (x - 1.0, y, 36.0)]
         cut.append(hull(pts))
     body = union([shell] + add)
     for c in cut:
@@ -186,45 +229,26 @@ def tray():
 
 
 def lid():
-    lidb = box(0, W, RIM, D, TOP, H)
-    cut = [G.groove("oben", xc) for xc in G.CLIPS_X]                  # Taschen für die oberen Clips
+    """Schräger Deckel: vorn auf Höhe der Vorderschale (72), hinten 48; Taschen für die oberen Clips."""
+    lidb = (prism([(RIM, H - LID_T), (SLOPE_Y0, H - LID_T), (SLOPE_Y0, H), (RIM, H)], "x", 0, W)
+            + prism([(SLOPE_Y0 - 0.01, H - LID_T), (D, top_at(D) - LID_T), (D, top_at(D)), (SLOPE_Y0 - 0.01, H)],
+                    "x", 0, W))
+    cut = [G.groove("oben", xc) for xc in G.CLIPS_X]
     for x, y in LID_SCREWS:
-        cut.append(rod((x, y, TOP - 1), "z", WALL + 2, P.SCREW_THROUGH))
-        cut.append(hull([(x + 2.6 * math.cos(a), y + 2.6 * math.sin(a), H - 1.2) for a in
-                         [2 * math.pi * i / 24 for i in range(24)]] +
-                        [(x + 1.4 * math.cos(a), y + 1.4 * math.sin(a), H - 2.4) for a in
-                         [2 * math.pi * i / 24 for i in range(24)]] +
-                        [(x + 2.6 * math.cos(a), y + 2.6 * math.sin(a), H + 1) for a in
-                         [2 * math.pi * i / 24 for i in range(24)]]))
-    for i in range(9):                                                 # Lüftung über dem Pi (Kühlkörper)
+        cut.append(rod((x, y, top_at(y) - LID_T - 1), "z", LID_T + 3, P.SCREW_THROUGH))
+    for i in range(9):                                                 # Lüftung über dem Pi
         x = PI_X0 + 12.0 + i * 7.0
-        cut.append(box(x - 1.0, x + 1.0, PI_Y0 + 10.0, PI_Y0 + 46.0, TOP - 1, H + 1))
+        cut.append(box(x - 1.0, x + 1.0, PI_Y0 + 10.0, PI_Y0 + 46.0, top_at(PI_Y0 + 46) - LID_T - 1, H + 1))
     body = lidb
     for c in cut:
         body = body - c
     return body
 
 
-def pi_plate():
-    """Pi-Träger: Platte 3 mm, liegt links auf der Wandleiste, 4 Schrauben in die Säulen, 4 Abstandshalter 3 mm."""
-    z0, z1 = PI_PLATE_Z
-    plate = box(WALL + 0.4, 96.0, PI_Y0 - 0.5, PI_Y0 + 57.0, z0, z1)
-    add = [rod((x, y, z1 - 0.01), "z", PI_STANDOFF + 0.01, 6.0) for x, y in PI_HOLES]
-    body = union([plate] + add)
-    for x, y in PI_HOLES:
-        body = body - rod((x, y, z0 + 0.8), "z", z1 - z0 + PI_STANDOFF, P.SCREW_PILOT)
-    for x, y in PILLARS:
-        body = body - rod((x, y, z0 - 1), "z", z1 - z0 + 2, P.SCREW_THROUGH)
-    for i in range(6):                                                  # Luftschlitze unter dem Pi
-        x = PI_X0 + 16.0 + i * 8.0
-        body = body - box(x - 1.5, x + 1.5, PI_Y0 + 12.0, PI_Y0 + 44.0, z0 - 1, z1 + 1)
-    return body
-
-
 # ---------------------------------------------------------------- Prüfung, Druck, Bilder
 
 def solids() -> dict:
-    return {"schale_vorne": G.front_shell(), "unterteil": tray(), "deckel": lid(), "pi_traeger": pi_plate()}
+    return {"schale_vorne": G.front_shell(), "unterteil": tray(), "deckel": lid()}
 
 
 def assembly(sol: dict | None = None) -> dict:
@@ -265,15 +289,15 @@ def assembly(sol: dict | None = None) -> dict:
 
 def print_parts(sol: dict | None = None) -> dict:
     sol = sol or solids()
-    flip = lambda m: G._to_bed(m.rotate([180, 0, 0]))                  # Deckel: Außenseite aufs Bett
+    stand = lambda m: G._to_bed(m.rotate([90, 0, 0]))                  # Deckel hochkant auf der Vorderkante
     return {
         "unterteil": [("unterteil", G._to_bed(sol["unterteil"]), "#1A1A1A")],
-        "deckel": [("deckel", flip(sol["deckel"]), "#1A1A1A")],
-        "pi_traeger": [("pi_traeger", G._to_bed(sol["pi_traeger"]), "#5D6D7E")],
+        "deckel": [("deckel", stand(sol["deckel"]), "#1A1A1A")],
     }
 
 
-BRIDGES = {"unterteil": 14.8 * WALL + 1.0}     # Oberkante Ein/Aus-Ausschnitt (mm²), einzige Brücke
+BRIDGES = {"unterteil": 14.8 * WALL + 2 * 10.7 + 8.0,   # Ein/Aus-Ausschnitt, 2 Mutterfallen M5 (mm²)
+           "deckel": 60.0}                                  # 9 Lüftungsschlitze 2 × 2, 4 Schraublöcher (hochkant gedruckt)
 
 
 def check(pp: dict | None = None) -> dict:
@@ -292,19 +316,21 @@ def check(pp: dict | None = None) -> dict:
     return res
 
 
-PROBE_USBC = (0.0, 35.2, RIM + 2.0, 116.0, 0.0, 24.0)   # Bodenstück links: USB-C-Öffnung, 4 IP-Sockel, SD-Schlitz fehlt
+PROBE_REAR = (76.0, 190.0, 101.0, D, 0.0, 38.0)   # Rückwand rechts: IP-Halter, Ein/Aus, USB-C-Buchse
 
 
-def probe_usbc(sol: dict | None = None):
-    """Passprobe: linke Wand mit USB-C-Öffnung und den 4 Sockeln der IP5328P (prüft die Höhe der Buchse)."""
+def probe_rear(sol: dict | None = None):
+    """Passprobe: hinteres rechtes Bodenstück mit Halteplatte der IP5328P, Ein/Aus- und USB-C-Ausschnitt."""
     t = (sol or {}).get("unterteil") or tray()
-    return G._to_bed(t ^ box(*PROBE_USBC))
+    return G._to_bed(t ^ box(*PROBE_REAR))
 
 
 def export(out: Path, sol: dict | None = None) -> list[Path]:
     (out / "3mf").mkdir(parents=True, exist_ok=True)
-    files = [G.write_3mf(out / "3mf" / "passprobe_usbc.3mf", "passprobe_usbc",
-                         [("passprobe_usbc", probe_usbc(sol), "#1A1A1A")])]
+    for old in ("passprobe_usbc", "pi_traeger"):
+        (out / "3mf" / f"{old}.3mf").unlink(missing_ok=True)
+    files = [G.write_3mf(out / "3mf" / "passprobe_rueckwand.3mf", "passprobe_rueckwand",
+                         [("passprobe_rueckwand", probe_rear(sol), "#1A1A1A")])]
     for name, bodies in print_parts(sol).items():
         files.append(G.write_3mf(out / "3mf" / f"{name}.3mf", name, bodies))
     return files
@@ -318,20 +344,20 @@ def images(out_dir: Path = HERE, sol: dict | None = None) -> list[Path]:
     paths = []
     sh = lambda m, dz=0.0, dy=0.0: m.translate([0, dy, dz])
     img = G._render([(tm(sol["schale_vorne"]), "#3d3d3d"), (tm(sol["unterteil"]), "#4a4a4a"),
-                     (tm(sh(sol["pi_traeger"], 45.0)), "#7f8c8d"), (tm(sh(sol["deckel"], 75.0)), "#5a5a5a")],
+                     (tm(sh(sol["deckel"], 60.0)), "#5a5a5a")],
                     (0.55, 0.9, -0.75), size=(1800, 1200), fine=6.0,
-                    title="Explosion: Vorderschale (bleibt), Unterteil mit Rückwand, Pi-Träger, Deckel")
+                    title="Explosion: Vorderschale (bleibt), Unterteil mit Rückwand und Bügelaufnahme, schräger Deckel")
     paths.append(out_dir / "e4_explosion.png"); img.save(paths[-1])
-    items = [(tm(sol["schale_vorne"]), "#6b6b6b"), (tm(sol["unterteil"]), "#808080"), (tm(sol["pi_traeger"]), "#95a5a6")]
+    items = [(tm(sol["schale_vorne"]), "#6b6b6b"), (tm(sol["unterteil"]), "#808080")]
     img = G._render(items + comp + e3, (0.0, 0.25, -1.0), size=(1800, 1300), fine=8.0,
-                    title="Draufsicht ohne Deckel: Pi 4 auf dem Träger über Ladeplatine und Akku, rechts LTE, Sabrent, Verteiler")
+                    title="Draufsicht ohne Deckel: Pi liegend, Sabrent, Verteiler, LTE liegend, hinten Akku und Ladeplatine hochkant")
     paths.append(out_dir / "e4_draufsicht.png"); img.save(paths[-1])
     img = G._render(items + comp + e3, (0.5, 0.8, -0.8), size=(1800, 1200), fine=8.0,
                     title="Schräg von vorn oben, ohne Deckel (Teile als Klötzchen)")
     paths.append(out_dir / "e4_innen_schraeg.png"); img.save(paths[-1])
     img = G._render([(tm(sol["schale_vorne"]), "#3d3d3d"), (tm(sol["unterteil"]), "#4a4a4a"),
                      (tm(sol["deckel"]), "#5a5a5a")], (0.7, -1.0, -0.45), size=(1800, 1100), fine=6.0,
-                    title="Von hinten links: Ein/Aus und Lüftung in der Rückwand, USB-C und SD-Schlitz links")
+                    title="Von hinten: Ein/Aus, USB-C-Ladebuchse und Lüftung in der Rückwand, Bügelaufnahme an der Seite")
     paths.append(out_dir / "e4_hinten_links.png"); img.save(paths[-1])
     return paths
 
@@ -365,7 +391,6 @@ def plan(out_dir: Path = HERE) -> Path:
     for i, p in enumerate(items):
         x0, x1, y0, y1 = p.box[:4]
         rect(x0, x1, y0, y1, ox, oy, True, p.colour, p.est, str(i + 1))
-    rect(WALL + 0.4, 96.0, PI_Y0 - 0.5, PI_Y0 + 57.0, ox, oy, True, (120, 140, 140), False)
     lx = ox + W * s + 30
     d.text((lx, m + 40), "Teile:", fill="black", font=fb)
     for i, p in enumerate(items):
@@ -381,7 +406,7 @@ def plan(out_dir: Path = HERE) -> Path:
     for i, p in enumerate(items):
         _, _, y0, y1, z0, z1 = p.box
         rect(y0, y1, z0, z1, ox2, oy2, True, p.colour, p.est, str(i + 1))
-    rect(PI_Y0 - 0.5, PI_Y0 + 57.0, PI_PLATE_Z[0], PI_PLATE_Z[1], ox2, oy2, True, (120, 140, 140), False)
+    d.line([(ox2 + RIM * s, oy2 - H * s), (ox2 + D * s, oy2 - H_REAR * s)], fill=(200, 0, 0), width=3)
     path = out_dir / "e4_plan.png"
     img.save(path)
     return path

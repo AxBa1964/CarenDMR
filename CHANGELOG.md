@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.1.428 – DigiFunkPortable: Entwurf 4 nach Axels Skizze (nichts übereinander, schräger Deckel, Bügel)
+
+- Axel 25.12. (Skizze): Pi 4 liegt flach links auf 4 Abstandshaltern (USB-C vorn, GPIO hinten, USB rechts),
+  dahinter **hochkant** Akku und IP5328P (Halteplatte mit 4 waagerechten Domen, Lochbild aus Passprobe 5),
+  LTE liegend rechts, Sabrent gerade im Pi, Klebeantenne rechte Wand; kein Pi-Träger, keine Stapelung.
+- Deckel **schräg**: vorn 72 (Vorderschale), hinten 48; Seitenwände und Deckeldome folgen der Schräge;
+  Deckel wird hochkant auf der Vorderkante gedruckt.
+- Gerätebügel: je Seite Verstärkung 24 × 24 × 4 (unten 45°), Loch 5,5, innen Mutterfalle M5.
+- Rückwand rechts: Ein/Aus KCD11 und neue USB-C-Einbaubuchse zum Laden (IP5328P steht hochkant, ihre Buchse
+  zeigt nach oben); Lüftungsschlitze. Passprobe jetzt `passprobe_rueckwand.3mf`.
+- Prüfung: keine Überschneidung, Netze geschlossen, stützfrei. Test `tests/test_portable_gehaeuse4_021428.py`.
+
 ## 0.2.1.427 – DigiFunkPortable: Gehäuse Entwurf 4 (Unterteil, Deckel, Pi 4)
 
 - Axel 25.12.: Vorderschale aus Entwurf 3 bleibt, dahinter Unterteil (Boden, Seiten, Rückwand aus einem Stück)

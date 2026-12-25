@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.427
+# CarenDMR 0.2.1.428
+
+DigiFunkPortable: Entwurf 4 nach Axels Skizze – Pi liegend, Akku und Ladeplatine hochkant, schräger Deckel, Bügelaufnahmen.
+
+Aus 0.2.1.427:
 
 DigiFunkPortable: Gehäuse Entwurf 4 mit Unterteil, Deckel und Pi 4 (Vorderschale bleibt).
 
