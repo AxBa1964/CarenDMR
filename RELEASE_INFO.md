@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.417
+# CarenDMR 0.2.1.418
+
+DigiFunkPortable: Autostart-Dienst carendmr-portable (Start beim Einschalten, Neustart nach Absturz).
+
+Aus 0.2.1.417:
 
 DigiFunkPortable: Pinleisten-Bilder (Stiftseite und Lötseite) mit Tasten, PTT und LTE.
 

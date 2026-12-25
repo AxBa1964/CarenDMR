@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM, DigiFunkPortable)
 
-Quelle für den Projektstand von CarenDMR. Stand: 24.12.2026, Version 0.2.1.417.
+Quelle für den Projektstand von CarenDMR. Stand: 24.12.2026, Version 0.2.1.418.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -89,7 +89,8 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
       PTT, Plätze, - + Stumm (`docs/portable/software/PORTABLE_EINRICHTUNG.md`).
 - [ ] **Pi-Test 0.2.1.400 (Nutzer):** Ansagen aus (Vorgabe), Doppelpiep beim Verbinden, tiefer Ton bei
       Abriss (z. B. WLAN aus), Menü „Ansagen: Ein/Aus“ – bleibt nach Neustart.
-- [ ] Autostart als Dienst (`carendmr-portable.service` wie `packaging/carendmr-box.service`) – nach „Jetzt umsetzen“.
+- [ ] **Autostart einrichten und prüfen (Nutzer, 0.2.1.418):** `sudo bash packaging/install_portable_service.sh`,
+      Start nach dem Einschalten, „Stumm“ 3 s fährt herunter (`PORTABLE_EINRICHTUNG.md`, Abschnitt 8).
 - [ ] **Nächste Gehäusefassung – Tasten klemmen (Axel 24.12.):** Kappenkopf steckt nur 3,3 mm in der Blende,
       der Gateron fährt 4,0 mm → beim Drücken verlässt der Kopf die Öffnung ganz und hakt beim Zurückfedern an
       der scharfen Hinterkante. Abhilfe: Kopf länger als der Hub (≈ 5 mm) oder Hubbegrenzung, dazu Fase 45°

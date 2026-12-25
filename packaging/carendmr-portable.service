@@ -1,0 +1,16 @@
+[Unit]
+Description=DigiFunkPortable (CarenDMR, Pi Zero 2 W)
+After=network-online.target sound.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=@USER@
+WorkingDirectory=@REPO@
+Environment=PYTHONUNBUFFERED=1
+ExecStart=/bin/bash @REPO@/packaging/portable_run.sh
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

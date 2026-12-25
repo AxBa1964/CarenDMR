@@ -155,7 +155,7 @@ wird gar keine Stimme geladen. Statt Ansagen gibt es Töne (0.2.1.400, immer an)
 
 Ein Talkgroup-Wechsel piept nicht. Log: `logs/box_keypad.log`.
 
-Noch offen: Autostart als Dienst, Akku/IP5328P, LTE (A7670E über UART), Gehäuse.
+Noch offen: LTE (A7670E über UART). Autostart: Abschnitt 8.
 
 ## 7. Querformat und 9 Tasten (0.2.1.413, portable Box)
 
@@ -212,3 +212,50 @@ Lötplan: `docs/portable/hardware/ZUSAMMENBAU_ENTWURF3.md`. Startbelegung:
 ```
 
 Neu starten, damit es gilt.
+
+## 8. Autostart (0.2.1.418)
+
+Der Dienst `carendmr-portable` startet `--portable` beim Einschalten und nach einem Absturz neu.
+„Stumm“ 3 s halten fährt den Zero sauber herunter. Box und DigiFunk haben eigene Dienste und bleiben
+unberührt. Einmal einrichten und gleich starten:
+
+```bash
+cd ~/CarenDMR
+git pull
+sudo bash packaging/install_portable_service.sh
+sudo systemctl start carendmr-portable
+```
+
+**Vor jedem Test von Hand** (`--portable-tasten-test`, `--portable-touch-test`, `--portable-drehen`,
+`--portable`) den Dienst anhalten, sonst sind Display, Tasten und Soundkarte doppelt belegt:
+
+```bash
+sudo systemctl stop carendmr-portable
+```
+
+Danach wieder starten:
+
+```bash
+sudo systemctl start carendmr-portable
+```
+
+Nach einem `git pull` neu starten, damit die neue Version läuft:
+
+```bash
+cd ~/CarenDMR
+git pull
+sudo systemctl restart carendmr-portable
+```
+
+Status und laufende Ausgaben (Strg+C beendet nur die Anzeige):
+
+```bash
+systemctl status carendmr-portable
+journalctl -u carendmr-portable -f
+```
+
+Autostart ganz abschalten:
+
+```bash
+sudo systemctl disable --now carendmr-portable
+```

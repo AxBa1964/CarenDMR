@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.2.1.418 – DigiFunkPortable: Autostart als Dienst
+
+- Axel 25.12. („Jetzt umsetzen“): Dienst `carendmr-portable` (`packaging/carendmr-portable.service`,
+  `portable_run.sh`, Einrichtung `install_portable_service.sh`) startet `--portable` beim Einschalten und nach
+  einem Absturz neu. „Stumm“ 3 s: Programm endet mit 42, das Script sichert die Daten und fährt herunter
+  (sudoers nur `systemctl poweroff`). Anleitung mit Anhalten/Starten für Tests von Hand.
+- Box und DigiFunk unverändert.
+
 ## 0.2.1.417 – DigiFunkPortable: Pinleiste auf heutigem Stand, auch von der Stiftseite
 
 - Axel 25.12.: Bild der Pinleiste mit Beschriftung an jedem Pin. Neu `verdrahtung_pinleiste_vorn.png`
