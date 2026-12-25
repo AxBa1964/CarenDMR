@@ -63,7 +63,11 @@ def test_untermenue_und_zurueck():
         _check_layout(ui.view())
         ui.key("menu", True)
         assert ui.page == SETTINGS
-    ui.key("fav4", True)                       # Kachel „Zurück“
+    ui.key("fav4", True)                       # 0.2.1.426: F4 = Betrieb
+    assert ui.page == pages.OPERATION
+    ui.key("menu", True)
+    box = dict(pages.page_zones(ui.view()))["open:menu"]    # Kachel „Zurück“
+    ui.press(box.x + 5, box.y + 5)
     assert ui.page == MENU
 
 

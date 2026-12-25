@@ -46,8 +46,14 @@ class KeyRouter:
             if self.feed_controller is not None:
                 self.feed_controller(name, pressed, now)
             return
-        action = self._actions.get(name[len(KEY_PREFIX):], "none")
-        _log.info("Taste %s (%s) %s", name[len(KEY_PREFIX):], action, "gedrückt" if pressed else "los")
+        key_name = name[len(KEY_PREFIX):]
+        action = self._actions.get(key_name, "none")
+        # Außerhalb der Betriebsseite wählen F1–F4 immer die ersten vier Knöpfe/Zeilen,
+        # auch wenn sie frei belegt sind (0.2.1.426).
+        page = getattr(self.ui, "page", "main")
+        if page != "main" and key_name in ("F1", "F2", "F3", "F4"):
+            action = f"fav{key_name[1]}"
+        _log.info("Taste %s (%s) %s", key_name, action, "gedrückt" if pressed else "los")
         if action == "none":
             return
         if self.ui is not None:
@@ -103,7 +109,7 @@ def _portable_wifi():
 
 def make_status_display(config: PortableConfig, setting: AnnounceSetting | None = None,
                         router: KeyRouter | None = None, tones: ToneSetting | None = None,
-                        exit_request=None):
+                        exit_request=None, operation_settings=None):
     """Anzeige 480 × 320 (quer, gedreht um ``config.rotation``) plus Touch (gleiche Signatur wie die Box)."""
 
     def start(project_root: Path, actions, controller=None) -> Callable[[str], None]:
@@ -139,6 +145,7 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
 
         from .internet import ConnectionInfo, InternetWatch, reconnect_dmr
         from .lte import PortableLte
+        from .operation_settings import KeyAssignment
         from .system import PortableSystem
 
         # WLAN/LTE: Weg anzeigen, bei einem Wechsel DMR neu verbinden (0.2.1.421)
@@ -146,6 +153,8 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
         if os.environ.get("CARENDMR_PORTABLE_INTERNET", "").strip() != "0":
             internet.start()
 
+        if operation_settings is not None and operation_settings._actions is None:
+            operation_settings._actions = actions
         ui = None
         if controller is not None:
             install_save_current(actions)
@@ -155,7 +164,9 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
                             connection=ConnectionInfo(internet),
                             system=PortableSystem(project_root, exit_request),
                             wifi=_portable_wifi(),
-                            lte=PortableLte())
+                            lte=PortableLte(),
+                            operation_settings=operation_settings,
+                            keys=KeyAssignment(project_root, router))
             if router is not None:
                 router.ui = ui
 
@@ -166,6 +177,8 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
                 cache["fav_at"] = now
             status = collect_status(actions, talkgroup_name=names.cached, ip_address=ip_address,
                                     reload_hotlist=reload)
+            if ui is not None and (status.speaker is not None or status.transmitting):
+                ui.note_activity()                  # Empfang/Senden: Display bleibt an
             return (status, ui.view()) if ui is not None else status
 
         device = config.device
@@ -199,6 +212,45 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
     return start
 
 
+def make_on_started(project_root: Path, tones: ToneSetting, operation_settings):
+    """Verbindungstöne wie bisher, dazu Vorwarnung vor Sendezeitende und Serverwechsel (0.2.1.426)."""
+    connection_tones = make_connection_tones(tones)
+
+    def on_started(objects: dict) -> None:
+        connection_tones(objects)
+        operation, mixer = objects.get("operation"), objects.get("mixer")
+        if getattr(operation_settings, "_actions", None) is None:
+            operation_settings._actions = objects.get("actions")
+        if operation is None:
+            return
+        from .operation_settings import OperationWatch
+
+        def warning_tone() -> None:
+            if mixer is None:
+                return
+            from carendmr.digifunk.tx_warning import warning_tone_samples
+            import threading
+
+            from .sound import TONE_RATE
+
+            gain = tones.gain() or 0.4          # Vorwarnung auch bei „Töne aus“ hörbar
+            threading.Thread(target=lambda: mixer.play_announcement(
+                warning_tone_samples(TONE_RATE), TONE_RATE, stop=threading.Event(), block=True,
+                gain=gain), daemon=True).start()
+
+        switcher = None
+        try:
+            from carendmr.digifunk.server_switch import ServerSwitch
+
+            switcher = ServerSwitch(project_root, lambda: operation_settings, operation_settings.update)
+            if switcher.restore_home():
+                _log.info("Zurück zum eigenen BrandMeister-Server")
+        except Exception as error:
+            _log.warning("Serverwechsel nicht verfügbar: %s", error)
+        OperationWatch(operation_settings, operation, tone=warning_tone, switcher=switcher).start()
+    return on_started
+
+
 def portable_hardware(project_root: Path, config: PortableConfig | None = None,
                       exit_request: "ExitRequest | None" = None) -> BoxHardware:
     config = config or load_portable_config(project_root)
@@ -206,12 +258,16 @@ def portable_hardware(project_root: Path, config: PortableConfig | None = None,
     tones = ToneSetting(project_root, config.tones)
     router = KeyRouter(config)
     exit_request = exit_request or ExitRequest()
+    from .operation_settings import OperationSettings
+
+    operation_settings = OperationSettings(project_root)
     return BoxHardware(
         button_source=make_button_source(config, router=router),
         vibration=no_vibration,
         voice=make_voice_factory(setting),          # Ansagen schaltbar, Vorgabe aus
-        status_display=make_status_display(config, setting, router, tones, exit_request),
-        on_started=make_connection_tones(tones),    # Doppelpiep verbunden, tiefer Ton weg
+        status_display=make_status_display(config, setting, router, tones, exit_request,
+                                           operation_settings),
+        on_started=make_on_started(project_root, tones, operation_settings),  # Töne, Vorwarnung
         tone_gain=tones.gain,                       # PTT-/Quittungstöne leise/laut/aus (0.2.1.419)
         remote_maintenance=False,   # keine Fernwartung (Tailscale) im ersten Schritt
         self_update=False,          # Update-Weg der Box (box-stabil) gilt hier nicht

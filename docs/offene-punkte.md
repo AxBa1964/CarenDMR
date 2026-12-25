@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM, DigiFunkPortable)
 
-Quelle für den Projektstand von CarenDMR. Stand: 25.12.2026, Version 0.2.1.425.
+Quelle für den Projektstand von CarenDMR. Stand: 25.12.2026, Version 0.2.1.426.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -93,9 +93,11 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
       0.2.1.423: WLAN suchen, Kennwort tippen, speichern, Rangfolge, löschen (Abschnitt 11).
       0.2.1.424: LTE-Seite, Modus Automatisch/Nur WLAN/Nur LTE (Abschnitt 12, Internet-Skript erneut ausführen).
       0.2.1.425: Ansagen Aus/Wesentlich/Alles (Klang).
-- [ ] **Plan Axel 25.12. (freigegeben, Schritt für Schritt):** Seite Funkbetrieb mit Sendezeit-Vorwarnung, Serverwechsel, Systeminfo, Display aus,
-      F1–F4 frei belegbar. Nicht fürs Portable: Logbuch, Runden, Funkfreunde, Spektrum, Mitschnitte,
-      Sprachassistent, Web-Verwaltung, Bluetooth (UART gehört dem LTE).
+      0.2.1.426: Betrieb (Sendezeit, Vorwarnung, Serverwechsel, Display aus), Tasten F1–F4, Mikrofontest (Abschnitt 13).
+- [ ] **Noch offen aus dem DigiFunk-Abgleich (Axel 25.12.):** Tiefen/Höhen beim Empfang (Box-Tonweg hat keinen
+      Klangfilter, DigiFunk nutzt `digifunk/rx_output.py`), Beleuchtung wirklich abschalten (Treiber prüfen).
+      Nicht fürs Portable: Logbuch, Runden, Funkfreunde, Spektrum, Mitschnitte, Sprachassistent,
+      Web-Verwaltung, Bluetooth (UART gehört dem LTE).
 - [ ] **Pi-Test 0.2.1.419 (Nutzer):** neue Bedienung – ◀/▶ blättern, OK verbindet (8 s), unten „TG eingeben“
       und „Zuletzt gehört“, Menü mit Einstellungen (Mikrofon, Lautstärke, AGC, Töne, Ansagen) und
       Ausschalten (zweimal tippen). 0.2.1.420: kein PTT-Feld mehr (unten zwei breite Knöpfe), Lautstärke

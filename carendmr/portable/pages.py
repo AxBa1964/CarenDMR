@@ -26,15 +26,18 @@ MAIN, MENU, FAVS, ENTRY, HEARD, SETTINGS = "main", "menu", "favs", "entry", "hea
 SOUND, NET, SYSTEM = "sound", "net", "system"          # Untermenü Einstellungen (0.2.1.422)
 WIFI, WIFI_SCAN, WIFI_PROFILE, WIFI_KIND, KEYBOARD = "wifi", "wifiscan", "wifiprofile", "wifikind", "keyboard"
 LTE = "lte"                                             # Internet-Modus und LTE-Zustand (0.2.1.424)
+OPERATION, KEYS = "operation", "keys"                   # Betrieb, Tasten F1–F4 (0.2.1.426)
+SETTING_PAGES = (SOUND, OPERATION, KEYS)                # Zeilen mit − + bzw. einem Knopf
 LIST_PAGES = (FAVS, HEARD, WIFI, WIFI_SCAN)             # Liste mit Auf/Ab rechts
 INFO_PAGES = (NET, SYSTEM, WIFI_PROFILE, WIFI_KIND, LTE)     # Zeilen oben, Knöpfe darunter
 TITLES = {MENU: "Menü", FAVS: "Favoriten", ENTRY: "TG eingeben", HEARD: "Zuletzt gehört",
           SETTINGS: "Einstellungen", SOUND: "Klang", NET: "Verbindung", SYSTEM: "System",
           WIFI: "WLAN", WIFI_SCAN: "WLAN suchen", WIFI_PROFILE: "WLAN-Netz", WIFI_KIND: "Netz speichern als",
-          KEYBOARD: "Kennwort", LTE: "LTE und Internet"}
-SETTINGS_ITEMS = ((SOUND, "Klang"), (NET, "Verbindung"), (SYSTEM, "System"))
+          KEYBOARD: "Kennwort", LTE: "LTE und Internet", OPERATION: "Betrieb", KEYS: "Tasten F1-F4"}
+SETTINGS_ITEMS = ((SOUND, "Klang"), (NET, "Verbindung"), (SYSTEM, "System"), (OPERATION, "Betrieb"),
+                  (KEYS, "Tasten"))
 PARENT = {MENU: MAIN, SETTINGS: MENU, SOUND: SETTINGS, NET: SETTINGS, SYSTEM: SETTINGS,
-          WIFI: NET, WIFI_SCAN: WIFI, WIFI_PROFILE: WIFI, KEYBOARD: WIFI_SCAN, WIFI_KIND: WIFI_SCAN, LTE: NET}
+          WIFI: NET, WIFI_SCAN: WIFI, WIFI_PROFILE: WIFI, KEYBOARD: WIFI_SCAN, WIFI_KIND: WIFI_SCAN, LTE: NET, OPERATION: SETTINGS, KEYS: SETTINGS}
 MENU_ITEMS = ((FAVS, "Favoriten"), (ENTRY, "TG eingeben"), (HEARD, "Zuletzt gehört"),
               (SETTINGS, "Einstellungen"), (MAIN, "Zurück"))
 PAGE_LABELS = {**dict(MENU_ITEMS), **dict(SETTINGS_ITEMS), MENU: "Zurück", WIFI: "WLAN ...", LTE: "LTE ..."}
@@ -55,7 +58,7 @@ INFO_LINE_H = 34
 INFO_LABEL_W = 150
 ANNOUNCE_ACTION = "toggle:announce"     # Ansagen ein/aus (seit 0.2.1.419 in den Einstellungen)
 SHUTDOWN_ACTION = "shutdown"            # Menüknopf „Ausschalten“ (zweimal tippen)
-SETTING_ROW_H = 46
+SETTING_ROW_H = 40               # 0.2.1.426: 6 Zeilen (Klang mit Mikrofontest)
 SETTING_LABEL_W = 170
 STEP_W = 70
 ROWS_PER_PAGE = 5                # quer 480 × 320 (0.2.1.413)
@@ -94,6 +97,7 @@ class UiView:
     message: str = ""                # WLAN: letzter Stand („Suche Netze ...“) in der Kopfzeile
     text: str = ""                   # Tastatur: bisher getippt
     kb_mode: str = "abc"             # Tastatur: abc / ABC / sym
+    dark: bool = False               # Display aus (Betrieb → Display aus, 0.2.1.426)
     buttons: tuple = ()              # Infoseiten: (Aktion, Beschriftung, aktiv) je Knopf
 
 
@@ -158,10 +162,20 @@ def keyboard_label(action: str, mode: str) -> str:
             "kb:space": "Leer", "kb:del": "<-", "kb:ok": "OK"}.get(action, "")
 
 
-def setting_zones() -> list[tuple[str, Box]]:
-    """Einstellungszeilen: bei Mikrofon/Lautstärke − und +, sonst ein Knopf über den Rest."""
-    from .settings import ROWS
+def page_rows(page: str = SOUND) -> tuple:
+    """(Schlüssel, Beschriftung, Art) der Zeilen einer Einstellungsseite."""
+    if page == OPERATION:
+        from .operation_settings import ROWS
+    elif page == KEYS:
+        from .operation_settings import KEY_ROWS as ROWS
+    else:
+        from .settings import ROWS
+    return ROWS
 
+
+def setting_zones(page: str = SOUND) -> list[tuple[str, Box]]:
+    """Einstellungszeilen: bei Mikrofon/Lautstärke − und +, sonst ein Knopf über den Rest."""
+    ROWS = page_rows(page)
     result = []
     left = PAD + SETTING_LABEL_W
     rest = WIDTH - PAD - left
@@ -193,8 +207,8 @@ def page_zones(view: UiView) -> list[tuple[str, Box]]:
         keys = settings_actions()
         rows = [keys[i:i + MENU_COLUMNS] for i in range(0, len(keys), MENU_COLUMNS)]
         zones += [(key, box) for key, box in _grid(rows, LIST_Y, HEIGHT - PAD)]
-    elif view.page == SOUND:
-        zones += setting_zones()
+    elif view.page in SETTING_PAGES:
+        zones += setting_zones(view.page)
     elif view.page in INFO_PAGES:
         zones += button_zones(view)
     elif view.page == ENTRY:
@@ -294,10 +308,8 @@ def page_layout(view: UiView, clock: str = "") -> list:
             y = LIST_Y + index * INFO_LINE_H + INFO_LINE_H // 2
             ops.append(Text(PAD + 4, y, label, 17, MUTED_TEXT, True, "lm"))
             ops.append(Text(PAD + INFO_LABEL_W, y, str(value)[:30], 18, TEXT, True, "lm"))
-    if view.page == SOUND:
-        from .settings import ROWS
-
-        for index, (_key, label, _kind) in enumerate(ROWS):
+    if view.page in SETTING_PAGES:
+        for index, (_key, label, _kind) in enumerate(page_rows(view.page)):
             y = LIST_Y + index * (SETTING_ROW_H + GAP)
             ops.append(Text(PAD + 4, y + SETTING_ROW_H // 2, label, 18, TEXT, True, "lm"))
     if view.page == ENTRY:

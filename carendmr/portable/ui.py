@@ -36,7 +36,7 @@ from . import pages
 from .pages import (
     ANNOUNCE_ACTION, ENTRY, FAVS, HEARD, INFO_PAGES, KEYBOARD, LIST_PAGES, MAIN, MAX_DIGITS,
     MAX_PASSWORD, MENU, NET, PARENT, ROWS_PER_PAGE, SETTINGS, SHUTDOWN_ACTION, SOUND, SYSTEM, WIFI,
-    WIFI_KIND, WIFI_PROFILE, WIFI_SCAN, WIFI_SCAN_ACTION, LTE, Row, UiView,
+    WIFI_KIND, WIFI_PROFILE, WIFI_SCAN, WIFI_SCAN_ACTION, LTE, OPERATION, KEYS, SETTING_PAGES, Row, UiView,
 )
 from carendmr.box.keypad.controller import FAV, LOUDER, POWER, PTT, QUIETER
 
@@ -49,6 +49,8 @@ CONFIRM_SECONDS = 4.0         # „Ausschalten“: zweites Tippen innerhalb dies
 CONTROLLER_KEYS = {"fav1": FAV[0], "fav2": FAV[1], "fav3": FAV[2], "fav4": FAV[3],
                    "louder": LOUDER, "quieter": QUIETER, "mute": POWER, "ptt": PTT}
 ANY_PAGE = frozenset({"louder", "quieter", "ptt"})
+# Frei belegbare F-Tasten, die eine Seite öffnen (0.2.1.426)
+OPEN_KEYS = {"favs": FAVS, "heard": HEARD, "entry": ENTRY, "settings": SETTINGS}
 
 _log = logging.getLogger("carendmr.portable")
 
@@ -79,7 +81,8 @@ class PortableUi:
                  clock: Callable[[], float] = time.monotonic,
                  run: Callable[[Callable[[], None]], None] | None = None,
                  announce=None, settings=None, internet: Callable[[], str] | None = None,
-                 connection=None, system=None, wifi=None, lte=None) -> None:
+                 connection=None, system=None, wifi=None, lte=None,
+                 operation_settings=None, keys=None) -> None:
         self._actions = actions
         self._announce = announce          # AnnounceSetting (Ansagen ein/aus) oder None
         self._settings = settings          # PortableSettings oder None
@@ -89,6 +92,9 @@ class PortableUi:
         self._confirm_action = ""          # „Gerät neu starten“: wartet auf zweites Tippen
         self._wifi = wifi                  # wifi.PortableWifi (0.2.1.423)
         self._lte = lte                    # lte.PortableLte (0.2.1.424)
+        self._operation_settings = operation_settings   # Betrieb (0.2.1.426)
+        self._keys = keys                  # Tasten F1–F4 frei belegen
+        self._last_activity = clock()      # Display aus nach x Minuten
         self._wifi_uuid = ""               # gewähltes gespeichertes Netz
         self._wifi_target = ("", "psk")    # (SSID, Sicherheit) des neuen Netzes
         self.kb_text = ""
@@ -171,12 +177,13 @@ class PortableUi:
                 browse = None if channel is None else (
                     channel.talkgroup, (getattr(channel, "name", "") or "").strip())
                 internet = self._internet() if self._internet is not None else ""
-                return UiView(MAIN, announce=announce, browse=browse, internet=internet)
+                return UiView(MAIN, announce=announce, browse=browse, internet=internet, dark=self._dark())
             if self.page == SETTINGS:
                 return UiView(SETTINGS, announce=announce)
-            if self.page == SOUND:
-                values = self._settings.values() if self._settings is not None else ()
-                return UiView(SOUND, announce=announce, settings=values)
+            if self.page in SETTING_PAGES:
+                source = self._setting_source()
+                values = source.values() if source is not None else ()
+                return UiView(self.page, announce=announce, settings=values, dark=self._dark())
             if self.page == NET:
                 lines = self._connection.lines() if self._connection is not None else ()
                 buttons = ((("open:wifi", "WLAN ...", True),) if self._wifi is not None else ()) + \
@@ -205,6 +212,24 @@ class PortableUi:
             message = self._wifi.message if self._wifi is not None and self.page in (WIFI, WIFI_SCAN) else ""
             return UiView(self.page, self.offset, rows=tuple(self._row(e) for e in shown),
                           total=len(entries), announce=announce, message=message)
+
+    def _setting_source(self):
+        return {SOUND: self._settings, OPERATION: self._operation_settings, KEYS: self._keys}.get(self.page)
+
+    # ------------------------------------------------------------ Display aus (0.2.1.426)
+    def note_activity(self) -> None:
+        """Tippen, Taste, Empfang oder Senden: Display bleibt bzw. wird wieder an."""
+        self._last_activity = self._clock()
+
+    def _dark(self) -> bool:
+        minutes = getattr(self._operation_settings, "screen", 0) or 0
+        return bool(minutes) and self._clock() - self._last_activity >= minutes * 60.0
+
+    def _wake(self) -> bool:
+        """True, wenn der Druck nur geweckt hat (dann wirkt er nicht)."""
+        dark = self._dark()
+        self.note_activity()
+        return dark
 
     def _system_view(self, announce: bool) -> UiView:
         system = self._system
@@ -255,6 +280,8 @@ class PortableUi:
 
     # ------------------------------------------------------------ Touch
     def press(self, x: float, y: float) -> None:
+        if self._wake():
+            return
         if self.page == MAIN:
             if (MENU_ZONE.x <= x < MENU_ZONE.x + MENU_ZONE.w
                     and MENU_ZONE.y <= y < MENU_ZONE.y + MENU_ZONE.h):
@@ -291,6 +318,8 @@ class PortableUi:
     def key(self, action: str, pressed: bool) -> None:
         """Eine der 9 Tasten (Aktion aus ``key_actions``) gedrückt oder losgelassen."""
         controller_key = CONTROLLER_KEYS.get(action)
+        if pressed and self._wake():
+            return
         if not pressed:
             if controller_key is not None and controller_key in self._held_keys:
                 self._held_keys.discard(controller_key)
@@ -303,6 +332,9 @@ class PortableUi:
             self._feed(controller_key, True, self._clock())
             return
         if self.page == MAIN:
+            if action in OPEN_KEYS:                 # frei belegte F-Taste (0.2.1.426)
+                self._open(OPEN_KEYS[action])
+                return
             if action == "menu":
                 if self._browsed() is not None:
                     self._connect_browsed()
@@ -409,9 +441,10 @@ class PortableUi:
                 self._confirm_until = self._clock() + CONFIRM_SECONDS
         elif action.startswith("set:"):
             parts = action.split(":")
-            if self._settings is not None:
+            source = self._setting_source()
+            if source is not None:
                 step = int(parts[2]) if len(parts) == 3 else 0
-                self._run(lambda: self._settings.change(parts[1], step))
+                self._run(lambda: source.change(parts[1], step))
         elif action.startswith("open:"):
             self._open(action.split(":", 1)[1])
         elif action in ("up", "down"):

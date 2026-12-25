@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.1.426 – DigiFunkPortable: Betrieb, Tasten F1–F4, Mikrofontest
+
+- Axel 25.12. (Abgleich mit DigiFunk): Einstellungen um **Betrieb** und **Tasten** erweitert
+  (`carendmr/portable/operation_settings.py`).
+  - Betrieb: Sendezeitlimit 0–300 s (Funkkern, `audio_send.local.json`), Vorwarnung vor Sendezeitende
+    (`digifunk/tx_warning.TxWarning`, Doppelton über den Mischer), automatischer Serverwechsel
+    (`digifunk/server_switch.ServerSwitch`, nach ≈ 40 s „Server antwortet nicht“, einmal je Start, beim
+    Start zurück zum eigenen Server), Display aus nach 1/2/5/10 min (schwarzes Bild, erster Druck weckt nur,
+    Empfang/Senden halten es an).
+  - Tasten: F1–F4 frei belegbar (Platz 1–4, Stumm, Favoriten, Zuletzt gehört, TG eingeben, Einstellungen,
+    nichts), wirkt sofort, `key_actions` in `portable.local.json`. Außerhalb der Betriebsseite wählen F1–F4
+    weiter die ersten vier Einträge (`KeyRouter`).
+- Klang: Mikrofontest (3 s aufnehmen, Spitze in %, nicht senden); Mikrofonregler bis +30 dB wie der Funkkern.
+- Doku `PORTABLE_EINRICHTUNG.md` Abschnitt 13. Tests: `tests/test_portable_betrieb_021426.py`, angepasste
+  Portable-Tests. Am Gerät noch nicht getestet.
+
 ## 0.2.1.425 – DigiFunkPortable: Ansagen Aus / Wesentlich / Alles
 
 - Axel 25.12.: Einstellungen → Klang → Ansagen schaltet reihum Aus (Vorgabe) → Wesentlich → Alles.

@@ -329,9 +329,11 @@ Menü → **Einstellungen** ist ein Untermenü (F1–F3 wählen, OK geht eine Eb
 
 | Kachel | Inhalt |
 |---|---|
-| Klang | Mikrofon (dB), Lautstärke, AGC, Töne, Ansagen (Aus / Wesentlich / Alles, seit 0.2.1.425) |
+| Klang | Mikrofon (dB, bis +30), Lautstärke, AGC, Töne, Ansagen (Aus / Wesentlich / Alles), Mikrofontest |
 | Verbindung | Internet über (WLAN/LTE/offline), aktives WLAN mit IP, LTE-Zustand |
 | System | Version, Stand; Update suchen, Einspielen, App neu starten, Gerät neu starten |
+| Betrieb | Sendezeit, Vorwarnung, Serverwechsel, Display aus (seit 0.2.1.426) |
+| Tasten | F1–F4 frei belegen (seit 0.2.1.426) |
 
 Update wie beim DigiFunk: **Update suchen** fragt GitHub (Zweig `main`), **Einspielen** holt den neuen
 Stand (nur Vorspulen) und startet das Programm danach selbst neu. **Gerät neu starten** braucht ein
@@ -375,3 +377,18 @@ und Anbieter gehen nicht, solange LTE verbunden ist (das Modul hat nur die eine 
 Ansagen (0.2.1.425): **Aus** (Vorgabe) spricht nie, **Wesentlich** nur „TG … bereit“ bzw. „verbinde“ und
 Fehler (Internet/WLAN weg, BrandMeister antwortet nicht), **Alles** spricht wie die Box (Lautstärke,
 Plätze, wer spricht …). Antippen schaltet reihum.
+
+## 13. Betrieb, Tasten, Mikrofontest (0.2.1.426)
+
+**Betrieb:** Sendezeit (0–300 s in 30-s-Schritten, 0 = unbegrenzt), Vorwarnung (kurzer Doppelton 5/10/20/30 s
+vor dem Ende, auch bei „Töne aus“ hörbar), automatischer Serverwechsel (Vorgabe aus; antwortet der
+BrandMeister-Master gut 40 s nicht, einmal je Start auf den anderen deutschen Master, beim nächsten Start
+zurück – ob das Hotspot-Kennwort auf beiden gilt, ist wie beim DigiFunk ungeprüft) und Display aus nach
+1/2/5/10 Minuten. Bei Empfang oder Senden bleibt das Bild an; der erste Tipp oder Tastendruck weckt nur.
+Das Bild wird schwarz, die Beleuchtung bleibt an (eine Abschaltung über den Treiber ist ungeprüft).
+
+**Tasten:** F1–F4 reihum belegen: Platz 1–4, Stumm, Favoriten, Zuletzt gehört, TG eingeben,
+Einstellungen, nichts. Gilt sofort. In Menüs und Listen wählen F1–F4 weiter die ersten vier Einträge.
+
+**Mikrofontest** (Klang): antippen, 3 Sekunden sprechen, dann steht die Spitze in Prozent da
+(gut etwa 40–80 %). Es wird dabei nicht gesendet. Der Mikrofonregler geht jetzt bis +30 dB.

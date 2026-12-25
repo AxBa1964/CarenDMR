@@ -15,13 +15,14 @@ import logging
 _log = logging.getLogger("carendmr.portable")
 
 MIC_STEP_DB = 2.0
-MIC_MIN_DB, MIC_MAX_DB = -20.0, 24.0       # wie AudioSendService (MIN/MAX_TX_GAIN_DB)
+MIC_MIN_DB, MIC_MAX_DB = -20.0, 30.0       # wie AudioSendService (bis +30 dB seit 0.2.1.335; Portable ab 0.2.1.426)
 TONE_LABELS = {"leise": "Leise", "laut": "Laut", "aus": "Aus"}
 
 # Zeilen der Seite: (Schlüssel, Beschriftung, Art) – „step“ hat − und +, „toggle“ einen Knopf.
 ROWS = (("mic", "Mikrofon", "step"), ("vol", "Lautstärke", "step"),
         ("agc", "AGC (Empfang)", "toggle"), ("tones", "Töne", "toggle"),
-        ("announce", "Ansagen", "toggle"))
+        ("announce", "Ansagen", "toggle"), ("mictest", "Mikrofontest", "toggle"))
+MIC_TEST_SECONDS = 3.0           # 0.2.1.426: 3 s sprechen, danach Spitze in % (gut etwa 40–80 %)
 
 
 class PortableSettings:
@@ -29,6 +30,7 @@ class PortableSettings:
         self._actions = actions
         self._announce = announce          # AnnounceSetting
         self._tones = tones                # ToneSetting
+        self.mic_test = ""                 # Ergebnis bzw. „spricht …“ (0.2.1.426)
 
     # ----------------------------------------------------------- Werte
     def _audio(self):
@@ -60,7 +62,8 @@ class PortableSettings:
         return (("mic", mic_text, False), ("vol", vol_text, False),
                 ("agc", "Ein" if agc else "Aus", agc),
                 ("tones", TONE_LABELS.get(tones, tones), tones != "aus"),
-                ("announce", ANNOUNCE_LABELS.get(level, level), level != "aus"))
+                ("announce", ANNOUNCE_LABELS.get(level, level), level != "aus"),
+                ("mictest", self.mic_test or "Starten (3 s)", self.mic_test.startswith("Sprechen")))
 
     # ----------------------------------------------------------- Ändern
     def change(self, key: str, step: int = 0) -> None:
@@ -72,6 +75,8 @@ class PortableSettings:
             self._actions.toggle_agc()
         elif key == "tones" and self._tones is not None:
             self._tones.cycle()
+        elif key == "mictest":
+            self._run_mic_test()
         elif key == "announce" and self._announce is not None:
             cycle = getattr(self._announce, "cycle", None)
             cycle() if callable(cycle) else self._announce.toggle()
@@ -91,3 +96,24 @@ class PortableSettings:
             _log.warning("Mikrofon nicht geändert: %s", error)
             return
         _log.info("Mikrofon: %+.0f dB", value)
+
+    def _run_mic_test(self) -> None:
+        """3 s aufnehmen (es wird nicht gesendet), Spitze mit Mikrofon-Verstärkung in Prozent."""
+        operation = getattr(self._actions, "operation", None)
+        record = getattr(operation, "record_microphone", None)
+        if not callable(record) or getattr(operation, "transmitting", False) or self.mic_test.startswith("Sprechen"):
+            return
+        import threading
+
+        self.mic_test = "Sprechen ..."
+        try:
+            samples = record(threading.Event(), MIC_TEST_SECONDS)
+            factor = float(getattr(self._audio(), "tx_input_gain_factor", 1.0) or 1.0)
+            peak = float(abs(samples).max()) * factor if len(samples) else 0.0
+            percent = min(100, int(round(peak * 100)))
+            hint = "gut" if 40 <= percent <= 80 else "zu leise" if percent < 40 else "zu laut"
+            self.mic_test = f"Spitze {percent} % ({hint})"
+        except Exception as error:
+            self.mic_test = "nicht möglich"
+            _log.warning("Mikrofontest: %s", error)
+        _log.info("Mikrofontest: %s", self.mic_test)

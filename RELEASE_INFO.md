@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.425
+# CarenDMR 0.2.1.426
+
+DigiFunkPortable: Betrieb (Sendezeit, Vorwarnung, Serverwechsel, Display aus), Tasten F1–F4, Mikrofontest.
+
+Aus 0.2.1.425:
 
 DigiFunkPortable: Ansagen in drei Stufen Aus / Wesentlich / Alles.
 

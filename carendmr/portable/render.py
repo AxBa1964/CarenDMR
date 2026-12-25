@@ -186,6 +186,8 @@ def render_image(status, width: int = WIDTH, height: int = HEIGHT):
     internet = ""
     if isinstance(status, tuple):
         status, view = status
+        if getattr(view, "dark", False) and status.speaker is None and not status.transmitting:
+            return Image.new("RGB", (WIDTH, HEIGHT), (0, 0, 0))     # Display aus (0.2.1.426)
         if view.page != "main":
             from .pages import page_layout
 

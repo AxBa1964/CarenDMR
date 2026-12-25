@@ -151,7 +151,8 @@ def test_einstellungen_aendern_und_passen(tmp_path):
         box = zones[action]
         ui.press(box.x + 5, box.y + 5)
     values = {key: text for key, text, _on in ui.view().settings}
-    assert values == {"mic": "+4 dB", "vol": "4/10", "agc": "Ein", "tones": "Laut", "announce": "Aus"}
+    assert values == {"mic": "+4 dB", "vol": "4/10", "agc": "Ein", "tones": "Laut", "announce": "Aus",
+                      "mictest": "Starten (3 s)"}                     # Mikrofontest seit 0.2.1.426
     assert actions.audio.saved == 2 and tones.gain() == 1.0
     data = json.loads((tmp_path / "config" / "portable.local.json").read_text(encoding="utf-8"))
     assert data["tones"] == "laut"
