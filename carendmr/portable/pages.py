@@ -7,6 +7,10 @@ Nur Zeichen aus Latin-1 (Pillows Ersatzschrift ohne DejaVu kennt nicht mehr).
 
 Seit 0.2.1.419 (Axel 25.12.2026): Menü mit „Einstellungen“ und „Ausschalten“ (zweimal tippen,
 fährt sauber herunter wie früher Stumm 3 s); „Ansagen“ ist auf die Einstellungsseite gewandert.
+
+Seit 0.2.1.422: „Einstellungen“ ist ein Untermenü mit Klang (die bisherigen Zeilen), Verbindung
+(WLAN/LTE) und System (Version, Update suchen/einspielen, Neustart). Infoseiten zeigen Zeilen
+(``view.lines``) und darunter Knöpfe (``view.buttons``, Aktion ``do:…``).
 """
 from __future__ import annotations
 
@@ -19,10 +23,16 @@ from carendmr.box.display.render import (
 from .render import GAP, HEADER_H, HEIGHT, INNER_W, PAD, WIDTH
 
 MAIN, MENU, FAVS, ENTRY, HEARD, SETTINGS = "main", "menu", "favs", "entry", "heard", "settings"
+SOUND, NET, SYSTEM = "sound", "net", "system"          # Untermenü Einstellungen (0.2.1.422)
 TITLES = {MENU: "Menü", FAVS: "Favoriten", ENTRY: "TG eingeben", HEARD: "Zuletzt gehört",
-          SETTINGS: "Einstellungen"}
+          SETTINGS: "Einstellungen", SOUND: "Klang", NET: "Verbindung", SYSTEM: "System"}
+SETTINGS_ITEMS = ((SOUND, "Klang"), (NET, "Verbindung"), (SYSTEM, "System"))
+PARENT = {MENU: MAIN, SETTINGS: MENU, SOUND: SETTINGS, NET: SETTINGS, SYSTEM: SETTINGS}
 MENU_ITEMS = ((FAVS, "Favoriten"), (ENTRY, "TG eingeben"), (HEARD, "Zuletzt gehört"),
               (SETTINGS, "Einstellungen"), (MAIN, "Zurück"))
+PAGE_LABELS = {**dict(MENU_ITEMS), **dict(SETTINGS_ITEMS), MENU: "Zurück"}
+INFO_LINE_H = 34
+INFO_LABEL_W = 150
 ANNOUNCE_ACTION = "toggle:announce"     # Ansagen ein/aus (seit 0.2.1.419 in den Einstellungen)
 SHUTDOWN_ACTION = "shutdown"            # Menüknopf „Ausschalten“ (zweimal tippen)
 SETTING_ROW_H = 46
@@ -60,6 +70,8 @@ class UiView:
     settings: tuple = ()             # (Schlüssel, Wert, hervorgehoben) je Einstellungszeile
     confirm_shutdown: bool = False   # „Ausschalten“ einmal getippt – nochmal = aus
     internet: str = ""               # „WLAN“, „LTE“, „offline“ oder leer (0.2.1.421)
+    lines: tuple = ()                # Infoseiten: (Beschriftung, Wert) je Zeile (0.2.1.422)
+    buttons: tuple = ()              # Infoseiten: (Aktion, Beschriftung, aktiv) je Knopf
 
 
 def _grid(keys_rows, top: int, bottom: int, left: int = PAD, width: int = INNER_W):
@@ -78,6 +90,21 @@ def menu_actions() -> list[str]:
     keys = [f"open:{page}" for page, _ in MENU_ITEMS]
     keys.insert(len(keys) - 1, SHUTDOWN_ACTION)       # vor „Zurück“
     return keys
+
+
+def settings_actions() -> list[str]:
+    """Kacheln im Untermenü Einstellungen (F1–F3 wählen sie), danach „Zurück“."""
+    return [f"open:{page}" for page, _ in SETTINGS_ITEMS] + [f"open:{MENU}"]
+
+
+def button_zones(view: UiView) -> list[tuple[str, Box]]:
+    """Knöpfe einer Infoseite: zwei Spalten unter den Zeilen bis zum unteren Rand."""
+    if not view.buttons:
+        return []
+    keys = [action for action, _label, _on in view.buttons]
+    rows = [keys[i:i + 2] for i in range(0, len(keys), 2)]
+    top = LIST_Y + len(view.lines) * INFO_LINE_H + GAP
+    return _grid(rows, top, HEIGHT - PAD)
 
 
 def setting_zones() -> list[tuple[str, Box]]:
@@ -109,7 +136,13 @@ def page_zones(view: UiView) -> list[tuple[str, Box]]:
                           Box(PAD, LIST_Y + index * (ROW_H + GAP), LIST_W, ROW_H, PANEL)))
         zones += _grid((("up",), ("down",)), LIST_Y, HEIGHT - PAD, WIDTH - PAD - SCROLL_W, SCROLL_W)
     elif view.page == SETTINGS:
+        keys = settings_actions()
+        rows = [keys[i:i + MENU_COLUMNS] for i in range(0, len(keys), MENU_COLUMNS)]
+        zones += [(key, box) for key, box in _grid(rows, LIST_Y, HEIGHT - PAD)]
+    elif view.page == SOUND:
         zones += setting_zones()
+    elif view.page in (NET, SYSTEM):
+        zones += button_zones(view)
     elif view.page == ENTRY:
         zones += [(key if key in KEY_LABELS else f"digit:{key}", box)
                   for key, box in _grid(KEYPAD, LIST_Y + ENTRY_FIELD_H + GAP, HEIGHT - PAD)]
@@ -137,13 +170,19 @@ def page_layout(view: UiView, clock: str = "") -> list:
             ops.append(Box(box.x, box.y, box.w, box.h, BLUE))
             ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, "Zurück", 15, TEXT, True, "mm"))
         elif action.startswith("open:"):
-            label = dict(MENU_ITEMS)[action.split(":", 1)[1]]
+            label = PAGE_LABELS[action.split(":", 1)[1]]
             ops.append(Box(box.x, box.y, box.w, box.h, PANEL))
             ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, label, 24, TEXT, True, "mm"))
         elif action == SHUTDOWN_ACTION:
             ops.append(Box(box.x, box.y, box.w, box.h, RED))
             label = "Nochmal = aus" if view.confirm_shutdown else "Ausschalten"
             ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, label, 24, TEXT, True, "mm"))
+        elif action.startswith("do:"):
+            label, on = next(((lbl, on) for act, lbl, on in view.buttons if act == action), ("", False))
+            color = RED if action == "do:reboot" else PANEL
+            ops.append(Box(box.x, box.y, box.w, box.h, color))
+            ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, label, 20,
+                            TEXT if on else MUTED_TEXT, True, "mm"))
         elif action.startswith("set:"):
             parts = action.split(":")
             values = {key: (text, on) for key, text, on in view.settings}
@@ -177,7 +216,12 @@ def page_layout(view: UiView, clock: str = "") -> list:
     if view.page in (FAVS, HEARD) and not view.rows:
         text = "Keine Favoriten" if view.page == FAVS else "Noch niemand gehört"
         ops.append(Text(PAD + LIST_W // 2, LIST_Y + 60, text, 20, MUTED_TEXT, False, "mm"))
-    if view.page == SETTINGS:
+    if view.page in (NET, SYSTEM):
+        for index, (label, value) in enumerate(view.lines):
+            y = LIST_Y + index * INFO_LINE_H + INFO_LINE_H // 2
+            ops.append(Text(PAD + 4, y, label, 17, MUTED_TEXT, True, "lm"))
+            ops.append(Text(PAD + INFO_LABEL_W, y, str(value)[:30], 18, TEXT, True, "lm"))
+    if view.page == SOUND:
         from .settings import ROWS
 
         for index, (_key, label, _kind) in enumerate(ROWS):

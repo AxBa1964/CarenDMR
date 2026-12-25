@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.421
+# CarenDMR 0.2.1.422
+
+DigiFunkPortable: Einstellungen als Untermenü (Klang, Verbindung, System), Update am Display.
+
+Aus 0.2.1.421:
 
 DigiFunkPortable: Internet-Automatik – WLAN hat Vorrang, LTE übernimmt, Anzeige WLAN/LTE oben.
 

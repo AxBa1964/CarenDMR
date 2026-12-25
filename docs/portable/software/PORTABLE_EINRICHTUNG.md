@@ -322,3 +322,23 @@ sudo bash packaging/install_portable_internet.sh --entfernen
 
 Wählt LTE nicht ein, stehen die Gründe in `journalctl -u carendmr-lte -n 50`. Häufig: Modul nicht
 eingeschaltet (Taste PWRKEY auf der LTE-Platine), Antenne, SIM-PIN noch aktiv.
+
+## 10. Einstellungen und Update (0.2.1.422)
+
+Menü → **Einstellungen** ist ein Untermenü (F1–F3 wählen, OK geht eine Ebene zurück):
+
+| Kachel | Inhalt |
+|---|---|
+| Klang | Mikrofon (dB), Lautstärke, AGC, Töne, Ansagen |
+| Verbindung | Internet über (WLAN/LTE/offline), aktives WLAN mit IP, LTE-Zustand |
+| System | Version, Stand; Update suchen, Einspielen, App neu starten, Gerät neu starten |
+
+Update wie beim DigiFunk: **Update suchen** fragt GitHub (Zweig `main`), **Einspielen** holt den neuen
+Stand (nur Vorspulen) und startet das Programm danach selbst neu. **Gerät neu starten** braucht ein
+zweites Tippen. Damit der Geräte-Neustart ohne Kennwort geht, den Autostart einmal neu einrichten
+(ergänzt die sudoers-Regel um `systemctl reboot`):
+
+```bash
+cd ~/CarenDMR
+sudo bash packaging/install_portable_service.sh
+```

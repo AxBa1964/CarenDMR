@@ -21,4 +21,12 @@ if [ "$code" -eq 42 ]; then
   exit 0
 fi
 
+# Einstellungen → System (0.2.1.422): 43 = Programm neu starten (systemd startet den Dienst
+# nach 5 s neu, weil der Exit-Code nicht 0 ist), 44 = Gerät neu starten.
+if [ "$code" -eq 44 ]; then
+  sync
+  sudo -n systemctl reboot || exit 1
+  exit 0
+fi
+
 exit "$code"

@@ -12,6 +12,7 @@ from carendmr.box.keypad.controller import PTT
 
 from .config import PortableConfig, load_portable_config
 from .sound import AnnounceSetting, ToneSetting, make_connection_tones, make_voice_factory
+from .system import ExitRequest
 
 _log = logging.getLogger("carendmr.portable")
 STOP_MESSAGE = "DigiFunkPortable beendet"
@@ -93,7 +94,8 @@ def no_vibration(_gpio_pin: int):
 
 
 def make_status_display(config: PortableConfig, setting: AnnounceSetting | None = None,
-                        router: KeyRouter | None = None, tones: ToneSetting | None = None):
+                        router: KeyRouter | None = None, tones: ToneSetting | None = None,
+                        exit_request=None):
     """Anzeige 480 × 320 (quer, gedreht um ``config.rotation``) plus Touch (gleiche Signatur wie die Box)."""
 
     def start(project_root: Path, actions, controller=None) -> Callable[[str], None]:
@@ -127,7 +129,8 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
         from .settings import PortableSettings
         from .ui import PortableUi, install_save_current
 
-        from .internet import InternetWatch, reconnect_dmr
+        from .internet import ConnectionInfo, InternetWatch, reconnect_dmr
+        from .system import PortableSystem
 
         # WLAN/LTE: Weg anzeigen, bei einem Wechsel DMR neu verbinden (0.2.1.421)
         internet = InternetWatch(reconnect_dmr(actions))
@@ -139,7 +142,9 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
             install_save_current(actions)
             ui = PortableUi(actions, controller.feed, announce=setting,
                             settings=PortableSettings(actions, announce=setting, tones=tones),
-                            internet=lambda: internet.path)
+                            internet=lambda: internet.path,
+                            connection=ConnectionInfo(internet),
+                            system=PortableSystem(project_root, exit_request))
             if router is not None:
                 router.ui = ui
 
@@ -183,27 +188,34 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
     return start
 
 
-def portable_hardware(project_root: Path, config: PortableConfig | None = None) -> BoxHardware:
+def portable_hardware(project_root: Path, config: PortableConfig | None = None,
+                      exit_request: "ExitRequest | None" = None) -> BoxHardware:
     config = config or load_portable_config(project_root)
     setting = AnnounceSetting(project_root, config.announcements)
     tones = ToneSetting(project_root, config.tones)
     router = KeyRouter(config)
+    exit_request = exit_request or ExitRequest()
     return BoxHardware(
         button_source=make_button_source(config, router=router),
         vibration=no_vibration,
         voice=make_voice_factory(setting),          # Ansagen schaltbar, Vorgabe aus
-        status_display=make_status_display(config, setting, router, tones),
+        status_display=make_status_display(config, setting, router, tones, exit_request),
         on_started=make_connection_tones(tones),    # Doppelpiep verbunden, tiefer Ton weg
         tone_gain=tones.gain,                       # PTT-/Quittungstöne leise/laut/aus (0.2.1.419)
         remote_maintenance=False,   # keine Fernwartung (Tailscale) im ersten Schritt
         self_update=False,          # Update-Weg der Box (box-stabil) gilt hier nicht
+        stop_event=exit_request.event,   # Update/Neustart aus Einstellungen → System (0.2.1.422)
     )
 
 
 def run_portable(project_root: Path, *, say: Callable[[str], None] = print) -> int:
     from carendmr.box.keypad.runner import run_box_keypad
 
-    return run_box_keypad(project_root, say=say, hardware=portable_hardware(project_root))
+    exit_request = ExitRequest()
+    code = run_box_keypad(project_root, say=say, hardware=portable_hardware(project_root,
+                                                                           exit_request=exit_request))
+    # Neustart aus Einstellungen → System: 43 = Programm, 44 = Gerät (portable_run.sh)
+    return exit_request.code if exit_request.code else code
 
 
 def _show_test_screen(config: PortableConfig, say: Callable[[str], None]) -> None:

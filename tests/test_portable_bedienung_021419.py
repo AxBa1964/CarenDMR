@@ -16,7 +16,7 @@ from carendmr.box.hardware import PI_HARDWARE, BoxHardware
 from carendmr.box.keypad.runner import _scaled_player
 from carendmr.portable import pages, render
 from carendmr.portable.config import load_portable_config
-from carendmr.portable.pages import ENTRY, HEARD, MAIN, MENU, SETTINGS, SHUTDOWN_ACTION
+from carendmr.portable.pages import ENTRY, HEARD, MAIN, MENU, SETTINGS, SHUTDOWN_ACTION, SOUND
 from carendmr.portable.settings import PortableSettings
 from carendmr.portable.sound import TONE_GAIN, ToneSetting
 from carendmr.portable.ui import BROWSE_SECONDS, PortableUi
@@ -144,6 +144,8 @@ def test_einstellungen_aendern_und_passen(tmp_path):
     ui._open(MENU)
     ui.key("fav4", True)                                # F4 = Einstellungen
     assert ui.page == SETTINGS
+    ui.key("fav1", True)                                # 0.2.1.422: F1 = Klang
+    assert ui.page == SOUND
     zones = dict(pages.page_zones(ui.view()))
     for action in ("set:mic:+1", "set:mic:+1", "set:vol:-1", "set:agc", "set:tones"):
         box = zones[action]
@@ -157,6 +159,8 @@ def test_einstellungen_aendern_und_passen(tmp_path):
         assert op.x + getattr(op, "w", 0) <= 480 and op.y + getattr(op, "h", 0) <= 320
         if hasattr(op, "text"):
             op.text.encode("latin-1")
+    ui.key("menu", True)
+    assert ui.page == SETTINGS
     ui.key("menu", True)
     assert ui.page == MENU
 

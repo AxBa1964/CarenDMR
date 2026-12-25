@@ -77,11 +77,11 @@ def test_ansagen_schalter_auf_der_einstellungsseite(tmp_path):
                               volume_level=(5, 10))
     ui = PortableUi(actions, lambda *a: None, clock=lambda: 0.0, run=lambda job: job(),
                     announce=setting, settings=PortableSettings(actions, announce=setting))
-    ui._open(pages.SETTINGS)
+    ui._open(pages.SOUND)                 # 0.2.1.422: Einstellungen → Klang
     box = dict(pages.page_zones(ui.view()))["set:announce"]
     assert dict((k, t) for k, t, _ in ui.view().settings)["announce"] == "Aus"
     ui.press(box.x + box.w / 2, box.y + box.h / 2)
-    assert setting.enabled is True and ui.page == pages.SETTINGS
+    assert setting.enabled is True and ui.page == pages.SOUND
     assert dict((k, t) for k, t, _ in ui.view().settings)["announce"] == "Ein"
 
 

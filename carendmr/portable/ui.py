@@ -16,6 +16,10 @@ nur – ein blaues Band zeigt den Favoriten, erst menu (OK) oder Tippen aufs Ban
 Tastendruck endet das Blättern nach ``BROWSE_SECONDS``; dann öffnet OK wieder das Menü.
 Menü: Einstellungen (``settings.PortableSettings``) und Ausschalten (zweimal tippen, nimmt den
 Weg der Box ``actions.shutdown`` – im Dienst also sauber herunterfahren).
+
+Seit 0.2.1.422: Einstellungen → Klang / Verbindung / System. „Zurück“ (und OK) geht eine Ebene
+hoch (``pages.PARENT``). Auf Seiten mit Knöpfen lösen F1–F4 die ersten vier Knöpfe aus.
+"Gerät neu starten“ verlangt wie „Ausschalten“ ein zweites Tippen.
 """
 from __future__ import annotations
 
@@ -26,8 +30,8 @@ from typing import Callable
 
 from . import pages
 from .pages import (
-    ANNOUNCE_ACTION, ENTRY, FAVS, HEARD, MAIN, MAX_DIGITS, MENU, ROWS_PER_PAGE, SETTINGS,
-    SHUTDOWN_ACTION, Row, UiView,
+    ANNOUNCE_ACTION, ENTRY, FAVS, HEARD, MAIN, MAX_DIGITS, MENU, NET, PARENT, ROWS_PER_PAGE,
+    SETTINGS, SHUTDOWN_ACTION, SOUND, SYSTEM, Row, UiView,
 )
 from carendmr.box.keypad.controller import FAV, LOUDER, POWER, PTT, QUIETER
 
@@ -69,11 +73,15 @@ class PortableUi:
     def __init__(self, actions, feed: Callable[[str, bool, float], None], *,
                  clock: Callable[[], float] = time.monotonic,
                  run: Callable[[Callable[[], None]], None] | None = None,
-                 announce=None, settings=None, internet: Callable[[], str] | None = None) -> None:
+                 announce=None, settings=None, internet: Callable[[], str] | None = None,
+                 connection=None, system=None) -> None:
         self._actions = actions
         self._announce = announce          # AnnounceSetting (Ansagen ein/aus) oder None
         self._settings = settings          # PortableSettings oder None
         self._internet = internet          # liefert „WLAN“/„LTE“/„offline“ (0.2.1.421)
+        self._connection = connection      # internet.ConnectionInfo (Seite Verbindung, 0.2.1.422)
+        self._system = system              # system.PortableSystem (Seite System)
+        self._confirm_action = ""          # „Gerät neu starten“: wartet auf zweites Tippen
         self._browse: int | None = None    # Index des geblätterten Favoriten
         self._browse_until = 0.0
         self._confirm_until = 0.0
@@ -140,8 +148,15 @@ class PortableUi:
                 internet = self._internet() if self._internet is not None else ""
                 return UiView(MAIN, announce=announce, browse=browse, internet=internet)
             if self.page == SETTINGS:
+                return UiView(SETTINGS, announce=announce)
+            if self.page == SOUND:
                 values = self._settings.values() if self._settings is not None else ()
-                return UiView(SETTINGS, announce=announce, settings=values)
+                return UiView(SOUND, announce=announce, settings=values)
+            if self.page == NET:
+                lines = self._connection.lines() if self._connection is not None else ()
+                return UiView(NET, announce=announce, lines=tuple(lines))
+            if self.page == SYSTEM:
+                return self._system_view(announce)
             if self.page not in (FAVS, HEARD):
                 return UiView(self.page, digits=self.digits, announce=announce,
                               confirm_shutdown=self._clock() < self._confirm_until)
@@ -150,6 +165,18 @@ class PortableUi:
             shown = entries[self.offset:self.offset + ROWS_PER_PAGE]
             return UiView(self.page, self.offset, rows=tuple(self._row(e) for e in shown),
                           total=len(entries), announce=announce)
+
+    def _system_view(self, announce: bool) -> UiView:
+        system = self._system
+        if system is None:
+            return UiView(SYSTEM, announce=announce)
+        busy = bool(system.busy)
+        confirm = self._confirm_action == "do:reboot" and self._clock() < self._confirm_until
+        buttons = (("do:check", "Update suchen", not busy),
+                   ("do:install", "Einspielen", system.update_ready and not busy),
+                   ("do:restart", "App neu starten", not busy),
+                   ("do:reboot", "Nochmal = Neustart" if confirm else "Gerät neu starten", not busy))
+        return UiView(SYSTEM, announce=announce, lines=tuple(system.lines()), buttons=buttons)
 
     # ------------------------------------------------------------ Touch
     def press(self, x: float, y: float) -> None:
@@ -220,6 +247,12 @@ class PortableUi:
                 self._do("back")
         elif self.page == MENU and number is not None:
             self._do(pages.menu_actions()[number])
+        elif self.page == SETTINGS and number is not None:
+            self._do(pages.settings_actions()[number])
+        elif self.page in (NET, SYSTEM) and number is not None:
+            buttons = self.view().buttons
+            if number < len(buttons) and buttons[number][2]:
+                self._do(buttons[number][0])
         elif self.page in (FAVS, HEARD):
             if action in ("prev", "next"):
                 self._do("up" if action == "prev" else "down")
@@ -263,11 +296,14 @@ class PortableUi:
         with self._lock:
             self.page, self.offset, self.digits = page, 0, ""
             self._confirm_until = 0.0
+            self._confirm_action = ""
             self._cache = ("", -1e9, [])
 
     def _do(self, action: str) -> None:
         if action == "back":
-            self._open(MAIN if self.page == MENU else MENU)
+            self._open(PARENT.get(self.page, MENU))
+        elif action.startswith("do:"):
+            self._system_action(action)
         elif action == ANNOUNCE_ACTION:
             if self._announce is not None:
                 self._announce.toggle()
@@ -303,6 +339,24 @@ class PortableUi:
             if digits:
                 self._open(MAIN)
                 self._run(lambda: self._actions.tg_entry_finish(digits))
+
+    def _system_action(self, action: str) -> None:
+        system = self._system
+        if system is None:
+            return
+        if action == "do:check":
+            system.check_update()
+        elif action == "do:install":
+            system.install_update()
+        elif action == "do:restart":
+            system.restart_app()
+        elif action == "do:reboot":
+            if self._confirm_action == action and self._clock() < self._confirm_until:
+                self._confirm_action, self._confirm_until = "", 0.0
+                system.reboot()
+            else:
+                self._confirm_action = action
+                self._confirm_until = self._clock() + CONFIRM_SECONDS
 
     def _choose(self, index: int) -> None:
         page = self.page

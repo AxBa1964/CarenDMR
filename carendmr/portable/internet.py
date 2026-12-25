@@ -121,3 +121,73 @@ def reconnect_dmr(actions) -> Callable[[str, str], None]:
             threading.Thread(target=reconnect, name="portable-reconnect", daemon=True).start()
 
     return run
+
+
+# ------------------------------------------------------------------ Seite „Verbindung“ (0.2.1.422)
+INFO_SECONDS = 5.0
+LTE_SERVICE = "carendmr-lte"
+
+
+def wifi_name(runner: Runner | None = None) -> str:
+    """Name der aktiven WLAN-Verbindung bei NetworkManager, sonst leer."""
+    code, out = (runner or _default_runner)(["nmcli", "-t", "-g", "GENERAL.CONNECTION", "device", "show", "wlan0"])
+    name = out.strip() if code == 0 else ""
+    return "" if name in ("", "--") else name
+
+
+def ipv4_of(device: str, runner: Runner | None = None) -> str:
+    code, out = (runner or _default_runner)(["ip", "-o", "-4", "addr", "show", "dev", device])
+    match = re.search(r"\binet\s+([0-9.]+)", out) if code == 0 else None
+    return match.group(1) if match else ""
+
+
+def lte_service_state(runner: Runner | None = None) -> str:
+    code, out = (runner or _default_runner)(["systemctl", "is-active", LTE_SERVICE])
+    state = out.strip()
+    if state == "active":
+        return "Dienst läuft"
+    if state in ("inactive", "failed", "activating"):
+        return {"inactive": "Dienst aus", "failed": "Dienst gestört", "activating": "startet"}[state]
+    return "nicht eingerichtet"
+
+
+def connection_lines(path: str, runner: Runner | None = None) -> tuple[tuple[str, str], ...]:
+    """Zeilen der Seite „Verbindung“: aktiver Weg, WLAN, LTE."""
+    wifi = wifi_name(runner)
+    wifi_ip = ipv4_of("wlan0", runner) if wifi else ""
+    lte_ip = ipv4_of("ppp0", runner)
+    lte = f"verbunden {lte_ip}" if lte_ip else lte_service_state(runner)
+    return (("Internet über", path or OFFLINE),
+            ("WLAN", f"{wifi} {wifi_ip}".strip() if wifi else "nicht verbunden"),
+            ("LTE", lte))
+
+
+class ConnectionInfo:
+    """Zeilen für die Seite „Verbindung“, im Hintergrund höchstens alle 5 s neu gelesen."""
+
+    def __init__(self, watch: InternetWatch | None = None, *,
+                 lines: Callable[[str], tuple] = connection_lines,
+                 clock: Callable[[], float] = time.monotonic,
+                 run: Callable[[Callable[[], None]], None] | None = None) -> None:
+        self._watch = watch
+        self._lines = lines
+        self._clock = clock
+        self._run = run or (lambda job: threading.Thread(target=job, daemon=True).start())
+        self._cached: tuple = (("Internet über", "..."),)
+        self._at = -1e9
+        self._busy = False
+
+    def lines(self) -> tuple:
+        if not self._busy and self._clock() - self._at >= INFO_SECONDS:
+            self._busy = True
+            self._at = self._clock()
+
+            def job() -> None:
+                try:
+                    self._cached = self._lines(self._watch.path if self._watch is not None else "")
+                except Exception as error:
+                    _log.warning("Verbindungsanzeige: %s", error)
+                finally:
+                    self._busy = False
+            self._run(job)
+        return self._cached

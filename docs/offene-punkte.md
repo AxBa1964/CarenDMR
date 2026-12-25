@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM, DigiFunkPortable)
 
-Quelle für den Projektstand von CarenDMR. Stand: 25.12.2026, Version 0.2.1.421.
+Quelle für den Projektstand von CarenDMR. Stand: 25.12.2026, Version 0.2.1.422.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -88,10 +88,10 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 - [ ] **Pi-Test 0.2.1.421 (Nutzer): Internet-Automatik** – zu Hause `sudo bash packaging/install_portable_internet.sh`,
       dann WLAN abschalten → oben „LTE“, DMR wieder verbunden; WLAN an → „WLAN“ (`PORTABLE_EINRICHTUNG.md`, Abschnitt 9).
       Klappt pppd nicht: `--pruefen`-Ausgabe schicken; Rückweg `--entfernen`. PWRKEY-Start nach dem Einschalten prüfen.
-- [ ] **Plan Axel 25.12. (freigegeben, Schritt für Schritt):** Einstellungen als Untermenü (Klang, Verbindung,
-      Funkbetrieb, System); WLAN-Seite (suchen, verbinden, Profile, Rangfolge – `digifunk/wifi_profiles.py`
-      wiederverwenden, Bildschirmtastatur); LTE-Seite (Automatisch/nur WLAN/nur LTE, APN, Empfang); Updates wie
-      DigiFunk (prüfen, einspielen, neu starten); Ansagen „Alles / Nur Wesentliches / Aus“ (wesentlich = TG verbunden
+- [ ] **Pi-Test 0.2.1.422 (Nutzer):** Einstellungen → Klang/Verbindung/System, Update suchen/einspielen, Neustart
+      (vorher `install_portable_service.sh` erneut für die reboot-Regel; Abschnitt 10).
+- [ ] **Plan Axel 25.12. (freigegeben, Schritt für Schritt):** Seite Funkbetrieb; WLAN-Seite (suchen, verbinden, Profile, Rangfolge – `digifunk/wifi_profiles.py`
+      wiederverwenden, Bildschirmtastatur); LTE-Seite (Automatisch/nur WLAN/nur LTE, APN, Empfang); Ansagen „Alles / Nur Wesentliches / Aus“ (wesentlich = TG verbunden
       und bereit, Fehler WLAN/BrandMeister); danach Sendezeit-Vorwarnung, Serverwechsel, Systeminfo, Display aus,
       F1–F4 frei belegbar. Nicht fürs Portable: Logbuch, Runden, Funkfreunde, Spektrum, Mitschnitte,
       Sprachassistent, Web-Verwaltung, Bluetooth (UART gehört dem LTE).

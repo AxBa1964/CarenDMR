@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1.422 – DigiFunkPortable: Einstellungen als Untermenü, Update am Display
+
+- Axel 25.12. („Jetzt umsetzen“, Abgleich mit DigiFunk): Menü → Einstellungen ist jetzt ein Untermenü
+  mit **Klang** (bisherige Zeilen), **Verbindung** (Internet über WLAN/LTE/offline, aktives WLAN mit IP,
+  LTE-Zustand) und **System** (Version, Update suchen, Einspielen, App neu starten, Gerät neu starten).
+  F1–F4 wählen Kacheln bzw. Knöpfe, OK geht eine Ebene zurück.
+- Update wie beim DigiFunk (`carendmr/portable/system.py`, `BoxUpdater` mit Zweig `main`): nach dem
+  Einspielen startet das Programm selbst neu. Neustart über Exit-Codes 43 (Programm) und 44 (Gerät,
+  zweimal tippen) an `packaging/portable_run.sh`; `install_portable_service.sh` erlaubt jetzt auch
+  `systemctl reboot` ohne Kennwort. Hauptschleife endet über `BoxHardware.stop_event` (Box unverändert).
+- Doku `PORTABLE_EINRICHTUNG.md` Abschnitt 10. Tests: `tests/test_portable_einstellungen_021422.py`,
+  angepasste Portable-Tests. Am Gerät noch nicht getestet.
+
 ## 0.2.1.421 – DigiFunkPortable: Internet-Automatik WLAN ↔ LTE
 
 - Axel 25.12. („Jetzt umsetzen“): Ist ein gespeichertes WLAN da, läuft alles darüber; fällt es weg,
