@@ -88,7 +88,17 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 - [ ] **Pi-Test 0.2.1.419 (Nutzer):** neue Bedienung – ◀/▶ blättern, OK verbindet (8 s), unten „TG eingeben“
       und „Zuletzt gehört“, Menü mit Einstellungen (Mikrofon, Lautstärke, AGC, Töne, Ansagen) und
       Ausschalten (zweimal tippen); Töne jetzt leise (`PORTABLE_EINRICHTUNG.md`, Abschnitt 6).
-- [ ] **PTT-Feld auf dem Bildschirm entfernen**, sobald die PTT am Yaesu-Handmikro (RJ45) geht – Axel bestätigt das.
+- [ ] **PTT-Feld auf dem Bildschirm entfernen** – PTT am Handmikro geht (Axel bestätigt), gesendet wird nur
+      darüber. Offen: Platz unten für „TG eingeben“ und „Zuletzt gehört“ nutzen (breiter).
+- [ ] **Fehler: Lautstärke zeigt „?“ in den Einstellungen.** `portable/settings.py` liest `actions.volume_level`
+      ohne Aufruf, es ist aber eine Methode. Der Test merkt es nicht, seine Attrappe hat eine Eigenschaft.
+- [ ] **Fehler: Töne „leise“ sind fast so laut wie „laut“.** Bei AGC ein hebt der Mischer
+      (`_level_announcement`, bis 8-fach) den abgesenkten Ton wieder an: Spitze 0,72 statt 0,09, „laut“ 0,90.
+      Töne davon ausnehmen (Box unverändert), „leise“ auf 50 % von heute (Spitze ≈ 0,36, Wunsch Axel).
+- [ ] **Mikrofon steht auf +24 dB = Höchstwert**, damit „einigermaßen laut“ (Axel). Keine Reserve: Aufnahmepegel
+      der Soundkarte am Gerät prüfen (`amixer`), danach Regler wieder senken.
+- [ ] **Gehäuse hinter der Frontblende neu konstruieren (nächster Schritt, Axel):** Frontblende passt und bleibt.
+      Schale geht nicht zu, Innentrennwände klemmen überall. Vorher Fotos und Maße der Klemmstellen.
 - [ ] **Pi-Test 0.2.1.400 (Nutzer):** Ansagen aus (Vorgabe), Doppelpiep beim Verbinden, tiefer Ton bei
       Abriss (z. B. WLAN aus), Menü „Ansagen: Ein/Aus“ – bleibt nach Neustart.
 - [ ] **Autostart einrichten und prüfen (Nutzer, 0.2.1.418):** `sudo bash packaging/install_portable_service.sh`,
