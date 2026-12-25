@@ -68,20 +68,21 @@ def test_stimme_schweigt_und_laedt_nichts_wenn_aus(tmp_path):
     assert built == [1] and spoken == ["Hallo", "Nochmal"]
 
 
-def test_menue_hat_ansagen_knopf_vor_zurueck(tmp_path):
+def test_ansagen_schalter_auf_der_einstellungsseite(tmp_path):
+    """Seit 0.2.1.419 steht „Ansagen“ in den Einstellungen (Menü hat dafür Ausschalten)."""
+    from carendmr.portable.settings import PortableSettings
+
     setting = AnnounceSetting(tmp_path, False)
-    ui = PortableUi(SimpleNamespace(operation=SimpleNamespace(talkgroup=None)),
-                    lambda *a: None, clock=lambda: 0.0, run=lambda job: job(), announce=setting)
-    ui._open(MENU)
-    keys = [action for action, _box in pages.page_zones(ui.view())]
-    assert keys.index(ANNOUNCE_ACTION) == keys.index("open:main") - 1
-    texts = [op.text for op in pages.page_layout(ui.view()) if isinstance(op, Text)]
-    assert "Ansagen: Aus" in texts
-    box = dict(pages.page_zones(ui.view()))[ANNOUNCE_ACTION]
+    actions = SimpleNamespace(operation=SimpleNamespace(talkgroup=None, agc_enabled=False),
+                              volume_level=(5, 10))
+    ui = PortableUi(actions, lambda *a: None, clock=lambda: 0.0, run=lambda job: job(),
+                    announce=setting, settings=PortableSettings(actions, announce=setting))
+    ui._open(pages.SETTINGS)
+    box = dict(pages.page_zones(ui.view()))["set:announce"]
+    assert dict((k, t) for k, t, _ in ui.view().settings)["announce"] == "Aus"
     ui.press(box.x + box.w / 2, box.y + box.h / 2)
-    assert setting.enabled is True and ui.page == MENU
-    texts = [op.text for op in pages.page_layout(ui.view()) if isinstance(op, Text)]
-    assert "Ansagen: Ein" in texts
+    assert setting.enabled is True and ui.page == pages.SETTINGS
+    assert dict((k, t) for k, t, _ in ui.view().settings)["announce"] == "Ein"
 
 
 def test_menue_passt_auf_den_bildschirm():
@@ -168,7 +169,7 @@ def test_toene_laufen_ueber_den_mischer():
 
 def test_hardware_bindet_stimme_und_toene_an(tmp_path):
     hw = portable_hardware(tmp_path)
-    assert hw.voice is not None and hw.on_started is start_connection_tones
+    assert hw.voice is not None and callable(hw.on_started) and hw.tone_gain() == 0.2
 
 
 def test_box_bleibt_unveraendert():

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.418
+# CarenDMR 0.2.1.419
+
+DigiFunkPortable: neue Bedienung (◀/▶ blättern, OK verbindet), Menü mit Einstellungen und Ausschalten, Töne leise/laut/aus.
+
+Aus 0.2.1.418:
 
 DigiFunkPortable: Autostart-Dienst carendmr-portable (Start beim Einschalten, Neustart nach Absturz).
 

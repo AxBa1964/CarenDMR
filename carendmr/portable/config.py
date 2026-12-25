@@ -34,7 +34,8 @@ KEY_NAMES = ("F1", "F2", "F3", "F4", "PLUS", "MINUS", "LEFT", "OK", "RIGHT")
 DEFAULT_KEY_GPIOS = {"F1": 5, "F2": 6, "F3": 12, "F4": 13, "PLUS": 19, "MINUS": 16,
                      "LEFT": 26, "OK": 20, "RIGHT": 21}
 # Was eine Taste tut. fav1–4: kurz Platz wählen, lang speichern; louder/quieter: Lautstärke;
-# mute: kurz stumm, 3 s halten = aus; ptt: senden; prev/next: voriger/nächster Favorit;
+# mute: kurz stumm, 3 s halten = aus; ptt: senden; prev/next: durch die
+# Favoriten blättern (verbunden wird erst mit menu/OK, 0.2.1.419);
 # menu: Menü auf/zurück; none: nichts.
 KEY_ACTIONS = ("fav1", "fav2", "fav3", "fav4", "louder", "quieter", "mute", "ptt",
                "prev", "next", "menu", "none")
@@ -103,6 +104,7 @@ class PortableConfig:
     rotation: int = DEFAULT_ROTATION   # Querbild um 90° oder 270° aufs Display drehen (0.2.1.413)
     key_gpios: dict = field(default_factory=lambda: dict(DEFAULT_KEY_GPIOS))
     key_actions: dict = field(default_factory=lambda: dict(DEFAULT_KEY_ACTIONS))
+    tones: str = "leise"            # Töne beim Senden/Verbinden: leise, laut, aus (0.2.1.419)
 
     @property
     def device(self) -> Path:
@@ -155,8 +157,12 @@ def load_portable_config(project_root: Path) -> PortableConfig:
     if rotation not in (90, 270):
         _log.warning("rotation %s ungültig (90 oder 270) – %s gilt", rotation, DEFAULT_ROTATION)
         rotation = DEFAULT_ROTATION
+    tones = str(data.get("tones", config.tones)).strip().lower()
+    if tones not in ("leise", "laut", "aus"):
+        _log.warning("tones %s unbekannt (leise, laut, aus) – leise gilt", tones)
+        tones = "leise"
     return PortableConfig(framebuffer=framebuffer, ptt_gpio=ptt, touch=touch,
-                          announcements=announcements, rotation=rotation,
+                          announcements=announcements, rotation=rotation, tones=tones,
                           key_gpios=_key_gpios(data.get("key_gpios"), ptt),
                           key_actions=_key_actions(data.get("key_actions")))
 

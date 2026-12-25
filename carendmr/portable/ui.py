@@ -10,6 +10,12 @@ Die 9 Tasten der Front (0.2.1.413) kommen über ``key(action, pressed)``. Aktion
 fav1–4 die Plätze (lang = speichern), prev/next den vorigen/nächsten Favoriten, menu öffnet das
 Menü. Im Menü wählen fav1–4 die ersten vier Knöpfe, in Listen die ersten vier Zeilen,
 prev/next blättern, menu geht zurück (bei TG-Eingabe mit Nummer: verbinden).
+
+Seit 0.2.1.419 (Axel 25.12.2026, wie die CarenDMR-Box): prev/next blättern auf der Betriebsseite
+nur – ein blaues Band zeigt den Favoriten, erst menu (OK) oder Tippen aufs Band verbindet. Ohne
+Tastendruck endet das Blättern nach ``BROWSE_SECONDS``; dann öffnet OK wieder das Menü.
+Menü: Einstellungen (``settings.PortableSettings``) und Ausschalten (zweimal tippen, nimmt den
+Weg der Box ``actions.shutdown`` – im Dienst also sauber herunterfahren).
 """
 from __future__ import annotations
 
@@ -19,10 +25,16 @@ import time
 from typing import Callable
 
 from . import pages
-from .pages import ANNOUNCE_ACTION, ENTRY, FAVS, HEARD, MAIN, MAX_DIGITS, MENU, ROWS_PER_PAGE, Row, UiView
+from .pages import (
+    ANNOUNCE_ACTION, ENTRY, FAVS, HEARD, MAIN, MAX_DIGITS, MENU, ROWS_PER_PAGE, SETTINGS,
+    SHUTDOWN_ACTION, Row, UiView,
+)
 from carendmr.box.keypad.controller import FAV, LOUDER, POWER, PTT, QUIETER
 
-from .render import MENU_ZONE, key_at
+from .render import BROWSE_ZONE, MENU_ZONE, key_at
+
+BROWSE_SECONDS = 8.0          # so lange bleibt das Blättern ohne Tastendruck stehen
+CONFIRM_SECONDS = 4.0         # „Ausschalten“: zweites Tippen innerhalb dieser Zeit
 
 # Tastenaktion → Taste des Box-Controllers (dort liegen Gesten wie lang halten = speichern)
 CONTROLLER_KEYS = {"fav1": FAV[0], "fav2": FAV[1], "fav3": FAV[2], "fav4": FAV[3],
@@ -57,9 +69,13 @@ class PortableUi:
     def __init__(self, actions, feed: Callable[[str, bool, float], None], *,
                  clock: Callable[[], float] = time.monotonic,
                  run: Callable[[Callable[[], None]], None] | None = None,
-                 announce=None) -> None:
+                 announce=None, settings=None) -> None:
         self._actions = actions
         self._announce = announce          # AnnounceSetting (Ansagen ein/aus) oder None
+        self._settings = settings          # PortableSettings oder None
+        self._browse: int | None = None    # Index des geblätterten Favoriten
+        self._browse_until = 0.0
+        self._confirm_until = 0.0
         self._feed = feed
         self._clock = clock
         self._run = run or (lambda job: threading.Thread(target=job, daemon=True).start())
@@ -100,11 +116,33 @@ class PortableUi:
                                      f"TG {tg}" if tg else "") if p)
         return Row(callsign, who, active=tg == current)
 
+    def _browsed(self):
+        """Geblätterter Favorit oder None (abgelaufen, keiner)."""
+        if self._browse is None:
+            return None
+        if self._clock() >= self._browse_until:
+            self._browse = None
+            return None
+        favorites = _favorites(self._actions)
+        if not 0 <= self._browse < len(favorites):
+            self._browse = None
+            return None
+        return favorites[self._browse]
+
     def view(self) -> UiView:
         with self._lock:
             announce = bool(getattr(self._announce, "enabled", False))
+            if self.page == MAIN:
+                channel = self._browsed()
+                browse = None if channel is None else (
+                    channel.talkgroup, (getattr(channel, "name", "") or "").strip())
+                return UiView(MAIN, announce=announce, browse=browse)
+            if self.page == SETTINGS:
+                values = self._settings.values() if self._settings is not None else ()
+                return UiView(SETTINGS, announce=announce, settings=values)
             if self.page not in (FAVS, HEARD):
-                return UiView(self.page, digits=self.digits, announce=announce)
+                return UiView(self.page, digits=self.digits, announce=announce,
+                              confirm_shutdown=self._clock() < self._confirm_until)
             entries = self._entries()
             self.offset = max(0, min(self.offset, max(0, len(entries) - 1)))
             shown = entries[self.offset:self.offset + ROWS_PER_PAGE]
@@ -118,9 +156,17 @@ class PortableUi:
                     and MENU_ZONE.y <= y < MENU_ZONE.y + MENU_ZONE.h):
                 self._open(MENU)
                 return
+            if (BROWSE_ZONE.x <= x < BROWSE_ZONE.x + BROWSE_ZONE.w
+                    and BROWSE_ZONE.y <= y < BROWSE_ZONE.y + BROWSE_ZONE.h
+                    and self._browsed() is not None):
+                self._connect_browsed()
+                return
             key = key_at(x, y)
             _log.info("Touch: x=%.0f y=%.0f → %s", x, y, key or "kein Feld")
             if key is None:
+                return
+            if key.startswith("open:"):
+                self._open(key.split(":", 1)[1])
                 return
             if self._held is not None:
                 self.release()
@@ -147,14 +193,19 @@ class PortableUi:
                 self._feed(controller_key, False, self._clock())
             return
         if controller_key is not None and (self.page == MAIN or action in ANY_PAGE):
+            if self.page == MAIN and action.startswith("fav"):
+                self._browse = None             # Platz gewählt: Blättern vorbei
             self._held_keys.add(controller_key)
             self._feed(controller_key, True, self._clock())
             return
         if self.page == MAIN:
             if action == "menu":
-                self._open(MENU)
+                if self._browsed() is not None:
+                    self._connect_browsed()
+                else:
+                    self._open(MENU)
             elif action in ("prev", "next"):
-                self._step_favorite(-1 if action == "prev" else 1)
+                self._browse_step(-1 if action == "prev" else 1)
             return
         self._page_key(action)
 
@@ -177,17 +228,28 @@ class PortableUi:
         elif self.page == ENTRY and action == "prev":
             self._do("del")
 
-    def _step_favorite(self, step: int) -> None:
+    def _browse_step(self, step: int) -> None:
+        """◀/▶: nur blättern (Band), verbunden wird erst mit OK."""
         favorites = _favorites(self._actions)
         if not favorites:
             return
-        current = getattr(self._actions.operation, "talkgroup", None)
-        index = next((i for i, channel in enumerate(favorites)
-                      if current is not None and int(channel.talkgroup) == int(current)), None)
+        with self._lock:
+            index = self._browse if self._browsed() is not None else None
+            if index is None:
+                current = getattr(self._actions.operation, "talkgroup", None)
+                index = next((i for i, channel in enumerate(favorites)
+                              if current is not None and int(channel.talkgroup) == int(current)), None)
+            if index is None:
+                index = 0 if step > 0 else len(favorites) - 1
+            else:
+                index = (index + step) % len(favorites)
+            self._browse = index
+            self._browse_until = self._clock() + BROWSE_SECONDS
+
+    def _connect_browsed(self) -> None:
+        index, self._browse = self._browse, None
         if index is None:
-            index = 0 if step > 0 else len(favorites) - 1
-        else:
-            index = (index + step) % len(favorites)
+            return
 
         def job() -> None:
             self._actions._browse_index = index
@@ -198,6 +260,7 @@ class PortableUi:
     def _open(self, page: str) -> None:
         with self._lock:
             self.page, self.offset, self.digits = page, 0, ""
+            self._confirm_until = 0.0
             self._cache = ("", -1e9, [])
 
     def _do(self, action: str) -> None:
@@ -206,6 +269,18 @@ class PortableUi:
         elif action == ANNOUNCE_ACTION:
             if self._announce is not None:
                 self._announce.toggle()
+        elif action == SHUTDOWN_ACTION:
+            if self._clock() < self._confirm_until:
+                self._confirm_until = 0.0
+                _log.info("Ausschalten aus dem Menü")
+                self._run(self._actions.shutdown)
+            else:
+                self._confirm_until = self._clock() + CONFIRM_SECONDS
+        elif action.startswith("set:"):
+            parts = action.split(":")
+            if self._settings is not None:
+                step = int(parts[2]) if len(parts) == 3 else 0
+                self._run(lambda: self._settings.change(parts[1], step))
         elif action.startswith("open:"):
             self._open(action.split(":", 1)[1])
         elif action in ("up", "down"):

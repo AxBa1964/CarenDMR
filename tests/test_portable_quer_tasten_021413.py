@@ -108,13 +108,19 @@ def test_betriebsseite_plaetze_lautstaerke_menue():
     assert ui.page == MAIN
 
 
-def test_pfeile_waehlen_vorigen_und_naechsten_favoriten():
+def test_pfeile_blaettern_ok_verbindet():
+    """0.2.1.419: ◀/▶ blättern nur, erst OK verbindet (wie die CarenDMR-Box)."""
     ui, actions, _ = _ui()
     ui.key("next", True)
+    assert actions.calls == [] and ui.view().browse[0] == 2623      # 262 steht an Index 1
     ui.key("prev", True)
-    assert actions.calls == [("select", 2), ("select", 0)]          # 262 steht an Index 1
+    ui.key("prev", True)
+    assert ui.view().browse[0] == 91
+    ui.key("menu", True)                                            # OK = verbinden
+    assert actions.calls == [("select", 0)] and ui.page == MAIN and ui.view().browse is None
     actions.operation.talkgroup = 2623
     ui.key("next", True)
+    ui.key("menu", True)
     assert actions.calls[-1] == ("select", 0)                       # rundum
 
 
@@ -186,8 +192,9 @@ def test_tasten_test_meldet_taste_gpio_und_aktion(tmp_path):
 def test_menue_quer_zwei_spalten_alle_knoepfe_gross():
     zones = pages.page_zones(pages.UiView(MENU))
     boxes = [box for action, box in zones if action != "back"]
-    assert len(boxes) == 5 and all(b.h >= 60 and b.x + b.w <= 480 and b.y + b.h <= 320 for b in boxes)
-    assert pages.menu_actions()[:4] == ["open:favs", "open:entry", "open:heard", pages.ANNOUNCE_ACTION]
+    assert len(boxes) == 6 and all(b.h >= 60 and b.x + b.w <= 480 and b.y + b.h <= 320 for b in boxes)
+    assert pages.menu_actions() == ["open:favs", "open:entry", "open:heard", "open:settings",
+                                    pages.SHUTDOWN_ACTION, "open:main"]
 
 
 def test_app_kennt_drehen_und_tasten_test():

@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM, DigiFunkPortable)
 
-Quelle für den Projektstand von CarenDMR. Stand: 24.12.2026, Version 0.2.1.418.
+Quelle für den Projektstand von CarenDMR. Stand: 25.12.2026, Version 0.2.1.419.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -85,12 +85,14 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 
 ## 6. DigiFunkPortable (Handgerät, `docs/portable/`)
 
-- [ ] **Pi-Test 0.2.1.386 (Nutzer):** `--portable`: Menü (Favoriten, TG eingeben, Zuletzt gehört),
-      PTT, Plätze, - + Stumm (`docs/portable/software/PORTABLE_EINRICHTUNG.md`).
+- [ ] **Pi-Test 0.2.1.419 (Nutzer):** neue Bedienung – ◀/▶ blättern, OK verbindet (8 s), unten „TG eingeben“
+      und „Zuletzt gehört“, Menü mit Einstellungen (Mikrofon, Lautstärke, AGC, Töne, Ansagen) und
+      Ausschalten (zweimal tippen); Töne jetzt leise (`PORTABLE_EINRICHTUNG.md`, Abschnitt 6).
+- [ ] **PTT-Feld auf dem Bildschirm entfernen**, sobald die PTT am Yaesu-Handmikro (RJ45) geht – Axel bestätigt das.
 - [ ] **Pi-Test 0.2.1.400 (Nutzer):** Ansagen aus (Vorgabe), Doppelpiep beim Verbinden, tiefer Ton bei
       Abriss (z. B. WLAN aus), Menü „Ansagen: Ein/Aus“ – bleibt nach Neustart.
 - [ ] **Autostart einrichten und prüfen (Nutzer, 0.2.1.418):** `sudo bash packaging/install_portable_service.sh`,
-      Start nach dem Einschalten, „Stumm“ 3 s fährt herunter (`PORTABLE_EINRICHTUNG.md`, Abschnitt 8).
+      Start nach dem Einschalten, Menü „Ausschalten“ fährt herunter (`PORTABLE_EINRICHTUNG.md`, Abschnitt 8).
 - [ ] **Nächste Gehäusefassung – Tasten klemmen (Axel 24.12.):** Kappenkopf steckt nur 3,3 mm in der Blende,
       der Gateron fährt 4,0 mm → beim Drücken verlässt der Kopf die Öffnung ganz und hakt beim Zurückfedern an
       der scharfen Hinterkante. Abhilfe: Kopf länger als der Hub (≈ 5 mm) oder Hubbegrenzung, dazu Fase 45°
@@ -106,9 +108,6 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
       – zuerst Schritt 0 (linke Tastenspalte gegen den Zero, ≈ 3 mm Überstand), Clips rasten?
       Offen: Lade-LEDs der IP5328P von außen nicht sichtbar. Später: Unterschale mit Hinterwand, Frontplatte und
       Deckel einzeln (Axel 24.12.), danach ggf. Pi 4.
-- [ ] **Pi-Test 0.2.1.413 (Nutzer):** Querformat (Drehung 90/270, `--portable-drehen`), Konsole `fbcon=rotate`,
-      Touch quer, 9 Tasten (`--portable-tasten-test`), Bedienung Menü/Listen mit Tasten
-      (`docs/portable/software/PORTABLE_EINRICHTUNG.md`, Abschnitt 7).
 
 ## Offene Entscheidungen
 

@@ -50,7 +50,7 @@ def test_layout_passt_quer_in_480x320_in_allen_zustaenden():
 def test_zonen_ueberlappen_nicht_und_decken_alle_tasten_ab():
     zones = render.zones()
     keys = [key for key, _ in zones]
-    assert keys == [*FAV, QUIETER, LOUDER, POWER, PTT]
+    assert keys == [*FAV, render.ENTRY_KEY, render.HEARD_KEY, PTT]        # 0.2.1.419: ohne − + Stumm
     boxes = [box for _, box in zones]
     for i, a in enumerate(boxes):
         assert _inside(a)

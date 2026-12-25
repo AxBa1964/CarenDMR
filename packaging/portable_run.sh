@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Startscript des DigiFunkPortable (vom systemd-Dienst carendmr-portable aufgerufen, 0.2.1.418).
-# Startet --portable. „Stumm“ 3 s halten beendet das Programm mit Exit-Code 42 –
+# Startet --portable. Menü „Ausschalten“ beendet das Programm mit Exit-Code 42 –
 # dann Daten sichern und herunterfahren. Jeder andere Fehler-Exit: systemd startet neu.
 set -u
 

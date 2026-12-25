@@ -11,7 +11,7 @@ from carendmr.box.hardware import BoxHardware
 from carendmr.box.keypad.controller import PTT
 
 from .config import PortableConfig, load_portable_config
-from .sound import AnnounceSetting, make_voice_factory, start_connection_tones
+from .sound import AnnounceSetting, ToneSetting, make_connection_tones, make_voice_factory
 
 _log = logging.getLogger("carendmr.portable")
 STOP_MESSAGE = "DigiFunkPortable beendet"
@@ -93,7 +93,7 @@ def no_vibration(_gpio_pin: int):
 
 
 def make_status_display(config: PortableConfig, setting: AnnounceSetting | None = None,
-                        router: KeyRouter | None = None):
+                        router: KeyRouter | None = None, tones: ToneSetting | None = None):
     """Anzeige 480 × 320 (quer, gedreht um ``config.rotation``) plus Touch (gleiche Signatur wie die Box)."""
 
     def start(project_root: Path, actions, controller=None) -> Callable[[str], None]:
@@ -124,12 +124,14 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
                 cache["ip_at"] = now
             return cache["ip"]
 
+        from .settings import PortableSettings
         from .ui import PortableUi, install_save_current
 
         ui = None
         if controller is not None:
             install_save_current(actions)
-            ui = PortableUi(actions, controller.feed, announce=setting)
+            ui = PortableUi(actions, controller.feed, announce=setting,
+                            settings=PortableSettings(actions, announce=setting, tones=tones))
             if router is not None:
                 router.ui = ui
 
@@ -175,13 +177,15 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
 def portable_hardware(project_root: Path, config: PortableConfig | None = None) -> BoxHardware:
     config = config or load_portable_config(project_root)
     setting = AnnounceSetting(project_root, config.announcements)
+    tones = ToneSetting(project_root, config.tones)
     router = KeyRouter(config)
     return BoxHardware(
         button_source=make_button_source(config, router=router),
         vibration=no_vibration,
         voice=make_voice_factory(setting),          # Ansagen schaltbar, Vorgabe aus
-        status_display=make_status_display(config, setting, router),
-        on_started=start_connection_tones,          # Doppelpiep verbunden, tiefer Ton weg
+        status_display=make_status_display(config, setting, router, tones),
+        on_started=make_connection_tones(tones),    # Doppelpiep verbunden, tiefer Ton weg
+        tone_gain=tones.gain,                       # PTT-/Quittungstöne leise/laut/aus (0.2.1.419)
         remote_maintenance=False,   # keine Fernwartung (Tailscale) im ersten Schritt
         self_update=False,          # Update-Weg der Box (box-stabil) gilt hier nicht
     )

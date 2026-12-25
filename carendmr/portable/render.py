@@ -9,7 +9,11 @@ Aufteilung (von oben, Gerät quer in der portablen Box, Axel 24.12.2026):
 - Talkgroup groß mit Name, Rufart, Lautstärke
 - Band „wer spricht“
 - Hotlist 1–4 nebeneinander
-- unten Knöpfe − + Stumm und PTT (halten = senden)
+- unten „TG eingeben“, „Zuletzt gehört“ und PTT (halten = senden)
+
+Seit 0.2.1.419 (Axel 25.12.) sind − + und Stumm nicht mehr auf dem Bildschirm (dafür gibt es
+die Tasten neben dem Display, Ausschalten steht im Menü). Beim Blättern mit ◀/▶ zeigt das Band
+blau den geblätterten Favoriten; OK oder Tippen aufs Band verbindet.
 
 Das Bild wird immer quer gezeichnet. Das Display bleibt im Overlay hochkant (``rotate=0``,
 320 × 480); ``to_panel`` dreht das Bild um 90° oder 270° (``rotation`` in
@@ -22,7 +26,7 @@ from carendmr.box.display.render import (
     _call_type_text, _font, _state_text,
 )
 from carendmr.box.display.status import DisplayStatus
-from carendmr.box.keypad.controller import FAV, LOUDER, POWER, PTT, QUIETER
+from carendmr.box.keypad.controller import FAV, PTT
 
 WIDTH, HEIGHT = 480, 320          # quer (portable Box, Axel 24.12.2026)
 PANEL_W, PANEL_H = 320, 480       # das Display selbst (Overlay rotate=0)
@@ -40,7 +44,11 @@ PTT_W = 180
 # Nur Zeichen, die auch Pillows Ersatzschrift kennt (ohne DejaVu kamen „−“ und „◯“ als Kästchen, 18.12.).
 MENU_ZONE = Box(WIDTH - PAD - 70, 3, 70, HEADER_H - 6, BLUE)
 
-CONTROL_LABELS = {QUIETER: "-", LOUDER: "+", POWER: "Stumm"}
+ENTRY_KEY, HEARD_KEY = "open:entry", "open:heard"     # Seiten statt Controller-Tasten
+CONTROL_LABELS = {ENTRY_KEY: "TG eingeben", HEARD_KEY: "Zuletzt gehört"}
+ENTRY_W = 138
+BROWSE_KEY = "browse"                                 # Band beim Blättern: Tippen = verbinden
+BROWSE_ZONE = Box(PAD, BAND_Y, INNER_W, BAND_H, BLUE)
 
 
 def _row(keys, y: int, h: int) -> list[tuple[str, Box]]:
@@ -51,10 +59,9 @@ def _row(keys, y: int, h: int) -> list[tuple[str, Box]]:
 def zones(width: int = WIDTH, height: int = HEIGHT) -> list[tuple[str, Box]]:
     """Antippbare Felder (Tastenname, Rechteck) für 480 × 320 quer."""
     result = _row(FAV, HOT_Y, HOT_H)
-    keys = (QUIETER, LOUDER, POWER)
     rest = INNER_W - PTT_W - GAP
-    w = (rest - GAP * (len(keys) - 1)) // len(keys)
-    result += [(key, Box(PAD + i * (w + GAP), CTRL_Y, w, CTRL_H, PANEL)) for i, key in enumerate(keys)]
+    result.append((ENTRY_KEY, Box(PAD, CTRL_Y, ENTRY_W, CTRL_H, PANEL)))
+    result.append((HEARD_KEY, Box(PAD + ENTRY_W + GAP, CTRL_Y, rest - ENTRY_W - GAP, CTRL_H, PANEL)))
     result.append((PTT, Box(WIDTH - PAD - PTT_W, CTRL_Y, PTT_W, CTRL_H, PANEL)))
     return result
 
@@ -85,8 +92,11 @@ def key_at(x: float, y: float, width: int = WIDTH, height: int = HEIGHT) -> str 
     return None
 
 
-def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT) -> list:
-    """Liste aus Box/Text in Zeichenreihenfolge."""
+def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT,
+           browse: tuple | None = None) -> list:
+    """Liste aus Box/Text in Zeichenreihenfolge.
+
+    ``browse`` = (Talkgroup, Name) des gerade geblätterten Favoriten oder None."""
     ops: list = [Box(0, 0, WIDTH, HEIGHT, BACKGROUND)]
     zone = dict(zones())
     mid = WIDTH // 2
@@ -115,8 +125,15 @@ def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT) -> l
     ops.append(Text(PAD, TG_Y + 68, _call_type_text(status)[:44], 13, MUTED_TEXT))
     ops.append(Text(WIDTH - PAD, TG_Y + 68, vol, 13, MUTED_TEXT, False, "ra"))
 
-    # --- Band „wer spricht“
-    if status.transmitting:
+    # --- Band „wer spricht“ (beim Blättern: geblätterter Favorit)
+    if browse is not None and not status.transmitting:
+        tg, name = browse
+        ops.append(Box(PAD, BAND_Y, INNER_W, BAND_H, BLUE))
+        title = f"Blättern: TG {tg}" + (f" {name}" if name else "")
+        ops.append(Text(PAD + 6, BAND_Y + 3, title[:34], 22, TEXT, True))
+        ops.append(Text(PAD + 6, BAND_Y + 33, "OK = verbinden · ◀ ▶ weiter · nach 8 s zurück"
+                        .replace("◀", "<").replace("▶", ">"), 14, TEXT))
+    elif status.transmitting:
         ops.append(Box(PAD, BAND_Y, INNER_W, BAND_H, RED))
         ops.append(Text(mid, BAND_Y + BAND_H // 2, "SENDEN", 32, TEXT, True, "mm"))
     elif status.speaker is not None:
@@ -146,16 +163,11 @@ def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT) -> l
         if slot.name:
             ops.append(Text(box.x + box.w // 2, box.y + 43, slot.name[:13], 14, TEXT, False, "mm"))
 
-    # --- Knöpfe − + ◯
+    # --- TG eingeben, Zuletzt gehört
     for key, label in CONTROL_LABELS.items():
         box = zone[key]
-        color = RED if key == POWER and status.muted else PANEL
-        ops.append(Box(box.x, box.y, box.w, box.h, color))
-        size = 18 if key == POWER else 34
-        ops.append(Text(box.x + box.w // 2, box.y + box.h // 2 - 7, label, size, TEXT, True, "mm"))
-        if key == POWER:
-            ops.append(Text(box.x + box.w // 2, box.y + box.h - 10, "3 s = aus", 11,
-                            MUTED_TEXT, False, "mm"))
+        ops.append(Box(box.x, box.y, box.w, box.h, PANEL))
+        ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, label, 16, TEXT, True, "mm"))
 
     # --- PTT (unten rechts)
     box = zone[PTT]
@@ -175,14 +187,16 @@ def render_image(status, width: int = WIDTH, height: int = HEIGHT):
     from PIL import Image, ImageDraw
 
     ops = None
+    browse = None
     if isinstance(status, tuple):
         status, view = status
         if view.page != "main":
             from .pages import page_layout
 
             ops = page_layout(view, status.clock)
+        browse = view.browse
     if ops is None:
-        ops = layout(status)
+        ops = layout(status, browse=browse)
     image = Image.new("RGB", (WIDTH, HEIGHT), BACKGROUND)
     draw = ImageDraw.Draw(image)
     for op in ops:

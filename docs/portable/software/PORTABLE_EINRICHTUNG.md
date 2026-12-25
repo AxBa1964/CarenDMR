@@ -122,31 +122,44 @@ cd ~/CarenDMR
 .venv/bin/python main.py --portable
 ```
 
-Bedienung am Bildschirm (Betriebsseite, gleiche Gesten wie die Box-Tasten):
+Bedienung am Bildschirm (Betriebsseite, seit 0.2.1.419 ohne − + und Stumm – dafür gibt es
+die Tasten neben dem Display):
 
 | Feld | Kurz tippen | Halten |
 |---|---|---|
 | 1–4 | Talkgroup des Platzes wählen | lang: aktive TG auf den Platz speichern |
-| - / + | leiser / lauter | – |
-| Stumm | Empfang stumm / laut | 3 s: Herunterfahren |
-| PTT | – | senden, solange gedrückt |
+| TG eingeben (unten links) | Ziffernblock öffnen | – |
+| Zuletzt gehört | Liste der Rufer öffnen | – |
+| PTT | – | senden, solange gedrückt (entfällt, sobald die PTT am Handmikro geht) |
+| blaues Band beim Blättern | geblätterten Favoriten verbinden | – |
 | Menü (oben rechts) | Menü öffnen | – |
 
-Menü (0.2.1.386):
+**Blättern** (0.2.1.419, wie die CarenDMR-Box): ◀ / ▶ zeigen den vorigen / nächsten Favoriten nur
+im blauen Band, **erst OK verbindet**. Ohne Tastendruck endet das Blättern nach 8 s, dann öffnet
+OK wieder das Menü.
+
+Menü (seit 0.2.1.419; F1–F4 wählen die ersten vier Knöpfe):
 
 - **Favoriten:** Liste mit „Auf“/„Ab“; antippen verbindet (9990 Papagei automatisch privat).
 - **TG eingeben:** Ziffernblock, `<-` löscht, „OK“ verbindet und legt die TG als Favorit an.
 - **Zuletzt gehört:** Rufer mit TG; antippen wechselt auf diese TG.
-- **Ansagen: Aus/Ein** (0.2.1.400): schaltet die Sprachansagen um (grün = ein). Vorgabe **aus**;
-  gespeichert in `config/portable.local.json` (`"announcements": true/false`).
+- **Einstellungen:** Mikrofon (−/+ in 2-dB-Schritten, gilt ab dem nächsten Senden), Lautstärke
+  (Stufe 1–10), AGC des Empfangs ein/aus, Töne leise/laut/aus, Ansagen ein/aus. Alles wird
+  gespeichert. Die Soundkarte bleibt fest die Sabrent.
+- **Ausschalten** (rot): zweimal tippen (beim ersten Mal steht „Nochmal = aus“). Fährt wie früher
+  „Stumm 3 s“ sauber herunter; erst wenn die grüne Lampe am Zero aus ist, den Schalter aus.
 - **Zurück** führt jeweils eine Seite zurück.
+
+Töne beim Senden, Quittung und Verbindung: Vorgabe **leise** (etwa ein Fünftel der früheren
+Stärke), gespeichert als `"tones": "leise" | "laut" | "aus"` in `config/portable.local.json`.
+Sprachansagen: Vorgabe **aus** (`"announcements": true/false`).
 
 Schrift: Ohne `fonts-dejavu-core` nimmt Pillow eine Ersatzschrift; alle Beschriftungen sind
 deshalb einfache Zeichen (vorher kamen „−“ und „◯“ als Kästchen).
 
 Die PTT-Taste am Gehäuse (Mikroschalter) hängt an **GPIO4 (Pin 7)** gegen GND.
 Ansagen (nur wenn eingeschaltet) kommen über espeak-ng (ohne Piper); bei ausgeschalteten Ansagen
-wird gar keine Stimme geladen. Statt Ansagen gibt es Töne (0.2.1.400, immer an):
+wird gar keine Stimme geladen. Statt Ansagen gibt es Töne (0.2.1.400, Stärke siehe oben):
 
 | Ton | Bedeutung |
 |---|---|
@@ -193,10 +206,10 @@ Lötplan: `docs/portable/hardware/ZUSAMMENBAU_ENTWURF3.md`. Startbelegung:
 
 | Taste | GPIO (Pin) | Aktion | auf der Betriebsseite | im Menü / in Listen |
 |---|---|---|---|---|
-| F1–F4 | 5, 6, 12, 13 (29, 31, 32, 33) | `fav1`–`fav4` | Platz 1–4 wählen, lang = speichern | Menü: Favoriten, TG eingeben, Zuletzt gehört, Ansagen; Listen: Zeile 1–4 wählen |
+| F1–F4 | 5, 6, 12, 13 (29, 31, 32, 33) | `fav1`–`fav4` | Platz 1–4 wählen, lang = speichern | Menü: Favoriten, TG eingeben, Zuletzt gehört, Einstellungen; Listen: Zeile 1–4 wählen |
 | + / − | 19, 16 (35, 36) | `louder` / `quieter` | lauter / leiser | ebenso |
-| ◀ / ▶ | 26, 21 (37, 40) | `prev` / `next` | voriger / nächster Favorit | Listen: Auf / Ab; TG eingeben: ◀ löscht |
-| OK | 20 (38) | `menu` | Menü öffnen | zurück; TG eingeben mit Nummer: verbinden |
+| ◀ / ▶ | 26, 21 (37, 40) | `prev` / `next` | durch die Favoriten blättern (blaues Band) | Listen: Auf / Ab; TG eingeben: ◀ löscht |
+| OK | 20 (38) | `menu` | nach dem Blättern: verbinden, sonst Menü öffnen | zurück; TG eingeben mit Nummer: verbinden |
 | PTT (Mikrofon) | 4 (7) | – | senden, solange gedrückt | ebenso |
 
 **Belegung ändern** in `config/portable.local.json` (nur abweichende Einträge). Mögliche Aktionen:
@@ -216,7 +229,7 @@ Neu starten, damit es gilt.
 ## 8. Autostart (0.2.1.418)
 
 Der Dienst `carendmr-portable` startet `--portable` beim Einschalten und nach einem Absturz neu.
-„Stumm“ 3 s halten fährt den Zero sauber herunter. Box und DigiFunk haben eigene Dienste und bleiben
+Menü „Ausschalten“ (zweimal tippen) fährt den Zero sauber herunter. Box und DigiFunk haben eigene Dienste und bleiben
 unberührt. Einmal einrichten und gleich starten:
 
 ```bash

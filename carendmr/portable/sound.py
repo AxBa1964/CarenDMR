@@ -50,23 +50,56 @@ class AnnounceSetting:
         return self._enabled
 
     def _save(self) -> None:
-        """Nur den Schlüssel ``announcements`` ändern, alle übrigen Einträge behalten."""
-        data: dict = {}
-        try:
-            if self._path.is_file():
-                loaded = json.loads(self._path.read_text(encoding="utf-8"))
-                if isinstance(loaded, dict):
-                    data = loaded
-        except (OSError, ValueError) as error:
-            _log.warning("%s nicht lesbar (%s) – lege neu an", self._path.name, error)
-        data["announcements"] = self._enabled
-        try:
-            self._path.parent.mkdir(parents=True, exist_ok=True)
-            tmp = self._path.with_suffix(".tmp")
-            tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
-            tmp.replace(self._path)
-        except OSError as error:
-            _log.warning("Ansagen-Einstellung nicht gespeichert: %s", error)
+        save_key(self._path, "announcements", self._enabled)
+
+
+def save_key(path: Path, key: str, value) -> None:
+    """Einen Schlüssel in ``portable.local.json`` ändern, alle übrigen Einträge behalten."""
+    data: dict = {}
+    try:
+        if path.is_file():
+            loaded = json.loads(path.read_text(encoding="utf-8"))
+            if isinstance(loaded, dict):
+                data = loaded
+    except (OSError, ValueError) as error:
+        _log.warning("%s nicht lesbar (%s) – lege neu an", path.name, error)
+    data[key] = value
+    try:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        tmp = path.with_suffix(".tmp")
+        tmp.write_text(json.dumps(data, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        tmp.replace(path)
+    except OSError as error:
+        _log.warning("Einstellung %s nicht gespeichert: %s", key, error)
+
+
+# Töne beim Senden, Quittung und Verbindung (0.2.1.419, Axel 25.12.: „extrem laut“).
+# Vorher spielten sie mit voller Stärke, unabhängig von der Lautstärke.
+TONE_LEVELS = ("leise", "laut", "aus")
+TONE_GAIN = {"leise": 0.2, "laut": 1.0, "aus": 0.0}
+DEFAULT_TONES = "leise"
+
+
+class ToneSetting:
+    """Töne leise/laut/aus – ``gain()`` ist ``BoxHardware.tone_gain``."""
+
+    def __init__(self, project_root: Path, level: str = DEFAULT_TONES) -> None:
+        self._path = Path(project_root) / "config" / CONFIG_FILE
+        self._level = level if level in TONE_LEVELS else DEFAULT_TONES
+
+    @property
+    def level(self) -> str:
+        return self._level
+
+    def gain(self) -> float:
+        return TONE_GAIN[self._level]
+
+    def cycle(self) -> str:
+        """leise → laut → aus → leise; gespeichert."""
+        self._level = TONE_LEVELS[(TONE_LEVELS.index(self._level) + 1) % len(TONE_LEVELS)]
+        save_key(self._path, "tones", self._level)
+        _log.info("Töne: %s", self._level)
+        return self._level
 
 
 class SwitchableVoice:
@@ -156,8 +189,9 @@ class ConnectionTones:
 
 
 def start_connection_tones(objects: dict, *, interval: float = CHECK_INTERVAL,
-                           stop: threading.Event | None = None) -> threading.Thread | None:
-    """``BoxHardware.on_started``: Töne über den Mischer der Box ausgeben."""
+                           stop: threading.Event | None = None,
+                           gain: Callable[[], float] | None = None) -> threading.Thread | None:
+    """``BoxHardware.on_started``: Töne über den Mischer der Box ausgeben (mal ``gain()``)."""
     operation = objects.get("operation")
     mixer = objects.get("mixer")
     if operation is None or mixer is None:
@@ -165,8 +199,11 @@ def start_connection_tones(objects: dict, *, interval: float = CHECK_INTERVAL,
 
     def play(make) -> Callable[[], None]:
         def run() -> None:
+            factor = 1.0 if gain is None else float(gain())
+            if factor <= 0.0:
+                return
             try:
-                mixer.play_announcement(make(), TONE_RATE, stop=threading.Event(), block=True)
+                mixer.play_announcement(make() * factor, TONE_RATE, stop=threading.Event(), block=True)
             except Exception as error:
                 _log.warning("Ton nicht gespielt: %s", error)
         return lambda: threading.Thread(target=run, daemon=True).start()
@@ -186,5 +223,10 @@ def start_connection_tones(objects: dict, *, interval: float = CHECK_INTERVAL,
     return thread
 
 
-__all__ = ["AnnounceSetting", "ConnectionTones", "SwitchableVoice", "make_voice_factory",
+def make_connection_tones(setting: "ToneSetting"):
+    """``on_started`` mit Verbindungstönen in der Stärke von ``setting``."""
+    return lambda objects: start_connection_tones(objects, gain=setting.gain)
+
+
+__all__ = ["AnnounceSetting", "ToneSetting", "make_connection_tones", "save_key", "ConnectionTones", "SwitchableVoice", "make_voice_factory",
            "start_connection_tones", "connected_tone", "lost_tone"]

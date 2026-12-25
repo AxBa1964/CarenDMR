@@ -138,8 +138,9 @@ def test_alle_seiten_passen_und_nur_latin1():
     for op in render.layout(status):
         if isinstance(op, Text):
             op.text.encode("latin-1")
-    labels = render.CONTROL_LABELS
-    assert labels[QUIETER] == "-" and labels[POWER] == "Stumm"
+    labels = render.CONTROL_LABELS                     # 0.2.1.419: − + Stumm sind Tasten
+    assert set(labels.values()) == {"TG eingeben", "Zuletzt gehört"}
+    assert QUIETER not in dict(render.zones()) and POWER not in dict(render.zones())
 
 
 def test_menueknopf_ueberdeckt_keine_taste():

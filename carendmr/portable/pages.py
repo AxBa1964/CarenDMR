@@ -4,22 +4,30 @@ Reine Logik wie ``render.layout``: ``page_layout(view)`` liefert Box/Text, ``pag
 die antippbaren Felder als (Aktion, Rechteck). Aktionen sind Texte, z. B. ``"back"``,
 ``"open:favs"``, ``"row:2"``, ``"up"``, ``"digit:7"``, ``"del"``, ``"ok"``.
 Nur Zeichen aus Latin-1 (Pillows Ersatzschrift ohne DejaVu kennt nicht mehr).
+
+Seit 0.2.1.419 (Axel 25.12.2026): Menü mit „Einstellungen“ und „Ausschalten“ (zweimal tippen,
+fährt sauber herunter wie früher Stumm 3 s); „Ansagen“ ist auf die Einstellungsseite gewandert.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 
 from carendmr.box.display.render import (
-    BACKGROUND, BLUE, GREEN, MUTED_TEXT, PANEL, TEXT, Box, Text,
+    BACKGROUND, BLUE, GREEN, MUTED_TEXT, PANEL, RED, TEXT, Box, Text,
 )
 
 from .render import GAP, HEADER_H, HEIGHT, INNER_W, PAD, WIDTH
 
-MAIN, MENU, FAVS, ENTRY, HEARD = "main", "menu", "favs", "entry", "heard"
-TITLES = {MENU: "Menü", FAVS: "Favoriten", ENTRY: "TG eingeben", HEARD: "Zuletzt gehört"}
+MAIN, MENU, FAVS, ENTRY, HEARD, SETTINGS = "main", "menu", "favs", "entry", "heard", "settings"
+TITLES = {MENU: "Menü", FAVS: "Favoriten", ENTRY: "TG eingeben", HEARD: "Zuletzt gehört",
+          SETTINGS: "Einstellungen"}
 MENU_ITEMS = ((FAVS, "Favoriten"), (ENTRY, "TG eingeben"), (HEARD, "Zuletzt gehört"),
-              (MAIN, "Zurück"))
-ANNOUNCE_ACTION = "toggle:announce"     # Menüknopf „Ansagen: Ein/Aus“ (0.2.1.400)
+              (SETTINGS, "Einstellungen"), (MAIN, "Zurück"))
+ANNOUNCE_ACTION = "toggle:announce"     # Ansagen ein/aus (seit 0.2.1.419 in den Einstellungen)
+SHUTDOWN_ACTION = "shutdown"            # Menüknopf „Ausschalten“ (zweimal tippen)
+SETTING_ROW_H = 46
+SETTING_LABEL_W = 170
+STEP_W = 70
 ROWS_PER_PAGE = 5                # quer 480 × 320 (0.2.1.413)
 MAX_DIGITS = 7
 BACK_ZONE = Box(WIDTH - PAD - 80, 3, 80, HEADER_H - 6, BLUE)
@@ -47,7 +55,10 @@ class UiView:
     digits: str = ""
     rows: tuple[Row, ...] = field(default_factory=tuple)
     total: int = 0                   # Einträge insgesamt (Blättern)
-    announce: bool = False           # Sprachansagen eingeschaltet (Menüknopf)
+    announce: bool = False           # Sprachansagen eingeschaltet
+    browse: tuple | None = None      # (TG, Name) beim Blättern auf der Betriebsseite
+    settings: tuple = ()             # (Schlüssel, Wert, hervorgehoben) je Einstellungszeile
+    confirm_shutdown: bool = False   # „Ausschalten“ einmal getippt – nochmal = aus
 
 
 def _grid(keys_rows, top: int, bottom: int, left: int = PAD, width: int = INNER_W):
@@ -64,8 +75,25 @@ def _grid(keys_rows, top: int, bottom: int, left: int = PAD, width: int = INNER_
 def menu_actions() -> list[str]:
     """Menüknöpfe in Lesereihenfolge (F1–F4 wählen die ersten vier, 0.2.1.413)."""
     keys = [f"open:{page}" for page, _ in MENU_ITEMS]
-    keys.insert(len(keys) - 1, ANNOUNCE_ACTION)       # vor „Zurück“
+    keys.insert(len(keys) - 1, SHUTDOWN_ACTION)       # vor „Zurück“
     return keys
+
+
+def setting_zones() -> list[tuple[str, Box]]:
+    """Einstellungszeilen: bei Mikrofon/Lautstärke − und +, sonst ein Knopf über den Rest."""
+    from .settings import ROWS
+
+    result = []
+    left = PAD + SETTING_LABEL_W
+    rest = WIDTH - PAD - left
+    for index, (key, _label, kind) in enumerate(ROWS):
+        y = LIST_Y + index * (SETTING_ROW_H + GAP)
+        if kind == "step":
+            result.append((f"set:{key}:-1", Box(left, y, STEP_W, SETTING_ROW_H, PANEL)))
+            result.append((f"set:{key}:+1", Box(WIDTH - PAD - STEP_W, y, STEP_W, SETTING_ROW_H, PANEL)))
+        else:
+            result.append((f"set:{key}", Box(left, y, rest, SETTING_ROW_H, PANEL)))
+    return result
 
 
 def page_zones(view: UiView) -> list[tuple[str, Box]]:
@@ -79,6 +107,8 @@ def page_zones(view: UiView) -> list[tuple[str, Box]]:
             zones.append((f"row:{view.offset + index}",
                           Box(PAD, LIST_Y + index * (ROW_H + GAP), LIST_W, ROW_H, PANEL)))
         zones += _grid((("up",), ("down",)), LIST_Y, HEIGHT - PAD, WIDTH - PAD - SCROLL_W, SCROLL_W)
+    elif view.page == SETTINGS:
+        zones += setting_zones()
     elif view.page == ENTRY:
         zones += [(key if key in KEY_LABELS else f"digit:{key}", box)
                   for key, box in _grid(KEYPAD, LIST_Y + ENTRY_FIELD_H + GAP, HEIGHT - PAD)]
@@ -109,10 +139,24 @@ def page_layout(view: UiView, clock: str = "") -> list:
             label = dict(MENU_ITEMS)[action.split(":", 1)[1]]
             ops.append(Box(box.x, box.y, box.w, box.h, PANEL))
             ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, label, 24, TEXT, True, "mm"))
-        elif action == ANNOUNCE_ACTION:
-            ops.append(Box(box.x, box.y, box.w, box.h, GREEN if view.announce else PANEL))
-            ops.append(Text(box.x + box.w // 2, box.y + box.h // 2,
-                            announce_label(view.announce), 24, TEXT, True, "mm"))
+        elif action == SHUTDOWN_ACTION:
+            ops.append(Box(box.x, box.y, box.w, box.h, RED))
+            label = "Nochmal = aus" if view.confirm_shutdown else "Ausschalten"
+            ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, label, 24, TEXT, True, "mm"))
+        elif action.startswith("set:"):
+            parts = action.split(":")
+            values = {key: (text, on) for key, text, on in view.settings}
+            text, on = values.get(parts[1], ("", False))
+            if len(parts) == 3:
+                ops.append(Box(box.x, box.y, box.w, box.h, PANEL))
+                ops.append(Text(box.x + box.w // 2, box.y + box.h // 2,
+                                "-" if parts[2] == "-1" else "+", 30, TEXT, True, "mm"))
+                if parts[2] == "-1":            # Wert zwischen − und +
+                    mid = (box.x + box.w + WIDTH - PAD - STEP_W) // 2
+                    ops.append(Text(mid, box.y + box.h // 2, text, 22, TEXT, True, "mm"))
+            else:
+                ops.append(Box(box.x, box.y, box.w, box.h, GREEN if on else PANEL))
+                ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, text, 22, TEXT, True, "mm"))
         elif action.startswith("row:"):
             row = view.rows[int(action.split(":", 1)[1]) - view.offset]
             ops.append(Box(box.x, box.y, box.w, box.h, GREEN if row.active else PANEL))
@@ -132,6 +176,12 @@ def page_layout(view: UiView, clock: str = "") -> list:
     if view.page in (FAVS, HEARD) and not view.rows:
         text = "Keine Favoriten" if view.page == FAVS else "Noch niemand gehört"
         ops.append(Text(PAD + LIST_W // 2, LIST_Y + 60, text, 20, MUTED_TEXT, False, "mm"))
+    if view.page == SETTINGS:
+        from .settings import ROWS
+
+        for index, (_key, label, _kind) in enumerate(ROWS):
+            y = LIST_Y + index * (SETTING_ROW_H + GAP)
+            ops.append(Text(PAD + 4, y + SETTING_ROW_H // 2, label, 18, TEXT, True, "lm"))
     if view.page == ENTRY:
         ops.append(Box(PAD, LIST_Y, INNER_W, ENTRY_FIELD_H, PANEL))
         shown = f"TG {view.digits}" if view.digits else "Nummer eingeben"

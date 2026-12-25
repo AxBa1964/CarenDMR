@@ -48,6 +48,9 @@ class BoxHardware:
     stop_event: threading.Event | None = None
     # Wird aufgerufen, sobald die Box läuft (Simulator: Status/Anzeige anbinden).
     on_started: Callable[[dict[str, Any]], None] | None = None
+    # Faktor für Quittungs-, PTT- und Abschalttöne (0 = stumm, 1 = unverändert), bei
+    # jedem Ton neu gefragt. None (Vorgabe): Töne wie immer, ohne Umweg.
+    tone_gain: Callable[[], float] | None = None
 
 
 PI_HARDWARE = BoxHardware()

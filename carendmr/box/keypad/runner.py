@@ -93,6 +93,22 @@ def build_voice(tts: TtsConfig, *, device_index: int | None = None,
                        words_per_minute=tts.espeak_wpm, player=player)
 
 
+def _scaled_player(play, gain: Callable[[], float]):
+    """Spieler, der jeden Ton mit ``gain()`` abschwächt (0 oder weniger: Ton entfällt)."""
+
+    def player(samples, src_rate, stop) -> None:
+        try:
+            factor = float(gain())
+        except Exception:
+            factor = 1.0
+        if factor <= 0.0:
+            return
+        if factor != 1.0:
+            samples = samples * factor
+        play(samples, src_rate, stop)
+    return player
+
+
 def _make_confirm_tone(play) -> Callable[[], None]:
     """Kurzer Doppel-Piep als Quittung (über den gemeinsamen Ausgang)."""
 
@@ -511,12 +527,16 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print,
         # früher sd.wait): so arbeitet der Ansager seine Texte nacheinander ab.
         mixer.play_announcement(samples, src_rate, stop=stop, block=True)
 
+    # Töne (Quittung, PTT, Abschalten) laufen über ``tone_player``. Ohne ``tone_gain``
+    # ist das genau ``box_player`` – das Verhalten bleibt dann unverändert.
+    tone_player = box_player if hw.tone_gain is None else _scaled_player(box_player, hw.tone_gain)
+
     if hw.voice is not None:
         voice = hw.voice(config.tts, box_player, say)
     else:
         voice = build_voice(config.tts, device_index=None, say=say, player=box_player)
     vib_pulse, vib_close = (hw.vibration or _make_vibration)(config.vibration_gpio)
-    announcer = Announcer(voice, tone=_make_confirm_tone(box_player), vibration=vib_pulse)
+    announcer = Announcer(voice, tone=_make_confirm_tone(tone_player), vibration=vib_pulse)
 
     try:
         # Keine Sende-Ansagen (Lautsprecher darf beim Senden nicht sprechen) und
@@ -592,7 +612,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print,
         # Andere Hardware-Schicht (Simulator): eigenes „Ausschalten“, Ton wie an der Box.
         from .actions import DEFAULT_SHUTDOWN_MESSAGE
         shutdown_action = hw.shutdown
-        shutdown_tone = _make_shutdown_tone(box_player)
+        shutdown_tone = _make_shutdown_tone(tone_player)
         shutdown_message = DEFAULT_SHUTDOWN_MESSAGE
     elif managed:
         shutdown_action: Callable[[], None] = shutdown_requested.set
@@ -603,7 +623,7 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print,
                             "den Strom ziehen.")
     else:
         shutdown_action = system_control.shutdown
-        shutdown_tone = _make_shutdown_tone(box_player)
+        shutdown_tone = _make_shutdown_tone(tone_player)
         from .actions import DEFAULT_SHUTDOWN_MESSAGE
         shutdown_message = DEFAULT_SHUTDOWN_MESSAGE
 
@@ -733,8 +753,8 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print,
         volume_step_percent=config.volume_step_percent,
         shutdown_action=shutdown_action,
         vibrate=vib_pulse,
-        ptt_tone=_make_ptt_tone(box_player),
-        ptt_end_tone=_make_ptt_end_tone(box_player),
+        ptt_tone=_make_ptt_tone(tone_player),
+        ptt_end_tone=_make_ptt_end_tone(tone_player),
         signal_before_tx=config.behavior.signal_before_tx,
         signal_after_tx=config.behavior.signal_after_tx,
         talkgroup_mode=config.behavior.talkgroup_announce,

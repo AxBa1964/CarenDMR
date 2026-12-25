@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.1.419 – DigiFunkPortable: neue Bedienung, leisere Töne
+
+- Axel 25.12. („Jetzt umsetzen“ auf den Entwurf): ◀/▶ blättern nur, ein blaues Band zeigt den
+  Favoriten, erst OK (oder Tippen aufs Band) verbindet; nach 8 s ohne Taste endet das Blättern und OK
+  öffnet wieder das Menü (wie die CarenDMR-Box).
+- Hauptansicht ohne − + und Stumm (Tasten neben dem Display); unten „TG eingeben“, „Zuletzt gehört“ und
+  PTT (bleibt, bis die PTT am Handmikro geht).
+- Menü: Favoriten, TG eingeben, Zuletzt gehört, Einstellungen, Ausschalten (zweimal tippen, sauberes
+  Herunterfahren über `actions.shutdown` wie früher Stumm 3 s), Zurück.
+- Einstellungen (`carendmr/portable/settings.py`): Mikrofon (dB wie DigiFunk), Lautstärke, AGC,
+  Töne leise/laut/aus (`"tones"` in `portable.local.json`, Vorgabe leise ≈ 1/5), Ansagen.
+- Box: neutraler Einstellpunkt `BoxHardware.tone_gain` für Quittungs-, PTT- und Abschalttöne; ohne ihn
+  (Vorgabe `None`) spielt die Box genau wie bisher.
+- Tests: `tests/test_portable_bedienung_021419.py`, angepasste Portable-Tests.
+
 ## 0.2.1.418 – DigiFunkPortable: Autostart als Dienst
 
 - Axel 25.12. („Jetzt umsetzen“): Dienst `carendmr-portable` (`packaging/carendmr-portable.service`,
