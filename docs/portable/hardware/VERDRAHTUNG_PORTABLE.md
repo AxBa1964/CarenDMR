@@ -9,9 +9,12 @@ nächste kommt. Teile und Maße: `HARDWARE_PORTABLE.md`. Zeichnungen erzeugt
 
 ![Übersicht](../../../hardware/portable/verdrahtung_uebersicht.png)
 
-**Lötpunkte am Zero (Ansicht von unten):**
+**Pinleiste am Zero, Stand 0.2.1.417 (mit Tasten und RJ45-PTT)** – von der Stiftseite (Display abgezogen,
+Tastendrähte vorn auf 29–40) und von unten (Lötseite, gespiegelt):
 
-![Lötpunkte](../../../hardware/portable/verdrahtung_pinleiste.png)
+![Stiftseite](../../../hardware/portable/verdrahtung_pinleiste_vorn.png)
+
+![Lötseite](../../../hardware/portable/verdrahtung_pinleiste.png)
 
 ## Grundsätze
 

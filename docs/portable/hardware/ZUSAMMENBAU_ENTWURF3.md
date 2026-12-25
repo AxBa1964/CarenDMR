@@ -66,6 +66,9 @@ einer Sitzung, je 12 cm:
 Damit sind es 10 neue Drähte. Pull-up kommt intern aus dem Zero, Widerstände braucht es nicht (gedrückt =
 gegen GND, wie bei der PTT).
 
+Bild der Pinleiste von der Stiftseite: `hardware/portable/verdrahtung_pinleiste_vorn.png` (Pin 29 ist in der
+**inneren** Reihe, 6. Stift vom Ende ohne SD-Karte; die äußere Reihe an der Kante hat die geraden Nummern).
+
 **Vorn an den Stiften löten:** Die Display-Buchse steckt nur auf Pin 1–26, die Stifte 27–40 stehen frei im Spalt
 zwischen Zero und Display.
 

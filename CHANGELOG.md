@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.417 – DigiFunkPortable: Pinleiste auf heutigem Stand, auch von der Stiftseite
+
+- Axel 25.12.: Bild der Pinleiste mit Beschriftung an jedem Pin. Neu `verdrahtung_pinleiste_vorn.png`
+  (Stiftseite, Display abgezogen: Kantenreihe rechts, Display-Buchse Pin 1–26 markiert) und
+  `verdrahtung_pinleiste.png` (Lötseite, gespiegelt) mit 9 Tasten an 29–40, PTT über RJ45 Stift 6/7,
+  LTE an 8/10. 5 V/GND an der Display-Buchse als „nicht gemessen“ gekennzeichnet.
+
 ## 0.2.1.416 – DigiFunkPortable: Tastenausschnitte 0,5 mm größer
 
 - Axel 24.12.: Kappen klemmen, Ausschnitt in der Frontplatte je Seite 0,5 mm größer – 16,2 statt 15,2 mm

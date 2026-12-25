@@ -42,3 +42,18 @@ def test_doc_has_four_stages_and_links():
                    "verdrahtung_pinleiste.png", "dtoverlay=disable-bt", "Netzteil vom Zero abziehen"):
         assert needle in text, needle
     assert "VERDRAHTUNG_PORTABLE.md" in (ROOT / "docs" / "DOKU_UEBERSICHT.md").read_text(encoding="utf-8")
+
+
+def test_pinleiste_vorn_und_tasten_0_2_1_417():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("portable_verdrahtung_417", HW / "verdrahtung_zeichnen.py")
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    keys = {29: "F1", 31: "F2", 32: "F3", 33: "F4", 35: "+", 36: "−", 37: "◀", 38: "OK", 40: "▶"}
+    for pin, label in keys.items():
+        assert m.PINS[pin][1] == f"Taste {label}" and m.PINS[pin][2] == "taste"
+    for pin in (30, 34, 39):
+        assert m.PINS[pin][0] == "GND" and m.PINS[pin][2] == "frei"
+    vorn, unten = m.pinleiste("vorn"), m.pinleiste("unten")
+    assert "Stiftseite" in vorn and "Display-Buchse" in vorn and "Lötseite" in unten
+    assert (HW / "verdrahtung_pinleiste_vorn.png").is_file()

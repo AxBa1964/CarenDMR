@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1240" viewBox="0 0 1000 1240">
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="1300" viewBox="0 0 1000 1300">
 
   <style>
     text { font-family: 'Segoe UI', Arial, sans-serif; fill: #111; }
@@ -13,186 +13,189 @@
     .sm { font-size: 14px; fill: #333; }
   </style>
 
-<rect width="1000" height="1240" fill="#ffffff"/>
-<text x="500" y="44" text-anchor="middle" class="t">DigiFunkPortable · Pi Zero 2 W · Lötpunkte</text>
-<text x="500" y="72" text-anchor="middle" class="s">Ansicht von UNTEN (Lötseite) – das Display steckt oben. Zahl im Kreis = Pin-Nummer.</text>
-<text x="500" y="94" text-anchor="middle" class="s">Pin 1 hat das eckige Lötauge (am Ende bei der microSD-Karte). Kräftige Farbe = hier anlöten.</text>
-<text x="500" y="116" text-anchor="middle" class="s">Hellblau = vom Display benutzt, nicht anlöten · Grau = frei.</text>
-<rect x="440" y="162" width="120" height="816" rx="8" fill="#2b2b2b"/>
-<text x="470" y="154" text-anchor="middle" class="g">Kante</text>
-<text x="530" y="154" text-anchor="middle" class="g">innen</text>
-<circle cx="470" cy="190" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
-<text x="470" y="195" text-anchor="middle" class="nd">2</text>
-<line x1="453" y1="190" x2="434" y2="190" stroke="#d5d5d5" stroke-width="2"/>
-<text x="430" y="195" text-anchor="end" class="f free">5 V · frei</text>
-<rect x="515" y="175" width="30" height="30" fill="#9db3d6" stroke="#fff" stroke-width="2"/>
-<text x="530" y="195" text-anchor="middle" class="nd">1</text>
-<line x1="547" y1="190" x2="566" y2="190" stroke="#9db3d6" stroke-width="2"/>
-<text x="570" y="195" class="f free">3,3 V · Display</text>
-<circle cx="470" cy="230" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
-<text x="470" y="235" text-anchor="middle" class="nd">4</text>
-<line x1="453" y1="230" x2="434" y2="230" stroke="#d5d5d5" stroke-width="2"/>
-<text x="430" y="235" text-anchor="end" class="f free">5 V · frei (Strom über Micro-USB PWR)</text>
-<circle cx="530" cy="230" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
-<text x="530" y="235" text-anchor="middle" class="nd">3</text>
-<line x1="547" y1="230" x2="566" y2="230" stroke="#d5d5d5" stroke-width="2"/>
-<text x="570" y="235" class="f free">GPIO2 · frei</text>
-<circle cx="470" cy="270" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
-<text x="470" y="275" text-anchor="middle" class="nd">6</text>
-<line x1="453" y1="270" x2="434" y2="270" stroke="#d5d5d5" stroke-width="2"/>
-<text x="430" y="275" text-anchor="end" class="f free">GND · frei (Strom über Micro-USB PWR)</text>
-<circle cx="530" cy="270" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
-<text x="530" y="275" text-anchor="middle" class="nd">5</text>
-<line x1="547" y1="270" x2="566" y2="270" stroke="#d5d5d5" stroke-width="2"/>
-<text x="570" y="275" class="f free">GPIO3 · frei</text>
-<circle cx="470" cy="310" r="15" fill="#1a9a4a" stroke="#fff" stroke-width="2"/>
-<text x="470" y="315" text-anchor="middle" class="n">8</text>
-<line x1="453" y1="310" x2="434" y2="310" stroke="#1a9a4a" stroke-width="2"/>
-<text x="430" y="315" text-anchor="end" class="f">GPIO14 TX · LTE RX (Stiftleiste)</text>
-<circle cx="530" cy="310" r="15" fill="#1f6fd1" stroke="#fff" stroke-width="2"/>
-<text x="530" y="315" text-anchor="middle" class="n">7</text>
-<line x1="547" y1="310" x2="566" y2="310" stroke="#1f6fd1" stroke-width="2"/>
-<text x="570" y="315" class="f">GPIO4 · PTT-Taster NO</text>
-<circle cx="470" cy="350" r="15" fill="#1a9a4a" stroke="#fff" stroke-width="2"/>
-<text x="470" y="355" text-anchor="middle" class="n">10</text>
-<line x1="453" y1="350" x2="434" y2="350" stroke="#1a9a4a" stroke-width="2"/>
-<text x="430" y="355" text-anchor="end" class="f">GPIO15 RX · LTE TX (Stiftleiste)</text>
-<circle cx="530" cy="350" r="15" fill="#222222" stroke="#fff" stroke-width="2"/>
-<text x="530" y="355" text-anchor="middle" class="n">9</text>
-<line x1="547" y1="350" x2="566" y2="350" stroke="#222222" stroke-width="2"/>
-<text x="570" y="355" class="f">GND · PTT-Taster C</text>
-<circle cx="470" cy="390" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
-<text x="470" y="395" text-anchor="middle" class="nd">12</text>
-<line x1="453" y1="390" x2="434" y2="390" stroke="#d5d5d5" stroke-width="2"/>
-<text x="430" y="395" text-anchor="end" class="f free">GPIO18 · frei</text>
-<circle cx="530" cy="390" r="15" fill="#9db3d6" stroke="#fff" stroke-width="2"/>
-<text x="530" y="395" text-anchor="middle" class="nd">11</text>
-<line x1="547" y1="390" x2="566" y2="390" stroke="#9db3d6" stroke-width="2"/>
-<text x="570" y="395" class="f free">GPIO17 · Display Touch</text>
-<circle cx="470" cy="430" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
-<text x="470" y="435" text-anchor="middle" class="nd">14</text>
-<line x1="453" y1="430" x2="434" y2="430" stroke="#d5d5d5" stroke-width="2"/>
-<text x="430" y="435" text-anchor="end" class="f free">GND · frei</text>
-<circle cx="530" cy="430" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
-<text x="530" y="435" text-anchor="middle" class="nd">13</text>
-<line x1="547" y1="430" x2="566" y2="430" stroke="#d5d5d5" stroke-width="2"/>
-<text x="570" y="435" class="f free">GPIO27 · frei</text>
-<circle cx="470" cy="470" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
-<text x="470" y="475" text-anchor="middle" class="nd">16</text>
-<line x1="453" y1="470" x2="434" y2="470" stroke="#d5d5d5" stroke-width="2"/>
-<text x="430" y="475" text-anchor="end" class="f free">GPIO23 · frei</text>
-<circle cx="530" cy="470" r="15" fill="#9db3d6" stroke="#fff" stroke-width="2"/>
-<text x="530" y="475" text-anchor="middle" class="nd">15</text>
-<line x1="547" y1="470" x2="566" y2="470" stroke="#9db3d6" stroke-width="2"/>
-<text x="570" y="475" class="f free">GPIO22 · Display</text>
-<circle cx="470" cy="510" r="15" fill="#9db3d6" stroke="#fff" stroke-width="2"/>
-<text x="470" y="515" text-anchor="middle" class="nd">18</text>
-<line x1="453" y1="510" x2="434" y2="510" stroke="#9db3d6" stroke-width="2"/>
-<text x="430" y="515" text-anchor="end" class="f free">GPIO24 · Display DC</text>
-<circle cx="530" cy="510" r="15" fill="#9db3d6" stroke="#fff" stroke-width="2"/>
-<text x="530" y="515" text-anchor="middle" class="nd">17</text>
-<line x1="547" y1="510" x2="566" y2="510" stroke="#9db3d6" stroke-width="2"/>
-<text x="570" y="515" class="f free">3,3 V · Display</text>
-<circle cx="470" cy="550" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
-<text x="470" y="555" text-anchor="middle" class="nd">20</text>
-<line x1="453" y1="550" x2="434" y2="550" stroke="#d5d5d5" stroke-width="2"/>
-<text x="430" y="555" text-anchor="end" class="f free">GND · frei</text>
-<circle cx="530" cy="550" r="15" fill="#9db3d6" stroke="#fff" stroke-width="2"/>
-<text x="530" y="555" text-anchor="middle" class="nd">19</text>
-<line x1="547" y1="550" x2="566" y2="550" stroke="#9db3d6" stroke-width="2"/>
-<text x="570" y="555" class="f free">GPIO10 · Display SPI</text>
-<circle cx="470" cy="590" r="15" fill="#9db3d6" stroke="#fff" stroke-width="2"/>
-<text x="470" y="595" text-anchor="middle" class="nd">22</text>
-<line x1="453" y1="590" x2="434" y2="590" stroke="#9db3d6" stroke-width="2"/>
-<text x="430" y="595" text-anchor="end" class="f free">GPIO25 · Display Reset</text>
-<circle cx="530" cy="590" r="15" fill="#9db3d6" stroke="#fff" stroke-width="2"/>
-<text x="530" y="595" text-anchor="middle" class="nd">21</text>
-<line x1="547" y1="590" x2="566" y2="590" stroke="#9db3d6" stroke-width="2"/>
-<text x="570" y="595" class="f free">GPIO9 · Display SPI</text>
-<circle cx="470" cy="630" r="15" fill="#9db3d6" stroke="#fff" stroke-width="2"/>
-<text x="470" y="635" text-anchor="middle" class="nd">24</text>
-<line x1="453" y1="630" x2="434" y2="630" stroke="#9db3d6" stroke-width="2"/>
-<text x="430" y="635" text-anchor="end" class="f free">GPIO8 · Display CS</text>
-<circle cx="530" cy="630" r="15" fill="#9db3d6" stroke="#fff" stroke-width="2"/>
-<text x="530" y="635" text-anchor="middle" class="nd">23</text>
-<line x1="547" y1="630" x2="566" y2="630" stroke="#9db3d6" stroke-width="2"/>
-<text x="570" y="635" class="f free">GPIO11 · Display SPI</text>
-<circle cx="470" cy="670" r="15" fill="#9db3d6" stroke="#fff" stroke-width="2"/>
-<text x="470" y="675" text-anchor="middle" class="nd">26</text>
-<line x1="453" y1="670" x2="434" y2="670" stroke="#9db3d6" stroke-width="2"/>
-<text x="430" y="675" text-anchor="end" class="f free">GPIO7 · Touch CS</text>
-<circle cx="530" cy="670" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
-<text x="530" y="675" text-anchor="middle" class="nd">25</text>
-<line x1="547" y1="670" x2="566" y2="670" stroke="#d5d5d5" stroke-width="2"/>
-<text x="570" y="675" class="f free">GND · frei</text>
-<circle cx="470" cy="710" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
-<text x="470" y="715" text-anchor="middle" class="nd">28</text>
-<line x1="453" y1="710" x2="434" y2="710" stroke="#d5d5d5" stroke-width="2"/>
-<text x="430" y="715" text-anchor="end" class="f free">frei</text>
-<circle cx="530" cy="710" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
-<text x="530" y="715" text-anchor="middle" class="nd">27</text>
-<line x1="547" y1="710" x2="566" y2="710" stroke="#d5d5d5" stroke-width="2"/>
-<text x="570" y="715" class="f free">frei</text>
-<circle cx="470" cy="750" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
-<text x="470" y="755" text-anchor="middle" class="nd">30</text>
-<line x1="453" y1="750" x2="434" y2="750" stroke="#d5d5d5" stroke-width="2"/>
-<text x="430" y="755" text-anchor="end" class="f free">frei</text>
-<circle cx="530" cy="750" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
-<text x="530" y="755" text-anchor="middle" class="nd">29</text>
-<line x1="547" y1="750" x2="566" y2="750" stroke="#d5d5d5" stroke-width="2"/>
-<text x="570" y="755" class="f free">frei</text>
-<circle cx="470" cy="790" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
-<text x="470" y="795" text-anchor="middle" class="nd">32</text>
-<line x1="453" y1="790" x2="434" y2="790" stroke="#d5d5d5" stroke-width="2"/>
-<text x="430" y="795" text-anchor="end" class="f free">frei</text>
-<circle cx="530" cy="790" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
-<text x="530" y="795" text-anchor="middle" class="nd">31</text>
-<line x1="547" y1="790" x2="566" y2="790" stroke="#d5d5d5" stroke-width="2"/>
-<text x="570" y="795" class="f free">frei</text>
-<circle cx="470" cy="830" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
-<text x="470" y="835" text-anchor="middle" class="nd">34</text>
-<line x1="453" y1="830" x2="434" y2="830" stroke="#d5d5d5" stroke-width="2"/>
-<text x="430" y="835" text-anchor="end" class="f free">frei</text>
-<circle cx="530" cy="830" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
-<text x="530" y="835" text-anchor="middle" class="nd">33</text>
-<line x1="547" y1="830" x2="566" y2="830" stroke="#d5d5d5" stroke-width="2"/>
-<text x="570" y="835" class="f free">frei</text>
-<circle cx="470" cy="870" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
-<text x="470" y="875" text-anchor="middle" class="nd">36</text>
-<line x1="453" y1="870" x2="434" y2="870" stroke="#d5d5d5" stroke-width="2"/>
-<text x="430" y="875" text-anchor="end" class="f free">frei</text>
-<circle cx="530" cy="870" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
-<text x="530" y="875" text-anchor="middle" class="nd">35</text>
-<line x1="547" y1="870" x2="566" y2="870" stroke="#d5d5d5" stroke-width="2"/>
-<text x="570" y="875" class="f free">frei</text>
-<circle cx="470" cy="910" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
-<text x="470" y="915" text-anchor="middle" class="nd">38</text>
-<line x1="453" y1="910" x2="434" y2="910" stroke="#d5d5d5" stroke-width="2"/>
-<text x="430" y="915" text-anchor="end" class="f free">frei</text>
-<circle cx="530" cy="910" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
-<text x="530" y="915" text-anchor="middle" class="nd">37</text>
-<line x1="547" y1="910" x2="566" y2="910" stroke="#d5d5d5" stroke-width="2"/>
-<text x="570" y="915" class="f free">frei</text>
-<circle cx="470" cy="950" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
-<text x="470" y="955" text-anchor="middle" class="nd">40</text>
-<line x1="453" y1="950" x2="434" y2="950" stroke="#d5d5d5" stroke-width="2"/>
-<text x="430" y="955" text-anchor="end" class="f free">frei</text>
-<circle cx="530" cy="950" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
-<text x="530" y="955" text-anchor="middle" class="nd">39</text>
-<line x1="547" y1="950" x2="566" y2="950" stroke="#d5d5d5" stroke-width="2"/>
-<text x="570" y="955" class="f free">frei</text>
-<circle cx="158" cy="1030" r="8" fill="#d12a2a"/>
-<text x="172" y="1035" class="sm">5 V</text>
-<circle cx="226.8" cy="1030" r="8" fill="#222222"/>
-<text x="240.8" y="1035" class="sm">Masse GND</text>
-<circle cx="341.2" cy="1030" r="8" fill="#1f6fd1"/>
-<text x="355.2" y="1035" class="sm">PTT</text>
-<circle cx="410.0" cy="1030" r="8" fill="#1a9a4a"/>
-<text x="424.0" y="1035" class="sm">LTE-UART</text>
-<circle cx="516.8" cy="1030" r="8" fill="#9db3d6"/>
-<text x="530.8" y="1035" class="sm">Display (nicht anlöten)</text>
-<circle cx="737.6" cy="1030" r="8" fill="#d5d5d5"/>
-<text x="751.6" y="1035" class="sm">frei</text>
-<text x="500" y="1064" text-anchor="middle" class="sm">LTE über die 6-polige Stiftleiste der LTE-Platine (Dupont): 5V, GND, RX und TX gekreuzt, PWR und VBAT frei.</text>
-<text x="500" y="1086" text-anchor="middle" class="sm">Farben zeigen die Art des Anschlusses, nicht die Kabelfarbe. Vor dem ersten Einschalten mit dem Messgerät prüfen.</text>
+<rect width="1000" height="1300" fill="#ffffff"/>
+<text x="500" y="44" text-anchor="middle" class="t">DigiFunkPortable · Pi Zero 2 W · Lötseite (UNTEN)</text>
+<text x="500" y="72" text-anchor="middle" class="s">Blick auf die Lötseite (Display steckt auf der anderen Seite). microSD-Ende oben, Pin 1 oben rechts.</text>
+<text x="500" y="94" text-anchor="middle" class="s">Spiegelbild der Stiftseite: Kantenreihe (gerade Nummern) LINKS, innere Reihe (ungerade) RECHTS.</text>
+<text x="500" y="116" text-anchor="middle" class="s">Pin 1 hat das eckige Lötauge. Kräftige Farbe = belegt.</text>
+<text x="500" y="162" text-anchor="middle" class="g">▲ microSD-Karte (Ende mit Pin 1)</text>
+<rect x="440" y="186" width="120" height="816" rx="8" fill="#2b2b2b"/>
+<text x="470" y="178" text-anchor="middle" class="g">Kante</text>
+<text x="530" y="178" text-anchor="middle" class="g">innen</text>
+<circle cx="470" cy="214" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
+<text x="470" y="219" text-anchor="middle" class="nd">2</text>
+<line x1="453" y1="214" x2="434" y2="214" stroke="#d5d5d5" stroke-width="2"/>
+<text x="430" y="219" text-anchor="end" class="f free">5 V · Display? (nicht gemessen)</text>
+<rect x="515" y="199" width="30" height="30" fill="#9db3d6" stroke="#fff" stroke-width="2"/>
+<text x="530" y="219" text-anchor="middle" class="nd">1</text>
+<line x1="547" y1="214" x2="566" y2="214" stroke="#9db3d6" stroke-width="2"/>
+<text x="570" y="219" class="f free">3,3 V · Display</text>
+<circle cx="470" cy="254" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
+<text x="470" y="259" text-anchor="middle" class="nd">4</text>
+<line x1="453" y1="254" x2="434" y2="254" stroke="#d5d5d5" stroke-width="2"/>
+<text x="430" y="259" text-anchor="end" class="f free">5 V · Display? (nicht gemessen)</text>
+<circle cx="530" cy="254" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
+<text x="530" y="259" text-anchor="middle" class="nd">3</text>
+<line x1="547" y1="254" x2="566" y2="254" stroke="#d5d5d5" stroke-width="2"/>
+<text x="570" y="259" class="f free">GPIO2 · frei</text>
+<circle cx="470" cy="294" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
+<text x="470" y="299" text-anchor="middle" class="nd">6</text>
+<line x1="453" y1="294" x2="434" y2="294" stroke="#d5d5d5" stroke-width="2"/>
+<text x="430" y="299" text-anchor="end" class="f free">GND · Display? (nicht gemessen)</text>
+<circle cx="530" cy="294" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
+<text x="530" y="299" text-anchor="middle" class="nd">5</text>
+<line x1="547" y1="294" x2="566" y2="294" stroke="#d5d5d5" stroke-width="2"/>
+<text x="570" y="299" class="f free">GPIO3 · frei</text>
+<circle cx="470" cy="334" r="15" fill="#1a9a4a" stroke="#fff" stroke-width="2"/>
+<text x="470" y="339" text-anchor="middle" class="n">8</text>
+<line x1="453" y1="334" x2="434" y2="334" stroke="#1a9a4a" stroke-width="2"/>
+<text x="430" y="339" text-anchor="end" class="f">GPIO14 TX · LTE RX (Stiftleiste)</text>
+<circle cx="530" cy="334" r="15" fill="#1f6fd1" stroke="#fff" stroke-width="2"/>
+<text x="530" y="339" text-anchor="middle" class="n">7</text>
+<line x1="547" y1="334" x2="566" y2="334" stroke="#1f6fd1" stroke-width="2"/>
+<text x="570" y="339" class="f">GPIO4 · PTT · RJ45 Stift 6 (lila)</text>
+<circle cx="470" cy="374" r="15" fill="#1a9a4a" stroke="#fff" stroke-width="2"/>
+<text x="470" y="379" text-anchor="middle" class="n">10</text>
+<line x1="453" y1="374" x2="434" y2="374" stroke="#1a9a4a" stroke-width="2"/>
+<text x="430" y="379" text-anchor="end" class="f">GPIO15 RX · LTE TX (Stiftleiste)</text>
+<circle cx="530" cy="374" r="15" fill="#222222" stroke="#fff" stroke-width="2"/>
+<text x="530" y="379" text-anchor="middle" class="n">9</text>
+<line x1="547" y1="374" x2="566" y2="374" stroke="#222222" stroke-width="2"/>
+<text x="570" y="379" class="f">GND · PTT-Masse · RJ45 Stift 7 (gelb)</text>
+<circle cx="470" cy="414" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
+<text x="470" y="419" text-anchor="middle" class="nd">12</text>
+<line x1="453" y1="414" x2="434" y2="414" stroke="#d5d5d5" stroke-width="2"/>
+<text x="430" y="419" text-anchor="end" class="f free">GPIO18 · frei</text>
+<circle cx="530" cy="414" r="15" fill="#9db3d6" stroke="#fff" stroke-width="2"/>
+<text x="530" y="419" text-anchor="middle" class="nd">11</text>
+<line x1="547" y1="414" x2="566" y2="414" stroke="#9db3d6" stroke-width="2"/>
+<text x="570" y="419" class="f free">GPIO17 · Display Touch</text>
+<circle cx="470" cy="454" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
+<text x="470" y="459" text-anchor="middle" class="nd">14</text>
+<line x1="453" y1="454" x2="434" y2="454" stroke="#d5d5d5" stroke-width="2"/>
+<text x="430" y="459" text-anchor="end" class="f free">GND · Display? (nicht gemessen)</text>
+<circle cx="530" cy="454" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
+<text x="530" y="459" text-anchor="middle" class="nd">13</text>
+<line x1="547" y1="454" x2="566" y2="454" stroke="#d5d5d5" stroke-width="2"/>
+<text x="570" y="459" class="f free">GPIO27 · frei</text>
+<circle cx="470" cy="494" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
+<text x="470" y="499" text-anchor="middle" class="nd">16</text>
+<line x1="453" y1="494" x2="434" y2="494" stroke="#d5d5d5" stroke-width="2"/>
+<text x="430" y="499" text-anchor="end" class="f free">GPIO23 · frei</text>
+<circle cx="530" cy="494" r="15" fill="#9db3d6" stroke="#fff" stroke-width="2"/>
+<text x="530" y="499" text-anchor="middle" class="nd">15</text>
+<line x1="547" y1="494" x2="566" y2="494" stroke="#9db3d6" stroke-width="2"/>
+<text x="570" y="499" class="f free">GPIO22 · Display</text>
+<circle cx="470" cy="534" r="15" fill="#9db3d6" stroke="#fff" stroke-width="2"/>
+<text x="470" y="539" text-anchor="middle" class="nd">18</text>
+<line x1="453" y1="534" x2="434" y2="534" stroke="#9db3d6" stroke-width="2"/>
+<text x="430" y="539" text-anchor="end" class="f free">GPIO24 · Display DC</text>
+<circle cx="530" cy="534" r="15" fill="#9db3d6" stroke="#fff" stroke-width="2"/>
+<text x="530" y="539" text-anchor="middle" class="nd">17</text>
+<line x1="547" y1="534" x2="566" y2="534" stroke="#9db3d6" stroke-width="2"/>
+<text x="570" y="539" class="f free">3,3 V · Display</text>
+<circle cx="470" cy="574" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
+<text x="470" y="579" text-anchor="middle" class="nd">20</text>
+<line x1="453" y1="574" x2="434" y2="574" stroke="#d5d5d5" stroke-width="2"/>
+<text x="430" y="579" text-anchor="end" class="f free">GND · Display? (nicht gemessen)</text>
+<circle cx="530" cy="574" r="15" fill="#9db3d6" stroke="#fff" stroke-width="2"/>
+<text x="530" y="579" text-anchor="middle" class="nd">19</text>
+<line x1="547" y1="574" x2="566" y2="574" stroke="#9db3d6" stroke-width="2"/>
+<text x="570" y="579" class="f free">GPIO10 · Display SPI</text>
+<circle cx="470" cy="614" r="15" fill="#9db3d6" stroke="#fff" stroke-width="2"/>
+<text x="470" y="619" text-anchor="middle" class="nd">22</text>
+<line x1="453" y1="614" x2="434" y2="614" stroke="#9db3d6" stroke-width="2"/>
+<text x="430" y="619" text-anchor="end" class="f free">GPIO25 · Display Reset</text>
+<circle cx="530" cy="614" r="15" fill="#9db3d6" stroke="#fff" stroke-width="2"/>
+<text x="530" y="619" text-anchor="middle" class="nd">21</text>
+<line x1="547" y1="614" x2="566" y2="614" stroke="#9db3d6" stroke-width="2"/>
+<text x="570" y="619" class="f free">GPIO9 · Display SPI</text>
+<circle cx="470" cy="654" r="15" fill="#9db3d6" stroke="#fff" stroke-width="2"/>
+<text x="470" y="659" text-anchor="middle" class="nd">24</text>
+<line x1="453" y1="654" x2="434" y2="654" stroke="#9db3d6" stroke-width="2"/>
+<text x="430" y="659" text-anchor="end" class="f free">GPIO8 · Display CS</text>
+<circle cx="530" cy="654" r="15" fill="#9db3d6" stroke="#fff" stroke-width="2"/>
+<text x="530" y="659" text-anchor="middle" class="nd">23</text>
+<line x1="547" y1="654" x2="566" y2="654" stroke="#9db3d6" stroke-width="2"/>
+<text x="570" y="659" class="f free">GPIO11 · Display SPI</text>
+<circle cx="470" cy="694" r="15" fill="#9db3d6" stroke="#fff" stroke-width="2"/>
+<text x="470" y="699" text-anchor="middle" class="nd">26</text>
+<line x1="453" y1="694" x2="434" y2="694" stroke="#9db3d6" stroke-width="2"/>
+<text x="430" y="699" text-anchor="end" class="f free">GPIO7 · Touch CS</text>
+<circle cx="530" cy="694" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
+<text x="530" y="699" text-anchor="middle" class="nd">25</text>
+<line x1="547" y1="694" x2="566" y2="694" stroke="#d5d5d5" stroke-width="2"/>
+<text x="570" y="699" class="f free">GND · Display? (nicht gemessen)</text>
+<circle cx="470" cy="734" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
+<text x="470" y="739" text-anchor="middle" class="nd">28</text>
+<line x1="453" y1="734" x2="434" y2="734" stroke="#d5d5d5" stroke-width="2"/>
+<text x="430" y="739" text-anchor="end" class="f free">ID_SC · frei lassen (ID-EEPROM)</text>
+<circle cx="530" cy="734" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
+<text x="530" y="739" text-anchor="middle" class="nd">27</text>
+<line x1="547" y1="734" x2="566" y2="734" stroke="#d5d5d5" stroke-width="2"/>
+<text x="570" y="739" class="f free">ID_SD · frei lassen (ID-EEPROM)</text>
+<circle cx="470" cy="774" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
+<text x="470" y="779" text-anchor="middle" class="nd">30</text>
+<line x1="453" y1="774" x2="434" y2="774" stroke="#d5d5d5" stroke-width="2"/>
+<text x="430" y="779" text-anchor="end" class="f free">GND · frei (Tastenmasse am Masse-Verteiler)</text>
+<circle cx="530" cy="774" r="15" fill="#e07b00" stroke="#fff" stroke-width="2"/>
+<text x="530" y="779" text-anchor="middle" class="n">29</text>
+<line x1="547" y1="774" x2="566" y2="774" stroke="#e07b00" stroke-width="2"/>
+<text x="570" y="779" class="f">GPIO5 · Taste F1</text>
+<circle cx="470" cy="814" r="15" fill="#e07b00" stroke="#fff" stroke-width="2"/>
+<text x="470" y="819" text-anchor="middle" class="n">32</text>
+<line x1="453" y1="814" x2="434" y2="814" stroke="#e07b00" stroke-width="2"/>
+<text x="430" y="819" text-anchor="end" class="f">GPIO12 · Taste F3</text>
+<circle cx="530" cy="814" r="15" fill="#e07b00" stroke="#fff" stroke-width="2"/>
+<text x="530" y="819" text-anchor="middle" class="n">31</text>
+<line x1="547" y1="814" x2="566" y2="814" stroke="#e07b00" stroke-width="2"/>
+<text x="570" y="819" class="f">GPIO6 · Taste F2</text>
+<circle cx="470" cy="854" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
+<text x="470" y="859" text-anchor="middle" class="nd">34</text>
+<line x1="453" y1="854" x2="434" y2="854" stroke="#d5d5d5" stroke-width="2"/>
+<text x="430" y="859" text-anchor="end" class="f free">GND · frei</text>
+<circle cx="530" cy="854" r="15" fill="#e07b00" stroke="#fff" stroke-width="2"/>
+<text x="530" y="859" text-anchor="middle" class="n">33</text>
+<line x1="547" y1="854" x2="566" y2="854" stroke="#e07b00" stroke-width="2"/>
+<text x="570" y="859" class="f">GPIO13 · Taste F4</text>
+<circle cx="470" cy="894" r="15" fill="#e07b00" stroke="#fff" stroke-width="2"/>
+<text x="470" y="899" text-anchor="middle" class="n">36</text>
+<line x1="453" y1="894" x2="434" y2="894" stroke="#e07b00" stroke-width="2"/>
+<text x="430" y="899" text-anchor="end" class="f">GPIO16 · Taste −</text>
+<circle cx="530" cy="894" r="15" fill="#e07b00" stroke="#fff" stroke-width="2"/>
+<text x="530" y="899" text-anchor="middle" class="n">35</text>
+<line x1="547" y1="894" x2="566" y2="894" stroke="#e07b00" stroke-width="2"/>
+<text x="570" y="899" class="f">GPIO19 · Taste +</text>
+<circle cx="470" cy="934" r="15" fill="#e07b00" stroke="#fff" stroke-width="2"/>
+<text x="470" y="939" text-anchor="middle" class="n">38</text>
+<line x1="453" y1="934" x2="434" y2="934" stroke="#e07b00" stroke-width="2"/>
+<text x="430" y="939" text-anchor="end" class="f">GPIO20 · Taste OK</text>
+<circle cx="530" cy="934" r="15" fill="#e07b00" stroke="#fff" stroke-width="2"/>
+<text x="530" y="939" text-anchor="middle" class="n">37</text>
+<line x1="547" y1="934" x2="566" y2="934" stroke="#e07b00" stroke-width="2"/>
+<text x="570" y="939" class="f">GPIO26 · Taste ◀</text>
+<circle cx="470" cy="974" r="15" fill="#e07b00" stroke="#fff" stroke-width="2"/>
+<text x="470" y="979" text-anchor="middle" class="n">40</text>
+<line x1="453" y1="974" x2="434" y2="974" stroke="#e07b00" stroke-width="2"/>
+<text x="430" y="979" text-anchor="end" class="f">GPIO21 · Taste ▶</text>
+<circle cx="530" cy="974" r="15" fill="#d5d5d5" stroke="#fff" stroke-width="2"/>
+<text x="530" y="979" text-anchor="middle" class="nd">39</text>
+<line x1="547" y1="974" x2="566" y2="974" stroke="#d5d5d5" stroke-width="2"/>
+<text x="570" y="979" class="f free">GND · frei</text>
+<text x="500" y="1026" text-anchor="middle" class="g">▼ anderes Ende (Pin 39/40)</text>
+<circle cx="138" cy="1064" r="8" fill="#e07b00"/>
+<text x="152" y="1069" class="sm">Taste</text>
+<circle cx="222.0" cy="1064" r="8" fill="#222222"/>
+<text x="236.0" y="1069" class="sm">Masse GND</text>
+<circle cx="336.4" cy="1064" r="8" fill="#1f6fd1"/>
+<text x="350.4" y="1069" class="sm">PTT</text>
+<circle cx="405.2" cy="1064" r="8" fill="#1a9a4a"/>
+<text x="419.2" y="1069" class="sm">LTE-UART</text>
+<circle cx="512.0" cy="1064" r="8" fill="#9db3d6"/>
+<text x="526.0" y="1069" class="sm">Display (nicht anlöten)</text>
+<circle cx="732.8" cy="1064" r="8" fill="#d5d5d5"/>
+<text x="746.8" y="1069" class="sm">frei</text>
+<text x="500" y="1098" text-anchor="middle" class="sm">Tastenmasse: ein Ring über je einen Pin jeder Taste zum Masse-Verteiler (Pin 30, 34, 39 bleiben frei).</text>
+<text x="500" y="1120" text-anchor="middle" class="sm">Gemessen 19.12.: Display-Buchsen 7, 8, 10 ohne Verbindung. 5 V/GND an der Display-Buchse nicht gemessen.</text>
+<text x="500" y="1142" text-anchor="middle" class="sm">LTE über die 6-polige Stiftleiste der LTE-Platine (Dupont), RX/TX gekreuzt. Farben = Art, nicht Kabelfarbe.</text>
 </svg>
