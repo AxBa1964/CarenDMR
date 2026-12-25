@@ -77,7 +77,7 @@ eigener Hardware-Schicht; `carendmr/box/` wird dafür nicht geändert.
 | **Software:** Pi Zero einrichten, Display, Touch, Start | `docs/portable/software/PORTABLE_EINRICHTUNG.md` |
 | **Software:** Code | `carendmr/portable/`, Start `main.py --portable`, Touch-Test `main.py --portable-touch-test` |
 | **Hardware:** Hardware-Blatt, Pins, Teile | `docs/portable/hardware/HARDWARE_PORTABLE.md` |
-| **Hardware:** Gehäuse (3D-Druck): Entwurf 1, Entwurf 2 (verworfen 23.12.), Entwurf 3 portable Box quer (Klötzchenmodell), Entwurf 4 Unterteil + schräger Deckel mit Pi 4 liegend (Vorderschale aus Entwurf 3) | `hardware/portable/cad/`, `hardware/portable/cad/entwurf2/`, `hardware/portable/cad/entwurf3/`, `hardware/portable/cad/entwurf4/` |
+| **Hardware:** Gehäuse (3D-Druck): Entwurf 1, Entwurf 2 (verworfen 23.12.), Entwurf 3 portable Box quer (Klötzchenmodell), Entwurf 4 Unterteil + flacher Deckel mit Pi 4 liegend (Vorderschale aus Entwurf 3) | `hardware/portable/cad/`, `hardware/portable/cad/entwurf2/`, `hardware/portable/cad/entwurf3/`, `hardware/portable/cad/entwurf4/` |
 | **Hardware:** Verdrahtung Tisch-Prototyp (4 Stufen, Zeichnungen) | `docs/portable/hardware/VERDRAHTUNG_PORTABLE.md`, Bilder `hardware/portable/` |
 | **Hardware:** Zusammenbau Prototyp Entwurf 3 (Tasten, Mikrofonbuchse, Einbaureihenfolge) | `docs/portable/hardware/ZUSAMMENBAU_ENTWURF3.md` |
 | Offene Punkte | `docs/offene-punkte.md`, Abschnitt 6 |

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.428
+# CarenDMR 0.2.1.429
+
+DigiFunkPortable: Entwurf 4 ohne Zukauf (Laden über Micro-USB), alle Teile flach druckbar, Bügel mit Einschmelzmutter M5.
+
+Aus 0.2.1.428:
 
 DigiFunkPortable: Entwurf 4 nach Axels Skizze – Pi liegend, Akku und Ladeplatine hochkant, schräger Deckel, Bügelaufnahmen.
 

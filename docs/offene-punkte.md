@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM, DigiFunkPortable)
 
-Quelle für den Projektstand von CarenDMR. Stand: 25.12.2026, Version 0.2.1.428.
+Quelle für den Projektstand von CarenDMR. Stand: 25.12.2026, Version 0.2.1.429.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -104,9 +104,9 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
       zeigt die Zahl, Töne bei „Leise“ halb so laut wie vorher gehört (`PORTABLE_EINRICHTUNG.md`, Abschnitt 6).
 - [ ] **Mikrofon steht auf +24 dB = Höchstwert**, damit „einigermaßen laut“ (Axel). Keine Reserve: Aufnahmepegel
       der Soundkarte am Gerät prüfen (`amixer`), danach Regler wieder senken.
-- [ ] **Entwurf 4 prüfen und drucken (Axel, 0.2.1.428):** nach Skizze: Pi liegend, Akku + IP5328P hochkant,
-      schräger Deckel (72 → 48), Bügelaufnahmen M5 (`hardware/portable/cad/entwurf4/`). Erst Bilder ansehen,
-      dann `passprobe_rueckwand.3mf`, dann Unterteil. Neu besorgen: USB-C-Einbaubuchse. Geschätzt: Bauteilhöhen Pi 4.
+- [ ] **Entwurf 4 prüfen und drucken (Axel, 0.2.1.429):** Pi liegend, Akku + IP5328P hochkant, Laden über
+      Micro-USB durch die rechte Wand, Deckel flach + 45°-Fase, Bügel mit Einschmelzmutter M5
+      (`hardware/portable/cad/entwurf4/`). Bilder ansehen, dann Unterteil und Deckel drucken (keine Passprobe).
 - [ ] **Pi-Test 0.2.1.400 (Nutzer):** Ansagen aus (Vorgabe), Doppelpiep beim Verbinden, tiefer Ton bei
       Abriss (z. B. WLAN aus), Menü „Ansagen: Ein/Aus“ – bleibt nach Neustart.
 - [ ] **Autostart einrichten und prüfen (Nutzer, 0.2.1.418):** `sudo bash packaging/install_portable_service.sh`,

@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.1.429 – DigiFunkPortable: Entwurf 4 ohne Zukauf, alle Teile flach druckbar, Bügel mit Einschmelzmutter M5
+
+- Axel 25.12.: keine USB-C-Einbaubuchse → IP5328P hochkant rechts, Micro-USB-Kante mit Taster an der rechten Wand,
+  Ladefenster in der Wand; Lochbild symmetrisch (USB-Kante oben oder unten). Ein/Aus zwischen Akku und IP.
+- Alle Druckteile flach: Deckel ebene Platte (flach auf der Außenseite), statt Knick 45°-Fase hinten im Unterteil.
+- Bügel: Verstärkung 24 × 24 × 6 + Innendom, Bohrung Ø 6,5 durchgehend für Einschmelzmutter M5 × 9,5 (ruthex:
+  Loch 6,4, außen 7,1; +0,1 für waagerecht gedruckte Löcher), Mutter von innen.
+- Antenne innen am Deckel. Rückwand-Passprobe entfällt (alle Maße belegt).
+- Neue Prüfung auf schwebende Regionen (Schichtinseln ohne getragene Verbindung zum Bett); sie zeigt die Ursache der
+  Bambu-Meldung bei der alten Passprobe: abgeschnittene Seitenwand, Deckeldom hing ab 31 mm frei.
+  Test `tests/test_portable_gehaeuse4_021429.py`.
+
 ## 0.2.1.428 – DigiFunkPortable: Entwurf 4 nach Axels Skizze (nichts übereinander, schräger Deckel, Bügel)
 
 - Axel 25.12. (Skizze): Pi 4 liegt flach links auf 4 Abstandshaltern (USB-C vorn, GPIO hinten, USB rechts),
