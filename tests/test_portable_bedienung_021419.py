@@ -162,7 +162,7 @@ def test_einstellungen_aendern_und_passen(tmp_path):
 
 
 def test_toene_vorgabe_leise_und_aus_der_datei(tmp_path):
-    assert load_portable_config(tmp_path).tones == "leise" and TONE_GAIN["leise"] == 0.2
+    assert load_portable_config(tmp_path).tones == "leise" and TONE_GAIN["leise"] == 0.4
     (tmp_path / "config").mkdir()
     (tmp_path / "config" / "portable.local.json").write_text('{"tones": "aus"}', encoding="utf-8")
     assert load_portable_config(tmp_path).tones == "aus"
@@ -173,10 +173,10 @@ def test_toene_vorgabe_leise_und_aus_der_datei(tmp_path):
 def test_box_toene_unveraendert_ohne_tone_gain():
     assert PI_HARDWARE.tone_gain is None and BoxHardware().tone_gain is None
     played = []
-    player = _scaled_player(lambda s, r, stop: played.append(float(np.max(s))), lambda: 0.2)
+    player = _scaled_player(lambda s, r, stop, factor: played.append(factor), lambda: 0.1)
     player(np.ones(10, dtype="float32"), 48000, None)
-    assert abs(played[0] - 0.2) < 1e-6
-    _scaled_player(lambda s, r, stop: played.append(1), lambda: 0.0)(np.ones(3), 48000, None)
+    assert played == [0.1]
+    _scaled_player(lambda s, r, stop, factor: played.append(1), lambda: 0.0)(np.ones(3), 48000, None)
     assert len(played) == 1                              # „aus“: kein Ton
     runner = (ROOT / "carendmr" / "box" / "keypad" / "runner.py").read_text(encoding="utf-8")
     assert "tone_player = box_player if hw.tone_gain is None" in runner
@@ -186,4 +186,34 @@ def test_hardware_reicht_toene_weiter(tmp_path):
     from carendmr.portable.hardware import portable_hardware
 
     hw = portable_hardware(tmp_path)
-    assert hw.tone_gain() == 0.2 and callable(hw.on_started)
+    assert hw.tone_gain() == 0.4 and callable(hw.on_started)
+
+
+def test_ton_faktor_wirkt_nach_der_agc_0_2_1_420():
+    """Axel 25.12.: „leise“ blieb laut – die AGC des Mischers hob den Ton wieder an."""
+    import struct
+
+    from carendmr.box.audio_output import BoxMixerOutput
+
+    def level(gain):
+        mix = BoxMixerOutput(output_sample_rate=8000, rx_agc_enabled=lambda: True)
+        mix.write_announcement([0.1, -0.1], src_rate=8000, gain=gain)
+        data = bytearray(4)
+        mix._callback(memoryview(data), 2, None, None)
+        return max(abs(v) for v in struct.unpack("<2h", data))
+
+    full, quiet = level(1.0), level(0.1)
+    assert full > 20000 and abs(quiet - full * 0.1) <= 2
+
+
+def test_kein_ptt_feld_mehr_0_2_1_420():
+    from carendmr.box.keypad.controller import PTT
+
+    assert PTT not in dict(render.zones())
+
+
+def test_lautstaerke_wert_aus_methode_0_2_1_420():
+    """Box-Aktionen haben ``volume_level()`` als Methode – vorher stand „?“ da."""
+    actions = SimpleNamespace(operation=SimpleNamespace(agc_enabled=True), volume_level=lambda: (7, 10))
+    values = {key: text for key, text, _on in PortableSettings(actions).values()}
+    assert values["vol"] == "7/10"

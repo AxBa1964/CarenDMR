@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM, DigiFunkPortable)
 
-Quelle für den Projektstand von CarenDMR. Stand: 25.12.2026, Version 0.2.1.419.
+Quelle für den Projektstand von CarenDMR. Stand: 25.12.2026, Version 0.2.1.420.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -87,14 +87,8 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 
 - [ ] **Pi-Test 0.2.1.419 (Nutzer):** neue Bedienung – ◀/▶ blättern, OK verbindet (8 s), unten „TG eingeben“
       und „Zuletzt gehört“, Menü mit Einstellungen (Mikrofon, Lautstärke, AGC, Töne, Ansagen) und
-      Ausschalten (zweimal tippen); Töne jetzt leise (`PORTABLE_EINRICHTUNG.md`, Abschnitt 6).
-- [ ] **PTT-Feld auf dem Bildschirm entfernen** – PTT am Handmikro geht (Axel bestätigt), gesendet wird nur
-      darüber. Offen: Platz unten für „TG eingeben“ und „Zuletzt gehört“ nutzen (breiter).
-- [ ] **Fehler: Lautstärke zeigt „?“ in den Einstellungen.** `portable/settings.py` liest `actions.volume_level`
-      ohne Aufruf, es ist aber eine Methode. Der Test merkt es nicht, seine Attrappe hat eine Eigenschaft.
-- [ ] **Fehler: Töne „leise“ sind fast so laut wie „laut“.** Bei AGC ein hebt der Mischer
-      (`_level_announcement`, bis 8-fach) den abgesenkten Ton wieder an: Spitze 0,72 statt 0,09, „laut“ 0,90.
-      Töne davon ausnehmen (Box unverändert), „leise“ auf 50 % von heute (Spitze ≈ 0,36, Wunsch Axel).
+      Ausschalten (zweimal tippen). 0.2.1.420: kein PTT-Feld mehr (unten zwei breite Knöpfe), Lautstärke
+      zeigt die Zahl, Töne bei „Leise“ halb so laut wie vorher gehört (`PORTABLE_EINRICHTUNG.md`, Abschnitt 6).
 - [ ] **Mikrofon steht auf +24 dB = Höchstwert**, damit „einigermaßen laut“ (Axel). Keine Reserve: Aufnahmepegel
       der Soundkarte am Gerät prüfen (`amixer`), danach Regler wieder senken.
 - [ ] **Gehäuse hinter der Frontblende neu konstruieren (nächster Schritt, Axel):** Frontblende passt und bleibt.

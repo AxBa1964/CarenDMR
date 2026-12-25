@@ -154,7 +154,7 @@ def test_toene_laufen_ueber_den_mischer():
     played = []
     op = _Op()
     op.state = "connected"
-    mixer = SimpleNamespace(play_announcement=lambda samples, rate, stop=None, block=True:
+    mixer = SimpleNamespace(play_announcement=lambda samples, rate, stop=None, block=True, gain=1.0:
                             played.append(rate))
     stop = threading.Event()
     thread = start_connection_tones({"operation": op, "mixer": mixer}, interval=0.01, stop=stop)
@@ -169,7 +169,7 @@ def test_toene_laufen_ueber_den_mischer():
 
 def test_hardware_bindet_stimme_und_toene_an(tmp_path):
     hw = portable_hardware(tmp_path)
-    assert hw.voice is not None and callable(hw.on_started) and hw.tone_gain() == 0.2
+    assert hw.voice is not None and callable(hw.on_started) and hw.tone_gain() == 0.4
 
 
 def test_box_bleibt_unveraendert():

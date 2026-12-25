@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1.420 – DigiFunkPortable: ohne PTT-Feld, Lautstärkewert, leise Töne wirklich leiser
+
+- Axel 25.12. („Jetzt umsetzen“): PTT-Feld vom Bildschirm entfernt (gesendet wird mit der Sprechtaste am
+  Handmikro); unten zwei breite Knöpfe „TG eingeben“ und „Zuletzt gehört“.
+- Einstellungen: Lautstärke zeigt wieder die Stufe statt „?“ (`volume_level` ist eine Methode der Box-Aktionen).
+- Töne: Bei eingeschalteter AGC hob der Mischer die abgesenkten Töne wieder an (Spitze 0,72 statt 0,09).
+  Neu: `BoxMixerOutput.write_announcement/play_announcement(gain=…)` wirkt nach der Angleichung (Vorgabe 1,0,
+  Box unverändert); „leise“ = 0,4 → halb so laut wie bisher gehört. Gilt für PTT-, Quittungs-, Abschalt-
+  und Verbindungstöne.
+- Tests: `tests/test_portable_bedienung_021419.py` erweitert, angepasste Portable-Tests.
+
 ## 0.2.1.419 – DigiFunkPortable: neue Bedienung, leisere Töne
 
 - Axel 25.12. („Jetzt umsetzen“ auf den Entwurf): ◀/▶ blättern nur, ein blaues Band zeigt den

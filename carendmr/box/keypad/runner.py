@@ -94,7 +94,9 @@ def build_voice(tts: TtsConfig, *, device_index: int | None = None,
 
 
 def _scaled_player(play, gain: Callable[[], float]):
-    """Spieler, der jeden Ton mit ``gain()`` abschwächt (0 oder weniger: Ton entfällt)."""
+    """Spieler, der jeden Ton mit ``gain()`` abschwächt (0 oder weniger: Ton entfällt).
+
+    ``play(samples, rate, stop, factor)`` – der Faktor wirkt im Mischer nach der Angleichung."""
 
     def player(samples, src_rate, stop) -> None:
         try:
@@ -103,9 +105,7 @@ def _scaled_player(play, gain: Callable[[], float]):
             factor = 1.0
         if factor <= 0.0:
             return
-        if factor != 1.0:
-            samples = samples * factor
-        play(samples, src_rate, stop)
+        play(samples, src_rate, stop, factor)
     return player
 
 
@@ -529,7 +529,10 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print,
 
     # Töne (Quittung, PTT, Abschalten) laufen über ``tone_player``. Ohne ``tone_gain``
     # ist das genau ``box_player`` – das Verhalten bleibt dann unverändert.
-    tone_player = box_player if hw.tone_gain is None else _scaled_player(box_player, hw.tone_gain)
+    tone_player = box_player if hw.tone_gain is None else _scaled_player(
+        lambda samples, rate, stop, factor: mixer.play_announcement(
+            samples, rate, stop=stop, block=True, gain=factor),
+        hw.tone_gain)
 
     if hw.voice is not None:
         voice = hw.voice(config.tts, box_player, say)

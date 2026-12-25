@@ -227,11 +227,16 @@ class BoxMixerOutput:
         gain = min(ANN_MAX_GAIN, ANN_TARGET_PEAK / peak)
         return arr * gain
 
-    def write_announcement(self, samples: Any, src_rate: int) -> None:
-        """Ansage/Ton (float [-1, 1], beliebige Rate) in die Ansage-Lane schreiben."""
+    def write_announcement(self, samples: Any, src_rate: int, *, gain: float = 1.0) -> None:
+        """Ansage/Ton (float [-1, 1], beliebige Rate) in die Ansage-Lane schreiben.
+
+        ``gain`` wirkt NACH der Angleichung (sonst hebt die AGC einen leiseren Ton wieder an);
+        Vorgabe 1,0 = unverändert."""
         import numpy as np
 
         arr = self._level_announcement(np.asarray(samples, dtype=np.float32).reshape(-1))
+        if gain != 1.0:
+            arr = arr * float(gain)
         data = self._encode(arr, int(src_rate), normalized=True)
         bound = int(self._out_rate * self._announce_buffer_seconds * 2) or (len(data) + 2)
         self._append(self._ann_buf, data, bound, is_rx=False)
@@ -245,13 +250,14 @@ class BoxMixerOutput:
             return len(self._ann_buf) // 2
 
     def play_announcement(self, samples: Any, src_rate: int,
-                          stop: threading.Event | None = None, *, block: bool = True) -> None:
+                          stop: threading.Event | None = None, *, block: bool = True,
+                          gain: float = 1.0) -> None:
         """Schreibt eine Ansage/einen Ton und wartet (blockierend), bis er abgespielt ist.
 
         Blockierend, damit der Ansager-Thread die Ansagen – wie bisher mit
         ``sd.wait()`` – nacheinander abarbeitet und das Ducking erst danach endet.
         """
-        self.write_announcement(samples, src_rate)
+        self.write_announcement(samples, src_rate, gain=gain)
         if not block:
             return
         # Warten, bis die Ansage-Lane leer ist (oder Abbruch gewünscht).

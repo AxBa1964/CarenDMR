@@ -110,9 +110,9 @@ def test_blaettern_in_langer_liste():
 
 def test_betriebsseite_gibt_tasten_weiter():
     ui, _a, fed = _ui()
-    ui.press(420, 290)
+    ui.press(30, render.HOT_Y + 10)
     ui.release()
-    assert fed == [(PTT, True), (PTT, False)]
+    assert fed == [(FAV[0], True), (FAV[0], False)]
 
 
 def test_platz_lang_speichert_aktive_tg():

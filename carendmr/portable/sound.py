@@ -76,7 +76,9 @@ def save_key(path: Path, key: str, value) -> None:
 # Töne beim Senden, Quittung und Verbindung (0.2.1.419, Axel 25.12.: „extrem laut“).
 # Vorher spielten sie mit voller Stärke, unabhängig von der Lautstärke.
 TONE_LEVELS = ("leise", "laut", "aus")
-TONE_GAIN = {"leise": 0.2, "laut": 1.0, "aus": 0.0}
+# 0.2.1.420: Faktor wirkt nach der Angleichung des Mischers (vorher hob die AGC „leise“ wieder
+# auf volle Stärke, Spitze 0,72). „leise“ = 0,4 → Spitze ≈ 0,36, halb so laut wie gehört (Axel 25.12.).
+TONE_GAIN = {"leise": 0.4, "laut": 1.0, "aus": 0.0}
 DEFAULT_TONES = "leise"
 
 
@@ -203,7 +205,8 @@ def start_connection_tones(objects: dict, *, interval: float = CHECK_INTERVAL,
             if factor <= 0.0:
                 return
             try:
-                mixer.play_announcement(make() * factor, TONE_RATE, stop=threading.Event(), block=True)
+                mixer.play_announcement(make(), TONE_RATE, stop=threading.Event(), block=True,
+                                        gain=factor)
             except Exception as error:
                 _log.warning("Ton nicht gespielt: %s", error)
         return lambda: threading.Thread(target=run, daemon=True).start()

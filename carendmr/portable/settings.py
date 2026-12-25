@@ -47,7 +47,8 @@ class PortableSettings:
         mic = self.mic_db()
         mic_text = "?" if mic is None else f"{mic:+.0f} dB"
         try:
-            level, levels = self._actions.volume_level
+            level = self._actions.volume_level          # Methode der Box-Aktionen
+            level, levels = level() if callable(level) else level
             vol_text = f"{level}/{levels}"
         except Exception:
             vol_text = "?"

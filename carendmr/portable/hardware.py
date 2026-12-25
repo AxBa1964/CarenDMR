@@ -227,7 +227,7 @@ def run_touch_test(project_root: Path, *, say: Callable[[str], None] = print,
     config = load_portable_config(project_root)
     say(f"Touch-Test, Kalibrierung: {config.touch}")
     _show_test_screen(config, say)
-    say("Bitte die Felder auf dem Display antippen (z. B. 1, 4, −, Stumm, PTT). Strg+C beendet.")
+    say("Bitte die Felder auf dem Display antippen (z. B. 1, 4, TG eingeben, Zuletzt gehört). Strg+C beendet.")
 
     def feed(key: str, pressed: bool, _now: float) -> None:
         if pressed:

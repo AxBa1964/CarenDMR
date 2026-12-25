@@ -9,7 +9,8 @@ Aufteilung (von oben, Gerät quer in der portablen Box, Axel 24.12.2026):
 - Talkgroup groß mit Name, Rufart, Lautstärke
 - Band „wer spricht“
 - Hotlist 1–4 nebeneinander
-- unten „TG eingeben“, „Zuletzt gehört“ und PTT (halten = senden)
+- unten „TG eingeben“ und „Zuletzt gehört“ (seit 0.2.1.420 ohne PTT-Feld: gesendet wird mit
+  der Sprechtaste am Handmikro, Axel 25.12.)
 
 Seit 0.2.1.419 (Axel 25.12.) sind − + und Stumm nicht mehr auf dem Bildschirm (dafür gibt es
 die Tasten neben dem Display, Ausschalten steht im Menü). Beim Blättern mit ◀/▶ zeigt das Band
@@ -26,7 +27,7 @@ from carendmr.box.display.render import (
     _call_type_text, _font, _state_text,
 )
 from carendmr.box.display.status import DisplayStatus
-from carendmr.box.keypad.controller import FAV, PTT
+from carendmr.box.keypad.controller import FAV
 
 WIDTH, HEIGHT = 480, 320          # quer (portable Box, Axel 24.12.2026)
 PANEL_W, PANEL_H = 320, 480       # das Display selbst (Overlay rotate=0)
@@ -39,14 +40,13 @@ BAND_Y, BAND_H = 124, 54
 HOT_Y, HOT_H = BAND_Y + BAND_H + GAP, 58          # 4 Plätze nebeneinander
 CTRL_Y = HOT_Y + HOT_H + GAP
 CTRL_H = HEIGHT - PAD - CTRL_Y
-PTT_W = 180
 
 # Nur Zeichen, die auch Pillows Ersatzschrift kennt (ohne DejaVu kamen „−“ und „◯“ als Kästchen, 18.12.).
 MENU_ZONE = Box(WIDTH - PAD - 70, 3, 70, HEADER_H - 6, BLUE)
 
 ENTRY_KEY, HEARD_KEY = "open:entry", "open:heard"     # Seiten statt Controller-Tasten
 CONTROL_LABELS = {ENTRY_KEY: "TG eingeben", HEARD_KEY: "Zuletzt gehört"}
-ENTRY_W = 138
+ENTRY_W = (INNER_W - GAP) // 2
 BROWSE_KEY = "browse"                                 # Band beim Blättern: Tippen = verbinden
 BROWSE_ZONE = Box(PAD, BAND_Y, INNER_W, BAND_H, BLUE)
 
@@ -59,10 +59,8 @@ def _row(keys, y: int, h: int) -> list[tuple[str, Box]]:
 def zones(width: int = WIDTH, height: int = HEIGHT) -> list[tuple[str, Box]]:
     """Antippbare Felder (Tastenname, Rechteck) für 480 × 320 quer."""
     result = _row(FAV, HOT_Y, HOT_H)
-    rest = INNER_W - PTT_W - GAP
     result.append((ENTRY_KEY, Box(PAD, CTRL_Y, ENTRY_W, CTRL_H, PANEL)))
-    result.append((HEARD_KEY, Box(PAD + ENTRY_W + GAP, CTRL_Y, rest - ENTRY_W - GAP, CTRL_H, PANEL)))
-    result.append((PTT, Box(WIDTH - PAD - PTT_W, CTRL_Y, PTT_W, CTRL_H, PANEL)))
+    result.append((HEARD_KEY, Box(PAD + ENTRY_W + GAP, CTRL_Y, INNER_W - ENTRY_W - GAP, CTRL_H, PANEL)))
     return result
 
 
@@ -167,15 +165,8 @@ def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT,
     for key, label in CONTROL_LABELS.items():
         box = zone[key]
         ops.append(Box(box.x, box.y, box.w, box.h, PANEL))
-        ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, label, 16, TEXT, True, "mm"))
+        ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, label, 20, TEXT, True, "mm"))
 
-    # --- PTT (unten rechts)
-    box = zone[PTT]
-    cx = box.x + box.w // 2
-    ops.append(Box(box.x, box.y, box.w, box.h, RED if status.transmitting else (90, 30, 30)))
-    ops.append(Text(cx, box.y + box.h // 2 - 12, "PTT", 30, TEXT, True, "mm"))
-    ops.append(Text(cx, box.y + box.h // 2 + 18,
-                    "sendet" if status.transmitting else "halten = senden", 13, TEXT, False, "mm"))
     return ops
 
 

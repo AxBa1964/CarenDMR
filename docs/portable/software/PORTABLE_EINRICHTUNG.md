@@ -123,14 +123,14 @@ cd ~/CarenDMR
 ```
 
 Bedienung am Bildschirm (Betriebsseite, seit 0.2.1.419 ohne − + und Stumm – dafür gibt es
-die Tasten neben dem Display):
+die Tasten neben dem Display; seit 0.2.1.420 ohne PTT-Feld, gesendet wird mit der Sprechtaste am
+Handmikro):
 
 | Feld | Kurz tippen | Halten |
 |---|---|---|
 | 1–4 | Talkgroup des Platzes wählen | lang: aktive TG auf den Platz speichern |
 | TG eingeben (unten links) | Ziffernblock öffnen | – |
 | Zuletzt gehört | Liste der Rufer öffnen | – |
-| PTT | – | senden, solange gedrückt (entfällt, sobald die PTT am Handmikro geht) |
 | blaues Band beim Blättern | geblätterten Favoriten verbinden | – |
 | Menü (oben rechts) | Menü öffnen | – |
 
@@ -150,8 +150,8 @@ Menü (seit 0.2.1.419; F1–F4 wählen die ersten vier Knöpfe):
   „Stumm 3 s“ sauber herunter; erst wenn die grüne Lampe am Zero aus ist, den Schalter aus.
 - **Zurück** führt jeweils eine Seite zurück.
 
-Töne beim Senden, Quittung und Verbindung: Vorgabe **leise** (etwa ein Fünftel der früheren
-Stärke), gespeichert als `"tones": "leise" | "laut" | "aus"` in `config/portable.local.json`.
+Töne beim Senden, Quittung und Verbindung: Vorgabe **leise** (seit 0.2.1.420 Faktor 0,4 nach der
+Angleichung, also etwa halb so laut wie vorher; die AGC hatte „leise“ wieder hochgezogen), gespeichert als `"tones": "leise" | "laut" | "aus"` in `config/portable.local.json`.
 Sprachansagen: Vorgabe **aus** (`"announcements": true/false`).
 
 Schrift: Ohne `fonts-dejavu-core` nimmt Pillow eine Ersatzschrift; alle Beschriftungen sind

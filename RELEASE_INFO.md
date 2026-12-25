@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.419
+# CarenDMR 0.2.1.420
+
+DigiFunkPortable: ohne PTT-Feld, Lautstärkewert in den Einstellungen, Töne bei „Leise“ halb so laut.
+
+Aus 0.2.1.419:
 
 DigiFunkPortable: neue Bedienung (◀/▶ blättern, OK verbindet), Menü mit Einstellungen und Ausschalten, Töne leise/laut/aus.
 

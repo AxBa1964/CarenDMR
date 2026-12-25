@@ -50,7 +50,7 @@ def test_layout_passt_quer_in_480x320_in_allen_zustaenden():
 def test_zonen_ueberlappen_nicht_und_decken_alle_tasten_ab():
     zones = render.zones()
     keys = [key for key, _ in zones]
-    assert keys == [*FAV, render.ENTRY_KEY, render.HEARD_KEY, PTT]        # 0.2.1.419: ohne − + Stumm
+    assert keys == [*FAV, render.ENTRY_KEY, render.HEARD_KEY]   # 0.2.1.420: ohne − + Stumm und PTT
     boxes = [box for _, box in zones]
     for i, a in enumerate(boxes):
         assert _inside(a)
@@ -59,8 +59,8 @@ def test_zonen_ueberlappen_nicht_und_decken_alle_tasten_ab():
             assert apart, (a, b)
 
 
-def test_key_at_findet_ptt_unten_rechts_und_plaetze_nebeneinander():
-    assert render.key_at(420, 290) == PTT
+def test_key_at_findet_unten_seiten_und_plaetze_nebeneinander():
+    assert render.key_at(420, 290) == render.HEARD_KEY and render.key_at(30, 290) == render.ENTRY_KEY
     assert render.key_at(30, render.HOT_Y + 10) == FAV[0]
     assert render.key_at(450, render.HOT_Y + 10) == FAV[3]
     assert render.key_at(200, 10) is None          # Kopfzeile ist kein Knopf
@@ -113,11 +113,11 @@ def test_press_decoder_meldet_druecken_und_loslassen():
 def test_touch_keys_halten_auf_ptt_gibt_druecken_und_loslassen():
     fed = []
     keys = TouchKeys(lambda k, p, t: fed.append((k, p)), clock=lambda: 1.0)
-    keys.press(420, 290)
+    keys.press(30, render.HOT_Y + 10)     # Platz 1 (PTT-Feld gibt es seit 0.2.1.420 nicht mehr)
     keys.release()
     keys.press(160, 10)                   # kein Feld
     keys.release()
-    assert fed == [(PTT, True), (PTT, False)]
+    assert fed == [(FAV[0], True), (FAV[0], False)]
 
 
 def test_config_vorgaben_und_datei(tmp_path):
