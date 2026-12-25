@@ -25,18 +25,19 @@ from .render import GAP, HEADER_H, HEIGHT, INNER_W, PAD, WIDTH
 MAIN, MENU, FAVS, ENTRY, HEARD, SETTINGS = "main", "menu", "favs", "entry", "heard", "settings"
 SOUND, NET, SYSTEM = "sound", "net", "system"          # Untermenü Einstellungen (0.2.1.422)
 WIFI, WIFI_SCAN, WIFI_PROFILE, WIFI_KIND, KEYBOARD = "wifi", "wifiscan", "wifiprofile", "wifikind", "keyboard"
+LTE = "lte"                                             # Internet-Modus und LTE-Zustand (0.2.1.424)
 LIST_PAGES = (FAVS, HEARD, WIFI, WIFI_SCAN)             # Liste mit Auf/Ab rechts
-INFO_PAGES = (NET, SYSTEM, WIFI_PROFILE, WIFI_KIND)     # Zeilen oben, Knöpfe darunter
+INFO_PAGES = (NET, SYSTEM, WIFI_PROFILE, WIFI_KIND, LTE)     # Zeilen oben, Knöpfe darunter
 TITLES = {MENU: "Menü", FAVS: "Favoriten", ENTRY: "TG eingeben", HEARD: "Zuletzt gehört",
           SETTINGS: "Einstellungen", SOUND: "Klang", NET: "Verbindung", SYSTEM: "System",
           WIFI: "WLAN", WIFI_SCAN: "WLAN suchen", WIFI_PROFILE: "WLAN-Netz", WIFI_KIND: "Netz speichern als",
-          KEYBOARD: "Kennwort"}
+          KEYBOARD: "Kennwort", LTE: "LTE und Internet"}
 SETTINGS_ITEMS = ((SOUND, "Klang"), (NET, "Verbindung"), (SYSTEM, "System"))
 PARENT = {MENU: MAIN, SETTINGS: MENU, SOUND: SETTINGS, NET: SETTINGS, SYSTEM: SETTINGS,
-          WIFI: NET, WIFI_SCAN: WIFI, WIFI_PROFILE: WIFI, KEYBOARD: WIFI_SCAN, WIFI_KIND: WIFI_SCAN}
+          WIFI: NET, WIFI_SCAN: WIFI, WIFI_PROFILE: WIFI, KEYBOARD: WIFI_SCAN, WIFI_KIND: WIFI_SCAN, LTE: NET}
 MENU_ITEMS = ((FAVS, "Favoriten"), (ENTRY, "TG eingeben"), (HEARD, "Zuletzt gehört"),
               (SETTINGS, "Einstellungen"), (MAIN, "Zurück"))
-PAGE_LABELS = {**dict(MENU_ITEMS), **dict(SETTINGS_ITEMS), MENU: "Zurück", WIFI: "WLAN ..."}
+PAGE_LABELS = {**dict(MENU_ITEMS), **dict(SETTINGS_ITEMS), MENU: "Zurück", WIFI: "WLAN ...", LTE: "LTE ..."}
 WIFI_SCAN_ACTION = "do:wifi_scan"       # dritter Knopf in der Spalte rechts der WLAN-Listen
 
 # Bildschirmtastatur fürs WLAN-Kennwort (0.2.1.423): 4 Reihen à 10 Zeichen, unten Umschalten,
@@ -123,7 +124,7 @@ def button_zones(view: UiView) -> list[tuple[str, Box]]:
     """Knöpfe einer Infoseite: zwei Spalten unter den Zeilen bis zum unteren Rand."""
     if not view.buttons:
         return []
-    keys = [action for action, _label, _on in view.buttons]
+    keys = [button[0] for button in view.buttons]
     rows = [keys[i:i + 2] for i in range(0, len(keys), 2)]
     top = LIST_Y + len(view.lines) * INFO_LINE_H + GAP
     return _grid(rows, top, HEIGHT - PAD)
@@ -242,8 +243,10 @@ def page_layout(view: UiView, clock: str = "") -> list:
             ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, keyboard_label(action, view.kb_mode),
                             20, TEXT, True, "mm"))
         elif action.startswith("do:"):
-            label, on = next(((lbl, on) for act, lbl, on in view.buttons if act == action), ("", False))
-            color = RED if action in ("do:reboot", "do:wifi_remove") else PANEL
+            button = next((b for b in view.buttons if b[0] == action), (action, "", False))
+            label, on = button[1], button[2]
+            current = len(button) > 3 and bool(button[3])          # gewählter Modus (0.2.1.424)
+            color = GREEN if current else RED if action in ("do:reboot", "do:wifi_remove") else PANEL
             ops.append(Box(box.x, box.y, box.w, box.h, color))
             ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, label, 20,
                             TEXT if on else MUTED_TEXT, True, "mm"))

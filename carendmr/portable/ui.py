@@ -36,7 +36,7 @@ from . import pages
 from .pages import (
     ANNOUNCE_ACTION, ENTRY, FAVS, HEARD, INFO_PAGES, KEYBOARD, LIST_PAGES, MAIN, MAX_DIGITS,
     MAX_PASSWORD, MENU, NET, PARENT, ROWS_PER_PAGE, SETTINGS, SHUTDOWN_ACTION, SOUND, SYSTEM, WIFI,
-    WIFI_KIND, WIFI_PROFILE, WIFI_SCAN, WIFI_SCAN_ACTION, Row, UiView,
+    WIFI_KIND, WIFI_PROFILE, WIFI_SCAN, WIFI_SCAN_ACTION, LTE, Row, UiView,
 )
 from carendmr.box.keypad.controller import FAV, LOUDER, POWER, PTT, QUIETER
 
@@ -79,7 +79,7 @@ class PortableUi:
                  clock: Callable[[], float] = time.monotonic,
                  run: Callable[[Callable[[], None]], None] | None = None,
                  announce=None, settings=None, internet: Callable[[], str] | None = None,
-                 connection=None, system=None, wifi=None) -> None:
+                 connection=None, system=None, wifi=None, lte=None) -> None:
         self._actions = actions
         self._announce = announce          # AnnounceSetting (Ansagen ein/aus) oder None
         self._settings = settings          # PortableSettings oder None
@@ -88,6 +88,7 @@ class PortableUi:
         self._system = system              # system.PortableSystem (Seite System)
         self._confirm_action = ""          # „Gerät neu starten“: wartet auf zweites Tippen
         self._wifi = wifi                  # wifi.PortableWifi (0.2.1.423)
+        self._lte = lte                    # lte.PortableLte (0.2.1.424)
         self._wifi_uuid = ""               # gewähltes gespeichertes Netz
         self._wifi_target = ("", "psk")    # (SSID, Sicherheit) des neuen Netzes
         self.kb_text = ""
@@ -178,10 +179,13 @@ class PortableUi:
                 return UiView(SOUND, announce=announce, settings=values)
             if self.page == NET:
                 lines = self._connection.lines() if self._connection is not None else ()
-                buttons = (("open:wifi", "WLAN ...", True),) if self._wifi is not None else ()
+                buttons = ((("open:wifi", "WLAN ...", True),) if self._wifi is not None else ()) + \
+                          ((("open:lte", "LTE ...", True),) if self._lte is not None else ())
                 return UiView(NET, announce=announce, lines=tuple(lines), buttons=buttons)
             if self.page == SYSTEM:
                 return self._system_view(announce)
+            if self.page == LTE:
+                return self._lte_view(announce)
             if self.page == WIFI_PROFILE:
                 return self._wifi_profile_view(announce)
             if self.page == WIFI_KIND:
@@ -213,6 +217,21 @@ class PortableUi:
                    ("do:restart", "App neu starten", not busy),
                    ("do:reboot", "Nochmal = Neustart" if confirm else "Gerät neu starten", not busy))
         return UiView(SYSTEM, announce=announce, lines=tuple(system.lines()), buttons=buttons)
+
+    def _lte_view(self, announce: bool) -> UiView:
+        lte = self._lte
+        if lte is None:
+            return UiView(LTE, announce=announce)
+        from .lte import LTE_ONLY, MODES
+
+        lines = tuple(lte.lines())
+        confirm = self._confirm_action == f"do:mode:{LTE_ONLY}" and self._clock() < self._confirm_until
+        buttons = tuple((f"do:mode:{mode}", "Nochmal = nur LTE" if mode == LTE_ONLY and confirm else label,
+                         lte.installed and not lte.busy, lte.mode == mode) for mode, label in MODES)
+        message = lte.message
+        if not message and not lte.installed and lines and lines[0][1] == "nicht eingerichtet":
+            message = "erst einrichten (Abschn. 9)"
+        return UiView(LTE, announce=announce, lines=lines, buttons=buttons, message=message)
 
     def _wifi_profile_view(self, announce: bool) -> UiView:
         wifi = self._wifi
@@ -370,6 +389,8 @@ class PortableUi:
                 if self.page != WIFI_SCAN:
                     self._open(WIFI_SCAN)
                 self._wifi.scan()
+        elif action.startswith("do:mode:"):
+            self._mode_action(action)
         elif action.startswith("do:wifi_") or action.startswith("do:kind:"):
             self._wifi_action(action)
         elif action.startswith("ch:") or action.startswith("kb:"):
@@ -447,6 +468,18 @@ class PortableUi:
                 self._kb_message = "mindestens 8 Zeichen"
             else:
                 self._open(WIFI_KIND)
+
+    def _mode_action(self, action: str) -> None:
+        """Internet-Modus; „Nur LTE“ schaltet das WLAN ab (trennt SSH) – deshalb zweimal tippen."""
+        if self._lte is None:
+            return
+        mode = action.split(":", 2)[2]
+        if mode == "lte" and not (self._confirm_action == action and self._clock() < self._confirm_until):
+            self._confirm_action = action
+            self._confirm_until = self._clock() + CONFIRM_SECONDS
+            return
+        self._confirm_action, self._confirm_until = "", 0.0
+        self._lte.set_mode(mode)
 
     def _wifi_action(self, action: str) -> None:
         wifi = self._wifi

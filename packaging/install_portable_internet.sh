@@ -25,6 +25,7 @@ DISPATCH=/etc/NetworkManager/dispatcher.d/90-carendmr-dns
 NMCONF=/etc/NetworkManager/conf.d/carendmr-dns.conf
 UNIT=/etc/systemd/system/carendmr-lte.service
 RESOLV_BACKUP=/etc/resolv.conf.carendmr-alt
+SUDOERS=/etc/sudoers.d/carendmr-lte
 SERIAL=/dev/serial0
 APN="internet.telekom"
 MODE=install
@@ -64,7 +65,7 @@ check() {
 
 remove() {
   systemctl disable --now carendmr-lte 2>/dev/null || true
-  rm -f "$UNIT" "$PEER" "$CHAT" "$UP" "$DOWN" "$DISPATCH" "$NMCONF" "$DNS"
+  rm -f "$UNIT" "$PEER" "$CHAT" "$UP" "$DOWN" "$DISPATCH" "$NMCONF" "$DNS" "$SUDOERS"
   systemctl daemon-reload
   if [ -e "$RESOLV_BACKUP" ] || [ -L "$RESOLV_BACKUP" ]; then
     rm -f /etc/resolv.conf
@@ -225,6 +226,26 @@ WantedBy=multi-user.target
 UNITEOF
 systemctl daemon-reload
 systemctl enable --now carendmr-lte
+
+# ------------------------------------------------------------------ Rechte für die LTE-Seite
+# Einstellungen → Verbindung → LTE (0.2.1.424): Modus Automatisch / Nur WLAN / Nur LTE.
+USER_NAME="${SUDO_USER:-}"
+if [ -n "$USER_NAME" ] && [ "$USER_NAME" != "root" ]; then
+  SYSTEMCTL="$(command -v systemctl || echo /usr/bin/systemctl)"
+  NMCLI="$(command -v nmcli || echo /usr/bin/nmcli)"
+  SUDO_TMP="$(mktemp)"
+  cat > "$SUDO_TMP" <<SUDOEOF
+# DigiFunkPortable (install_portable_internet.sh): Internet-Modus am Gerät
+${USER_NAME} ALL=(root) NOPASSWD: ${SYSTEMCTL} enable --now carendmr-lte, ${SYSTEMCTL} disable --now carendmr-lte
+${USER_NAME} ALL=(root) NOPASSWD: ${NMCLI} radio wifi on, ${NMCLI} radio wifi off
+SUDOEOF
+  if visudo -cf "$SUDO_TMP" >/dev/null 2>&1; then
+    install -m 0440 -o root -g root "$SUDO_TMP" "$SUDOERS"
+  else
+    echo "WARNUNG: sudoers-Regel für die LTE-Seite war ungültig und wurde NICHT installiert." >&2
+  fi
+  rm -f "$SUDO_TMP"
+fi
 
 echo
 echo "Fertig. LTE läuft jetzt ständig mit, WLAN hat Vorrang (APN: ${APN})."

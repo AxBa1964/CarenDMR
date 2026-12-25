@@ -355,3 +355,19 @@ Gespeichert wird nur, wenn die Testverbindung klappt. Firmen-WLAN (802.1X) geht 
 Achtung: Verbinden mit einem anderen Netz trennt eine laufende SSH-Sitzung über das alte WLAN.
 Damit der Dienst nmcli ohne Kennwort aufrufen darf, den Autostart einmal neu einrichten
 (Abschnitt 10, `install_portable_service.sh`). Ob es ohne diese Regel geht (polkit), ist ungeprüft.
+
+## 12. LTE und Internet-Modus am Gerät (0.2.1.424)
+
+Einstellungen → Verbindung → **LTE …** zeigt Zustand, APN und die Datenmenge seit dem Einwählen.
+Darunter der Modus (grün = aktiv):
+
+| Modus | Wirkung |
+|---|---|
+| Automatisch | LTE läuft mit, bekanntes WLAN hat Vorrang (Vorgabe) |
+| Nur WLAN | LTE-Dienst aus (spart Mobildaten und Akku) |
+| Nur LTE | WLAN-Funk aus; trennt SSH über WLAN, deshalb zweimal tippen |
+
+Der Modus bleibt nach einem Neustart erhalten. Die Rechte dafür richtet
+`install_portable_internet.sh` ein (Abschnitt 9, nach dem Update einmal erneut ausführen). Empfangsstärke
+und Anbieter gehen nicht, solange LTE verbunden ist (das Modul hat nur die eine serielle Leitung). Den APN
+ändert `install_portable_internet.sh --apn …`.

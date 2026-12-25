@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.423
+# CarenDMR 0.2.1.424
+
+DigiFunkPortable: LTE-Seite mit Internet-Modus Automatisch / Nur WLAN / Nur LTE.
+
+Aus 0.2.1.423:
 
 DigiFunkPortable: WLAN am Gerät suchen, verbinden, speichern (Bildschirmtastatur).
 

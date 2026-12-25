@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.1.424 – DigiFunkPortable: LTE-Seite mit Internet-Modus
+
+- Axel 25.12.: Einstellungen → Verbindung → „LTE …“ zeigt Zustand (verbunden mit IP, wählt ein, aus),
+  APN und Datenmenge seit dem Einwählen; Modus **Automatisch / Nur WLAN / Nur LTE** (grün = aktiv,
+  „Nur LTE“ zweimal tippen, weil es das WLAN und damit SSH trennt).
+- `carendmr/portable/lte.py`: Modus steckt im System (`systemctl enable/disable --now carendmr-lte`,
+  `nmcli radio wifi on/off`) und überlebt einen Neustart. `install_portable_internet.sh` legt dafür
+  `/etc/sudoers.d/carendmr-lte` nur für genau diese Befehle an (`--entfernen` löscht sie).
+- Empfangsstärke/Anbieter nicht abfragbar, solange pppd die einzige serielle Leitung belegt.
+- Doku `PORTABLE_EINRICHTUNG.md` Abschnitt 12. Tests: `tests/test_portable_lte_021424.py`.
+  Am Gerät noch nicht getestet.
+
 ## 0.2.1.423 – DigiFunkPortable: WLAN suchen, verbinden, speichern
 
 - Axel 25.12. (wie beim DigiFunk): Einstellungen → Verbindung → „WLAN …“ mit gespeicherten Netzen in

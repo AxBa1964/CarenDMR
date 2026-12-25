@@ -138,6 +138,7 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
         from .ui import PortableUi, install_save_current
 
         from .internet import ConnectionInfo, InternetWatch, reconnect_dmr
+        from .lte import PortableLte
         from .system import PortableSystem
 
         # WLAN/LTE: Weg anzeigen, bei einem Wechsel DMR neu verbinden (0.2.1.421)
@@ -153,7 +154,8 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
                             internet=lambda: internet.path,
                             connection=ConnectionInfo(internet),
                             system=PortableSystem(project_root, exit_request),
-                            wifi=_portable_wifi())
+                            wifi=_portable_wifi(),
+                            lte=PortableLte())
             if router is not None:
                 router.ui = ui
 
