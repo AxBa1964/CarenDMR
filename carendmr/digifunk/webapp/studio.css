@@ -499,3 +499,21 @@ dialog.qso-dialog { width: min(880px, 96vw); max-width: 96vw; }
 .bar .fill { position: absolute; left: 0; right: 0; bottom: 0; background: var(--muted); border-radius: 6px; transition: height .4s; }
 .bar.live .fill { background: var(--green); }
 .bar .tg { writing-mode: vertical-rl; transform: rotate(180deg); justify-self: center; height: 4.6em; font-size: .75rem; font-variant-numeric: tabular-nums; text-align: center; }
+
+/* Gerätewahl (0.2.1.440): ein Studio für DigiFunk und Portable */
+.devices { display: inline-flex; align-items: center; gap: 0; border: 1px solid #fff3; border-radius: 12px; overflow: hidden; }
+.devices:empty { display: none; }
+.devices a, .devices button { color: #fff; text-decoration: none; padding: 6px 14px; font-weight: 600; border: 0; border-radius: 0; background: transparent; min-height: 36px; display: inline-flex; align-items: center; }
+.devices a[aria-current="page"] { background: var(--gold); color: #1a1400; }
+.devices a:hover:not([aria-current]) { background: #fff1; }
+.devices button { padding: 6px 10px; border-left: 1px solid #fff3; font-weight: 400; }
+.device-name { margin: -6px 0 10px; font-weight: 600; color: var(--gold); }
+.device-name:empty { display: none; }
+.stepper { display: inline-flex; align-items: center; gap: 10px; }
+.stepper output { min-width: 7em; text-align: center; font-weight: 600; }
+.stepper button { min-width: 44px; font-size: 1.2rem; }
+button.cycle.on { border-color: var(--green); box-shadow: 0 0 0 1px var(--green) inset; }
+.device-cards { grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); }
+.device-cards .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.device-cards .buttons button[aria-pressed="true"] { background: var(--gold); color: #1a1400; font-weight: 700; }
+@media (max-width: 900px) { .devices a { padding: 6px 10px; } }

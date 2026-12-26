@@ -16,6 +16,9 @@ Seit 0.2.1.430 (Axel 25.12.2026): Nach „Ausschalten“, Neustart oder Update z
 ``NOTICE`` sofort groß, was passiert („Gerät fährt herunter – bitte warten“). Sie hat keine
 Felder; Tippen und Tasten bewirken dann nichts mehr.
 
+Seit 0.2.1.440: Einstellungen → Studio (DigiFunk Studio im Browser ein/aus, Adresse) und ``STUDIO_QR``
+mit QR-Code und sechsstelligem Code zum Anmelden (``view.qr``: Zeilen aus „1“/„0“).
+
 Seit 0.2.1.431: WLAN-Seiten bei ausgeschaltetem Funk („Nur LTE“) mit Hinweis und Knopf
 ``WIFI_ON_ACTION`` („WLAN einschalten“); Fehler erscheinen vollständig als rotes Band unten
 (``view.toast``, zwei Zeilen, ein Tipp blendet es aus).
@@ -42,25 +45,27 @@ TOUCHCAL = "touchcal"                                   # Touch kalibrieren (0.2
 MIC, STATION_SET = "mic", "stationset"
 FRIENDS, BLOCKS, PICK = "friends", "blocks", "pick"
 STATION, FRIEND = "station", "friend"
+STUDIO, STUDIO_QR = "studio", "studioqr"                # DigiFunk Studio im Browser (0.2.1.440)
 CALLBACK = "callback"                                   # öffnet die Tastatur für das Rufzeichen
 SETTING_PAGES = (SOUND, OPERATION, KEYS, MIC, STATION_SET)   # Zeilen mit − + bzw. einem Knopf
 LIST_PAGES = (FAVS, HEARD, WIFI, WIFI_SCAN, FRIENDS, BLOCKS, PICK)   # Liste mit Auf/Ab rechts
-INFO_PAGES = (NET, SYSTEM, WIFI_PROFILE, WIFI_KIND, LTE, STATION, FRIEND)   # Zeilen oben, Knöpfe darunter
+INFO_PAGES = (NET, SYSTEM, WIFI_PROFILE, WIFI_KIND, LTE, STATION, FRIEND, STUDIO)   # Zeilen oben, Knöpfe darunter
 NEW_ACTION = "do:new"                   # „Neu“ rechts neben Funkfreunde/Sperrliste
 TITLES = {MENU: "Menü", FAVS: "Favoriten", ENTRY: "TG eingeben", HEARD: "Zuletzt gehört",
           SETTINGS: "Einstellungen", SOUND: "Klang", NET: "Verbindung", SYSTEM: "System",
           WIFI: "WLAN", WIFI_SCAN: "WLAN suchen", WIFI_PROFILE: "WLAN-Netz", WIFI_KIND: "Netz speichern als",
           KEYBOARD: "Kennwort", LTE: "LTE und Internet", TOUCHCAL: "Touch kalibrieren", OPERATION: "Betrieb", KEYS: "Tasten F1-F4",
           MIC: "Mikrofon", STATION_SET: "Station", FRIENDS: "Funkfreunde", BLOCKS: "Sperrliste", PICK: "Rückruf an",
-          STATION: "Station", FRIEND: "Funkfreund"}
+          STATION: "Station", FRIEND: "Funkfreund",
+          STUDIO: "Studio (Browser)", STUDIO_QR: "Studio koppeln"}
 # 0.2.1.432 (Axel 26.12.2026): Klang und Verbindung stehen direkt im Menü, „TG eingeben“ und
 # „Zuletzt gehört“ nur noch auf der Funkseite (waren doppelt). In den Einstellungen bleibt der Rest.
 SETTINGS_ITEMS = ((SYSTEM, "System"), (OPERATION, "Betrieb"), (MIC, "Mikrofon"), (STATION_SET, "Station"),
-                  (KEYS, "Tasten"), (TOUCHCAL, "Touch"))
+                  (KEYS, "Tasten"), (TOUCHCAL, "Touch"), (STUDIO, "Studio"))
 PARENT = {MENU: MAIN, SETTINGS: MENU, TOUCHCAL: SETTINGS, SOUND: MENU, NET: MENU, SYSTEM: SETTINGS, ENTRY: MAIN, HEARD: MAIN,
           WIFI: NET, WIFI_SCAN: WIFI, WIFI_PROFILE: WIFI, KEYBOARD: WIFI_SCAN, WIFI_KIND: WIFI_SCAN, LTE: NET, OPERATION: SETTINGS, KEYS: SETTINGS,
           MIC: SETTINGS, STATION_SET: SETTINGS, FRIENDS: MENU, BLOCKS: STATION_SET, PICK: MENU, STATION: HEARD,
-          FRIEND: FRIENDS}
+          FRIEND: FRIENDS, STUDIO: SETTINGS, STUDIO_QR: STUDIO}
 MENU_ITEMS = ((FAVS, "Favoriten"), (SOUND, "Klang"), (NET, "Verbindung"),
               (SETTINGS, "Einstellungen"), (CALLBACK, "Rückruf"), (FRIENDS, "Funkfreunde"), (MAIN, "Zurück"))
 PAGE_NAMES = {ENTRY: "TG eingeben", HEARD: "Zuletzt gehört"}       # nur noch auf der Funkseite
@@ -152,6 +157,7 @@ class UiView:
     wifi_off: bool = False           # WLAN-Seiten: Funk aus („Nur LTE“, 0.2.1.431)
     toast: str = ""                  # Fehlerhinweis vollständig unten auf der Seite
     calib: tuple = ()                # Touch kalibrieren: (Phase, Schritt, Anzahl, Ziel, Meldung, Sekunden)
+    qr: tuple = ()                   # Studio koppeln: QR-Code als Zeilen aus „1“/„0“ (0.2.1.440)
 
 
 def _grid(keys_rows, top: int, bottom: int, left: int = PAD, width: int = INNER_W):
@@ -256,6 +262,8 @@ def setting_zones(page: str = SOUND) -> list[tuple[str, Box]]:
 def page_zones(view: UiView) -> list[tuple[str, Box]]:
     if view.page in (NOTICE, TOUCHCAL):
         return []                       # Meldung beim Beenden / Kalibrieren: eigene Behandlung
+    if view.page == STUDIO_QR:
+        return [("back", BACK_HIT)]
     zones: list[tuple[str, Box]] = [("back", BACK_ZONE)]
     if view.page == MENU:
         keys = menu_actions()
@@ -348,7 +356,62 @@ def touchcal_layout(view: UiView) -> list:
     return ops
 
 
+QR_DARK, QR_LIGHT = (0, 0, 0), (255, 255, 255)
+QR_SIZE = 236                                    # Kantenlänge des QR-Felds (rechts bleibt Platz für den Code)
+
+
+def qr_ops(rows: tuple, x: int, y: int, size: int = QR_SIZE) -> list:
+    """QR-Code als Kästchen: weißes Feld, schwarze Läufe je Zeile (wenige Zeichenbefehle)."""
+    if not rows:
+        return []
+    count = len(rows)
+    scale = max(1, size // count)
+    side = scale * count
+    ops: list = [Box(x, y, side, side, QR_LIGHT)]
+    for r, row in enumerate(rows):
+        c = 0
+        while c < count:
+            if row[c] == "1":
+                start = c
+                while c < count and row[c] == "1":
+                    c += 1
+                ops.append(Box(x + start * scale, y + r * scale, (c - start) * scale, scale, QR_DARK))
+            else:
+                c += 1
+    return ops
+
+
+def studio_qr_layout(view: UiView, clock: str = "") -> list:
+    """Seite „Studio koppeln“: QR-Code links, rechts Code (groß), Adresse und Restzeit."""
+    ops: list = [Box(0, 0, WIDTH, HEIGHT, BACKGROUND), Box(0, 0, WIDTH, HEADER_H, PANEL)]
+    ops.append(Text(PAD, 8, TITLES[STUDIO_QR], 17, TEXT, True))
+    ops.append(Text(BACK_ZONE.x - 8, 8, clock, 16, MUTED_TEXT, False, "ra"))
+    ops.append(Box(BACK_ZONE.x, BACK_ZONE.y, BACK_ZONE.w, BACK_ZONE.h, BLUE))
+    ops.append(Text(BACK_ZONE.x + BACK_ZONE.w // 2, BACK_ZONE.y + BACK_ZONE.h // 2, "Zurück", 15, TEXT, True, "mm"))
+    top = HEADER_H + GAP
+    ops += qr_ops(view.qr, PAD, top)
+    left = PAD + (QR_SIZE if view.qr else 0) + 3 * GAP
+    values = dict(view.lines)
+    code = values.get("Code", "")
+    if code:
+        ops.append(Text(left, top + 6, "Code", 16, MUTED_TEXT, True))
+        ops.append(Text(left, top + 28, code, 34, GREEN, True))
+        ops.append(Text(left, top + 76, values.get("Noch", ""), 15, MUTED_TEXT, False))
+    else:
+        ops.append(Text(left, top + 28, "Kein Code", 24, TEXT, True))
+    ops.append(Text(left, top + 120, "Im Browser:", 15, MUTED_TEXT, True))
+    host, _sep, port = values.get("Adresse", "").rpartition(":")
+    for index, part in enumerate((host or port, f"Port {port}" if host else "", values.get("IP", ""))):
+        if part:
+            ops.append(Text(left, top + 142 + index * 22, part, 15, TEXT, True))
+    if not view.qr:
+        ops.append(Text(left, top + 220, "QR braucht segno", 14, MUTED_TEXT, False))
+    return ops
+
+
 def page_layout(view: UiView, clock: str = "") -> list:
+    if view.page == STUDIO_QR:
+        return studio_qr_layout(view, clock)
     if view.page == NOTICE:
         return notice_layout(view.notice)
     if view.page == TOUCHCAL:

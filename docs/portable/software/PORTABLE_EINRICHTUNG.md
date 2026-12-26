@@ -571,4 +571,35 @@ Gesperrte Stationen bleiben stumm und tauchen in „Zuletzt gehört“ nicht auf
 
 **Verbindungsampel:** Punkt oben mit Antwortzeit zum Server (grün/gelb/rot).
 
-Später: Logbuch über die Web-Oberfläche auslesen und als ADIF-Datei exportieren.
+Logbuch im Browser auslesen und als ADIF herunterladen: seit 0.2.1.440 im DigiFunk Studio (Abschnitt 19).
+
+## 19. DigiFunk Studio im Browser (0.2.1.440)
+
+Dasselbe Studio wie beim großen DigiFunk, nur mit den Bereichen, die das Portable hat: Cockpit,
+Meine Gruppen, Logbuch (mit ADIF-Download), Funkfreunde, Sperrliste, Einstellungen (Klang, Mikrofon,
+Station/QRZ.com, Betrieb, Tasten F1–F4), Gerät (Verbindung, LTE-Modus, Update, Neustart), Einrichtung
+(WLAN), PC-Abgleich und Verlauf (mit Rückgängig). Senden geht nur am Gerät, nie aus dem Browser.
+
+Ein Studio für beide Geräte: Jedes Gerät liefert es selbst aus, beide auf Port 8090 unter eigener
+Adresse. Oben im Kopf schaltet „DigiFunk | Portable“ zwischen den Geräten um; „…“ ändert die Adressen
+(z. B. die IP, wenn `.local` am Handy nicht klappt).
+
+Einmal nachinstallieren (QR-Code auf dem Display; ohne segno erscheint nur der Zahlencode):
+
+```bash
+cd ~/CarenDMR
+.venv/bin/pip install segno
+sudo systemctl restart carendmr-portable
+```
+
+Einschalten und koppeln:
+
+1. Am Gerät Einstellungen → Studio → „Einschalten“ (bleibt gespeichert, ab Werk aus).
+2. „Code zeigen“: QR-Code und sechsstelliger Code, 2 Minuten gültig, nur einmal verwendbar.
+3. QR-Code mit dem Handy scannen – oder am PC `http://digifunk-portable.local:8090/studio/` öffnen
+   und den Code eintippen. Alternativ das Kennwort der Box-Web-Verwaltung.
+
+Sicherheit: Das Studio antwortet nur über WLAN, den Hotspot des Geräts oder Kabel – nie über LTE
+(`ppp0`/`usb0`). Im Hotspot des Portable: `http://10.42.0.1:8090/studio/` (Adresse steht auch auf der
+Code-Seite). Nicht im Studio: Mikrofontest, Standort und QRZ-Schlüssel eintippen (Tastatur am Gerät),
+Runden, Spektrum, Aufnahmen, Ausguck.

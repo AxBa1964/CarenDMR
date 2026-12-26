@@ -110,8 +110,11 @@ def _portable_wifi():
 def make_status_display(config: PortableConfig, setting: AnnounceSetting | None = None,
                         router: KeyRouter | None = None, tones: ToneSetting | None = None,
                         exit_request=None, operation_settings=None, rx_boost=None,
-                        extras=None, stations=None):
-    """Anzeige 480 × 320 (quer, gedreht um ``config.rotation``) plus Touch (gleiche Signatur wie die Box)."""
+                        extras=None, stations=None, studio=None):
+    """Anzeige 480 × 320 (quer, gedreht um ``config.rotation``) plus Touch (gleiche Signatur wie die Box).
+
+    ``studio`` (``studio.PortableStudio``, 0.2.1.440): DigiFunk Studio im Browser, wird hier an die
+    Bausteine des laufenden Geräts angebunden."""
 
     def start(project_root: Path, actions, controller=None) -> Callable[[str], None]:
         if os.environ.get("CARENDMR_BOX_DISPLAY", "").strip() == "0":
@@ -184,6 +187,11 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
                                               extras=extras)
             if operation_settings is not None:
                 operation_settings.announce_row = sound_settings      # „Ansagen“ jetzt unter Betrieb
+            connection = ConnectionInfo(internet)
+            system = PortableSystem(project_root, exit_request)
+            wifi = _portable_wifi()
+            lte = PortableLte()
+            keys = KeyAssignment(project_root, router)
             ui = PortableUi(actions, controller.feed, announce=setting,
                             settings=sound_settings,
                             mic=MicSettings(sound_settings),
@@ -191,15 +199,23 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
                             station_settings=StationSettings(stations) if stations is not None else None,
                             link=(lambda: link_state["value"]) if link is not None else None,
                             internet=lambda: internet.path,
-                            connection=ConnectionInfo(internet),
-                            system=PortableSystem(project_root, exit_request),
-                            wifi=_portable_wifi(),
-                            lte=PortableLte(),
+                            connection=connection,
+                            system=system,
+                            wifi=wifi,
+                            lte=lte,
                             operation_settings=operation_settings,
-                            keys=KeyAssignment(project_root, router),
-                            touch_cal=calibrator)
+                            keys=keys,
+                            touch_cal=calibrator,
+                            studio=studio)
             if router is not None:
                 router.ui = ui
+            if studio is not None:
+                try:
+                    studio.attach(actions, internet=internet, connection=connection, lte=lte, system=system,
+                                  wifi=wifi, sound=sound_settings, operation=operation_settings, keys=keys,
+                                  stations=stations)
+                except Exception as error:          # das Studio darf den Funk nie stören
+                    _log.warning("Studio nicht angebunden: %s", error)
 
         cache["tick_at"] = -1e9
 
@@ -252,6 +268,8 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
             internet.close()
             if stations is not None:
                 stations.stop()
+            if studio is not None:
+                studio.close()
             if touch is not None:
                 touch.close()
             display.close("")
@@ -362,12 +380,15 @@ def portable_hardware(project_root: Path, config: PortableConfig | None = None,
     ensure_volume_levels(project_root)              # 20 Stufen zu je 2 dB (0.2.1.439)
     extras = SoundExtras(project_root)
     stations = PortableStations(project_root)
+    from .studio import PortableStudio
+
+    studio = PortableStudio(project_root)              # DigiFunk Studio im Browser (0.2.1.440)
     return BoxHardware(
         button_source=make_button_source(config, router=router),
         vibration=no_vibration,
         voice=make_voice_factory(setting, extras),  # Ansagen schaltbar (Vorgabe aus), eigene Lautstärke
         status_display=make_status_display(config, setting, router, tones, exit_request,
-                                           operation_settings, rx_boost, extras, stations),
+                                           operation_settings, rx_boost, extras, stations, studio),
         on_started=make_on_started(project_root, tones, operation_settings, rx_boost, extras,
                                    stations),       # Töne, Vorwarnung, Klang, Rauschfilter
         tone_gain=tones.gain,                       # PTT-/Quittungstöne leise/laut/aus (0.2.1.419)

@@ -173,6 +173,8 @@ def test_studio_seiten_ohne_anmeldung(studio):
 def test_ohne_anmeldung_keine_daten(studio):
     app, _device = studio
     response, data = call(app, "/api/v1/session")
+    device = data.pop("device")                  # seit 0.2.1.440: Art und Bereiche des Geräts, keine Daten
+    assert device["kind"] == "digifunk" and "cockpit" in device["features"]
     assert data == {"configured": True, "logged_in": False, "csrf": "", "version": "0.2.1.337"}
     assert call(app, "/api/v1/settings")[0].status == 401
     assert call(app, "/api/v1/favorites")[0].status == 401

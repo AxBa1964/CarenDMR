@@ -29,6 +29,8 @@ Seit 0.2.1.439 (Abgleich DigiFunk): „Zuletzt gehört“ → Station (TG verbin
 Funkfreund, sperren), Menü → Rückruf (Rufzeichen über die Tastatur) und Funkfreunde, Einstellungen →
 Mikrofon und Station. Die Tastatur dient je nach ``_kb_purpose`` für WLAN-Kennwort, Rückruf, Standort,
 QRZ-Schlüssel, neuen Funkfreund oder Sperre. Die Arbeit macht ``stations.PortableStations``.
+Seit 0.2.1.440: Einstellungen → Studio – DigiFunk Studio im Browser ein/aus, „Code zeigen“ öffnet die
+Seite mit QR-Code und sechsstelligem Code (``studio.PortableStudio``).
 """
 from __future__ import annotations
 
@@ -101,7 +103,7 @@ class PortableUi:
                  announce=None, settings=None, internet: Callable[[], str] | None = None,
                  connection=None, system=None, wifi=None, lte=None,
                  operation_settings=None, keys=None, touch_cal=None, stations=None, mic=None,
-                 station_settings=None, link=None) -> None:
+                 station_settings=None, link=None, studio=None) -> None:
         self._actions = actions
         self._stations = stations          # stations.PortableStations (0.2.1.439)
         self._mic = mic                    # settings.MicSettings
@@ -124,6 +126,7 @@ class PortableUi:
         self._operation_settings = operation_settings   # Betrieb (0.2.1.426)
         self._keys = keys                  # Tasten F1–F4 frei belegen
         self._touch_cal = touch_cal        # touch_calibration.TouchCalibrator (0.2.1.433)
+        self._studio = studio              # studio.PortableStudio (0.2.1.440)
         self._last_activity = clock()      # Display aus nach x Minuten
         self._wifi_uuid = ""               # gewähltes gespeichertes Netz
         self._wifi_target = ("", "psk")    # (SSID, Sicherheit) des neuen Netzes
@@ -300,6 +303,10 @@ class PortableUi:
                                                      cal.message, cal.seconds_left()))
             if self.page == LTE:
                 return self._lte_view(announce)
+            if self.page == pages.STUDIO:
+                return self._studio_view(announce)
+            if self.page == pages.STUDIO_QR:
+                return self._studio_qr_view(announce)
             if self.page == WIFI_PROFILE:
                 return self._wifi_profile_view(announce)
             if self.page == WIFI_KIND:
@@ -534,6 +541,41 @@ class PortableUi:
                    ("do:restart", "App neu starten", not busy),
                    ("do:reboot", "Nochmal = Neustart" if confirm else "Gerät neu starten", not busy))
         return UiView(SYSTEM, announce=announce, lines=tuple(system.lines()), buttons=buttons)
+
+    def _studio_view(self, announce: bool) -> UiView:
+        studio = self._studio
+        if studio is None:
+            return UiView(pages.STUDIO, announce=announce, lines=(("Studio", "nicht verfügbar"),))
+        on = bool(studio.enabled)
+        buttons = (("do:studio_toggle", "Ausschalten" if on else "Einschalten", True),
+                   ("do:studio_pair", "Code zeigen", bool(studio.running)))
+        return UiView(pages.STUDIO, announce=announce, lines=tuple(studio.lines()), buttons=buttons)
+
+    def _studio_qr_view(self, announce: bool) -> UiView:
+        studio = self._studio
+        if studio is None:
+            return UiView(pages.STUDIO_QR, announce=announce)
+        code, left = studio.pair_state()
+        lines = [("Adresse", studio.address().replace("http://", ""))]
+        ip = studio.ip_address().replace("http://", "")
+        if ip:
+            lines.append(("IP", ip))
+        qr: tuple = ()
+        if code:
+            lines += [("Code", f"{code[:3]} {code[3:]}"), ("Noch", f"noch {left} s gültig")]
+            qr = self._qr(studio.pair_url(code))
+        return UiView(pages.STUDIO_QR, announce=announce, lines=tuple(lines), qr=qr)
+
+    def _qr(self, text: str) -> tuple:
+        cached = getattr(self, "_qr_cache", ("", ()))
+        if cached[0] == text:
+            return cached[1]
+        from carendmr.digifunk.studio import qr_matrix
+
+        matrix = qr_matrix(text)
+        rows = tuple("".join("1" if cell else "0" for cell in row) for row in matrix) if matrix else ()
+        self._qr_cache = (text, rows)
+        return rows
 
     def _lte_view(self, announce: bool) -> UiView:
         lte = self._lte
@@ -794,6 +836,8 @@ class PortableUi:
             self._mode_action(action)
         elif action.startswith("do:wifi_") or action.startswith("do:kind:"):
             self._wifi_action(action)
+        elif action.startswith("do:studio_"):
+            self._studio_action(action)
         elif action.startswith("ch:") or action.startswith("kb:"):
             self._keyboard(action)
         elif action.startswith("do:"):
@@ -835,6 +879,16 @@ class PortableUi:
             if digits:
                 self._open(MAIN)
                 self._run(lambda: (self._unmute(), self._actions.tg_entry_finish(digits)))
+
+    def _studio_action(self, action: str) -> None:
+        studio = self._studio
+        if studio is None:
+            return
+        if action == "do:studio_toggle":
+            self._run(studio.toggle)            # Server starten/stoppen nicht im Touch-Faden
+        elif action == "do:studio_pair" and studio.running:
+            studio.pair()
+            self._open(pages.STUDIO_QR)
 
     def _system_action(self, action: str) -> None:
         system = self._system

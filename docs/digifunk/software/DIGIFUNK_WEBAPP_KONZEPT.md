@@ -1,5 +1,10 @@
 # DigiFunk Studio – Konzept Web-App (Entwurf 12.12.2026)
 
+> **Seit 0.2.1.440: ein Studio für DigiFunk und DigiFunkPortable** (Axel 26.12.2026). Jedes Gerät liefert
+> das Studio selbst aus (Port 8090, eigene Adresse) und meldet in `/api/v1/session` → `device` Art, Name und
+> Bereiche (`features`); die Oberfläche blendet alles andere aus. Gerätewahl oben im Kopf. Portable-Seite:
+> `carendmr/portable/studio.py`, Einrichtung `docs/portable/software/PORTABLE_EINRICHTUNG.md` Abschnitt 19.
+
 Wunsch Axel 12.12.2026: moderne Web-App zur Datenpflege, Administration und Zusammenarbeit
 mit dem PC. Alles, was am Gerät einstellbar ist, soll auch im Browser gehen; dazu Backup und
 Pflege von Favoriten, Talkgroups usw. – „etwas richtig Feines, was es so noch nie gab“.

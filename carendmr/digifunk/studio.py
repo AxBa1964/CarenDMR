@@ -53,6 +53,14 @@ STATIC_TYPES = {".html": "text/html; charset=utf-8", ".css": "text/css; charset=
                 ".webmanifest": "application/manifest+json"}
 FAVORITE_ACTIONS = ("add", "remove", "order", "timeslot", "call_type", "hotlist", "clear_hotlist", "rename")
 
+# Ein Studio für mehrere Geräte (0.2.1.440, Axel 26.12.2026): Jedes Gerät liefert das Studio selbst aus
+# und meldet, welche Bereiche es hat. Ohne Angabe gilt DigiFunk mit allen Bereichen (wie bisher).
+DIGIFUNK_FEATURES = ("cockpit", "gruppen", "logbuch", "runden", "funkfreunde", "ausguck", "aufnahmen",
+                     "aktivitaet", "einstellungen", "tasten", "einrichtung", "sicherung", "pc", "verlauf",
+                     "spektrum", "netze", "qso", "stationen", "beobachten")
+DIGIFUNK_DEVICE = {"kind": "digifunk", "name": "DigiFunk", "features": list(DIGIFUNK_FEATURES),
+                   "pair_hint": "Einstellungen → Einrichtung → „Handy oder PC koppeln“"}
+
 
 class ApiError(Exception):
     def __init__(self, message: str, status: int = 400, **extra) -> None:
@@ -175,6 +183,20 @@ class StudioBridge:
     care: Any = None                                        # Stufe 2: ``studio_care.CareBridge``
     desk: Any = None                                        # Stufe 3: ``studio_desk.DeskBridge``
     more: Any = None                                        # Runden, Aktivität, QSO: ``studio_more.MoreBridge``
+    # Andere Geräte (0.2.1.440, DigiFunkPortable): Beschreibung (Art, Name, Bereiche), eigene
+    # Einstellungen statt des DigiFunk-Katalogs und Geräteseiten (Zeilen und Knöpfe wie am Gerät).
+    device: dict | None = None
+    settings_api: Any = None                                # describe(lang) / change(key, value) → Text
+    device_api: Any = None                                  # cards() / action(name) → Text
+
+
+def device_info(bridge: StudioBridge | None) -> dict:
+    """Was der Browser über das Gerät wissen darf (ohne Anmeldung: keine Daten, nur Art und Bereiche)."""
+    device = dict(DIGIFUNK_DEVICE)
+    if bridge is not None and bridge.device:
+        device.update(bridge.device)
+    device["features"] = list(device.get("features") or ())
+    return device
 
 
 def channel_dict(channel) -> dict | None:
@@ -277,7 +299,8 @@ class StudioApi:
         if route == "/session":
             return self.json({"configured": auth.is_configured(), "logged_in": logged_in,
                               "csrf": sessions.csrf_token(token) if logged_in else "",
-                              "version": self.bridge.version if self.bridge else ""})
+                              "version": self.bridge.version if self.bridge else "",
+                              "device": device_info(self.bridge)})
         if not auth.is_configured():
             raise ApiError("Die Web-Verwaltung hat noch kein Kennwort (am Gerät festlegen).", 503)
         if route in ("/login", "/pair"):
@@ -309,7 +332,7 @@ class StudioApi:
         handlers = {
             "/snapshot": self._snapshot, "/events": self._events, "/settings": self._settings,
             "/favorites": self._favorites, "/tune": self._tune, "/network": self._network,
-            "/volume": self._volume, "/tg-search": self._tg_search,
+            "/volume": self._volume, "/tg-search": self._tg_search, "/device": self._device,
             **self.care.routes(), **self.desk.routes(), **self.more.routes(),
         }
         handler = handlers.get(route)
@@ -346,6 +369,8 @@ class StudioApi:
 
     # ------------------------------------------------------------ Einstellungen
     def _settings(self, request, data):
+        if self.bridge.settings_api is not None:
+            return self._device_settings(request, data)
         from carendmr.digifunk.settings_catalog import CatalogError, describe, entry, parse_value
 
         store = self.bridge.settings
@@ -376,6 +401,45 @@ class StudioApi:
             result["change"] = change
             return self.json(result)
         return self.json(describe(store.settings, language))
+
+    def _device_settings(self, request, data):
+        """Einstellungen eines anderen Geräts (0.2.1.440): Zeilen wie am Gerät, Schritt oder Umschalten."""
+        api = self.bridge.settings_api
+        language = "de"
+        if request.method == "POST":
+            changes = data.get("changes")
+            if not isinstance(changes, dict) or len(changes) != 1:
+                raise ApiError("Bitte genau eine Einstellung ändern.")
+            key, value = next(iter(changes.items()))
+            holder: dict = {}
+
+            def work() -> None:
+                holder["text"] = api.change(str(key), value)
+
+            try:
+                change = self._journaled(tuple(getattr(api, "journal_areas", ("settings",))),
+                                         lambda: holder.get("text", ""), work)
+            except (KeyError, ValueError) as error:
+                raise ApiError(str(error).strip("'\"") or "Wert nicht erlaubt.") from None
+            result = self.bridge.call(lambda: api.describe(language))
+            result["change"] = change
+            return self.json(result)
+        return self.json(self.bridge.call(lambda: api.describe(language)))
+
+    # ------------------------------------------------------------ Geräteseiten (0.2.1.440)
+    def _device(self, request, data):
+        api = self.bridge.device_api
+        if api is None:
+            raise ApiError("Diese Funktion ist hier nicht verfügbar.", 404)
+        message = ""
+        if request.method == "POST":
+            action = str(data.get("action", ""))
+            try:
+                message = self.bridge.call(lambda: api.action(action)) or ""
+            except (KeyError, ValueError) as error:
+                raise ApiError(str(error).strip("'\"") or "Geht gerade nicht.") from None
+        result = self.bridge.call(api.cards)
+        return self.json({"cards": result, "message": message})
 
     # ------------------------------------------------------------ Gruppen
     def _network_name(self, value) -> str:

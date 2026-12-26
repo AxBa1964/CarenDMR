@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM, DigiFunkPortable)
 
-Quelle für den Projektstand von CarenDMR. Stand: 26.12.2026, Version 0.2.1.439.
+Quelle für den Projektstand von CarenDMR. Stand: 26.12.2026, Version 0.2.1.440.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -105,8 +105,12 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 - [ ] **Pi-Test 0.2.1.439 (Axel):** 20 Lautstärkestufen, Ansagen laut, Tiefen/Höhen, Mikrofon-Seite mit
       Rauschfilter (`pip install livekit`), Station (Standort, QRZ-Schlüssel, Freunde melden), Rückruf,
       Funkfreund-Band, Sperrliste, Ampel, Nachts dunkler (Abschnitt 18).
-- [ ] **Später (Axel 26.12., „wirklich hinten“):** Portable-Logbuch über die Web-Oberfläche auslesen,
-      ADIF-Export zum Import ins lokale Logbuch. Beleuchtung wirklich abschalten (Treiber prüfen).
+- [ ] **Pi-Test 0.2.1.440 (Axel): DigiFunk Studio am Portable** – `pip install segno`, Einstellungen → Studio →
+      Einschalten → Code zeigen, QR scannen bzw. `http://digifunk-portable.local:8090/studio/`. Prüfen: Cockpit
+      zieht nach, Gruppe wählen, Lautstärke/Stumm, Einstellungen, Gerät (LTE-Modus), WLAN, Logbuch/ADIF,
+      Funkfreunde, Sperrliste; über LTE nicht erreichbar; Funk ruckelt nicht (Abschnitt 19).
+      Offen fürs Studio: Tasten-Bild der Front, Sicherung, Akku-Anzeige (wenn es eine Messung gibt).
+- [ ] **Später (Axel 26.12., „wirklich hinten“):** Beleuchtung wirklich abschalten (Treiber prüfen).
       Nicht fürs Portable: Runden, Spektrum, Mitschnitte, Sprachassistent, Web-Verwaltung,
       Bluetooth (UART gehört dem LTE).
 - [ ] **Pi-Test 0.2.1.419 (Nutzer):** neue Bedienung – ◀/▶ blättern, OK verbindet (8 s), unten „TG eingeben“

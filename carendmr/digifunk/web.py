@@ -172,6 +172,9 @@ class DigiFunkWebApp:
         self.bridge = bridge
         self.auth = auth or WebAuth(self.project_root)
         self.sessions = sessions or SessionStore()
+        # Nur über bestimmte eigene Schnittstellen erreichbar (DigiFunkPortable: WLAN/Hotspot, nie LTE,
+        # 0.2.1.440). None = wie bisher über alle (DigiFunk).
+        self.local_allowed: Callable[[str], bool] | None = None
         from carendmr.digifunk.studio import StudioApi
 
         self.studio = StudioApi(self)       # DigiFunk Studio (0.2.1.337), Brücke setzt DigiFunk
@@ -216,6 +219,17 @@ class _Handler(BaseHTTPRequestHandler):
         if not home_network(self.client_address[0]):
             self._send(Response("Nur aus dem Heimnetz.", status=403, content_type="text/plain; charset=utf-8"))
             return
+        allowed = getattr(self.server.digifunk_app, "local_allowed", None)  # type: ignore[attr-defined]
+        if allowed is not None:
+            try:
+                local = self.connection.getsockname()[0]
+                ok = bool(allowed(local))
+            except Exception:
+                ok = False
+            if not ok:
+                self._send(Response("Nur über WLAN oder den Hotspot des Geräts.", status=403,
+                                    content_type="text/plain; charset=utf-8"))
+                return
         parsed = urllib.parse.urlparse(self.path)
         body = b""
         content_type = self.headers.get("Content-Type", "") or ""

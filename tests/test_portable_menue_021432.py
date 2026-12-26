@@ -32,7 +32,7 @@ def test_menue_neu():
 
 def test_einstellungen_nur_system_betrieb_tasten():
     assert pages.settings_actions() == ["open:system", "open:operation", "open:mic", "open:stationset",
-                                        "open:keys", "open:touchcal", "open:menu"]     # 0.2.1.439
+                                        "open:keys", "open:touchcal", "open:studio", "open:menu"]  # 0.2.1.440
     labels = _labels(pages.UiView(SETTINGS))
     assert "Klang" not in labels and "Verbindung" not in labels and "System" in labels
 

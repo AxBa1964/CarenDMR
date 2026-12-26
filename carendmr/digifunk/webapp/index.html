@@ -21,10 +21,11 @@
   <div class="login-card">
     <img src="icons/digifunk.svg" alt="" class="login-logo">
     <h1>DigiFunk <span class="accent">Studio</span></h1>
+    <p class="device-name" id="login-device"></p>
     <p id="login-intro" class="muted">Mit dem Code vom Gerät anmelden – oder mit dem Kennwort der Web-Verwaltung.</p>
     <form id="pair-form" class="stack" autocomplete="off">
       <label for="pair-code">Code vom Gerät
-        <span class="muted small">(Einstellungen → Einrichtung → „Handy oder PC koppeln“)</span></label>
+        <span class="muted small" id="pair-hint">(Einstellungen → Einrichtung → „Handy oder PC koppeln“)</span></label>
       <input id="pair-code" name="code" inputmode="numeric" pattern="[0-9 ]{6,7}" maxlength="7"
              placeholder="123 456" class="code-input" autocomplete="one-time-code">
       <button type="submit" class="primary">Koppeln</button>
@@ -42,6 +43,7 @@
 <div id="app" class="app" hidden>
   <header class="topbar">
     <div class="brand"><img src="icons/digifunk.svg" alt=""><span>DigiFunk <b>Studio</b></span></div>
+    <div class="devices" id="devices" role="group" aria-label="Gerät wählen"></div>
     <div id="top-status" class="top-status" aria-live="off"></div>
     <div class="top-actions">
       <button id="palette-open" class="ghost" type="button" aria-keyshortcuts="Control+K" title="Befehle (Strg+K)">⌘ Befehle <kbd>Strg K</kbd></button>
@@ -60,6 +62,7 @@
     <a href="#/aktivitaet" data-route="aktivitaet"><img src="icons/activity.svg" alt=""><span>Aktivität</span></a>
     <a href="#/einstellungen" data-route="einstellungen"><img src="icons/settings.svg" alt=""><span>Einstellungen</span></a>
     <span class="nav-sep" role="separator" aria-hidden="true"></span>
+    <a href="#/geraet" data-route="geraet" hidden><img src="icons/updates.svg" alt=""><span>Gerät</span></a>
     <a href="#/tasten" data-route="tasten"><img src="icons/keys.svg" alt=""><span>Tasten</span></a>
     <a href="#/einrichtung" data-route="einrichtung"><img src="icons/setup.svg" alt=""><span>Einrichtung</span></a>
     <a href="#/sicherung" data-route="sicherung"><img src="icons/updates.svg" alt=""><span>Sicherung</span></a>
@@ -101,7 +104,7 @@
           <p class="muted small">Senden geht nur am Gerät – nie aus dem Browser.</p>
         </article>
         <article class="card link">
-          <h2>Verbindung</h2>
+          <h2 id="link-title">Verbindung</h2>
           <dl class="facts" id="facts"></dl>
         </article>
         <article class="card recent wide">
@@ -217,7 +220,7 @@
     <section id="view-einrichtung" class="view" hidden aria-labelledby="h-einrichtung">
       <h1 id="h-einrichtung" tabindex="-1">Einrichtung</h1>
       <div class="grid setup">
-        <article class="card">
+        <article class="card" id="card-stations">
           <h2>Stationen</h2>
           <p class="muted small">Mehrere Funkamateure an einem Gerät: Jede Station hat eigene Listen und ein eigenes Logbuch. Wechseln startet DigiFunk neu. Kennwörter werden nie angezeigt.</p>
           <ul class="rows" id="stations"></ul>
@@ -471,6 +474,12 @@
       </article>
     </section>
 
+    <section id="view-geraet" class="view" hidden aria-labelledby="h-geraet">
+      <h1 id="h-geraet" tabindex="-1">Gerät</h1>
+      <p class="muted small">Dieselben Angaben und Knöpfe wie am Gerät unter Verbindung und Einstellungen → System.</p>
+      <div class="grid device-cards" id="device-cards"></div>
+    </section>
+
     <section id="view-verlauf" class="view" hidden aria-labelledby="h-verlauf">
       <div class="view-head">
         <h1 id="h-verlauf" tabindex="-1">Verlauf</h1>
@@ -495,6 +504,17 @@
     <label class="check" id="ask-check-label" hidden><input type="checkbox" id="ask-check"> <span id="ask-check-text"></span></label>
     <div class="row end"><button value="no" type="submit" class="ghost">Abbrechen</button>
       <button value="yes" type="submit" class="primary" id="ask-ok">OK</button></div>
+  </form>
+</dialog>
+<dialog id="devices-dialog" aria-labelledby="devices-title">
+  <form method="dialog" class="stack" id="devices-form">
+    <h2 id="devices-title">Adressen der Geräte</h2>
+    <p class="muted small">Jedes Gerät liefert sein Studio selbst aus, beide auf Port 8090. Ändern nur nötig, wenn ein Name im Heimnetz nicht klappt (dann die IP-Adresse eintragen).</p>
+    <label>DigiFunk <input name="digifunk" id="dev-digifunk" inputmode="url" autocomplete="off"></label>
+    <label>Portable <input name="portable" id="dev-portable" inputmode="url" autocomplete="off"></label>
+    <div class="row end"><button value="reset" type="submit" class="ghost">Vorgabe</button>
+      <button value="no" type="submit" class="ghost">Abbrechen</button>
+      <button value="yes" type="submit" class="primary">Speichern</button></div>
   </form>
 </dialog>
 <dialog id="qso" class="qso-dialog" aria-labelledby="qso-call">

@@ -1,5 +1,26 @@
 # Changelog
 
+## 0.2.1.440 – DigiFunk Studio fürs DigiFunkPortable (ein Studio, Gerätewahl oben)
+
+- Axel 26.12.: Studio wie beim großen DigiFunk, abgespeckt aufs Portable; Entscheidung „Ein Studio,
+  Gerätewahl oben“. Jedes Gerät liefert das Studio selbst aus (Port 8090, eigene Adresse) und meldet in
+  `/api/v1/session` → `device` Art, Name, Bereiche und Beschriftungen. Die Oberfläche blendet alles andere
+  aus (Navigation, Befehle, Netzumschalter, Spektrum, Stationen). Kopf: „DigiFunk | Portable“, „…“ ändert
+  die Adressen (localStorage). DigiFunk selbst unverändert (alle Bereiche).
+- Neu `carendmr/portable/studio.py`: Webserver im Portable (ab Werk aus, `studio` in `portable.local.json`),
+  Koppeln per Code/QR vom Display oder mit dem Box-Web-Kennwort, nur über wlan/eth/lo – nie über LTE
+  (`ppp0`/`usb0`, sonst 403). Cockpit (wer spricht, Kanal, Zuletzt gehört, Lautstärke in Stufen, Stumm,
+  Internetweg, Gerätedaten), Meine Gruppen (nur DMR, 9990 privat), Einstellungen aus denselben Zeilen wie
+  am Gerät (Klang, Mikrofon, Station/QRZ.com, Betrieb, Tasten F1–F4; Schritt ±1 oder Umschalten), Seite
+  Gerät (Verbindung, LTE-Modus mit Rückfrage, Update suchen/einspielen, App-/Gerät-Neustart, Temperatur),
+  Einrichtung (WLAN), PC-Abgleich, Verlauf mit Rückgängig.
+- Stufe 3 gleich mit (Bausteine aus 0.2.1.439): Logbuch mit ADIF-Download, Funkfreunde, Sperrliste
+  (dieselben Dateien wie am Gerät). Senden nie aus dem Browser.
+- Display: Einstellungen → Studio (Ein/Aus, Adresse) und „Code zeigen“ mit QR-Code (IP über wlan0, damit
+  Handys auch ohne `.local` hinfinden), Code und Restzeit.
+- Tests `tests/test_portable_studio_021440.py`; Doku `PORTABLE_EINRICHTUNG.md` Abschnitt 19,
+  Hinweis im Studio-Konzept.
+
 ## 0.2.1.439 – DigiFunkPortable: Klang fein, Funkfreunde, Sperrliste, Rückruf, QRZ.com
 
 - Axel 26.12.: zu laut, Lautstärke zu grob, Ansagen nicht getrennt regelbar, AGC folgt der Lautstärke kaum;

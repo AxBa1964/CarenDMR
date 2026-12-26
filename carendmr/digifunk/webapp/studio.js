@@ -1,4 +1,6 @@
 // DigiFunk Studio (Stufe 1 0.2.1.337, Stufe 2 0.2.1.338, Stufe 3 0.2.1.339, Runden/Aktivität/QSO 0.2.1.341) – ohne Fremdbibliothek und ohne Internet
+// Ein Studio für mehrere Geräte (0.2.1.440): Das Gerät meldet seine Bereiche (session.device.features),
+// oben schaltet man zwischen DigiFunk und Portable um.
 // (nur die Kartenkacheln kommen von OpenStreetMap).
 // Texte nur per textContent (nie innerHTML mit Daten). Senden (PTT) gibt es hier nicht.
 const API = "/api/v1";
@@ -7,7 +9,79 @@ const state = { csrf: "", snapshot: {}, rev: {}, route: "", favNetwork: "", favo
   people: null, keys: null, stations: null, wifi: null, networks: null, backup: null, history: null, historyFilter: "",
   seenChange: null, keySelected: "", log: null, logTab: "table", logSort: { key: "worked_at", dir: -1 }, logNet: "",
   logLimit: 200, stats: null, mapData: null, recordings: null, recKind: "", pc: null, pcContent: "",
-  rounds: null, roundEdit: null, activity: null };
+  rounds: null, roundEdit: null, activity: null, device: { kind: "digifunk", name: "DigiFunk", features: [] }, deviceCards: null };
+
+// ------------------------------------------------------------ Geräte (0.2.1.440)
+const DEVICES = [
+  { kind: "digifunk", name: "DigiFunk", url: "http://digifunk.local:8090/studio/" },
+  { kind: "portable", name: "Portable", url: "http://digifunk-portable.local:8090/studio/" },
+];
+const has = (feature) => state.device.features.includes(feature);
+function deviceUrls() {
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem("studio-devices") || "{}") || {}; } catch { saved = {}; }
+  return Object.fromEntries(DEVICES.map((d) => [d.kind, typeof saved[d.kind] === "string" && saved[d.kind] ? saved[d.kind] : d.url]));
+}
+function cleanUrl(text) {
+  let value = String(text || "").trim();
+  if (!value) return "";
+  if (!/^https?:\/\//i.test(value)) value = `http://${value}`;
+  try {
+    const url = new URL(value);
+    if (!url.port) url.port = "8090";
+    if (url.pathname === "/" || !url.pathname.startsWith("/studio")) url.pathname = "/studio/";
+    url.hash = "";
+    return url.href;
+  } catch { return ""; }
+}
+function renderDevices() {
+  const urls = deviceUrls();
+  const box = $("#devices");
+  box.replaceChildren(...DEVICES.map((d) => el("a", { href: urls[d.kind], text: d.name,
+      "aria-current": d.kind === state.device.kind ? "page" : null,
+      title: d.kind === state.device.kind ? `Du bist im Studio von ${d.name}` : `Zum Studio von ${d.name} (${urls[d.kind]})` })),
+    el("button", { type: "button", class: "ghost", text: "…", title: "Adressen der Geräte", "aria-label": "Adressen der Geräte",
+      onclick: openDevicesDialog }));
+}
+function openDevicesDialog() {
+  const urls = deviceUrls();
+  $("#dev-digifunk").value = urls.digifunk;
+  $("#dev-portable").value = urls.portable;
+  const dialog = $("#devices-dialog");
+  dialog.returnValue = "";
+  dialog.showModal();
+  dialog.addEventListener("close", () => {
+    if (dialog.returnValue === "reset") localStorage.removeItem("studio-devices");
+    if (dialog.returnValue === "yes") {
+      const saved = {};
+      for (const d of DEVICES) {
+        const url = cleanUrl($(`#dev-${d.kind}`).value);
+        if (url && url !== d.url) saved[d.kind] = url;
+      }
+      localStorage.setItem("studio-devices", JSON.stringify(saved));
+    }
+    renderDevices();
+  }, { once: true });
+}
+function applyDevice(device) {
+  if (device && Array.isArray(device.features)) state.device = { ...state.device, ...device };
+  const name = state.device.name || "DigiFunk";
+  $("#login-device").textContent = state.device.kind === "digifunk" ? "" : name;
+  if (state.device.pair_hint) $("#pair-hint").textContent = `(${state.device.pair_hint})`;
+  document.querySelectorAll(".nav a[data-route]").forEach((a) => { a.hidden = !has(a.dataset.route); });
+  $("#card-stations").hidden = !has("stationen");
+  $("#tab-spectrum").parentElement.hidden = !has("spektrum");        // nur „Zuletzt gehört“ → ohne Umschalter
+  $("#link-title").textContent = state.device.kind === "digifunk" ? "Verbindung" : "Gerät";
+  $("#log-network").hidden = !has("netze");                          // Portable: nur DMR
+  for (const [route, label] of Object.entries(state.device.labels || {})) {   // z. B. Portable: Ausguck → Sperrliste
+    const span = document.querySelector(`.nav a[data-route="${route}"] span`);
+    if (span) span.textContent = label;
+    NAV_NAMES[route] = label;
+  }
+  if (!has("spektrum") && lowerTab() === "spectrum") showLowerTab("recent");
+  document.body.dataset.device = state.device.kind;
+  renderDevices();
+}
 
 function el(tag, attrs = {}, ...children) {
   const node = document.createElement(tag);
@@ -115,7 +189,9 @@ async function start() {
   if (pair) history.replaceState(null, "", location.pathname + "#/cockpit");   // Code nicht im Verlauf lassen
   let session;
   try { session = await api("/session"); } catch (error) { showLogin(error.message); return; }
-  $("#foot").textContent = `DigiFunk ${session.version || ""} · nur im Heimnetz · Senden nur am Gerät`;
+  applyDevice(session.device);
+  const where = state.device.kind === "portable" ? "nur über WLAN oder Hotspot des Geräts" : "nur im Heimnetz";
+  $("#foot").textContent = `${state.device.kind === "portable" ? "DigiFunk Portable" : "DigiFunk"} ${session.version || ""} · ${where} · Senden nur am Gerät`;
   if (!session.configured) {
     showLogin("Die Web-Verwaltung hat noch kein Kennwort – bitte am Gerät festlegen.");
     return;
@@ -167,6 +243,7 @@ function onSnapshot(snap) {
   renderTop();
   if (state.route === "cockpit") renderCockpit();
   if (state.route === "tasten") renderFrontLive();
+  if (state.route === "geraet") deviceTick();
   // Am Gerät geändert → hier neu laden (und umgekehrt sieht das Gerät es sofort)
   if (state.route === "einstellungen" && old.settings && old.settings !== state.rev.settings) loadSettings(true);
   const net = state.favNetwork;
@@ -199,7 +276,8 @@ function renderTop() {
   const parts = [];
   if (s.state) parts.push(pill(STATE_COLORS[s.state] || "#888", `${(s.network || "").toUpperCase()} · ${s.state_text || s.state}`));
   if (s.link) parts.push(pill(s.link.color, s.link.text));
-  parts.push(pill(s.wifi && s.wifi.ssid ? "#5dade2" : "#888", wifiText(s.wifi)));
+  if (s.internet) parts.push(pill(s.internet.color, s.internet.text));
+  else parts.push(pill(s.wifi && s.wifi.ssid ? "#5dade2" : "#888", wifiText(s.wifi)));
   $("#top-status").replaceChildren(...parts);
 }
 
@@ -236,12 +314,13 @@ function renderCockpit() {
     $("#now-name").textContent = s.channel ? `auf ${channelText(s.channel, s.network)}` : "";
     $("#now-meta").textContent = s.message || "";
   }
-  $("#now-qso").hidden = !qsoTarget();
+  $("#now-qso").hidden = !has("qso") || !qsoTarget();
   $("#channel-big").textContent = channelText(s.channel, s.network);
   const ch = s.channel;
   $("#channel-meta").textContent = ch ? (s.network === "ysf" ? (ch.room_name || "YSF")
     : `TS ${ch.timeslot} · ${ch.call_type === "private" ? "Privatruf" : "Gruppe"}`) : "Kein Kanal gewählt";
   const nets = $("#networks");
+  nets.hidden = !has("netze") || (s.networks || []).length < 2;
   const wanted = (s.networks || []).join(",") + "|" + s.network;
   if (nets.dataset.key !== wanted) {
     nets.dataset.key = wanted;
@@ -251,10 +330,11 @@ function renderCockpit() {
     })));
   }
   const volume = $("#volume");
+  setVolumeScale(s.volume_levels);
   if (document.activeElement !== volume && s.volume != null) volume.value = s.volume;
-  $("#volume-text").textContent = s.volume != null ? `${s.volume} %` : "";
+  $("#volume-text").textContent = s.volume != null ? volumeText(s.volume) : "";
   $("#mute").setAttribute("aria-pressed", String(!!s.muted));
-  const facts = [["Station", s.station || "–"], ["Netz", (s.network || "–").toUpperCase()], ["Zustand", s.state_text || "–"],
+  const facts = s.facts || [["Station", s.station || "–"], ["Netz", (s.network || "–").toUpperCase()], ["Zustand", s.state_text || "–"],
     ["Verbindung", s.link ? s.link.text : "–"], ["WLAN", wifiText(s.wifi)], ["Version", s.version || "–"]];
   $("#facts").replaceChildren(...facts.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })]));
   const recent = s.recent || [];
@@ -262,7 +342,7 @@ function renderCockpit() {
     el("b", { text: h.callsign }),
     el("span", { text: [h.name, heardPlace(h), h.talkgroup ? `TG ${h.talkgroup}` : ""].filter(Boolean).join(" · ") }),
     el("span", { class: "age", text: ago(h.seconds) }),
-    el("button", { type: "button", class: "ghost small pc-only", text: "QSO", title: `QSO mit ${h.callsign}`, onclick: () => openQso(h) })))
+    has("qso") ? el("button", { type: "button", class: "ghost small pc-only", text: "QSO", title: `QSO mit ${h.callsign}`, onclick: () => openQso(h) }) : null))
     : [el("li", { class: "muted", text: "Noch niemand gehört." })]));
   renderQuick();
 }
@@ -292,9 +372,20 @@ $("#tune-form").addEventListener("submit", (event) => {
   if (!/^\d+$/.test(tg)) { toast("Bitte eine TG-Nummer eingeben.", { error: true }); return; }
   api("/tune", { talkgroup: Number(tg) }).then(() => { $("#tune-tg").value = ""; toast(`TG ${tg} gewählt`); }).catch(fail);
 });
+// Lautstärke: DigiFunk in Prozent (0–400), Portable in Stufen wie die Tasten (0.2.1.440)
+function setVolumeScale(levels) {
+  const volume = $("#volume");
+  const scale = levels ? ["1", String(levels), "1"] : ["0", "400", "5"];
+  if (volume.max !== scale[1] || volume.min !== scale[0]) { volume.min = scale[0]; volume.max = scale[1]; volume.step = scale[2]; }
+  volume.dataset.levels = levels ? String(levels) : "";
+}
+function volumeText(value) {
+  const levels = $("#volume").dataset.levels;
+  return levels ? `Stufe ${value} von ${levels}` : `${value} %`;
+}
 let volumeTimer = 0;
 $("#volume").addEventListener("input", (event) => {
-  $("#volume-text").textContent = `${event.target.value} %`;
+  $("#volume-text").textContent = volumeText(event.target.value);
   clearTimeout(volumeTimer);
   volumeTimer = setTimeout(() => api("/volume", { volume: Number(event.target.value) }).catch(fail), 150);
 });
@@ -456,13 +547,28 @@ async function saveSetting(item, value, label) {
     const data = await api("/settings", { changes: { [item.key]: value } });
     state.settings = data;
     renderSettings();
-    changed(data.change, `${label}: gespeichert${item.restart ? " (wirkt nach Neustart)" : ""}`);
+    const shown = (item.kind === "step" || item.kind === "cycle") ? findSetting(data, item.key) : null;
+    changed(data.change, shown ? `${label}: ${shown.value}` : `${label}: gespeichert${item.restart ? " (wirkt nach Neustart)" : ""}`);
   } catch (error) { fail(error); loadSettings(true); }
 }
 
+function findSetting(data, key) {
+  for (const group of data.groups || []) for (const item of group.items) if (item.key === key) return item;
+  return null;
+}
 function control(item) {
   const id = `set-${item.key}`;
   const save = (value) => saveSetting(item, value, item.label);
+  if (item.kind === "step") {         // Portable: − Wert + wie am Gerät (0.2.1.440)
+    return el("div", { class: "stepper", role: "group", "aria-label": item.label },
+      el("button", { type: "button", id, text: "−", "aria-label": `${item.label} weniger`, onclick: () => save(-1) }),
+      el("output", { text: item.value, "aria-live": "polite" }),
+      el("button", { type: "button", text: "+", "aria-label": `${item.label} mehr`, onclick: () => save(1) }));
+  }
+  if (item.kind === "cycle") {        // Portable: Knopf zeigt den Wert, Klick = nächster Wert
+    return el("button", { type: "button", class: item.active ? "cycle on" : "cycle", id, text: item.value,
+      title: "Klicken = nächster Wert", onclick: () => save(1) });
+  }
   if (item.kind === "bool") {
     return el("button", { type: "button", role: "switch", class: "switch", id, "aria-checked": String(!!item.value),
       "aria-label": item.label, disabled: item.readonly, onclick: () => save(!item.value) });
@@ -644,7 +750,7 @@ $("#keys-reset").addEventListener("click", async () => {
 // ------------------------------------------------------------ Einrichtung: Stationen
 async function loadStations(quiet = false) {
   try { state.stations = await api("/stations"); renderStations(); }
-  catch (error) { if (!quiet && error.status !== 404) fail(error); }
+  catch (error) { if (error.status === 404) $("#card-stations").hidden = true; else if (!quiet) fail(error); }
 }
 async function stationAction(body, message) {
   try {
@@ -1073,7 +1179,7 @@ function renderLog() {
       : data.qrz_ready ? el("button", { type: "button", class: "mini", text: "senden", "aria-label": `${q.callsign} an QRZ.com senden`,
         onclick: () => logAction({ action: "send_qrz", id: q.id }) }) : el("span", { class: "muted", text: "–" })),
     el("td", {}, el("button", { type: "button", class: "mini danger", text: "Löschen", "aria-label": `QSO mit ${q.callsign} löschen`,
-      onclick: () => deleteQso(q) })))) : [el("tr", {}, el("td", { colspan: "7", class: "muted", text: data.qsos.length ? "Nichts gefunden." : "Noch kein QSO geloggt – am Gerät mit der Diskette." }))]));
+      onclick: () => deleteQso(q) })))) : [el("tr", {}, el("td", { colspan: "7", class: "muted", text: data.qsos.length ? "Nichts gefunden." : (state.device.kind === "digifunk" ? "Noch kein QSO geloggt – am Gerät mit der Diskette." : "Noch kein QSO geloggt – am Gerät: Zuletzt gehört → Station → QSO loggen.") }))]));
   $("#log-more").hidden = rows.length <= shown.length;
 }
 async function logAction(body) {
@@ -1388,7 +1494,7 @@ pcDrop.addEventListener("drop", (e) => { e.preventDefault(); pcDrop.classList.re
 // ------------------------------------------------------------ Befehlspalette (Strg+K)
 const NAV_NAMES = { cockpit: "Cockpit", gruppen: "Meine Gruppen", logbuch: "Logbuch", runden: "Runden", funkfreunde: "Funkfreunde",
   ausguck: "Ausguck", aufnahmen: "Aufnahmen", aktivitaet: "Aktivität", einstellungen: "Einstellungen", tasten: "Tasten",
-  einrichtung: "Einrichtung", sicherung: "Sicherung", pc: "PC-Abgleich", verlauf: "Verlauf" };
+  einrichtung: "Einrichtung", sicherung: "Sicherung", pc: "PC-Abgleich", verlauf: "Verlauf", geraet: "Gerät" };
 function go(routeName, after) { location.hash = `#/${routeName}`; if (after) setTimeout(after, 60); }
 function peopleCommand(kind, station) {
   const body = kind === "friend" ? { action: "friend_add", station, name: "" } : { action: `${kind}_add`, station };
@@ -1399,29 +1505,30 @@ function paletteCommands(text) {
   const list = [];
   let m;
   if ((m = /^(?:tg\s*)?(\d{1,8})$/i.exec(q))) list.push({ label: `TG ${m[1]} wählen`, run: () => api("/tune", { talkgroup: Number(m[1]) }).then(() => toast(`TG ${m[1]} gewählt`)).catch(fail) });
-  if ((m = /^(?:freund|funkfreund|friend)\s+(\S+)/i.exec(q))) list.push({ label: `Funkfreund ${m[1].toUpperCase()} eintragen`, run: peopleCommand("friend", m[1]) });
-  if ((m = /^(?:beobachten|ausguck|watch)\s+(\S+)/i.exec(q))) list.push({ label: `${m[1].toUpperCase()} beobachten (Ausguck)`, run: peopleCommand("watch", m[1]) });
-  if ((m = /^(?:sperren|block)\s+(\S+)/i.exec(q))) list.push({ label: `${m[1].toUpperCase()} sperren`, run: peopleCommand("block", m[1]) });
-  if ((m = /^(?:log|logbuch|qso)\s+(\S.*)$/i.exec(q))) list.push({ label: `Logbuch: „${m[1]}“ suchen`, run: () => {
+  if ((m = /^(?:freund|funkfreund|friend)\s+(\S+)/i.exec(q))) list.push({ need: "funkfreunde", label: `Funkfreund ${m[1].toUpperCase()} eintragen`, run: peopleCommand("friend", m[1]) });
+  if ((m = /^(?:beobachten|ausguck|watch)\s+(\S+)/i.exec(q))) list.push({ need: "beobachten", label: `${m[1].toUpperCase()} beobachten (Ausguck)`, run: peopleCommand("watch", m[1]) });
+  if ((m = /^(?:sperren|block)\s+(\S+)/i.exec(q))) list.push({ need: "ausguck", label: `${m[1].toUpperCase()} sperren`, run: peopleCommand("block", m[1]) });
+  if ((m = /^(?:log|logbuch|qso)\s+(\S.*)$/i.exec(q))) list.push({ need: "logbuch", label: `Logbuch: „${m[1]}“ suchen`, run: () => {
     $("#log-search").value = m[1]; if (state.logTab !== "table") setLogTab("table"); go("logbuch", renderLog); } });
   if ((m = /^(?:einstellung|setting)\s+(\S.*)$/i.exec(q))) list.push({ label: `Einstellung „${m[1]}“ suchen`, run: () => {
     $("#settings-search").value = m[1]; go("einstellungen", renderSettings); } });
   const fixed = [
-    ...Object.entries(NAV_NAMES).map(([r, name]) => ({ label: `Gehe zu ${name}`, run: () => go(r) })),
-    { label: "Sicherung jetzt (Gerät sichern)", run: () => api("/backup", { action: "save_backup" }).then((d) => toast(d.message || "Gesichert")).catch(fail) },
-    ...(state.snapshot.networks || []).map((n) => ({ label: `Netz ${n.toUpperCase()}`, run: () => api("/network", { network: n }).then(() => toast(`Netz ${n.toUpperCase()}`)).catch(fail) })),
+    ...Object.entries(NAV_NAMES).map(([r, name]) => ({ need: r, label: `Gehe zu ${name}`, run: () => go(r) })),
+    { need: "sicherung", label: "Sicherung jetzt (Gerät sichern)", run: () => api("/backup", { action: "save_backup" }).then((d) => toast(d.message || "Gesichert")).catch(fail) },
+    ...(state.snapshot.networks || []).map((n) => ({ need: "netze", label: `Netz ${n.toUpperCase()}`, run: () => api("/network", { network: n }).then(() => toast(`Netz ${n.toUpperCase()}`)).catch(fail) })),
     { label: state.snapshot.muted ? "Stumm aus" : "Stumm ein", run: () => api("/volume", { muted: !state.snapshot.muted }).catch(fail) },
-    { label: "Logbuch: Statistik", run: () => { go("logbuch"); setLogTab("stats"); } },
-    { label: "Logbuch: Karte", run: () => { go("logbuch"); setLogTab("map"); } },
-    { label: "ADIF herunterladen", run: () => { location.href = `${API}/logbook/adif`; } },
-    { label: "Gruppen für den PC herunterladen", run: () => { location.href = `${API}/desktop/export`; } },
+    { need: "logbuch", label: "Logbuch: Statistik", run: () => { go("logbuch"); setLogTab("stats"); } },
+    { need: "logbuch", label: "Logbuch: Karte", run: () => { go("logbuch"); setLogTab("map"); } },
+    { need: "logbuch", label: "ADIF herunterladen", run: () => { location.href = `${API}/logbook/adif`; } },
+    { need: "pc", label: "Gruppen für den PC herunterladen", run: () => { location.href = `${API}/desktop/export`; } },
     { label: "Hell oder dunkel umschalten", run: () => applyTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark") },
     { label: "Abmelden", run: () => $("#logout").click() },
     ...((state.quick && state.quick.items) || []).map((ch, index) => ({ label: `Hören: ${channelText(ch, state.quick.network)}`,
       run: () => api("/tune", { network: state.quick.network, index }).then(() => toast(`${channelText(ch, state.quick.network)} gewählt`)).catch(fail) })),
   ];
   const words = q.toLowerCase().split(/\s+/).filter(Boolean);
-  return [...list, ...fixed.filter((c) => words.every((w) => c.label.toLowerCase().includes(w)))].slice(0, 12);
+  return [...list, ...fixed.filter((c) => words.every((w) => c.label.toLowerCase().includes(w)))]
+    .filter((c) => !c.need || has(c.need)).slice(0, 12);
 }
 let paletteItems = [], paletteActive = 0;
 function renderPalette() {
@@ -1720,23 +1827,51 @@ $("#qso-log").addEventListener("click", () => loadQso({ action: "log", adif: $("
 $("#qso-friend").addEventListener("click", () => peopleCommand("friend", qsoPartner.callsign || String(qsoPartner.source_id))());
 $("#qso-watch").addEventListener("click", () => peopleCommand("watch", qsoPartner.callsign || String(qsoPartner.source_id))());
 
+// ------------------------------------------------------------ Gerät (Portable, 0.2.1.440)
+async function loadDevice(quiet = false) {
+  try { state.deviceCards = await api("/device"); renderDevice(); } catch (error) { if (!quiet) fail(error); }
+}
+let deviceLoadedAt = 0;
+function deviceTick() {               // Angaben am Gerät ändern sich (Internet, Update): alle 5 s auffrischen
+  if (Date.now() - deviceLoadedAt > 5000) { deviceLoadedAt = Date.now(); loadDevice(true); }
+}
+async function deviceAction(button) {
+  if (button.confirm && !(await ask(button.confirm, button.label, /neu starten|nur lte|hotspot/i.test(button.confirm)))) return;
+  try {
+    const data = await api("/device", { action: button.action });
+    state.deviceCards = data; renderDevice();
+    if (data.message) toast(data.message, { seconds: 8 });
+  } catch (error) { fail(error); }
+}
+function renderDevice() {
+  const data = state.deviceCards;
+  if (!data) return;
+  $("#device-cards").replaceChildren(...data.cards.map((card) => el("article", { class: "card", "aria-label": card.title },
+    el("h2", { text: card.title }),
+    el("dl", { class: "facts" }, ...card.lines.flatMap(([k, v]) => [el("dt", { text: k }), el("dd", { text: v })])),
+    card.message ? el("p", { class: "muted small", text: card.message }) : null,
+    card.buttons.length ? el("div", { class: "buttons" }, ...card.buttons.map((b) => el("button", {
+      type: "button", text: b.label, disabled: !b.enabled, "aria-pressed": b.active === undefined ? null : String(!!b.active),
+      onclick: () => deviceAction(b) }))) : null)));
+}
+
 function reloadView(quiet = false) {
   const loaders = { gruppen: () => loadFavorites(state.favNetwork, quiet), einstellungen: () => loadSettings(quiet),
     funkfreunde: () => loadPeople(quiet), ausguck: () => loadPeople(quiet), runden: () => loadRounds(quiet),
-    aktivitaet: () => loadActivity(quiet), tasten: () => loadKeys(quiet), einrichtung: () => { loadStations(quiet); loadWifi(quiet); },
+    aktivitaet: () => loadActivity(quiet), tasten: () => loadKeys(quiet), einrichtung: () => { if (has("stationen")) loadStations(quiet); loadWifi(quiet); },
     sicherung: () => loadBackup(quiet), verlauf: () => loadHistory(quiet), logbuch: () => loadLogTab(quiet),
-    aufnahmen: () => loadRecordings(quiet) };
+    aufnahmen: () => loadRecordings(quiet), geraet: () => loadDevice(quiet) };
   const load = loaders[state.route];
   if (load) load();
 }
 
 // ------------------------------------------------------------ Bereiche
-const ROUTES = ["cockpit", "gruppen", "einstellungen", "aktivitaet", ...CARE_ROUTES, ...DESK_ROUTES];
+const ROUTES = ["cockpit", "gruppen", "einstellungen", "aktivitaet", "geraet", ...CARE_ROUTES, ...DESK_ROUTES];
 function route() {
   if ($("#app").hidden) return;
   let name = (location.hash.match(/^#\/(\w+)/) || [])[1];
   if (name === "leute") name = "funkfreunde";              // alte Lesezeichen (bis 0.2.1.340)
-  const target = ROUTES.includes(name) ? name : "cockpit";
+  const target = ROUTES.includes(name) && has(name) ? name : "cockpit";
   const changed = state.route !== target;
   state.route = target;
   const view = VIEW_OF[target] || target;
@@ -1755,7 +1890,8 @@ function route() {
   if (target === "runden") loadRounds();
   if (target === "aktivitaet") startActivity();
   if (target === "tasten") loadKeys();
-  if (target === "einrichtung") { loadStations(); loadWifi(); }
+  if (target === "einrichtung") { if (has("stationen")) loadStations(); loadWifi(); }
+  if (target === "geraet") loadDevice();
   if (target === "sicherung") loadBackup();
   if (target === "verlauf") loadHistory();
   if (target === "logbuch") loadLogTab();

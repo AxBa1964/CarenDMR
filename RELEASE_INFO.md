@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.439
+# CarenDMR 0.2.1.440
+
+DigiFunk Studio fürs DigiFunkPortable: ein Studio mit Gerätewahl oben; Cockpit, Gruppen, Logbuch/ADIF, Funkfreunde, Sperrliste, Einstellungen, Gerät, WLAN – nur über WLAN/Hotspot.
+
+Aus 0.2.1.439:
 
 DigiFunkPortable: Lautstärke in 20 feinen Stufen, eigene Ansagen-Lautstärke, Tiefen/Höhen, Rauschfilter,
 Sperrliste, Funkfreunde, Rückruf, Standort, QRZ.com-Logbuch, Verbindungsampel, Nachtmodus.
