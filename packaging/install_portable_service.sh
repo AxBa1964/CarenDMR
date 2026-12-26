@@ -44,6 +44,14 @@ systemctl enable carendmr-portable.service
 # Herunterfahren aus dem Dienst („Stumm“ 3 s): nur „systemctl poweroff“ ohne Passwort.
 SYSTEMCTL="$(command -v systemctl || echo /usr/bin/systemctl)"
 SUDOERS="/etc/sudoers.d/carendmr-portable"
+# Zeichen zum Ausschalten (0.2.1.447): Skript läuft ganz am Ende (Karte nur noch lesbar) und
+# beim Programmende („konsole“: Konsole vom Display lösen).
+HOOK="/usr/lib/systemd/system-shutdown/carendmr-portable.shutdown"
+mkdir -p "$(dirname "$HOOK")"
+sed -e "s#@REPO@#${REPO}#g" "${REPO}/packaging/portable_ausschalten.sh" > "$HOOK"
+chown root:root "$HOOK"
+chmod 0755 "$HOOK"
+echo "Zeichen zum Ausschalten installiert: $HOOK"
 # WLAN-Seiten (0.2.1.423): nmcli ohne Kennwort, falls polkit es dem Dienst verweigert.
 NMCLI="$(command -v nmcli || echo /usr/bin/nmcli)"
 SUDO_TMP="$(mktemp)"
@@ -52,10 +60,11 @@ cat > "$SUDO_TMP" <<SUDO
 ${USER_NAME} ALL=(root) NOPASSWD: ${SYSTEMCTL} poweroff
 ${USER_NAME} ALL=(root) NOPASSWD: ${SYSTEMCTL} reboot
 ${USER_NAME} ALL=(root) NOPASSWD: ${NMCLI}
+${USER_NAME} ALL=(root) NOPASSWD: ${HOOK} konsole
 SUDO
 if visudo -cf "$SUDO_TMP" >/dev/null 2>&1; then
   install -m 0440 -o root -g root "$SUDO_TMP" "$SUDOERS"
-  echo "sudoers-Regel installiert: $SUDOERS (systemctl poweroff/reboot und nmcli ohne Passwort)"
+  echo "sudoers-Regel installiert: $SUDOERS (systemctl poweroff/reboot, nmcli und Konsole lösen ohne Passwort)"
 else
   echo "WARNUNG: sudoers-Regel war ungültig und wurde NICHT installiert." >&2
 fi

@@ -20,6 +20,10 @@ echo "Programm beendet mit Code $code"
 
 if [ "$code" -eq 42 ]; then
   echo "Herunterfahren beginnt"
+  # 0.2.1.447: Konsole vom Display lösen – „Gerät fährt herunter“ bleibt stehen, kein Flackern.
+  # Das Zeichen zum Ausschalten (grünes Bild + Doppelton) kommt erst ganz am Ende aus
+  # /usr/lib/systemd/system-shutdown/, wenn die Karte nur noch lesbar eingehängt ist.
+  sudo -n /usr/lib/systemd/system-shutdown/carendmr-portable.shutdown konsole 2>/dev/null || true
   sync
   sync
   sudo systemctl poweroff

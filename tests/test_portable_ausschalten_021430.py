@@ -61,7 +61,7 @@ def test_zweites_tippen_zeigt_sofort_herunterfahren():
     assert view.page == NOTICE and view.notice == "shutdown"
     texts = _texts(view)
     assert "Gerät fährt herunter" in texts and "Bitte warten." in texts
-    assert "wenn die grüne Lampe" in texts                # Schalter erst danach ausschalten
+    assert "Doppelton kommt und das" in texts             # Schalter erst danach ausschalten (0.2.1.447)
 
 
 def test_waehrend_der_meldung_wirkt_nichts_mehr():

@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import logging
 import os
+import threading
 import time
 from pathlib import Path
 from typing import Callable
@@ -16,6 +17,8 @@ from .system import ExitRequest
 
 _log = logging.getLogger("carendmr.portable")
 STOP_MESSAGE = "DigiFunkPortable beendet"
+# Ansage beim Ausschalten (0.2.1.447) – statt des Box-Textes „Nach dem Ton können Sie den Strom ziehen“.
+SHUTDOWN_MESSAGE = "Das Gerät fährt herunter. Nach dem Doppelton ausschalten."
 
 
 class _NoButtons:
@@ -340,6 +343,17 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
         display.start()
         _log.info("Anzeige: %s, quer, Drehung %s°", device, config.rotation)
 
+        def prepare_farewell() -> None:            # Zeichen zum Ausschalten ablegen (0.2.1.447)
+            try:
+                from .farewell import prepare
+
+                if device.exists():
+                    prepare(project_root, Framebuffer(device, Path("/sys/class/graphics") / device.name),
+                            config.rotation)
+            except Exception as error:
+                _log.warning("Zeichen zum Ausschalten: %s", error)
+        threading.Thread(target=prepare_farewell, name="portable-ausschalten", daemon=True).start()
+
         touch = None
         if ui is not None and os.environ.get("CARENDMR_BOX_TOUCH", "").strip() != "0":
             touch = PortableTouchReader(config.touch, target=ui, rotation=config.rotation,
@@ -517,6 +531,7 @@ def portable_hardware(project_root: Path, config: PortableConfig | None = None,
         on_started=make_on_started(project_root, tones, operation_settings, rx_boost, extras,
                                    stations, recording),   # Töne, Vorwarnung, Klang, Rauschfilter, Aufnahme
         tone_gain=tones.gain,                       # PTT-/Quittungstöne leise/laut/aus (0.2.1.419)
+        shutdown_message=SHUTDOWN_MESSAGE,          # eigene Ansage, kein Box-Text (0.2.1.447)
         remote_maintenance=False,   # keine Fernwartung (Tailscale) im ersten Schritt
         self_update=False,          # Update-Weg der Box (box-stabil) gilt hier nicht
         stop_event=exit_request.event,   # Update/Neustart aus Einstellungen → System (0.2.1.422)

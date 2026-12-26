@@ -128,16 +128,19 @@ KEY_LABELS = {"del": "<-", "ok": "OK"}
 # Meldungen beim Beenden (0.2.1.430): Überschrift, darunter Hinweiszeilen. Nur Latin-1.
 NOTICES = {
     "shutdown": ("Gerät fährt herunter", ("Bitte warten.", "",
-                                          "Schalter erst ausschalten,",
-                                          "wenn die grüne Lampe",
-                                          "am Pi aus ist.")),
+                                          "Erst ausschalten, wenn der",
+                                          "Doppelton kommt und das",
+                                          "Bild ganz grün wird.")),
+    # Ganz am Ende, Karte nur noch lesbar (0.2.1.447, Bild liegt fertig in config/ausschalten)
+    "off": ("Jetzt ausschalten", ("Daten sind gesichert.", "",
+                                  "Schalter jetzt ausschalten.")),
     "restart": ("Programm startet neu", ("Bitte warten,", "das dauert etwa 20 Sekunden.")),
     "reboot": ("Gerät startet neu", ("Bitte warten,", "das dauert etwa eine Minute.", "",
                                      "Nicht ausschalten.")),
     "update": ("Update installiert", ("Programm startet neu.", "Bitte warten,",
                                       "das dauert etwa 20 Sekunden.")),
 }
-NOTICE_COLORS = {"shutdown": RED, "reboot": BLUE, "restart": BLUE, "update": GREEN}
+NOTICE_COLORS = {"off": GREEN, "shutdown": RED, "reboot": BLUE, "restart": BLUE, "update": GREEN}
 
 
 @dataclass(frozen=True)
@@ -373,8 +376,9 @@ def notice_layout(kind: str) -> list:
     """Ganze Seite mit großer Überschrift auf farbigem Band und Hinweiszeilen darunter."""
     title, hints = NOTICES.get(kind, NOTICES["shutdown"])
     band_h = 96
-    ops: list = [Box(0, 0, WIDTH, HEIGHT, BACKGROUND),
-                 Box(0, 0, WIDTH, band_h, NOTICE_COLORS.get(kind, RED)),
+    color = NOTICE_COLORS.get(kind, RED)
+    ops: list = [Box(0, 0, WIDTH, HEIGHT, color if kind == "off" else BACKGROUND),   # „off“: ganz grün
+                 Box(0, 0, WIDTH, band_h, color),
                  Text(WIDTH // 2, band_h // 2, title, 34, TEXT, True, "mm")]
     y = band_h + 34
     for line in hints:
@@ -467,6 +471,13 @@ def studio_qr_layout(view: UiView, clock: str = "") -> list:
 
 
 def page_layout(view: UiView, clock: str = "") -> list:
+    """Seite als Box/Text-Liste; Texte passen in ihre Knöpfe (``fit_texts``, 0.2.1.447)."""
+    from .render import fit_texts
+
+    return fit_texts(_page_layout(view, clock))
+
+
+def _page_layout(view: UiView, clock: str = "") -> list:
     if view.page == STUDIO_QR:
         return studio_qr_layout(view, clock)
     if view.page == NOTICE:

@@ -28,3 +28,6 @@ voices/
 Mitschnitte/
 # DigiFunk: Rundenprotokolle (Rufzeichen Dritter, 0.2.1.377)
 Runden/
+
+# DigiFunkPortable: Zeichen zum Ausschalten (vom Programm erzeugt, 0.2.1.447)
+config/ausschalten/

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.446
+# CarenDMR 0.2.1.447
+
+DigiFunkPortable: Knopftexte passen sich an (alle Seiten geprüft); beim Ausschalten erst grünes Bild „Jetzt ausschalten“ und Doppelton, wenn die Karte sicher ist, kein Flackern mehr.
+
+Aus 0.2.1.446:
 
 Studio am Portable: Tasten kurz/lang/zusammen belegen, Aufnahmen anhören und löschen, YSF (Netzwahl, Gruppen, wählen).
 

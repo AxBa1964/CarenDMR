@@ -51,6 +51,9 @@ class BoxHardware:
     # Faktor für Quittungs-, PTT- und Abschalttöne (0 = stumm, 1 = unverändert), bei
     # jedem Ton neu gefragt. None (Vorgabe): Töne wie immer, ohne Umweg.
     tone_gain: Callable[[], float] | None = None
+    # Ansage beim Ausschalten im verwalteten Modus (anderes Gerät, 0.2.1.447). None (Vorgabe):
+    # Box-Text „Nach dem Ton können Sie den Strom ziehen“.
+    shutdown_message: str | None = None
 
 
 PI_HARDWARE = BoxHardware()

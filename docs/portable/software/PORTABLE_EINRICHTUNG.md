@@ -708,3 +708,31 @@ Kein zusätzlicher Datenverkehr, das Bild ist schon geladen.
 **Seit 0.2.1.446 im Studio:** Tasten mit kurz, lang und „zusammen drücken“ belegen (wie am Gerät), Aufnahmen
 aus `Mitschnitte/` anhören, herunterladen und löschen, YSF: Netz umschalten, YSF-Gruppen pflegen und wählen
 (Räume am Gerät).
+
+## 23. Texte passen in die Knöpfe · Zeichen zum Ausschalten (0.2.1.447)
+
+**Texte:** Ist ein Text zu lang für seinen Knopf oder läuft er über den Bildrand, wird er kleiner
+(bis 60 % bzw. 11 Punkt) und erst dann hinten mit „..“ gekürzt. Kürzere Knöpfe in der QSO-Maske:
+„Loggen“ (+ QRZ) statt „Ins Logbuch“, „Stopp REC“ statt „Aufnahme stopp“. Ein Test prüft alle Seiten.
+
+**Ausschalten:** Menü → Ausschalten (zweimal tippen). Ansage: „Das Gerät fährt herunter. Nach dem
+Doppelton ausschalten.“ (nicht mehr der Box-Text). Das Display zeigt rot „Gerät fährt herunter“ und
+bleibt so stehen – die Konsole wird vom Display gelöst, kein Flackern und kein Text mehr.
+Ganz am Ende, wenn das System die Karte nur noch lesend eingehängt hat, wird das Display
+**ganz grün „Jetzt ausschalten“** und es kommt ein **Doppelton**. Erst dann den Schalter umlegen.
+
+Technik: Das Programm legt beim Start Bild, Ton und Displaynamen in `config/ausschalten/` ab.
+`install_portable_service.sh` kopiert `packaging/portable_ausschalten.sh` nach
+`/usr/lib/systemd/system-shutdown/carendmr-portable.shutdown` (läuft ohne Python ganz am Ende) und
+erlaubt `… carendmr-portable.shutdown konsole` per sudo. Einmal ausführen:
+
+```bash
+cd ~/CarenDMR
+git pull
+sudo bash packaging/install_portable_service.sh
+sudo systemctl restart carendmr-portable
+```
+
+Ungeprüft am Gerät: ob das grüne Bild nach dem Abschalten stehen bleibt oder das Display danach doch
+weiß wird (Beleuchtung hängt fest an 5 V). Weiß **nach** Grün und Doppelton heißt: Pi ist aus.
+Bei Neustart (Einstellungen → System) passiert nichts davon.

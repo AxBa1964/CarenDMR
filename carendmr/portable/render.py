@@ -22,6 +22,8 @@ Das Bild wird immer quer gezeichnet. Das Display bleibt im Overlay hochkant (``r
 """
 from __future__ import annotations
 
+from dataclasses import replace
+
 from dataclasses import dataclass
 
 from carendmr.box.display.render import (
@@ -150,6 +152,55 @@ def key_at(x: float, y: float, width: int = WIDTH, height: int = HEIGHT) -> str 
 LINK_COLORS = {"green": GREEN, "yellow": (240, 192, 64), "red": RED, "grey": MUTED_TEXT}
 
 
+MIN_TEXT_SIZE = 11
+_width_cache: dict = {}
+
+
+def text_width(text: str, size: int, bold: bool) -> float:
+    key = (text, size, bold)
+    if key not in _width_cache:
+        if len(_width_cache) > 4000:
+            _width_cache.clear()
+        _width_cache[key] = _font(size, bold).getlength(text)
+    return _width_cache[key]
+
+
+def text_room(op, boxes) -> float:
+    """Platz für einen Text: im kleinsten Knopf/Feld, das ihn umgibt, sonst bis zum Bildrand."""
+    inside = [b for b in boxes if b.w < WIDTH - 1 and b.h < HEIGHT - 1
+              and b.x <= op.x <= b.x + b.w and b.y <= op.y <= b.y + b.h]
+    box = min(inside, key=lambda b: b.w * b.h) if inside else None
+    left, right = (box.x + 3, box.x + box.w - 3) if box else (1, WIDTH - 1)
+    kind = (op.anchor or "la")[0]
+    if kind == "m":
+        return 2 * min(op.x - left, right - op.x)
+    if kind == "r":
+        return op.x - left
+    return right - op.x
+
+
+def fit_texts(ops: list) -> list:
+    """Kein Text läuft aus Knopf oder Bildrand (Axel 26.12., 0.2.1.447): erst kleiner,
+    höchstens bis 60 % bzw. 11 Punkt, dann hinten gekürzt mit „..“."""
+    out: list = []
+    boxes: list = []
+    for op in ops:
+        if isinstance(op, Box):
+            boxes.append(op)
+        elif isinstance(op, Text) and op.text:
+            room = text_room(op, boxes)
+            if text_width(op.text, op.size, op.bold) > room:
+                size, text = op.size, op.text
+                floor = max(MIN_TEXT_SIZE, int(op.size * 0.6))
+                while size > floor and text_width(text, size, op.bold) > room:
+                    size -= 1
+                while len(text) > 1 and text_width(text, size, op.bold) > room:
+                    text = text[:-3].rstrip() + ".." if len(text) > 3 else text[:-1]
+                op = replace(op, text=text, size=size)
+        out.append(op)
+    return out
+
+
 def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT,
            browse: tuple | None = None, internet: str = "", friend: str = "",
            link: tuple[str, str] | None = None, rec: str = "", rec_confirm: bool = False) -> list:
@@ -256,7 +307,7 @@ def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT,
     ops.append(Box(box.x, box.y, box.w, box.h, RED if status.muted else PANEL))
     ops.append(Icon(box.x + box.w // 2, box.y + box.h // 2, bool(status.muted), TEXT))
 
-    return ops
+    return fit_texts(ops)
 
 
 def render_image(status, width: int = WIDTH, height: int = HEIGHT):

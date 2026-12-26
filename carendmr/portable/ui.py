@@ -510,11 +510,11 @@ class PortableUi:
         enabled, has_key = st.qrz_state() if st is not None else (False, False)
         recording = self._recording
         rec_on = recording is not None and recording.active
-        buttons = (("do:st_log", "Ins Logbuch" + (" + QRZ" if enabled and has_key else ""), st is not None),
+        buttons = (("do:st_log", "Loggen" + (" + QRZ" if enabled and has_key else ""), st is not None),
                    ("do:st_call", "Privatruf", bool(source_id)),
                    ("do:st_friend", "Kein Freund" if friend else "Funkfreund", st is not None and bool(source_id)),
                    ("do:st_block", "Entsperren" if blocked else "Sperren", st is not None),
-                   (REC_ACTION, "Aufnahme stopp" if rec_on else "Aufnahme", recording is not None, rec_on),
+                   (REC_ACTION, "Stopp REC" if rec_on else "Aufnahme", recording is not None, rec_on),
                    (QSO_END_ACTION, "QSO beenden", True))
         big = bool(getattr(qso, "big", False))
         photo = qso.big_key() if big else qso.photo_key()

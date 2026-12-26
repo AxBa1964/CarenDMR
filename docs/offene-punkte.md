@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM, DigiFunkPortable)
 
-Quelle für den Projektstand von CarenDMR. Stand: 26.12.2026, Version 0.2.1.446.
+Quelle für den Projektstand von CarenDMR. Stand: 26.12.2026, Version 0.2.1.447.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -123,6 +123,8 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
       zusammen DMR/YSF), Einstellungen → Tasten mit Ansichten; Aufnahme (REC oben, Datei in `Mitschnitte`, beide
       Seiten hörbar?); YSF: Reflektor suchen, Raum wählen, Senden/Empfang; QSO-Bild groß (Abschnitt 22).
       Studio-Seiten für Tasten/Aufnahmen/YSF folgen im Studio-Thread.
+- [ ] **Pi-Test 0.2.1.447 (Axel):** `install_portable_service.sh` erneut; Ausschalten → bleibt rot stehen, dann
+      grün „Jetzt ausschalten“ + Doppelton? Bleibt Grün stehen oder wird es danach weiß? QSO-Maske: Texte im Knopf (Abschnitt 23).
 - [ ] **Später (Axel 26.12., „wirklich hinten“):** Beleuchtung wirklich abschalten (Treiber prüfen).
       Nicht fürs Portable: Runden, Spektrum, Sprachassistent, Web-Verwaltung,
       Bluetooth (UART gehört dem LTE).

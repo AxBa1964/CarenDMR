@@ -624,6 +624,8 @@ def run_box_keypad(project_root: Path, *, say: Callable[[str], None] = print,
         # der Strom gezogen werden, auch wenn die grüne Lampe noch blinkt.
         shutdown_message = ("Die Box wird heruntergefahren. Nach dem Ton können Sie "
                             "den Strom ziehen.")
+        if hw.shutdown_message:                # eigener Text (anderes Gerät, 0.2.1.447)
+            shutdown_message = hw.shutdown_message
     else:
         shutdown_action = system_control.shutdown
         shutdown_tone = _make_shutdown_tone(tone_player)

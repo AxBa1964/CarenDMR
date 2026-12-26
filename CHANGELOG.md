@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1.447 – Portable: Texte passen in die Knöpfe, Zeichen zum Ausschalten
+
+- Axel 26.12. (Foto: „die schrift läuft aus dem Button“; Ausschalten: versprochener Ton kam nie,
+  Display weiß mit Flackern und Konsolentext; „jetzt umsetzen“).
+- **Texte:** `render.fit_texts` für Funkseite und alle Seiten (`pages.page_layout`): zu lange Texte werden
+  kleiner (bis 60 % / 11 pt), dann mit „..“ gekürzt. QSO-Maske „Loggen“, „Stopp REC“. Test prüft alle Seiten.
+- **Ausschalten:** eigene Ansage (`BoxHardware.shutdown_message`, Box unverändert: None = Box-Text).
+  Neu `carendmr/portable/farewell.py` legt Bild „Jetzt ausschalten“ (ganz grün, fertig im
+  Framebuffer-Format), Doppelton und Displaynamen in `config/ausschalten/` ab (gitignored).
+  `packaging/portable_ausschalten.sh` als systemd-shutdown-Hook (Karte schon nur lesbar): Bild + Ton,
+  ohne Python; Modus `konsole` löst beim Programmende fbcon vom Display (portable_run.sh, sudoers).
+- Test `tests/test_portable_texte_ausschalten_021447.py`.
+
 ## 0.2.1.446 – Studio am Portable: Tasten kurz/lang/zusammen, Aufnahmen, YSF
 
 - Axel 26.12. („alle Punkte jetzt umsetzen“), Studio-Seiten zu den Gerätefunktionen aus 0.2.1.445:

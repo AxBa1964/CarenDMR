@@ -318,7 +318,7 @@ def test_qso_bild_gross_und_aufnahme_knopf(tmp_path):
     zones = dict(pages.page_zones(view))
     zones[pages.REC_ACTION]
     ui._do(pages.REC_ACTION)
-    assert rec.active and any(b[0] == pages.REC_ACTION and b[1] == "Aufnahme stopp" for b in ui.view().buttons)
+    assert rec.active and any(b[0] == pages.REC_ACTION and b[1] == "Stopp REC" for b in ui.view().buttons)
     x, y, w, h = pages.QSO_PHOTO
     ui.press(x + w // 2, y + h // 2)                 # Bild antippen = groß
     view = ui.view()
