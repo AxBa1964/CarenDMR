@@ -1,5 +1,5 @@
 [Unit]
-Description=DigiFunkPortable (CarenDMR, Pi Zero 2 W)
+Description=DigiFunkPortable (CarenDMR, Pi Zero 2 W / Pi 4)
 After=network-online.target sound.target
 Wants=network-online.target
 
@@ -11,6 +11,8 @@ Environment=PYTHONUNBUFFERED=1
 ExecStart=/bin/bash @REPO@/packaging/portable_run.sh
 Restart=on-failure
 RestartSec=5
+# Beim Herunterfahren höchstens 15 s auf das Programm warten (statt 90 s, 0.2.1.430)
+TimeoutStopSec=15
 
 [Install]
 WantedBy=multi-user.target

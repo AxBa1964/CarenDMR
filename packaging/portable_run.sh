@@ -14,7 +14,12 @@ PY=".venv/bin/python"
 "$PY" main.py --portable
 code=$?
 
+# Zeitstempel im Journal (0.2.1.430): zeigt, wie lange Programm-Ende und Herunterfahren dauern
+# (journalctl -b -1 -o short-precise).
+echo "Programm beendet mit Code $code"
+
 if [ "$code" -eq 42 ]; then
+  echo "Herunterfahren beginnt"
   sync
   sync
   sudo systemctl poweroff

@@ -186,7 +186,8 @@ def render_image(status, width: int = WIDTH, height: int = HEIGHT):
     internet = ""
     if isinstance(status, tuple):
         status, view = status
-        if getattr(view, "dark", False) and status.speaker is None and not status.transmitting:
+        if (getattr(view, "dark", False) and view.page != "notice"
+                and status.speaker is None and not status.transmitting):
             return Image.new("RGB", (WIDTH, HEIGHT), (0, 0, 0))     # Display aus (0.2.1.426)
         if view.page != "main":
             from .pages import page_layout
@@ -205,6 +206,13 @@ def render_image(status, width: int = WIDTH, height: int = HEIGHT):
             draw.text((op.x, op.y), op.text, fill=op.color,
                       font=_font(op.size, op.bold), anchor=op.anchor)
     return image
+
+
+def render_notice(kind: str):
+    """Meldung beim Beenden als Bild (0.2.1.430), z. B. „Gerät fährt herunter“."""
+    from .pages import NOTICE, UiView
+
+    return render_image((DisplayStatus(), UiView(NOTICE, notice=kind)))
 
 
 def render_message(text: str, width: int = WIDTH, height: int = HEIGHT):

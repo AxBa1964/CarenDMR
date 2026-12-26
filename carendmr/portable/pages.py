@@ -11,6 +11,10 @@ fährt sauber herunter wie früher Stumm 3 s); „Ansagen“ ist auf die Einstel
 Seit 0.2.1.422: „Einstellungen“ ist ein Untermenü mit Klang (die bisherigen Zeilen), Verbindung
 (WLAN/LTE) und System (Version, Update suchen/einspielen, Neustart). Infoseiten zeigen Zeilen
 (``view.lines``) und darunter Knöpfe (``view.buttons``, Aktion ``do:…``).
+
+Seit 0.2.1.430 (Axel 25.12.2026): Nach „Ausschalten“, Neustart oder Update zeigt die Seite
+``NOTICE`` sofort groß, was passiert („Gerät fährt herunter – bitte warten“). Sie hat keine
+Felder; Tippen und Tasten bewirken dann nichts mehr.
 """
 from __future__ import annotations
 
@@ -27,6 +31,7 @@ SOUND, NET, SYSTEM = "sound", "net", "system"          # Untermenü Einstellunge
 WIFI, WIFI_SCAN, WIFI_PROFILE, WIFI_KIND, KEYBOARD = "wifi", "wifiscan", "wifiprofile", "wifikind", "keyboard"
 LTE = "lte"                                             # Internet-Modus und LTE-Zustand (0.2.1.424)
 OPERATION, KEYS = "operation", "keys"                   # Betrieb, Tasten F1–F4 (0.2.1.426)
+NOTICE = "notice"                                       # Meldung beim Ausschalten/Neustart (0.2.1.430)
 SETTING_PAGES = (SOUND, OPERATION, KEYS)                # Zeilen mit − + bzw. einem Knopf
 LIST_PAGES = (FAVS, HEARD, WIFI, WIFI_SCAN)             # Liste mit Auf/Ab rechts
 INFO_PAGES = (NET, SYSTEM, WIFI_PROFILE, WIFI_KIND, LTE)     # Zeilen oben, Knöpfe darunter
@@ -73,6 +78,20 @@ MENU_COLUMNS = 2
 KEYPAD = (("1", "2", "3"), ("4", "5", "6"), ("7", "8", "9"), ("del", "0", "ok"))
 KEY_LABELS = {"del": "<-", "ok": "OK"}
 
+# Meldungen beim Beenden (0.2.1.430): Überschrift, darunter Hinweiszeilen. Nur Latin-1.
+NOTICES = {
+    "shutdown": ("Gerät fährt herunter", ("Bitte warten.", "",
+                                          "Schalter erst ausschalten,",
+                                          "wenn die grüne Lampe",
+                                          "am Pi aus ist.")),
+    "restart": ("Programm startet neu", ("Bitte warten,", "das dauert etwa 20 Sekunden.")),
+    "reboot": ("Gerät startet neu", ("Bitte warten,", "das dauert etwa eine Minute.", "",
+                                     "Nicht ausschalten.")),
+    "update": ("Update installiert", ("Programm startet neu.", "Bitte warten,",
+                                      "das dauert etwa 20 Sekunden.")),
+}
+NOTICE_COLORS = {"shutdown": RED, "reboot": BLUE, "restart": BLUE, "update": GREEN}
+
 
 @dataclass(frozen=True)
 class Row:
@@ -99,6 +118,7 @@ class UiView:
     kb_mode: str = "abc"             # Tastatur: abc / ABC / sym
     dark: bool = False               # Display aus (Betrieb → Display aus, 0.2.1.426)
     buttons: tuple = ()              # Infoseiten: (Aktion, Beschriftung, aktiv) je Knopf
+    notice: str = ""                 # Seite NOTICE: Schlüssel aus NOTICES (0.2.1.430)
 
 
 def _grid(keys_rows, top: int, bottom: int, left: int = PAD, width: int = INNER_W):
@@ -190,6 +210,8 @@ def setting_zones(page: str = SOUND) -> list[tuple[str, Box]]:
 
 
 def page_zones(view: UiView) -> list[tuple[str, Box]]:
+    if view.page == NOTICE:
+        return []                       # Meldung beim Beenden: nichts mehr antippbar
     zones: list[tuple[str, Box]] = [("back", BACK_ZONE)]
     if view.page == MENU:
         keys = menu_actions()
@@ -228,7 +250,24 @@ def action_at(view: UiView, x: float, y: float) -> str | None:
     return None
 
 
+def notice_layout(kind: str) -> list:
+    """Ganze Seite mit großer Überschrift auf farbigem Band und Hinweiszeilen darunter."""
+    title, hints = NOTICES.get(kind, NOTICES["shutdown"])
+    band_h = 96
+    ops: list = [Box(0, 0, WIDTH, HEIGHT, BACKGROUND),
+                 Box(0, 0, WIDTH, band_h, NOTICE_COLORS.get(kind, RED)),
+                 Text(WIDTH // 2, band_h // 2, title, 34, TEXT, True, "mm")]
+    y = band_h + 34
+    for line in hints:
+        if line:
+            ops.append(Text(WIDTH // 2, y, line, 24, TEXT, True, "mm"))
+        y += 40
+    return ops
+
+
 def page_layout(view: UiView, clock: str = "") -> list:
+    if view.page == NOTICE:
+        return notice_layout(view.notice)
     ops: list = [Box(0, 0, WIDTH, HEIGHT, BACKGROUND), Box(0, 0, WIDTH, HEADER_H, PANEL)]
     ops.append(Text(PAD, 8, TITLES.get(view.page, ""), 17, TEXT, True))
     if view.message:

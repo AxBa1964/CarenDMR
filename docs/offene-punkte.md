@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM, DigiFunkPortable)
 
-Quelle für den Projektstand von CarenDMR. Stand: 25.12.2026, Version 0.2.1.429.
+Quelle für den Projektstand von CarenDMR. Stand: 26.12.2026, Version 0.2.1.430.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -94,6 +94,8 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
       0.2.1.424: LTE-Seite, Modus Automatisch/Nur WLAN/Nur LTE (Abschnitt 12, Internet-Skript erneut ausführen).
       0.2.1.425: Ansagen Aus/Wesentlich/Alles (Klang).
       0.2.1.426: Betrieb (Sendezeit, Vorwarnung, Serverwechsel, Display aus), Tasten F1–F4, Mikrofontest (Abschnitt 13).
+      0.2.1.430: Meldung beim Ausschalten/Neustart/Update; Dauer des Herunterfahrens messen (Abschnitt 14,
+      vorher beide Install-Skripte erneut ausführen).
 - [ ] **Noch offen aus dem DigiFunk-Abgleich (Axel 25.12.):** Tiefen/Höhen beim Empfang (Box-Tonweg hat keinen
       Klangfilter, DigiFunk nutzt `digifunk/rx_output.py`), Beleuchtung wirklich abschalten (Treiber prüfen).
       Nicht fürs Portable: Logbuch, Runden, Funkfreunde, Spektrum, Mitschnitte, Sprachassistent,

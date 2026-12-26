@@ -127,7 +127,7 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
         from carendmr.box.keypad.status_info import box_status
         from carendmr.box.talkgroup_names import TalkgroupNames
 
-        from .render import render_image, render_message, to_panel
+        from .render import render_image, render_message, render_notice, to_panel
         from .touch import PortableTouchReader
 
         names = TalkgroupNames(project_root)
@@ -202,10 +202,14 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
             if touch is not None:
                 touch.close()
             display.close("")
-            if message:
+            notice = ui.notice() if ui is not None else ""
+            if message or notice:
                 try:
                     fb = Framebuffer(device, Path("/sys/class/graphics") / device.name)
-                    fb.show(to_panel(render_message(STOP_MESSAGE), config.rotation, fb.width, fb.height))
+                    # 0.2.1.430: Die Meldung („Gerät fährt herunter …“) bleibt stehen, bis der
+                    # Pi aus ist bzw. das Programm neu gezeichnet hat.
+                    image = render_notice(notice) if notice else render_message(STOP_MESSAGE)
+                    fb.show(to_panel(image, config.rotation, fb.width, fb.height))
                 except Exception:
                     pass
         return stop

@@ -220,6 +220,8 @@ Type=simple
 ExecStart=/usr/sbin/pppd call carendmr-lte nodetach
 Restart=always
 RestartSec=20
+# pppd legt beim Herunterfahren schnell auf, statt bis zu 90 s zu warten (0.2.1.430)
+TimeoutStopSec=5
 
 [Install]
 WantedBy=multi-user.target

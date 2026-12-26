@@ -392,3 +392,37 @@ Einstellungen, nichts. Gilt sofort. In Menüs und Listen wählen F1–F4 weiter 
 
 **Mikrofontest** (Klang): antippen, 3 Sekunden sprechen, dann steht die Spitze in Prozent da
 (gut etwa 40–80 %). Es wird dabei nicht gesendet. Der Mikrofonregler geht jetzt bis +30 dB.
+
+## 14. Ausschalten, Neustart, Update: Meldung auf dem Display (0.2.1.430)
+
+- Menü → **Ausschalten** zweimal tippen: Sofort erscheint groß **„Gerät fährt herunter“** mit „Bitte warten.
+  Schalter erst ausschalten, wenn die grüne Lampe am Pi aus ist.“ Die Meldung bleibt stehen, bis der Pi aus ist
+  (die grüne Lampe blinkt am Ende noch einige Male und geht dann aus; die rote bleibt an, solange Strom da ist).
+- Einstellungen → System: **App neu starten** → „Programm startet neu“, **Gerät neu starten** → „Gerät startet
+  neu – nicht ausschalten“, nach **Einspielen** → „Update installiert – Programm startet neu“.
+- Solange die Meldung steht, bewirken Tippen und Tasten nichts mehr.
+- Schneller herunterfahren: systemd wartet nur noch 15 s auf das Programm und 5 s auf die LTE-Verbindung
+  (vorher je bis zu 90 s). Dafür beide Skripte einmal erneut ausführen:
+
+```bash
+cd ~/CarenDMR
+git pull
+sudo bash packaging/install_portable_service.sh
+sudo bash packaging/install_portable_internet.sh
+sudo systemctl restart carendmr-portable
+```
+
+Dauer messen: einmal über das Menü ausschalten, wieder einschalten, dann das Ende des vorigen Laufs ansehen
+(„Ausschalten aus dem Menü bestätigt“ → „Programm beendet mit Code 42“ → „Herunterfahren beginnt“ → letzte Zeile):
+
+```bash
+journalctl -b -1 -o short-precise --no-pager | grep -E "Ausschalten|Programm beendet|Herunterfahren|Stopping|Stopped|Reached target|Timed out" | tail -40
+```
+
+Klappt `-b -1` nicht („Specifying boot ID … has no effect“), speichert das Journal nicht über Neustarts; dann einmal:
+
+```bash
+sudo mkdir -p /var/log/journal
+sudo systemctl restart systemd-journald
+```
+

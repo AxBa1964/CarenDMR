@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.2.1.430 – DigiFunkPortable: Meldung beim Ausschalten, Neustart und Update
+
+- Axel 25.12.: Nach dem zweiten Tippen auf „Ausschalten“ kam keine Rückmeldung, das Gerät ging erst später aus.
+  Jetzt erscheint sofort groß „Gerät fährt herunter – Bitte warten. Schalter erst ausschalten, wenn die grüne
+  Lampe am Pi aus ist.“ (neue Seite `pages.NOTICE`, `notice_layout`). Das Bild bleibt stehen, bis der Pi aus ist.
+- Ebenso bei „App neu starten“ („Programm startet neu“), „Gerät neu starten“ („Gerät startet neu – nicht
+  ausschalten“) und nach einem eingespielten Update („Update installiert, Programm startet neu“);
+  `PortableSystem.ending` merkt sich den Grund. Während der Meldung wirken Tippen und Tasten nicht mehr.
+- Herunterfahren: systemd wartet beim Stoppen höchstens 15 s auf das Programm (`TimeoutStopSec=15`) und 5 s auf
+  pppd (statt je 90 s); `portable_run.sh` schreibt Zeitstempel ins Journal („Programm beendet“, „Herunterfahren
+  beginnt“) zum Messen. Box-Code unverändert. Test `tests/test_portable_ausschalten_021430.py`.
+
 ## 0.2.1.429 – DigiFunkPortable: Entwurf 4 ohne Zukauf, alle Teile flach druckbar, Bügel mit Einschmelzmutter M5
 
 - Axel 25.12.: keine USB-C-Einbaubuchse → IP5328P hochkant rechts, Micro-USB-Kante mit Taster an der rechten Wand,

@@ -103,6 +103,7 @@ class PortableUi:
         self._browse: int | None = None    # Index des geblätterten Favoriten
         self._browse_until = 0.0
         self._confirm_until = 0.0
+        self._notice = ""                  # „shutdown“ nach dem zweiten Tippen (0.2.1.430)
         self._feed = feed
         self._clock = clock
         self._run = run or (lambda job: threading.Thread(target=job, daemon=True).start())
@@ -169,7 +170,14 @@ class PortableUi:
             return None
         return favorites[self._browse]
 
+    def notice(self) -> str:
+        """Grund fürs Beenden („shutdown“, „restart“, „update“, „reboot“) oder leer."""
+        return self._notice or str(getattr(self._system, "ending", "") or "")
+
     def view(self) -> UiView:
+        notice = self.notice()
+        if notice:
+            return UiView(pages.NOTICE, notice=notice)
         with self._lock:
             announce = bool(getattr(self._announce, "enabled", False))
             if self.page == MAIN:
@@ -280,6 +288,8 @@ class PortableUi:
 
     # ------------------------------------------------------------ Touch
     def press(self, x: float, y: float) -> None:
+        if self.notice():
+            return                              # fährt herunter/startet neu: nichts mehr tun
         if self._wake():
             return
         if self.page == MAIN:
@@ -318,6 +328,8 @@ class PortableUi:
     def key(self, action: str, pressed: bool) -> None:
         """Eine der 9 Tasten (Aktion aus ``key_actions``) gedrückt oder losgelassen."""
         controller_key = CONTROLLER_KEYS.get(action)
+        if pressed and self.notice():
+            return
         if pressed and self._wake():
             return
         if not pressed:
@@ -435,7 +447,8 @@ class PortableUi:
         elif action == SHUTDOWN_ACTION:
             if self._clock() < self._confirm_until:
                 self._confirm_until = 0.0
-                _log.info("Ausschalten aus dem Menü")
+                self._notice = "shutdown"       # sofort groß melden (0.2.1.430)
+                _log.info("Ausschalten aus dem Menü bestätigt")
                 self._run(self._actions.shutdown)
             else:
                 self._confirm_until = self._clock() + CONFIRM_SECONDS

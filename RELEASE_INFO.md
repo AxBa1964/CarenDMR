@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.429
+# CarenDMR 0.2.1.430
+
+DigiFunkPortable: Meldung „Gerät fährt herunter – bitte warten“ sofort beim Ausschalten, ebenso bei Neustart und Update.
+
+Aus 0.2.1.429:
 
 DigiFunkPortable: Entwurf 4 ohne Zukauf (Laden über Micro-USB), alle Teile flach druckbar, Bügel mit Einschmelzmutter M5.
 

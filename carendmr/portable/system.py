@@ -7,6 +7,9 @@ es für das Portable keinen Freigabezweig gibt) und startet das Programm danach 
 Neu starten geht über Exit-Codes an ``packaging/portable_run.sh``: 43 = Programm neu starten
 (systemd startet den Dienst neu), 44 = Gerät neu starten. 42 (Ausschalten) bleibt wie bisher.
 Alle Aufrufe laufen im Hintergrund; die Seite zeigt nur den letzten Stand als Text.
+
+Seit 0.2.1.430 merkt sich ``ending``, warum das Programm endet („restart“, „update“, „reboot“) –
+die Anzeige zeigt dann sofort die passende Meldung (``pages.NOTICES``).
 """
 from __future__ import annotations
 
@@ -45,6 +48,7 @@ class PortableSystem:
         self.busy = False
         self.message = ""
         self.update_ready = False      # neue Version gefunden → „Einspielen“ aktiv
+        self.ending = ""               # Grund fürs Beenden → Meldung auf dem Display (0.2.1.430)
 
     # ----------------------------------------------------------- Anzeige
     @staticmethod
@@ -99,18 +103,20 @@ class PortableSystem:
             self.update_ready = False
             if text.startswith("Update von"):
                 self.message = "Installiert - startet neu ..."
-                self.restart_app()
+                self.restart_app(reason="update")
             else:
                 self.message = text[:120]
         return self._start("Spiele Update ein ...", job)
 
     # ----------------------------------------------------------- Neustart
-    def restart_app(self) -> None:
+    def restart_app(self, reason: str = "restart") -> None:
         _log.info("Programm-Neustart angefordert")
+        self.ending = reason
         if self._exit is not None:
             self._exit.request(RESTART_EXIT_CODE)
 
     def reboot(self) -> None:
         _log.info("Geräte-Neustart angefordert")
+        self.ending = "reboot"
         if self._exit is not None:
             self._exit.request(REBOOT_EXIT_CODE)
