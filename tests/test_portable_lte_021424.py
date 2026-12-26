@@ -22,6 +22,8 @@ class FakeSystem:
             return 0, "active"
         if args == ["nmcli", "radio", "wifi"]:
             return 0, self.radio
+        if args[0] == "ip" and "usb0" in args:
+            return 1, ""
         if args[0] == "ip":
             return (0, f"5: ppp0    inet {self.ip} peer 10.64.64.64/32") if self.ip else (1, "")
         if args[:3] == ["sudo", "-n", "systemctl"]:
@@ -83,7 +85,7 @@ def test_modus_umstellen_nur_lte_zweimal(tmp_path):
     assert ui.page == LTE
     lte.read()
     view = ui.view()
-    assert [b[3] for b in view.buttons] == [True, False, False]
+    assert [b[3] for b in view.buttons] == [True, False, False, False]
     for op in pages.page_layout(view, "12:00"):
         assert op.x + getattr(op, "w", 0) <= 480 and op.y + getattr(op, "h", 0) <= 320
         if hasattr(op, "text"):

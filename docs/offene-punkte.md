@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM, DigiFunkPortable)
 
-Quelle für den Projektstand von CarenDMR. Stand: 26.12.2026, Version 0.2.1.435.
+Quelle für den Projektstand von CarenDMR. Stand: 26.12.2026, Version 0.2.1.436.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -99,8 +99,9 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
       0.2.1.431: Nur LTE → WLAN-Seite → „WLAN einschalten“ verbindet wieder; Fehlermeldung unten auf Deutsch.
       0.2.1.432: Menü Favoriten/Klang/Verbindung/Einstellungen. 0.2.1.433: Einstellungen → Touch kalibrieren (Abschnitt 15).
       0.2.1.434: Stumm-Feld, OK zweimal, Empfang extra, Version oben (Abschnitt 16).
-- [ ] **LTE über USB + Hotspot (Pi 4, Axel 26.12.: erst wenn die Stecker da sind):** Kabel mit getrenntem
-      VBUS, Modul als usb0 (NetworkManager, Metrik 900), Modus „Hotspot“; Weg über RX/TX Pin 8/10 bleibt.
+- [ ] **LTE über USB + Hotspot am Gerät testen (Axel, Software seit 0.2.1.436):** Kabel nur D+/D-/Masse,
+      `install_portable_internet.sh` erneut, dann `--usb`; Hotspot über LTE-Seite (Abschnitt 17).
+      Ungeprüft: Modul am USB, usb0-Adresse, PPP über RX/TX nach `--usb` als Rückweg.
 - [ ] **Noch offen aus dem DigiFunk-Abgleich (Axel 25.12.):** einstellbare Tiefen/Höhen beim Empfang (seit 0.2.1.434
       fester Tiefenfilter bei „Empfang extra“), Beleuchtung wirklich abschalten (Treiber prüfen).
       Nicht fürs Portable: Logbuch, Runden, Funkfreunde, Spektrum, Mitschnitte, Sprachassistent,

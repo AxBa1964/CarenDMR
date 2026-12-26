@@ -42,10 +42,12 @@ def _default_runner(args: Sequence[str]) -> tuple[int, str]:
 
 
 def path_of_device(device: str) -> str:
-    """Schnittstelle → Anzeige: ppp*/wwan* = LTE, wlan* = WLAN, sonst der Name (z. B. eth0)."""
+    """Schnittstelle → Anzeige: ppp*/wwan*/usb* = LTE, wlan* = WLAN, sonst der Name (z. B. eth0).
+
+    ``usb0`` ist das LTE-Modul am USB-Kabel (RNDIS, 0.2.1.435)."""
     if not device:
         return OFFLINE
-    if device.startswith(("ppp", "wwan")):
+    if device.startswith(("ppp", "wwan", "usb")):
         return LTE
     if device.startswith("wlan"):
         return WLAN

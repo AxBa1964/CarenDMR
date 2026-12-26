@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.2.1.436 – DigiFunkPortable: LTE über USB und Hotspot (vorbereitet)
+
+- Axel 26.12. („USB-LTE und Hotspot vorbereiten“): Software liegt bereit, bevor das USB-Kabel gebaut ist.
+  Ohne Kabel bleibt alles wie bisher (pppd über RX/TX Pin 8/10, WLAN hat Vorrang).
+- `install_portable_internet.sh`: Profil `carendmr-lte-usb` (usb0, DHCP, Metrik 900), Hotspot-Profil
+  `carendmr-hotspot` (WLAN als Zugangspunkt, `ipv4.method shared`, autoconnect aus, Kennwort zufällig,
+  dnsmasq-base). NM-Hook: usb0 da → pppd anhalten, usb0 weg → pppd wieder starten (wenn LTE an);
+  `ExecCondition` startet pppd nicht, solange usb0 eine Adresse hat. Neu `--usb` (AT+DIALMODE=0,
+  usbnetmode RNDIS, `--ecm` für ECM), `--usb-aus` (AT+DIALMODE=1); `--pruefen`/`--entfernen` erweitert.
+- LTE-Seite: vierter Modus „Hotspot“ (zweimal tippen wie „Nur LTE“), zeigt Netzname und Kennwort;
+  Zustand „über USB …“ mit Datenmenge von usb0. „Nur WLAN“ trennt auch usb0. Kopfzeile: usb0 = LTE.
+- Anleitung Abschnitt 17 (Kabelbelegung ohne VBUS, Befehle, Hotspot-SSH 10.42.0.1).
+- Test `tests/test_portable_lte_usb_hotspot_021436.py`; `test_portable_lte_021424.py` an vier Modi angepasst.
+
 ## 0.2.1.435 – DigiFunkPortable Entwurf 4: runder Lautsprecher im Deckel
 
 - Axel 26.12.: alter Funkgeräte-Lautsprecher (Ø 56,7, 14 mm tief, ohne Laschen) sitzt im Deckel rechts über

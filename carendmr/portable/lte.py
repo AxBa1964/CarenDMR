@@ -14,6 +14,14 @@ Rechte richtet ``install_portable_internet.sh`` ein (sudoers nur für diese Befe
 Empfangsstärke und Anbieter lassen sich nicht abfragen, solange pppd die serielle Schnittstelle belegt
 (das Modul hat nur diesen einen Anschluss). Angezeigt werden Zustand, APN und die Datenmenge seit dem
 Verbindungsaufbau.
+
+Seit 0.2.1.435 (Pi 4, vorbereitet für das USB-Kabel):
+
+- **LTE über USB**: Ist ``usb0`` verbunden (Profil ``carendmr-lte-usb``), zeigt der Zustand „über USB“ und
+  die Datenmenge von usb0. „Nur WLAN“ trennt auch usb0, die anderen Modi lassen es zu.
+- **Hotspot** (vierter Modus, zweimal tippen): WLAN wird Zugangspunkt (Profil ``carendmr-hotspot``),
+  Internet über LTE. Solange er läuft, ist das Gerät in keinem anderen WLAN; ein anderer Modus oder
+  ein Neustart beendet ihn (das Profil startet nie von selbst). Netzname und Kennwort stehen auf der Seite.
 """
 from __future__ import annotations
 
@@ -30,8 +38,12 @@ _log = logging.getLogger("carendmr.portable")
 SERVICE = "carendmr-lte"
 CHATSCRIPT = Path("/etc/chatscripts/carendmr-lte")
 STATS = Path("/sys/class/net/ppp0/statistics")
-AUTO, WLAN_ONLY, LTE_ONLY = "auto", "wlan", "lte"
-MODES = ((AUTO, "Automatisch"), (WLAN_ONLY, "Nur WLAN"), (LTE_ONLY, "Nur LTE"))
+USB_STATS = Path("/sys/class/net/usb0/statistics")
+USB_PROFILE = "carendmr-lte-usb"
+HOTSPOT_PROFILE = "carendmr-hotspot"
+AUTO, WLAN_ONLY, LTE_ONLY, HOTSPOT = "auto", "wlan", "lte", "hotspot"
+MODES = ((AUTO, "Automatisch"), (WLAN_ONLY, "Nur WLAN"), (LTE_ONLY, "Nur LTE"), (HOTSPOT, "Hotspot"))
+CONFIRM_MODES = (LTE_ONLY, HOTSPOT)     # trennen SSH über WLAN → zweimal tippen
 INFO_SECONDS = 5.0
 
 Runner = Callable[[Sequence[str]], tuple[int, str]]
@@ -45,7 +57,14 @@ def _default_runner(args: Sequence[str]) -> tuple[int, str]:
     return result.returncode, (result.stdout or "") + (result.stderr or "")
 
 
-def mode_from(lte_enabled: bool, wifi_on: bool) -> str:
+def _unknown_profile(text: str) -> bool:
+    low = text.lower()
+    return "unknown connection" in low or "not found" in low or "no such connection" in low
+
+
+def mode_from(lte_enabled: bool, wifi_on: bool, hotspot: bool = False) -> str:
+    if hotspot:
+        return HOTSPOT
     if lte_enabled and not wifi_on:
         return LTE_ONLY
     if not lte_enabled:
@@ -77,12 +96,14 @@ def data_used(stats: Path = STATS) -> str:
 class PortableLte:
     def __init__(self, *, runner: Runner | None = None, clock: Callable[[], float] = time.monotonic,
                  run: Callable[[Callable[[], None]], None] | None = None,
-                 chatscript: Path = CHATSCRIPT, stats: Path = STATS) -> None:
+                 chatscript: Path = CHATSCRIPT, stats: Path = STATS, usb_stats: Path = USB_STATS) -> None:
         self._runner = runner or _default_runner
         self._clock = clock
         self._run = run or (lambda job: threading.Thread(target=job, daemon=True).start())
         self._chatscript = chatscript
         self._stats = stats
+        self._usb_stats = usb_stats
+        self.hotspot = ("", "")         # (Netzname, Kennwort), solange der Hotspot läuft
         self.busy = False
         self.message = ""
         self.mode = ""                 # leer = noch nicht gelesen
@@ -100,18 +121,38 @@ class PortableLte:
         _ok, enabled = self._ok("systemctl", "is-enabled", SERVICE)
         _ok, active = self._ok("systemctl", "is-active", SERVICE)
         _ok, radio = self._ok("nmcli", "radio", "wifi")
+        _ok, connections = self._ok("nmcli", "-t", "-f", "NAME", "connection", "show", "--active")
+        hotspot_on = HOTSPOT_PROFILE in connections.splitlines()
         self.installed = enabled in ("enabled", "disabled")
-        self.mode = mode_from(enabled == "enabled", radio != "disabled") if self.installed else ""
+        self.mode = mode_from(enabled == "enabled", radio != "disabled", hotspot_on) if self.installed else ""
         _ok, addr = self._ok("ip", "-o", "-4", "addr", "show", "dev", "ppp0")
         ip = re.search(r"\binet\s+([0-9.]+)", addr)
+        _ok, usb_addr = self._ok("ip", "-o", "-4", "addr", "show", "dev", "usb0")
+        usb_ip = re.search(r"\binet\s+([0-9.]+)", usb_addr)
         if not self.installed:
             state = "nicht eingerichtet"
+        elif usb_ip:
+            state = f"über USB {usb_ip.group(1)}"
         elif ip:
             state = f"verbunden {ip.group(1)}"
         else:
             state = {"active": "wählt ein ...", "activating": "startet ...", "failed": "gestört"}.get(active, "aus")
-        self._lines = (("Zustand", state), ("APN", read_apn(self._chatscript) or "-"),
-                       ("Daten", data_used(self._stats) if ip else "-"))
+        stats = self._usb_stats if usb_ip else self._stats
+        lines = [("Zustand", state), ("APN", read_apn(self._chatscript) or "-"),
+                 ("Daten", data_used(stats) if (ip or usb_ip) else "-")]
+        self.hotspot = self._hotspot_info() if hotspot_on else ("", "")
+        if hotspot_on:
+            lines += [("Hotspot", self.hotspot[0] or "?"), ("Kennwort", self.hotspot[1] or "?")]
+        self._lines = tuple(lines)
+
+    def _hotspot_info(self) -> tuple[str, str]:
+        _ok, ssid = self._ok("nmcli", "-g", "802-11-wireless.ssid", "connection", "show", HOTSPOT_PROFILE)
+        ok, psk = self._ok("nmcli", "-s", "-g", "802-11-wireless-security.psk", "connection", "show",
+                           HOTSPOT_PROFILE)
+        if not ok or not psk:
+            ok, psk = self._ok("sudo", "-n", "nmcli", "-s", "-g", "802-11-wireless-security.psk",
+                               "connection", "show", HOTSPOT_PROFILE)
+        return ssid.strip(), (psk.strip() if ok else "")
 
     def lines(self) -> tuple:
         if not self._reading and self._clock() - self._at >= INFO_SECONDS:
@@ -133,6 +174,13 @@ class PortableLte:
         if code != 0:
             raise RuntimeError(out.splitlines()[-1] if out.strip() else f"Fehler {code}")
 
+    def _nm(self, *args: str) -> tuple[int, str]:
+        """nmcli ohne, sonst mit sudo -n; fehlt ein Profil (kein USB/Hotspot eingerichtet), nur Rückgabe."""
+        code, out = self._runner(["nmcli", *args])
+        if code != 0 and not _unknown_profile(out):
+            code, out = self._runner(["sudo", "-n", "nmcli", *args])
+        return code, out
+
     def _wifi(self, on: bool) -> None:
         code, _out = self._runner(["nmcli", "radio", "wifi", "on" if on else "off"])
         if code != 0:
@@ -145,11 +193,21 @@ class PortableLte:
 
         def job() -> None:
             try:
-                if mode in (AUTO, LTE_ONLY):
+                if mode != HOTSPOT:
+                    self._nm("connection", "down", HOTSPOT_PROFILE)        # läuft er, ist er jetzt aus
+                if mode in (AUTO, LTE_ONLY, HOTSPOT):
                     self._sudo("systemctl", "enable", "--now", SERVICE)
+                    self._nm("connection", "modify", USB_PROFILE, "connection.autoconnect", "yes")
                 else:
                     self._sudo("systemctl", "disable", "--now", SERVICE)
+                    self._nm("connection", "modify", USB_PROFILE, "connection.autoconnect", "no")
+                    self._nm("connection", "down", USB_PROFILE)
                 self._wifi(mode != LTE_ONLY)
+                if mode == HOTSPOT:
+                    code, out = self._nm("connection", "up", HOTSPOT_PROFILE)
+                    if code != 0:
+                        raise RuntimeError("Hotspot nicht eingerichtet (Abschn. 17)" if _unknown_profile(out)
+                                           else "Hotspot startet nicht")
                 self.message = f"Modus: {dict(MODES)[mode]}"
                 _log.info("Internet-Modus: %s", mode)
             except Exception as error:

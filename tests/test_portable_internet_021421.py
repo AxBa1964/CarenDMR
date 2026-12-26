@@ -73,7 +73,9 @@ def test_einrichtung_wlan_vorrang_und_rueckweg():
     assert "/etc/ppp/peers/carendmr-lte" in text and "rm -f /etc/ppp/peers/lte" not in text
     # WLAN wird nicht angefasst, NetworkManager nicht neu gestartet (SSH bleibt)
     assert "systemctl restart NetworkManager" not in text
-    assert "nmcli connection modify" not in text and "nmcli radio" not in text
+    # WLAN-Profile bleiben unberührt; geändert wird nur das eigene USB-Profil (0.2.1.436)
+    modified = [line for line in text.splitlines() if "nmcli connection modify" in line]
+    assert all('"$USB_PROFILE"' in line for line in modified) and "nmcli radio" not in text
     assert "dns=none" in text and "carendmr-dns" in text
     for mode in ("--pruefen", "--entfernen", "--apn"):
         assert mode in text

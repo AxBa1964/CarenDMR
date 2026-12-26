@@ -454,3 +454,71 @@ Taste OK bricht jederzeit ab. Gespeichert wird im Abschnitt `touch` von `config/
   Töne und Ansagen bleiben so laut wie eingestellt. Klingt es bei +6 dB gequetscht: +3 dB nehmen.
 - Oben in der Kopfzeile steht klein die Version (z. B. „v434“); die volle Nummer unter Einstellungen → System.
 
+## 17. LTE über USB und Hotspot (0.2.1.436)
+
+Vorbereitet für den Pi 4, wirkt erst mit USB-Kabel. **Ohne Kabel bleibt alles wie bisher**: LTE läuft
+über RX/TX (Pin 8/10) mit pppd, WLAN hat Vorrang.
+
+### USB-Kabel (Pi 4 → USB-C der LTE-Platine)
+
+Nur **D+, D- und Masse**, **kein Plus**. Laut Waveshare-Schaltplan hängt die 5 V der USB-C-Buchse direkt
+an der 5 V der Platine; die Platine bekommt ihren Strom schon vom 5-V-Verteiler. Das Modul braucht die
+USB-5-V nicht zum Erkennen.
+
+| USB-A (Pi) | Ader | USB-C (Platine) |
+|---|---|---|
+| 1 VBUS | rot | **nicht anschließen** (abkleben/abschneiden) |
+| 2 D- | weiß | D- |
+| 3 D+ | grün | D+ |
+| 4 GND | schwarz | GND |
+
+RX/TX an Pin 8/10 bleiben dran: Sie sind der Rückweg, wenn USB fehlt.
+
+### Einrichten
+
+Einmal (auch ohne Kabel möglich, legt nur die Profile an):
+
+```bash
+cd ~/CarenDMR
+git pull
+sudo bash packaging/install_portable_internet.sh
+sudo systemctl restart carendmr-portable
+```
+
+Mit gestecktem Kabel das Modul auf USB-Netz umstellen (RNDIS, das Modul startet dabei neu):
+
+```bash
+cd ~/CarenDMR
+sudo bash packaging/install_portable_internet.sh --usb
+```
+
+Danach steht auf der LTE-Seite „Zustand: über USB 192.168.0.x“. pppd über RX/TX wird angehalten,
+solange usb0 verbunden ist, und springt ein, wenn usb0 wegfällt. Zurück auf Wählen (PPP):
+
+```bash
+cd ~/CarenDMR
+sudo bash packaging/install_portable_internet.sh --usb-aus
+```
+
+Kommt mit `--usb` kein usb0, statt RNDIS den ECM-Modus probieren: `--usb --ecm`.
+
+### Hotspot
+
+Einstellungen → Verbindung → LTE → **Hotspot** (zweimal tippen). Das WLAN des Pi wird Zugangspunkt
+(Netz „DigiFunk-Portable“, Kennwort steht auf der LTE-Seite), Internet kommt über LTE.
+
+- Solange der Hotspot läuft, ist das Gerät in **keinem** anderen WLAN (der Pi 4 hat nur einen
+  WLAN-Funk). SSH geht dann über den Hotspot: Handy/Laptop mit „DigiFunk-Portable“ verbinden,
+  `ssh axel@10.42.0.1`.
+- Ausschalten: anderen Modus tippen (meist „Automatisch“) – das Heim-WLAN verbindet sich wieder.
+- Der Hotspot startet **nie** von selbst; nach einem Neustart ist er aus.
+- Er verbraucht Mobildaten (Anzeige „Daten“ auf der LTE-Seite).
+
+Erst mit Kabel prüfbar: ob das Modul am USB erscheint (`lsusb`), ob usb0 eine Adresse bekommt, und ob
+PPP über RX/TX nach `--usb` noch geht (Rückweg). Alles zeigt:
+
+```bash
+cd ~/CarenDMR
+sudo bash packaging/install_portable_internet.sh --pruefen
+```
+

@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.435
+# CarenDMR 0.2.1.436
+
+DigiFunkPortable: LTE über USB (usb0) und Hotspot vorbereitet; ohne Kabel unverändert über RX/TX.
+
+Aus 0.2.1.435:
 
 DigiFunkPortable Entwurf 4: runder Lautsprecher (Ø 56,7) im Deckel mit 4 Klemmen, Antenne auf der Fase.
 

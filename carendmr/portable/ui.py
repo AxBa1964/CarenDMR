@@ -279,11 +279,18 @@ class PortableUi:
         lte = self._lte
         if lte is None:
             return UiView(LTE, announce=announce)
-        from .lte import LTE_ONLY, MODES
+        from .lte import CONFIRM_MODES, HOTSPOT, MODES
 
         lines = tuple(lte.lines())
-        confirm = self._confirm_action == f"do:mode:{LTE_ONLY}" and self._clock() < self._confirm_until
-        buttons = tuple((f"do:mode:{mode}", "Nochmal = nur LTE" if mode == LTE_ONLY and confirm else label,
+        pending = self._confirm_action if self._clock() < self._confirm_until else ""
+        again = {HOTSPOT: "Nochmal = Hotspot"}
+
+        def label_of(mode: str, label: str) -> str:
+            if mode in CONFIRM_MODES and pending == f"do:mode:{mode}":
+                return again.get(mode, "Nochmal = nur LTE")
+            return label
+
+        buttons = tuple((f"do:mode:{mode}", label_of(mode, label),
                          lte.installed and not lte.busy, lte.mode == mode) for mode, label in MODES)
         message = lte.message
         if not message and not lte.installed and lines and lines[0][1] == "nicht eingerichtet":
@@ -585,11 +592,13 @@ class PortableUi:
                 self._open(WIFI_KIND)
 
     def _mode_action(self, action: str) -> None:
-        """Internet-Modus; „Nur LTE“ schaltet das WLAN ab (trennt SSH) – deshalb zweimal tippen."""
+        """Internet-Modus; „Nur LTE“ und „Hotspot“ trennen das WLAN (und SSH) – deshalb zweimal tippen."""
         if self._lte is None:
             return
+        from .lte import CONFIRM_MODES
+
         mode = action.split(":", 2)[2]
-        if mode == "lte" and not (self._confirm_action == action and self._clock() < self._confirm_until):
+        if mode in CONFIRM_MODES and not (self._confirm_action == action and self._clock() < self._confirm_until):
             self._confirm_action = action
             self._confirm_until = self._clock() + CONFIRM_SECONDS
             return
