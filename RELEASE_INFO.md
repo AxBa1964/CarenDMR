@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.444
+# CarenDMR 0.2.1.445
+
+DigiFunkPortable: Tasten kurz/lang/zusammen frei belegbar, QSO-Aufnahme, YSF (C4FM) mit Reflektor und Raum, großes Bild in der QSO-Maske.
+
+Aus 0.2.1.444:
 
 Studio: angemeldet bleiben (30 Tage, auch nach Neustart) auf DigiFunk und Portable; eigenes Kennwort fürs Studio am Portable (am Gerät oder im Browser).
 

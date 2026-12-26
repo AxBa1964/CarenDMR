@@ -47,10 +47,11 @@ from .pages import (
     WIFI_KIND, WIFI_PROFILE, WIFI_SCAN, WIFI_SCAN_ACTION, LTE, OPERATION, KEYS, SETTING_PAGES, Row, UiView,
     BLOCKS, CALLBACK, CALLIN, FRIEND, FRIENDS, MIC, NEW_ACTION, PICK, STATION, STATION_SET,
     QSO, QSO_END_ACTION,
+    YSF_HOSTS, YSF_ROOMS, YSF_SEARCH, YSF_ROOM, NET_SWITCH_ACTION, REC_ACTION, QSO_PHOTO_ACTION, REC_BOX,
 )
 from carendmr.box.keypad.controller import FAV, LOUDER, POWER, PTT, QUIETER
 
-from .render import BROWSE_ZONE, MENU_HIT, MUTE_KEY, QSO_ZONE, key_at
+from .render import BROWSE_ZONE, MENU_HIT, MUTE_KEY, NET_HIT, QSO_ZONE, REC_ZONE, key_at
 
 BROWSE_SECONDS = 8.0          # so lange bleibt das Blättern ohne Tastendruck stehen
 CONFIRM_SECONDS = 4.0         # „Ausschalten“: zweites Tippen innerhalb dieser Zeit
@@ -65,6 +66,7 @@ KB_PURPOSES = {
     "friend": ("Neuer Funkfreund", "Rufzeichen oder DMR-ID", "ABC", FRIENDS),
     "block": ("Sperren", "Rufzeichen oder DMR-ID", "ABC", BLOCKS),
     "studiopw": ("Studio-Kennwort", "mindestens 6 Zeichen", "abc", pages.STUDIO),   # 0.2.1.444
+    "ysf": ("Reflektor suchen", "Name oder Nummer, z. B. 26200", "ABC", MENU),        # 0.2.1.445
 }
 
 # Tastenaktion → Taste des Box-Controllers (dort liegen Gesten wie lang halten = speichern)
@@ -73,6 +75,11 @@ CONTROLLER_KEYS = {"fav1": FAV[0], "fav2": FAV[1], "fav3": FAV[2], "fav4": FAV[3
 ANY_PAGE = frozenset({"louder", "quieter", "ptt"})
 # Frei belegbare F-Tasten, die eine Seite öffnen (0.2.1.426)
 OPEN_KEYS = {"favs": FAVS, "heard": HEARD, "entry": ENTRY, "settings": SETTINGS}
+# Funktionen für F1–F4 kurz, lang und zusammen (0.2.1.445, ``keymap.FUNCTIONS``)
+FUNCTION_KEYS = frozenset({"agc", "record", "qso", "recall", "net", "reflector", "room", "friends",
+                           "sound", "announce", "screen", "night"})
+FUNCTION_PAGES = {"favs": FAVS, "heard": HEARD, "entry": ENTRY, "settings": SETTINGS,
+                  "friends": FRIENDS, "sound": SOUND}
 
 _log = logging.getLogger("carendmr.portable")
 
@@ -105,7 +112,8 @@ class PortableUi:
                  announce=None, settings=None, internet: Callable[[], str] | None = None,
                  connection=None, system=None, wifi=None, lte=None,
                  operation_settings=None, keys=None, touch_cal=None, stations=None, mic=None,
-                 station_settings=None, link=None, studio=None, qso=None) -> None:
+                 station_settings=None, link=None, studio=None, qso=None, recording=None,
+                 ysf=None) -> None:
         self._actions = actions
         self._stations = stations          # stations.PortableStations (0.2.1.439)
         self._mic = mic                    # settings.MicSettings
@@ -131,6 +139,9 @@ class PortableUi:
         self._touch_cal = touch_cal        # touch_calibration.TouchCalibrator (0.2.1.433)
         self._studio = studio              # studio.PortableStudio (0.2.1.440)
         self._last_activity = clock()      # Display aus nach x Minuten
+        self._forced_dark = False          # Taste „Display aus“ (0.2.1.445)
+        self._recording = recording        # recording.PortableRecording (0.2.1.445)
+        self._ysf = ysf                    # ysf_pages.PortableYsf (0.2.1.445)
         self._wifi_uuid = ""               # gewähltes gespeichertes Netz
         self._wifi_target = ("", "psk")    # (SSID, Sicherheit) des neuen Netzes
         self.kb_text = ""
@@ -141,6 +152,7 @@ class PortableUi:
         self._confirm_until = 0.0
         self._notice = ""                  # „shutdown“ nach dem zweiten Tippen (0.2.1.430)
         self._last_ok = (-1e9, "")         # letzter OK-Druck (Zeit, Seite) für „OK doppelt“
+        self._rec_confirm_until = 0.0      # REC einmal angetippt (0.2.1.445)
         self._feed = feed
         self._clock = clock
         self._run = run or (lambda job: threading.Thread(target=job, daemon=True).start())
@@ -178,6 +190,10 @@ class PortableUi:
             entries = list(self._stations.blocklist.entries())
         elif self.page == PICK:
             entries = list(self._pick)
+        elif self.page == YSF_HOSTS and self._ysf is not None:
+            entries = list(self._ysf.found)
+        elif self.page == YSF_ROOMS and self._ysf is not None:
+            entries = list(self._ysf.room_list)
         self._cache = (self.page, now, entries)
         return entries
 
@@ -213,9 +229,22 @@ class PortableUi:
                         "enterprise": "Firmen-Anmeldung"}.get(entry.security, entry.security)
             parts = (f"{entry.signal} %", security, "gespeichert" if entry.known else "")
             return Row(entry.ssid, " · ".join(p for p in parts if p), entry.active)
+        if self.page == YSF_HOSTS:
+            return Row(f"{entry.number:05d} {entry.name}"[:28], (entry.description or "")[:44])
+        if self.page == YSF_ROOMS:
+            dgid, name = entry
+            ysf = self._ysf
+            here = ysf is not None and ysf.current_reflector() == ysf.reflector[0] and \
+                int(getattr(self._actions.operation, "room", 0) or 0) == dgid
+            return Row(f"Raum {dgid}" if dgid else "ohne Raum", name if dgid else "nur der Reflektor", here)
         current = getattr(self._actions.operation, "talkgroup", None)
         tg = getattr(entry, "talkgroup", None)
         if self.page == FAVS:
+            if self._ysf_active():
+                room = int(getattr(entry, "room", 0) or 0)
+                here = tg == current and room == int(getattr(self._actions.operation, "room", 0) or 0)
+                detail = " · ".join(p for p in ((entry.name or "").strip(), f"Raum {room}" if room else "") if p)
+                return Row(f"YSF {tg}", detail, active=here)
             private = " · privat" if getattr(entry, "call_type", "group") == "private" else ""
             return Row(f"TG {tg}", f"{(entry.name or '').strip()}{private}", active=tg == current)
         callsign = (getattr(entry, "callsign", "") or "").strip() or f"ID {getattr(entry, 'source_id', 0)}"
@@ -246,9 +275,69 @@ class PortableUi:
             return UiView(pages.NOTICE, notice=notice)
         self._private_tick()
         view = self._view()
+        rec = self._rec_text()
+        if rec and not view.rec:
+            view = dataclasses.replace(view, rec=rec, rec_confirm=self._rec_confirming())
         if self._night():
             view = dataclasses.replace(view, night=True)
         return view
+
+    # ------------------------------------------------------------ Aufnahme (0.2.1.445)
+    def _rec_text(self) -> str:
+        recording = self._recording
+        return recording.elapsed() if recording is not None and recording.active else ""
+
+    def _rec_confirming(self) -> bool:
+        return self._clock() < self._rec_confirm_until
+
+    def toggle_recording(self) -> bool:
+        """Aufnahme an/aus (Taste, QSO-Maske). True = läuft jetzt."""
+        recording = self._recording
+        if recording is None:
+            return False
+        self._rec_confirm_until = 0.0
+        running = recording.toggle()
+        if self._stations is not None and recording.message:
+            self._stations.message = recording.message[:60]
+        return running
+
+    def _rec_tap(self) -> None:
+        """REC in der Kopfzeile: erster Tipp fragt („Stopp?“), zweiter beendet."""
+        if self._rec_confirming():
+            self._rec_confirm_until = 0.0
+            self.toggle_recording()
+        else:
+            self._rec_confirm_until = self._clock() + CONFIRM_SECONDS
+
+    # ------------------------------------------------------------ YSF (0.2.1.445)
+    def _ysf_active(self) -> bool:
+        return str(getattr(self._actions, "network", "dmr") or "dmr") == "ysf"
+
+    def switch_network(self) -> None:
+        """DMR ↔ YSF wie X doppelt an Carens Box (nie während des Sendens, macht die Box selbst)."""
+        switch = getattr(self._actions, "switch_network", None)
+        if not callable(switch):
+            return
+        self._browse = None
+        if self._qso is not None:
+            self._qso.stop()
+        self._open(MAIN)
+        self._run(switch)
+
+    def _ysf_open(self, name: str) -> None:
+        """Reflektor suchen (Tastatur) bzw. Räume des verbundenen Reflektors."""
+        ysf = self._ysf
+        if ysf is None:
+            return
+        if name == "reflector":
+            self._keyboard_for("ysf")
+            return
+        number = ysf.current_reflector()
+        if not number:
+            self._keyboard_for("ysf")           # noch kein Reflektor: erst suchen
+            return
+        ysf.load_rooms(number)
+        self._open(YSF_ROOMS)
 
     def _private_tick(self) -> None:
         """Ruf-Hinweis (0.2.1.443): neue Frage → Seite „Anruf“; abgelaufen → zurück zur Funkseite."""
@@ -290,16 +379,21 @@ class PortableUi:
                 channel = self._browsed()
                 browse = None if channel is None else (
                     channel.talkgroup, (getattr(channel, "name", "") or "").strip())
+                if browse is not None and int(getattr(channel, "room", 0) or 0):
+                    browse = (browse[0], f"R{int(channel.room)} {browse[1]}".strip())
                 internet = self._internet() if self._internet is not None else ""
                 friend = self._friend_notice()
                 return UiView(MAIN, announce=announce, browse=browse, internet=internet, dark=self._dark(),
-                              friend=friend[0] if friend else "", link=self._link_state())
+                              friend=friend[0] if friend else "", link=self._link_state(),
+                              rec=self._rec_text(), rec_confirm=self._rec_confirming())
             if self.page == SETTINGS:
                 return UiView(SETTINGS, announce=announce)
             if self.page in SETTING_PAGES:
                 source = self._setting_source()
                 values = source.values() if source is not None else ()
-                return UiView(self.page, announce=announce, settings=values, dark=self._dark())
+                rows = source.rows() if source is not None and hasattr(source, "rows") else ()
+                return UiView(self.page, announce=announce, settings=values, dark=self._dark(),
+                              setting_rows=tuple(rows))
             if self.page == NET:
                 lines = self._connection.lines() if self._connection is not None else ()
                 buttons = ((("open:wifi", "WLAN ...", True),) if self._wifi is not None else ()) + \
@@ -341,14 +435,24 @@ class PortableUi:
                 title, hint, _mode, _parent = KB_PURPOSES.get(self._kb_purpose, KB_PURPOSES["wifi"])
                 return UiView(KEYBOARD, announce=announce, text=self.kb_text, kb_mode=self.kb_mode,
                               message=self._kb_message, title=title, placeholder=hint)
+            if self.page == MENU:
+                ysf = self._ysf_active()
+                return UiView(MENU, announce=announce, confirm_shutdown=self._clock() < self._confirm_until
+                              and self._confirm_action == "", ysf=ysf,
+                              buttons=((NET_SWITCH_ACTION, "Zu DMR" if ysf else "Zu YSF", True),))
             if self.page not in LIST_PAGES:
-                return UiView(self.page, digits=self.digits, announce=announce,
+                title = "Reflektor eingeben" if self.page == ENTRY and self._ysf_active() else ""
+                return UiView(self.page, digits=self.digits, announce=announce, title=title,
                               confirm_shutdown=self._clock() < self._confirm_until)
             entries = self._entries()
             self.offset = max(0, min(self.offset, max(0, len(entries) - 1)))
             shown = entries[self.offset:self.offset + ROWS_PER_PAGE]
             wifi_page = self._wifi is not None and self.page in (WIFI, WIFI_SCAN)
             message = self._wifi.message if wifi_page else ""
+            if self.page in (YSF_HOSTS, YSF_ROOMS) and self._ysf is not None:
+                message = self._ysf.message
+                if self.page == YSF_ROOMS and self._ysf.reflector[0]:
+                    message = message or f"{self._ysf.reflector[0]} {self._ysf.reflector[1]}"
             if self.page in (FRIENDS, BLOCKS, PICK) and self._stations is not None:
                 message = self._stations.message
                 if self.page == FRIENDS:
@@ -404,13 +508,19 @@ class PortableUi:
         friend = st is not None and st.friend_index(source_id, callsign) is not None
         blocked = st is not None and st.blocked(source_id, callsign)
         enabled, has_key = st.qrz_state() if st is not None else (False, False)
+        recording = self._recording
+        rec_on = recording is not None and recording.active
         buttons = (("do:st_log", "Ins Logbuch" + (" + QRZ" if enabled and has_key else ""), st is not None),
                    ("do:st_call", "Privatruf", bool(source_id)),
-                   ("do:st_friend", "Kein Freund" if friend else "Funkfreund", st is not None),
+                   ("do:st_friend", "Kein Freund" if friend else "Funkfreund", st is not None and bool(source_id)),
                    ("do:st_block", "Entsperren" if blocked else "Sperren", st is not None),
+                   (REC_ACTION, "Aufnahme stopp" if rec_on else "Aufnahme", recording is not None, rec_on),
                    (QSO_END_ACTION, "QSO beenden", True))
+        big = bool(getattr(qso, "big", False))
+        photo = qso.big_key() if big else qso.photo_key()
         return UiView(QSO, announce=announce, title=f"QSO mit {callsign}"[:22], lines=qso.lines(),
-                      buttons=buttons, photo=qso.photo_key(), note=(st.message if st is not None else ""))
+                      buttons=buttons, photo=photo, photo_big=big,
+                      note=(st.message if st is not None else ""))
 
     def start_qso(self) -> bool:
         """„QSO“ im grünen Band: Maske für die gerade sprechende Station öffnen."""
@@ -423,6 +533,13 @@ class PortableUi:
             partner = partner_from_call(operation.current_call())
         except Exception:
             partner = None
+        if partner is None and self._ysf_active():     # YSF: nur das Rufzeichen (0.2.1.445)
+            from .qso import QsoPartner
+
+            talker = str(getattr(operation, "current_talker", lambda: "")() or "").strip().upper()
+            if talker:
+                partner = QsoPartner(callsign=talker,
+                                     talkgroup=int(getattr(operation, "talkgroup", 0) or 0))
         if partner is None:
             return False
         self._qso.start(partner)
@@ -562,6 +679,11 @@ class PortableUi:
             else:
                 self._open(WIFI_KIND)
             return
+        if purpose == "ysf":
+            if text and self._ysf is not None:
+                self._ysf.search(text)
+                self._open(YSF_HOSTS)
+            return
         if purpose == "studiopw":
             if self._studio is None:
                 return
@@ -604,14 +726,23 @@ class PortableUi:
         self._last_activity = self._clock()
 
     def _dark(self) -> bool:
+        if self._forced_dark:                   # Taste „Display aus“ (0.2.1.445)
+            return True
         minutes = getattr(self._operation_settings, "screen", 0) or 0
         return bool(minutes) and self._clock() - self._last_activity >= minutes * 60.0
 
     def _wake(self) -> bool:
         """True, wenn der Druck nur geweckt hat (dann wirkt er nicht)."""
         dark = self._dark()
+        self._forced_dark = False
         self.note_activity()
         return dark
+
+    def wake_key(self) -> bool:
+        """Fronttaste gedrückt (``KeyRouter``): True, wenn sie nur geweckt hat oder nichts mehr gilt."""
+        if self.notice():
+            return True
+        return self._wake()
 
     def _system_view(self, announce: bool) -> UiView:
         system = self._system
@@ -709,7 +840,15 @@ class PortableUi:
             return                              # fährt herunter/startet neu: nichts mehr tun
         if self._wake():
             return
+        rec_box = REC_ZONE if self.page == MAIN else REC_BOX
+        if self._rec_text() and rec_box.x <= x < rec_box.x + rec_box.w and y < rec_box.y + rec_box.h + 6 \
+                and self.page not in (pages.TOUCHCAL, pages.STUDIO_QR, KEYBOARD):
+            self._rec_tap()                     # REC antippen: zweimal = Aufnahme beenden (0.2.1.445)
+            return
         if self.page == MAIN:
+            if NET_HIT.x <= x < NET_HIT.x + NET_HIT.w and NET_HIT.y <= y < NET_HIT.y + NET_HIT.h:
+                self.switch_network()           # Netz-Schild: DMR ↔ YSF (0.2.1.445)
+                return
             if (MENU_HIT.x <= x < MENU_HIT.x + MENU_HIT.w
                     and MENU_HIT.y <= y < MENU_HIT.y + MENU_HIT.h):
                 self._open(MENU)
@@ -786,6 +925,10 @@ class PortableUi:
             self._held_keys.add(controller_key)
             self._feed(controller_key, True, self._clock())
             return
+        if action in FUNCTION_KEYS:                 # F1–F4 kurz mit Funktion (0.2.1.445)
+            if self.page == MAIN:
+                self.function(action)
+            return
         if self.page == MAIN:
             if action in OPEN_KEYS:                 # frei belegte F-Taste (0.2.1.426)
                 self._open(OPEN_KEYS[action])
@@ -800,6 +943,61 @@ class PortableUi:
             return
         self._page_key(action)
 
+    def function(self, name: str, slot: int = 0) -> None:
+        """Funktion einer Taste (lang, zusammen oder F1–F4 kurz), auf jeder Seite (0.2.1.445)."""
+        if self.notice() or name in ("", "none"):
+            return
+        actions = self._actions
+        if name in ("fav1", "fav2", "fav3", "fav4"):
+            number = int(name[-1])
+            self._browse = None
+            self._open(MAIN)
+            self._run(lambda: (self._unmute(), actions.select_hotlist(number)))
+        elif name == "save" and slot:
+            self._run(lambda: actions.save_hotlist(slot))
+        elif name == "mute":
+            self._run(self._toggle_mute)
+        elif name == "agc":
+            toggle = getattr(actions, "toggle_agc", None)
+            if callable(toggle):
+                self._run(toggle)
+        elif name == "record":
+            self.toggle_recording()
+        elif name == "qso":
+            if not self.start_qso() and self._qso is not None and self._qso.partner is not None:
+                self._open(QSO)
+        elif name == "recall":
+            self._recall_last()
+        elif name == "net":
+            self.switch_network()
+        elif name in ("reflector", "room"):
+            self._ysf_open(name)
+        elif name in FUNCTION_PAGES:
+            if name == "friends" and self._ysf_active():
+                return                          # Funkfreunde kommen von BrandMeister (nur DMR)
+            self._open(FUNCTION_PAGES[name])
+        elif name in ("announce", "night") and self._operation_settings is not None:
+            source = self._operation_settings
+            self._run(lambda: source.change(name, 1))
+        elif name == "screen":
+            self._forced_dark = True
+
+    def _recall_last(self) -> None:
+        """Rückruf an die zuletzt gehörte Station (Privatruf, nur DMR)."""
+        st = self._stations
+        if st is None or self._ysf_active():
+            return
+        try:
+            entries = self._filter_heard(list(self._actions.operation.recent_heard(10)))
+        except Exception:
+            entries = []
+        entry = next((e for e in entries if int(getattr(e, "source_id", 0) or 0)), None)
+        if entry is None:
+            return
+        source_id, callsign = int(entry.source_id), (getattr(entry, "callsign", "") or "").strip()
+        self._open(MAIN)
+        self._run(lambda: st.call_private(source_id, callsign))
+
     def _page_key(self, action: str) -> None:
         number = {"fav1": 0, "fav2": 1, "fav3": 2, "fav4": 3}.get(action)
         if action == "menu":
@@ -810,7 +1008,7 @@ class PortableUi:
             else:
                 self._do("back")
         elif self.page == MENU and number is not None:
-            self._do(pages.menu_actions()[number])
+            self._do(pages.menu_actions(self._ysf_active())[number])
         elif self.page == SETTINGS and number is not None:
             self._do(pages.settings_actions()[number])
         elif self.page == KEYBOARD and action == "prev":
@@ -888,6 +1086,12 @@ class PortableUi:
         if page == CALLBACK:                    # Menü → Rückruf: Tastatur fürs Rufzeichen (0.2.1.439)
             self._keyboard_for("callback")
             return
+        if page == YSF_SEARCH:                  # Menü → Reflektor (YSF, 0.2.1.445)
+            self._ysf_open("reflector")
+            return
+        if page == YSF_ROOM:
+            self._ysf_open("room")
+            return
         if page in (FRIENDS, BLOCKS, STATION, FRIEND, PICK) and self._stations is not None \
                 and page != self.page:
             self._stations.message = ""
@@ -917,6 +1121,13 @@ class PortableUi:
             if self._qso is not None:
                 self._qso.stop()
             self._open(MAIN)
+        elif action == QSO_PHOTO_ACTION:
+            if self._qso is not None:
+                self._qso.toggle_big()          # Bild groß ↔ klein (0.2.1.445)
+        elif action == REC_ACTION:
+            self.toggle_recording()
+        elif action == NET_SWITCH_ACTION:
+            self.switch_network()
         elif action in ("do:pc_yes", "do:pc_no") and self._stations is not None:
             yes, st = action == "do:pc_yes", self._stations
             self._open(MAIN)
@@ -1116,6 +1327,16 @@ class PortableUi:
         if page == PICK and self._stations is not None:
             self._open(MAIN)
             self._run(lambda: self._stations.call_private(entry.dmr_id, entry.callsign))
+            return
+        if page == YSF_HOSTS and self._ysf is not None:     # Reflektor gewählt → Räume (0.2.1.445)
+            self._ysf.load_rooms(entry.number, entry.name)
+            self._open(YSF_ROOMS)
+            return
+        if page == YSF_ROOMS and self._ysf is not None:
+            dgid, room_name = entry
+            number, reflector_name = self._ysf.reflector
+            self._open(MAIN)
+            self._ysf.connect(number, (room_name if dgid else reflector_name) or reflector_name, dgid)
             return
         self._open(MAIN)
         if page == FAVS:

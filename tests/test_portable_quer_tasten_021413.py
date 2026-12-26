@@ -156,12 +156,16 @@ def test_router_ohne_oberflaeche_und_mit():
     router.feed_controller = lambda k, p, t: fed.append((k, p))
     router.feed(PTT, True, 0.0)
     router.feed("key:OK", True, 0.0)
+    router.feed("key:OK", False, 0.1)              # 0.2.1.445: kurz wirkt beim Loslassen
     router.feed("key:LEFT", True, 0.0)
-    assert fed == [(PTT, True), (POWER, True)]
+    router.feed("key:LEFT", False, 0.1)
+    assert fed == [(PTT, True), (POWER, True), (POWER, False)]
     seen = []
     router.ui = SimpleNamespace(key=lambda action, pressed: seen.append((action, pressed)))
     router.feed("key:F3", True, 0.0)
-    assert seen == [("fav3", True)]
+    assert seen == []                               # erst beim Loslassen (F3 hat „lang“)
+    router.feed("key:F3", False, 0.1)
+    assert seen == [("fav3", True), ("fav3", False)]
 
 
 def test_button_source_nutzt_router():
@@ -191,9 +195,10 @@ def test_tasten_test_meldet_taste_gpio_und_aktion(tmp_path):
 def test_menue_quer_zwei_spalten_alle_knoepfe_gross():
     zones = pages.page_zones(pages.UiView(MENU))
     boxes = [box for action, box in zones if action != "back"]
-    assert len(boxes) == 8 and all(b.h >= 60 and b.x + b.w <= 480 and b.y + b.h <= 320 for b in boxes)
+    assert len(boxes) == 9 and all(b.h >= 60 and b.x + b.w <= 480 and b.y + b.h <= 320 for b in boxes)
     assert pages.menu_actions() == ["open:favs", "open:sound", "open:net", "open:settings",
-                                    "open:callback", "open:friends", pages.SHUTDOWN_ACTION, "open:main"]   # 0.2.1.439
+                                    "open:callback", "open:friends", pages.NET_SWITCH_ACTION,
+                                    pages.SHUTDOWN_ACTION, "open:main"]   # 0.2.1.445: 3 × 3 mit DMR/YSF
 
 
 def test_app_kennt_drehen_und_tasten_test():

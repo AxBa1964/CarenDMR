@@ -24,7 +24,9 @@ _log = logging.getLogger("carendmr.portable")
 
 PHOTO_MAX_BYTES = 500_000          # QRZ-Bilder meist 50–300 KB; DigiFunk erlaubt 2 MB
 PHOTO_W, PHOTO_H = 120, 150        # Platz links auf der QSO-Seite
-_thumbs: dict[str, object] = {}    # Rufzeichen → verkleinertes PIL-Bild (für render)
+BIG_W, BIG_H = 262, 274            # Bild groß (antippen, 0.2.1.445) – pages.QSO_BIG
+BIG_PREFIX = "big:"
+_thumbs: dict[str, object] = {}    # Rufzeichen (bzw. „big:“ + Rufzeichen) → PIL-Bild (für render)
 _thumb_lock = threading.Lock()
 
 
@@ -85,6 +87,7 @@ class PortableQso:
         self._run_async = run_async
         self._info = info
         self.partner: QsoPartner | None = None
+        self.big = False                    # Bild groß (antippen wechselt, 0.2.1.445)
         self._configured: tuple[float, bool] | None = None
 
     # ------------------------------------------------------------ Abfrage
@@ -124,12 +127,41 @@ class PortableQso:
 
     def start(self, partner: QsoPartner) -> None:
         self.partner = partner
+        self.big = False
         _log.info("QSO-Maske: %s", partner.callsign)
         if self.configured() and not partner.callsign.isdigit():
             self.info.profile(partner.callsign)            # Abfrage im Hintergrund starten
 
     def stop(self) -> None:
         self.partner = None
+        self.big = False
+
+    def toggle_big(self) -> bool:
+        """Bild groß ↔ klein (nur wenn ein Bild da ist). Kein neuer Abruf: die Bytes sind schon geladen."""
+        if self.big:
+            self.big = False
+            return False
+        partner = self.partner
+        if partner is None or self.photo_key() in ("off", "none", "loading"):
+            return False
+        key = BIG_PREFIX + partner.callsign
+        if thumbnail(key) is None:
+            try:
+                data = self.info.photo(partner.callsign)
+                image = make_thumbnail(data, BIG_W, BIG_H) if data else None
+            except Exception as error:
+                _log.info("QRZ-Bild groß %s: %s", partner.callsign, error)
+                image = None
+            if image is None:
+                return False
+            with _thumb_lock:
+                _thumbs[key] = image
+        self.big = True
+        return True
+
+    def big_key(self) -> str:
+        partner = self.partner
+        return BIG_PREFIX + partner.callsign if self.big and partner is not None else ""
 
     def forget_worked(self) -> None:
         try:

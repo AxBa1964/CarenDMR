@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.1.445 – Portable: Tasten kurz/lang/zusammen, Aufnahme, YSF, großes QSO-Bild
+
+- Axel 26.12. („Dann jetzt alle die Punkte jetzt umsetzen“).
+- **Tasten:** neu `carendmr/portable/keymap.py` (`KeyGestures`: kurz beim Loslassen, lang ab 0,8 s,
+  zusammen innerhalb 0,4 s). Startbelegung siehe Anleitung Abschnitt 22; fest bleiben Lautstärke,
+  Blättern, OK kurz/doppelt, PTT. `KeyAssignment` mit Ansichten und `key_binding`/`set_key` fürs Studio,
+  gespeichert unter `key_gestures` in `portable.local.json`. `KeyRouter` wertet die Gesten selbst aus.
+- **Aufnahme:** neu `carendmr/portable/recording.py` (`PortableRecording` auf Basis des
+  DigiFunk-`RoundRecorder`): beide Seiten, Marken, SD-Schutz (1 GB frei zum Start, Ende bei 500 MB,
+  Ordner ≤ 2 GB), REC in der Kopfzeile, Knopf in der QSO-Maske.
+- **YSF:** neu `carendmr/portable/ysf_pages.py` (`PortableYsf`): Reflektor suchen, Raum wählen,
+  verbinden (wechselt bei Bedarf ins YSF-Netz). Menü „Zu YSF/Zu DMR“, Netz-Schild antippen, YSF-Menü mit
+  Reflektor/Raum, Favoriten zeigen Räume, QSO-Maske mit YSF-Rufzeichen.
+- **Großes Bild:** QSO-Bild antippen = groß, nochmal = klein (`PortableQso.toggle_big`).
+- Box unverändert. Test `tests/test_portable_aufnahme_ysf_tasten_021445.py`.
+
 ## 0.2.1.444 – Studio: angemeldet bleiben, Kennwort fürs Portable
 
 - Axel 26.12.: am Portable nach jedem Neustart ein neuer Code. Ursache: Anmeldungen lebten nur im

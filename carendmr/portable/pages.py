@@ -52,8 +52,15 @@ QSO_END_ACTION = "do:qso_end"
 QSO_PHOTO = (PAD + 2, 40, 120, 150)                     # x, y, w, h des Bildes
 QSO_LABEL_X, QSO_VALUE_X, QSO_LINE_H = PAD + 134, PAD + 232, 25
 CALLIN = "callin"                                       # Ruf-Hinweis: „… ruft dich privat“ Ja/Nein (0.2.1.443)
+# 0.2.1.445: YSF (Reflektor suchen, Raum wählen), Netz wechseln, Aufnahme, großes QSO-Bild
+YSF_HOSTS, YSF_ROOMS = "ysfhosts", "ysfrooms"
+YSF_SEARCH, YSF_ROOM = "ysfrefl", "ysfroom"             # Menü: öffnet Tastatur bzw. Raumliste
+NET_SWITCH_ACTION = "do:netswitch"
+REC_ACTION = "do:rec"
+QSO_PHOTO_ACTION = "do:qso_photo"
+QSO_BIG = (PAD, HEADER_H + GAP, 262, 320 - HEADER_H - GAP - PAD)   # Bild groß (x, y, w, h)
 SETTING_PAGES = (SOUND, OPERATION, KEYS, MIC, STATION_SET)   # Zeilen mit − + bzw. einem Knopf
-LIST_PAGES = (FAVS, HEARD, WIFI, WIFI_SCAN, FRIENDS, BLOCKS, PICK)   # Liste mit Auf/Ab rechts
+LIST_PAGES = (FAVS, HEARD, WIFI, WIFI_SCAN, FRIENDS, BLOCKS, PICK, YSF_HOSTS, YSF_ROOMS)   # Liste mit Auf/Ab rechts
 INFO_PAGES = (NET, SYSTEM, WIFI_PROFILE, WIFI_KIND, LTE, STATION, FRIEND, STUDIO, CALLIN)   # Zeilen oben, Knöpfe darunter
 NEW_ACTION = "do:new"                   # „Neu“ rechts neben Funkfreunde/Sperrliste
 TITLES = {MENU: "Menü", FAVS: "Favoriten", ENTRY: "TG eingeben", HEARD: "Zuletzt gehört",
@@ -62,7 +69,8 @@ TITLES = {MENU: "Menü", FAVS: "Favoriten", ENTRY: "TG eingeben", HEARD: "Zuletz
           KEYBOARD: "Kennwort", LTE: "LTE und Internet", TOUCHCAL: "Touch kalibrieren", OPERATION: "Betrieb", KEYS: "Tasten F1-F4",
           MIC: "Mikrofon", STATION_SET: "Station", FRIENDS: "Funkfreunde", BLOCKS: "Sperrliste", PICK: "Rückruf an",
           STATION: "Station", FRIEND: "Funkfreund", CALLIN: "Anruf",
-          STUDIO: "Studio (Browser)", STUDIO_QR: "Studio koppeln", QSO: "QSO"}
+          STUDIO: "Studio (Browser)", STUDIO_QR: "Studio koppeln", QSO: "QSO",
+          YSF_HOSTS: "YSF-Reflektor", YSF_ROOMS: "YSF-Raum"}
 # 0.2.1.432 (Axel 26.12.2026): Klang und Verbindung stehen direkt im Menü, „TG eingeben“ und
 # „Zuletzt gehört“ nur noch auf der Funkseite (waren doppelt). In den Einstellungen bleibt der Rest.
 SETTINGS_ITEMS = ((SYSTEM, "System"), (OPERATION, "Betrieb"), (MIC, "Mikrofon"), (STATION_SET, "Station"),
@@ -70,11 +78,15 @@ SETTINGS_ITEMS = ((SYSTEM, "System"), (OPERATION, "Betrieb"), (MIC, "Mikrofon"),
 PARENT = {MENU: MAIN, SETTINGS: MENU, TOUCHCAL: SETTINGS, SOUND: MENU, NET: MENU, SYSTEM: SETTINGS, ENTRY: MAIN, HEARD: MAIN,
           WIFI: NET, WIFI_SCAN: WIFI, WIFI_PROFILE: WIFI, KEYBOARD: WIFI_SCAN, WIFI_KIND: WIFI_SCAN, LTE: NET, OPERATION: SETTINGS, KEYS: SETTINGS,
           MIC: SETTINGS, STATION_SET: SETTINGS, FRIENDS: MENU, BLOCKS: STATION_SET, PICK: MENU, STATION: HEARD,
-          FRIEND: FRIENDS, STUDIO: SETTINGS, STUDIO_QR: STUDIO, QSO: MAIN, CALLIN: MAIN}
+          FRIEND: FRIENDS, STUDIO: SETTINGS, STUDIO_QR: STUDIO, QSO: MAIN, CALLIN: MAIN,
+          YSF_HOSTS: MENU, YSF_ROOMS: MENU}
 MENU_ITEMS = ((FAVS, "Favoriten"), (SOUND, "Klang"), (NET, "Verbindung"),
               (SETTINGS, "Einstellungen"), (CALLBACK, "Rückruf"), (FRIENDS, "Funkfreunde"), (MAIN, "Zurück"))
 PAGE_NAMES = {ENTRY: "TG eingeben", HEARD: "Zuletzt gehört"}       # nur noch auf der Funkseite
-PAGE_LABELS = {**PAGE_NAMES, **dict(MENU_ITEMS), **dict(SETTINGS_ITEMS), MENU: "Zurück", WIFI: "WLAN ...", LTE: "LTE ..."}
+# Im YSF-Betrieb statt Rückruf/Funkfreunde (nur DMR): Reflektor suchen und Raum wählen (0.2.1.445)
+YSF_MENU_SWAP = {CALLBACK: YSF_SEARCH, FRIENDS: YSF_ROOM}
+PAGE_LABELS = {**PAGE_NAMES, **dict(MENU_ITEMS), **dict(SETTINGS_ITEMS), MENU: "Zurück", WIFI: "WLAN ...", LTE: "LTE ...",
+               YSF_SEARCH: "Reflektor", YSF_ROOM: "Raum"}
 WIFI_SCAN_ACTION = "do:wifi_scan"       # dritter Knopf in der Spalte rechts der WLAN-Listen
 WIFI_ON_ACTION = "do:wifi_on"           # „WLAN einschalten“ bei „Nur LTE“ (0.2.1.431)
 WIFI_ON_BOX = Box(PAD, HEADER_H + GAP + 70, INNER_W - 84 - GAP, 70, GREEN)
@@ -165,6 +177,11 @@ class UiView:
     qr: tuple = ()                   # Studio koppeln: QR-Code als Zeilen aus „1“/„0“ (0.2.1.440)
     photo: str = ""                  # QSO: Rufzeichen mit fertigem Bild, „loading“, „none“, „off“
     note: str = ""                   # QSO: Ergebnis der letzten Aktion („QSO … geloggt“)
+    setting_rows: tuple = ()         # Einstellungszeilen, wenn sie wechseln (Tasten: Ansicht, 0.2.1.445)
+    rec: str = ""                    # laufende Aufnahme „12:34“ (rot in der Kopfzeile, 0.2.1.445)
+    rec_confirm: bool = False        # REC einmal getippt – nochmal = Aufnahme beenden
+    photo_big: bool = False          # QSO: Bild groß (antippen = klein, 0.2.1.445)
+    ysf: bool = False                # Menü: YSF aktiv (Reflektor/Raum statt Rückruf/Funkfreunde)
 
 
 def _grid(keys_rows, top: int, bottom: int, left: int = PAD, width: int = INNER_W):
@@ -178,9 +195,13 @@ def _grid(keys_rows, top: int, bottom: int, left: int = PAD, width: int = INNER_
     return result
 
 
-def menu_actions() -> list[str]:
-    """Menüknöpfe in Lesereihenfolge (F1–F4 wählen die ersten vier, 0.2.1.413)."""
-    keys = [f"open:{page}" for page, _ in MENU_ITEMS]
+def menu_actions(ysf: bool = False) -> list[str]:
+    """Menüknöpfe in Lesereihenfolge (F1–F4 wählen die ersten vier, 0.2.1.413).
+
+    Seit 0.2.1.445: „DMR/YSF“ (Netz wechseln) vor „Ausschalten“; im YSF-Betrieb Reflektor und
+    Raum statt Rückruf und Funkfreunde."""
+    keys = [f"open:{YSF_MENU_SWAP.get(page, page) if ysf else page}" for page, _ in MENU_ITEMS]
+    keys.insert(len(keys) - 1, NET_SWITCH_ACTION)
     keys.insert(len(keys) - 1, SHUTDOWN_ACTION)       # vor „Zurück“
     return keys
 
@@ -271,9 +292,9 @@ def setting_row_h(count: int) -> int:
     return min(SETTING_ROW_H, room // max(1, count))
 
 
-def setting_zones(page: str = SOUND) -> list[tuple[str, Box]]:
+def setting_zones(page: str = SOUND, rows: tuple | None = None) -> list[tuple[str, Box]]:
     """Einstellungszeilen: bei Mikrofon/Lautstärke − und +, sonst ein Knopf über den Rest."""
-    ROWS = page_rows(page)
+    ROWS = rows or page_rows(page)
     result = []
     left = PAD + SETTING_LABEL_W
     rest = WIDTH - PAD - left
@@ -295,8 +316,9 @@ def page_zones(view: UiView) -> list[tuple[str, Box]]:
         return [("back", BACK_HIT)]
     zones: list[tuple[str, Box]] = [("back", BACK_ZONE)]
     if view.page == MENU:
-        keys = menu_actions()
-        rows = [keys[i:i + MENU_COLUMNS] for i in range(0, len(keys), MENU_COLUMNS)]
+        keys = menu_actions(view.ysf)
+        columns = 3 if len(keys) > 8 else MENU_COLUMNS         # 0.2.1.445: 9 Knöpfe → 3 × 3
+        rows = [keys[i:i + columns] for i in range(0, len(keys), columns)]
         zones += [(key, box) for key, box in _grid(rows, LIST_Y, HEIGHT - PAD)]
     elif view.page in LIST_PAGES:
         if view.wifi_off:
@@ -318,11 +340,15 @@ def page_zones(view: UiView) -> list[tuple[str, Box]]:
         rows = [keys[i:i + MENU_COLUMNS] for i in range(0, len(keys), MENU_COLUMNS)]
         zones += [(key, box) for key, box in _grid(rows, LIST_Y, HEIGHT - PAD)]
     elif view.page in SETTING_PAGES:
-        zones += setting_zones(view.page)
+        zones += setting_zones(view.page, view.setting_rows or None)
     elif view.page in INFO_PAGES:
         zones += button_zones(view)
     elif view.page == QSO:
-        zones += qso_button_zones(view)
+        if view.photo_big:
+            zones.append((QSO_PHOTO_ACTION, Box(*QSO_BIG, PANEL)))
+        else:
+            zones.append((QSO_PHOTO_ACTION, Box(*QSO_PHOTO, PANEL)))
+            zones += qso_button_zones(view)
     elif view.page == ENTRY:
         zones += [(key if key in KEY_LABELS else f"digit:{key}", box)
                   for key, box in _grid(KEYPAD, LIST_Y + ENTRY_FIELD_H + GAP, HEIGHT - PAD)]
@@ -453,6 +479,8 @@ def page_layout(view: UiView, clock: str = "") -> list:
         title = view.title or TITLES.get(view.page, "")
         ops.append(Text(PAD + 12 * len(title) + 14, 11, view.message[:30 - len(title)], 13, MUTED_TEXT, False))
     ops.append(Text(BACK_ZONE.x - 8, 8, clock, 16, MUTED_TEXT, False, "ra"))
+    if view.rec:
+        ops += rec_ops(view, REC_BOX)
     zones = page_zones(view)
     for action, box in zones:
         if action == "back":
@@ -461,11 +489,13 @@ def page_layout(view: UiView, clock: str = "") -> list:
         elif action.startswith("open:"):
             label = PAGE_LABELS[action.split(":", 1)[1]]
             ops.append(Box(box.x, box.y, box.w, box.h, PANEL))
-            ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, label, 24, TEXT, True, "mm"))
+            size = 20 if box.w < 200 else 24
+            ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, label, size, TEXT, True, "mm"))
         elif action == SHUTDOWN_ACTION:
             ops.append(Box(box.x, box.y, box.w, box.h, RED))
             label = "Nochmal = aus" if view.confirm_shutdown else "Ausschalten"
-            ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, label, 24, TEXT, True, "mm"))
+            ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, label, 20 if box.w < 200 else 24,
+                            TEXT, True, "mm"))
         elif action == NEW_ACTION:
             ops.append(Box(box.x, box.y, box.w, box.h, BLUE))
             ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, "Neu", 18, TEXT, True, "mm"))
@@ -477,12 +507,15 @@ def page_layout(view: UiView, clock: str = "") -> list:
             ops.append(Box(box.x, box.y, box.w, box.h, GREEN if action == "kb:ok" else PANEL))
             ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, keyboard_label(action, view.kb_mode),
                             20, TEXT, True, "mm"))
+        elif action == QSO_PHOTO_ACTION:
+            continue                            # das Bild selbst ist das Feld (qso_info_ops)
         elif action.startswith("do:"):
             button = next((b for b in view.buttons if b[0] == action), (action, "", False))
             label, on = button[1], button[2]
             current = len(button) > 3 and bool(button[3])          # gewählter Modus (0.2.1.424)
-            color = GREEN if current else RED if action in ("do:reboot", "do:wifi_remove", "do:fr_remove") \
-                else BLUE if action == QSO_END_ACTION else PANEL
+            color = RED if current and action == REC_ACTION else GREEN if current \
+                else RED if action in ("do:reboot", "do:wifi_remove", "do:fr_remove") \
+                else BLUE if action in (QSO_END_ACTION, NET_SWITCH_ACTION) else PANEL
             ops.append(Box(box.x, box.y, box.w, box.h, color))
             ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, label, 20,
                             TEXT if on else MUTED_TEXT, True, "mm"))
@@ -524,7 +557,8 @@ def page_layout(view: UiView, clock: str = "") -> list:
     elif view.page in LIST_PAGES and not view.rows:
         text = {FAVS: "Keine Favoriten", HEARD: "Noch niemand gehört", WIFI: "Kein Netz gespeichert",
                 WIFI_SCAN: "Noch kein Netz gefunden", FRIENDS: "Noch keine Funkfreunde",
-                BLOCKS: "Niemand gesperrt", PICK: "Nichts gefunden"}[view.page]
+                BLOCKS: "Niemand gesperrt", PICK: "Nichts gefunden", YSF_HOSTS: "Nichts gefunden",
+                YSF_ROOMS: "Keine Räume"}[view.page]
         ops.append(Text(PAD + LIST_W // 2, LIST_Y + 60, text, 20, MUTED_TEXT, False, "mm"))
     if view.page == KEYBOARD:
         ops.append(Box(PAD, LIST_Y, INNER_W, KB_FIELD_H, PANEL))
@@ -539,7 +573,7 @@ def page_layout(view: UiView, clock: str = "") -> list:
     if view.page == QSO:
         ops += qso_info_ops(view)
     if view.page in SETTING_PAGES:
-        rows = page_rows(view.page)
+        rows = view.setting_rows or page_rows(view.page)
         row_h = setting_row_h(len(rows))
         for index, (_key, label, _kind) in enumerate(rows):
             y = LIST_Y + index * (row_h + GAP)
@@ -554,10 +588,48 @@ def page_layout(view: UiView, clock: str = "") -> list:
     return ops
 
 
+REC_BOX = Box(BACK_ZONE.x - 8 - 52 - 80, 4, 76, HEADER_H - 8, RED)    # „REC 12:34“ auf den Seiten
+
+
+def rec_ops(view: UiView, box: Box) -> list:
+    """Laufende Aufnahme: rotes Feld „REC 12:34“ (zweimal antippen = beenden)."""
+    label = "Stopp?" if view.rec_confirm else f"REC {view.rec}"
+    return [Box(box.x, box.y, box.w, box.h, RED),
+            Text(box.x + box.w // 2, box.y + box.h // 2, label, 13, TEXT, True, "mm")]
+
+
+def qso_big_ops(view: UiView) -> list:
+    """Bild groß links, rechts Rufzeichen und Name, darunter der Hinweis (0.2.1.445)."""
+    from .render import Photo
+
+    x, y, w, h = QSO_BIG
+    ops: list = [Box(x, y, w, h, PANEL)]
+    if view.photo.startswith("big:"):
+        ops.append(Photo(x, y, w, h, view.photo))
+    else:
+        ops.append(Text(x + w // 2, y + h // 2, "kein Bild", 18, MUTED_TEXT, False, "mm"))
+    values = dict(view.lines)
+    left = x + w + 2 * GAP
+    call = view.title.replace("QSO mit ", "")
+    ops.append(Text(left, y + 6, call[:10], 24, TEXT, True))
+    name = str(values.get("Name", "") or "")
+    for index, part in enumerate((name[:16], name[16:32])):
+        if part and part != "-":
+            ops.append(Text(left, y + 44 + index * 22, part, 16, TEXT, True))
+    qth = str(values.get("QTH", "") or "")
+    if qth and qth != "-":
+        ops.append(Text(left, y + 96, qth[:16], 15, MUTED_TEXT, False))
+    ops.append(Text(left, y + h - 40, "Bild antippen", 14, MUTED_TEXT, False))
+    ops.append(Text(left, y + h - 20, "= wieder klein", 14, MUTED_TEXT, False))
+    return ops
+
+
 def qso_info_ops(view: UiView) -> list:
     """Bild links (``render`` setzt es an ``QSO_PHOTO``), Angaben rechts daneben."""
     from .render import Photo
 
+    if view.photo_big:
+        return qso_big_ops(view)
     x, y, w, h = QSO_PHOTO
     ops: list = [Box(x, y, w, h, PANEL)]
     if view.photo in ("", "off", "none", "loading"):

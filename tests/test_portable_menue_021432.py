@@ -23,7 +23,8 @@ def _labels(view):
 
 def test_menue_neu():
     assert pages.menu_actions() == ["open:favs", "open:sound", "open:net", "open:settings",
-                                    "open:callback", "open:friends", pages.SHUTDOWN_ACTION, "open:main"]   # 0.2.1.439
+                                    "open:callback", "open:friends", pages.NET_SWITCH_ACTION,
+                                    pages.SHUTDOWN_ACTION, "open:main"]   # 0.2.1.445: DMR/YSF
     labels = _labels(pages.UiView(MENU))
     for text in ("Favoriten", "Klang", "Verbindung", "Einstellungen", "Ausschalten", "Zurück"):
         assert text in labels

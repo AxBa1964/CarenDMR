@@ -39,7 +39,10 @@ DEFAULT_KEY_GPIOS = {"F1": 5, "F2": 6, "F3": 12, "F4": 13, "PLUS": 19, "MINUS": 
 # menu: Menü auf/zurück; none: nichts.
 KEY_ACTIONS = ("fav1", "fav2", "fav3", "fav4", "louder", "quieter", "mute", "ptt",
                "prev", "next", "menu", "none",
-               "favs", "heard", "entry", "settings")      # Seiten öffnen (0.2.1.426, Tasten F1–F4)
+               "favs", "heard", "entry", "settings",      # Seiten öffnen (0.2.1.426, Tasten F1–F4)
+               # 0.2.1.444: weitere Funktionen für F1–F4 kurz (wie lang/zusammen, ``keymap.FUNCTIONS``)
+               "agc", "record", "qso", "recall", "net", "reflector", "room", "friends", "sound",
+               "announce", "screen", "night")
 DEFAULT_KEY_ACTIONS = {"F1": "fav1", "F2": "fav2", "F3": "fav3", "F4": "fav4",
                        "PLUS": "louder", "MINUS": "quieter", "LEFT": "prev", "OK": "menu",
                        "RIGHT": "next"}
@@ -106,6 +109,7 @@ class PortableConfig:
     rotation: int = DEFAULT_ROTATION   # Querbild um 90° oder 270° aufs Display drehen (0.2.1.413)
     key_gpios: dict = field(default_factory=lambda: dict(DEFAULT_KEY_GPIOS))
     key_actions: dict = field(default_factory=lambda: dict(DEFAULT_KEY_ACTIONS))
+    key_gestures: dict = field(default_factory=dict)     # lang/zusammen (0.2.1.444, ``keymap``)
     tones: str = "leise"            # Töne beim Senden/Verbinden: leise, laut, aus (0.2.1.419)
 
     @property
@@ -170,7 +174,8 @@ def load_portable_config(project_root: Path) -> PortableConfig:
                           announcements=announcements, announce_level=announce_level,
                           rotation=rotation, tones=tones,
                           key_gpios=_key_gpios(data.get("key_gpios"), ptt),
-                          key_actions=_key_actions(data.get("key_actions")))
+                          key_actions=_key_actions(data.get("key_actions")),
+                          key_gestures=_key_gestures(data.get("key_gestures")))
 
 
 def _key_gpios(raw, ptt: int) -> dict:
@@ -203,6 +208,12 @@ def _key_actions(raw) -> dict:
             else:
                 _log.warning("key_actions %s=%s unbekannt – %s gilt", name, action, result[name])
     return result
+
+
+def _key_gestures(raw) -> dict:
+    from .keymap import clean_gestures
+
+    return clean_gestures(raw)
 
 
 def set_rotation(project_root: Path, rotation: int | None = None) -> int:

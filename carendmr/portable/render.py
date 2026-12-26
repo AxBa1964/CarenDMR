@@ -75,6 +75,10 @@ class Photo:
 
 
 QSO_ZONE = Box(WIDTH - PAD - 84, BAND_Y + 6, 78, BAND_H - 12, GREEN)   # „QSO“ im grünen Band
+# Netz-Schild links oben: antippen = DMR/YSF wechseln (0.2.1.445); REC = laufende Aufnahme
+NET_ZONE = Box(PAD, 4, 50, HEADER_H - 8, BLUE)
+NET_HIT = Box(0, 0, PAD + 56, HEADER_H + 6, BLUE)
+REC_ZONE = Box(WIDTH - PAD - 70 - 226, 4, 76, HEADER_H - 8, RED)
 QSO_GREEN = (20, 90, 40)
 
 
@@ -148,7 +152,7 @@ LINK_COLORS = {"green": GREEN, "yellow": (240, 192, 64), "red": RED, "grey": MUT
 
 def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT,
            browse: tuple | None = None, internet: str = "", friend: str = "",
-           link: tuple[str, str] | None = None) -> list:
+           link: tuple[str, str] | None = None, rec: str = "", rec_confirm: bool = False) -> list:
     """Liste aus Box/Text in Zeichenreihenfolge.
 
     ``browse`` = (Talkgroup, Name) des gerade geblätterten Favoriten oder None.
@@ -171,7 +175,12 @@ def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT,
     if internet:
         ops.append(Text(menu.x - 62, 10, internet, 13, INTERNET_COLORS.get(internet, MUTED_TEXT), True, "ra"))
     ops.append(Text(menu.x - 124, 11, short_version(), 12, MUTED_TEXT, False, "ra"))   # 0.2.1.434
-    if link is not None:                                  # Verbindungsampel (0.2.1.439)
+    if rec:                                               # laufende Aufnahme (0.2.1.445)
+        r = REC_ZONE
+        ops.append(Box(r.x, r.y, r.w, r.h, RED))
+        ops.append(Text(r.x + r.w // 2, r.y + r.h // 2, "Stopp?" if rec_confirm else f"REC {rec}",
+                        13, TEXT, True, "mm"))
+    elif link is not None:                                # Verbindungsampel (0.2.1.439)
         color, text = link
         ops.append(Box(menu.x - 222, 12, 10, 10, LINK_COLORS.get(color, MUTED_TEXT)))
         if text:
@@ -195,7 +204,8 @@ def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT,
     if browse is not None and not status.transmitting:
         tg, name = browse
         ops.append(Box(PAD, BAND_Y, INNER_W, BAND_H, BLUE))
-        title = f"Blättern: TG {tg}" + (f" {name}" if name else "")
+        prefix = "YSF" if status.network == "YSF" else "TG"
+        title = f"Blättern: {prefix} {tg}" + (f" {name}" if name else "")
         ops.append(Text(PAD + 6, BAND_Y + 3, title[:34], 22, TEXT, True))
         ops.append(Text(PAD + 6, BAND_Y + 33, "OK = verbinden · ◀ ▶ weiter · nach 8 s zurück"
                         .replace("◀", "<").replace("▶", ">"), 14, TEXT))
@@ -260,6 +270,7 @@ def render_image(status, width: int = WIDTH, height: int = HEIGHT):
     browse = None
     internet = ""
     friend, link, night = "", None, False
+    rec, rec_confirm = "", False
     if isinstance(status, tuple):
         status, view = status
         if (getattr(view, "dark", False) and view.page != "notice"
@@ -272,9 +283,11 @@ def render_image(status, width: int = WIDTH, height: int = HEIGHT):
         browse = view.browse
         internet = view.internet
         friend, link = getattr(view, "friend", ""), getattr(view, "link", None)
+        rec, rec_confirm = getattr(view, "rec", ""), bool(getattr(view, "rec_confirm", False))
         night = bool(getattr(view, "night", False)) and view.page != "notice"
     if ops is None:
-        ops = layout(status, browse=browse, internet=internet, friend=friend, link=link)
+        ops = layout(status, browse=browse, internet=internet, friend=friend, link=link, rec=rec,
+                     rec_confirm=rec_confirm)
     image = Image.new("RGB", (WIDTH, HEIGHT), BACKGROUND)
     draw = ImageDraw.Draw(image)
     for op in ops:

@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM, DigiFunkPortable)
 
-Quelle für den Projektstand von CarenDMR. Stand: 26.12.2026, Version 0.2.1.444.
+Quelle für den Projektstand von CarenDMR. Stand: 26.12.2026, Version 0.2.1.445.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -118,8 +118,12 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 - [ ] **Pi-Test 0.2.1.443 (Axel): Ruf-Hinweis** – auf einer TG hören, eine zweite Station ruft deine DMR-ID
       privat → Seite „Anruf“, Doppelpiep, Ansage (Ansagen nicht „aus“); Ja ruft zurück, Nein/30 s → Funkseite
       (Abschnitt 21). Ungeprüft: kommt der Privatruf an, wenn du zuletzt an einem anderen Gerät gesendet hast?
+- [ ] **Pi-Test 0.2.1.445 (Axel):** Tasten (F lang speichert, OK lang Aufnahme, + und − zusammen AGC, ◀ und ▶
+      zusammen DMR/YSF), Einstellungen → Tasten mit Ansichten; Aufnahme (REC oben, Datei in `Mitschnitte`, beide
+      Seiten hörbar?); YSF: Reflektor suchen, Raum wählen, Senden/Empfang; QSO-Bild groß (Abschnitt 22).
+      Studio-Seiten für Tasten/Aufnahmen/YSF folgen im Studio-Thread.
 - [ ] **Später (Axel 26.12., „wirklich hinten“):** Beleuchtung wirklich abschalten (Treiber prüfen).
-      Nicht fürs Portable: Runden, Spektrum, Mitschnitte, Sprachassistent, Web-Verwaltung,
+      Nicht fürs Portable: Runden, Spektrum, Sprachassistent, Web-Verwaltung,
       Bluetooth (UART gehört dem LTE).
 - [ ] **Pi-Test 0.2.1.419 (Nutzer):** neue Bedienung – ◀/▶ blättern, OK verbindet (8 s), unten „TG eingeben“
       und „Zuletzt gehört“, Menü mit Einstellungen (Mikrofon, Lautstärke, AGC, Töne, Ansagen) und

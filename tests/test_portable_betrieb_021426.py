@@ -151,12 +151,15 @@ def test_tasten_frei_belegen_und_seiten_oeffnen(tmp_path):
     assert load_portable_config(tmp_path).key_actions["F1"] == "heard"
     ui._open(MAIN)
     router.feed("key:F1", True, 0.0)
+    router.feed("key:F1", False, 0.1)                # 0.2.1.445: kurz wirkt beim Loslassen
     assert ui.page == HEARD
     ui._open(MAIN)
     router.feed("key:F2", True, 0.0)
+    router.feed("key:F2", False, 0.1)                # 0.2.1.445: kurz wirkt beim Loslassen
     assert ui.page == ENTRY
     ui._open(SETTINGS)
     router.feed("key:F1", True, 0.0)                # im Menü wählt F1 weiter die erste Kachel
+    router.feed("key:F1", False, 0.1)                # 0.2.1.445: kurz wirkt beim Loslassen
     assert ui.page == pages.SYSTEM
 
 

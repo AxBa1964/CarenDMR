@@ -659,3 +659,48 @@ Privatruf zur Station; gesendet wird erst mit PTT. Gesperrte Stationen fragen ni
 Den Ruf bringt BrandMeister über die eigene Verbindung – kein Last-Heard-Feed, also keine
 Zusatzdaten über LTE. Ein Ruf auf einer Sprechgruppe („DK7EE von DL1ABC“ auf TG 262) lässt sich nicht
 erkennen: Die Daten sagen nicht, wen er meint, und das Gerät hört nur eine TG.
+
+## 22. Tasten kurz, lang, zusammen · Aufnahme · YSF · großes Bild (0.2.1.445)
+
+### Tasten
+
+Jede Taste kennt **kurz** (wirkt beim Loslassen), **lang** (0,8 s halten) und **zusammen** (zwei Tasten
+innerhalb von 0,4 s drücken). Fest und nicht umbelegbar: + / − (Lautstärke), ◀ / ▶ kurz (blättern),
+OK kurz (Menü/bestätigen), OK zweimal (Funkseite), PTT.
+
+| Geste | Startbelegung |
+|---|---|
+| F1–F4 kurz | Platz 1–4 |
+| F1–F4 lang | aktuelle TG dort speichern |
+| OK lang | Aufnahme ein/aus |
+| ◀ lang | Zuletzt gehört |
+| ▶ lang | Favoriten |
+| + und − zusammen | AGC an/aus |
+| ◀ und ▶ zusammen | DMR/YSF wechseln |
+| F1 und F4 zusammen | QSO-Maske |
+| F2 und F3 zusammen | nichts |
+
+Umbelegen: Einstellungen → Tasten, oben „Ansicht“ wechselt zwischen „kurz“, „F lang“, „OK/◀/▶ lang“ und
+„zusammen“. Gespeichert in `config/portable.local.json` unter `key_gestures`.
+
+### Aufnahme
+
+Start: QSO-Maske → „Aufnahme“ oder OK lang. Oben steht rot **REC mm:ss**; zweimal antippen beendet.
+Aufgenommen werden beide Seiten (Gegenstationen und die eigene Aussendung, gesperrte Stationen nicht),
+Pausen über 1 s gekürzt, WAV 8 kHz mono mit Marken-Datei (`.txt`, für Audacity) im Ordner
+`Mitschnitte`. Etwa 58 MB pro Stunde Dauerbetrieb, höchstens 4 Stunden je Aufnahme.
+Schutz der SD-Karte: Start nur mit mindestens 1 GB frei, Ende bei 500 MB Rest, Ordner höchstens 2 GB.
+Gelöscht wird nie automatisch. Neustart und Ausschalten schließen die Datei sauber ab.
+
+### YSF (C4FM)
+
+Wechsel DMR ↔ YSF: Menü → „Zu YSF“/„Zu DMR“, Tipp auf das Netz-Schild oben links oder ◀ und ▶ zusammen.
+Im YSF-Menü stehen „Reflektor“ (suchen nach Nummer oder Name, dann Raum wählen) und „Raum“ (Räume des
+aktuellen Reflektors). Gewählte Reflektor/Raum-Paare landen in den YSF-Favoriten (eigene Liste,
+vorbelegt 26200 Deutschland und Echo). QSO-Maske, Aufnahme und Logbuch gehen auch dort; Privatruf
+nicht. Solange YSF läuft, ist das Gerät bei BrandMeister abgemeldet: Ruf-Hinweis und Funkfreunde ruhen.
+
+### Großes Bild
+
+In der QSO-Maske das Bild antippen: es wird groß (262 × 274), noch einmal antippen macht es klein.
+Kein zusätzlicher Datenverkehr, das Bild ist schon geladen.

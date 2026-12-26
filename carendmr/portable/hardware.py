@@ -31,15 +31,23 @@ KEY_PREFIX = "key:"
 
 class KeyRouter:
     """Verteilt GPIO-Ereignisse: PTT an den Box-Controller, die 9 Tasten über ihre
-    Aktion (``key_actions``) an die Oberfläche (``PortableUi.key``).
+    Belegung an die Oberfläche (``PortableUi.key`` bzw. ``PortableUi.function``).
 
-    Die Oberfläche entsteht erst mit der Anzeige; bis dahin gehen Controller-Aktionen
-    (Plätze, Lautstärke, PTT) direkt an den Controller."""
+    Seit 0.2.1.444 (Axel 26.12.2026) erkennt ``keymap.KeyGestures`` kurz, lang und zusammen:
+    kurz wirkt beim Loslassen als Druck der Aktion aus ``key_actions`` (wie bisher), lang und
+    zusammen lösen die Funktion aus ``key_gestures`` aus. Die Oberfläche entsteht erst mit der
+    Anzeige; bis dahin gehen kurze Drücke (Plätze, Lautstärke) direkt an den Controller."""
 
-    def __init__(self, config: PortableConfig) -> None:
+    def __init__(self, config: PortableConfig, clock: Callable[[], float] = time.monotonic) -> None:
+        from .keymap import KeyGestures, clean_gestures
+
         self._actions = dict(config.key_actions)
+        self._gestures = clean_gestures(config.key_gestures)
         self.feed_controller: Callable[[str, bool, float], None] | None = None
         self.ui = None
+        self._clock = clock
+        self._ticker = None
+        self.keys = KeyGestures(self._short, self._long, self._combo, lambda: self._gestures)
 
     def feed(self, name: str, pressed: bool, now: float) -> None:
         if not name.startswith(KEY_PREFIX):
@@ -47,23 +55,76 @@ class KeyRouter:
                 self.feed_controller(name, pressed, now)
             return
         key_name = name[len(KEY_PREFIX):]
+        _log.info("Taste %s %s", key_name, "gedrückt" if pressed else "los")
+        if self.ui is not None and pressed:
+            wake = getattr(self.ui, "wake_key", None)
+            if callable(wake) and wake():       # Display war aus: dieser Druck weckt nur
+                self._swallow = key_name
+                return
+        if not pressed and getattr(self, "_swallow", None) == key_name:
+            self._swallow = None
+            return
+        if pressed:
+            self.keys.press(key_name, now)
+        else:
+            self.keys.release(key_name, now)
+
+    def tick(self, now: float | None = None) -> None:
+        self.keys.tick(self._clock() if now is None else now)
+
+    def start(self) -> None:
+        """Lange Drücke zeitgenau erkennen (Hintergrund, alle 50 ms)."""
+        if self._ticker is not None:
+            return
+        import threading
+
+        def loop() -> None:
+            while True:
+                time.sleep(0.05)
+                try:
+                    self.tick()
+                except Exception as error:      # Tasten dürfen nie ausfallen
+                    _log.warning("Tasten: %s", error)
+        self._ticker = threading.Thread(target=loop, name="portable-tasten", daemon=True)
+        self._ticker.start()
+
+    # ------------------------------------------------------------ Gesten
+    def _short(self, key_name: str) -> None:
         action = self._actions.get(key_name, "none")
         # Außerhalb der Betriebsseite wählen F1–F4 immer die ersten vier Knöpfe/Zeilen,
         # auch wenn sie frei belegt sind (0.2.1.426).
         page = getattr(self.ui, "page", "main")
         if page != "main" and key_name in ("F1", "F2", "F3", "F4"):
             action = f"fav{key_name[1]}"
-        _log.info("Taste %s (%s) %s", key_name, action, "gedrückt" if pressed else "los")
+        _log.info("Taste %s kurz: %s", key_name, action)
         if action == "none":
             return
         if self.ui is not None:
-            self.ui.key(action, pressed)
+            self.ui.key(action, True)
+            self.ui.key(action, False)
             return
         from .ui import CONTROLLER_KEYS
 
         key = CONTROLLER_KEYS.get(action)
         if key is not None and self.feed_controller is not None:
-            self.feed_controller(key, pressed, now)
+            now = self._clock()
+            self.feed_controller(key, True, now)
+            self.feed_controller(key, False, now)
+
+    def _long(self, key_name: str) -> None:
+        from .keymap import LONG_SUFFIX
+
+        function = self._gestures.get(key_name + LONG_SUFFIX, "none")
+        _log.info("Taste %s lang: %s", key_name, function)
+        slot = int(key_name[1]) if key_name in ("F1", "F2", "F3", "F4") else 0
+        if self.ui is not None:
+            self.ui.function(function, slot=slot)
+
+    def _combo(self, name: str) -> None:
+        function = self._gestures.get(name, "none")
+        _log.info("Tasten %s zusammen: %s", name, function)
+        if self.ui is not None:
+            self.ui.function(function)
 
 
 def gpio_map(config: PortableConfig) -> dict[str, int]:
@@ -110,7 +171,7 @@ def _portable_wifi():
 def make_status_display(config: PortableConfig, setting: AnnounceSetting | None = None,
                         router: KeyRouter | None = None, tones: ToneSetting | None = None,
                         exit_request=None, operation_settings=None, rx_boost=None,
-                        extras=None, stations=None, studio=None):
+                        extras=None, stations=None, studio=None, recording=None):
     """Anzeige 480 × 320 (quer, gedreht um ``config.rotation``) plus Touch (gleiche Signatur wie die Box).
 
     ``studio`` (``studio.PortableStudio``, 0.2.1.440): DigiFunk Studio im Browser, wird hier an die
@@ -185,6 +246,13 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
 
         qso = PortableQso(project_root, history=lambda: _history(actions),        # QSO-Maske (0.2.1.441)
                           locator=stations.locator if stations is not None else None)
+        from .ysf_pages import PortableYsf
+
+        ysf = PortableYsf(project_root, actions)                                  # YSF-Seiten (0.2.1.445)
+        if recording is not None:
+            recording.who = lambda: _recording_who(actions)
+            if stations is not None:
+                recording.blocked = stations.speaker_blocked
         ui = None
         if controller is not None:
             install_save_current(actions)
@@ -212,14 +280,18 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
                             operation_settings=operation_settings,
                             keys=keys,
                             touch_cal=calibrator,
-                            studio=studio)
+                            studio=studio,
+                            recording=recording,
+                            ysf=ysf)
             if router is not None:
                 router.ui = ui
+                router.start()
             if studio is not None:
                 try:
                     studio.attach(actions, internet=internet, connection=connection, lte=lte, system=system,
                                   wifi=wifi, sound=sound_settings, operation=operation_settings, keys=keys,
                                   stations=stations)
+                    studio.recording, studio.ysf = recording, ysf     # für die Studio-Seiten (0.2.1.445)
                 except Exception as error:          # das Studio darf den Funk nie stören
                     _log.warning("Studio nicht angebunden: %s", error)
 
@@ -240,6 +312,11 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
                         stations.qrz_result()
                     except Exception as error:
                         _log.debug("Stationen: %s", error)
+                if recording is not None:
+                    try:
+                        recording.tick()            # SD-Karte schützen (0.2.1.445)
+                    except Exception as error:
+                        _log.debug("Aufnahme: %s", error)
                 if link is not None:
                     try:
                         from carendmr.digifunk.link_quality import short_text
@@ -271,6 +348,8 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
             touch.start()
 
         def stop(message: str = "") -> None:
+            if recording is not None:
+                recording.stop("Aufnahme beim Beenden gespeichert")   # Datei sauber abschließen
             internet.close()
             if stations is not None:
                 stations.stop()
@@ -293,8 +372,23 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
     return start
 
 
+def _recording_who(actions) -> tuple[str, int]:
+    """(Station, TG/Reflektor) der gerade sprechenden Gegenstation für die Textmarken der Aufnahme."""
+    operation = getattr(actions, "operation", None)
+    talkgroup = int(getattr(operation, "talkgroup", 0) or 0)
+    if str(getattr(actions, "network", "dmr")) == "ysf":
+        talker = getattr(operation, "current_talker", None)
+        return (str(talker() or "") if callable(talker) else ""), talkgroup
+    call = operation.current_call() if operation is not None else None
+    if call is None:
+        return "", talkgroup
+    contact = getattr(call, "contact", None)
+    callsign = (getattr(contact, "callsign", "") or "").strip() if contact is not None else ""
+    return callsign or str(getattr(call, "source_id", "") or ""), int(getattr(call, "talkgroup", talkgroup) or 0)
+
+
 def make_on_started(project_root: Path, tones: ToneSetting, operation_settings, rx_boost=None,
-                    extras=None, stations=None):
+                    extras=None, stations=None, recording=None):
     """Verbindungstöne wie bisher, dazu Vorwarnung vor Sendezeitende und Serverwechsel (0.2.1.426)."""
     connection_tones = make_connection_tones(tones)
 
@@ -310,6 +404,12 @@ def make_on_started(project_root: Path, tones: ToneSetting, operation_settings, 
                                  blocked=stations.speaker_blocked if stations is not None else None)
             except Exception as error:
                 _log.warning("Empfang extra nicht angebunden: %s", error)
+        if mixer is not None and recording is not None:
+            core = getattr(operation, "_core", None)
+            try:                                            # Aufnahme beider Seiten (0.2.1.445)
+                recording.install(mixer, getattr(core, "audio_send_service", None))
+            except Exception as error:
+                _log.warning("Aufnahme nicht angebunden: %s", error)
         if mixer is not None and extras is not None:
             from .audio_levels import install_speech_level
 
@@ -404,14 +504,18 @@ def portable_hardware(project_root: Path, config: PortableConfig | None = None,
     from .studio import PortableStudio
 
     studio = PortableStudio(project_root)              # DigiFunk Studio im Browser (0.2.1.440)
+    from .recording import PortableRecording
+
+    recording = PortableRecording(project_root)        # Aufnahme (0.2.1.445)
     return BoxHardware(
         button_source=make_button_source(config, router=router),
         vibration=no_vibration,
         voice=make_voice_factory(setting, extras),  # Ansagen schaltbar (Vorgabe aus), eigene Lautstärke
         status_display=make_status_display(config, setting, router, tones, exit_request,
-                                           operation_settings, rx_boost, extras, stations, studio),
+                                           operation_settings, rx_boost, extras, stations, studio,
+                                           recording),
         on_started=make_on_started(project_root, tones, operation_settings, rx_boost, extras,
-                                   stations),       # Töne, Vorwarnung, Klang, Rauschfilter
+                                   stations, recording),   # Töne, Vorwarnung, Klang, Rauschfilter, Aufnahme
         tone_gain=tones.gain,                       # PTT-/Quittungstöne leise/laut/aus (0.2.1.419)
         remote_maintenance=False,   # keine Fernwartung (Tailscale) im ersten Schritt
         self_update=False,          # Update-Weg der Box (box-stabil) gilt hier nicht
