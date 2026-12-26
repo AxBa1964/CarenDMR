@@ -670,6 +670,8 @@ TEXTS: dict[str, dict[str, str]] = {
     "watch.edit": {"de": "Ändern …", "en": "Edit …"},
     "watch.edit_title": {"de": "Rufzeichen oder DMR-ID ändern", "en": "Edit callsign or DMR ID"},
     "watch.changed": {"de": "{old} geändert in {station}.", "en": "{old} changed to {station}."},
+    "private.hit": {"de": "{station} ruft dich privat. Antworten?", "en": "{station} is calling you privately. Answer?"},
+    "private.go": {"de": "Antworten: {station}", "en": "Answer: {station}"},
     "watch.go": {"de": "Hinwechseln: TG {tg}", "en": "Go to TG {tg}"},
     "watch.search": {"de": "Suchen …", "en": "Search …"},
     "watch.station": {"de": "Beobachten", "en": "Watch"},

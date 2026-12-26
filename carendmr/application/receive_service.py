@@ -62,6 +62,7 @@ class ReceiveService:
         # Verbindungswächter im Empfang (0.2.1.212): None = aus (Desktop wie bisher).
         self._link_timeout_seconds: float | None = None
         self._call_activity_observer = None
+        self._incoming_private_observer = None
         self._audio_debug_dir_provider = None
         self._output_factory = None
         self._persistent_client: BrandMeisterClient | None = None
@@ -77,6 +78,11 @@ class ReceiveService:
 
     def set_call_activity_observer(self, callback) -> None:
         self._call_activity_observer = callback
+
+    def set_incoming_private_observer(self, callback) -> None:
+        """Ruf-Hinweis (0.2.1.442): ``callback(source_id, stream_id)`` bei einem Privatruf an die
+        eigene DMR-ID, während eine TG empfangen wird. Ohne Beobachter bleibt alles wie bisher."""
+        self._incoming_private_observer = callback
 
     def set_decoded_pcm_callback(self, callback) -> None:
         self._decoded_pcm_callback = callback
@@ -358,6 +364,11 @@ class ReceiveService:
             statistics=statistics,
         )
 
+    def _on_incoming_private(self, source_id: int, stream_id: int | None) -> None:
+        observer = self._incoming_private_observer
+        if observer is not None:
+            observer(source_id, stream_id)
+
     def _on_call_activity(self, activity: LiveCallActivity) -> None:
         if self._call_activity_observer is not None:
             self._call_activity_observer(activity)
@@ -424,6 +435,9 @@ class ReceiveService:
                 audio_debug_dir=(self._audio_debug_dir_provider if self._audio_debug_dir_provider is not None else (self.project_root / "logs" / "audio_lab")) if self._audio_debug_enabled else None,
                 decoder_factory=lambda: Md380DynarmicReceiveVocoder(self.project_root),
             )
+            if use_persistent_session or self._incoming_private_observer is not None:
+                # Weiterleitung statt fester Übergabe: ein später gesetzter Beobachter gilt sofort.
+                listen_kwargs["incoming_private_callback"] = self._on_incoming_private
             if self._output_factory is not None:
                 listen_kwargs["output_factory"] = self._output_factory
             if self._link_timeout_seconds is not None:

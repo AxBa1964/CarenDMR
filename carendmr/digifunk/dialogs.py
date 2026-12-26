@@ -390,8 +390,13 @@ class ConfirmDialog(FocusDialog):
         self.no_button.setFocus()
 
     @classmethod
-    def ask(cls, parent: QWidget | None, language: str, question: str) -> bool:
-        return cls(parent, language, question).exec() == QDialog.DialogCode.Accepted
+    def ask(cls, parent: QWidget | None, language: str, question: str,
+            timeout_seconds: float | None = None) -> bool:
+        """Ja/Nein; mit ``timeout_seconds`` gilt Schweigen nach der Zeit als Nein (0.2.1.442)."""
+        dialog = cls(parent, language, question)
+        if timeout_seconds:
+            QTimer.singleShot(int(float(timeout_seconds) * 1000), dialog.reject)
+        return dialog.exec() == QDialog.DialogCode.Accepted
 
 
 class StationDialog(FocusDialog):

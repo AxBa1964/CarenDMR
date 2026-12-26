@@ -45,7 +45,7 @@ from .pages import (
     ANNOUNCE_ACTION, ENTRY, FAVS, HEARD, INFO_PAGES, KEYBOARD, LIST_PAGES, MAIN, MAX_DIGITS,
     MAX_PASSWORD, MENU, NET, PARENT, ROWS_PER_PAGE, SETTINGS, SHUTDOWN_ACTION, SOUND, SYSTEM, WIFI,
     WIFI_KIND, WIFI_PROFILE, WIFI_SCAN, WIFI_SCAN_ACTION, LTE, OPERATION, KEYS, SETTING_PAGES, Row, UiView,
-    BLOCKS, CALLBACK, FRIEND, FRIENDS, MIC, NEW_ACTION, PICK, STATION, STATION_SET,
+    BLOCKS, CALLBACK, CALLIN, FRIEND, FRIENDS, MIC, NEW_ACTION, PICK, STATION, STATION_SET,
 )
 from carendmr.box.keypad.controller import FAV, LOUDER, POWER, PTT, QUIETER
 
@@ -241,10 +241,26 @@ class PortableUi:
         notice = self.notice()
         if notice:
             return UiView(pages.NOTICE, notice=notice)
+        self._private_tick()
         view = self._view()
         if self._night():
             view = dataclasses.replace(view, night=True)
         return view
+
+    def _private_tick(self) -> None:
+        """Ruf-Hinweis (0.2.1.442): neue Frage → Seite „Anruf“; abgelaufen → zurück zur Funkseite."""
+        st = self._stations
+        if st is None or getattr(st, "private_calls", None) is None:
+            return
+        try:
+            st.tick_private()
+            if st.take_new_private() and self.page != pages.TOUCHCAL:
+                self._open(CALLIN)
+                self.note_activity()            # Display an
+            elif self.page == CALLIN and st.current_private() is None:
+                self._open(MAIN)
+        except Exception as error:
+            _log.debug("Ruf-Hinweis: %s", error)
 
     def _night(self) -> bool:
         is_night = getattr(self._operation_settings, "is_night", None)
@@ -292,6 +308,8 @@ class PortableUi:
                 return self._station_view(announce)
             if self.page == FRIEND:
                 return self._friend_view(announce)
+            if self.page == CALLIN:
+                return self._callin_view(announce)
             if self.page == pages.TOUCHCAL:
                 cal = self._touch_cal
                 if cal is None:
@@ -385,6 +403,15 @@ class PortableUi:
                    ("do:fr_call", "Rückruf", True),
                    ("do:fr_remove", "Nochmal = löschen" if confirm else "Löschen", True))
         return UiView(FRIEND, announce=announce, lines=lines, buttons=buttons, message=st.message)
+
+    def _callin_view(self, announce: bool) -> UiView:
+        st = self._stations
+        call = st.current_private() if st is not None else None
+        if call is None:
+            return UiView(CALLIN, announce=announce, lines=(("Anruf", "vorbei"),))
+        lines = (("Station", call.station()), ("Ruf", "privat an dich"), ("Antworten?", "Ja oder Nein"))
+        buttons = (("do:pc_yes", "Ja, antworten", True), ("do:pc_no", "Nein", True))
+        return UiView(CALLIN, announce=announce, lines=lines, buttons=buttons)
 
     def _station_open(self, key: str) -> None:
         """Seite Station: Standort/Schlüssel → Tastatur, Funkfreunde/Sperrliste → Liste."""
@@ -825,6 +852,13 @@ class PortableUi:
         elif action == NEW_ACTION:
             if self.page in (FRIENDS, BLOCKS):
                 self._keyboard_for("friend" if self.page == FRIENDS else "block")
+        elif action in ("do:pc_yes", "do:pc_no") and self._stations is not None:
+            yes, st = action == "do:pc_yes", self._stations
+            self._open(MAIN)
+            if yes:
+                self._run(lambda: (self._unmute(), st.answer_private(True)))
+            else:
+                st.answer_private(False)
         elif action.startswith("do:st_") or action.startswith("do:fr_"):
             self._station_action(action)
         elif action == WIFI_SCAN_ACTION:

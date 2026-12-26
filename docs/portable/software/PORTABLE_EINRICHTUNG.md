@@ -607,3 +607,15 @@ Runden, Spektrum, Aufnahmen, Ausguck.
 **Sicherung (0.2.1.441):** Ordner `Pakete/` im Datenordner, jede Nacht eine Sicherung nach
 `Pakete/Automatisch/` (die letzten 7). Gerätesicherung = Gruppen, FAV 1–4, Einstellungen und Tasten,
 Mikrofon, Funkfreunde, Sperrliste – ohne Station und QRZ-Schlüssel. Pakete vom DigiFunk laden nur die Gruppen.
+
+## 20. Ruf-Hinweis: Privatruf an dich (0.2.1.442)
+
+Ruft dich jemand **privat** an deiner DMR-ID, während du eine TG hörst, wechselt das Display auf die
+Seite „Anruf“: Station, „privat an dich“, Knöpfe **Ja, antworten** (oder F1) und **Nein** (oder F2).
+Dazu der Doppelpiep und, wenn Ansagen auf „wesentlich“ oder „alles“ stehen, die Ansage
+„DL1ABC ruft dich privat. Antworten?“. Nach 30 Sekunden ohne Antwort gilt Nein. Ja schaltet auf
+Privatruf zur Station; gesendet wird erst mit PTT. Gesperrte Stationen fragen nicht.
+
+Den Ruf bringt BrandMeister über die eigene Verbindung – kein Last-Heard-Feed, also keine
+Zusatzdaten über LTE. Ein Ruf auf einer Sprechgruppe („DK7EE von DL1ABC“ auf TG 262) lässt sich nicht
+erkennen: Die Daten sagen nicht, wen er meint, und das Gerät hört nur eine TG.

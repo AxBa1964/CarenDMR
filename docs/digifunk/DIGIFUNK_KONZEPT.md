@@ -656,6 +656,10 @@ Entscheidung 04.12.2026 zur Ersteinrichtung: **eigene Bildschirmtastatur** in Di
 - ✔ A5 Zeitschlitz, Gruppe/Privat, Papagei 9990 privat wie am Desktop.
 - ✔ A6 Aufnahmen von Empfang und Sendung auf Tastendruck, 7 Tage aufheben,
      herunterladbar (Web, Stufe 2).
+- ✔ A7 Ruf-Hinweis (Axel 26.12.2026, 0.2.1.442, auch DigiFunkPortable): Privatruf an die eigene DMR-ID,
+     während eine TG läuft → Ansage und Frage „DL1ABC ruft dich privat. Antworten?“, Ja = Privatruf zurück.
+     Ein Ruf auf einer Sprechgruppe trägt nicht, wen er meint (Rufzeichen nur gesprochen, Gerät hört nur
+     eine TG) – nicht erkennbar; Entscheidung Axel: nur Privatruf. Kein Feed, keine Zusatzdaten.
 
 ### B. Bedienung
 - ✔ B1 Drei Eingabewege (Touch, Tastatur, Bedienfeld), eine Bedienlogik.

@@ -47,16 +47,17 @@ FRIENDS, BLOCKS, PICK = "friends", "blocks", "pick"
 STATION, FRIEND = "station", "friend"
 STUDIO, STUDIO_QR = "studio", "studioqr"                # DigiFunk Studio im Browser (0.2.1.440)
 CALLBACK = "callback"                                   # öffnet die Tastatur für das Rufzeichen
+CALLIN = "callin"                                       # Ruf-Hinweis: „… ruft dich privat“ Ja/Nein (0.2.1.442)
 SETTING_PAGES = (SOUND, OPERATION, KEYS, MIC, STATION_SET)   # Zeilen mit − + bzw. einem Knopf
 LIST_PAGES = (FAVS, HEARD, WIFI, WIFI_SCAN, FRIENDS, BLOCKS, PICK)   # Liste mit Auf/Ab rechts
-INFO_PAGES = (NET, SYSTEM, WIFI_PROFILE, WIFI_KIND, LTE, STATION, FRIEND, STUDIO)   # Zeilen oben, Knöpfe darunter
+INFO_PAGES = (NET, SYSTEM, WIFI_PROFILE, WIFI_KIND, LTE, STATION, FRIEND, STUDIO, CALLIN)   # Zeilen oben, Knöpfe darunter
 NEW_ACTION = "do:new"                   # „Neu“ rechts neben Funkfreunde/Sperrliste
 TITLES = {MENU: "Menü", FAVS: "Favoriten", ENTRY: "TG eingeben", HEARD: "Zuletzt gehört",
           SETTINGS: "Einstellungen", SOUND: "Klang", NET: "Verbindung", SYSTEM: "System",
           WIFI: "WLAN", WIFI_SCAN: "WLAN suchen", WIFI_PROFILE: "WLAN-Netz", WIFI_KIND: "Netz speichern als",
           KEYBOARD: "Kennwort", LTE: "LTE und Internet", TOUCHCAL: "Touch kalibrieren", OPERATION: "Betrieb", KEYS: "Tasten F1-F4",
           MIC: "Mikrofon", STATION_SET: "Station", FRIENDS: "Funkfreunde", BLOCKS: "Sperrliste", PICK: "Rückruf an",
-          STATION: "Station", FRIEND: "Funkfreund",
+          STATION: "Station", FRIEND: "Funkfreund", CALLIN: "Anruf",
           STUDIO: "Studio (Browser)", STUDIO_QR: "Studio koppeln"}
 # 0.2.1.432 (Axel 26.12.2026): Klang und Verbindung stehen direkt im Menü, „TG eingeben“ und
 # „Zuletzt gehört“ nur noch auf der Funkseite (waren doppelt). In den Einstellungen bleibt der Rest.
@@ -65,7 +66,7 @@ SETTINGS_ITEMS = ((SYSTEM, "System"), (OPERATION, "Betrieb"), (MIC, "Mikrofon"),
 PARENT = {MENU: MAIN, SETTINGS: MENU, TOUCHCAL: SETTINGS, SOUND: MENU, NET: MENU, SYSTEM: SETTINGS, ENTRY: MAIN, HEARD: MAIN,
           WIFI: NET, WIFI_SCAN: WIFI, WIFI_PROFILE: WIFI, KEYBOARD: WIFI_SCAN, WIFI_KIND: WIFI_SCAN, LTE: NET, OPERATION: SETTINGS, KEYS: SETTINGS,
           MIC: SETTINGS, STATION_SET: SETTINGS, FRIENDS: MENU, BLOCKS: STATION_SET, PICK: MENU, STATION: HEARD,
-          FRIEND: FRIENDS, STUDIO: SETTINGS, STUDIO_QR: STUDIO}
+          FRIEND: FRIENDS, STUDIO: SETTINGS, STUDIO_QR: STUDIO, CALLIN: MAIN}
 MENU_ITEMS = ((FAVS, "Favoriten"), (SOUND, "Klang"), (NET, "Verbindung"),
               (SETTINGS, "Einstellungen"), (CALLBACK, "Rückruf"), (FRIENDS, "Funkfreunde"), (MAIN, "Zurück"))
 PAGE_NAMES = {ENTRY: "TG eingeben", HEARD: "Zuletzt gehört"}       # nur noch auf der Funkseite

@@ -11,6 +11,8 @@ unverändert mitbenutzt (alle Qt-frei, gleiche Dateien in ``config/``):
 - Rückruf ``digifunk.callback`` – Rufzeichen → DMR-ID aus den Kontaktdaten → Privatruf.
 - Logbuch ``digifunk.logbook.DigiLogbook`` – QSO loggen: ADIF-Datei ``data/digifunk_qsos.adi`` (für den
   späteren Export) und, wenn eingerichtet, QRZ.com (Schlüssel in ``config/qrz_logbook.local.json``).
+- Ruf-Hinweis ``digifunk.private_call`` (0.2.1.442): Privatruf an die eigene DMR-ID, während eine TG
+  läuft → Seite „Anruf“ mit Ja/Nein, bei Ja Privatruf zurück. Kommt über die eigene Verbindung, kein Feed.
 - Standort ``digifunk.position`` – Maidenhead-Locator an BrandMeister (gilt ab der nächsten Anmeldung).
 """
 from __future__ import annotations
@@ -30,6 +32,7 @@ FRIEND_LABELS = {"aus": "Aus", "wlan": "Nur WLAN", "immer": "Immer (~36 MB/h)"}
 DEFAULT_FRIEND_MODE = "wlan"
 FRIEND_NOTICE_SECONDS = 30.0            # so lange steht die Meldung auf der Funkseite
 FEED_MB_PER_HOUR = 36                   # gemessen 26.12.2026
+PRIVATE_OFFER_SECONDS = 30.0            # so lange steht die Frage „… ruft dich privat“
 
 
 def _operation(actions):
@@ -69,6 +72,10 @@ class PortableStations:
         self.message = ""                       # Ergebnis der letzten Aktion (Seite)
         self.notice: tuple[str, int, float] | None = None   # (Text, TG, bis) für die Funkseite
         self.on_friend: Callable[[object], None] | None = None   # Ton/Ansage bei einer Meldung
+        self.private_calls = None               # digifunk.private_call.IncomingPrivateCalls (0.2.1.442)
+        self.private_offer = None               # (PrivateCall, bis): Frage auf der Seite „Anruf“
+        self._private_new = False               # neue Frage → Anzeige öffnet die Seite einmal
+        self.on_private: Callable[[object], None] | None = None  # Ton/Ansage beim Privatruf
 
     def attach(self, actions) -> None:
         if self._actions is None:
@@ -225,6 +232,63 @@ class PortableStations:
                     self.on_friend(hit)
                 except Exception:
                     pass
+
+    # ----------------------------------------------------------- Ruf-Hinweis (0.2.1.442)
+    def install_private_calls(self, operation) -> bool:
+        """An den Empfang des Funkkerns hängen (``BoxOperation._core``). True bei Erfolg."""
+        from carendmr.digifunk.private_call import IncomingPrivateCalls
+
+        core = getattr(operation, "_core", None)
+        if core is None:
+            return False
+        contacts = getattr(getattr(core, "receive_service", None), "contacts", None)
+        lookup = (lambda dmr_id: getattr(contacts.lookup(dmr_id), "callsign", "")) if contacts is not None else None
+        calls = IncomingPrivateCalls(lookup)
+        if not calls.install(core):
+            return False
+        self.private_calls = calls
+        return True
+
+    def tick_private(self) -> None:
+        """Aus der Anzeige-Schleife (jedes Bild): neue Privatrufe abholen."""
+        calls = self.private_calls
+        if calls is None:
+            return
+        for call in calls.take():
+            if self.blocked(call.source_id, call.callsign):
+                continue
+            self.private_offer = (call, self._clock() + PRIVATE_OFFER_SECONDS)
+            self._private_new = True
+            _log.info("Ruf-Hinweis: %s ruft privat", call.station())
+            if self.on_private is not None:
+                try:
+                    self.on_private(call)
+                except Exception:
+                    pass
+
+    def current_private(self):
+        offer = self.private_offer
+        if offer is None:
+            return None
+        if self._clock() >= offer[1]:
+            self.private_offer = None
+            return None
+        return offer[0]
+
+    def take_new_private(self) -> bool:
+        """True genau einmal je neuer Frage (die Anzeige wechselt dann auf „Anruf“)."""
+        new, self._private_new = self._private_new, False
+        return new and self.current_private() is not None
+
+    def answer_private(self, yes: bool) -> None:
+        call = self.current_private()
+        self.private_offer = None
+        if call is None:
+            return
+        if yes:
+            self.call_private(call.source_id, call.station())
+        else:
+            _log.info("Ruf-Hinweis: %s nicht beantwortet", call.station())
 
     def current_notice(self) -> tuple[str, int] | None:
         notice = self.notice

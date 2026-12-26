@@ -22,7 +22,7 @@ from carendmr.vocoder.playout import DmrJitterBuffer
 
 from .client import BrandMeisterClient
 from .config import BrandMeisterConfig
-from .dmrd import DmrdFrameClass, parse_dmrd_packet
+from .dmrd import DmrdCallType, DmrdFrameClass, parse_dmrd_packet
 from .dynamic_subscription import activate_dynamic_talkgroup, validate_receive_target
 from .protocol import LoginState, is_master_pong
 
@@ -118,6 +118,7 @@ def listen_receive_only(
     target_call_type: str = "group",
     progress_callback: Callable[[LiveListenProgress], None] | None = None,
     call_activity_callback: Callable[[LiveCallActivity], None] | None = None,
+    incoming_private_callback: Callable[[int, int | None], None] | None = None,
     connected_callback: Callable[[], None] | None = None,
     progress_interval: float = DEFAULT_PROGRESS_INTERVAL_SECONDS,
     heartbeat_interval: float = DEFAULT_HEARTBEAT_INTERVAL_SECONDS,
@@ -192,6 +193,8 @@ def listen_receive_only(
     next_heartbeat = started_at + heartbeat_interval
     next_diagnostic_summary = started_at + DIAGNOSTIC_SUMMARY_INTERVAL_SECONDS
     rejected_tg = rejected_ts = rejected_call_type = rejected_frame = 0
+    own_ids = {int(v) for v in (config.dmr_id, getattr(config, "hotspot_id", 0)) if v}
+    reported_private_streams: list[int] = []
     headers = terminators = audio_writes = audio_samples = non_dmrd = pongs = 0
     first_datagram_marked = False
     first_target_dmrd_marked = False
@@ -404,6 +407,19 @@ def listen_receive_only(
                 # Gruppenruf: Ziel muss die eingestellte Talkgroup sein.
                 # Privatruf: Die Gegenstation antwortet an unsere eigene DMR-ID.
                 # Beispiel Parrot: TX 2632198 -> 9990, RX 9990 -> 2632198.
+                # Ruf-Hinweis (0.2.1.442): Privatruf an die eigene ID, während eine TG läuft.
+                # Ton wird nicht gespielt (Filter unten); gemeldet wird einmal je Durchgang.
+                if (incoming_private_callback is not None and target_call_type == "group"
+                        and packet.call_type is DmrdCallType.PRIVATE
+                        and packet.destination_id in own_ids
+                        and packet.source_id not in own_ids
+                        and packet.stream_id not in reported_private_streams):
+                    reported_private_streams.append(packet.stream_id)
+                    del reported_private_streams[:-8]
+                    try:
+                        incoming_private_callback(packet.source_id, packet.stream_id or None)
+                    except Exception as error:  # Hinweis darf den Empfang nie stören
+                        diagnostic_print(f"[DIAG][PRIVAT] Hinweis fehlgeschlagen: {error}", flush=True)
                 if target_call_type == "private":
                     target_matches = packet.destination_id == config.dmr_id
                     target_description = f"eigene DMR-ID {config.dmr_id}"

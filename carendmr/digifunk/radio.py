@@ -235,6 +235,7 @@ class DmrBackend:
         from carendmr.digifunk.rx_hub import RxHub
 
         self.rx_hub = RxHub()                               # Empfang verteilen, Sperrliste (0.2.1.257)
+        self.private_calls = None                           # Ruf-Hinweis: Privatruf an mich (0.2.1.442)
         if core is not None:
             from carendmr.digifunk import rx_output
             from carendmr.digifunk.menu_services import AudioControls
@@ -245,6 +246,12 @@ class DmrBackend:
                     self.rx_hub.callsign_lookup = lambda dmr_id: getattr(
                         contacts.lookup(dmr_id), "callsign", "")
                 rx_output.set_block_check(self.rx_hub.blocked_now)
+            from carendmr.digifunk.private_call import IncomingPrivateCalls
+
+            calls = IncomingPrivateCalls(lambda dmr_id: (self.rx_hub.callsign_lookup(dmr_id)
+                                                         if self.rx_hub.callsign_lookup is not None else ""))
+            if calls.install(core):
+                self.private_calls = calls
             self.audio = AudioControls(core, operation)   # Menüseite „Audio“ (0.2.1.221)
             self.logbook = make_logbook(core)               # Menüseite „Logbuch“ (0.2.1.240)
             self.recorder = make_recorder(core, self.rx_hub)  # Funkrunden aufzeichnen (0.2.1.248)
@@ -426,6 +433,16 @@ class DigiFunkRadio:
             return getter() if callable(getter) else None
         except Exception:
             return None
+
+    def take_private_calls(self) -> tuple:
+        """Ruf-Hinweis (0.2.1.442): neue Privatrufe an die eigene ID (nur DMR), sonst leer."""
+        calls = getattr(self._backends.get("dmr"), "private_calls", None)
+        if calls is None:
+            return ()
+        found = calls.take()
+        if self.blocklist is not None:
+            found = tuple(c for c in found if not self.blocklist.blocked(c.source_id, c.callsign))
+        return found if self.network == "dmr" else ()
 
     def logbook(self):
         """Logbuch des aktuellen Netzes (``DigiLogbook``) oder None."""

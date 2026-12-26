@@ -329,6 +329,21 @@ def make_on_started(project_root: Path, tones: ToneSetting, operation_settings, 
                         connected_tone(), TONE_RATE, stop=threading.Event(), block=True, gain=gain),
                         daemon=True).start()
                 stations.on_friend = friend_tone
+            # Ruf-Hinweis (0.2.1.442): Privatruf an die eigene ID → Ton, Ansage, Seite „Anruf“
+            try:
+                if stations.install_private_calls(operation):
+                    announcer = objects.get("announcer")
+
+                    def private_call(call) -> None:
+                        from carendmr.digifunk.private_call import question_text
+
+                        if mixer is not None:
+                            friend_tone(call)
+                        if announcer is not None:
+                            announcer.announce(question_text(call), interrupt=False)
+                    stations.on_private = private_call
+            except Exception as error:
+                _log.warning("Ruf-Hinweis nicht angebunden: %s", error)
         if getattr(operation_settings, "_actions", None) is None:
             operation_settings._actions = objects.get("actions")
         if operation is None:

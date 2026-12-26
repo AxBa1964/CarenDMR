@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.1.442 – Ruf-Hinweis: Privatruf an die eigene ID melden (DigiFunk und Portable)
+
+- Axel 26.12. (Punkt 5, „Punkte 1 bis 7 umsetzen“; Entscheidung „Nur Privatruf“): Ruft jemand die eigene
+  DMR-ID privat, während eine TG läuft, melden DigiFunk und DigiFunkPortable das mit Ansage und Ja/Nein;
+  Ja = Privatruf zurück (Rückweg „zurück“ wie beim Rückruf), nach 30 s gilt Nein.
+- Prüfung: Ein Gruppenruf trägt nicht, wen er meint, und über BrandMeister kommt nur ein Sprachstrom –
+  Rufe auf anderen TGs sind nicht erkennbar (auch nicht per Spracherkennung). Kein Last-Heard-Feed nötig.
+- Funkkern: `listen_receive_only(incoming_private_callback=…)` meldet Privatrufe an `dmr_id`/`hotspot_id`
+  im Gruppenbetrieb einmal je Strom (Ton weiter verworfen, eigenes Echo ausgenommen);
+  `ReceiveService.set_incoming_private_observer`. Ohne Beobachter unverändert (Box).
+- Neu `carendmr/digifunk/private_call.py` (Sammler, gleiche Station frühestens nach 60 s wieder).
+  DigiFunk: `report_private_calls` mit `ConfirmDialog.ask(…, timeout_seconds=30)`, beim Senden nur Meldung
+  mit Knopf „Antworten: …“. Portable: Seite „Anruf“ (Ja/Nein, F1/F2), Doppelpiep, Ansage als „wesentlich“.
+- Tests `tests/test_ruf_hinweis_021442.py`; Doku Konzept A7, `PORTABLE_EINRICHTUNG.md` Abschnitt 20.
+
 ## 0.2.1.441 – Studio am Portable: Sicherung, Tastenbild, Cockpit wie beim DigiFunk
 
 - Axel 26.12. (Punkte 6 und 7, „Punkte 1 bis 7 umsetzen“): **Sicherung** im Studio des Portable – Paket

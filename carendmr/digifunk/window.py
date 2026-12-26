@@ -285,6 +285,7 @@ class MenuDialog(FocusDialog):
         self.accept()
 
 
+PRIVATE_ASK_SECONDS = 30.0     # Ruf-Hinweis: so lange steht die Frage, dann gilt Nein (0.2.1.442)
 GO_BUTTON_HEIGHT = 40          # Knopf „Hinwechseln“ (0.2.1.273)
 
 
@@ -2621,6 +2622,49 @@ class DigiFunkWindow(QMainWindow):
             self.round_notice(text)
             self.offer_talkgroup(seen.talkgroup)
 
+    def report_private_calls(self) -> None:
+        """Ruf-Hinweis (Wunsch Axel 26.12.2026, 0.2.1.442): Privatruf an die eigene ID, während eine
+        TG läuft → ansagen und fragen „DL1ABC ruft dich privat. Antworten?“ (Ja/Nein, nach
+        ``PRIVATE_ASK_SECONDS`` gilt Nein). Ja = Privatruf zurück, „zurück“ führt zur TG.
+        Beim Senden keine Rückfrage, nur Meldung mit Knopf „Antworten“."""
+        if getattr(self, "_private_asking", False):
+            return
+        take = getattr(self.radio, "take_private_calls", None)
+        calls = take() if callable(take) else ()
+        if not calls:
+            return
+        call, lang = calls[-1], self.language
+        text = tr("private.hit", lang, station=call.station())
+        _log.info("Ruf-Hinweis: %s", text)
+        if self.speech is not None and self.settings.settings.voice_feedback != "display":
+            self.speech.say(text, lang)
+        if self.radio.status().transmitting:
+            self.show_message(text, seconds=PRIVATE_ASK_SECONDS)
+            self.offer_private(call)
+            return
+        self._private_asking = True
+        try:
+            yes = ConfirmDialog.ask(self, lang, text, timeout_seconds=PRIVATE_ASK_SECONDS)
+        finally:
+            self._private_asking = False
+        if yes:
+            self.answer_private(call)
+
+    def answer_private(self, call) -> None:
+        from carendmr.digifunk.pages import call_private_text
+
+        channel = self.radio.call_private(call.source_id, call.callsign)
+        self.show_message(call_private_text(self.radio, channel, self.language), seconds=10.0)
+
+    def offer_private(self, call) -> None:
+        """Knopf „Antworten: DL1ABC“ neben der Meldung (wie „Hinwechseln“)."""
+        self._offer_talkgroup = None
+        self._offer_private = call
+        label = tr("private.go", self.language, station=call.station())
+        self.go_button.setText(label)
+        self.go_button.setAccessibleName(label)
+        self.go_button.show()
+
     def listening_talkgroup(self) -> int:
         """TG, auf der man gerade zuhört (0 = keine Gruppe, YSF). Auch aus dem Feed-Thread gelesen:
         nur ein Blick auf den eingestellten Kanal, nichts wird verändert (0.2.1.344)."""
@@ -2640,12 +2684,14 @@ class DigiFunkWindow(QMainWindow):
             self.clear_offer()
             return
         self._offer_talkgroup = int(talkgroup)
+        self._offer_private = None
         self.go_button.setText(tr("watch.go", self.language, tg=talkgroup))
         self.go_button.setAccessibleName(tr("watch.go", self.language, tg=talkgroup))
         self.go_button.show()
 
     def clear_offer(self) -> None:
         self._offer_talkgroup = None
+        self._offer_private = None
         button = getattr(self, "go_button", None)     # vor dem Aufbau der Ansicht noch nicht da
         if button is not None:
             button.hide()
@@ -2655,7 +2701,11 @@ class DigiFunkWindow(QMainWindow):
         from carendmr.digifunk.pages import back_label
 
         talkgroup = self._offer_talkgroup
+        private = getattr(self, "_offer_private", None)
         self.clear_offer()
+        if private is not None:                 # Ruf-Hinweis: privat zurückrufen (0.2.1.442)
+            self.answer_private(private)
+            return
         if talkgroup is None:
             return
         self.radio.visit_talkgroup(talkgroup)
@@ -3062,6 +3112,7 @@ class DigiFunkWindow(QMainWindow):
         self.watch_connection()
         self.watch_feed()
         self.report_watch()
+        self.report_private_calls()
         self.run_guard(status)
         self.web_bridge.run_pending()
         self.publish_studio()

@@ -37,7 +37,8 @@ ANNOUNCE_LABELS = {"aus": "Aus", "wesentlich": "Wesentlich", "alles": "Alles"}
 # „Wesentlich“: Verbindung zur TG und Fehler. Alles andere (Lautstärke, Plätze, Blättern, wer spricht,
 # Ziffern der TG-Eingabe, AGC …) schweigt.
 _ESSENTIAL = ("bereit", "verbinde", "verbunden", "verbindung", "internet", "wlan", "brandmeister",
-              "server", "nicht möglich", "abgelehnt", "fehl", "gestört", "herunter")
+              "server", "nicht möglich", "abgelehnt", "fehl", "gestört", "herunter",
+              "ruft dich")      # Ruf-Hinweis (0.2.1.442)
 
 
 def is_essential(text: str) -> bool:

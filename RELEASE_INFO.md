@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.441
+# CarenDMR 0.2.1.442
+
+Ruf-Hinweis für DigiFunk und Portable: Ruft dich jemand privat an, während du eine TG hörst, kommt eine Ansage mit Ja/Nein; Ja ruft privat zurück.
+
+Aus 0.2.1.441:
 
 Studio am Portable: Sicherung (Pakete, nächtlich automatisch), Tastenbild der Front zum Belegen, Cockpit-Aufteilung wie beim DigiFunk.
 
