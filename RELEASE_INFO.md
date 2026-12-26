@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.432
+# CarenDMR 0.2.1.433
+
+DigiFunkPortable: Touch am Display kalibrieren (Einstellungen → Touch), größere Trefferflächen für Menü und Zurück.
+
+Aus 0.2.1.432:
 
 DigiFunkPortable: Menü mit Klang und Verbindung; TG eingeben und Zuletzt gehört nur noch auf der Funkseite.
 

@@ -40,7 +40,7 @@ from .pages import (
 )
 from carendmr.box.keypad.controller import FAV, LOUDER, POWER, PTT, QUIETER
 
-from .render import BROWSE_ZONE, MENU_ZONE, key_at
+from .render import BROWSE_ZONE, MENU_HIT, key_at
 
 BROWSE_SECONDS = 8.0          # so lange bleibt das Blättern ohne Tastendruck stehen
 CONFIRM_SECONDS = 4.0         # „Ausschalten“: zweites Tippen innerhalb dieser Zeit
@@ -82,7 +82,7 @@ class PortableUi:
                  run: Callable[[Callable[[], None]], None] | None = None,
                  announce=None, settings=None, internet: Callable[[], str] | None = None,
                  connection=None, system=None, wifi=None, lte=None,
-                 operation_settings=None, keys=None) -> None:
+                 operation_settings=None, keys=None, touch_cal=None) -> None:
         self._actions = actions
         self._announce = announce          # AnnounceSetting (Ansagen ein/aus) oder None
         self._settings = settings          # PortableSettings oder None
@@ -94,6 +94,7 @@ class PortableUi:
         self._lte = lte                    # lte.PortableLte (0.2.1.424)
         self._operation_settings = operation_settings   # Betrieb (0.2.1.426)
         self._keys = keys                  # Tasten F1–F4 frei belegen
+        self._touch_cal = touch_cal        # touch_calibration.TouchCalibrator (0.2.1.433)
         self._last_activity = clock()      # Display aus nach x Minuten
         self._wifi_uuid = ""               # gewähltes gespeichertes Netz
         self._wifi_target = ("", "psk")    # (SSID, Sicherheit) des neuen Netzes
@@ -199,6 +200,15 @@ class PortableUi:
                 return UiView(NET, announce=announce, lines=tuple(lines), buttons=buttons)
             if self.page == SYSTEM:
                 return self._system_view(announce)
+            if self.page == pages.TOUCHCAL:
+                cal = self._touch_cal
+                if cal is None:
+                    return UiView(pages.TOUCHCAL, calib=("points", 0, 5, None, "Touch nicht verfügbar", 0))
+                cal.tick()
+                from .touch_calibration import TARGETS
+
+                return UiView(pages.TOUCHCAL, calib=(cal.phase, len(cal.samples), len(TARGETS), cal.target(),
+                                                     cal.message, cal.seconds_left()))
             if self.page == LTE:
                 return self._lte_view(announce)
             if self.page == WIFI_PROFILE:
@@ -305,8 +315,8 @@ class PortableUi:
         if self._wake():
             return
         if self.page == MAIN:
-            if (MENU_ZONE.x <= x < MENU_ZONE.x + MENU_ZONE.w
-                    and MENU_ZONE.y <= y < MENU_ZONE.y + MENU_ZONE.h):
+            if (MENU_HIT.x <= x < MENU_HIT.x + MENU_HIT.w
+                    and MENU_HIT.y <= y < MENU_HIT.y + MENU_HIT.h):
                 self._open(MENU)
                 return
             if (BROWSE_ZONE.x <= x < BROWSE_ZONE.x + BROWSE_ZONE.w
@@ -325,6 +335,12 @@ class PortableUi:
                 self.release()
             self._held = key
             self._feed(key, True, self._clock())
+            return
+        if self.page == pages.TOUCHCAL and self._touch_cal is not None:
+            if self._touch_cal.phase == "done":
+                self._open(PARENT[pages.TOUCHCAL])
+            else:
+                self._touch_cal.press(x, y)
             return
         view = self.view()
         if view.toast:                          # erster Tipp blendet den Fehlerhinweis aus
@@ -432,6 +448,8 @@ class PortableUi:
 
     # ------------------------------------------------------------ Aktionen
     def _open(self, page: str) -> None:
+        if self._touch_cal is not None and self.page == pages.TOUCHCAL and page != pages.TOUCHCAL:
+            self._touch_cal.cancel()            # laufende Probe zurücknehmen
         with self._lock:
             self.page, self.offset, self.digits = page, 0, ""
             self._confirm_until = 0.0
@@ -440,6 +458,8 @@ class PortableUi:
             self._kb_message = ""
         if page == WIFI and self._wifi is not None:
             self._wifi.refresh()
+        if page == pages.TOUCHCAL and self._touch_cal is not None:
+            self._touch_cal.start()
 
     def _do(self, action: str) -> None:
         if action == "back":

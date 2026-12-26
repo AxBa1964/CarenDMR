@@ -36,17 +36,18 @@ WIFI, WIFI_SCAN, WIFI_PROFILE, WIFI_KIND, KEYBOARD = "wifi", "wifiscan", "wifipr
 LTE = "lte"                                             # Internet-Modus und LTE-Zustand (0.2.1.424)
 OPERATION, KEYS = "operation", "keys"                   # Betrieb, Tasten F1–F4 (0.2.1.426)
 NOTICE = "notice"                                       # Meldung beim Ausschalten/Neustart (0.2.1.430)
+TOUCHCAL = "touchcal"                                   # Touch kalibrieren (0.2.1.433)
 SETTING_PAGES = (SOUND, OPERATION, KEYS)                # Zeilen mit − + bzw. einem Knopf
 LIST_PAGES = (FAVS, HEARD, WIFI, WIFI_SCAN)             # Liste mit Auf/Ab rechts
 INFO_PAGES = (NET, SYSTEM, WIFI_PROFILE, WIFI_KIND, LTE)     # Zeilen oben, Knöpfe darunter
 TITLES = {MENU: "Menü", FAVS: "Favoriten", ENTRY: "TG eingeben", HEARD: "Zuletzt gehört",
           SETTINGS: "Einstellungen", SOUND: "Klang", NET: "Verbindung", SYSTEM: "System",
           WIFI: "WLAN", WIFI_SCAN: "WLAN suchen", WIFI_PROFILE: "WLAN-Netz", WIFI_KIND: "Netz speichern als",
-          KEYBOARD: "Kennwort", LTE: "LTE und Internet", OPERATION: "Betrieb", KEYS: "Tasten F1-F4"}
+          KEYBOARD: "Kennwort", LTE: "LTE und Internet", TOUCHCAL: "Touch kalibrieren", OPERATION: "Betrieb", KEYS: "Tasten F1-F4"}
 # 0.2.1.432 (Axel 26.12.2026): Klang und Verbindung stehen direkt im Menü, „TG eingeben“ und
 # „Zuletzt gehört“ nur noch auf der Funkseite (waren doppelt). In den Einstellungen bleibt der Rest.
-SETTINGS_ITEMS = ((SYSTEM, "System"), (OPERATION, "Betrieb"), (KEYS, "Tasten"))
-PARENT = {MENU: MAIN, SETTINGS: MENU, SOUND: MENU, NET: MENU, SYSTEM: SETTINGS, ENTRY: MAIN, HEARD: MAIN,
+SETTINGS_ITEMS = ((SYSTEM, "System"), (OPERATION, "Betrieb"), (KEYS, "Tasten"), (TOUCHCAL, "Touch"))
+PARENT = {MENU: MAIN, SETTINGS: MENU, TOUCHCAL: SETTINGS, SOUND: MENU, NET: MENU, SYSTEM: SETTINGS, ENTRY: MAIN, HEARD: MAIN,
           WIFI: NET, WIFI_SCAN: WIFI, WIFI_PROFILE: WIFI, KEYBOARD: WIFI_SCAN, WIFI_KIND: WIFI_SCAN, LTE: NET, OPERATION: SETTINGS, KEYS: SETTINGS}
 MENU_ITEMS = ((FAVS, "Favoriten"), (SOUND, "Klang"), (NET, "Verbindung"),
               (SETTINGS, "Einstellungen"), (MAIN, "Zurück"))
@@ -79,6 +80,8 @@ STEP_W = 70
 ROWS_PER_PAGE = 5                # quer 480 × 320 (0.2.1.413)
 MAX_DIGITS = 7
 BACK_ZONE = Box(WIDTH - PAD - 80, 3, 80, HEADER_H - 6, BLUE)
+# Trefferfläche von „Zurück“ größer als gezeichnet: ganze Kopfzeile rechts bis zum Inhalt (0.2.1.433)
+BACK_HIT = Box(WIDTH - PAD - 100, 0, 100 + PAD, HEADER_H + GAP, BLUE)
 LIST_Y = HEADER_H + GAP
 ROW_H = 46
 SCROLL_W = 84                    # Auf/Ab als Spalte rechts neben der Liste
@@ -131,6 +134,7 @@ class UiView:
     notice: str = ""                 # Seite NOTICE: Schlüssel aus NOTICES (0.2.1.430)
     wifi_off: bool = False           # WLAN-Seiten: Funk aus („Nur LTE“, 0.2.1.431)
     toast: str = ""                  # Fehlerhinweis vollständig unten auf der Seite
+    calib: tuple = ()                # Touch kalibrieren: (Phase, Schritt, Anzahl, Ziel, Meldung, Sekunden)
 
 
 def _grid(keys_rows, top: int, bottom: int, left: int = PAD, width: int = INNER_W):
@@ -222,8 +226,8 @@ def setting_zones(page: str = SOUND) -> list[tuple[str, Box]]:
 
 
 def page_zones(view: UiView) -> list[tuple[str, Box]]:
-    if view.page == NOTICE:
-        return []                       # Meldung beim Beenden: nichts mehr antippbar
+    if view.page in (NOTICE, TOUCHCAL):
+        return []                       # Meldung beim Beenden / Kalibrieren: eigene Behandlung
     zones: list[tuple[str, Box]] = [("back", BACK_ZONE)]
     if view.page == MENU:
         keys = menu_actions()
@@ -258,7 +262,10 @@ def announce_label(enabled: bool) -> str:
 
 
 def action_at(view: UiView, x: float, y: float) -> str | None:
-    for action, box in page_zones(view):
+    zones = page_zones(view)
+    if zones and zones[0][0] == "back" and BACK_HIT.x <= x and y < BACK_HIT.y + BACK_HIT.h:
+        return "back"                   # größere Trefferfläche oben rechts (0.2.1.433)
+    for action, box in zones:
         if box.x <= x < box.x + box.w and box.y <= y < box.y + box.h:
             return action
     return None
@@ -279,9 +286,40 @@ def notice_layout(kind: str) -> list:
     return ops
 
 
+def touchcal_layout(view: UiView) -> list:
+    """Kalibrierseite: Kreuz zum Antippen, Probe-Feld oder Ergebnis (0.2.1.433)."""
+    from .touch_calibration import PROBE_BOX
+
+    phase, step, total, target, message, seconds = view.calib or ("points", 0, 5, None, "", 0)
+    ops: list = [Box(0, 0, WIDTH, HEIGHT, BACKGROUND)]
+    if phase == "probe":
+        ops.append(Text(WIDTH // 2, 50, "Probe: das grüne Feld antippen", 20, TEXT, True, "mm"))
+        ops.append(Text(WIDTH // 2, 80, f"sonst alte Werte in {seconds} s", 16, MUTED_TEXT, True, "mm"))
+        ops.append(Box(PROBE_BOX.x, PROBE_BOX.y, PROBE_BOX.w, PROBE_BOX.h, GREEN))
+        ops.append(Text(WIDTH // 2, HEIGHT // 2, "Hier tippen", 24, TEXT, True, "mm"))
+        if message:
+            ops.append(Text(WIDTH // 2, HEIGHT - 50, message, 16, MUTED_TEXT, True, "mm"))
+        return ops
+    if phase == "done":
+        ops.append(Text(WIDTH // 2, HEIGHT // 2 - 30, "Touch kalibriert und gespeichert", 22, TEXT, True, "mm"))
+        ops.append(Text(WIDTH // 2, HEIGHT // 2 + 20, "Tippen oder OK = zurück", 18, MUTED_TEXT, True, "mm"))
+        return ops
+    ops.append(Text(WIDTH // 2, 115, f"Kreuz genau antippen ({step + 1}/{total})", 20, TEXT, True, "mm"))
+    ops.append(Text(WIDTH // 2, 225, message or "Taste OK = abbrechen", 16,
+                    RED if message else MUTED_TEXT, True, "mm"))
+    if target is not None:
+        x, y = target
+        ops.append(Box(x - 18, y - 1, 37, 3, RED))
+        ops.append(Box(x - 1, y - 18, 3, 37, RED))
+        ops.append(Box(x - 3, y - 3, 7, 7, TEXT))
+    return ops
+
+
 def page_layout(view: UiView, clock: str = "") -> list:
     if view.page == NOTICE:
         return notice_layout(view.notice)
+    if view.page == TOUCHCAL:
+        return touchcal_layout(view)
     ops: list = [Box(0, 0, WIDTH, HEIGHT, BACKGROUND), Box(0, 0, WIDTH, HEADER_H, PANEL)]
     ops.append(Text(PAD, 8, TITLES.get(view.page, ""), 17, TEXT, True))
     if view.message:

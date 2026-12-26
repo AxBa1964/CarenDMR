@@ -43,6 +43,8 @@ CTRL_H = HEIGHT - PAD - CTRL_Y
 
 # Nur Zeichen, die auch Pillows Ersatzschrift kennt (ohne DejaVu kamen „−“ und „◯“ als Kästchen, 18.12.).
 MENU_ZONE = Box(WIDTH - PAD - 70, 3, 70, HEADER_H - 6, BLUE)
+# Trefferfläche von „Menü“ größer als gezeichnet: rechte Kopfzeile bis 12 px darunter (0.2.1.433)
+MENU_HIT = Box(WIDTH - PAD - 90, 0, 90 + PAD, HEADER_H + 12, BLUE)
 
 ENTRY_KEY, HEARD_KEY = "open:entry", "open:heard"     # Seiten statt Controller-Tasten
 CONTROL_LABELS = {ENTRY_KEY: "TG eingeben", HEARD_KEY: "Zuletzt gehört"}

@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1.433 – DigiFunkPortable: Touch am Display kalibrieren, größere Trefferflächen oben
+
+- Axel 26.12.: Man musste unterhalb der Knöpfe tippen, beim schmalen „Menü“ fast darunter. Die Vorgabe der
+  Kalibrierung stammt noch von der Hochkant-Messung am Zero.
+- Einstellungen → **Touch**: fünf Kreuze antippen (vier nahe den Ecken, eins in der Mitte), daraus rechnet
+  `portable/touch_calibration.py` die Werte neu (Ausgleichsgerade je Achse, Achsentausch und Spiegeln werden
+  erkannt). Ungenau (> 25 px) → „bitte nochmal“. Danach Probe: grünes Feld binnen 15 s antippen, sonst kommen
+  die alten Werte zurück (sperrt nie aus). Gespeichert in `portable.local.json` (`touch`), gilt sofort.
+- „Menü“ (Funkseite) und „Zurück“ (alle Seiten) reagieren auf die ganze rechte Kopfzeile bis knapp darunter.
+  Test `tests/test_portable_touch_kalibrieren_021433.py`.
+
 ## 0.2.1.432 – DigiFunkPortable: Menü mit Klang und Verbindung
 
 - Axel 26.12.: „TG eingeben“ und „Zuletzt gehört“ standen im Menü und auf der Funkseite doppelt. Menü jetzt:

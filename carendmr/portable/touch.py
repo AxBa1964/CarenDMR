@@ -112,6 +112,14 @@ class PortableTouchReader:
         self._devices_file, self._input_dir = Path(devices_file), Path(input_dir)
         self._stop = threading.Event()
         self._thread: threading.Thread | None = None
+        self._decoder: PressDecoder | None = None
+
+    def set_calibration(self, calibration: TouchCalibration) -> None:
+        """Neue Kalibrierung sofort anwenden (Touch kalibrieren, 0.2.1.433)."""
+        self._cal = calibration
+        if self._decoder is not None:
+            self._decoder._cal = calibration
+        _log.info("Touch: neue Kalibrierung %s", calibration)
 
     def start(self) -> None:
         if self._thread is None:
@@ -146,6 +154,7 @@ class PortableTouchReader:
         _log.info("Touch: %s, Kalibrierung %s", path, self._cal)
         decoder = PressDecoder(self._cal, self.keys.press, self.keys.release,
                                rotation=self._rotation, on_raw=self._on_raw)
+        self._decoder = decoder
         with open(path, "rb", buffering=0) as handle:
             while not self._stop.is_set():
                 ready, _, _ = select.select([handle], [], [], 0.5)

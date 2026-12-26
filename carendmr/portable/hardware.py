@@ -155,6 +155,9 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
 
         if operation_settings is not None and operation_settings._actions is None:
             operation_settings._actions = actions
+        from .touch_calibration import TouchCalibrator
+
+        calibrator = TouchCalibrator(project_root, config.touch, config.rotation)   # 0.2.1.433
         ui = None
         if controller is not None:
             install_save_current(actions)
@@ -166,7 +169,8 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
                             wifi=_portable_wifi(),
                             lte=PortableLte(),
                             operation_settings=operation_settings,
-                            keys=KeyAssignment(project_root, router))
+                            keys=KeyAssignment(project_root, router),
+                            touch_cal=calibrator)
             if router is not None:
                 router.ui = ui
 
@@ -194,7 +198,9 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
 
         touch = None
         if ui is not None and os.environ.get("CARENDMR_BOX_TOUCH", "").strip() != "0":
-            touch = PortableTouchReader(config.touch, target=ui, rotation=config.rotation)
+            touch = PortableTouchReader(config.touch, target=ui, rotation=config.rotation,
+                                        on_raw=calibrator.raw)
+            calibrator.set_apply(touch.set_calibration)
             touch.start()
 
         def stop(message: str = "") -> None:

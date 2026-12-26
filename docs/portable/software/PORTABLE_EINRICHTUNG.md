@@ -432,3 +432,13 @@ sudo mkdir -p /var/log/journal
 sudo systemctl restart systemd-journald
 ```
 
+## 15. Touch kalibrieren (0.2.1.433)
+
+Menü → Einstellungen → **Touch** (mit Tasten: OK → F4 Einstellungen → F4 Touch). Nacheinander erscheinen
+fünf rote Kreuze (vier nahe den Ecken, eins in der Mitte) – jedes genau antippen, am besten mit dem
+Fingernagel. Danach gelten die neuen Werte **zur Probe**: das grüne Feld antippen. Wird es binnen 15 s nicht
+getroffen, kommen die alten Werte zurück (die Kalibrierung kann das Display also nicht unbedienbar machen).
+Taste OK bricht jederzeit ab. Gespeichert wird im Abschnitt `touch` von `config/portable.local.json`.
+
+„Menü“ und „Zurück“ oben rechts reagieren seit 0.2.1.433 auf die ganze rechte Kopfzeile bis knapp darunter.
+
