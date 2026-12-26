@@ -517,3 +517,26 @@ button.cycle.on { border-color: var(--green); box-shadow: 0 0 0 1px var(--green)
 .device-cards .buttons { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .device-cards .buttons button[aria-pressed="true"] { background: var(--gold); color: #1a1400; font-weight: 700; }
 @media (max-width: 900px) { .devices a { padding: 6px 10px; } }
+
+/* Tastenbild DigiFunkPortable (0.2.1.441): Display, 3 × 3 Tasten, Lautsprecher über RJ45 */
+.front:has(.front-portable) { display: block; }
+.front-portable { display: grid; grid-template-columns: minmax(220px, 1.5fr) minmax(200px, 1fr) 70px; gap: 18px; align-items: center; }
+.grid-keys.three { grid-template-columns: repeat(3, minmax(56px, 1fr)); }
+.front-side { display: flex; flex-direction: column; gap: 16px; align-items: center; }
+.speaker { width: 60px; height: 90px; border-radius: 10px;
+  background: radial-gradient(circle, #555 1.6px, transparent 2px) 0 0 / 9px 9px, #1b1d20; border: 1px solid #000; }
+.rj45 { width: 40px; height: 32px; border-radius: 4px; background: #0c0d0f; border: 2px solid #3a3d42; }
+@media (max-width: 900px) { .front-portable { grid-template-columns: 1fr; } .front-side { display: none; } }
+
+/* Cockpit am Portable (0.2.1.441, Axel): oben links das Rufzeichen kompakt, rechts der Kanal und
+   darunter „Zuletzt gehört“; Ton und Gerät unter dem Rufzeichen – nichts muss gescrollt werden. */
+body[data-device="portable"] .cockpit { grid-template-columns: 4fr 3fr 5fr; align-items: start;
+  grid-template-areas: "now now channel" "sound link channel" "sound link recent" ". . recent"; }
+body[data-device="portable"] .cockpit .now { grid-area: now; min-height: 150px; }
+body[data-device="portable"] .cockpit .channel { grid-area: channel; }
+body[data-device="portable"] .cockpit .sound { grid-area: sound; }
+body[data-device="portable"] .cockpit .link { grid-area: link; }
+body[data-device="portable"] .cockpit .recent { grid-area: recent; }
+body[data-device="portable"] .now-call { font-size: clamp(2.2rem, 4.5vw, 3.6rem); }
+@media (max-width: 900px) { body[data-device="portable"] .cockpit { grid-template-areas: none; grid-template-columns: 1fr; }
+  body[data-device="portable"] .cockpit > .card { grid-area: auto; } }

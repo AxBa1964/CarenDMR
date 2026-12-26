@@ -1,4 +1,4 @@
-"""0.2.1.441: Portable – Mikrofonklang, Empfangsklang hinter der AGC, Rauschfilter ohne Aussetzer, QSO-Maske."""
+"""0.2.1.442: Portable – Mikrofonklang, Empfangsklang hinter der AGC, Rauschfilter ohne Aussetzer, QSO-Maske."""
 
 from __future__ import annotations
 
@@ -299,4 +299,4 @@ def test_anleitung():
 
     doc = (Path(__file__).resolve().parents[1] / "docs" / "portable" / "software" /
            "PORTABLE_EINRICHTUNG.md").read_text(encoding="utf-8")
-    assert "0.2.1.441" in doc and "qrz.local.json" in doc and "Klangprofil" in doc
+    assert "0.2.1.442" in doc and "qrz.local.json" in doc and "Klangprofil" in doc

@@ -48,7 +48,7 @@ from .config import CONFIG_FILE
 _log = logging.getLogger("carendmr.portable")
 
 STUDIO_KEY = "studio"                 # portable.local.json: Studio ein/aus (Vorgabe aus)
-FEATURES = ("cockpit", "gruppen", "einstellungen", "geraet", "einrichtung", "pc", "verlauf")
+FEATURES = ("cockpit", "gruppen", "einstellungen", "tasten", "geraet", "einrichtung", "sicherung", "pc", "verlauf")
 PEOPLE_FEATURES = ("logbuch", "funkfreunde", "ausguck")   # mit ``stations.PortableStations`` (Stufe 3)
 DEVICE = {"kind": "portable", "name": "Portable", "features": list(FEATURES),
           "pair_hint": "Einstellungen → Studio → „Code zeigen“"}
@@ -373,6 +373,8 @@ class PortableStudio:
         self._publisher: threading.Thread | None = None
         self._stop = threading.Event()
         self._names = None
+        self._backup = None
+        self._auto_day = ""                      # tägliche Sicherung (wie DigiFunk), 0.2.1.441
 
     # ------------------------------------------------------------ ein/aus
     def _config_path(self) -> Path:
@@ -511,12 +513,27 @@ class PortableStudio:
             use_network=lambda network: None, set_volume=self.set_volume, set_muted=self.set_muted,
             tg_search=self.tg_search, version=__version__, care=self._care_bridge(wifi, system, stations),
             desk=self._desk_bridge(stations), device=device_info_for(stations), settings_api=settings_api,
-            device_api=device_api)
+            device_api=device_api, keys_api=self._keys_api(keys))
         if self.enabled:
             if self.start():
                 _log.info("Studio läuft: %s", self.address())
             else:
                 _log.warning("Studio startet nicht: %s", self.server.error)
+
+    def _keys_api(self, keys):
+        if keys is None:
+            return None
+        from .studio_care import KeysApi
+
+        return KeysApi(keys)
+
+    def backup_service(self):
+        """Pakete und Gerätesicherung (``Pakete/`` im Datenordner, wie beim DigiFunk)."""
+        if self._backup is None:
+            from .studio_care import PortableBackup
+
+            self._backup = PortableBackup(self.root, self._favorites_service())
+        return self._backup
 
     def _desk_bridge(self, stations):
         """Logbuch mit ADIF-Download (dieselbe ADIF-Datei wie am Gerät)."""
@@ -552,7 +569,7 @@ class PortableStudio:
             people = {"friends": stations.friends, "block": stations.blocklist, "sync_people": stations.sync}
         return CareBridge(journal=self.journal, reload=lambda areas: "settings" in set(areas),
                           wifi=profiles, radio_busy=radio_busy, restart=restart if system is not None else None,
-                          **people)
+                          packages=self.backup_service, **people)
 
     def call(self, work: Callable[[], Any]) -> Any:
         with self._lock:
@@ -717,6 +734,21 @@ class PortableStudio:
             self.app.studio.hub.publish(self.snapshot())
         except Exception as error:               # das Studio darf den Funk nie stören
             _log.warning("Studio-Zustand: %s", error)
+        self._auto_backup()
+
+    def _auto_backup(self) -> None:
+        """Einmal am Tag eine Gerätesicherung nach ``Pakete/Automatisch`` (7 werden behalten)."""
+        today = datetime.now().strftime("%Y-%m-%d")
+        if self._auto_day == today or self.actions is None:
+            return
+        self._auto_day = today
+        try:
+            service = self.backup_service()
+            if service.last_auto_day() != today:
+                with self._lock:
+                    service.auto_backup()
+        except Exception as error:
+            _log.warning("Automatische Sicherung: %s", error)
 
     def _publish_loop(self) -> None:
         while not self._stop.wait(PUBLISH_SECONDS):

@@ -577,7 +577,7 @@ Logbuch im Browser auslesen und als ADIF herunterladen: seit 0.2.1.440 im DigiFu
 
 Dasselbe Studio wie beim großen DigiFunk, nur mit den Bereichen, die das Portable hat: Cockpit,
 Meine Gruppen, Logbuch (mit ADIF-Download), Funkfreunde, Sperrliste, Einstellungen (Klang, Mikrofon,
-Station/QRZ.com, Betrieb, Tasten F1–F4), Gerät (Verbindung, LTE-Modus, Update, Neustart), Einrichtung
+Station/QRZ.com, Betrieb, Tasten F1–F4), Tasten (Bild der Front, seit 0.2.1.441), Sicherung (seit 0.2.1.441), Gerät (Verbindung, LTE-Modus, Update, Neustart), Einrichtung
 (WLAN), PC-Abgleich und Verlauf (mit Rückgängig). Senden geht nur am Gerät, nie aus dem Browser.
 
 Ein Studio für beide Geräte: Jedes Gerät liefert es selbst aus, beide auf Port 8090 unter eigener
@@ -604,7 +604,11 @@ Sicherheit: Das Studio antwortet nur über WLAN, den Hotspot des Geräts oder Ka
 Code-Seite). Nicht im Studio: Mikrofontest, Standort und QRZ-Schlüssel eintippen (Tastatur am Gerät),
 Runden, Spektrum, Aufnahmen, Ausguck.
 
-## 20. Mikrofonklang, Empfangsklang, Rauschfilter, QSO-Maske (0.2.1.441)
+**Sicherung (0.2.1.441):** Ordner `Pakete/` im Datenordner, jede Nacht eine Sicherung nach
+`Pakete/Automatisch/` (die letzten 7). Gerätesicherung = Gruppen, FAV 1–4, Einstellungen und Tasten,
+Mikrofon, Funkfreunde, Sperrliste – ohne Station und QRZ-Schlüssel. Pakete vom DigiFunk laden nur die Gruppen.
+
+## 20. Mikrofonklang, Empfangsklang, Rauschfilter, QSO-Maske (0.2.1.442)
 
 **Einstellungen → Mikrofon → Klangprofil, Tiefen, Präsenz, Höhen.** Derselbe Klangregler fürs Senden
 wie im Audiofenster am PC (gespeichert in `config/audio_send.local.json`, `tx_audio_tuner`). Profile
@@ -615,7 +619,7 @@ weiter absenken. Gilt ab dem nächsten Drücken der PTT; prüfen mit dem Papagei
 **Klang → Tiefen/Höhen (Empfang):** jetzt mit − und +, −12 … +12 dB (3-dB-Schritte), Tiefen bei
 500 Hz, Höhen bei 2,5 kHz. Der Regler sitzt hinter der AGC, sie gleicht ihn nicht mehr aus.
 
-**Rauschfilter (Mikrofon):** Bis 0.2.1.440 sah der Filter das leise Signal vor der Mikrofonverstärkung
+**Rauschfilter (Mikrofon):** Bis 0.2.1.441 sah der Filter das leise Signal vor der Mikrofonverstärkung
 und schnitt leise Silben weg (abgehackt). Jetzt rechnet er mit dem verstärkten Signal, ohne seinen
 eingebauten Tiefenschnitt. Braucht er mehr als die Hälfte der Zeit, sendet der Rest des Durchgangs
 ungefiltert und im Protokoll steht „Rauschfilter zu langsam“:

@@ -73,6 +73,9 @@ function applyDevice(device) {
   $("#tab-spectrum").parentElement.hidden = !has("spektrum");        // nur „Zuletzt gehört“ → ohne Umschalter
   $("#link-title").textContent = state.device.kind === "digifunk" ? "Verbindung" : "Gerät";
   $("#log-network").hidden = !has("netze");                          // Portable: nur DMR
+  if (!has("runden")) $("#backup-help").replaceChildren();             // Portable: eigener Text (ohne Runden/Station)
+  if (!has("runden")) $("#backup-help").append(el("b", { text: "Paket" }), " = Gruppen und FAV 1–4 – zum Weitergeben, auch an den DigiFunk. ",
+    el("b", { text: "Gerätesicherung" }), " = zusätzlich Einstellungen und Tasten, Mikrofon, Funkfreunde, Sperrliste – ohne Station und QRZ-Schlüssel. Jede Nacht automatisch, die letzten 7.");
   for (const [route, label] of Object.entries(state.device.labels || {})) {   // z. B. Portable: Ausguck → Sperrliste
     const span = document.querySelector(`.nav a[data-route="${route}"] span`);
     if (span) span.textContent = label;
@@ -726,10 +729,14 @@ function renderKeys() {
   reverse.previousElementSibling.hidden = data.knob_reverse === null;
   reverse.setAttribute("aria-checked", String(!!data.knob_reverse));
   const pressName = { short: "kurz", long: "lang" };
-  const front = data.buttons.some((b) => b.id === "F1");
+  const portable = data.front === "portable";                 // Portable: Display + 3 × 3 Tasten (0.2.1.441)
+  const front = portable || data.buttons.some((b) => b.id === "F1");
   $("#front-wrap").hidden = !front;
-  if (front) renderFront();
-  const rest = front ? data.buttons.filter((b) => !FRONT_KEYS.has(b.id)) : data.buttons;
+  $("#keys-help").textContent = portable
+    ? "F1 bis F4 frei belegen: Taste im Bild anklicken, dann die Funktion wählen – wie am Gerät unter Einstellungen → Tasten. + − ◀ OK ▶ sind fest (grau)."
+    : KEYS_HELP;
+  if (front) (portable ? renderFrontPortable() : renderFront());
+  const rest = portable ? [] : front ? data.buttons.filter((b) => !FRONT_KEYS.has(b.id)) : data.buttons;
   $("#keypad-title").hidden = !front || !rest.length;
   $("#keypad").replaceChildren(...rest.map((button) => el("div", { class: "keycap" + (button.short.action === "none" && button.long.action === "none" ? " empty" : "") },
     el("div", { class: "keycap-name", text: button.name }),
@@ -918,7 +925,7 @@ function packageRow(item) {
   const kind = item.kind === "sicherung" ? "Sicherung" : "Paket";
   return el("li", { class: "line" + (state.previewId === item.id ? " current" : "") },
     el("div", { class: "who" }, el("span", { class: "badge" + (item.kind === "sicherung" ? "" : " dim"), text: kind }),
-      el("b", { text: item.name }), el("span", { class: "muted small", text: `${dateText(item.created)} · ${item.favorites} Gruppen · ${item.rounds} Funkrunden` })),
+      el("b", { text: item.name }), el("span", { class: "muted small", text: `${dateText(item.created)} · ${item.favorites} Gruppen${has("runden") ? ` · ${item.rounds} Funkrunden` : ""}` })),
     el("div", { class: "fav-tools" },
       el("button", { type: "button", class: "primary", text: "Vorschau", onclick: () => showPreview(item) }),
       el("a", { class: "button", href: `${API}/backup/download?id=${encodeURIComponent(item.id)}`, download: "", text: "Herunterladen" }),
@@ -961,7 +968,9 @@ async function showPreview(item) {
   if (p.settings && p.settings.length) parts.push(diffList("Einstellungen, die sich ändern", p.settings, ""));
   if (p.station) parts.push(el("p", { text: `Station: ${p.station} (das Hotspot-Kennwort bleibt wie es ist)` }));
   parts.push(el("div", { class: "row" }, el("button", { type: "button", class: "primary", text: "Jetzt laden", onclick: async () => {
-    const what = p.kind === "sicherung" ? "Gruppen, Funkrunden, Einstellungen, Tasten und Station werden ersetzt." : "Gruppen, FAV 1–4 und Funkrunden werden ersetzt.";
+    const what = !has("runden")
+      ? (p.kind === "sicherung" ? `${["Gruppen", ...p.parts.filter((x) => x !== "Favoriten und Hotlist")].join(", ")} werden ersetzt.` : "Gruppen und FAV 1–4 werden ersetzt.")
+      : p.kind === "sicherung" ? "Gruppen, Funkrunden, Einstellungen, Tasten und Station werden ersetzt." : "Gruppen, FAV 1–4 und Funkrunden werden ersetzt.";
     if (await ask(`„${p.name}“ laden? ${what} Vorher wird der aktuelle Stand gesichert.`, "Laden")) {
       const data = await backupAction({ action: "apply", id: item.id });
       if (data) showPreview(item);
@@ -1049,7 +1058,8 @@ const FRONT_SIDE = ["TG_PREV", "TG_NEXT", "VOL_DOWN", "VOL_UP", "SAVE", "BUDDY"]
 const FRONT_GRID = ["F1", "F2", "F3", "DMR", "YSF", "F4", "F5", "F6", "FN", "AGC", "F7", "F8", "F9", "FUNC", "PTT"];
 const FRONT_FIXED = { POWER: "Ein/Aus", PTT: "Senden (PTT)", KNOB: "Drehregler: Lautstärke, drücken = Menü" };
 const FRONT_KEYS = new Set([...FRONT_LEFT, ...FRONT_SIDE, ...FRONT_GRID]);
-const CAP_TEXT = { TG_PREV: "◀", TG_NEXT: "▶", VOL_DOWN: "−", VOL_UP: "+" };
+const CAP_TEXT = { TG_PREV: "◀", TG_NEXT: "▶", VOL_DOWN: "−", VOL_UP: "+", PLUS: "+", MINUS: "−", LEFT: "◀", RIGHT: "▶" };
+const KEYS_HELP = "Jede Taste hat zwei Plätze: kurz drücken und lang drücken. Taste im Bild anklicken, dann die Funktion wählen. Liegt eine Funktion schon auf einer anderen Taste, wandert sie hierher (der Letzte gewinnt – wie am Gerät). Ein/Aus, PTT und der Drehregler sind fest (grau).";
 const CAP_ICON = { POWER: "power", MUTE: "mute", SAVE: "save", BUDDY: "heart" };
 
 function keyById(id) { return state.keys && state.keys.buttons.find((b) => b.id === id); }
@@ -1057,11 +1067,15 @@ function actionShort(button) {
   if (!button) return "";
   const parts = [];
   if (button.short.action !== "none") parts.push(button.short.label);
-  if (button.long.action !== "none") parts.push(`lang: ${button.long.label}`);
+  if (button.long && button.long.action !== "none") parts.push(`lang: ${button.long.label}`);
   return parts.join(" · ") || "frei";
 }
+function fixedText(id) {
+  const button = keyById(id);
+  return (button && button.fixed) || (state.keys && state.keys.front === "portable" ? "" : FRONT_FIXED[id]) || "";
+}
 function frontCap(id, cls = "") {
-  const fixed = FRONT_FIXED[id];
+  const fixed = fixedText(id);
   const button = keyById(id);
   if (!fixed && !button) return el("span", { class: "cap ghost-cap", "aria-hidden": "true" });
   const face = CAP_ICON[id] ? icon(CAP_ICON[id]) : el("span", { class: "cap-text", text: CAP_TEXT[id] || id });
@@ -1096,9 +1110,11 @@ function renderFront() {
 function renderFrontLive() {
   if (!$("#front-lcd")) return;
   const s = state.snapshot;
-  $("#led-rx").classList.toggle("on", !!s.current && !s.transmitting);
-  $("#led-tx").classList.toggle("on", !!s.transmitting);
-  $("#lcd-top").textContent = `${(s.network || "").toUpperCase()} · ${s.state_text || ""}`;
+  if ($("#led-rx")) {                                   // das Portable hat keine LEDs
+    $("#led-rx").classList.toggle("on", !!s.current && !s.transmitting);
+    $("#led-tx").classList.toggle("on", !!s.transmitting);
+  }
+  $("#lcd-top").textContent = `${(s.network || "dmr").toUpperCase()} · ${s.state_text || ""}`;
   $("#lcd-main").textContent = channelText(s.channel, s.network);
   $("#lcd-sub").textContent = s.transmitting ? "sendet …" : s.current ? `▶ ${s.current.callsign} ${s.current.name || ""}` : "";
 }
@@ -1117,9 +1133,10 @@ function renderKeyEditor() {
   const box = $("#key-editor");
   const id = state.keySelected;
   if (!id) { box.replaceChildren(el("h2", { text: "Taste" }), el("p", { class: "muted", text: "Eine Taste im Bild anklicken." })); return; }
-  if (FRONT_FIXED[id]) {
-    box.replaceChildren(el("h2", { text: "Taste" }), el("h3", { class: "big", text: id === "KNOB" ? "Drehregler" : id }),
-      el("p", { text: `Fest belegt: ${FRONT_FIXED[id]}.` }),
+  if (fixedText(id)) {
+    const shown = keyById(id) ? keyById(id).name : id === "KNOB" ? "Drehregler" : id;
+    box.replaceChildren(el("h2", { text: "Taste" }), el("h3", { class: "big", text: shown }),
+      el("p", { text: `Fest belegt: ${fixedText(id)}.` }),
       el("p", { class: "muted small", text: id === "PTT" ? "Senden geht nur am Gerät – nie aus dem Browser." : "Diese Taste lässt sich nicht umbelegen." }));
     return;
   }
@@ -1135,6 +1152,21 @@ function renderKeyEditor() {
       select.addEventListener("change", () => keyAction({ action: "assign", button: id, press, value: select.value }));
       return el("label", { class: "keyslot wide", for: sid }, el("span", { text: pressName[press] }), select);
     }));
+}
+
+// Portable (0.2.1.441): Display links, daneben 3 × 3 Tasten, rechts Lautsprecher über der Mikrofonbuchse
+function renderFrontPortable() {
+  const data = state.keys;
+  $("#front").replaceChildren(el("div", { class: "front-portable" },
+    el("div", { class: "front-display", "aria-hidden": "true" },
+      el("div", { class: "lcd", id: "front-lcd" }, el("div", { class: "lcd-top", id: "lcd-top" }), el("div", { class: "lcd-main", id: "lcd-main" }),
+        el("div", { class: "lcd-sub", id: "lcd-sub" })),
+      el("div", { class: "front-logo", text: "DigiFunk Portable" }, el("small", { text: " by DK7EE" }))),
+    el("div", { class: "grid-keys three" }, ...data.rows.flat().map((id) => frontCap(id))),
+    el("div", { class: "front-side", "aria-hidden": "true" },
+      el("div", { class: "speaker" }), el("div", { class: "rj45", title: "Mikrofonbuchse (Yaesu-Handmikro)" }))));
+  renderFrontLive();
+  renderKeyEditor();
 }
 
 // ------------------------------------------------------------ Logbuch: Tabelle
