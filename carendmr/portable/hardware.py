@@ -109,7 +109,7 @@ def _portable_wifi():
 
 def make_status_display(config: PortableConfig, setting: AnnounceSetting | None = None,
                         router: KeyRouter | None = None, tones: ToneSetting | None = None,
-                        exit_request=None, operation_settings=None):
+                        exit_request=None, operation_settings=None, rx_boost=None):
     """Anzeige 480 × 320 (quer, gedreht um ``config.rotation``) plus Touch (gleiche Signatur wie die Box)."""
 
     def start(project_root: Path, actions, controller=None) -> Callable[[str], None]:
@@ -162,7 +162,8 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
         if controller is not None:
             install_save_current(actions)
             ui = PortableUi(actions, controller.feed, announce=setting,
-                            settings=PortableSettings(actions, announce=setting, tones=tones),
+                            settings=PortableSettings(actions, announce=setting, tones=tones,
+                                                      rx_boost=rx_boost),
                             internet=lambda: internet.path,
                             connection=ConnectionInfo(internet),
                             system=PortableSystem(project_root, exit_request),
@@ -222,13 +223,20 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
     return start
 
 
-def make_on_started(project_root: Path, tones: ToneSetting, operation_settings):
+def make_on_started(project_root: Path, tones: ToneSetting, operation_settings, rx_boost=None):
     """Verbindungstöne wie bisher, dazu Vorwarnung vor Sendezeitende und Serverwechsel (0.2.1.426)."""
     connection_tones = make_connection_tones(tones)
 
     def on_started(objects: dict) -> None:
         connection_tones(objects)
         operation, mixer = objects.get("operation"), objects.get("mixer")
+        if mixer is not None and rx_boost is not None:
+            from .rx_boost import install_rx_boost
+
+            try:
+                install_rx_boost(mixer, rx_boost)          # Empfang extra (0.2.1.434)
+            except Exception as error:
+                _log.warning("Empfang extra nicht angebunden: %s", error)
         if getattr(operation_settings, "_actions", None) is None:
             operation_settings._actions = objects.get("actions")
         if operation is None:
@@ -271,13 +279,16 @@ def portable_hardware(project_root: Path, config: PortableConfig | None = None,
     from .operation_settings import OperationSettings
 
     operation_settings = OperationSettings(project_root)
+    from .rx_boost import RxBoost, load_rx_extra_db
+
+    rx_boost = RxBoost(project_root, load_rx_extra_db(project_root))
     return BoxHardware(
         button_source=make_button_source(config, router=router),
         vibration=no_vibration,
         voice=make_voice_factory(setting),          # Ansagen schaltbar, Vorgabe aus
         status_display=make_status_display(config, setting, router, tones, exit_request,
-                                           operation_settings),
-        on_started=make_on_started(project_root, tones, operation_settings),  # Töne, Vorwarnung
+                                           operation_settings, rx_boost),
+        on_started=make_on_started(project_root, tones, operation_settings, rx_boost),  # Töne, Vorwarnung
         tone_gain=tones.gain,                       # PTT-/Quittungstöne leise/laut/aus (0.2.1.419)
         remote_maintenance=False,   # keine Fernwartung (Tailscale) im ersten Schritt
         self_update=False,          # Update-Weg der Box (box-stabil) gilt hier nicht

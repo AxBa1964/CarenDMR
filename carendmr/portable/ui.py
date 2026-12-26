@@ -40,10 +40,11 @@ from .pages import (
 )
 from carendmr.box.keypad.controller import FAV, LOUDER, POWER, PTT, QUIETER
 
-from .render import BROWSE_ZONE, MENU_HIT, key_at
+from .render import BROWSE_ZONE, MENU_HIT, MUTE_KEY, key_at
 
 BROWSE_SECONDS = 8.0          # so lange bleibt das Blättern ohne Tastendruck stehen
 CONFIRM_SECONDS = 4.0         # „Ausschalten“: zweites Tippen innerhalb dieser Zeit
+DOUBLE_OK_SECONDS = 0.5       # OK zweimal so schnell = direkt auf die Funkseite (0.2.1.434)
 
 # Tastenaktion → Taste des Box-Controllers (dort liegen Gesten wie lang halten = speichern)
 CONTROLLER_KEYS = {"fav1": FAV[0], "fav2": FAV[1], "fav3": FAV[2], "fav4": FAV[3],
@@ -105,6 +106,7 @@ class PortableUi:
         self._browse_until = 0.0
         self._confirm_until = 0.0
         self._notice = ""                  # „shutdown“ nach dem zweiten Tippen (0.2.1.430)
+        self._last_ok = (-1e9, "")         # letzter OK-Druck (Zeit, Seite) für „OK doppelt“
         self._feed = feed
         self._clock = clock
         self._run = run or (lambda job: threading.Thread(target=job, daemon=True).start())
@@ -331,6 +333,9 @@ class PortableUi:
             if key.startswith("open:"):
                 self._open(key.split(":", 1)[1])
                 return
+            if key == MUTE_KEY:                 # Stumm-Feld: nur Empfang, ohne „3 s = aus“
+                self._run(self._toggle_mute)
+                return
             if self._held is not None:
                 self.release()
             self._held = key
@@ -363,6 +368,8 @@ class PortableUi:
         if pressed and self.notice():
             return
         if pressed and self._wake():
+            return
+        if pressed and action == "menu" and self._double_ok():
             return
         if not pressed:
             if controller_key is not None and controller_key in self._held_keys:
@@ -436,12 +443,38 @@ class PortableUi:
             self._browse = index
             self._browse_until = self._clock() + BROWSE_SECONDS
 
+    def _double_ok(self) -> bool:
+        """OK zum zweiten Mal binnen ``DOUBLE_OK_SECONDS`` → Funkseite (der erste Druck wirkte schon).
+
+        Nicht nach dem Kennwort (Tastatur, „speichern als“): da soll ein schnelles zweites OK nichts verwerfen."""
+        now = self._clock()
+        last, page = self._last_ok
+        self._last_ok = (now, self.page)
+        if now - last < DOUBLE_OK_SECONDS and page not in (KEYBOARD, WIFI_KIND):
+            self._last_ok = (-1e9, "")
+            if self.page != MAIN:
+                self._open(MAIN)
+            return True
+        return False
+
+    def _toggle_mute(self) -> None:
+        toggle = getattr(self._actions, "toggle_receive_mute", None)
+        if callable(toggle):
+            toggle()
+
+    def _unmute(self) -> None:
+        """TG-Wechsel über die Seiten hebt „stumm“ auf (wie die Tasten über den Controller)."""
+        clear = getattr(self._actions, "clear_receive_mute", None)
+        if callable(clear):
+            clear()
+
     def _connect_browsed(self) -> None:
         index, self._browse = self._browse, None
         if index is None:
             return
 
         def job() -> None:
+            self._unmute()
             self._actions._browse_index = index
             self._actions.select_browsed()
         self._run(job)
@@ -513,7 +546,7 @@ class PortableUi:
             digits = self.digits
             if digits:
                 self._open(MAIN)
-                self._run(lambda: self._actions.tg_entry_finish(digits))
+                self._run(lambda: (self._unmute(), self._actions.tg_entry_finish(digits)))
 
     def _system_action(self, action: str) -> None:
         system = self._system
@@ -624,6 +657,7 @@ class PortableUi:
         self._open(MAIN)
         if page == FAVS:
             def job() -> None:
+                self._unmute()
                 self._actions._browse_index = index
                 self._actions.select_browsed()
         else:
@@ -632,5 +666,6 @@ class PortableUi:
                 return
 
             def job() -> None:
+                self._unmute()
                 self._actions.tg_entry_finish(str(int(tg)))
         self._run(job)

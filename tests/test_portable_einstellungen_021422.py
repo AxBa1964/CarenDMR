@@ -52,7 +52,7 @@ def _check_layout(view):
 
 
 def test_untermenue_und_zurueck():
-    ui, *_ = _ui()
+    ui, _system, _exit, clock = _ui()
     ui._open(SETTINGS)
     assert [a for a, _ in pages.page_zones(ui.view())][1:] == pages.settings_actions()
     _check_layout(ui.view())
@@ -61,6 +61,7 @@ def test_untermenue_und_zurueck():
         ui.key(key, True)
         assert ui.page == page
         _check_layout(ui.view())
+        clock[0] += 1.0                        # 0.2.1.434: nicht als „OK doppelt“ zählen
         ui.key("menu", True)
         assert ui.page == SETTINGS
     for key, page in (("fav2", SOUND), ("fav3", NET)):     # 0.2.1.432: Klang, Verbindung im Menü
@@ -68,6 +69,7 @@ def test_untermenue_und_zurueck():
         ui.key(key, True)
         assert ui.page == page
         _check_layout(ui.view())
+        clock[0] += 1.0                        # 0.2.1.434: nicht als „OK doppelt“ zählen
         ui.key("menu", True)
         assert ui.page == MENU
     ui._open(SETTINGS)

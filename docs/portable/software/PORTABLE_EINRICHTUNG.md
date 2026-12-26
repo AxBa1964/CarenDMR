@@ -442,3 +442,15 @@ Taste OK bricht jederzeit ab. Gespeichert wird im Abschnitt `touch` von `config/
 
 „Menü“ und „Zurück“ oben rechts reagieren seit 0.2.1.433 auf die ganze rechte Kopfzeile bis knapp darunter.
 
+## 16. Stumm-Feld, OK doppelt, Empfang extra, Version (0.2.1.434)
+
+- Funkseite unten Mitte: **Lautsprecher-Feld**. Tippen = Empfang stumm (Feld rot, Lautsprecher
+  durchgestrichen), nochmal = laut. Töne und Ansagen bleiben hörbar (z. B. Verbindungsabriss).
+  Wieder laut wird es auch mit Lauter/Leiser und bei jedem TG-Wechsel; nach einem Neustart immer laut.
+- **OK zweimal schnell** (binnen 0,5 s): von jeder Seite direkt auf die Funkseite. Ein einzelnes OK wirkt wie
+  bisher sofort (bestätigen, verbinden, Menü auf, eine Ebene zurück).
+- Klang → **Empfang extra**: Aus / +3 dB / +6 dB (Vorgabe +3). Macht den Empfang lauter, ohne zu übersteuern
+  (weicher Begrenzer), und nimmt die Bässe unter 300 Hz weg, die der kleine Lautsprecher ohnehin nicht spielt.
+  Töne und Ansagen bleiben so laut wie eingestellt. Klingt es bei +6 dB gequetscht: +3 dB nehmen.
+- Oben in der Kopfzeile steht klein die Version (z. B. „v434“); die volle Nummer unter Einstellungen → System.
+

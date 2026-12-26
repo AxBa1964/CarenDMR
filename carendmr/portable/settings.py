@@ -20,14 +20,16 @@ TONE_LABELS = {"leise": "Leise", "laut": "Laut", "aus": "Aus"}
 
 # Zeilen der Seite: (Schlüssel, Beschriftung, Art) – „step“ hat − und +, „toggle“ einen Knopf.
 ROWS = (("mic", "Mikrofon", "step"), ("vol", "Lautstärke", "step"),
+        ("rxextra", "Empfang extra", "toggle"),            # 0.2.1.434: 0/+3/+6 dB
         ("agc", "AGC (Empfang)", "toggle"), ("tones", "Töne", "toggle"),
         ("announce", "Ansagen", "toggle"), ("mictest", "Mikrofontest", "toggle"))
 MIC_TEST_SECONDS = 3.0           # 0.2.1.426: 3 s sprechen, danach Spitze in % (gut etwa 40–80 %)
 
 
 class PortableSettings:
-    def __init__(self, actions, *, announce=None, tones=None) -> None:
+    def __init__(self, actions, *, announce=None, tones=None, rx_boost=None) -> None:
         self._actions = actions
+        self._rx_boost = rx_boost          # rx_boost.RxBoost (0.2.1.434)
         self._announce = announce          # AnnounceSetting
         self._tones = tones                # ToneSetting
         self.mic_test = ""                 # Ergebnis bzw. „spricht …“ (0.2.1.426)
@@ -59,7 +61,9 @@ class PortableSettings:
         from .sound import ANNOUNCE_LABELS
 
         level = getattr(self._announce, "level", "aus")
-        return (("mic", mic_text, False), ("vol", vol_text, False),
+        boost = self._rx_boost
+        extra = (("rxextra", boost.label(), boost.db > 0),) if boost is not None else (("rxextra", "-", False),)
+        return (("mic", mic_text, False), ("vol", vol_text, False), *extra,
                 ("agc", "Ein" if agc else "Aus", agc),
                 ("tones", TONE_LABELS.get(tones, tones), tones != "aus"),
                 ("announce", ANNOUNCE_LABELS.get(level, level), level != "aus"),
@@ -71,6 +75,8 @@ class PortableSettings:
             self._change_mic(step)
         elif key == "vol":
             self._actions.volume_step(1 if step > 0 else -1)
+        elif key == "rxextra" and self._rx_boost is not None:
+            self._rx_boost.cycle()
         elif key == "agc":
             self._actions.toggle_agc()
         elif key == "tones" and self._tones is not None:

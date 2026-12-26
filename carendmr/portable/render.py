@@ -22,6 +22,8 @@ Das Bild wird immer quer gezeichnet. Das Display bleibt im Overlay hochkant (``r
 """
 from __future__ import annotations
 
+from dataclasses import dataclass
+
 from carendmr.box.display.render import (
     BACKGROUND, BLUE, GREEN, MUTED_TEXT, PANEL, PURPLE, RED, TEXT, Box, Text,
     _call_type_text, _font, _state_text,
@@ -47,8 +49,31 @@ MENU_ZONE = Box(WIDTH - PAD - 70, 3, 70, HEADER_H - 6, BLUE)
 MENU_HIT = Box(WIDTH - PAD - 90, 0, 90 + PAD, HEADER_H + 12, BLUE)
 
 ENTRY_KEY, HEARD_KEY = "open:entry", "open:heard"     # Seiten statt Controller-Tasten
+MUTE_KEY = "do:mute"                                  # Stumm-Feld dazwischen (0.2.1.434)
 CONTROL_LABELS = {ENTRY_KEY: "TG eingeben", HEARD_KEY: "Zuletzt gehört"}
-ENTRY_W = (INNER_W - GAP) // 2
+MUTE_W = 60
+ENTRY_W = (INNER_W - MUTE_W - 2 * GAP) // 2
+
+
+@dataclass(frozen=True)
+class Icon:
+    """Lautsprecher-Symbol (0.2.1.434); ``crossed`` = stumm (durchgestrichen)."""
+    x: int
+    y: int
+    crossed: bool
+    color: tuple
+
+
+def draw_icon(draw, icon: Icon) -> None:
+    cx, cy, c = icon.x - 6, icon.y, icon.color
+    draw.rectangle([cx - 14, cy - 7, cx - 6, cy + 7], fill=c)
+    draw.polygon([(cx - 6, cy - 7), (cx + 6, cy - 17), (cx + 6, cy + 17), (cx - 6, cy + 7)], fill=c)
+    if icon.crossed:
+        draw.line([(cx + 11, cy - 8), (cx + 25, cy + 8)], fill=c, width=4)
+        draw.line([(cx + 11, cy + 8), (cx + 25, cy - 8)], fill=c, width=4)
+    else:
+        draw.arc([cx + 2, cy - 12, cx + 18, cy + 12], -50, 50, fill=c, width=3)
+        draw.arc([cx - 2, cy - 20, cx + 26, cy + 20], -50, 50, fill=c, width=3)
 BROWSE_KEY = "browse"                                 # Band beim Blättern: Tippen = verbinden
 BROWSE_ZONE = Box(PAD, BAND_Y, INNER_W, BAND_H, BLUE)
 INTERNET_COLORS = {"WLAN": GREEN, "LTE": TEXT, "offline": RED}   # Kopfzeile (0.2.1.421)
@@ -63,7 +88,9 @@ def zones(width: int = WIDTH, height: int = HEIGHT) -> list[tuple[str, Box]]:
     """Antippbare Felder (Tastenname, Rechteck) für 480 × 320 quer."""
     result = _row(FAV, HOT_Y, HOT_H)
     result.append((ENTRY_KEY, Box(PAD, CTRL_Y, ENTRY_W, CTRL_H, PANEL)))
-    result.append((HEARD_KEY, Box(PAD + ENTRY_W + GAP, CTRL_Y, INNER_W - ENTRY_W - GAP, CTRL_H, PANEL)))
+    result.append((MUTE_KEY, Box(PAD + ENTRY_W + GAP, CTRL_Y, MUTE_W, CTRL_H, PANEL)))
+    right = PAD + ENTRY_W + MUTE_W + 2 * GAP
+    result.append((HEARD_KEY, Box(right, CTRL_Y, PAD + INNER_W - right, CTRL_H, PANEL)))
     return result
 
 
@@ -83,6 +110,15 @@ def screen_point(px: float, py: float, rotation: int = 90) -> tuple[float, float
     if rotation == 270:
         return py, HEIGHT - 1 - px
     return WIDTH - 1 - py, px
+
+
+def short_version() -> str:
+    """Kurze Versionsnummer für die Kopfzeile: nur die letzte Zahl, z. B. „v434“ (Axel 26.12.2026)."""
+    try:
+        from carendmr.version import __version__
+    except Exception:
+        return ""
+    return "v" + str(__version__).rsplit(".", 1)[-1]
 
 
 def key_at(x: float, y: float, width: int = WIDTH, height: int = HEIGHT) -> str | None:
@@ -114,6 +150,7 @@ def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT,
     ops.append(Text(menu.x - 8, 8, status.clock, 16, MUTED_TEXT, False, "ra"))
     if internet:
         ops.append(Text(menu.x - 62, 10, internet, 13, INTERNET_COLORS.get(internet, MUTED_TEXT), True, "ra"))
+    ops.append(Text(menu.x - 124, 11, short_version(), 12, MUTED_TEXT, False, "ra"))   # 0.2.1.434
     ops.append(Box(menu.x, menu.y, menu.w, menu.h, BLUE))
     ops.append(Text(menu.x + menu.w // 2, menu.y + menu.h // 2, "Menü", 15, TEXT, True, "mm"))
 
@@ -172,6 +209,9 @@ def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT,
         box = zone[key]
         ops.append(Box(box.x, box.y, box.w, box.h, PANEL))
         ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, label, 20, TEXT, True, "mm"))
+    box = zone[MUTE_KEY]                                  # Stumm: rot und durchgestrichen
+    ops.append(Box(box.x, box.y, box.w, box.h, RED if status.muted else PANEL))
+    ops.append(Icon(box.x + box.w // 2, box.y + box.h // 2, bool(status.muted), TEXT))
 
     return ops
 
@@ -204,6 +244,8 @@ def render_image(status, width: int = WIDTH, height: int = HEIGHT):
     for op in ops:
         if isinstance(op, Box):
             draw.rectangle([op.x, op.y, op.x + op.w - 1, op.y + op.h - 1], fill=op.color)
+        elif isinstance(op, Icon):
+            draw_icon(draw, op)
         else:
             draw.text((op.x, op.y), op.text, fill=op.color,
                       font=_font(op.size, op.bold), anchor=op.anchor)

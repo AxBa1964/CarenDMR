@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.433
+# CarenDMR 0.2.1.434
+
+DigiFunkPortable: Stumm-Feld auf der Funkseite, OK zweimal = Funkseite, Empfang extra (+3/+6 dB), Versionsnummer oben.
+
+Aus 0.2.1.433:
 
 DigiFunkPortable: Touch am Display kalibrieren (Einstellungen → Touch), größere Trefferflächen für Menü und Zurück.
 

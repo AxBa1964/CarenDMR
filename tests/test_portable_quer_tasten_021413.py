@@ -133,6 +133,7 @@ def test_menue_und_listen_mit_tasten():
     assert ui.page == MAIN and actions.calls == [("select", 2)]
     ui._open(ENTRY)                         # 0.2.1.432: TG eingeben nur noch auf der Funkseite
     ui.digits = "2623"
+    ui._last_ok = (-1e9, "")                    # 0.2.1.434: kein „OK doppelt“ (Uhr steht im Test)
     ui.key("menu", True)                                            # OK mit Nummer = verbinden
     assert ui.page == MAIN and actions.calls[-1] == ("entry", "2623")
     assert fed == []                                                # nichts an den Controller

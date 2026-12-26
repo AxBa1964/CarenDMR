@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.1.434 – DigiFunkPortable: Stumm-Feld, OK zweimal = Funkseite, Empfang extra, Version oben
+
+- Axel 26.12. (fürs Auto): schmales Feld mit Lautsprecher zwischen „TG eingeben“ und „Zuletzt gehört“; stumm =
+  rot und durchgestrichen. Schaltet nur den Empfang (Töne und Ansagen bleiben), geht direkt an
+  `toggle_receive_mute` (nicht als POWER an den Controller, also kein „3 s halten = aus“).
+- Wieder laut: Feld erneut, Lauter/Leiser, Favorit/F-Taste (wie die Box) und jetzt auch TG-Wechsel über
+  Favoriten, TG eingeben, Zuletzt gehört und Blättern. Nach einem Neustart immer laut.
+- OK zweimal binnen 0,5 s führt von jeder Seite direkt auf die Funkseite; der erste Druck wirkt weiter sofort.
+  Nicht nach Kennwort/„speichern als“.
+- **Empfang extra** (Klang): 0 / +3 / +6 dB, Vorgabe +3 (`rx_extra_db`), dazu Tiefenfilter 300 Hz (der kleine
+  Lautsprecher gibt Bässe nicht wieder). Verstärkung nach der AGC und vor dem weichen Begrenzer der Box; nur das
+  Mischer-Objekt des Portable bekommt die eigene Empfangsbearbeitung (`portable/rx_boost.py`), Box-Code
+  unverändert, Töne/Ansagen unverändert. Klang hat jetzt 7 Zeilen (Zeilenhöhe passt sich an).
+- Kopfzeile der Funkseite: kurze Versionsnummer klein und grau (z. B. „v434“).
+  Test `tests/test_portable_stumm_ok_021434.py`.
+
 ## 0.2.1.433 – DigiFunkPortable: Touch am Display kalibrieren, größere Trefferflächen oben
 
 - Axel 26.12.: Man musste unterhalb der Knöpfe tippen, beim schmalen „Menü“ fast darunter. Die Vorgabe der

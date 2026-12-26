@@ -209,19 +209,26 @@ def page_rows(page: str = SOUND) -> tuple:
     return ROWS
 
 
+def setting_row_h(count: int) -> int:
+    """Zeilenhöhe: 40 px, bei mehr Zeilen (Klang hat seit 0.2.1.434 sieben) so, dass alle passen."""
+    room = HEIGHT - PAD - LIST_Y - GAP * (max(1, count) - 1)
+    return min(SETTING_ROW_H, room // max(1, count))
+
+
 def setting_zones(page: str = SOUND) -> list[tuple[str, Box]]:
     """Einstellungszeilen: bei Mikrofon/Lautstärke − und +, sonst ein Knopf über den Rest."""
     ROWS = page_rows(page)
     result = []
     left = PAD + SETTING_LABEL_W
     rest = WIDTH - PAD - left
+    row_h = setting_row_h(len(ROWS))
     for index, (key, _label, kind) in enumerate(ROWS):
-        y = LIST_Y + index * (SETTING_ROW_H + GAP)
+        y = LIST_Y + index * (row_h + GAP)
         if kind == "step":
-            result.append((f"set:{key}:-1", Box(left, y, STEP_W, SETTING_ROW_H, PANEL)))
-            result.append((f"set:{key}:+1", Box(WIDTH - PAD - STEP_W, y, STEP_W, SETTING_ROW_H, PANEL)))
+            result.append((f"set:{key}:-1", Box(left, y, STEP_W, row_h, PANEL)))
+            result.append((f"set:{key}:+1", Box(WIDTH - PAD - STEP_W, y, STEP_W, row_h, PANEL)))
         else:
-            result.append((f"set:{key}", Box(left, y, rest, SETTING_ROW_H, PANEL)))
+            result.append((f"set:{key}", Box(left, y, rest, row_h, PANEL)))
     return result
 
 
@@ -405,9 +412,11 @@ def page_layout(view: UiView, clock: str = "") -> list:
             ops.append(Text(PAD + 4, y, label, 17, MUTED_TEXT, True, "lm"))
             ops.append(Text(PAD + INFO_LABEL_W, y, str(value)[:30], 18, TEXT, True, "lm"))
     if view.page in SETTING_PAGES:
-        for index, (_key, label, _kind) in enumerate(page_rows(view.page)):
-            y = LIST_Y + index * (SETTING_ROW_H + GAP)
-            ops.append(Text(PAD + 4, y + SETTING_ROW_H // 2, label, 18, TEXT, True, "lm"))
+        rows = page_rows(view.page)
+        row_h = setting_row_h(len(rows))
+        for index, (_key, label, _kind) in enumerate(rows):
+            y = LIST_Y + index * (row_h + GAP)
+            ops.append(Text(PAD + 4, y + row_h // 2, label, 18, TEXT, True, "lm"))
     if view.page == ENTRY:
         ops.append(Box(PAD, LIST_Y, INNER_W, ENTRY_FIELD_H, PANEL))
         shown = f"TG {view.digits}" if view.digits else "Nummer eingeben"
