@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.430
+# CarenDMR 0.2.1.431
+
+DigiFunkPortable: WLAN-Seite erkennt „Nur LTE“ und bietet „WLAN einschalten“; Fehlermeldungen auf Deutsch und vollständig.
+
+Aus 0.2.1.430:
 
 DigiFunkPortable: Meldung „Gerät fährt herunter – bitte warten“ sofort beim Ausschalten, ebenso bei Neustart und Update.
 

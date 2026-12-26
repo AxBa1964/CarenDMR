@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1.431 – DigiFunkPortable: WLAN-Seite bei „Nur LTE“, deutsche Fehlermeldungen
+
+- Axel 26.12.: Nach „Nur LTE“ ließ sich das WLAN nicht mehr verbinden – oben stand gekürzt „Connection
+  activation …“, das Netz „nicht in Reichweite“. Ursache: „Nur LTE“ schaltet den WLAN-Funk ab
+  (`nmcli radio wifi off`), die WLAN-Seite wusste davon nichts.
+- Jetzt zeigt die WLAN-Seite bei ausgeschaltetem Funk „WLAN ist aus (Nur LTE)“ und den Knopf **„WLAN
+  einschalten“**: Funk an (Modus damit wieder Automatisch), warten bis wlan0 bereit ist, suchen, auf die
+  automatische Verbindung warten → „Verbunden mit Büro“ bzw. „WLAN an - kein bekanntes Netz“.
+- Verbinden, Suchen und Neues Netz schalten den Funk vorher selbst ein.
+- nmcli-Fehler auf Deutsch (`wifi.german_message`: Kennwort falsch, Netz nicht in Reichweite, Zeitüberschreitung,
+  keine IP-Adresse, WLAN ausgeschaltet, keine Berechtigung) und vollständig als rotes Band unten auf der Seite
+  (10 s, ein Tipp blendet es aus); die Kopfzeile sagt nur „Fehler“. Test `tests/test_portable_wlan_aus_021431.py`.
+
 ## 0.2.1.430 – DigiFunkPortable: Meldung beim Ausschalten, Neustart und Update
 
 - Axel 25.12.: Nach dem zweiten Tippen auf „Ausschalten“ kam keine Rückmeldung, das Gerät ging erst später aus.

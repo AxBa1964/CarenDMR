@@ -358,6 +358,12 @@ Achtung: Verbinden mit einem anderen Netz trennt eine laufende SSH-Sitzung über
 Damit der Dienst nmcli ohne Kennwort aufrufen darf, den Autostart einmal neu einrichten
 (Abschnitt 10, `install_portable_service.sh`). Ob es ohne diese Regel geht (polkit), ist ungeprüft.
 
+**WLAN nach „Nur LTE“ (0.2.1.431):** „Nur LTE“ schaltet den WLAN-Funk ab (bleibt auch nach einem Neustart aus).
+Die WLAN-Seite zeigt dann „WLAN ist aus (Nur LTE)“ und **WLAN einschalten** – das schaltet den Funk ein (Modus
+ist danach wieder „Automatisch“), sucht und wartet bis zu 30 s auf die Verbindung mit einem gespeicherten Netz.
+Verbinden und Suchen schalten den Funk ebenfalls selbst ein. Fehler erscheinen auf Deutsch als rotes Band unten
+(z. B. „Kennwort falsch.“, „Netz nicht in Reichweite.“); ein Tipp blendet es aus.
+
 ## 12. LTE und Internet-Modus am Gerät (0.2.1.424)
 
 Einstellungen → Verbindung → **LTE …** zeigt Zustand, APN und die Datenmenge seit dem Einwählen.

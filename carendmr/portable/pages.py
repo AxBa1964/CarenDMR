@@ -15,6 +15,10 @@ Seit 0.2.1.422: „Einstellungen“ ist ein Untermenü mit Klang (die bisherigen
 Seit 0.2.1.430 (Axel 25.12.2026): Nach „Ausschalten“, Neustart oder Update zeigt die Seite
 ``NOTICE`` sofort groß, was passiert („Gerät fährt herunter – bitte warten“). Sie hat keine
 Felder; Tippen und Tasten bewirken dann nichts mehr.
+
+Seit 0.2.1.431: WLAN-Seiten bei ausgeschaltetem Funk („Nur LTE“) mit Hinweis und Knopf
+``WIFI_ON_ACTION`` („WLAN einschalten“); Fehler erscheinen vollständig als rotes Band unten
+(``view.toast``, zwei Zeilen, ein Tipp blendet es aus).
 """
 from __future__ import annotations
 
@@ -47,6 +51,10 @@ MENU_ITEMS = ((FAVS, "Favoriten"), (ENTRY, "TG eingeben"), (HEARD, "Zuletzt geh�
               (SETTINGS, "Einstellungen"), (MAIN, "Zurück"))
 PAGE_LABELS = {**dict(MENU_ITEMS), **dict(SETTINGS_ITEMS), MENU: "Zurück", WIFI: "WLAN ...", LTE: "LTE ..."}
 WIFI_SCAN_ACTION = "do:wifi_scan"       # dritter Knopf in der Spalte rechts der WLAN-Listen
+WIFI_ON_ACTION = "do:wifi_on"           # „WLAN einschalten“ bei „Nur LTE“ (0.2.1.431)
+WIFI_ON_BOX = Box(PAD, HEADER_H + GAP + 70, INNER_W - 84 - GAP, 70, GREEN)
+TOAST_H = 58
+TOAST_SIZE = 16
 
 # Bildschirmtastatur fürs WLAN-Kennwort (0.2.1.423): 4 Reihen à 10 Zeichen, unten Umschalten,
 # Sonderzeichen, Leerzeichen, Löschen, OK. Nur Latin-1 (Ersatzschrift).
@@ -119,6 +127,8 @@ class UiView:
     dark: bool = False               # Display aus (Betrieb → Display aus, 0.2.1.426)
     buttons: tuple = ()              # Infoseiten: (Aktion, Beschriftung, aktiv) je Knopf
     notice: str = ""                 # Seite NOTICE: Schlüssel aus NOTICES (0.2.1.430)
+    wifi_off: bool = False           # WLAN-Seiten: Funk aus („Nur LTE“, 0.2.1.431)
+    toast: str = ""                  # Fehlerhinweis vollständig unten auf der Seite
 
 
 def _grid(keys_rows, top: int, bottom: int, left: int = PAD, width: int = INNER_W):
@@ -218,6 +228,8 @@ def page_zones(view: UiView) -> list[tuple[str, Box]]:
         rows = [keys[i:i + MENU_COLUMNS] for i in range(0, len(keys), MENU_COLUMNS)]
         zones += [(key, box) for key, box in _grid(rows, LIST_Y, HEIGHT - PAD)]
     elif view.page in LIST_PAGES:
+        if view.wifi_off:
+            zones.append((WIFI_ON_ACTION, WIFI_ON_BOX))
         for index in range(len(view.rows)):
             zones.append((f"row:{view.offset + index}",
                           Box(PAD, LIST_Y + index * (ROW_H + GAP), LIST_W, ROW_H, PANEL)))
@@ -333,7 +345,12 @@ def page_layout(view: UiView, clock: str = "") -> list:
             color = GREEN if action == "ok" else PANEL
             ops.append(Box(box.x, box.y, box.w, box.h, color))
             ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, label, 30, TEXT, True, "mm"))
-    if view.page in LIST_PAGES and not view.rows:
+    if view.wifi_off and view.page in LIST_PAGES:
+        ops.append(Text(PAD + LIST_W // 2, LIST_Y + 30, "WLAN ist aus (Nur LTE)", 20, TEXT, True, "mm"))
+        ops.append(Box(WIFI_ON_BOX.x, WIFI_ON_BOX.y, WIFI_ON_BOX.w, WIFI_ON_BOX.h, GREEN))
+        ops.append(Text(WIFI_ON_BOX.x + WIFI_ON_BOX.w // 2, WIFI_ON_BOX.y + WIFI_ON_BOX.h // 2,
+                        "WLAN einschalten", 24, TEXT, True, "mm"))
+    elif view.page in LIST_PAGES and not view.rows:
         text = {FAVS: "Keine Favoriten", HEARD: "Noch niemand gehört", WIFI: "Kein Netz gespeichert",
                 WIFI_SCAN: "Noch kein Netz gefunden"}[view.page]
         ops.append(Text(PAD + LIST_W // 2, LIST_Y + 60, text, 20, MUTED_TEXT, False, "mm"))
@@ -356,4 +373,41 @@ def page_layout(view: UiView, clock: str = "") -> list:
         shown = f"TG {view.digits}" if view.digits else "Nummer eingeben"
         ops.append(Text(WIDTH // 2, LIST_Y + ENTRY_FIELD_H // 2, shown, 30 if view.digits else 20,
                         TEXT if view.digits else MUTED_TEXT, True, "mm"))
+    if view.toast:
+        ops += toast_ops(view.toast)
+    return ops
+
+
+def wrap_text(text: str, size: int = TOAST_SIZE, width: int = INNER_W - 16, lines: int = 2) -> list[str]:
+    """Text in höchstens ``lines`` Zeilen umbrechen, die in ``width`` Pixel passen."""
+    from .render import _font
+
+    font = _font(size, True)
+    result: list[str] = []
+    current = ""
+    for word in str(text).split():
+        trial = f"{current} {word}".strip()
+        if font.getlength(trial) <= width or not current:
+            current = trial
+        else:
+            result.append(current)
+            current = word
+    if current:
+        result.append(current)
+    if len(result) > lines:
+        result = result[:lines]
+        while result[-1] and font.getlength(result[-1] + " ...") > width:
+            result[-1] = result[-1][:-1]
+        result[-1] += " ..."
+    return result
+
+
+def toast_ops(text: str) -> list:
+    """Rotes Band unten mit dem vollständigen Hinweis (0.2.1.431)."""
+    top = HEIGHT - PAD - TOAST_H
+    ops: list = [Box(PAD, top, INNER_W, TOAST_H, RED)]
+    rows = wrap_text(text)
+    step = TOAST_H // (len(rows) + 1)
+    for index, row in enumerate(rows):
+        ops.append(Text(WIDTH // 2, top + step * (index + 1), row, TOAST_SIZE, TEXT, True, "mm"))
     return ops

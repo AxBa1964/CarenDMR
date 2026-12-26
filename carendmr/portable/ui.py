@@ -217,9 +217,21 @@ class PortableUi:
             entries = self._entries()
             self.offset = max(0, min(self.offset, max(0, len(entries) - 1)))
             shown = entries[self.offset:self.offset + ROWS_PER_PAGE]
-            message = self._wifi.message if self._wifi is not None and self.page in (WIFI, WIFI_SCAN) else ""
+            wifi_page = self._wifi is not None and self.page in (WIFI, WIFI_SCAN)
+            message = self._wifi.message if wifi_page else ""
+            wifi_off = wifi_page and bool(getattr(self._wifi, "radio_off", False)) and not self._wifi.busy
+            if wifi_off:
+                shown = []
             return UiView(self.page, self.offset, rows=tuple(self._row(e) for e in shown),
-                          total=len(entries), announce=announce, message=message)
+                          total=0 if wifi_off else len(entries), announce=announce, message=message,
+                          wifi_off=wifi_off, toast=self._toast())
+
+    def _toast(self) -> str:
+        """Fehlerhinweis der WLAN-Seiten (0.2.1.431)."""
+        if self._wifi is None or self.page not in (WIFI, WIFI_SCAN, WIFI_PROFILE, WIFI_KIND, KEYBOARD):
+            return ""
+        toast = getattr(self._wifi, "toast", None)
+        return toast() if callable(toast) else ""
 
     def _setting_source(self):
         return {SOUND: self._settings, OPERATION: self._operation_settings, KEYS: self._keys}.get(self.page)
@@ -281,7 +293,7 @@ class PortableUi:
                    ("do:wifi_remove", "Nochmal = löschen" if confirm else "Löschen", not busy),
                    ("do:wifi_up", "Nach oben", not busy and rank > 1),
                    ("do:wifi_down", "Nach unten", not busy and rank < len(order)))
-        return UiView(WIFI_PROFILE, announce=announce, message=wifi.message,
+        return UiView(WIFI_PROFILE, announce=announce, message=wifi.message, toast=self._toast(),
                       lines=(("Name", profile.name), ("Netz", profile.ssid),
                              ("Rang", f"{rank} von {len(order)}"), ("Zustand", state)),
                       buttons=buttons)
@@ -314,7 +326,11 @@ class PortableUi:
             self._held = key
             self._feed(key, True, self._clock())
             return
-        action = pages.action_at(self.view(), x, y)
+        view = self.view()
+        if view.toast:                          # erster Tipp blendet den Fehlerhinweis aus
+            self._wifi.dismiss_toast()
+            return
+        action = pages.action_at(view, x, y)
         _log.info("Touch %s: x=%.0f y=%.0f → %s", self.page, x, y, action or "kein Feld")
         if action is not None:
             self._do(action)
@@ -536,6 +552,9 @@ class PortableUi:
             wifi.add(ssid, self.kb_text if security != "open" else "", action.split(":", 2)[2], security)
             self.kb_text = ""
             self._open(WIFI)
+            return
+        if action == pages.WIFI_ON_ACTION:
+            wifi.turn_on()
             return
         uuid = self._wifi_uuid
         if action == "do:wifi_connect":
