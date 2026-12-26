@@ -205,7 +205,7 @@
           <button id="keys-reset" type="button" class="ghost">Werkseinstellung …</button>
         </div>
       </div>
-      <p class="muted small">Jede Taste hat zwei Plätze: kurz drücken und lang drücken. Taste im Bild anklicken, dann die Funktion wählen. Liegt eine Funktion schon auf einer anderen Taste, wandert sie hierher (der Letzte gewinnt – wie am Gerät). Ein/Aus, PTT und der Drehregler sind fest (grau).</p>
+      <p class="muted small" id="keys-help">Jede Taste hat zwei Plätze: kurz drücken und lang drücken. Taste im Bild anklicken, dann die Funktion wählen. Liegt eine Funktion schon auf einer anderen Taste, wandert sie hierher (der Letzte gewinnt – wie am Gerät). Ein/Aus, PTT und der Drehregler sind fest (grau).</p>
       <div class="front-wrap" id="front-wrap" hidden>
         <div class="front" id="front" role="group" aria-label="Bedienfeld von vorn"></div>
         <article class="card key-editor" id="key-editor" aria-live="polite">
@@ -263,7 +263,7 @@
       <div class="grid backup-top">
         <article class="card">
           <h2>Sichern</h2>
-          <p class="muted small"><b>Paket</b> = Gruppen, FAV 1–4 und Funkrunden – ohne persönliche Daten, zum Weitergeben (auch an Carens Box). <b>Gerätesicherung</b> = zusätzlich Station (ohne Kennwort), Einstellungen, Tasten, Locator – nur für dieses Gerät, auch für den Umzug auf einen neuen Pi.</p>
+          <p class="muted small" id="backup-help"><b>Paket</b> = Gruppen, FAV 1–4 und Funkrunden – ohne persönliche Daten, zum Weitergeben (auch an Carens Box). <b>Gerätesicherung</b> = zusätzlich Station (ohne Kennwort), Einstellungen, Tasten, Locator – nur für dieses Gerät, auch für den Umzug auf einen neuen Pi.</p>
           <div class="row wrap">
             <button class="primary" id="backup-now" type="button">Gerät jetzt sichern</button>
             <form id="package-form" class="row grow" autocomplete="off">

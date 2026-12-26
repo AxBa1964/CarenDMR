@@ -188,6 +188,7 @@ class StudioBridge:
     device: dict | None = None
     settings_api: Any = None                                # describe(lang) / change(key, value) → Text
     device_api: Any = None                                  # cards() / action(name) → Text
+    keys_api: Any = None                                    # describe() / assign(button, value) / reset() (0.2.1.441)
 
 
 def device_info(bridge: StudioBridge | None) -> dict:
@@ -335,6 +336,8 @@ class StudioApi:
             "/volume": self._volume, "/tg-search": self._tg_search, "/device": self._device,
             **self.care.routes(), **self.desk.routes(), **self.more.routes(),
         }
+        if self.bridge.keys_api is not None:            # Tastenbild eines anderen Geräts (Portable)
+            handlers["/keys"] = self._device_keys
         handler = handlers.get(route)
         if handler is None:
             raise ApiError("Unbekannte Adresse.", 404)
@@ -425,6 +428,32 @@ class StudioApi:
             result["change"] = change
             return self.json(result)
         return self.json(self.bridge.call(lambda: api.describe(language)))
+
+    def _device_keys(self, request, data):
+        """Tastenbild eines anderen Geräts (0.2.1.441): eine Belegung je Taste, feste Tasten grau."""
+        api = self.bridge.keys_api
+        change = None
+        if request.method == "POST":
+            action = str(data.get("action", ""))
+            holder: dict = {}
+            if action == "reset":
+                def work() -> None:
+                    holder["text"] = api.reset()
+            elif action == "assign":
+                button, value = str(data.get("button", ""))[:12], str(data.get("value", ""))[:20]
+
+                def work() -> None:
+                    holder["text"] = api.assign(button, value)
+            else:
+                raise ApiError("Unbekannte Aktion.")
+            try:
+                change = self._journaled(tuple(getattr(api, "journal_areas", ("settings",))),
+                                         lambda: holder.get("text", ""), work)
+            except (KeyError, ValueError) as error:
+                raise ApiError(str(error).strip("'\"") or "Geht nicht.") from None
+        result = self.bridge.call(api.describe)
+        result["change"] = change
+        return self.json(result)
 
     # ------------------------------------------------------------ Geräteseiten (0.2.1.440)
     def _device(self, request, data):

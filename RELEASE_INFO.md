@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.440
+# CarenDMR 0.2.1.441
+
+Studio am Portable: Sicherung (Pakete, nächtlich automatisch), Tastenbild der Front zum Belegen, Cockpit-Aufteilung wie beim DigiFunk.
+
+Aus 0.2.1.440:
 
 DigiFunk Studio fürs DigiFunkPortable: ein Studio mit Gerätewahl oben; Cockpit, Gruppen, Logbuch/ADIF, Funkfreunde, Sperrliste, Einstellungen, Gerät, WLAN – nur über WLAN/Hotspot.
 

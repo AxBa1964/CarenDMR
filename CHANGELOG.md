@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.1.441 – Studio am Portable: Sicherung, Tastenbild, Cockpit wie beim DigiFunk
+
+- Axel 26.12. (Punkte 6 und 7, „Punkte 1 bis 7 umsetzen“): **Sicherung** im Studio des Portable – Paket
+  (Gruppen, FAV 1–4) und Gerätesicherung (dazu `portable.local.json`, Mikrofon, Funkfreunde, Sperrliste),
+  herunterladen, hochladen, Vorschau, laden mit Rückgängig; jede Nacht automatisch, die letzten 7.
+  Nie dabei: Station (`brandmeister.local.json` – sonst bekäme das Portable die Kennung des DigiFunk) und
+  QRZ-Schlüssel. Ein DigiFunk-Paket lädt am Portable nur die Gruppen. `PackageService` hat dafür die
+  Klassenwerte `device_files`, `file_labels`, `settings_file`, `include_station` (DigiFunk unverändert).
+- **Tastenbild** der Front (Display, 3 × 3 Tasten, Lautsprecher, Mikrofonbuchse): F1–F4 anklicken und
+  belegen wie unter Einstellungen → Tasten; + − ◀ OK ▶ fest (grau). `KeyAssignment.set()`; ohne
+  Tasten-Router liest `current()` jetzt die gespeicherte Belegung.
+- **Cockpit** am Portable wie beim DigiFunk (Axel 26.12.): Rufzeichen oben links kompakt, rechts Kanal und
+  darunter „Zuletzt gehört“, Ton und Gerät unter dem Rufzeichen – kein Scrollen mehr.
+- Neu `carendmr/portable/studio_care.py`, Test `tests/test_portable_studio_sicherung_021441.py`.
+
 ## 0.2.1.440 – DigiFunk Studio fürs DigiFunkPortable (ein Studio, Gerätewahl oben)
 
 - Axel 26.12.: Studio wie beim großen DigiFunk, abgespeckt aufs Portable; Entscheidung „Ein Studio,

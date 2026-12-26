@@ -577,7 +577,7 @@ Logbuch im Browser auslesen und als ADIF herunterladen: seit 0.2.1.440 im DigiFu
 
 Dasselbe Studio wie beim großen DigiFunk, nur mit den Bereichen, die das Portable hat: Cockpit,
 Meine Gruppen, Logbuch (mit ADIF-Download), Funkfreunde, Sperrliste, Einstellungen (Klang, Mikrofon,
-Station/QRZ.com, Betrieb, Tasten F1–F4), Gerät (Verbindung, LTE-Modus, Update, Neustart), Einrichtung
+Station/QRZ.com, Betrieb, Tasten F1–F4), Tasten (Bild der Front, seit 0.2.1.441), Sicherung (seit 0.2.1.441), Gerät (Verbindung, LTE-Modus, Update, Neustart), Einrichtung
 (WLAN), PC-Abgleich und Verlauf (mit Rückgängig). Senden geht nur am Gerät, nie aus dem Browser.
 
 Ein Studio für beide Geräte: Jedes Gerät liefert es selbst aus, beide auf Port 8090 unter eigener
@@ -603,3 +603,7 @@ Sicherheit: Das Studio antwortet nur über WLAN, den Hotspot des Geräts oder Ka
 (`ppp0`/`usb0`). Im Hotspot des Portable: `http://10.42.0.1:8090/studio/` (Adresse steht auch auf der
 Code-Seite). Nicht im Studio: Mikrofontest, Standort und QRZ-Schlüssel eintippen (Tastatur am Gerät),
 Runden, Spektrum, Aufnahmen, Ausguck.
+
+**Sicherung (0.2.1.441):** Ordner `Pakete/` im Datenordner, jede Nacht eine Sicherung nach
+`Pakete/Automatisch/` (die letzten 7). Gerätesicherung = Gruppen, FAV 1–4, Einstellungen und Tasten,
+Mikrofon, Funkfreunde, Sperrliste – ohne Station und QRZ-Schlüssel. Pakete vom DigiFunk laden nur die Gruppen.

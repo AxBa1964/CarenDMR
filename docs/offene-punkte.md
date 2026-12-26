@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM, DigiFunkPortable)
 
-Quelle für den Projektstand von CarenDMR. Stand: 26.12.2026, Version 0.2.1.440.
+Quelle für den Projektstand von CarenDMR. Stand: 26.12.2026, Version 0.2.1.441.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -109,7 +109,8 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
       Einschalten → Code zeigen, QR scannen bzw. `http://digifunk-portable.local:8090/studio/`. Prüfen: Cockpit
       zieht nach, Gruppe wählen, Lautstärke/Stumm, Einstellungen, Gerät (LTE-Modus), WLAN, Logbuch/ADIF,
       Funkfreunde, Sperrliste; über LTE nicht erreichbar; Funk ruckelt nicht (Abschnitt 19).
-      Offen fürs Studio: Tasten-Bild der Front, Sicherung, Akku-Anzeige (wenn es eine Messung gibt).
+      0.2.1.441: Tasten (F1–F4 im Bild belegen), Sicherung (sichern, Vorschau, laden), Cockpit ohne Scrollen.
+      Offen fürs Studio: Akku-Anzeige (wenn es eine Messung gibt).
 - [ ] **Später (Axel 26.12., „wirklich hinten“):** Beleuchtung wirklich abschalten (Treiber prüfen).
       Nicht fürs Portable: Runden, Spektrum, Mitschnitte, Sprachassistent, Web-Verwaltung,
       Bluetooth (UART gehört dem LTE).

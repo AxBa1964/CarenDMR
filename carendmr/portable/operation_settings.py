@@ -178,7 +178,10 @@ class KeyAssignment:
 
     def current(self) -> dict:
         actions = getattr(self._router, "_actions", None)
-        return dict(actions) if isinstance(actions, dict) else dict(DEFAULT_KEY_ACTIONS)
+        if isinstance(actions, dict):
+            return dict(actions)
+        saved = _load(self._path).get("key_actions")        # ohne Tasten-Router: gespeicherte Belegung
+        return {**DEFAULT_KEY_ACTIONS, **(saved if isinstance(saved, dict) else {})}
 
     def values(self) -> tuple[tuple[str, str, bool], ...]:
         current = self.current()
@@ -188,15 +191,19 @@ class KeyAssignment:
     def change(self, key: str, step: int = 0) -> None:
         if key not in F_KEYS:
             return
-        current = self.current()
-        current[key] = _next(F_CHOICES, current.get(key, "none"))
+        self.set(key, _next(F_CHOICES, self.current().get(key, "none")))
+
+    def set(self, key: str, value: str) -> None:
+        """Belegung direkt setzen (Studio-Tastenbild, 0.2.1.441); wirkt sofort und wird gespeichert."""
+        if key not in F_KEYS or value not in F_CHOICES:
+            raise ValueError(f"Taste {key}: unbekannte Belegung {value}")
         if self._router is not None:
-            self._router._actions[key] = current[key]
+            self._router._actions[key] = value
         data = _load(self._path).get("key_actions")
         saved = dict(data) if isinstance(data, dict) else {}
-        saved[key] = current[key]
+        saved[key] = value
         save_key(self._path, "key_actions", saved)
-        _log.info("Taste %s: %s", key, current[key])
+        _log.info("Taste %s: %s", key, value)
 
 
 class OperationWatch:

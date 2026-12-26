@@ -115,7 +115,17 @@ def describe(path: Path, data: dict) -> PackageInfo:
                        str(data.get("created") or ""), len(section.get("favorites") or []), len(rounds))
 
 
+FILE_LABELS = {"digifunk.local.json": "Einstellungen", "digifunk_tasten.local.json": "Tasten",
+               "digifunk_station.local.json": "Locator"}
+
+
 class PackageService:
+    # Was eine Gerätesicherung enthält – das DigiFunkPortable setzt eigene Dateien ein (0.2.1.441).
+    device_files: tuple = DEVICE_FILES
+    file_labels: dict = FILE_LABELS
+    settings_file = "digifunk.local.json"        # für „Diese Einstellungen ändern sich“
+    include_station = True                       # Station (ohne Passwort) mitsichern
+
     def __init__(self, project_root: Path, favorites, rounds_store, *,
                  media_roots: tuple[Path, ...] = (Path("/media"),),
                  clock=datetime.now) -> None:
@@ -164,11 +174,11 @@ class PackageService:
         data["digifunk_backup"] = 1
         config = self.root / "config"
         files = {}
-        for file_name in DEVICE_FILES:
+        for file_name in self.device_files:
             content = _read_json(config / file_name)
             if content:
                 files[file_name] = content
-        station = _read_json(config / STATION_FILE)
+        station = _read_json(config / STATION_FILE) if self.include_station else {}
         station.pop("password", None)
         if station:
             files[STATION_FILE] = station
@@ -295,15 +305,15 @@ class PackageService:
             result["parts"].append("Funkrunden")
         if data.get("digifunk_backup") == 1:
             files = data.get("files") or {}
-            labels = {"digifunk.local.json": "Einstellungen", "digifunk_tasten.local.json": "Tasten",
-                      "digifunk_station.local.json": "Locator", STATION_FILE: "Station"}
+            labels = {**{n: self.file_labels[n] for n in self.device_files},
+                      **({STATION_FILE: "Station"} if self.include_station else {})}
             result["parts"].extend(labels[n] for n in labels if isinstance(files.get(n), dict) and files[n])
-            settings = files.get("digifunk.local.json")
+            settings = files.get(self.settings_file)
             if isinstance(settings, dict):
-                current = _read_json(self.root / "config" / "digifunk.local.json")
+                current = _read_json(self.root / "config" / self.settings_file)
                 result["settings_changed"] = sorted(k for k, v in settings.items()
                                                     if k in current and current.get(k) != v)
-            station = files.get(STATION_FILE)
+            station = files.get(STATION_FILE) if self.include_station else None
             if isinstance(station, dict):
                 result["station"] = str(station.get("callsign") or "")
         return result
@@ -341,12 +351,11 @@ class PackageService:
     def _restore_files(self, files: dict) -> list[str]:
         config = self.root / "config"
         done = []
-        for file_name in DEVICE_FILES:
+        for file_name in self.device_files:
             if isinstance(files.get(file_name), dict):
                 _write_json(config / file_name, files[file_name])
-                done.append({"digifunk.local.json": "Einstellungen", "digifunk_tasten.local.json": "Tasten",
-                             "digifunk_station.local.json": "Locator"}[file_name])
-        station = files.get(STATION_FILE)
+                done.append(self.file_labels[file_name])
+        station = files.get(STATION_FILE) if self.include_station else None
         if isinstance(station, dict) and station:
             merged = {k: v for k, v in station.items() if k != "password"}
             current = _read_json(config / STATION_FILE)
