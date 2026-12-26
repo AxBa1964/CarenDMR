@@ -5,8 +5,8 @@
   ``audio_send.local.json`` (Mikrofon), Funkfreunde und Sperrliste. **Nicht** gesichert: Station
   (``brandmeister.local.json``, sonst bekäme das Portable die Kennung des DigiFunk) und der QRZ-Schlüssel.
   Ein DigiFunk-Paket lässt sich laden (Favoriten); Funkrunden gibt es am Portable nicht.
-- ``KeysApi``: die 9 Fronttasten. F1–F4 frei belegbar wie am Gerät (Einstellungen → Tasten), die übrigen
-  fünf sind fest (Lautstärke, Favorit vor/zurück, OK).
+- ``KeysApi``: die 9 Fronttasten mit kurz, lang und „zusammen drücken“ wie am Gerät (Einstellungen →
+  Tasten); fest sind + / − kurz, ◀ / ▶ kurz, OK kurz (und + / − lang).
 """
 from __future__ import annotations
 
@@ -15,15 +15,15 @@ from pathlib import Path
 
 from carendmr.digifunk.packages import PackageService
 
-from .config import CONFIG_FILE, DEFAULT_KEY_ACTIONS
-from .operation_settings import F_CHOICES, F_KEYS, F_LABELS
+from .config import CONFIG_FILE
 
 _log = logging.getLogger("carendmr.portable")
 
 BACKUP_FILES = (CONFIG_FILE, "audio_send.local.json", "digifunk_funkfreunde.local.json",
-                "digifunk_sperrliste.local.json")
+                "digifunk_sperrliste.local.json", "box_ysf_favorites.local.json")
 BACKUP_LABELS = {CONFIG_FILE: "Einstellungen und Tasten", "audio_send.local.json": "Mikrofon",
-                 "digifunk_funkfreunde.local.json": "Funkfreunde", "digifunk_sperrliste.local.json": "Sperrliste"}
+                 "digifunk_funkfreunde.local.json": "Funkfreunde", "digifunk_sperrliste.local.json": "Sperrliste",
+                 "box_ysf_favorites.local.json": "YSF-Gruppen"}
 NO_ROUNDS = "Funkrunden"
 
 
@@ -65,45 +65,67 @@ class PortableBackup(PackageService):
 
 # ---------------------------------------------------------------- Tasten
 FRONT = (("F1", "F2", "F3"), ("F4", "PLUS", "MINUS"), ("LEFT", "OK", "RIGHT"))   # von vorn, Zusammenbau Entwurf 3
-FIXED = {"PLUS": "lauter", "MINUS": "leiser", "LEFT": "voriger Favorit", "RIGHT": "nächster Favorit",
-         "OK": "verbinden bzw. Menü"}
 NAMES = {"PLUS": "+", "MINUS": "−", "LEFT": "◀", "RIGHT": "▶", "OK": "OK"}
+PRESSES = ("short", "long")
+COMBO_NAMES = {"PLUS+MINUS": "+ und −", "LEFT+RIGHT": "◀ und ▶", "F1+F4": "F1 und F4", "F2+F3": "F2 und F3"}
 
 
 class KeysApi:
-    """Tastenbild im Studio; ändert dieselbe Belegung wie Einstellungen → Tasten am Gerät."""
+    """Tastenbild im Studio (0.2.1.441, kurz/lang/zusammen seit 0.2.1.446): dieselbe Belegung wie
+    Einstellungen → Tasten am Gerät (``operation_settings.KeyAssignment``, Listen in ``keymap``)."""
 
     journal_areas = ("settings",)
 
     def __init__(self, keys) -> None:
         self.keys = keys                         # operation_settings.KeyAssignment
 
+    def _label(self, value: str) -> str:
+        from .operation_settings import function_label
+
+        return function_label(value)
+
+    def _slot(self, key: str, press: str) -> dict:
+        from .operation_settings import FIXED_SHORT
+
+        value, fixed = self.keys.key_binding(key, press)
+        if fixed:
+            text = FIXED_SHORT.get(key, "") if press == "short" else ""
+            return {"action": "fixed" if text else "none", "label": text or "–", "fixed": True, "choices": []}
+        name = key if press == "short" else key + ":lang" if press == "long" else key
+        return {"action": value, "label": self._label(value), "fixed": False,
+                "choices": [{"value": c, "label": self._label(c)} for c in self.keys.choices(name)]}
+
     def describe(self) -> dict:
-        current = self.keys.current()
+        from .keymap import COMBOS
+
         buttons = []
         for row in FRONT:
             for key in row:
-                if key in FIXED:
-                    buttons.append({"id": key, "name": NAMES[key], "fixed": FIXED[key],
-                                    "short": {"action": "fixed", "label": FIXED[key]},
-                                    "long": {"action": "none", "label": ""}})
-                    continue
-                action = current.get(key, "none")
-                buttons.append({"id": key, "name": key, "fixed": None,
-                                "short": {"action": action, "label": F_LABELS.get(action, action)},
-                                "long": {"action": "none", "label": ""}})
-        return {"front": "portable", "rows": [list(r) for r in FRONT], "buttons": buttons, "presses": ["short"],
-                "actions": [{"value": c, "label": F_LABELS.get(c, c)} for c in F_CHOICES], "knob_reverse": None}
+                slots = {press: self._slot(key, press) for press in PRESSES}
+                fixed = " · ".join(s["label"] for s in slots.values() if s["fixed"] and s["action"] == "fixed")
+                all_fixed = all(s["fixed"] for s in slots.values())
+                buttons.append({"id": key, "name": NAMES.get(key, key), "fixed": fixed if all_fixed else None,
+                                **slots})
+        combos = [{"id": name, "name": COMBO_NAMES.get(name, name), **self._slot(name, "combo")} for name in COMBOS]
+        return {"front": "portable", "rows": [list(r) for r in FRONT], "buttons": buttons, "presses": list(PRESSES),
+                "combos": combos, "actions": [], "knob_reverse": None}
 
-    def assign(self, button: str, value: str) -> str:
-        if button not in F_KEYS:
-            raise ValueError("Diese Taste ist fest belegt." if button in FIXED else "Diese Taste gibt es hier nicht.")
-        if value not in F_CHOICES:
-            raise ValueError("Unbekannte Funktion.")
-        self.keys.set(button, value)
-        return f"Taste {button}: {F_LABELS.get(value, value)}"
+    def assign(self, button: str, value: str, press: str = "short") -> str:
+        from .keymap import COMBOS
+
+        if press == "combo" and button in COMBOS:
+            name, shown = button, COMBO_NAMES.get(button, button)
+        elif press in PRESSES and button in {k for row in FRONT for k in row}:
+            _value, fixed = self.keys.key_binding(button, press)
+            if fixed:
+                raise ValueError("Diese Taste ist hier fest belegt.")
+            name = button if press == "short" else button + ":lang"
+            shown = f"{NAMES.get(button, button)} {'kurz' if press == 'short' else 'lang'}"
+        else:
+            raise ValueError("Diese Taste gibt es hier nicht.")
+        self.keys.set_key(name, value)
+        return f"Taste {shown}: {self._label(value)}"
 
     def reset(self) -> str:
-        for key in F_KEYS:
-            self.keys.set(key, DEFAULT_KEY_ACTIONS[key])
-        return "Tasten F1–F4 auf Werkseinstellung"
+        self.keys.reset()
+        return "Tasten auf Werkseinstellung (kurz, lang und zusammen)"

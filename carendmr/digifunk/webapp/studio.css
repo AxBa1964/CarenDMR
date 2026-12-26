@@ -540,3 +540,5 @@ body[data-device="portable"] .cockpit .recent { grid-area: recent; }
 body[data-device="portable"] .now-call { font-size: clamp(2.2rem, 4.5vw, 3.6rem); }
 @media (max-width: 900px) { body[data-device="portable"] .cockpit { grid-template-areas: none; grid-template-columns: 1fr; }
   body[data-device="portable"] .cockpit > .card { grid-area: auto; } }
+.keyslot.combo { display: block; }
+.keyslot.combo select { width: 100%; }

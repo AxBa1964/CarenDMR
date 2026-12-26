@@ -458,9 +458,10 @@ class StudioApi:
                     holder["text"] = api.reset()
             elif action == "assign":
                 button, value = str(data.get("button", ""))[:12], str(data.get("value", ""))[:20]
+                press = str(data.get("press", "short"))[:8]
 
                 def work() -> None:
-                    holder["text"] = api.assign(button, value)
+                    holder["text"] = api.assign(button, value, press)
             else:
                 raise ApiError("Unbekannte Aktion.")
             try:

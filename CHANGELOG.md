@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.1.446 – Studio am Portable: Tasten kurz/lang/zusammen, Aufnahmen, YSF
+
+- Axel 26.12. („alle Punkte jetzt umsetzen“), Studio-Seiten zu den Gerätefunktionen aus 0.2.1.445:
+- **Tasten:** Tastenbild mit „Kurz drücken“ und „Lang drücken“ je Taste (feste Plätze als Text), darunter
+  „Zusammen drücken“ (+ und −, ◀ und ▶, F1 und F4, F2 und F3). `KeysApi` nutzt `KeyAssignment.key_binding`,
+  `choices`, `set_key`, `reset` und `function_label`; „Platz speichern“ nur bei F lang.
+- **Aufnahmen:** Seite Aufnahmen (anhören, herunterladen, löschen) für `Mitschnitte/`; eine laufende Aufnahme
+  lässt sich nicht löschen (`DeskBridge.recorder` = `PortableRecording.recorder`).
+- **YSF:** Netzwahl DMR/YSF im Cockpit und bei Meine Gruppen, YSF-Gruppen bearbeiten, wählen (wechselt vorher
+  das Netz und wartet), Nummer eintippen = YSF-Reflektor ohne Raum (`PortableYsf.connect`). Räume wählt man
+  wie beim DigiFunk am Gerät. Verlauf und Sicherung kennen `box_ysf_favorites.local.json`.
+- Bereiche `netze` und `aufnahmen` meldet das Portable nur, wenn das Gerät YSF bzw. Aufnahme hat
+  (`studio.ysf`/`studio.recording` setzen die Gerätebeschreibung neu).
+- Test `tests/test_portable_studio_ysf_021446.py`, Tastentest in `test_portable_studio_sicherung_021441.py`.
+
 ## 0.2.1.445 – Portable: Tasten kurz/lang/zusammen, Aufnahme, YSF, großes QSO-Bild
 
 - Axel 26.12. („Dann jetzt alle die Punkte jetzt umsetzen“).

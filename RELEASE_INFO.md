@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.445
+# CarenDMR 0.2.1.446
+
+Studio am Portable: Tasten kurz/lang/zusammen belegen, Aufnahmen anhören und löschen, YSF (Netzwahl, Gruppen, wählen).
+
+Aus 0.2.1.445:
 
 DigiFunkPortable: Tasten kurz/lang/zusammen frei belegbar, QSO-Aufnahme, YSF (C4FM) mit Reflektor und Raum, großes Bild in der QSO-Maske.
 

@@ -704,3 +704,7 @@ nicht. Solange YSF läuft, ist das Gerät bei BrandMeister abgemeldet: Ruf-Hinwe
 
 In der QSO-Maske das Bild antippen: es wird groß (262 × 274), noch einmal antippen macht es klein.
 Kein zusätzlicher Datenverkehr, das Bild ist schon geladen.
+
+**Seit 0.2.1.446 im Studio:** Tasten mit kurz, lang und „zusammen drücken“ belegen (wie am Gerät), Aufnahmen
+aus `Mitschnitte/` anhören, herunterladen und löschen, YSF: Netz umschalten, YSF-Gruppen pflegen und wählen
+(Räume am Gerät).

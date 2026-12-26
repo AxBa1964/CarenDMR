@@ -53,9 +53,11 @@ FEATURES = ("cockpit", "gruppen", "einstellungen", "tasten", "geraet", "einricht
 PEOPLE_FEATURES = ("logbuch", "funkfreunde", "ausguck")   # mit ``stations.PortableStations`` (Stufe 3)
 DEVICE = {"kind": "portable", "name": "Portable", "features": list(FEATURES),
           "pair_hint": "Einstellungen → Studio → „Code zeigen“"}
-def device_info_for(stations) -> dict:
-    """Gerätebeschreibung fürs Studio; Logbuch/Funkfreunde/Sperrliste nur mit ``stations``."""
+def device_info_for(stations, *, ysf: bool = False, recording: bool = False) -> dict:
+    """Gerätebeschreibung fürs Studio; Logbuch/Funkfreunde/Sperrliste nur mit ``stations``,
+    Netzwahl mit YSF und Aufnahmen nur, wenn das Gerät sie hat (0.2.1.446)."""
     features = list(FEATURES) + (list(PEOPLE_FEATURES) if stations is not None else [])
+    features += (["netze"] if ysf else []) + (["aufnahmen"] if recording else [])
     labels = {"ausguck": "Sperrliste"} if stations is not None else {}     # am Portable gibt es keinen Ausguck
     return {**DEVICE, "features": features, "labels": labels}
 
@@ -63,10 +65,12 @@ def device_info_for(stations) -> dict:
 ALLOWED_INTERFACES = ("wlan", "eth", "end", "lo")     # WLAN, Hotspot (wlan0), Kabel, das Gerät selbst
 INTERFACE_SECONDS = 30.0
 PUBLISH_SECONDS = 1.0
+NETWORK_WAIT = 15.0                   # so lange auf den Wechsel DMR ↔ YSF warten
 SLOW_SECONDS = 30.0                   # Temperatur/Drosselung
 RECENT_COUNT = 8
 SKIP_ROWS = frozenset({"mictest", "locator", "qrzkey", "friends", "blocks"})   # nur am Gerät (sprechen, Tastatur) bzw. eigene Seite im Studio
 JOURNAL_AREAS = {"settings": (CONFIG_FILE, "audio_send.local.json"), "dmr": ("box_favorites.local.json",),
+                 "ysf": ("box_ysf_favorites.local.json",),
                  "friends": ("digifunk_funkfreunde.local.json",), "block": ("digifunk_sperrliste.local.json",)}
 STATE_TEXT = {"connected": "verbunden", "transmitting": "sendet", "connecting": "verbindet …",
               "disconnected": "getrennt"}
@@ -394,6 +398,10 @@ class PortableStudio:
         self._stop = threading.Event()
         self._names = None
         self._backup = None
+        self._recording = None                   # recording.PortableRecording (hardware setzt es, 0.2.1.445)
+        self._ysf = None                         # ysf_pages.PortableYsf
+        self._stations = None
+        self._sleep = time.sleep
         self._auto_day = ""                      # tägliche Sicherung (wie DigiFunk), 0.2.1.441
 
     # ------------------------------------------------------------ ein/aus
@@ -510,6 +518,7 @@ class PortableStudio:
         from . import pages
 
         self.actions = actions
+        self._stations = stations
         self.internet = internet
         self.connection = connection
         try:
@@ -538,10 +547,10 @@ class PortableStudio:
         device_api = DeviceApi(studio_lines=self.lines, connection=connection, lte=lte, system=system)
         self.app.studio.bridge = StudioBridge(
             call=self.call, settings=None, apply_settings=lambda changes: None,
-            favorites=self.favorites_editor, networks=lambda: ("dmr",), select=self.select, tune=self.tune,
-            use_network=lambda network: None, set_volume=self.set_volume, set_muted=self.set_muted,
+            favorites=self.favorites_editor, networks=self.networks, select=self.select, tune=self.tune,
+            use_network=self.use_network, set_volume=self.set_volume, set_muted=self.set_muted,
             tg_search=self.tg_search, version=__version__, care=self._care_bridge(wifi, system, stations),
-            desk=self._desk_bridge(stations), device=device_info_for(stations), settings_api=settings_api,
+            desk=self._desk_bridge(stations), device=self._device(), settings_api=settings_api,
             device_api=device_api, keys_api=self._keys_api(keys))
         if self.enabled:
             if self.start():
@@ -572,7 +581,10 @@ class PortableStudio:
             book = stations.logbook if stations is not None else None
             return (book,) if book is not None else ()
 
-        return DeskBridge(root=self.root, logbooks=logbooks)
+        def recorder():
+            return getattr(self._recording, "recorder", None)
+
+        return DeskBridge(root=self.root, logbooks=logbooks, recorder=recorder)
 
     def _care_bridge(self, wifi, system, stations=None):
         from carendmr.digifunk.studio_care import CareBridge
@@ -630,12 +642,69 @@ class PortableStudio:
         except Exception:
             return ""
 
+    # ------------------------------------------------------------ Aufnahme und YSF (vom Gerät, 0.2.1.446)
+    def _device(self) -> dict:
+        return device_info_for(self._stations, ysf=self._ysf is not None, recording=self._recording is not None)
+
+    def _refresh_device(self) -> None:
+        bridge = self.app.studio.bridge
+        if bridge is not None:
+            bridge.device = self._device()
+
+    @property
+    def recording(self):
+        return self._recording
+
+    @recording.setter
+    def recording(self, value) -> None:
+        self._recording = value
+        self._refresh_device()
+
+    @property
+    def ysf(self):
+        return self._ysf
+
+    @ysf.setter
+    def ysf(self, value) -> None:
+        self._ysf = value
+        self._refresh_device()
+
+    # ------------------------------------------------------------ Netze (YSF seit 0.2.1.446)
+    def networks(self) -> tuple:
+        return ("dmr", "ysf") if self.ysf is not None else ("dmr",)
+
+    def network(self) -> str:
+        name = str(getattr(self.actions, "network", "dmr") or "dmr")
+        return name if name in self.networks() else "dmr"
+
+    def _ensure_network(self, network: str) -> bool:
+        """Ins gewünschte Netz wechseln (wie X doppelt an der Box) und warten; False = klappte nicht."""
+        if self.network() == network:
+            return True
+        switch = getattr(self.actions, "switch_network", None)
+        if not callable(switch):
+            return False
+        switch()
+        for _ in range(int(NETWORK_WAIT / 0.25)):
+            if self.network() == network:
+                return True
+            self._sleep(0.25)
+        _log.warning("Studio: Netzwechsel nach %s klappte nicht", network)
+        return False
+
+    def use_network(self, network: str) -> None:
+        if network not in self.networks():
+            raise ValueError(f"Netz „{network}“ gibt es hier nicht.")
+        if network != self.network():
+            threading.Thread(target=lambda: self._ensure_network(network), name="studio-net", daemon=True).start()
+
     def favorites_editor(self, network: str = "dmr"):
         from carendmr.digifunk.menu_services import FavoritesEditor
 
-        if network != "dmr":
-            raise ValueError("Am Portable gibt es nur DMR.")
-        return FavoritesEditor(self._favorites_service(), "dmr", self._name_of)
+        if network not in self.networks():
+            raise ValueError("Am Portable gibt es nur DMR." if network == "ysf" else f"Netz „{network}“ gibt es nicht.")
+        lookup = self._name_of if network == "dmr" else None
+        return FavoritesEditor(self._favorites_service(), network, lookup)
 
     def _unmute(self) -> None:
         clear = getattr(self.actions, "clear_receive_mute", None)
@@ -647,11 +716,20 @@ class PortableStudio:
         if not 0 <= index < len(channels):
             raise ValueError("Diesen Favoriten gibt es nicht mehr.")
         actions = self.actions
-        self._unmute()
-        actions._browse_index = index
-        threading.Thread(target=actions.select_browsed, name="studio-select", daemon=True).start()
+
+        def job() -> None:
+            if not self._ensure_network(network):
+                return
+            self._unmute()
+            actions._browse_index = index
+            actions.select_browsed()
+
+        threading.Thread(target=job, name="studio-select", daemon=True).start()
 
     def tune(self, talkgroup: int) -> None:
+        if self.network() == "ysf" and self.ysf is not None:          # Nummer = YSF-Reflektor, ohne Raum
+            self.ysf.connect(int(talkgroup), self.ysf.name_of(int(talkgroup)), 0)
+            return
         self._unmute()
         threading.Thread(target=lambda: self.actions.tg_entry_finish(str(int(talkgroup))),
                          name="studio-tune", daemon=True).start()
@@ -699,8 +777,9 @@ class PortableStudio:
         actions = self.actions
         operation = getattr(actions, "operation", None)
         revisions = self._revisions()
-        snapshot: dict = {"version": __version__, "station": self._station, "networks": ["dmr"], "network": "dmr",
-                          "rev": revisions, "device": "portable"}
+        network = self.network()
+        snapshot: dict = {"version": __version__, "station": self._station, "networks": list(self.networks()),
+                          "network": network, "rev": revisions, "device": "portable"}
         if operation is not None:
             talkgroup = getattr(operation, "talkgroup", None)
             transmitting = bool(getattr(operation, "transmitting", False))
@@ -708,7 +787,13 @@ class PortableStudio:
             state = ("transmitting" if transmitting else "connected" if ready
                      else "disconnected" if talkgroup is None else "connecting")
             channel = None
-            if talkgroup is not None:
+            if talkgroup is not None and network == "ysf":
+                name = self.ysf.name_of(int(talkgroup)) if self.ysf is not None else ""
+                room = getattr(operation, "room", None)
+                channel = {"talkgroup": int(talkgroup), "name": name, "timeslot": 0, "call_type": "group",
+                           "room": int(room) if room else None, "room_name": "",
+                           "label": f"YSF {talkgroup}" + (f" {name}" if name else "")}
+            elif talkgroup is not None:
                 name = ""
                 try:
                     name = actions.favorite_name(talkgroup) or ""

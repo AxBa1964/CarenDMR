@@ -734,10 +734,12 @@ function renderKeys() {
   const front = portable || data.buttons.some((b) => b.id === "F1");
   $("#front-wrap").hidden = !front;
   $("#keys-help").textContent = portable
-    ? "F1 bis F4 frei belegen: Taste im Bild anklicken, dann die Funktion wählen – wie am Gerät unter Einstellungen → Tasten. + − ◀ OK ▶ sind fest (grau)."
+    ? "Taste im Bild anklicken, dann wählen, was kurz und lang drücken tun – wie am Gerät unter Einstellungen → Tasten. Fest: + und − (Lautstärke), ◀ ▶ kurz (blättern), OK kurz (Menü). Darunter: zwei Tasten zusammen drücken."
     : KEYS_HELP;
   if (front) (portable ? renderFrontPortable() : renderFront());
-  const rest = portable ? [] : front ? data.buttons.filter((b) => !FRONT_KEYS.has(b.id)) : data.buttons;
+  if (portable) { renderCombos(data); return; }
+  const rest = front ? data.buttons.filter((b) => !FRONT_KEYS.has(b.id)) : data.buttons;
+  $("#keypad-title").textContent = "Tischaufbau und Handmikrofon";
   $("#keypad-title").hidden = !front || !rest.length;
   $("#keypad").replaceChildren(...rest.map((button) => el("div", { class: "keycap" + (button.short.action === "none" && button.long.action === "none" ? " empty" : "") },
     el("div", { class: "keycap-name", text: button.name }),
@@ -1158,6 +1160,20 @@ function renderKeyEditor() {
   if (!button) return;
   const data = state.keys;
   const pressName = { short: "Kurz drücken", long: "Lang drücken" };
+  if (data.front === "portable") {                          // je Druckart eigene Auswahl, fest = Text (0.2.1.446)
+    box.replaceChildren(el("h2", { text: "Taste" }), el("h3", { class: "big", text: button.name }),
+      ...data.presses.map((press) => {
+        const slot = button[press];
+        if (slot.fixed) return el("p", { class: "keyslot wide" }, el("span", { text: pressName[press] }),
+          el("span", { class: "muted", text: slot.action === "fixed" ? `fest: ${slot.label}` : "–" }));
+        const sid = `front-${id}-${press}`;
+        const select = el("select", { id: sid },
+          ...slot.choices.map((a) => el("option", { value: a.value, text: a.label, selected: a.value === slot.action })));
+        select.addEventListener("change", () => keyAction({ action: "assign", button: id, press, value: select.value }));
+        return el("label", { class: "keyslot wide", for: sid }, el("span", { text: pressName[press] }), select);
+      }));
+    return;
+  }
   box.replaceChildren(el("h2", { text: "Taste" }), el("h3", { class: "big", text: button.name }),
     ...data.presses.map((press) => {
       const sid = `front-${id}-${press}`;
@@ -1166,6 +1182,24 @@ function renderKeyEditor() {
       select.addEventListener("change", () => keyAction({ action: "assign", button: id, press, value: select.value }));
       return el("label", { class: "keyslot wide", for: sid }, el("span", { text: pressName[press] }), select);
     }));
+}
+
+// Portable: zwei Tasten zusammen drücken (0.2.1.446)
+function renderCombos(data) {
+  const combos = data.combos || [];
+  $("#keypad-title").textContent = "Zusammen drücken";
+  $("#keypad-title").hidden = !combos.length;
+  const focused = document.activeElement && document.activeElement.id;
+  $("#keypad").replaceChildren(...combos.map((combo) => {
+    const id = `combo-${combo.id}`;
+    const select = el("select", { id, "aria-label": `${combo.name} zusammen` },
+      ...combo.choices.map((a) => el("option", { value: a.value, text: a.label, selected: a.value === combo.action })));
+    select.addEventListener("change", () => keyAction({ action: "assign", button: combo.id, press: "combo", value: select.value }));
+    return el("div", { class: "keycap" + (combo.action === "none" ? " empty" : "") },
+      el("div", { class: "keycap-name", text: combo.name }),
+      el("label", { class: "keyslot combo", for: id }, select));
+  }));
+  if (focused && document.getElementById(focused)) document.getElementById(focused).focus();
 }
 
 // Portable (0.2.1.441): Display links, daneben 3 × 3 Tasten, rechts Lautsprecher über der Mikrofonbuchse
