@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.1.439 – DigiFunkPortable: Klang fein, Funkfreunde, Sperrliste, Rückruf, QRZ.com
+
+- Axel 26.12.: zu laut, Lautstärke zu grob, Ansagen nicht getrennt regelbar, AGC folgt der Lautstärke kaum;
+  dazu Abgleich mit dem DigiFunk, Punkte 1–8 plus Funkfreunde und QRZ-Logbuch.
+- Lautstärke 20 Stufen zu je 2 dB (`portable/audio_levels.py`), einmalige Umrechnung gleich laut;
+  `keypad.local.json` bekommt `lautstaerke_stufen: 20`. Empfangsweg (`rx_boost.py`) immer eigener:
+  Sperrliste → Tiefenfilter (Empfang extra) → Tiefen/Höhen → AGC → Stufe.
+- „Ansagen laut“ 1–10 (3 dB), Sprache ohne Box-Anhebung; Ansagen-Stufe jetzt unter Betrieb.
+- Einstellungen → Mikrofon (Pegel, Test, Rauschfilter über `digifunk/tx_noise`), → Station
+  (Standort, QRZ.com, Schlüssel, Freunde melden Aus/Nur WLAN/Immer, Funkfreunde, Sperrliste).
+- Menü: Rückruf und Funkfreunde neu. Zuletzt gehört → Station: Verbinden, Privatruf, Logbuch, Freund, Sperren.
+- Funkfreund-Meldung als Band auf der Funkseite (antippen = TG), Feed über `digifunk/callwatch`,
+  gemessen ~36 MB/h, Vorgabe nur im WLAN. QRZ über `digifunk/logbook` (Schlüssel nur in `*.local.json`).
+- Betrieb: Nachts dunkler, Kurze Durchgänge ausblenden. Verbindungsampel oben (`digifunk/link_quality`).
+- Anleitung Abschnitt 18; Test `tests/test_portable_digifunk_abgleich_021439.py`.
+
 ## 0.2.1.438 – DigiFunkPortable Entwurf 4: Bügel an der Fußnut verstärkt
 
 - Axel 26.12.: zu wenig Material zwischen Schwalbenschwanz-Nut und Bügel. Gemessen: über der Nut 3 mm,

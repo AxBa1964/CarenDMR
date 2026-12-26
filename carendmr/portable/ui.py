@@ -24,9 +24,15 @@ hoch (``pages.PARENT``). Auf Seiten mit Knöpfen lösen F1–F4 die ersten vier 
 Seit 0.2.1.423: Verbindung → WLAN … (gespeicherte Netze, Rangfolge, löschen), Suchen (Netze in
 Reichweite), Kennwort über die Bildschirmtastatur, danach „speichern als“ Zuhause/Handy/OV/Sonstiges.
 Die Arbeit macht ``wifi.PortableWifi`` im Hintergrund.
+
+Seit 0.2.1.439 (Abgleich DigiFunk): „Zuletzt gehört“ → Station (TG verbinden, Rückruf, QSO loggen,
+Funkfreund, sperren), Menü → Rückruf (Rufzeichen über die Tastatur) und Funkfreunde, Einstellungen →
+Mikrofon und Station. Die Tastatur dient je nach ``_kb_purpose`` für WLAN-Kennwort, Rückruf, Standort,
+QRZ-Schlüssel, neuen Funkfreund oder Sperre. Die Arbeit macht ``stations.PortableStations``.
 """
 from __future__ import annotations
 
+import dataclasses
 import logging
 import threading
 import time
@@ -37,6 +43,7 @@ from .pages import (
     ANNOUNCE_ACTION, ENTRY, FAVS, HEARD, INFO_PAGES, KEYBOARD, LIST_PAGES, MAIN, MAX_DIGITS,
     MAX_PASSWORD, MENU, NET, PARENT, ROWS_PER_PAGE, SETTINGS, SHUTDOWN_ACTION, SOUND, SYSTEM, WIFI,
     WIFI_KIND, WIFI_PROFILE, WIFI_SCAN, WIFI_SCAN_ACTION, LTE, OPERATION, KEYS, SETTING_PAGES, Row, UiView,
+    BLOCKS, CALLBACK, FRIEND, FRIENDS, MIC, NEW_ACTION, PICK, STATION, STATION_SET,
 )
 from carendmr.box.keypad.controller import FAV, LOUDER, POWER, PTT, QUIETER
 
@@ -45,6 +52,16 @@ from .render import BROWSE_ZONE, MENU_HIT, MUTE_KEY, key_at
 BROWSE_SECONDS = 8.0          # so lange bleibt das Blättern ohne Tastendruck stehen
 CONFIRM_SECONDS = 4.0         # „Ausschalten“: zweites Tippen innerhalb dieser Zeit
 DOUBLE_OK_SECONDS = 0.5       # OK zweimal so schnell = direkt auf die Funkseite (0.2.1.434)
+
+# Tastatur (0.2.1.439): Zweck → (Überschrift, Hinweis, Startmodus, Seite für „Zurück“)
+KB_PURPOSES = {
+    "wifi": ("Kennwort", "Kennwort eingeben", "abc", WIFI_SCAN),
+    "callback": ("Rückruf", "Rufzeichen oder DMR-ID", "ABC", MENU),
+    "locator": ("Standort", "Locator, z. B. JO52AB (leer = aus)", "ABC", STATION_SET),
+    "qrzkey": ("QRZ-Schlüssel", "Schlüssel von qrz.com/logbook", "ABC", STATION_SET),
+    "friend": ("Neuer Funkfreund", "Rufzeichen oder DMR-ID", "ABC", FRIENDS),
+    "block": ("Sperren", "Rufzeichen oder DMR-ID", "ABC", BLOCKS),
+}
 
 # Tastenaktion → Taste des Box-Controllers (dort liegen Gesten wie lang halten = speichern)
 CONTROLLER_KEYS = {"fav1": FAV[0], "fav2": FAV[1], "fav3": FAV[2], "fav4": FAV[3],
@@ -83,8 +100,19 @@ class PortableUi:
                  run: Callable[[Callable[[], None]], None] | None = None,
                  announce=None, settings=None, internet: Callable[[], str] | None = None,
                  connection=None, system=None, wifi=None, lte=None,
-                 operation_settings=None, keys=None, touch_cal=None) -> None:
+                 operation_settings=None, keys=None, touch_cal=None, stations=None, mic=None,
+                 station_settings=None, link=None) -> None:
         self._actions = actions
+        self._stations = stations          # stations.PortableStations (0.2.1.439)
+        self._mic = mic                    # settings.MicSettings
+        self._station_settings = station_settings   # stations.StationSettings
+        if station_settings is not None:
+            station_settings.open_page = self._station_open
+        self._link = link                  # () -> (Farbe, „42 ms“) oder None: Verbindungsampel
+        self._kb_purpose = "wifi"
+        self._station = None               # gewählte Station (Eintrag aus „Zuletzt gehört“)
+        self._friend_index = 0
+        self._pick: list = []              # Rückruf: mehrere DMR-IDs zum Rufzeichen
         self._announce = announce          # AnnounceSetting (Ansagen ein/aus) oder None
         self._settings = settings          # PortableSettings oder None
         self._internet = internet          # liefert „WLAN“/„LTE“/„offline“ (0.2.1.421)
@@ -134,13 +162,42 @@ class PortableUi:
             entries = list(self._wifi.found)
         elif self.page == HEARD:
             try:
-                entries = list(self._actions.operation.recent_heard(30))
+                entries = list(self._actions.operation.recent_heard(60))
             except Exception:
                 entries = []
+            entries = self._filter_heard(entries)[:30]
+        elif self.page == FRIENDS and self._stations is not None:
+            entries = list(self._stations.friends.entries())
+        elif self.page == BLOCKS and self._stations is not None:
+            entries = list(self._stations.blocklist.entries())
+        elif self.page == PICK:
+            entries = list(self._pick)
         self._cache = (self.page, now, entries)
         return entries
 
+    def _filter_heard(self, entries: list) -> list:
+        """Kurze Durchgänge (Betrieb → Kurze Durchg.) und gesperrte Stationen ausblenden (0.2.1.439)."""
+        minimum = float(getattr(self._operation_settings, "min_call", 0) or 0)
+        stations = self._stations
+        result = []
+        for entry in entries:
+            if minimum and float(getattr(entry, "duration_seconds", minimum) or 0) < minimum:
+                continue
+            if stations is not None and stations.blocked(getattr(entry, "source_id", 0),
+                                                         getattr(entry, "callsign", "") or ""):
+                continue
+            result.append(entry)
+        return result
+
     def _row(self, entry) -> Row:
+        if self.page == FRIENDS:
+            return Row(entry.label(), "meldet" if entry.notify else "meldet nicht", entry.notify)
+        if self.page == BLOCKS:
+            return Row(entry.label(), "gesperrt")
+        if self.page == PICK:
+            from carendmr.digifunk.callback import contact_text
+
+            return Row(entry.callsign or f"ID {entry.dmr_id}", contact_text(entry)[:44])
         if self.page == WIFI:
             state = "verbunden" if entry.active else "in Reichweite" if entry.in_range else ""
             rank = self._entries().index(entry) + 1 if entry in self._entries() else 0
@@ -181,6 +238,30 @@ class PortableUi:
         notice = self.notice()
         if notice:
             return UiView(pages.NOTICE, notice=notice)
+        view = self._view()
+        if self._night():
+            view = dataclasses.replace(view, night=True)
+        return view
+
+    def _night(self) -> bool:
+        is_night = getattr(self._operation_settings, "is_night", None)
+        try:
+            return bool(is_night()) if callable(is_night) else False
+        except Exception:
+            return False
+
+    def _friend_notice(self):
+        return self._stations.current_notice() if self._stations is not None else None
+
+    def _link_state(self):
+        if self._link is None:
+            return None
+        try:
+            return self._link()
+        except Exception:
+            return None
+
+    def _view(self) -> UiView:
         with self._lock:
             announce = bool(getattr(self._announce, "enabled", False))
             if self.page == MAIN:
@@ -188,7 +269,9 @@ class PortableUi:
                 browse = None if channel is None else (
                     channel.talkgroup, (getattr(channel, "name", "") or "").strip())
                 internet = self._internet() if self._internet is not None else ""
-                return UiView(MAIN, announce=announce, browse=browse, internet=internet, dark=self._dark())
+                friend = self._friend_notice()
+                return UiView(MAIN, announce=announce, browse=browse, internet=internet, dark=self._dark(),
+                              friend=friend[0] if friend else "", link=self._link_state())
             if self.page == SETTINGS:
                 return UiView(SETTINGS, announce=announce)
             if self.page in SETTING_PAGES:
@@ -202,6 +285,10 @@ class PortableUi:
                 return UiView(NET, announce=announce, lines=tuple(lines), buttons=buttons)
             if self.page == SYSTEM:
                 return self._system_view(announce)
+            if self.page == STATION:
+                return self._station_view(announce)
+            if self.page == FRIEND:
+                return self._friend_view(announce)
             if self.page == pages.TOUCHCAL:
                 cal = self._touch_cal
                 if cal is None:
@@ -221,8 +308,9 @@ class PortableUi:
                 return UiView(WIFI_KIND, announce=announce, lines=(("Netz", self._wifi_target[0]),),
                               buttons=tuple((f"do:kind:{k}", label, True) for k, label in KINDS))
             if self.page == KEYBOARD:
+                title, hint, _mode, _parent = KB_PURPOSES.get(self._kb_purpose, KB_PURPOSES["wifi"])
                 return UiView(KEYBOARD, announce=announce, text=self.kb_text, kb_mode=self.kb_mode,
-                              message=self._kb_message)
+                              message=self._kb_message, title=title, placeholder=hint)
             if self.page not in LIST_PAGES:
                 return UiView(self.page, digits=self.digits, announce=announce,
                               confirm_shutdown=self._clock() < self._confirm_until)
@@ -231,6 +319,13 @@ class PortableUi:
             shown = entries[self.offset:self.offset + ROWS_PER_PAGE]
             wifi_page = self._wifi is not None and self.page in (WIFI, WIFI_SCAN)
             message = self._wifi.message if wifi_page else ""
+            if self.page in (FRIENDS, BLOCKS, PICK) and self._stations is not None:
+                message = self._stations.message
+                if self.page == FRIENDS:
+                    message = message or f"Feed {self._stations.feed_state()}"
+                if self.page == BLOCKS and self._confirm_action.startswith("unblock:") \
+                        and self._clock() < self._confirm_until:
+                    message = "nochmal tippen = entsperren"
             wifi_off = wifi_page and bool(getattr(self._wifi, "radio_off", False)) and not self._wifi.busy
             if wifi_off:
                 shown = []
@@ -246,7 +341,172 @@ class PortableUi:
         return toast() if callable(toast) else ""
 
     def _setting_source(self):
-        return {SOUND: self._settings, OPERATION: self._operation_settings, KEYS: self._keys}.get(self.page)
+        return {SOUND: self._settings, OPERATION: self._operation_settings, KEYS: self._keys, MIC: self._mic,
+                STATION_SET: self._station_settings}.get(self.page)
+
+    # ------------------------------------------------------------ Stationen (0.2.1.439)
+    def _station_view(self, announce: bool) -> UiView:
+        entry, st = self._station, self._stations
+        if entry is None or st is None:
+            return UiView(STATION, announce=announce, lines=(("Station", "-"),))
+        source_id = int(getattr(entry, "source_id", 0) or 0)
+        callsign = (getattr(entry, "callsign", "") or "").strip()
+        name = (getattr(entry, "name", "") or "").strip()
+        tg = getattr(entry, "talkgroup", None)
+        friend = st.friend_index(source_id, callsign) is not None
+        blocked = st.blocked(source_id, callsign)
+        enabled, has_key = st.qrz_state()
+        lines = (("Station", callsign or f"ID {source_id}"), ("Name", name or "-"),
+                 ("Gehört", f"TG {tg}" if tg else "-"))
+        buttons = (("do:st_connect", f"TG {tg} hören" if tg else "TG", bool(tg)),
+                   ("do:st_call", "Rückruf", bool(source_id)),
+                   ("do:st_log", "QSO loggen" + (" + QRZ" if enabled and has_key else ""), bool(callsign)),
+                   ("do:st_friend", "Kein Freund mehr" if friend else "Funkfreund", True),
+                   ("do:st_block", "Entsperren" if blocked else "Sperren", True))
+        return UiView(STATION, announce=announce, lines=lines, buttons=buttons, message=st.message)
+
+    def _friend_view(self, announce: bool) -> UiView:
+        st = self._stations
+        friends = st.friends.entries() if st is not None else ()
+        if not 0 <= self._friend_index < len(friends):
+            return UiView(FRIEND, announce=announce, lines=(("Funkfreund", "nicht mehr da"),))
+        friend = friends[self._friend_index]
+        confirm = self._confirm_action == "do:fr_remove" and self._clock() < self._confirm_until
+        lines = (("Station", friend.station()), ("Name", friend.name or "-"),
+                 ("Melden", "ja" if friend.notify else "nein"))
+        buttons = (("do:fr_notify", "Nicht melden" if friend.notify else "Melden", True),
+                   ("do:fr_call", "Rückruf", True),
+                   ("do:fr_remove", "Nochmal = löschen" if confirm else "Löschen", True))
+        return UiView(FRIEND, announce=announce, lines=lines, buttons=buttons, message=st.message)
+
+    def _station_open(self, key: str) -> None:
+        """Seite Station: Standort/Schlüssel → Tastatur, Funkfreunde/Sperrliste → Liste."""
+        if key == "locator":
+            self._keyboard_for("locator", self._stations.locator() if self._stations is not None else "")
+        elif key == "qrzkey":
+            self._keyboard_for("qrzkey")
+        elif key == "friends":
+            self._open(FRIENDS)
+        elif key == "blocks":
+            self._open(BLOCKS)
+
+    def _keyboard_for(self, purpose: str, text: str = "") -> None:
+        self._open(KEYBOARD)
+        with self._lock:
+            self._kb_purpose = purpose
+            self.kb_text = text
+            self.kb_mode = KB_PURPOSES.get(purpose, KB_PURPOSES["wifi"])[2]
+
+    def _station_action(self, action: str) -> None:
+        st = self._stations
+        if st is None:
+            return
+        st.message = ""
+        if action.startswith("do:fr_"):
+            self._friend_action(action)
+            return
+        entry = self._station
+        if entry is None:
+            return
+        source_id = int(getattr(entry, "source_id", 0) or 0)
+        callsign = (getattr(entry, "callsign", "") or "").strip()
+        name = (getattr(entry, "name", "") or "").strip()
+        if action == "do:st_connect":
+            tg = getattr(entry, "talkgroup", None)
+            if tg:
+                self._open(MAIN)
+                self._run(lambda: (self._unmute(), self._actions.tg_entry_finish(str(int(tg)))))
+        elif action == "do:st_call" and source_id:
+            self._open(MAIN)
+            self._run(lambda: st.call_private(source_id, callsign))
+        elif action == "do:st_log":
+            self._guard(lambda: st.log_qso(source_id, callsign))
+        elif action == "do:st_friend":
+            self._guard(lambda: st.toggle_friend(source_id, callsign, name))
+        elif action == "do:st_block":
+            self._guard(lambda: st.toggle_block(source_id, callsign))
+
+    def _friend_action(self, action: str) -> None:
+        st = self._stations
+        friends = st.friends.entries()
+        if not 0 <= self._friend_index < len(friends):
+            return
+        friend = friends[self._friend_index]
+        if action == "do:fr_notify":
+            self._guard(lambda: st.toggle_notify(self._friend_index))
+        elif action == "do:fr_call":
+            self._callback(friend.callsign or str(friend.dmr_id))
+        elif action == "do:fr_remove":
+            if self._confirm_action == action and self._clock() < self._confirm_until:
+                self._confirm_action, self._confirm_until = "", 0.0
+                self._guard(lambda: st.remove_friend(self._friend_index))
+                self._open(FRIENDS)
+            else:
+                self._confirm_action = action
+                self._confirm_until = self._clock() + CONFIRM_SECONDS
+
+    def _guard(self, job: Callable[[], object]) -> bool:
+        """Aktion ausführen, Fehler als Meldung zeigen statt abzubrechen."""
+        try:
+            job()
+            return True
+        except Exception as error:
+            if self._stations is not None:
+                self._stations.message = str(error)[:60]
+            _log.info("Station: %s", error)
+            return False
+
+    def _callback(self, text: str) -> bool:
+        """Rückruf: eine DMR-ID → gleich Privatruf; mehrere → Auswahl (Seite „Rückruf an“)."""
+        st = self._stations
+        if st is None:
+            return False
+        try:
+            found = st.find(text)
+        except Exception as error:
+            self._kb_message = str(error)[:40]
+            st.message = str(error)[:60]
+            return False
+        if len(found) == 1:
+            contact = found[0]
+            self._open(MAIN)
+            self._run(lambda: st.call_private(contact.dmr_id, contact.callsign))
+            return True
+        self._pick = list(found)
+        self._open(PICK)
+        return True
+
+    def _keyboard_done(self) -> None:
+        """OK auf der Tastatur je nach Zweck."""
+        purpose, text = self._kb_purpose, self.kb_text.strip()
+        st = self._stations
+        if purpose == "wifi":
+            if len(self.kb_text) < 8:
+                self._kb_message = "mindestens 8 Zeichen"
+            else:
+                self._open(WIFI_KIND)
+            return
+        if st is None:
+            return
+        if purpose == "callback":
+            if text:
+                self._callback(text)
+            return
+        try:
+            if purpose == "locator":
+                st.set_locator(text)
+                self._open(STATION_SET)
+            elif purpose == "qrzkey":
+                st.set_qrz_key(text)
+                self._open(STATION_SET)
+            elif purpose == "friend" and text:
+                st.add_friend(text)
+                self._open(FRIENDS)
+            elif purpose == "block" and text:
+                st.add_block_text(text)
+                self._open(BLOCKS)
+        except Exception as error:
+            self._kb_message = str(error)[:40]
 
     # ------------------------------------------------------------ Display aus (0.2.1.426)
     def note_activity(self) -> None:
@@ -328,10 +588,17 @@ class PortableUi:
                     and MENU_HIT.y <= y < MENU_HIT.y + MENU_HIT.h):
                 self._open(MENU)
                 return
-            if (BROWSE_ZONE.x <= x < BROWSE_ZONE.x + BROWSE_ZONE.w
-                    and BROWSE_ZONE.y <= y < BROWSE_ZONE.y + BROWSE_ZONE.h
-                    and self._browsed() is not None):
+            in_band = (BROWSE_ZONE.x <= x < BROWSE_ZONE.x + BROWSE_ZONE.w
+                       and BROWSE_ZONE.y <= y < BROWSE_ZONE.y + BROWSE_ZONE.h)
+            if in_band and self._browsed() is not None:
                 self._connect_browsed()
+                return
+            friend = self._friend_notice() if in_band else None
+            if friend is not None:                  # Funkfreund-Meldung antippen = hin (0.2.1.439)
+                self._stations.dismiss_notice()
+                tg = friend[1]
+                if tg:
+                    self._run(lambda: (self._unmute(), self._actions.tg_entry_finish(str(int(tg)))))
                 return
             key = key_at(x, y)
             _log.info("Touch: x=%.0f y=%.0f → %s", x, y, key or "kein Feld")
@@ -488,6 +755,12 @@ class PortableUi:
 
     # ------------------------------------------------------------ Aktionen
     def _open(self, page: str) -> None:
+        if page == CALLBACK:                    # Menü → Rückruf: Tastatur fürs Rufzeichen (0.2.1.439)
+            self._keyboard_for("callback")
+            return
+        if page in (FRIENDS, BLOCKS, STATION, FRIEND, PICK) and self._stations is not None \
+                and page != self.page:
+            self._stations.message = ""
         if self._touch_cal is not None and self.page == pages.TOUCHCAL and page != pages.TOUCHCAL:
             self._touch_cal.cancel()            # laufende Probe zurücknehmen
         with self._lock:
@@ -503,7 +776,15 @@ class PortableUi:
 
     def _do(self, action: str) -> None:
         if action == "back":
-            self._open(PARENT.get(self.page, MENU))
+            if self.page == KEYBOARD:
+                self._open(KB_PURPOSES.get(self._kb_purpose, KB_PURPOSES["wifi"])[3])
+            else:
+                self._open(PARENT.get(self.page, MENU))
+        elif action == NEW_ACTION:
+            if self.page in (FRIENDS, BLOCKS):
+                self._keyboard_for("friend" if self.page == FRIENDS else "block")
+        elif action.startswith("do:st_") or action.startswith("do:fr_"):
+            self._station_action(action)
         elif action == WIFI_SCAN_ACTION:
             if self._wifi is not None:
                 if self.page != WIFI_SCAN:
@@ -586,10 +867,7 @@ class PortableUi:
             elif action == "kb:sym":
                 self.kb_mode = "abc" if self.kb_mode == "sym" else "sym"
         if action == "kb:ok":
-            if len(self.kb_text) < 8:
-                self._kb_message = "mindestens 8 Zeichen"
-            else:
-                self._open(WIFI_KIND)
+            self._keyboard_done()
 
     def _mode_action(self, action: str) -> None:
         """Internet-Modus; „Nur LTE“ und „Hotspot“ trennen das WLAN (und SSH) – deshalb zweimal tippen."""
@@ -650,8 +928,7 @@ class PortableUi:
         if entry.security == "open":
             self._open(WIFI_KIND)
             return
-        self._open(KEYBOARD)
-        self.kb_text, self.kb_mode = "", "abc"
+        self._keyboard_for("wifi")
 
     def _choose(self, index: int) -> None:
         page = self.page
@@ -662,6 +939,28 @@ class PortableUi:
         if page in (WIFI, WIFI_SCAN):
             if self._wifi is not None:
                 self._choose_wifi(entry)
+            return
+        if page == HEARD and self._stations is not None:       # Station: Rückruf, loggen … (0.2.1.439)
+            self._open(STATION)
+            self._station = entry
+            return
+        if page == FRIENDS:
+            self._open(FRIEND)
+            self._friend_index = index
+            return
+        if page == BLOCKS and self._stations is not None:
+            action = f"unblock:{index}"
+            if self._confirm_action == action and self._clock() < self._confirm_until:
+                self._confirm_action, self._confirm_until = "", 0.0
+                self._guard(lambda: self._stations.remove_block(index))
+                self._cache = ("", -1e9, [])
+            else:
+                self._confirm_action = action
+                self._confirm_until = self._clock() + CONFIRM_SECONDS
+            return
+        if page == PICK and self._stations is not None:
+            self._open(MAIN)
+            self._run(lambda: self._stations.call_private(entry.dmr_id, entry.callsign))
             return
         self._open(MAIN)
         if page == FAVS:

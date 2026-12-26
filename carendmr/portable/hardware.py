@@ -109,7 +109,8 @@ def _portable_wifi():
 
 def make_status_display(config: PortableConfig, setting: AnnounceSetting | None = None,
                         router: KeyRouter | None = None, tones: ToneSetting | None = None,
-                        exit_request=None, operation_settings=None, rx_boost=None):
+                        exit_request=None, operation_settings=None, rx_boost=None,
+                        extras=None, stations=None):
     """Anzeige 480 × 320 (quer, gedreht um ``config.rotation``) plus Touch (gleiche Signatur wie die Box)."""
 
     def start(project_root: Path, actions, controller=None) -> Callable[[str], None]:
@@ -158,12 +159,37 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
         from .touch_calibration import TouchCalibrator
 
         calibrator = TouchCalibrator(project_root, config.touch, config.rotation)   # 0.2.1.433
+        from .settings import MicSettings
+        from .stations import StationSettings
+
+        if stations is not None:                # Freunde-Feed „nur WLAN“ braucht den Weg (0.2.1.439)
+            stations.attach(actions)
+            stations._internet = lambda: internet.path
+        link_state = {"value": None}
+        link = None
+        try:
+            from carendmr.digifunk.link_quality import LinkQuality
+
+            def client():
+                core = getattr(actions.operation, "_core", None)
+                return getattr(getattr(core, "receive_service", None), "session_client", None)
+
+            link = LinkQuality(client)
+        except Exception as error:
+            _log.info("Verbindungsampel nicht verfügbar: %s", error)
         ui = None
         if controller is not None:
             install_save_current(actions)
+            sound_settings = PortableSettings(actions, announce=setting, tones=tones, rx_boost=rx_boost,
+                                              extras=extras)
+            if operation_settings is not None:
+                operation_settings.announce_row = sound_settings      # „Ansagen“ jetzt unter Betrieb
             ui = PortableUi(actions, controller.feed, announce=setting,
-                            settings=PortableSettings(actions, announce=setting, tones=tones,
-                                                      rx_boost=rx_boost),
+                            settings=sound_settings,
+                            mic=MicSettings(sound_settings),
+                            stations=stations,
+                            station_settings=StationSettings(stations) if stations is not None else None,
+                            link=(lambda: link_state["value"]) if link is not None else None,
                             internet=lambda: internet.path,
                             connection=ConnectionInfo(internet),
                             system=PortableSystem(project_root, exit_request),
@@ -175,6 +201,8 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
             if router is not None:
                 router.ui = ui
 
+        cache["tick_at"] = -1e9
+
         def collect():
             now = time.monotonic()
             reload = now - cache["fav_at"] > 10.0
@@ -182,6 +210,22 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
                 cache["fav_at"] = now
             status = collect_status(actions, talkgroup_name=names.cached, ip_address=ip_address,
                                     reload_hotlist=reload)
+            if now - cache["tick_at"] >= 3.0:        # Funkfreunde, QRZ-Ergebnis, Ampel (0.2.1.439)
+                cache["tick_at"] = now
+                if stations is not None:
+                    try:
+                        stations.tick()
+                        stations.qrz_result()
+                    except Exception as error:
+                        _log.debug("Stationen: %s", error)
+                if link is not None:
+                    try:
+                        from carendmr.digifunk.link_quality import short_text
+
+                        report = link.report("connected" if status.ready else "disconnected")
+                        link_state["value"] = (report.color, short_text(report))
+                    except Exception:
+                        link_state["value"] = None
             if ui is not None and (status.speaker is not None or status.transmitting):
                 ui.note_activity()                  # Empfang/Senden: Display bleibt an
             return (status, ui.view()) if ui is not None else status
@@ -206,6 +250,8 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
 
         def stop(message: str = "") -> None:
             internet.close()
+            if stations is not None:
+                stations.stop()
             if touch is not None:
                 touch.close()
             display.close("")
@@ -223,7 +269,8 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
     return start
 
 
-def make_on_started(project_root: Path, tones: ToneSetting, operation_settings, rx_boost=None):
+def make_on_started(project_root: Path, tones: ToneSetting, operation_settings, rx_boost=None,
+                    extras=None, stations=None):
     """Verbindungstöne wie bisher, dazu Vorwarnung vor Sendezeitende und Serverwechsel (0.2.1.426)."""
     connection_tones = make_connection_tones(tones)
 
@@ -234,9 +281,36 @@ def make_on_started(project_root: Path, tones: ToneSetting, operation_settings, 
             from .rx_boost import install_rx_boost
 
             try:
-                install_rx_boost(mixer, rx_boost)          # Empfang extra (0.2.1.434)
+                # Empfang extra (0.2.1.434), 2-dB-Stufen, Tiefen/Höhen, Sperrliste (0.2.1.439)
+                install_rx_boost(mixer, rx_boost, extras,
+                                 blocked=stations.speaker_blocked if stations is not None else None)
             except Exception as error:
                 _log.warning("Empfang extra nicht angebunden: %s", error)
+        if mixer is not None and extras is not None:
+            from .audio_levels import install_speech_level
+
+            install_speech_level(mixer)                     # Ansagen laut statt Box-Anhebung
+        if operation is not None and extras is not None:
+            from .audio_levels import install_tx_noise, migrate_volume
+
+            try:
+                install_tx_noise(operation, extras)         # Rauschfilter beim Senden
+            except Exception as error:
+                _log.warning("Rauschfilter nicht angebunden: %s", error)
+            migrate_volume(project_root, operation)         # einmalig: gleich laut auf 20 Stufen
+        if stations is not None:
+            stations.attach(objects.get("actions"))
+            if mixer is not None:
+                def friend_tone(_hit) -> None:
+                    import threading
+
+                    from .sound import TONE_RATE, connected_tone
+
+                    gain = tones.gain() or 0.4
+                    threading.Thread(target=lambda: mixer.play_announcement(
+                        connected_tone(), TONE_RATE, stop=threading.Event(), block=True, gain=gain),
+                        daemon=True).start()
+                stations.on_friend = friend_tone
         if getattr(operation_settings, "_actions", None) is None:
             operation_settings._actions = objects.get("actions")
         if operation is None:
@@ -282,13 +356,20 @@ def portable_hardware(project_root: Path, config: PortableConfig | None = None,
     from .rx_boost import RxBoost, load_rx_extra_db
 
     rx_boost = RxBoost(project_root, load_rx_extra_db(project_root))
+    from .audio_levels import SoundExtras, ensure_volume_levels
+    from .stations import PortableStations
+
+    ensure_volume_levels(project_root)              # 20 Stufen zu je 2 dB (0.2.1.439)
+    extras = SoundExtras(project_root)
+    stations = PortableStations(project_root)
     return BoxHardware(
         button_source=make_button_source(config, router=router),
         vibration=no_vibration,
-        voice=make_voice_factory(setting),          # Ansagen schaltbar, Vorgabe aus
+        voice=make_voice_factory(setting, extras),  # Ansagen schaltbar (Vorgabe aus), eigene Lautstärke
         status_display=make_status_display(config, setting, router, tones, exit_request,
-                                           operation_settings, rx_boost),
-        on_started=make_on_started(project_root, tones, operation_settings, rx_boost),  # Töne, Vorwarnung
+                                           operation_settings, rx_boost, extras, stations),
+        on_started=make_on_started(project_root, tones, operation_settings, rx_boost, extras,
+                                   stations),       # Töne, Vorwarnung, Klang, Rauschfilter
         tone_gain=tones.gain,                       # PTT-/Quittungstöne leise/laut/aus (0.2.1.419)
         remote_maintenance=False,   # keine Fernwartung (Tailscale) im ersten Schritt
         self_update=False,          # Update-Weg der Box (box-stabil) gilt hier nicht

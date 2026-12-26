@@ -34,8 +34,16 @@ DEFAULT_WARNING = 10
 SCREEN_CHOICES = (0, 1, 2, 5, 10)          # Minuten; 0 = nie
 DEFAULT_SCREEN = 0
 
+# 0.2.1.439: dazu Nachts dunkel, Kurze Durchgänge ausblenden (wie DigiFunk) und Ansagen (aus Klang).
+NIGHT_CHOICES = ("aus", "22-6", "21-7", "23-7")
+NIGHT_LABELS = {"aus": "Aus", "22-6": "22 - 6 Uhr", "21-7": "21 - 7 Uhr", "23-7": "23 - 7 Uhr"}
+NIGHT_DIM = 0.35                            # so hell bleibt das Bild nachts (Anteil)
+MIN_CALL_CHOICES = (0, 1, 2, 3)             # Sekunden, 0 = alle zeigen
+DEFAULT_MIN_CALL = 1
 ROWS = (("txlimit", "Sendezeit", "step"), ("warn", "Vorwarnung", "toggle"),
-        ("server", "Serverwechsel", "toggle"), ("screen", "Display aus", "toggle"))
+        ("server", "Serverwechsel", "toggle"), ("screen", "Display aus", "toggle"),
+        ("night", "Nachts dunkel", "toggle"), ("mincall", "Kurze Durchg.", "toggle"),
+        ("announce", "Ansagen", "toggle"))
 
 F_KEYS = ("F1", "F2", "F3", "F4")
 KEY_ROWS = tuple((name, name, "toggle") for name in F_KEYS)
@@ -71,6 +79,23 @@ class OperationSettings:
         self.screen = data.get("screen_off_minutes", DEFAULT_SCREEN)
         if self.screen not in SCREEN_CHOICES:
             self.screen = DEFAULT_SCREEN
+        self.night = data.get("night_dim", "aus") if data.get("night_dim", "aus") in NIGHT_CHOICES else "aus"
+        self.min_call = data.get("min_call_seconds", DEFAULT_MIN_CALL)
+        if self.min_call not in MIN_CALL_CHOICES:
+            self.min_call = DEFAULT_MIN_CALL
+        self.announce_row = None            # PortableSettings (Ansagen), vom Aufbau gesetzt
+
+    def is_night(self, now=None) -> bool:
+        """Liegt ``now`` (Uhrzeit, Vorgabe jetzt) im Nachtfenster?"""
+        if self.night == "aus":
+            return False
+        from datetime import datetime, time as clock_time
+
+        from carendmr.digifunk.night import in_window
+
+        start, end = (int(part) for part in self.night.split("-"))
+        now = now or datetime.now().time()
+        return in_window(now, clock_time(start, 0), clock_time(end, 0))
 
     # ----------------------------------------------------------- Funkkern
     def _audio(self):
@@ -107,7 +132,10 @@ class OperationSettings:
         return (("txlimit", limit_text, False),
                 ("warn", f"{self.warning} s vorher" if self.warning else "Aus", bool(self.warning)),
                 ("server", "Ein" if self.server_auto else "Aus", self.server_auto),
-                ("screen", f"nach {self.screen} min" if self.screen else "Nie", bool(self.screen)))
+                ("screen", f"nach {self.screen} min" if self.screen else "Nie", bool(self.screen)),
+                ("night", NIGHT_LABELS[self.night], self.night != "aus"),
+                ("mincall", f"unter {self.min_call} s" if self.min_call else "alle zeigen", bool(self.min_call)),
+                self.announce_row.announce_value() if self.announce_row is not None else ("announce", "-", False))
 
     def change(self, key: str, step: int = 0) -> None:
         if key == "txlimit":
@@ -121,6 +149,14 @@ class OperationSettings:
         elif key == "screen":
             self.screen = _next(SCREEN_CHOICES, self.screen)
             save_key(self._path, "screen_off_minutes", self.screen)
+        elif key == "night":
+            self.night = _next(NIGHT_CHOICES, self.night)
+            save_key(self._path, "night_dim", self.night)
+        elif key == "mincall":
+            self.min_call = _next(MIN_CALL_CHOICES, self.min_call)
+            save_key(self._path, "min_call_seconds", self.min_call)
+        elif key == "announce" and self.announce_row is not None:
+            self.announce_row.change("announce")
 
     # ----------------------------------------------------------- für ServerSwitch
     @property

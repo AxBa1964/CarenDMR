@@ -522,3 +522,53 @@ cd ~/CarenDMR
 sudo bash packaging/install_portable_internet.sh --pruefen
 ```
 
+## 18. Klang fein, Funkfreunde, Sperrliste, Rückruf, QRZ.com (0.2.1.439)
+
+Abgleich mit dem großen DigiFunk (Axel 26.12.2026). Box unverändert.
+
+**Klang (Menü → Klang)**
+
+- Lautstärke: 20 Stufen zu je 2 dB (Stufe 20 = bisher Stufe 10, Stufe 1 etwa 38 dB leiser). Die gespeicherte
+  Lautstärke wird beim ersten Start einmal umgerechnet (gleich laut). AGC und Lautstärke wirken
+  nacheinander: jede Stufe macht mit und ohne AGC gleich viel leiser.
+- Ansagen laut: 1–10 (3 dB je Stufe, Vorgabe 5). Ansagen werden nicht mehr automatisch angehoben;
+  Quittungstöne behalten ihre eigene Einstellung.
+- Tiefen und Höhen: −6 … +6 dB (300 Hz / 2 kHz wie DigiFunk).
+
+**Einstellungen → Mikrofon:** Pegel, Mikrofontest, Rauschfilter beim Senden. Der Rauschfilter braucht
+einmal das Paket `livekit`, sonst steht dort „nicht installiert“:
+
+```bash
+cd ~/CarenDMR
+.venv/bin/pip install livekit
+sudo systemctl restart carendmr-portable
+```
+
+**Einstellungen → Betrieb:** zusätzlich Ansagen (Aus/Wesentlich/Alles), Nachts dunkler (22–6, 21–7,
+23–7; Bild auf 35 %), Kurze Durchgänge (unter 1–3 s nicht in „Zuletzt gehört“).
+
+**Einstellungen → Station**
+
+- Standort: Locator eingeben (z. B. JO62QM), BrandMeister bekommt ihn nach dem App-Neustart.
+- QRZ.com und QRZ-Schlüssel: Den Logbuch-Schlüssel findet man bei QRZ.com unter
+  *My Logbook → Settings → API Access Key* (Form `XXXX-XXXX-XXXX-XXXX`). Am Gerät:
+  Einstellungen → Station → QRZ-Schlüssel antippen, eintippen, OK. Er liegt nur in
+  `config/qrz_logbook.local.json` und erscheint weder im Protokoll noch auf dem Display.
+  Eine Verbindung loggen: Zuletzt gehört → Station antippen → „Ins Logbuch“.
+- Freunde melden: Aus / Nur WLAN (Vorgabe) / Immer. Dafür hört das Gerät den weltweiten
+  Last-Heard-Strom von BrandMeister mit. Gemessen 26.12.: etwa **36 MB pro Stunde** – deshalb ab Werk
+  nur im WLAN; „Immer“ verbraucht unterwegs Mobildaten.
+- Funkfreunde, Sperrliste: Listen mit „Neu“ (Rufzeichen oder DMR-ID).
+
+**Menü → Funkfreunde:** Liste; ein Freund lässt sich anrufen, stumm melden oder löschen (zweimal tippen).
+Ist ein Freund aktiv, erscheint auf der Funkseite ein lila Band „Funkfreund … auf TG …“ (30 s) mit Ton;
+antippen = auf diese TG wechseln.
+
+**Menü → Rückruf:** Rufzeichen oder DMR-ID eingeben → Privatruf. Gibt es mehrere Treffer, kommt eine Auswahl.
+
+**Zuletzt gehört → Station antippen:** Verbinden (TG), Privatruf, Ins Logbuch, Funkfreund, Sperren.
+Gesperrte Stationen bleiben stumm und tauchen in „Zuletzt gehört“ nicht auf.
+
+**Verbindungsampel:** Punkt oben mit Antwortzeit zum Server (grün/gelb/rot).
+
+Später: Logbuch über die Web-Oberfläche auslesen und als ADIF-Datei exportieren.

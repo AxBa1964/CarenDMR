@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM, DigiFunkPortable)
 
-Quelle für den Projektstand von CarenDMR. Stand: 26.12.2026, Version 0.2.1.438.
+Quelle für den Projektstand von CarenDMR. Stand: 26.12.2026, Version 0.2.1.439.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -102,10 +102,13 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 - [ ] **LTE über USB + Hotspot am Gerät testen (Axel, Software seit 0.2.1.436):** Kabel nur D+/D-/Masse,
       `install_portable_internet.sh` erneut, dann `--usb`; Hotspot über LTE-Seite (Abschnitt 17).
       Ungeprüft: Modul am USB, usb0-Adresse, PPP über RX/TX nach `--usb` als Rückweg.
-- [ ] **Noch offen aus dem DigiFunk-Abgleich (Axel 25.12.):** einstellbare Tiefen/Höhen beim Empfang (seit 0.2.1.434
-      fester Tiefenfilter bei „Empfang extra“), Beleuchtung wirklich abschalten (Treiber prüfen).
-      Nicht fürs Portable: Logbuch, Runden, Funkfreunde, Spektrum, Mitschnitte, Sprachassistent,
-      Web-Verwaltung, Bluetooth (UART gehört dem LTE).
+- [ ] **Pi-Test 0.2.1.439 (Axel):** 20 Lautstärkestufen, Ansagen laut, Tiefen/Höhen, Mikrofon-Seite mit
+      Rauschfilter (`pip install livekit`), Station (Standort, QRZ-Schlüssel, Freunde melden), Rückruf,
+      Funkfreund-Band, Sperrliste, Ampel, Nachts dunkler (Abschnitt 18).
+- [ ] **Später (Axel 26.12., „wirklich hinten“):** Portable-Logbuch über die Web-Oberfläche auslesen,
+      ADIF-Export zum Import ins lokale Logbuch. Beleuchtung wirklich abschalten (Treiber prüfen).
+      Nicht fürs Portable: Runden, Spektrum, Mitschnitte, Sprachassistent, Web-Verwaltung,
+      Bluetooth (UART gehört dem LTE).
 - [ ] **Pi-Test 0.2.1.419 (Nutzer):** neue Bedienung – ◀/▶ blättern, OK verbindet (8 s), unten „TG eingeben“
       und „Zuletzt gehört“, Menü mit Einstellungen (Mikrofon, Lautstärke, AGC, Töne, Ansagen) und
       Ausschalten (zweimal tippen). 0.2.1.420: kein PTT-Feld mehr (unten zwei breite Knöpfe), Lautstärke

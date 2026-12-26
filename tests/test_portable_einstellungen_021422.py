@@ -56,7 +56,8 @@ def test_untermenue_und_zurueck():
     ui._open(SETTINGS)
     assert [a for a, _ in pages.page_zones(ui.view())][1:] == pages.settings_actions()
     _check_layout(ui.view())
-    for key, page in (("fav1", SYSTEM), ("fav2", pages.OPERATION), ("fav3", pages.KEYS)):
+    for key, page in (("fav1", SYSTEM), ("fav2", pages.OPERATION), ("fav3", pages.MIC),
+                      ("fav4", pages.STATION_SET)):          # 0.2.1.439: Mikrofon, Station
         ui._open(SETTINGS)
         ui.key(key, True)
         assert ui.page == page

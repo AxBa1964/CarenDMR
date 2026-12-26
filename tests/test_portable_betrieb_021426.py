@@ -54,7 +54,8 @@ def test_betrieb_werte_und_speichern(tmp_path):
         box = zones[action]
         ui.press(box.x + 5, box.y + 5)
     values = {k: t for k, t, _ in ui.view().settings}
-    assert values == {"txlimit": "270 s", "warn": "20 s vorher", "server": "Ein", "screen": "nach 1 min"}
+    assert values == {"txlimit": "270 s", "warn": "20 s vorher", "server": "Ein", "screen": "nach 1 min",
+                      "night": "Aus", "mincall": "unter 1 s", "announce": "-"}      # 0.2.1.439
     assert audio.saved == 1
     data = json.loads((tmp_path / "config" / "portable.local.json").read_text(encoding="utf-8"))
     assert data == {"tx_warning_seconds": 20, "server_auto": True, "screen_off_minutes": 1}
@@ -176,9 +177,12 @@ def test_mikrofontest_zeigt_spitze():
                                 record_microphone=lambda stop, seconds: np.array([0.1, -0.3, 0.2], dtype="float32"))
     settings = PortableSettings(SimpleNamespace(operation=operation, volume_level=(5, 10)))
     settings.change("mictest")
-    assert dict((k, t) for k, t, _ in settings.values())["mictest"] == "Spitze 60 % (gut)"
-    ui = PortableUi(SimpleNamespace(operation=operation), lambda *a: None, run=_now, settings=settings)
-    ui._open(pages.SOUND)
+    assert dict((k, t) for k, t, _ in settings.mic_values())["mictest"] == "Spitze 60 % (gut)"
+    from carendmr.portable.settings import MicSettings
+
+    ui = PortableUi(SimpleNamespace(operation=operation), lambda *a: None, run=_now, settings=settings,
+                    mic=MicSettings(settings))
+    ui._open(pages.MIC)                                 # 0.2.1.439: eigene Seite Mikrofon
     _check(ui.view())
     assert "set:mictest" in dict(pages.page_zones(ui.view()))
 

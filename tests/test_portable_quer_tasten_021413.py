@@ -191,9 +191,9 @@ def test_tasten_test_meldet_taste_gpio_und_aktion(tmp_path):
 def test_menue_quer_zwei_spalten_alle_knoepfe_gross():
     zones = pages.page_zones(pages.UiView(MENU))
     boxes = [box for action, box in zones if action != "back"]
-    assert len(boxes) == 6 and all(b.h >= 60 and b.x + b.w <= 480 and b.y + b.h <= 320 for b in boxes)
+    assert len(boxes) == 8 and all(b.h >= 60 and b.x + b.w <= 480 and b.y + b.h <= 320 for b in boxes)
     assert pages.menu_actions() == ["open:favs", "open:sound", "open:net", "open:settings",
-                                    pages.SHUTDOWN_ACTION, "open:main"]
+                                    "open:callback", "open:friends", pages.SHUTDOWN_ACTION, "open:main"]   # 0.2.1.439
 
 
 def test_app_kennt_drehen_und_tasten_test():

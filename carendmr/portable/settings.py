@@ -19,16 +19,21 @@ MIC_MIN_DB, MIC_MAX_DB = -20.0, 30.0       # wie AudioSendService (bis +30 dB se
 TONE_LABELS = {"leise": "Leise", "laut": "Laut", "aus": "Aus"}
 
 # Zeilen der Seite: (Schlüssel, Beschriftung, Art) – „step“ hat − und +, „toggle“ einen Knopf.
-ROWS = (("mic", "Mikrofon", "step"), ("vol", "Lautstärke", "step"),
+# 0.2.1.439: Klang = Empfang und Töne; Mikrofon, Rauschfilter und Mikrofontest auf eigener Seite
+# (Einstellungen → Mikrofon), „Ansagen“ (was angesagt wird) unter Betrieb.
+ROWS = (("vol", "Lautstärke", "step"), ("annvol", "Ansagen laut", "step"),
+        ("agc", "AGC (Empfang)", "toggle"), ("bass", "Tiefen", "toggle"), ("treble", "Höhen", "toggle"),
         ("rxextra", "Empfang extra", "toggle"),            # 0.2.1.434: 0/+3/+6 dB
-        ("agc", "AGC (Empfang)", "toggle"), ("tones", "Töne", "toggle"),
-        ("announce", "Ansagen", "toggle"), ("mictest", "Mikrofontest", "toggle"))
+        ("tones", "Töne", "toggle"))
+MIC_ROWS = (("mic", "Mikrofon", "step"), ("noise", "Rauschfilter", "toggle"),
+            ("mictest", "Mikrofontest", "toggle"))
 MIC_TEST_SECONDS = 3.0           # 0.2.1.426: 3 s sprechen, danach Spitze in % (gut etwa 40–80 %)
 
 
 class PortableSettings:
-    def __init__(self, actions, *, announce=None, tones=None, rx_boost=None) -> None:
+    def __init__(self, actions, *, announce=None, tones=None, rx_boost=None, extras=None) -> None:
         self._actions = actions
+        self._extras = extras              # audio_levels.SoundExtras (0.2.1.439)
         self._rx_boost = rx_boost          # rx_boost.RxBoost (0.2.1.434)
         self._announce = announce          # AnnounceSetting
         self._tones = tones                # ToneSetting
@@ -47,9 +52,7 @@ class PortableSettings:
             return None
 
     def values(self) -> tuple[tuple[str, str, bool], ...]:
-        """(Schlüssel, angezeigter Wert, hervorgehoben) je Zeile."""
-        mic = self.mic_db()
-        mic_text = "?" if mic is None else f"{mic:+.0f} dB"
+        """(Schlüssel, angezeigter Wert, hervorgehoben) je Zeile der Seite Klang."""
         try:
             level = self._actions.volume_level          # Methode der Box-Aktionen
             level, levels = level() if callable(level) else level
@@ -58,16 +61,32 @@ class PortableSettings:
             vol_text = "?"
         agc = bool(getattr(self._actions.operation, "agc_enabled", False))
         tones = getattr(self._tones, "level", "leise")
+        boost = self._rx_boost
+        extra = (("rxextra", boost.label(), boost.db > 0),) if boost is not None else (("rxextra", "-", False),)
+        ex = self._extras
+        if ex is not None:
+            sound = (("annvol", f"{ex.announce_volume}/10", False),
+                     ("bass", ex.tone_label(ex.bass), ex.bass != 0),
+                     ("treble", ex.tone_label(ex.treble), ex.treble != 0))
+        else:
+            sound = (("annvol", "-", False), ("bass", "-", False), ("treble", "-", False))
+        return (("vol", vol_text, False), sound[0], ("agc", "Ein" if agc else "Aus", agc), sound[1], sound[2],
+                *extra, ("tones", TONE_LABELS.get(tones, tones), tones != "aus"))
+
+    def mic_values(self) -> tuple[tuple[str, str, bool], ...]:
+        """Seite Mikrofon (0.2.1.439)."""
+        mic = self.mic_db()
+        mic_text = "?" if mic is None else f"{mic:+.0f} dB"
+        ex = self._extras
+        noise = (ex.noise_label(), ex.tx_noise and ex.noise_available is not False) if ex is not None else ("-", False)
+        return (("mic", mic_text, False), ("noise", *noise),
+                ("mictest", self.mic_test or "Starten (3 s)", self.mic_test.startswith("Sprechen")))
+
+    def announce_value(self) -> tuple[str, str, bool]:
         from .sound import ANNOUNCE_LABELS
 
         level = getattr(self._announce, "level", "aus")
-        boost = self._rx_boost
-        extra = (("rxextra", boost.label(), boost.db > 0),) if boost is not None else (("rxextra", "-", False),)
-        return (("mic", mic_text, False), ("vol", vol_text, False), *extra,
-                ("agc", "Ein" if agc else "Aus", agc),
-                ("tones", TONE_LABELS.get(tones, tones), tones != "aus"),
-                ("announce", ANNOUNCE_LABELS.get(level, level), level != "aus"),
-                ("mictest", self.mic_test or "Starten (3 s)", self.mic_test.startswith("Sprechen")))
+        return ("announce", ANNOUNCE_LABELS.get(level, level), level != "aus")
 
     # ----------------------------------------------------------- Ändern
     def change(self, key: str, step: int = 0) -> None:
@@ -75,6 +94,13 @@ class PortableSettings:
             self._change_mic(step)
         elif key == "vol":
             self._actions.volume_step(1 if step > 0 else -1)
+        elif key == "annvol" and self._extras is not None:
+            self._extras.step_announce(step)
+        elif key in ("bass", "treble") and self._extras is not None:
+            self._extras.cycle_tone(key)
+        elif key == "noise" and self._extras is not None:
+            if self._extras.noise_available is not False:
+                self._extras.toggle_noise()
         elif key == "rxextra" and self._rx_boost is not None:
             self._rx_boost.cycle()
         elif key == "agc":
@@ -123,3 +149,16 @@ class PortableSettings:
             self.mic_test = "nicht möglich"
             _log.warning("Mikrofontest: %s", error)
         _log.info("Mikrofontest: %s", self.mic_test)
+
+
+class MicSettings:
+    """Seite Mikrofon: Werte und Änderungen über ``PortableSettings`` (0.2.1.439)."""
+
+    def __init__(self, settings: PortableSettings) -> None:
+        self._settings = settings
+
+    def values(self):
+        return self._settings.mic_values()
+
+    def change(self, key: str, step: int = 0) -> None:
+        self._settings.change(key, step)

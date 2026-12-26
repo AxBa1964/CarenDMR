@@ -100,41 +100,55 @@ class _Highpass:
             return out.astype(np.float32)
 
 
-def install_rx_boost(mixer, boost: RxBoost) -> bool:
-    """Ersetzt ``mixer._process_rx`` (nur dieses Objekt). False, wenn der Mischer nicht passt."""
+def install_rx_boost(mixer, boost: RxBoost, extras=None, blocked=None) -> bool:
+    """Ersetzt ``mixer._process_rx`` (nur dieses Objekt). False, wenn der Mischer nicht passt.
+
+    Seit 0.2.1.439 immer (nicht nur bei „Empfang extra“): Lautstärke in 2-dB-Stufen
+    (``audio_levels.volume_factor``), Tiefen/Höhen (``extras``) und Sperrliste (``blocked()`` True →
+    Stille). AGC wie die Box; die Lautstärke wirkt danach, also gleich viel je Stufe mit und ohne AGC."""
     original = getattr(mixer, "_process_rx", None)
     if not callable(original):
         return False
     from carendmr.box import audio_output as box_audio
 
+    from .audio_levels import ShelfFilter, volume_factor
+
     highpass = _Highpass()
+    shelf = ShelfFilter(extras) if extras is not None else None
 
     def process_rx(values):
         import numpy as np
 
-        extra = boost.factor
-        if boost.db == 0:
-            return original(values)                  # 0 dB: genau wie die Box
-        values = highpass(values, int(getattr(mixer, "_out_rate", 0) or 48000))
+        if blocked is not None and values.size:
+            try:
+                if blocked():
+                    return np.zeros_like(values)
+            except Exception:
+                pass
+        rate = int(getattr(mixer, "_out_rate", 0) or 48000)
+        if boost.db > 0:
+            values = highpass(values, rate)
+        if shelf is not None:
+            values = shelf(values, rate)
         if mixer._rx_agc_enabled() and values.size:
             rms = float(np.sqrt(np.mean(values * values)))
             if rms < 80.0:
                 target = mixer._agc_gain
             else:
                 target = max(box_audio.AGC_MIN_GAIN, min(box_audio.AGC_MAX_GAIN, box_audio.AGC_TARGET_RMS / rms))
-            rate = box_audio.AGC_DECAY if target < mixer._agc_gain else box_audio.AGC_ATTACK
-            mixer._agc_gain += (target - mixer._agc_gain) * rate
+            step = box_audio.AGC_DECAY if target < mixer._agc_gain else box_audio.AGC_ATTACK
+            mixer._agc_gain += (target - mixer._agc_gain) * step
         else:
             mixer._agc_gain += (1.0 - mixer._agc_gain) * 0.05
-        factor = max(0.0, min(box_audio.MAX_VOLUME_FACTOR, float(mixer._rx_volume())))
+        factor = volume_factor(float(mixer._rx_volume()) * 100.0)
         if mixer._rx_agc_enabled():
             factor *= box_audio.AGC_VOLUME_SCALE
-        gained = box_audio.soft_limit(values * (mixer._agc_gain * factor * extra))
+        gained = box_audio.soft_limit(values * (mixer._agc_gain * factor * boost.factor))
         if mixer._rx_level_callback is not None:
             peak = float(np.max(np.abs(gained))) / 32767.0 * 100.0 if gained.size else 0.0
             mixer._rx_level_callback(max(0.0, min(100.0, peak)))
         return gained
 
     mixer._process_rx = process_rx
-    _log.info("Empfang extra angebunden (%s)", boost.label())
+    _log.info("Empfang angebunden (Empfang extra %s, 2-dB-Stufen)", boost.label())
     return True

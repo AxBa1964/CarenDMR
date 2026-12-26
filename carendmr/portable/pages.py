@@ -37,20 +37,32 @@ LTE = "lte"                                             # Internet-Modus und LTE
 OPERATION, KEYS = "operation", "keys"                   # Betrieb, Tasten F1–F4 (0.2.1.426)
 NOTICE = "notice"                                       # Meldung beim Ausschalten/Neustart (0.2.1.430)
 TOUCHCAL = "touchcal"                                   # Touch kalibrieren (0.2.1.433)
-SETTING_PAGES = (SOUND, OPERATION, KEYS)                # Zeilen mit − + bzw. einem Knopf
-LIST_PAGES = (FAVS, HEARD, WIFI, WIFI_SCAN)             # Liste mit Auf/Ab rechts
-INFO_PAGES = (NET, SYSTEM, WIFI_PROFILE, WIFI_KIND, LTE)     # Zeilen oben, Knöpfe darunter
+# 0.2.1.439 (Abgleich DigiFunk): Mikrofon, Station (Standort, QRZ.com, Funkfreunde, Sperrliste),
+# Listen Funkfreunde/Sperrliste/Rückruf-Auswahl, Seite einer Station, Rückruf über die Tastatur.
+MIC, STATION_SET = "mic", "stationset"
+FRIENDS, BLOCKS, PICK = "friends", "blocks", "pick"
+STATION, FRIEND = "station", "friend"
+CALLBACK = "callback"                                   # öffnet die Tastatur für das Rufzeichen
+SETTING_PAGES = (SOUND, OPERATION, KEYS, MIC, STATION_SET)   # Zeilen mit − + bzw. einem Knopf
+LIST_PAGES = (FAVS, HEARD, WIFI, WIFI_SCAN, FRIENDS, BLOCKS, PICK)   # Liste mit Auf/Ab rechts
+INFO_PAGES = (NET, SYSTEM, WIFI_PROFILE, WIFI_KIND, LTE, STATION, FRIEND)   # Zeilen oben, Knöpfe darunter
+NEW_ACTION = "do:new"                   # „Neu“ rechts neben Funkfreunde/Sperrliste
 TITLES = {MENU: "Menü", FAVS: "Favoriten", ENTRY: "TG eingeben", HEARD: "Zuletzt gehört",
           SETTINGS: "Einstellungen", SOUND: "Klang", NET: "Verbindung", SYSTEM: "System",
           WIFI: "WLAN", WIFI_SCAN: "WLAN suchen", WIFI_PROFILE: "WLAN-Netz", WIFI_KIND: "Netz speichern als",
-          KEYBOARD: "Kennwort", LTE: "LTE und Internet", TOUCHCAL: "Touch kalibrieren", OPERATION: "Betrieb", KEYS: "Tasten F1-F4"}
+          KEYBOARD: "Kennwort", LTE: "LTE und Internet", TOUCHCAL: "Touch kalibrieren", OPERATION: "Betrieb", KEYS: "Tasten F1-F4",
+          MIC: "Mikrofon", STATION_SET: "Station", FRIENDS: "Funkfreunde", BLOCKS: "Sperrliste", PICK: "Rückruf an",
+          STATION: "Station", FRIEND: "Funkfreund"}
 # 0.2.1.432 (Axel 26.12.2026): Klang und Verbindung stehen direkt im Menü, „TG eingeben“ und
 # „Zuletzt gehört“ nur noch auf der Funkseite (waren doppelt). In den Einstellungen bleibt der Rest.
-SETTINGS_ITEMS = ((SYSTEM, "System"), (OPERATION, "Betrieb"), (KEYS, "Tasten"), (TOUCHCAL, "Touch"))
+SETTINGS_ITEMS = ((SYSTEM, "System"), (OPERATION, "Betrieb"), (MIC, "Mikrofon"), (STATION_SET, "Station"),
+                  (KEYS, "Tasten"), (TOUCHCAL, "Touch"))
 PARENT = {MENU: MAIN, SETTINGS: MENU, TOUCHCAL: SETTINGS, SOUND: MENU, NET: MENU, SYSTEM: SETTINGS, ENTRY: MAIN, HEARD: MAIN,
-          WIFI: NET, WIFI_SCAN: WIFI, WIFI_PROFILE: WIFI, KEYBOARD: WIFI_SCAN, WIFI_KIND: WIFI_SCAN, LTE: NET, OPERATION: SETTINGS, KEYS: SETTINGS}
+          WIFI: NET, WIFI_SCAN: WIFI, WIFI_PROFILE: WIFI, KEYBOARD: WIFI_SCAN, WIFI_KIND: WIFI_SCAN, LTE: NET, OPERATION: SETTINGS, KEYS: SETTINGS,
+          MIC: SETTINGS, STATION_SET: SETTINGS, FRIENDS: MENU, BLOCKS: STATION_SET, PICK: MENU, STATION: HEARD,
+          FRIEND: FRIENDS}
 MENU_ITEMS = ((FAVS, "Favoriten"), (SOUND, "Klang"), (NET, "Verbindung"),
-              (SETTINGS, "Einstellungen"), (MAIN, "Zurück"))
+              (SETTINGS, "Einstellungen"), (CALLBACK, "Rückruf"), (FRIENDS, "Funkfreunde"), (MAIN, "Zurück"))
 PAGE_NAMES = {ENTRY: "TG eingeben", HEARD: "Zuletzt gehört"}       # nur noch auf der Funkseite
 PAGE_LABELS = {**PAGE_NAMES, **dict(MENU_ITEMS), **dict(SETTINGS_ITEMS), MENU: "Zurück", WIFI: "WLAN ...", LTE: "LTE ..."}
 WIFI_SCAN_ACTION = "do:wifi_scan"       # dritter Knopf in der Spalte rechts der WLAN-Listen
@@ -127,6 +139,11 @@ class UiView:
     internet: str = ""               # „WLAN“, „LTE“, „offline“ oder leer (0.2.1.421)
     lines: tuple = ()                # Infoseiten: (Beschriftung, Wert) je Zeile (0.2.1.422)
     message: str = ""                # WLAN: letzter Stand („Suche Netze ...“) in der Kopfzeile
+    title: str = ""                  # Überschrift statt TITLES (Tastatur: Rückruf, Standort …, 0.2.1.439)
+    placeholder: str = ""            # Tastatur: Hinweis im leeren Feld
+    friend: str = ""                 # Funkseite: „Funkfreund … auf TG …“ (0.2.1.439)
+    link: tuple | None = None        # Funkseite: Verbindungsampel (Farbe, „42 ms“)
+    night: bool = False              # Nachts dunkel
     text: str = ""                   # Tastatur: bisher getippt
     kb_mode: str = "abc"             # Tastatur: abc / ABC / sym
     dark: bool = False               # Display aus (Betrieb → Display aus, 0.2.1.426)
@@ -204,6 +221,10 @@ def page_rows(page: str = SOUND) -> tuple:
         from .operation_settings import ROWS
     elif page == KEYS:
         from .operation_settings import KEY_ROWS as ROWS
+    elif page == MIC:
+        from .settings import MIC_ROWS as ROWS
+    elif page == STATION_SET:
+        from .stations import ROWS
     else:
         from .settings import ROWS
     return ROWS
@@ -246,7 +267,12 @@ def page_zones(view: UiView) -> list[tuple[str, Box]]:
         for index in range(len(view.rows)):
             zones.append((f"row:{view.offset + index}",
                           Box(PAD, LIST_Y + index * (ROW_H + GAP), LIST_W, ROW_H, PANEL)))
-        column = (("up",), ("down",)) if view.page in (FAVS, HEARD) else (("up",), ("down",), (WIFI_SCAN_ACTION,))
+        if view.page in (FRIENDS, BLOCKS):
+            column = (("up",), ("down",), (NEW_ACTION,))
+        elif view.page in (WIFI, WIFI_SCAN):
+            column = (("up",), ("down",), (WIFI_SCAN_ACTION,))
+        else:
+            column = (("up",), ("down",))
         zones += _grid(column, LIST_Y, HEIGHT - PAD, WIDTH - PAD - SCROLL_W, SCROLL_W)
     elif view.page == KEYBOARD:
         zones += keyboard_zones(view.kb_mode)
@@ -328,9 +354,9 @@ def page_layout(view: UiView, clock: str = "") -> list:
     if view.page == TOUCHCAL:
         return touchcal_layout(view)
     ops: list = [Box(0, 0, WIDTH, HEIGHT, BACKGROUND), Box(0, 0, WIDTH, HEADER_H, PANEL)]
-    ops.append(Text(PAD, 8, TITLES.get(view.page, ""), 17, TEXT, True))
+    ops.append(Text(PAD, 8, view.title or TITLES.get(view.page, ""), 17, TEXT, True))
     if view.message:
-        title = TITLES.get(view.page, "")
+        title = view.title or TITLES.get(view.page, "")
         ops.append(Text(PAD + 12 * len(title) + 14, 11, view.message[:30 - len(title)], 13, MUTED_TEXT, False))
     ops.append(Text(BACK_ZONE.x - 8, 8, clock, 16, MUTED_TEXT, False, "ra"))
     zones = page_zones(view)
@@ -346,6 +372,9 @@ def page_layout(view: UiView, clock: str = "") -> list:
             ops.append(Box(box.x, box.y, box.w, box.h, RED))
             label = "Nochmal = aus" if view.confirm_shutdown else "Ausschalten"
             ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, label, 24, TEXT, True, "mm"))
+        elif action == NEW_ACTION:
+            ops.append(Box(box.x, box.y, box.w, box.h, BLUE))
+            ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, "Neu", 18, TEXT, True, "mm"))
         elif action == WIFI_SCAN_ACTION and view.page in (WIFI, WIFI_SCAN):
             ops.append(Box(box.x, box.y, box.w, box.h, BLUE))
             ops.append(Text(box.x + box.w // 2, box.y + box.h // 2,
@@ -358,7 +387,7 @@ def page_layout(view: UiView, clock: str = "") -> list:
             button = next((b for b in view.buttons if b[0] == action), (action, "", False))
             label, on = button[1], button[2]
             current = len(button) > 3 and bool(button[3])          # gewählter Modus (0.2.1.424)
-            color = GREEN if current else RED if action in ("do:reboot", "do:wifi_remove") else PANEL
+            color = GREEN if current else RED if action in ("do:reboot", "do:wifi_remove", "do:fr_remove") else PANEL
             ops.append(Box(box.x, box.y, box.w, box.h, color))
             ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, label, 20,
                             TEXT if on else MUTED_TEXT, True, "mm"))
@@ -399,11 +428,12 @@ def page_layout(view: UiView, clock: str = "") -> list:
                         "WLAN einschalten", 24, TEXT, True, "mm"))
     elif view.page in LIST_PAGES and not view.rows:
         text = {FAVS: "Keine Favoriten", HEARD: "Noch niemand gehört", WIFI: "Kein Netz gespeichert",
-                WIFI_SCAN: "Noch kein Netz gefunden"}[view.page]
+                WIFI_SCAN: "Noch kein Netz gefunden", FRIENDS: "Noch keine Funkfreunde",
+                BLOCKS: "Niemand gesperrt", PICK: "Nichts gefunden"}[view.page]
         ops.append(Text(PAD + LIST_W // 2, LIST_Y + 60, text, 20, MUTED_TEXT, False, "mm"))
     if view.page == KEYBOARD:
         ops.append(Box(PAD, LIST_Y, INNER_W, KB_FIELD_H, PANEL))
-        shown = (view.text[-32:] + "_") if view.text else "Kennwort eingeben"
+        shown = (view.text[-32:] + "_") if view.text else (view.placeholder or "Kennwort eingeben")
         ops.append(Text(PAD + 8, LIST_Y + KB_FIELD_H // 2, shown, 20 if view.text else 17,
                         TEXT if view.text else MUTED_TEXT, True, "lm"))
     if view.page in INFO_PAGES:

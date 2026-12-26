@@ -1,4 +1,9 @@
-# CarenDMR 0.2.1.438
+# CarenDMR 0.2.1.439
+
+DigiFunkPortable: Lautstärke in 20 feinen Stufen, eigene Ansagen-Lautstärke, Tiefen/Höhen, Rauschfilter,
+Sperrliste, Funkfreunde, Rückruf, Standort, QRZ.com-Logbuch, Verbindungsampel, Nachtmodus.
+
+Aus 0.2.1.438:
 
 DigiFunkPortable Entwurf 4: Montagebügel an der Fußnut verstärkt (Platte 9 mm, Nuten unter den Armen).
 

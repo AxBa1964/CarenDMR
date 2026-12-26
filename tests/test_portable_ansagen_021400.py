@@ -78,11 +78,16 @@ def test_ansagen_schalter_auf_der_einstellungsseite(tmp_path):
                               volume_level=(5, 10))
     ui = PortableUi(actions, lambda *a: None, clock=lambda: 0.0, run=lambda job: job(),
                     announce=setting, settings=PortableSettings(actions, announce=setting))
-    ui._open(pages.SOUND)                 # 0.2.1.422: Einstellungen → Klang
+    from carendmr.portable.operation_settings import OperationSettings
+
+    ops = OperationSettings(tmp_path, actions)
+    ops.announce_row = ui._settings                     # 0.2.1.439: „Ansagen“ steht unter Betrieb
+    ui._operation_settings = ops
+    ui._open(pages.OPERATION)
     box = dict(pages.page_zones(ui.view()))["set:announce"]
     assert dict((k, t) for k, t, _ in ui.view().settings)["announce"] == "Aus"
     ui.press(box.x + box.w / 2, box.y + box.h / 2)
-    assert setting.enabled is True and ui.page == pages.SOUND
+    assert setting.enabled is True and ui.page == pages.OPERATION
     assert dict((k, t) for k, t, _ in ui.view().settings)["announce"] == "Wesentlich"   # 0.2.1.425: Aus → Wesentlich → Alles
 
 

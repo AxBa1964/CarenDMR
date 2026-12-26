@@ -23,7 +23,7 @@ def _labels(view):
 
 def test_menue_neu():
     assert pages.menu_actions() == ["open:favs", "open:sound", "open:net", "open:settings",
-                                    pages.SHUTDOWN_ACTION, "open:main"]
+                                    "open:callback", "open:friends", pages.SHUTDOWN_ACTION, "open:main"]   # 0.2.1.439
     labels = _labels(pages.UiView(MENU))
     for text in ("Favoriten", "Klang", "Verbindung", "Einstellungen", "Ausschalten", "Zurück"):
         assert text in labels
@@ -31,8 +31,8 @@ def test_menue_neu():
 
 
 def test_einstellungen_nur_system_betrieb_tasten():
-    assert pages.settings_actions() == ["open:system", "open:operation", "open:keys", "open:touchcal",  # 0.2.1.433
-                                        "open:menu"]
+    assert pages.settings_actions() == ["open:system", "open:operation", "open:mic", "open:stationset",
+                                        "open:keys", "open:touchcal", "open:menu"]     # 0.2.1.439
     labels = _labels(pages.UiView(SETTINGS))
     assert "Klang" not in labels and "Verbindung" not in labels and "System" in labels
 

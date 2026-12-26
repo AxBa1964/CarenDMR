@@ -129,12 +129,18 @@ def key_at(x: float, y: float, width: int = WIDTH, height: int = HEIGHT) -> str 
     return None
 
 
+LINK_COLORS = {"green": GREEN, "yellow": (240, 192, 64), "red": RED, "grey": MUTED_TEXT}
+
+
 def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT,
-           browse: tuple | None = None, internet: str = "") -> list:
+           browse: tuple | None = None, internet: str = "", friend: str = "",
+           link: tuple[str, str] | None = None) -> list:
     """Liste aus Box/Text in Zeichenreihenfolge.
 
     ``browse`` = (Talkgroup, Name) des gerade geblätterten Favoriten oder None.
-    ``internet`` = „WLAN“, „LTE“ oder „offline“ (links neben der Uhr, 0.2.1.421)."""
+    ``internet`` = „WLAN“, „LTE“ oder „offline“ (links neben der Uhr, 0.2.1.421).
+    ``friend`` = Meldung „Funkfreund … auf TG …“ (Band, antippen = hin), ``link`` = (Farbe, „42 ms“)
+    der Verbindungsampel (0.2.1.439)."""
     ops: list = [Box(0, 0, WIDTH, HEIGHT, BACKGROUND)]
     zone = dict(zones())
     mid = WIDTH // 2
@@ -151,6 +157,11 @@ def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT,
     if internet:
         ops.append(Text(menu.x - 62, 10, internet, 13, INTERNET_COLORS.get(internet, MUTED_TEXT), True, "ra"))
     ops.append(Text(menu.x - 124, 11, short_version(), 12, MUTED_TEXT, False, "ra"))   # 0.2.1.434
+    if link is not None:                                  # Verbindungsampel (0.2.1.439)
+        color, text = link
+        ops.append(Box(menu.x - 222, 12, 10, 10, LINK_COLORS.get(color, MUTED_TEXT)))
+        if text:
+            ops.append(Text(menu.x - 208, 11, text, 12, MUTED_TEXT, False))
     ops.append(Box(menu.x, menu.y, menu.w, menu.h, BLUE))
     ops.append(Text(menu.x + menu.w // 2, menu.y + menu.h // 2, "Menü", 15, TEXT, True, "mm"))
 
@@ -184,6 +195,10 @@ def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT,
         detail = " · ".join(p for p in (sp.name, sp.city) if p)
         if detail:
             ops.append(Text(PAD + 6, BAND_Y + 33, detail[:46], 15, TEXT))
+    elif friend:                                          # Funkfreund aktiv (0.2.1.439)
+        ops.append(Box(PAD, BAND_Y, INNER_W, BAND_H, PURPLE))
+        ops.append(Text(PAD + 6, BAND_Y + 3, friend[:38], 18, TEXT, True))
+        ops.append(Text(PAD + 6, BAND_Y + 33, "antippen = auf diese TG wechseln", 14, TEXT))
     else:
         ops.append(Box(PAD, BAND_Y, INNER_W, BAND_H, PANEL))
         last = status.recent[0].callsign if status.recent else ""
@@ -226,6 +241,7 @@ def render_image(status, width: int = WIDTH, height: int = HEIGHT):
     ops = None
     browse = None
     internet = ""
+    friend, link, night = "", None, False
     if isinstance(status, tuple):
         status, view = status
         if (getattr(view, "dark", False) and view.page != "notice"
@@ -237,8 +253,10 @@ def render_image(status, width: int = WIDTH, height: int = HEIGHT):
             ops = page_layout(view, status.clock)
         browse = view.browse
         internet = view.internet
+        friend, link = getattr(view, "friend", ""), getattr(view, "link", None)
+        night = bool(getattr(view, "night", False)) and view.page != "notice"
     if ops is None:
-        ops = layout(status, browse=browse, internet=internet)
+        ops = layout(status, browse=browse, internet=internet, friend=friend, link=link)
     image = Image.new("RGB", (WIDTH, HEIGHT), BACKGROUND)
     draw = ImageDraw.Draw(image)
     for op in ops:
@@ -249,6 +267,10 @@ def render_image(status, width: int = WIDTH, height: int = HEIGHT):
         else:
             draw.text((op.x, op.y), op.text, fill=op.color,
                       font=_font(op.size, op.bold), anchor=op.anchor)
+    if night:                                             # Nachts dunkel (0.2.1.439)
+        from .operation_settings import NIGHT_DIM
+
+        image = image.point(lambda value: int(value * NIGHT_DIM))
     return image
 
 

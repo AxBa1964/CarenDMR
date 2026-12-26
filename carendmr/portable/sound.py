@@ -163,10 +163,17 @@ class SwitchableVoice:
         self._voice.speak(text, stop)
 
 
-def make_voice_factory(setting: AnnounceSetting):
-    """``BoxHardware.voice``: ``factory(tts_config, player, say) -> Voice``."""
+def make_voice_factory(setting: AnnounceSetting, extras=None):
+    """``BoxHardware.voice``: ``factory(tts_config, player, say) -> Voice``.
+
+    ``extras`` (``audio_levels.SoundExtras``, 0.2.1.439): Sprachansagen auf „Ansagen laut“ bringen."""
 
     def factory(tts_config, player, say):
+        if extras is not None:
+            from .audio_levels import speech_player
+
+            player = speech_player(player, extras)
+
         def build():
             from carendmr.box.keypad.runner import build_voice
 
