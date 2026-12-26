@@ -2532,6 +2532,9 @@ class DigiFunkWindow(QMainWindow):
 
         def set_password(text: str) -> None:
             self.web_app.auth.set_password(text)
+            clear = getattr(self.web_app.sessions, "clear", None)
+            if callable(clear):                  # neues Kennwort beendet alle Anmeldungen (0.2.1.444)
+                clear()
 
         return SimpleNamespace(running=lambda: self.web_server.running,
                                configured=self.web_app.auth.is_configured,

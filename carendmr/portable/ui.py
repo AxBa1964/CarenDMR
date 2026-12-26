@@ -64,6 +64,7 @@ KB_PURPOSES = {
     "qrzkey": ("QRZ-Schlüssel", "Schlüssel von qrz.com/logbook", "ABC", STATION_SET),
     "friend": ("Neuer Funkfreund", "Rufzeichen oder DMR-ID", "ABC", FRIENDS),
     "block": ("Sperren", "Rufzeichen oder DMR-ID", "ABC", BLOCKS),
+    "studiopw": ("Studio-Kennwort", "mindestens 6 Zeichen", "abc", pages.STUDIO),   # 0.2.1.444
 }
 
 # Tastenaktion → Taste des Box-Controllers (dort liegen Gesten wie lang halten = speichern)
@@ -561,6 +562,20 @@ class PortableUi:
             else:
                 self._open(WIFI_KIND)
             return
+        if purpose == "studiopw":
+            if self._studio is None:
+                return
+            if len(self.kb_text) < 6:
+                self._kb_message = "mindestens 6 Zeichen"
+                return
+            try:
+                self._studio.set_password(self.kb_text)
+            except ValueError as error:
+                self._kb_message = str(error)[:40]
+                return
+            self.kb_text = ""
+            self._open(pages.STUDIO)
+            return
         if st is None:
             return
         if purpose == "callback":
@@ -616,7 +631,8 @@ class PortableUi:
             return UiView(pages.STUDIO, announce=announce, lines=(("Studio", "nicht verfügbar"),))
         on = bool(studio.enabled)
         buttons = (("do:studio_toggle", "Ausschalten" if on else "Einschalten", True),
-                   ("do:studio_pair", "Code zeigen", bool(studio.running)))
+                   ("do:studio_pair", "Code zeigen", bool(studio.running)),
+                   ("do:studio_password", "Kennwort", True))
         return UiView(pages.STUDIO, announce=announce, lines=tuple(studio.lines()), buttons=buttons)
 
     def _studio_qr_view(self, announce: bool) -> UiView:
@@ -972,6 +988,8 @@ class PortableUi:
         elif action == "do:studio_pair" and studio.running:
             studio.pair()
             self._open(pages.STUDIO_QR)
+        elif action == "do:studio_password":
+            self._keyboard_for("studiopw")
 
     def _system_action(self, action: str) -> None:
         system = self._system

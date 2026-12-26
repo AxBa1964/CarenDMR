@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.443
+# CarenDMR 0.2.1.444
+
+Studio: angemeldet bleiben (30 Tage, auch nach Neustart) auf DigiFunk und Portable; eigenes Kennwort fürs Studio am Portable (am Gerät oder im Browser).
+
+Aus 0.2.1.443:
 
 Ruf-Hinweis für DigiFunk und Portable: Ruft dich jemand privat an, während du eine TG hörst, kommt eine Ansage mit Ja/Nein; Ja ruft privat zurück.
 

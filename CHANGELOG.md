@@ -1,5 +1,20 @@
 # Changelog
 
+## 0.2.1.444 – Studio: angemeldet bleiben, Kennwort fürs Portable
+
+- Axel 26.12.: am Portable nach jedem Neustart ein neuer Code. Ursache: Anmeldungen lebten nur im
+  Speicher (1 Stunde), am Portable ließ sich kein eigenes Kennwort festlegen.
+- **Angemeldet bleiben (DigiFunk und Portable):** neu `carendmr/digifunk/web_sessions.py`
+  (`PersistentSessionStore`): 30 Tage gültig, übersteht Neustarts, Datei `config/studio_sessions.local.json`
+  nur mit SHA-256-Prüfwerten der Tokens (höchstens 20 Anmeldungen). Cookie mit `Max-Age` (bleibt auch nach
+  dem Schließen des Browsers). „Abmelden“ beendet die eigene, ein neues Kennwort alle Anmeldungen
+  (am DigiFunk: Einstellungen → Web-Verwaltung; am Portable: Gerät oder Studio).
+- **Kennwort fürs Studio am Portable:** eigene Datei `config/portable_studio.local.json` (PBKDF2-Hash);
+  ohne eigenes gilt wie bisher das Box-Web-Kennwort. Festlegen am Gerät (Einstellungen → Studio →
+  „Kennwort“, Tastatur, mindestens 6 Zeichen) oder im Studio (Einrichtung → „Kennwort fürs Studio“, Route
+  `/api/v1/password` nur bei Bereich `kennwort`). Code vom Display geht weiter.
+- Test `tests/test_studio_kennwort_021444.py`.
+
 ## 0.2.1.443 – Ruf-Hinweis: Privatruf an die eigene ID melden (DigiFunk und Portable)
 
 - Axel 26.12. (Punkt 5, „Punkte 1 bis 7 umsetzen“; Entscheidung „Nur Privatruf“): Ruft jemand die eigene

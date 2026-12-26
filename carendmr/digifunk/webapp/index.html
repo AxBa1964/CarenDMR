@@ -220,6 +220,16 @@
     <section id="view-einrichtung" class="view" hidden aria-labelledby="h-einrichtung">
       <h1 id="h-einrichtung" tabindex="-1">Einrichtung</h1>
       <div class="grid setup">
+        <article class="card" id="card-password" hidden>
+          <h2>Kennwort fürs Studio</h2>
+          <p class="muted small" id="password-state">Damit meldest du dich ohne Code vom Display an. Die Anmeldung gilt 30 Tage, auch über einen Neustart. Ein neues Kennwort beendet alle anderen Anmeldungen.</p>
+          <form class="stack" id="password-form" autocomplete="off">
+            <label>Neues Kennwort <span class="muted small">(mindestens 6 Zeichen)</span>
+              <input name="password" type="password" minlength="6" required autocomplete="new-password"></label>
+            <label>Noch einmal <input name="repeat" type="password" minlength="6" required autocomplete="new-password"></label>
+            <div class="row"><button type="submit" class="primary">Kennwort speichern</button></div>
+          </form>
+        </article>
         <article class="card" id="card-stations">
           <h2>Stationen</h2>
           <p class="muted small">Mehrere Funkamateure an einem Gerät: Jede Station hat eigene Listen und ein eigenes Logbuch. Wechseln startet DigiFunk neu. Kennwörter werden nie angezeigt.</p>

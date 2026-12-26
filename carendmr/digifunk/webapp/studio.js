@@ -72,6 +72,7 @@ function applyDevice(device) {
   $("#card-stations").hidden = !has("stationen");
   $("#tab-spectrum").parentElement.hidden = !has("spektrum");        // nur „Zuletzt gehört“ → ohne Umschalter
   $("#link-title").textContent = state.device.kind === "digifunk" ? "Verbindung" : "Gerät";
+  $("#card-password").hidden = !has("kennwort");                     // Portable: Kennwort im Browser (0.2.1.444)
   $("#log-network").hidden = !has("netze");                          // Portable: nur DMR
   if (!has("runden")) $("#backup-help").replaceChildren();             // Portable: eigener Text (ohne Runden/Station)
   if (!has("runden")) $("#backup-help").append(el("b", { text: "Paket" }), " = Gruppen und FAV 1–4 – zum Weitergeben, auch an den DigiFunk. ",
@@ -752,6 +753,19 @@ function renderKeys() {
 $("#knob-reverse").addEventListener("click", () => keyAction({ action: "knob_reverse", value: $("#knob-reverse").getAttribute("aria-checked") !== "true" }));
 $("#keys-reset").addEventListener("click", async () => {
   if (await ask("Alle Tasten auf die Werkseinstellung zurücksetzen?", "Zurücksetzen", true)) keyAction({ action: "reset" });
+});
+
+// ------------------------------------------------------------ Einrichtung: Kennwort (Portable, 0.2.1.444)
+$("#password-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const form = new FormData(event.target);
+  const password = String(form.get("password") || "");
+  if (password !== String(form.get("repeat") || "")) { toast("Die beiden Kennwörter sind verschieden."); return; }
+  try {
+    const data = await api("/password", { password });
+    event.target.reset();
+    toast(data.message || "Kennwort gespeichert.");
+  } catch (error) { fail(error); }
 });
 
 // ------------------------------------------------------------ Einrichtung: Stationen

@@ -328,6 +328,8 @@ class StudioApi:
         if route == "/logout":
             sessions.destroy(token)
             return self.json({"logged_in": False}, clear_cookie=True)
+        if route == "/password" and "kennwort" in device_info(self.bridge)["features"]:
+            return self._password(request, data, token)
         if self.bridge is None:
             raise ApiError("DigiFunk ist nicht verbunden.", 503)
         handlers = {
@@ -428,6 +430,21 @@ class StudioApi:
             result["change"] = change
             return self.json(result)
         return self.json(self.bridge.call(lambda: api.describe(language)))
+
+    def _password(self, request, data, token):
+        """Kennwort fürs Studio im Browser festlegen (Portable, 0.2.1.444); beendet die anderen Anmeldungen."""
+        if request.method != "POST":
+            return self.json({"configured": bool(getattr(self.app.auth, "has_password", lambda: True)())})
+        password = str(data.get("password", ""))
+        try:
+            self.app.auth.set_password(password)
+        except ValueError as error:
+            raise ApiError(str(error)) from None
+        clear = getattr(self.app.sessions, "clear", None)
+        if callable(clear):
+            clear(keep=token)
+        _log.info("Studio: Kennwort im Browser geändert")
+        return self.json({"configured": True, "message": "Kennwort gespeichert – andere Anmeldungen sind beendet."})
 
     def _device_keys(self, request, data):
         """Tastenbild eines anderen Geräts (0.2.1.441): eine Belegung je Taste, feste Tasten grau."""

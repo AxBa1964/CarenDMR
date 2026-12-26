@@ -48,7 +48,8 @@ from .config import CONFIG_FILE
 _log = logging.getLogger("carendmr.portable")
 
 STUDIO_KEY = "studio"                 # portable.local.json: Studio ein/aus (Vorgabe aus)
-FEATURES = ("cockpit", "gruppen", "einstellungen", "tasten", "geraet", "einrichtung", "sicherung", "pc", "verlauf")
+FEATURES = ("cockpit", "gruppen", "einstellungen", "tasten", "geraet", "einrichtung", "sicherung", "pc", "verlauf",
+            "kennwort")
 PEOPLE_FEATURES = ("logbuch", "funkfreunde", "ausguck")   # mit ``stations.PortableStations`` (Stufe 3)
 DEVICE = {"kind": "portable", "name": "Portable", "features": list(FEATURES),
           "pair_hint": "Einstellungen → Studio → „Code zeigen“"}
@@ -124,11 +125,30 @@ class LocalInterfaces:
         return bool(name) and name.startswith(ALLOWED_INTERFACES)
 
 
+STUDIO_PASSWORD_FILE = "portable_studio.local.json"
+
+
 class PortableAuth(AdminAuth):
-    """Kennwort = das der Box-Web-Verwaltung (Port 8080). Koppeln per Code geht auch ohne."""
+    """Eigenes Kennwort fürs Studio (0.2.1.444, PBKDF2-Hash in ``config/portable_studio.local.json``).
+
+    Solange keins festgelegt ist, gilt wie bisher das der Box-Web-Verwaltung (``box_admin.local.json``).
+    Koppeln per Code vom Display geht immer – auch ganz ohne Kennwort."""
+
+    def __init__(self, project_root: Path) -> None:
+        super().__init__(project_root)
+        self._box = AdminAuth(project_root)
+        self._path = Path(project_root) / "config" / STUDIO_PASSWORD_FILE
 
     def is_configured(self) -> bool:
         return True
+
+    def has_password(self) -> bool:
+        return self._path.is_file() or self._box.is_configured()
+
+    def verify(self, password: str) -> bool:
+        if self._path.is_file():
+            return super().verify(password)
+        return self._box.verify(password)
 
 
 # ---------------------------------------------------------------- Einstellungen
@@ -438,6 +458,14 @@ class PortableStudio:
         ip = ipv4_of("wlan0", self._runner)
         return f"http://{ip}:{self.server.port}" if ip else ""
 
+    def set_password(self, password: str) -> None:
+        """Kennwort fürs Studio (am Gerät über die Tastatur); beendet alle Anmeldungen im Browser."""
+        self.app.auth.set_password(password)
+        clear = getattr(self.app.sessions, "clear", None)
+        if callable(clear):
+            clear()
+        _log.info("Studio: Kennwort am Gerät geändert")
+
     def pair(self) -> str:
         """Neuer Einmal-Code (2 min)."""
         code = self.app.studio.pairing.create()
@@ -466,7 +494,8 @@ class PortableStudio:
         address = self.address().replace("http://", "")
         state = ("Ein" if self.running else "Ein, startet nicht: " + (self.server.error or "?")[:20]) \
             if self.enabled else "Aus"
-        return (("Studio", state), ("Adresse", address), ("Anmelden", "Code vom Display"))
+        login = "Code oder Kennwort" if self.app.auth.has_password() else "Code (kein Kennwort)"
+        return (("Studio", state), ("Adresse", address), ("Anmelden", login))
 
     # ------------------------------------------------------------ Anbinden
     def attach(self, actions, *, internet=None, connection=None, lte=None, system=None, wifi=None,

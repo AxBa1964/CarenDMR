@@ -171,7 +171,11 @@ class DigiFunkWebApp:
         self.project_root = Path(project_root)
         self.bridge = bridge
         self.auth = auth or WebAuth(self.project_root)
-        self.sessions = sessions or SessionStore()
+        if sessions is None:                 # angemeldet bleiben, auch über einen Neustart (0.2.1.444)
+            from carendmr.digifunk.web_sessions import PersistentSessionStore
+
+            sessions = PersistentSessionStore(self.project_root)
+        self.sessions = sessions
         # Nur über bestimmte eigene Schnittstellen erreichbar (DigiFunkPortable: WLAN/Hotspot, nie LTE,
         # 0.2.1.440). None = wie bisher über alle (DigiFunk).
         self.local_allowed: Callable[[str], bool] | None = None
@@ -285,7 +289,10 @@ class _Handler(BaseHTTPRequestHandler):
         for name, value in response.headers.items():
             self.send_header(name, value)
         if response.set_cookie is not None:
-            self.send_header("Set-Cookie", f"{COOKIE}={response.set_cookie}; Path=/; HttpOnly; SameSite=Strict")
+            app = getattr(self.server, "digifunk_app", None)
+            max_age = getattr(getattr(app, "sessions", None), "cookie_max_age", None)
+            age = f"; Max-Age={max_age}" if max_age else ""
+            self.send_header("Set-Cookie", f"{COOKIE}={response.set_cookie}; Path=/{age}; HttpOnly; SameSite=Strict")
         elif response.clear_cookie:
             self.send_header("Set-Cookie", f"{COOKIE}=; Path=/; Max-Age=0; HttpOnly; SameSite=Strict")
         self.end_headers()

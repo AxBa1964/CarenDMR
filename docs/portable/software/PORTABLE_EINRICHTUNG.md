@@ -597,7 +597,9 @@ Einschalten und koppeln:
 1. Am Gerät Einstellungen → Studio → „Einschalten“ (bleibt gespeichert, ab Werk aus).
 2. „Code zeigen“: QR-Code und sechsstelliger Code, 2 Minuten gültig, nur einmal verwendbar.
 3. QR-Code mit dem Handy scannen – oder am PC `http://digifunk-portable.local:8090/studio/` öffnen
-   und den Code eintippen. Alternativ das Kennwort der Box-Web-Verwaltung.
+   und den Code eintippen. Mit Kennwort (seit 0.2.1.444): am Gerät Einstellungen → Studio → „Kennwort“
+   oder im Studio unter Einrichtung festlegen, danach anmelden wie beim DigiFunk. Die Anmeldung gilt
+   30 Tage, auch nach einem Neustart.
 
 Sicherheit: Das Studio antwortet nur über WLAN, den Hotspot des Geräts oder Kabel – nie über LTE
 (`ppp0`/`usb0`). Im Hotspot des Portable: `http://10.42.0.1:8090/studio/` (Adresse steht auch auf der
