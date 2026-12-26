@@ -1,5 +1,6 @@
 """0.2.1.427–429: DigiFunkPortable Entwurf 4 – Pi liegend, IP5328P und Akku hochkant, Vorderschale bleibt;
-0.2.1.429: ohne Zukauf (Laden über Micro-USB), alle Teile flach druckbar, Bügel mit Einschmelzmutter M5."""
+0.2.1.429: ohne Zukauf (Laden über Micro-USB), alle Teile flach druckbar, Bügel mit Einschmelzmutter M5;
+0.2.1.435: runder Lautsprecher Ø 56,7 im Deckel mit Klemmen, Antenne auf der Fase."""
 from __future__ import annotations
 
 import sys
@@ -21,17 +22,17 @@ def _g():
 
 
 def test_files_and_readme():
-    for n in ("unterteil", "deckel"):
+    for n in ("unterteil", "deckel", "klemmen_lautsprecher"):
         assert (CAD / "out" / "3mf" / f"{n}.3mf").stat().st_size > 1000, n
     for old in ("pi_traeger", "passprobe_usbc", "passprobe_rueckwand"):
         assert not (CAD / "out" / "3mf" / f"{old}.3mf").exists(), old
     for img in ("e4_plan", "e4_explosion", "e4_innen_schraeg", "e4_draufsicht", "e4_hinten_links",
-                "e4_hinten_rechts"):
+                "e4_hinten_rechts", "e4_deckel_lautsprecher"):
         assert (CAD / f"{img}.png").exists(), img
     text = (CAD / "README.md").read_text(encoding="utf-8")
     for needle in ("Vorderschale aus Entwurf 3 bleibt", "Pi 4", "Einbaureihenfolge", "KCD11", "Micro-USB",
                    "Geschätzt", "Gerätebügel", "hochkant", "Einschmelzmutter M5", "Ø 6,5", "schwebende Regionen",
-                   "ohne Zukauf", "Fase"):
+                   "ohne Zukauf", "Fase", "Ø 56,7", "M2,5 × 5", "Klemmen"):
         assert needle in text, needle
     assert "Neu zu besorgen: USB-C-Einbaubuchse" not in text
 
@@ -63,6 +64,24 @@ def test_layout_decisions():
     assert "Pi 4 Platine" in names and not any("Zero" in n for n in names)
 
 
+def test_speaker_in_lid():
+    g = _g()
+    cx, cy = g.SPK_C
+    r = g.SPK_D / 2
+    assert g.SPK_D == 56.7 and g.SPK_T == 14.0
+    import math
+    reach = (r + g.SPK_AIR + 2.0) * math.sin(math.radians(45 + 14))                  # Bögen auf den Diagonalen
+    assert g.RIM + 4.0 < cy - reach and cy + reach < g.SLOPE_Y0                        # vor der Lippe, vor der Fase
+    assert g.RIM + 4.0 < cy - g.SPK_BOSS_R * math.sin(math.radians(45)) - g.SPK_BOSS_D / 2
+    assert g.SPK_HOLE_R + g.SPK_HOLE_D / 2 < r - 4.0                                   # Löcher nicht über der Sicke
+    overlap = g.CLAMP_L - 4.5 - (g.SPK_BOSS_R - r)
+    assert 1.5 <= overlap <= 3.0                                                       # greift nur außen am Rand
+    spk = [p for p in g.parts() if p.name.startswith("Lautsprecher rund")][0]
+    lte = g.LTE
+    assert spk.box[4] - lte[5] > 10.0                                                  # Platz über der LTE-Platine
+    assert spk.box[5] == g.H - g.LID_T - g.SPK_PAD
+
+
 def test_floating_detector():
     g = _g()
     m = g.box(0, 10, 0, 10, 0, 5) + g.box(20, 30, 0, 10, 3, 6)
@@ -81,4 +100,4 @@ def test_printable_flat_and_no_clash():
         assert r["floating"] == [], (name, r["floating"])
         assert r["overhang_mm2"] <= g.BRIDGES.get(name.split("/")[0], 0.0), (name, r["overhang_mm2"])
     lid = res["deckel/deckel"]["size"]
-    assert lid[2] <= 2.5                                                              # Deckel liegt flach
+    assert lid[2] <= 8.5                                                              # Deckel liegt flach (Halter 6 hoch)

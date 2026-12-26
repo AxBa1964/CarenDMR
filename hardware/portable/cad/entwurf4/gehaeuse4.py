@@ -57,6 +57,18 @@ SLOPE_Y0 = D - CHAMFER                        # 107: Hinterkante des flachen Dec
 SLOPE = 1.0                                   # 45° – druckt im Unterteil ohne Stützen
 
 
+ANT_X = (30.0, 102.0)                         # Klebeantenne 72 × 21 innen auf der Fase, Rest auf die Rückwand
+
+
+def fase_z(y: float) -> float:
+    """Innenseite der 45°-Fase: Höhe an der Tiefe y."""
+    return H_REAR + (D - IN_Y1) - WALL * math.sqrt(2) + (IN_Y1 - y)
+
+
+def fase_y(z: float) -> float:
+    return IN_Y1 - (z - (H_REAR + (D - IN_Y1) - WALL * math.sqrt(2)))
+
+
 def top_at(y: float) -> float:
     """Außenhöhe des Gehäuses an der Tiefe y (Oberseite Deckel)."""
     return H - max(0.0, y - SLOPE_Y0) * SLOPE
@@ -84,6 +96,15 @@ BUEGEL_PAD_D, BUEGEL_PAD_T = 24.0, 6.0
 INSERT_M5 = (6.5, 9.5)    # Einschmelzmutter M5 (ruthex M5×9,5: außen 7,1, Loch 6,4, Wand ≥ 2,6; CNC Kitchen/Prusa
 #                           gleiche Länge): 6,4 + 0,1, weil waagerecht gedruckte Löcher 0,1–0,2 enger werden
 BUEGEL_BOSS = (13.0, 4.0)                     # Innendom Ø / Länge, damit die Mutter ganz Halt hat
+# Lautsprecher im Deckel (Axel 26.12.: alter Funkgeräte-Lautsprecher, rund Ø 56,7, 14 tief, ohne Laschen)
+SPK_C = (150.0, 76.3)                         # Mitte (über der LTE-Platine, wie auf Axels Foto)
+SPK_D, SPK_T = 56.7, 14.0
+SPK_PAD = 1.0                                 # Auflagen: Membran bleibt 1 mm vom Deckel weg
+SPK_AIR = 0.6                                 # Luft im Durchmesser je Seite (Rand teils beschädigt)
+SPK_HOLE_D, SPK_HOLE_R = 3.0, 22.0            # Schalllöcher Ø 3 innerhalb r 22 (Sicke bleibt frei)
+SPK_ANG = (45.0, 135.0, 225.0, 315.0)         # Zentrierbögen und Klemmen auf den Diagonalen
+SPK_BOSS_R, SPK_BOSS_D, SPK_BOSS_H = SPK_D / 2 + 6.5, 7.0, 2.0
+CLAMP_L, CLAMP_W, CLAMP_T = 13.5, 7.0, 2.0    # Klemme: greift 2,5 mm (1–4 mit Langloch) über den Rand
 LID_SCREWS = [(5.5, 54.0), (5.5, 102.0), (W - 5.5, 54.0), (W - 5.5, 102.0)]
 
 
@@ -110,7 +131,12 @@ def parts() -> list[Part]:
     a(Part("Micro-USB-Ladestecker (Körper außen)", (W, W + 20.0, IP[2] - 1.5, IP[3] + 0.5, 20.0, 31.0), "#555555", True))
     a(Part("Ein/Aus KCD11 (Körper)", (SWITCH[0] + 0.8, SWITCH[1] - 0.8, SWITCH[2], SWITCH[3], SWITCH[4] + 0.6,
                                        SWITCH[5] - 0.6), "#222222"))
-    a(Part("LTE-Klebeantenne (Deckel innen)", (110.0, 182.0, 50.0, 71.0, H - LID_T - 0.4, H - LID_T), "#5dade2"))
+    sx, sy = SPK_C
+    a(Part("Lautsprecher rund Ø 56,7", (sx - SPK_D / 2, sx + SPK_D / 2, sy - SPK_D / 2, sy + SPK_D / 2,
+                                         H - LID_T - SPK_PAD - SPK_T, H - LID_T - SPK_PAD), "#c0392b"))
+    # Antenne innen auf der 45°-Fase des Unterteils (Klötzchen als Hülle unter der Fase)
+    a(Part("LTE-Klebeantenne (Fase innen)", (ANT_X[0], ANT_X[1], fase_y(H - LID_T - 0.3), IN_Y1,
+                                             fase_z(IN_Y1) - 1.6, H - LID_T - 0.3), "#5dade2"))
     return p
 
 
@@ -243,25 +269,117 @@ def tray():
     return body
 
 
+def _arc(cx, cy, r0, r1, a0, a1, z0, z1, seg: int = 8):
+    """Ringstück zwischen r0 und r1, Winkel a0…a1 (Grad), Höhe z0…z1 – aus konvexen Teilstücken."""
+    parts = []
+    for i in range(seg):
+        t0 = math.radians(a0 + (a1 - a0) * i / seg)
+        t1 = math.radians(a0 + (a1 - a0) * (i + 1) / seg)
+        pts = []
+        for t in (t0, t1):
+            for r in (r0, r1):
+                for z in (z0, z1):
+                    pts.append((cx + r * math.cos(t), cy + r * math.sin(t), z))
+        parts.append(hull(pts))
+    return union(parts)
+
+
+def _speaker_holder():
+    """Auflagen, Zentrierbögen und Schraubdome für den runden Lautsprecher (am Deckel innen)."""
+    cx, cy = SPK_C
+    r = SPK_D / 2
+    z = H - LID_T
+    add = []
+    for ang in SPK_ANG:
+        add.append(_arc(cx, cy, r - 2.5, r + SPK_AIR, ang - 10, ang + 10, z - SPK_PAD, z + 0.01))   # Auflage
+        add.append(_arc(cx, cy, r + SPK_AIR, r + SPK_AIR + 2.0, ang - 14, ang + 14, z - 6.0, z + 0.01))  # Bogen
+        t = math.radians(ang)
+        add.append(rod((cx + SPK_BOSS_R * math.cos(t), cy + SPK_BOSS_R * math.sin(t), z - SPK_BOSS_H), "z",
+                       SPK_BOSS_H + 0.01, SPK_BOSS_D))
+    return add
+
+
+def _speaker_cuts():
+    cx, cy = SPK_C
+    z = H - LID_T
+    cut = []
+    step = 5.0
+    n = int(SPK_HOLE_R // step) + 1
+    for j in range(-n, n + 1):
+        for i in range(-n, n + 1):
+            x = cx + i * step + (step / 2 if j % 2 else 0.0)
+            y = cy + j * step * math.sqrt(3) / 2
+            if math.hypot(x - cx, y - cy) <= SPK_HOLE_R:
+                cut.append(rod((x, y, z - 1.0), "z", LID_T + 2.0, SPK_HOLE_D))
+    for ang in SPK_ANG:                                                # Schraublöcher M2,5, 0,6 mm Haut außen
+        t = math.radians(ang)
+        cut.append(rod((cx + SPK_BOSS_R * math.cos(t), cy + SPK_BOSS_R * math.sin(t), z - SPK_BOSS_H - 1.0), "z",
+                       SPK_BOSS_H + 1.0 + LID_T - 0.6, P.SCREW_PILOT))
+    return cut
+
+
 def lid():
-    """Flacher Deckel von der Vorderschale bis zur Fase; Taschen für die oberen Clips. Druck flach auf der Außenseite."""
-    lidb = box(0, W, RIM, SLOPE_Y0, H - LID_T, H)
+    """Flacher Deckel von der Vorderschale bis zur Fase; Taschen für die oberen Clips, Lautsprecher rechts.
+
+    Druck flach auf der Außenseite."""
+    body = union([box(0, W, RIM, SLOPE_Y0, H - LID_T, H)] + _speaker_holder())
     cut = [G.groove("oben", xc) for xc in G.CLIPS_X]
     for x, y in LID_SCREWS:
         cut.append(rod((x, y, top_at(y) - LID_T - 1), "z", LID_T + 3, P.SCREW_THROUGH))
     for i in range(9):                                                 # Lüftung über dem Pi
         x = PI_X0 + 12.0 + i * 7.0
         cut.append(box(x - 1.0, x + 1.0, PI_Y0 + 10.0, PI_Y0 + 46.0, H - LID_T - 1, H + 1))
-    body = lidb
+    cut += _speaker_cuts()
     for c in cut:
         body = body - c
     return body
+
+
+def clamp(foot: float = 0.0):
+    """Klemme für den Lautsprecherrand: Leiste mit Langloch (radial ±1,5 verstellbar).
+
+    ``foot`` = Fuß unter dem Schraubende für dicke Ränder. Liegt flach, ohne Stützen."""
+    bar = box(0, CLAMP_L, 0, CLAMP_W, 0, CLAMP_T)
+    if foot > 0:
+        bar = bar + box(CLAMP_L - 7.0, CLAMP_L, 0, CLAMP_W, CLAMP_T - 0.01, CLAMP_T + foot)   # Fuß nur auf dem Dom
+    sx = CLAMP_L - 4.5                                                # Schraube 4,5 vom äußeren Ende
+    slot = union([rod((sx + dx, CLAMP_W / 2, -1), "z", CLAMP_T + foot + 2, P.SCREW_THROUGH) for dx in (-1.5, 0, 1.5)]
+                 + [box(sx - 1.5, sx + 1.5, CLAMP_W / 2 - P.SCREW_THROUGH / 2, CLAMP_W / 2 + P.SCREW_THROUGH / 2,
+                        -1, CLAMP_T + foot + 1)])
+    return bar - slot
+
+
+def clamps_plate():
+    """4 Klemmen für dünnen Rand (bis 1,5) und 4 mit Fuß 1,5 für dicken Rand (1,5–3,5), nebeneinander."""
+    out = []
+    for k in range(4):
+        out.append((f"klemme_duenn_{k + 1}", clamp(0.0).translate([0, k * (CLAMP_W + 4), 0]), "#1A1A1A"))
+        out.append((f"klemme_dick_{k + 1}", clamp(1.5).translate([CLAMP_L + 5, k * (CLAMP_W + 4), 0]), "#1A1A1A"))
+    return out
 
 
 # ---------------------------------------------------------------- Prüfung, Druck, Bilder
 
 def solids() -> dict:
     return {"schale_vorne": G.front_shell(), "unterteil": tray(), "deckel": lid()}
+
+
+def _part_solid(p):
+    """Klötzchen eines Teils; runder Lautsprecher als Zylinder, Antenne als Folie auf Fase und Rückwand."""
+    b = p.box
+    if p.name.startswith("Lautsprecher rund"):
+        return rod(((b[0] + b[1]) / 2, (b[2] + b[3]) / 2, b[4]), "z", b[5] - b[4], b[1] - b[0])
+    if p.name.startswith("LTE-Klebeantenne"):
+        t, g = 0.4, 0.05                                               # Folie, Abstand zur Wand
+        z_top = b[5]
+        y_top = fase_y(z_top) - g
+        y_bot = IN_Y1 - g
+        z_bot = fase_z(IN_Y1) - g
+        slant = prism([(y_top, z_top), (y_bot, z_bot), (y_bot - t, z_bot - t * 0.4), (y_top - t, z_top - t)],
+                      "x", b[0], b[1])
+        wall = box(b[0], b[1], y_bot - t, y_bot, b[4], z_bot)
+        return slant + wall
+    return box(*b)
 
 
 def assembly(sol: dict | None = None) -> dict:
@@ -273,7 +391,7 @@ def assembly(sol: dict | None = None) -> dict:
             v = (sol[a] ^ sol[b]).volume()
             if v > 0.01:
                 clash[f"{a} × {b}"] = round(v, 2)
-    comps = [(p.name, box(*p.box)) for p in parts()]
+    comps = [(p.name, _part_solid(p)) for p in parts()]
     # Teile, die in der Vorderschale bleiben (Entwurf 3), ohne den Zero und seine Kabel
     keep = ("Display", "RJ45-Platine", "Lautsprecher", "Tastenträger")
     comps += [(f"E3 {p.name}", box(*p.box)) for p in K.PARTS if p.name.startswith(keep)]
@@ -294,7 +412,7 @@ def assembly(sol: dict | None = None) -> dict:
                 continue                                               # stecken ineinander bzw. aneinander
             if {a.name, b.name} == {"Sabrent", "Klinkenstecker 2×"} or {a.name, b.name} == {"Klinkenstecker 2×", "Kabelbogen Klinken"}:
                 continue
-            v = (box(*a.box) ^ box(*b.box)).volume()
+            v = (_part_solid(a) ^ _part_solid(b)).volume()
             if v > 0.05:
                 clash[f"{a.name} × {b.name}"] = round(v, 2)
     return clash
@@ -306,11 +424,12 @@ def print_parts(sol: dict | None = None) -> dict:
     return {
         "unterteil": [("unterteil", G._to_bed(sol["unterteil"]), "#1A1A1A")],
         "deckel": [("deckel", flat(sol["deckel"]), "#1A1A1A")],
+        "klemmen_lautsprecher": clamps_plate(),
     }
 
 
 BRIDGES = {"unterteil": 14.8 * WALL + 2 * 10.7 + 8.0,   # Ein/Aus-Ausschnitt + kleine Reste an Domen/Fenstern (mm²)
-           "deckel": 2.0}                                   # flach gedruckt
+           "deckel": 2.0, "klemmen_lautsprecher": 0.0}                                   # flach gedruckt
 
 
 def floating(man, step: float = 0.2) -> list:
@@ -389,6 +508,21 @@ def images(out_dir: Path = HERE, sol: dict | None = None) -> list[Path]:
                      (tm(sol["deckel"]), "#5a5a5a")], (-0.7, -1.0, -0.45), size=(1800, 1100), fine=6.0,
                     title="Von hinten rechts: Ladefenster (Micro-USB und Taster der Ladeplatine), Bügelaufnahme rechts")
     paths.append(out_dir / "e4_hinten_rechts.png"); img.save(paths[-1])
+    # Deckel von innen mit Lautsprecher und Klemmen (dünne Variante), um 180° gedreht wie auf dem Tisch
+    cx, cy = SPK_C
+    z = H - LID_T
+    r = SPK_D / 2
+    items = [(tm(sol["deckel"]), "#4a4a4a"),
+             (tm(rod((cx, cy, z - SPK_PAD - SPK_T), "z", SPK_T, SPK_D)), "#c0392b")]
+    for ang in SPK_ANG:
+        c = clamp(0.0).translate([-(CLAMP_L - 4.5), -CLAMP_W / 2, 0])     # Schraube im Ursprung
+        c = c.rotate([0, 0, ang])                                       # langes Ende zur Mitte
+        c = c.translate([cx + SPK_BOSS_R * math.cos(math.radians(ang)), cy + SPK_BOSS_R * math.sin(math.radians(ang)),
+                         z - SPK_PAD - 1.0 - CLAMP_T])
+        items.append((tm(c), "#d4ac0d"))
+    img = G._render(items, (0.35, 0.55, 1.0), size=(1800, 1100), fine=6.0,
+                    title="Deckel von innen: Lautsprecher (rot) mit 4 Klemmen (gelb), Auflagen und Zentrierbögen")
+    paths.append(out_dir / "e4_deckel_lautsprecher.png"); img.save(paths[-1])
     return paths
 
 

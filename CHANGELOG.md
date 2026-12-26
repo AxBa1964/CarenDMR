@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.1.435 – DigiFunkPortable Entwurf 4: runder Lautsprecher im Deckel
+
+- Axel 26.12.: alter Funkgeräte-Lautsprecher (Ø 56,7, 14 mm tief, ohne Laschen) sitzt im Deckel rechts über
+  der LTE-Platine, Membran nach oben.
+- Deckel: Schalllöcher Ø 3 im Sechseckraster innerhalb r 22 (Sicke frei), 4 Auflagen 1 mm (Membran schlägt
+  nirgends an), 4 Zentrierbögen innen Ø 57,9 (0,6 Luft je Seite, Rand teils beschädigt), 4 Schraubdome
+  Ø 7 für M2,5 selbstschneidend. Weiter flach auf der Außenseite, ohne Stützen, keine schwebenden Regionen.
+- Neu `klemmen_lautsprecher.3mf`: 4 dünne (Rand bis 1,5 mm) und 4 dicke Klemmen (Rand 1,5–3,5 mm, Fuß
+  unter dem Schraubende), Langloch zum Nachstellen, greifen 2,5 mm nur außen über den Rand.
+- LTE-Klebeantenne zieht auf die Innenseite der hinteren Fase (links, X 30–102), gut 20 mm vom Magneten.
+- Deckelschrauben, Clips, Lüftung und Unterteil unverändert (Unterteil-Datei identisch zu 0.2.1.429).
+- Neues Bild `e4_deckel_lautsprecher.png`; Test `tests/test_portable_gehaeuse4_021435.py`.
+
 ## 0.2.1.434 – DigiFunkPortable: Stumm-Feld, OK zweimal = Funkseite, Empfang extra, Version oben
 
 - Axel 26.12. (fürs Auto): schmales Feld mit Lautsprecher zwischen „TG eingeben“ und „Zuletzt gehört“; stumm =

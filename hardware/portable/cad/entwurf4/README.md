@@ -1,4 +1,4 @@
-# DigiFunkPortable – Gehäuse Entwurf 4 (0.2.1.429)
+# DigiFunkPortable – Gehäuse Entwurf 4 (0.2.1.435)
 
 Vorgaben Axel 25.12.2026 (Skizze 17:55): Die gedruckte **Vorderschale aus Entwurf 3 bleibt** (Display,
 Tasten, Lautsprecher, RJ45, alles verlötet). Dahinter **nichts übereinander**: Raspberry Pi 4 liegt flach,
@@ -28,7 +28,9 @@ Trennwand, IP-Träger. Weiter verwendet: Kappen, Tastenträger, Niederhalter.
 - **Mitte:** Sabrent steckt gerade in der vorderen USB-Buchse, gerade Klinken nach rechts;
   dahinter die Verteiler +5 V und GND.
 - **Rechts:** LTE A7670X liegend mit 40-pol. Leiste auf 4 Domen 7 mm, USB-C der LTE-Platine frei
-  nach oben erreichbar; PAM8302 vorn rechts; Klebeantenne innen am Deckel über LTE und Sabrent.
+  nach oben erreichbar; PAM8302 vorn rechts. Darüber im Deckel der runde Lautsprecher (0.2.1.435).
+- **Antenne:** LTE-Klebeantenne innen auf der hinteren 45°-Fase (links, X 30–102): 19 mm auf der Fase,
+  der Rest knickt auf die Rückwand; gut 20 mm vom Lautsprechermagneten.
 - **Hinten:** Akku hochkant links, Ein/Aus in der Rückwand dazwischen, IP5328P hochkant rechts mit der
   kurzen Kante (Micro-USB + Taster) an der rechten Wand.
 
@@ -46,7 +48,8 @@ Trennwand, IP-Träger. Weiter verwendet: Kappen, Tastenträger, Niederhalter.
 | Verteiler +5 V / GND, PAM8302 | Taschen am Boden | – |
 | KCD11 Ein/Aus | Ausschnitt 14,8 × 10,3 in der Rückwand zwischen Akku und IP5328P | – |
 | Ladefenster | rechte Wand, 9,5 × 33,5 mit Spitze, vor der kurzen Kante der IP5328P | – |
-| LTE-Klebeantenne | Deckel innen, rechte Hälfte | – |
+| LTE-Klebeantenne | innen auf der Fase, links | – |
+| Lautsprecher rund Ø 56,7 × 14 (alter Funkgeräte-Lautsprecher, 0.2.1.430) | Deckel innen rechts: 4 Auflagen 1 mm (Membran frei), 4 Zentrierbögen Ø 57,9 (0,6 Luft je Seite), 4 Klemmen auf Domen | 4 × M2,5 × 5 (Klemme dünn) bzw. × 6 (Klemme dick) |
 | Gerätebügel | je Seite Verstärkung 24 × 24 × 6 und Innendom Ø 13 × 4, **Bohrung Ø 6,5 durchgehend** (12 mm) | 2 Einschmelzmuttern M5 × 9,5, 2 × M5 |
 | Unterteil an Vorderschale | Zentrierrand, 2 Clips unten, 4 Schrauben seitlich | 4 × M2,5 × 8 |
 | Deckel | 2 Clips oben (Taschen), 4 Dome an den Seitenwänden | 4 × M2,5 × 8 |
@@ -69,6 +72,22 @@ USB-C-Kabel nur Plus/Minus vom Verteiler zum Pi, 2 Einschmelzmuttern M5 und 2 Sc
 LTE-Domhöhe 7 mm. Pi-4-Umriss und Lochbild aus der Herstellerzeichnung.
 SD-Karte des Pi: nur bei offenem Deckel erreichbar (Schlitz an der linken Kante des Pi).
 
+## Lautsprecher im Deckel (0.2.1.435)
+
+Axel 26.12.: Der alte Funkgeräte-Lautsprecher klingt am besten, rund **Ø 56,7**, **14 mm** tief, ohne
+Schraublaschen. Er sitzt rechts im Deckel über der LTE-Platine (Mitte X 150, Y 76,3), die Membran zeigt
+nach oben. Unter ihm bleiben über 10 mm bis zu den Dupont-Steckern der LTE-Leiste.
+
+- **Schall:** Löcher Ø 3 im Sechseckraster innerhalb r 22 – die Sicke am Rand bleibt frei.
+- **Auflagen:** 4 kurze Stücke 1 mm hoch unter dem Rand, damit die Membran nie am Deckel anschlägt.
+- **Zentrierung:** 4 Bögen auf den Diagonalen, innen Ø 57,9 (0,6 Luft je Seite, der Rand ist am Umfang
+  teils beschädigt). Für einen geschlossenen Ring ist der Deckel innen (65 mm) zu schmal.
+- **Klemmen** (`klemmen_lautsprecher.3mf`, 8 Stück): Leiste 13,5 × 7 × 2 mit Langloch, greift 2,5 mm über
+  den Rand (mit dem Langloch 1–4 mm) und nur außen am Rand. **Dünn** für Ränder bis 1,5 mm, **dick** mit
+  1,5-mm-Fuß unter dem Schraubende für Ränder 1,5–3,5 mm. Die passende Sorte nehmen, 4 Stück.
+- **Schrauben:** 4 × M2,5 × 5 (dünn) bzw. M2,5 × 6 (dick) selbstschneidend in die Dome (Loch Ø 2,2,
+  außen bleiben 0,6 mm Haut – nicht länger nehmen).
+
 ## Einbaureihenfolge
 
 1. Vorderschale wie bisher bestücken (Display ohne Zero, Tasten, RJ45, Lautsprecher).
@@ -78,14 +97,16 @@ SD-Karte des Pi: nur bei offenem Deckel erreichbar (Schlitz an der linken Kante 
    Pi 4 auf die Abstandshalter, Sabrent einstecken.
 4. Unterteil an die Vorderschale schieben (Clips unten rasten), 4 Schrauben seitlich.
 5. Von oben stecken: Flachband zum Display, Tastendrähte und PTT, LTE, USB-C-Strom zum Pi.
-6. Antenne innen an den Deckel kleben, Deckel auflegen (Clips vorn), 4 Schrauben.
+6. Antenne innen auf die Fase kleben. Lautsprecher in den Deckel legen, 4 Klemmen festschrauben, Litzen an
+   den PAM8302. Deckel auflegen (Clips vorn), 4 Schrauben.
 
 ## Druck
 
 Alle Teile liegen in der Datei schon richtig: flach auf der größten Fläche, ohne Stützen.
 
 - `unterteil.3mf`: Boden aufs Bett. Einzige Brücke: Oberkante des Ein/Aus-Ausschnitts (14,8 mm); Fase innen 45°.
-- `deckel.3mf`: flach, Außenseite aufs Bett.
+- `deckel.3mf`: flach, Außenseite aufs Bett (Auflagen, Bögen und Dome zeigen nach oben).
+- `klemmen_lautsprecher.3mf`: 4 dünne + 4 dicke Klemmen, flach.
 - Keine Passprobe mehr: Lochbild IP5328P (Passprobe 5 und Messung 23.12.), KCD11-Ausschnitt (Entwurf 3,
   gedruckt und benutzt) und Ladefenster (großzügig) sind belegt.
 - Prüfung im Skript: geschlossene Netze, ein Stück je Teil, Unterseite auf dem Bett, Überhänge, und
@@ -94,4 +115,4 @@ Alle Teile liegen in der Datei schon richtig: flach auf der größten Fläche, o
   Seitenwand ab, der Deckel-Schraubdom daneben hing ab 31 mm frei in der Luft.
 
 Bilder: `e4_plan.png` (beschriftet), `e4_explosion.png`, `e4_innen_schraeg.png`, `e4_draufsicht.png`,
-`e4_hinten_links.png`, `e4_hinten_rechts.png`.
+`e4_hinten_links.png`, `e4_hinten_rechts.png`, `e4_deckel_lautsprecher.png`.

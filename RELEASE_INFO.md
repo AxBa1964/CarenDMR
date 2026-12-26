@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.434
+# CarenDMR 0.2.1.435
+
+DigiFunkPortable Entwurf 4: runder Lautsprecher (Ø 56,7) im Deckel mit 4 Klemmen, Antenne auf der Fase.
+
+Aus 0.2.1.434:
 
 DigiFunkPortable: Stumm-Feld auf der Funkseite, OK zweimal = Funkseite, Empfang extra (+3/+6 dB), Versionsnummer oben.
 
