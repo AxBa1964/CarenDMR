@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM, DigiFunkPortable)
 
-Quelle für den Projektstand von CarenDMR. Stand: 26.12.2026, Version 0.2.1.437.
+Quelle für den Projektstand von CarenDMR. Stand: 26.12.2026, Version 0.2.1.438.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -116,7 +116,7 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
       Micro-USB durch die rechte Wand, Deckel flach + 45°-Fase, Bügel mit Einschmelzmutter M5, runder
       Lautsprecher Ø 56,7 im Deckel mit 4 Klemmen (`hardware/portable/cad/entwurf4/`). Deckel und
       `klemmen_lautsprecher.3mf` drucken; passende Klemmensorte (dünn/dick) am Lautsprecherrand wählen.
-      Montagebügel (0.2.1.437, PETG): `buegel`, `buegel_fuesse`, `buegel_kleinteile` drucken, 2 × M5 × 20
+      Montagebügel (0.2.1.438, PETG, verstärkt): `buegel`, `buegel_fuesse`, `buegel_kleinteile` drucken, 2 × M5 × 20
       DIN 933; prüfen: Füße rasten ein, Winkel hält bei 45°.
 - [ ] **Pi-Test 0.2.1.400 (Nutzer):** Ansagen aus (Vorgabe), Doppelpiep beim Verbinden, tiefer Ton bei
       Abriss (z. B. WLAN aus), Menü „Ansagen: Ein/Aus“ – bleibt nach Neustart.

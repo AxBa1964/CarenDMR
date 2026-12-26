@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.2.1.438 – DigiFunkPortable Entwurf 4: Bügel an der Fußnut verstärkt
+
+- Axel 26.12.: zu wenig Material zwischen Schwalbenschwanz-Nut und Bügel. Gemessen: über der Nut 3 mm,
+  an der Rastmulde 2 mm.
+- Grundplatte 9 statt 6 mm (nur nach unten), Nuten 3 mm nach außen unter die Arme: über der Nut 6 mm,
+  an der Rastmulde 5 mm, innere Nutecke unter der Eckversteifung, außen 6 mm. Füße, Schrauben und
+  Schwenkbereich unverändert (neu geprüft).
+- Nur `buegel.3mf` neu; `buegel4.groove_walls()` und Test prüfen die Wandstärken.
+
 ## 0.2.1.437 – DigiFunkPortable Entwurf 4: Montagebügel mit Füßen
 
 - Axel 26.12.: Bügel an den seitlichen M5-Einschmelzmuttern (Antwort: M5, nicht M6), stehend bis 45° nach

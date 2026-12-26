@@ -106,8 +106,11 @@ Axel 26.12.: Bügel an den beiden M5-Einschmelzmuttern, stehend auf dem Tisch bi
 umgedreht hängend anschraubbar, mit abnehmbaren Füßen gegen Kippen. Druck in **PETG**. Skript `buegel4.py`.
 
 - **Bügel** (`buegel.3mf`): U 218 breit, innen 207 (Verstärkungen 204 + 2 × 1 mm Reibscheibe), Arme 20 × 6,
-  Drehpunkt 62 mm über der Grundplatte. Grundplatte 218 × 20 × 6 mit 4 Löchern Ø 4,5 (90° gesenkt) bei
+  Drehpunkt 62 mm über der Grundplatte. Grundplatte 218 × 20 × 9 mit 4 Löchern Ø 4,5 (90° gesenkt) bei
   X 20 / 62 / 130 / 172 zum Festschrauben; Eckversteifungen 12 mm innen am Arm.
+- **Verstärkt (0.2.1.438, Axel):** Platte 9 statt 6 mm, Nuten 3 mm nach außen unter die Arme. Über der Nut
+  6 mm statt 3, an der Rastmulde 5 statt 2; innere Nutecke liegt unter der Eckversteifung, außen 6 mm.
+  Schnitt vorher/nachher: Projektdateien `buegel_nut_schnitt.png`. Füße passen unverändert.
 - **Schwenkbereich** (im Skript gegen das ganze Gerät geprüft, Schritt 5°): stehend −30° bis +45°
   (+ = Display schaut nach oben), hängend −45° bis +30°.
 - **Füße** (`buegel_fuesse.3mf`, 2 Stück): 140 × 16 × 8, Schwalbenschwanz (8 → 11 breit, 3 tief, 0,2 Luft je

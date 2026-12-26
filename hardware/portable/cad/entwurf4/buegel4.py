@@ -1,4 +1,4 @@
-"""DigiFunkPortable Entwurf 4 – Montagebügel mit aufsteckbaren Füßen (0.2.1.437).
+"""DigiFunkPortable Entwurf 4 – Montagebügel mit aufsteckbaren Füßen (0.2.1.437, verstärkt 0.2.1.438).
 
 Vorgaben Axel (26.12.2026):
 - Bügel an den beiden seitlichen Verstärkungen (Einschmelzmutter M5 je Seite, ``gehaeuse4.BUEGEL_*``).
@@ -32,7 +32,7 @@ PAD_X0, PAD_X1 = -g.BUEGEL_PAD_T, g.W + g.BUEGEL_PAD_T   # Außenflächen der Ve
 WASHER_T = 1.0                                 # gedruckte Reibscheibe
 ARM_T, ARM_W = 6.0, 20.0                       # Arm: Dicke (X) / Breite (Y)
 ARM_L = 62.0                                   # Drehpunkt bis Oberseite Grundplatte
-BASE_T, BASE_D = 6.0, ARM_W                    # Grundplatte: Dicke / Tiefe (Y) = Armbreite (liegt im Druck ganz auf)
+BASE_T, BASE_D = 9.0, ARM_W                    # Grundplatte: Dicke / Tiefe (Y) = Armbreite (liegt im Druck ganz auf)
 HOLE_M5 = 5.5
 MOUNT_HOLE, MOUNT_SINK = 4.5, 9.0              # Befestigungslöcher, 90°-Senkung oben
 MOUNT_X = (20.0, 62.0, 130.0, 172.0)
@@ -45,7 +45,7 @@ BASE_Z0 = BASE_Z1 - BASE_T                     # −40: Unterseite
 BASE_Y = (PIV_Y - BASE_D / 2, PIV_Y + BASE_D / 2)
 
 # Schwalbenschwanz für die Füße: Nut in der Unterseite der Grundplatte, entlang Y
-DOVE_X = (0.0, g.W)                            # Nutmitten: unter den Armen
+DOVE_X = (-3.0, g.W + 3.0)                     # Nutmitten: unter den Armen (0.2.1.438: 3 nach außen)
 DOVE_W0, DOVE_W1, DOVE_H = 8.0, 11.0, 3.0      # Breite an der Unterseite / im Grund / Tiefe
 DOVE_GAP = 0.2                                 # Luft je Flanke
 DETENT_D, DETENT_H = 3.0, 1.0                  # Rastmulde im Nutgrund / Rastnase am Fuß (0,6 hoch)
@@ -120,6 +120,14 @@ def knob():
         a = 2 * math.pi * i / 12
         cut.append(rod((KNOB_D / 2 * math.cos(a), KNOB_D / 2 * math.sin(a), -1), "z", KNOB_T + 2, 3.0))
     return k - G.union(cut)
+
+
+def groove_walls() -> dict:
+    """Dünnste Stellen an der Nut (mm): Platte über dem Nutgrund, an der Rastmulde, außen bis zur Bügelkante."""
+    top = BASE_T - DOVE_H
+    return {"ueber_nut": top, "rastmulde": top - DETENT_H,
+            "aussen": round((DOVE_X[0] - DOVE_W0 / 2) - ARM_X[0][0], 2),
+            "innen_unter_versteifung": DOVE_X[0] + DOVE_W1 / 2 < ARM_X[0][1] + GUSSET}
 
 
 def screw_reach() -> dict:

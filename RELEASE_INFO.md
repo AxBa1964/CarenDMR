@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.437
+# CarenDMR 0.2.1.438
+
+DigiFunkPortable Entwurf 4: Montagebügel an der Fußnut verstärkt (Platte 9 mm, Nuten unter den Armen).
+
+Aus 0.2.1.437:
 
 DigiFunkPortable Entwurf 4: Montagebügel (PETG) mit abnehmbaren Füßen, stehend bis 45° neigbar oder hängend.
 

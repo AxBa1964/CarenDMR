@@ -1,4 +1,4 @@
-"""0.2.1.437: DigiFunkPortable Entwurf 4 – Montagebügel mit Füßen (PETG)."""
+"""0.2.1.437: DigiFunkPortable Entwurf 4 – Montagebügel mit Füßen (PETG); 0.2.1.438: an der Fußnut verstärkt."""
 from __future__ import annotations
 
 import sys
@@ -37,6 +37,12 @@ def test_fits_case_and_screw():
     r = b.screw_reach()
     assert 5.0 <= r["engaged"] <= g.INSERT_M5[1] and r["rest_to_inner_end"] > 1.0
     assert all(abs(x - xc) > b.DOVE_W1 / 2 + b.MOUNT_HOLE for x in b.MOUNT_X for xc in b.DOVE_X)
+
+
+def test_groove_walls_0438():
+    w = _b().groove_walls()
+    assert w["ueber_nut"] >= 6.0 and w["rastmulde"] >= 5.0 and w["aussen"] >= 5.0
+    assert w["innen_unter_versteifung"]
 
 
 def test_tilt_range_free():
