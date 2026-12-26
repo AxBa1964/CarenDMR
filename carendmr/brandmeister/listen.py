@@ -407,7 +407,7 @@ def listen_receive_only(
                 # Gruppenruf: Ziel muss die eingestellte Talkgroup sein.
                 # Privatruf: Die Gegenstation antwortet an unsere eigene DMR-ID.
                 # Beispiel Parrot: TX 2632198 -> 9990, RX 9990 -> 2632198.
-                # Ruf-Hinweis (0.2.1.442): Privatruf an die eigene ID, während eine TG läuft.
+                # Ruf-Hinweis (0.2.1.443): Privatruf an die eigene ID, während eine TG läuft.
                 # Ton wird nicht gespielt (Filter unten); gemeldet wird einmal je Durchgang.
                 if (incoming_private_callback is not None and target_call_type == "group"
                         and packet.call_type is DmrdCallType.PRIVATE

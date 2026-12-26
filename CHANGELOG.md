@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.2.1.442 – Ruf-Hinweis: Privatruf an die eigene ID melden (DigiFunk und Portable)
+## 0.2.1.443 – Ruf-Hinweis: Privatruf an die eigene ID melden (DigiFunk und Portable)
 
 - Axel 26.12. (Punkt 5, „Punkte 1 bis 7 umsetzen“; Entscheidung „Nur Privatruf“): Ruft jemand die eigene
   DMR-ID privat, während eine TG läuft, melden DigiFunk und DigiFunkPortable das mit Ansage und Ja/Nein;
@@ -13,8 +13,23 @@
 - Neu `carendmr/digifunk/private_call.py` (Sammler, gleiche Station frühestens nach 60 s wieder).
   DigiFunk: `report_private_calls` mit `ConfirmDialog.ask(…, timeout_seconds=30)`, beim Senden nur Meldung
   mit Knopf „Antworten: …“. Portable: Seite „Anruf“ (Ja/Nein, F1/F2), Doppelpiep, Ansage als „wesentlich“.
-- Tests `tests/test_ruf_hinweis_021442.py`; Doku Konzept A7, `PORTABLE_EINRICHTUNG.md` Abschnitt 20.
+- Tests `tests/test_ruf_hinweis_021443.py`; Doku Konzept A7, `PORTABLE_EINRICHTUNG.md` Abschnitt 21.
 
+## 0.2.1.442 – DigiFunkPortable: Mikrofonklang, Empfangsklang, Rauschfilter ohne Aussetzer, QSO-Maske
+
+- Axel 26.12.: Modulation zu hell (auch ohne Filter), Tiefen/Höhen beim Empfang kaum hörbar, Rauschfilter
+  macht Aussetzer; dazu QSO-Knopf im grünen Band mit Maske wie beim großen DigiFunk.
+- Einstellungen → Mikrofon: Klangprofil (Neutral/Klar/Warm/DX/Eigene), Tiefen, Präsenz, Höhen ±12 dB –
+  der vorhandene Sende-Klangregler `audio/tuner.py` (wie am PC), gespeichert in `audio_send.local.json`.
+- Empfang: Tiefen/Höhen hinter der AGC, ±12 dB (3-dB-Schritte, − und +), 500 Hz / 2,5 kHz.
+- Rauschfilter (`digifunk/tx_noise.py`, neue Parameter, DigiFunk unverändert): rechnet mit dem Signal nach der
+  Mikrofonverstärkung (vorher wurden leise Silben als Rauschen entfernt), ohne WebRTC-Hochpass, bei
+  mehr als 50 % Rechenzeit Rest des Durchgangs ungefiltert mit Protokollzeile.
+- QSO-Maske (`portable/qso.py`): Knopf „QSO“ im grünen Band, Seite mit QRZ-Bild (höchstens 500 KB,
+  verkleinert zwischengespeichert), Name/QTH/Land/Locator/Entfernung/Gearbeitet über
+  `digifunk/station_info.py` (QRZ-XML aus `qrz.local.json`), Knöpfe Ins Logbuch, Privatruf, Funkfreund,
+  Sperren, QSO beenden.
+- Anleitung Abschnitt 20; Test `tests/test_portable_klang_qso_021442.py`.
 ## 0.2.1.441 – Studio am Portable: Sicherung, Tastenbild, Cockpit wie beim DigiFunk
 
 - Axel 26.12. (Punkte 6 und 7, „Punkte 1 bis 7 umsetzen“): **Sicherung** im Studio des Portable – Paket

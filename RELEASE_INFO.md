@@ -1,6 +1,11 @@
-# CarenDMR 0.2.1.442
+# CarenDMR 0.2.1.443
 
 Ruf-Hinweis für DigiFunk und Portable: Ruft dich jemand privat an, während du eine TG hörst, kommt eine Ansage mit Ja/Nein; Ja ruft privat zurück.
+
+Aus 0.2.1.442:
+
+DigiFunkPortable: Mikrofonklang (Profil, Tiefen, Präsenz, Höhen), Empfangsklang hörbar, Rauschfilter
+ohne Aussetzer, QSO-Knopf im grünen Band mit QSO-Maske und QRZ-Bild.
 
 Aus 0.2.1.441:
 

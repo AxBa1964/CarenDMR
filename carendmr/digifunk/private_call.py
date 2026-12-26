@@ -1,4 +1,4 @@
-"""Ruf-Hinweis: Privatruf an die eigene DMR-ID melden (Qt-frei, Wunsch Axel 26.12.2026, 0.2.1.442).
+"""Ruf-Hinweis: Privatruf an die eigene DMR-ID melden (Qt-frei, Wunsch Axel 26.12.2026, 0.2.1.443).
 
 Hört man eine TG und ruft jemand die eigene DMR-ID **privat**, liefert BrandMeister die Pakete an
 das Gerät; der Funkkern spielt sie nicht ab (falsches Ziel), meldet den Ruf aber über

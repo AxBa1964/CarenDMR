@@ -39,11 +39,12 @@ class NoiseSuppressor:
     """16-kHz-Float-Blöcke → gefilterte Blöcke (Reste < 10 ms kommen mit dem nächsten Block)."""
 
     def __init__(self, processor: Any | None = None,
-                 frame_factory: Callable[[bytes], Any] | None = None) -> None:
+                 frame_factory: Callable[[bytes], Any] | None = None, *, high_pass: bool = True) -> None:
         if processor is None:
             from livekit import rtc
 
-            processor = rtc.AudioProcessingModule(noise_suppression=True, high_pass_filter=True)
+            # ``high_pass=False`` (Portable 0.2.1.441): ohne eingebauten Tiefenschnitt.
+            processor = rtc.AudioProcessingModule(noise_suppression=True, high_pass_filter=high_pass)
             frame_factory = lambda data: rtc.AudioFrame(data, RATE, 1, FRAME)  # noqa: E731
         self._apm = processor
         self._frame = frame_factory
@@ -73,9 +74,21 @@ class TxNoiseFilter:
     """Hängt sich an das Mikrofon des Sendewegs; ``enabled`` wird bei jeder PTT gefragt."""
 
     def __init__(self, enabled: Callable[[], bool],
-                 factory: Callable[[], NoiseSuppressor] | None = None) -> None:
+                 factory: Callable[[], NoiseSuppressor] | None = None, *,
+                 gain: Callable[[], float] | None = None, max_load: float | None = None,
+                 clock: Callable[[], float] | None = None) -> None:
+        """``gain`` (Portable 0.2.1.441): Mikrofon-Verstärkung, die der Sendeweg NACH dem Filter
+        anwendet – der Filter rechnet dann mit dem verstärkten Signal und teilt danach wieder.
+        ``max_load``: braucht der Filter im Mittel mehr als diesen Anteil der Blockdauer, geht der
+        Rest des Durchgangs ungefiltert. Beide ``None`` = Verhalten wie bisher (DigiFunk)."""
+        import time
+
         self._enabled = enabled
         self._factory = factory or NoiseSuppressor
+        self._gain = gain
+        self._max_load = max_load
+        self._clock = clock or time.perf_counter
+        self.overloaded = False
         self.active = False                 # filtert gerade (für Anzeige/Tests)
         self.last_error = ""
 
@@ -112,6 +125,7 @@ class TxNoiseFilter:
             return block_callback
         self.active = True
         bypass = [int(RATE * BYPASS_SECONDS)]
+        state = {"off": False, "busy": 0.0, "audio": 0.0}
 
         def filtered(block) -> None:
             import numpy as np
@@ -130,12 +144,33 @@ class TxNoiseFilter:
                     pass
                 block_callback(mono)
                 return
+            if state["off"]:
+                block_callback(mono)
+                return
+            factor = 1.0
+            if self._gain is not None:
+                try:
+                    factor = max(1.0, float(self._gain()))
+                except Exception:
+                    factor = 1.0
+            started = self._clock()
             try:
-                out = suppressor.process(mono)
+                out = suppressor.process(mono * factor) if factor != 1.0 else suppressor.process(mono)
             except Exception as error:              # nie den Sendeweg abbrechen
                 self.last_error = str(error)
                 block_callback(mono)
                 return
+            if self._max_load is not None and mono.size:
+                state["busy"] += self._clock() - started
+                state["audio"] += mono.size / float(RATE)
+                if state["audio"] >= 0.5 and state["busy"] > self._max_load * state["audio"]:
+                    state["off"] = True
+                    self.overloaded = True
+                    self.active = False
+                    _log.warning("Rauschfilter zu langsam (%.0f %% der Zeit) – Rest ungefiltert",
+                                 100.0 * state["busy"] / state["audio"])
+            if factor != 1.0:
+                out = out / factor
             if out.size:
                 block_callback(out)
 

@@ -47,7 +47,11 @@ FRIENDS, BLOCKS, PICK = "friends", "blocks", "pick"
 STATION, FRIEND = "station", "friend"
 STUDIO, STUDIO_QR = "studio", "studioqr"                # DigiFunk Studio im Browser (0.2.1.440)
 CALLBACK = "callback"                                   # öffnet die Tastatur für das Rufzeichen
-CALLIN = "callin"                                       # Ruf-Hinweis: „… ruft dich privat“ Ja/Nein (0.2.1.442)
+QSO = "qso"                                             # QSO-Maske mit QRZ-Bild (0.2.1.441)
+QSO_END_ACTION = "do:qso_end"
+QSO_PHOTO = (PAD + 2, 40, 120, 150)                     # x, y, w, h des Bildes
+QSO_LABEL_X, QSO_VALUE_X, QSO_LINE_H = PAD + 134, PAD + 232, 25
+CALLIN = "callin"                                       # Ruf-Hinweis: „… ruft dich privat“ Ja/Nein (0.2.1.443)
 SETTING_PAGES = (SOUND, OPERATION, KEYS, MIC, STATION_SET)   # Zeilen mit − + bzw. einem Knopf
 LIST_PAGES = (FAVS, HEARD, WIFI, WIFI_SCAN, FRIENDS, BLOCKS, PICK)   # Liste mit Auf/Ab rechts
 INFO_PAGES = (NET, SYSTEM, WIFI_PROFILE, WIFI_KIND, LTE, STATION, FRIEND, STUDIO, CALLIN)   # Zeilen oben, Knöpfe darunter
@@ -58,7 +62,7 @@ TITLES = {MENU: "Menü", FAVS: "Favoriten", ENTRY: "TG eingeben", HEARD: "Zuletz
           KEYBOARD: "Kennwort", LTE: "LTE und Internet", TOUCHCAL: "Touch kalibrieren", OPERATION: "Betrieb", KEYS: "Tasten F1-F4",
           MIC: "Mikrofon", STATION_SET: "Station", FRIENDS: "Funkfreunde", BLOCKS: "Sperrliste", PICK: "Rückruf an",
           STATION: "Station", FRIEND: "Funkfreund", CALLIN: "Anruf",
-          STUDIO: "Studio (Browser)", STUDIO_QR: "Studio koppeln"}
+          STUDIO: "Studio (Browser)", STUDIO_QR: "Studio koppeln", QSO: "QSO"}
 # 0.2.1.432 (Axel 26.12.2026): Klang und Verbindung stehen direkt im Menü, „TG eingeben“ und
 # „Zuletzt gehört“ nur noch auf der Funkseite (waren doppelt). In den Einstellungen bleibt der Rest.
 SETTINGS_ITEMS = ((SYSTEM, "System"), (OPERATION, "Betrieb"), (MIC, "Mikrofon"), (STATION_SET, "Station"),
@@ -66,7 +70,7 @@ SETTINGS_ITEMS = ((SYSTEM, "System"), (OPERATION, "Betrieb"), (MIC, "Mikrofon"),
 PARENT = {MENU: MAIN, SETTINGS: MENU, TOUCHCAL: SETTINGS, SOUND: MENU, NET: MENU, SYSTEM: SETTINGS, ENTRY: MAIN, HEARD: MAIN,
           WIFI: NET, WIFI_SCAN: WIFI, WIFI_PROFILE: WIFI, KEYBOARD: WIFI_SCAN, WIFI_KIND: WIFI_SCAN, LTE: NET, OPERATION: SETTINGS, KEYS: SETTINGS,
           MIC: SETTINGS, STATION_SET: SETTINGS, FRIENDS: MENU, BLOCKS: STATION_SET, PICK: MENU, STATION: HEARD,
-          FRIEND: FRIENDS, STUDIO: SETTINGS, STUDIO_QR: STUDIO, CALLIN: MAIN}
+          FRIEND: FRIENDS, STUDIO: SETTINGS, STUDIO_QR: STUDIO, QSO: MAIN, CALLIN: MAIN}
 MENU_ITEMS = ((FAVS, "Favoriten"), (SOUND, "Klang"), (NET, "Verbindung"),
               (SETTINGS, "Einstellungen"), (CALLBACK, "Rückruf"), (FRIENDS, "Funkfreunde"), (MAIN, "Zurück"))
 PAGE_NAMES = {ENTRY: "TG eingeben", HEARD: "Zuletzt gehört"}       # nur noch auf der Funkseite
@@ -159,6 +163,8 @@ class UiView:
     toast: str = ""                  # Fehlerhinweis vollständig unten auf der Seite
     calib: tuple = ()                # Touch kalibrieren: (Phase, Schritt, Anzahl, Ziel, Meldung, Sekunden)
     qr: tuple = ()                   # Studio koppeln: QR-Code als Zeilen aus „1“/„0“ (0.2.1.440)
+    photo: str = ""                  # QSO: Rufzeichen mit fertigem Bild, „loading“, „none“, „off“
+    note: str = ""                   # QSO: Ergebnis der letzten Aktion („QSO … geloggt“)
 
 
 def _grid(keys_rows, top: int, bottom: int, left: int = PAD, width: int = INNER_W):
@@ -192,6 +198,28 @@ def button_zones(view: UiView) -> list[tuple[str, Box]]:
     rows = [keys[i:i + 2] for i in range(0, len(keys), 2)]
     top = LIST_Y + len(view.lines) * INFO_LINE_H + GAP
     return _grid(rows, top, HEIGHT - PAD)
+
+
+def qso_button_zones(view: UiView) -> list[tuple[str, Box]]:
+    """QSO-Seite: erste Reihe drei Knöpfe, zweite Reihe Sperren und breit „QSO beenden“."""
+    keys = [button[0] for button in view.buttons]
+    if not keys:
+        return []
+    top = QSO_PHOTO[1] + QSO_PHOTO[3] + GAP + 6
+    height = (HEIGHT - PAD - top - GAP) // 2
+    first, second = keys[:3], keys[3:]
+    result = []
+    width = (INNER_W - GAP * (len(first) - 1)) // max(1, len(first))
+    for index, key in enumerate(first):
+        result.append((key, Box(PAD + index * (width + GAP), top, width, height, PANEL)))
+    if second:
+        y = top + height + GAP
+        x = PAD
+        for index, key in enumerate(second):
+            w = width if index < len(second) - 1 else PAD + INNER_W - x
+            result.append((key, Box(x, y, w, height, PANEL)))
+            x += w + GAP
+    return result
 
 
 def keyboard_zones(mode: str = "abc") -> list[tuple[str, Box]]:
@@ -293,6 +321,8 @@ def page_zones(view: UiView) -> list[tuple[str, Box]]:
         zones += setting_zones(view.page)
     elif view.page in INFO_PAGES:
         zones += button_zones(view)
+    elif view.page == QSO:
+        zones += qso_button_zones(view)
     elif view.page == ENTRY:
         zones += [(key if key in KEY_LABELS else f"digit:{key}", box)
                   for key, box in _grid(KEYPAD, LIST_Y + ENTRY_FIELD_H + GAP, HEIGHT - PAD)]
@@ -451,7 +481,8 @@ def page_layout(view: UiView, clock: str = "") -> list:
             button = next((b for b in view.buttons if b[0] == action), (action, "", False))
             label, on = button[1], button[2]
             current = len(button) > 3 and bool(button[3])          # gewählter Modus (0.2.1.424)
-            color = GREEN if current else RED if action in ("do:reboot", "do:wifi_remove", "do:fr_remove") else PANEL
+            color = GREEN if current else RED if action in ("do:reboot", "do:wifi_remove", "do:fr_remove") \
+                else BLUE if action == QSO_END_ACTION else PANEL
             ops.append(Box(box.x, box.y, box.w, box.h, color))
             ops.append(Text(box.x + box.w // 2, box.y + box.h // 2, label, 20,
                             TEXT if on else MUTED_TEXT, True, "mm"))
@@ -505,6 +536,8 @@ def page_layout(view: UiView, clock: str = "") -> list:
             y = LIST_Y + index * INFO_LINE_H + INFO_LINE_H // 2
             ops.append(Text(PAD + 4, y, label, 17, MUTED_TEXT, True, "lm"))
             ops.append(Text(PAD + INFO_LABEL_W, y, str(value)[:30], 18, TEXT, True, "lm"))
+    if view.page == QSO:
+        ops += qso_info_ops(view)
     if view.page in SETTING_PAGES:
         rows = page_rows(view.page)
         row_h = setting_row_h(len(rows))
@@ -518,6 +551,29 @@ def page_layout(view: UiView, clock: str = "") -> list:
                         TEXT if view.digits else MUTED_TEXT, True, "mm"))
     if view.toast:
         ops += toast_ops(view.toast)
+    return ops
+
+
+def qso_info_ops(view: UiView) -> list:
+    """Bild links (``render`` setzt es an ``QSO_PHOTO``), Angaben rechts daneben."""
+    from .render import Photo
+
+    x, y, w, h = QSO_PHOTO
+    ops: list = [Box(x, y, w, h, PANEL)]
+    if view.photo in ("", "off", "none", "loading"):
+        text = {"loading": "lädt ...", "off": "kein QRZ", "none": "kein Bild"}.get(view.photo, "")
+        ops.append(Text(x + w // 2, y + h // 2, text, 16, MUTED_TEXT, False, "mm"))
+    else:
+        ops.append(Photo(x, y, w, h, view.photo))
+    shown = view.lines[:5] if view.note else view.lines[:6]
+    for index, (label, value) in enumerate(shown):
+        line_y = y + 4 + index * QSO_LINE_H
+        ops.append(Text(QSO_LABEL_X, line_y, label, 14, MUTED_TEXT, False))
+        ops.append(Text(QSO_VALUE_X, line_y - 2, str(value)[:20], 16, TEXT, True))
+    if view.note:                       # Meldung statt der letzten Zeile
+        band_y = y + 5 * QSO_LINE_H + 2
+        ops.append(Box(QSO_LABEL_X - 4, band_y, WIDTH - PAD - QSO_LABEL_X + 4, h - 5 * QSO_LINE_H - 2, PANEL))
+        ops.append(Text(QSO_LABEL_X, band_y + (h - 5 * QSO_LINE_H - 2) // 2, view.note[:38], 13, TEXT, True, "lm"))
     return ops
 
 

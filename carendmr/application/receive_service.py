@@ -80,7 +80,7 @@ class ReceiveService:
         self._call_activity_observer = callback
 
     def set_incoming_private_observer(self, callback) -> None:
-        """Ruf-Hinweis (0.2.1.442): ``callback(source_id, stream_id)`` bei einem Privatruf an die
+        """Ruf-Hinweis (0.2.1.443): ``callback(source_id, stream_id)`` bei einem Privatruf an die
         eigene DMR-ID, während eine TG empfangen wird. Ohne Beobachter bleibt alles wie bisher."""
         self._incoming_private_observer = callback
 

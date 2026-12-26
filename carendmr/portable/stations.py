@@ -11,7 +11,7 @@ unverändert mitbenutzt (alle Qt-frei, gleiche Dateien in ``config/``):
 - Rückruf ``digifunk.callback`` – Rufzeichen → DMR-ID aus den Kontaktdaten → Privatruf.
 - Logbuch ``digifunk.logbook.DigiLogbook`` – QSO loggen: ADIF-Datei ``data/digifunk_qsos.adi`` (für den
   späteren Export) und, wenn eingerichtet, QRZ.com (Schlüssel in ``config/qrz_logbook.local.json``).
-- Ruf-Hinweis ``digifunk.private_call`` (0.2.1.442): Privatruf an die eigene DMR-ID, während eine TG
+- Ruf-Hinweis ``digifunk.private_call`` (0.2.1.443): Privatruf an die eigene DMR-ID, während eine TG
   läuft → Seite „Anruf“ mit Ja/Nein, bei Ja Privatruf zurück. Kommt über die eigene Verbindung, kein Feed.
 - Standort ``digifunk.position`` – Maidenhead-Locator an BrandMeister (gilt ab der nächsten Anmeldung).
 """
@@ -72,7 +72,7 @@ class PortableStations:
         self.message = ""                       # Ergebnis der letzten Aktion (Seite)
         self.notice: tuple[str, int, float] | None = None   # (Text, TG, bis) für die Funkseite
         self.on_friend: Callable[[object], None] | None = None   # Ton/Ansage bei einer Meldung
-        self.private_calls = None               # digifunk.private_call.IncomingPrivateCalls (0.2.1.442)
+        self.private_calls = None               # digifunk.private_call.IncomingPrivateCalls (0.2.1.443)
         self.private_offer = None               # (PrivateCall, bis): Frage auf der Seite „Anruf“
         self._private_new = False               # neue Frage → Anzeige öffnet die Seite einmal
         self.on_private: Callable[[object], None] | None = None  # Ton/Ansage beim Privatruf
@@ -233,7 +233,7 @@ class PortableStations:
                 except Exception:
                     pass
 
-    # ----------------------------------------------------------- Ruf-Hinweis (0.2.1.442)
+    # ----------------------------------------------------------- Ruf-Hinweis (0.2.1.443)
     def install_private_calls(self, operation) -> bool:
         """An den Empfang des Funkkerns hängen (``BoxOperation._core``). True bei Erfolg."""
         from carendmr.digifunk.private_call import IncomingPrivateCalls

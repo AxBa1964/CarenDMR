@@ -39,7 +39,9 @@ ANNOUNCE_LEVELS = 10
 ANNOUNCE_STEP_DB = 3.0
 DEFAULT_ANNOUNCE_VOLUME = 5
 ANNOUNCE_PEAK = 0.9                 # Spitze bei Stufe 10 (wie die Box-Anhebung)
-TONE_CHOICES = (-6, -3, 0, 3, 6)
+TONE_CHOICES = (-6, -3, 0, 3, 6)            # bis 0.2.1.439 (gespeicherte Werte bleiben gültig)
+TONE_STEP_DB, TONE_MAX_DB = 3, 12           # 0.2.1.441: ±12 dB in 3-dB-Schritten
+BASS_HZ, TREBLE_HZ = 500.0, 2500.0          # 0.2.1.441: wo DMR-Sprache und kleiner Lautsprecher etwas hergeben
 SCALE_KEY = "volume_scale_db"       # gesetzt = Lautstärke schon auf 2-dB-Stufen umgerechnet
 
 
@@ -121,10 +123,18 @@ class SoundExtras:
         self._path = Path(project_root) / "config" / CONFIG_FILE
         data = _load(self._path)
         self.announce_volume = self._int(data.get("announce_volume"), DEFAULT_ANNOUNCE_VOLUME, 1, ANNOUNCE_LEVELS)
-        self.bass = data.get("rx_bass_db", 0) if data.get("rx_bass_db", 0) in TONE_CHOICES else 0
-        self.treble = data.get("rx_treble_db", 0) if data.get("rx_treble_db", 0) in TONE_CHOICES else 0
+        self.bass = self._tone(data.get("rx_bass_db", 0))
+        self.treble = self._tone(data.get("rx_treble_db", 0))
         self.tx_noise = data.get("tx_noise") is True
         self.noise_available: bool | None = None       # None = noch nicht geprüft
+
+    @staticmethod
+    def _tone(value) -> int:
+        try:
+            value = int(value)
+        except (TypeError, ValueError):
+            return 0
+        return value if -TONE_MAX_DB <= value <= TONE_MAX_DB and value % TONE_STEP_DB == 0 else 0
 
     @staticmethod
     def _int(value, default: int, low: int, high: int) -> int:
@@ -145,8 +155,18 @@ class SoundExtras:
 
     # ----------------------------------------------------------- Klang
     def cycle_tone(self, which: str) -> int:
+        """Wie bis 0.2.1.439: eine Stufe höher, nach +12 wieder −12."""
         current = self.bass if which == "bass" else self.treble
-        value = TONE_CHOICES[(TONE_CHOICES.index(current) + 1) % len(TONE_CHOICES)]
+        value = current + TONE_STEP_DB if current < TONE_MAX_DB else -TONE_MAX_DB
+        return self._set_tone(which, value)
+
+    def step_tone(self, which: str, step: int) -> int:
+        """Tiefen/Höhen um 3 dB ändern (0.2.1.441: − und + auf der Seite Klang)."""
+        current = self.bass if which == "bass" else self.treble
+        value = max(-TONE_MAX_DB, min(TONE_MAX_DB, current + (TONE_STEP_DB if step > 0 else -TONE_STEP_DB)))
+        return self._set_tone(which, value)
+
+    def _set_tone(self, which: str, value: int) -> int:
         if which == "bass":
             self.bass = value
             _save(self._path, "rx_bass_db", value)
@@ -208,7 +228,7 @@ def install_speech_level(mixer) -> bool:
 
 
 class ShelfFilter:
-    """Tiefen/Höhen bei beliebiger Rate mit Gedächtnis (Kuhschwanz 300 Hz / 2 kHz wie DigiFunk)."""
+    """Tiefen/Höhen bei beliebiger Rate mit Gedächtnis (Kuhschwanz 500 Hz / 2,5 kHz, 0.2.1.441)."""
 
     def __init__(self, extras: SoundExtras) -> None:
         self._extras = extras
@@ -223,7 +243,7 @@ class ShelfFilter:
             return values
         import numpy as np
 
-        from carendmr.digifunk.rx_output import BASS_HZ, TREBLE_HZ, shelf_coefficients
+        from carendmr.digifunk.rx_output import shelf_coefficients
 
         with self._lock:
             key = (setting, int(rate))
@@ -255,4 +275,12 @@ def install_tx_noise(operation, extras: SoundExtras) -> bool:
     audio = getattr(getattr(operation, "_core", None), "audio_send_service", None)
     if audio is None:
         return False
-    return tx_noise.TxNoiseFilter(lambda: extras.tx_noise).install(audio)
+    # 0.2.1.441 (Axel: abgehackt mit Filter): Filter sieht das Signal NACH der Mikrofonverstärkung
+    # (sonst hält er leise Silben für Rauschen), ohne eingebauten Tiefenschnitt, mit Rechenzeit-Schutz.
+    gain = lambda: float(getattr(audio, "tx_input_gain_factor", 1.0) or 1.0)    # noqa: E731
+    return tx_noise.TxNoiseFilter(lambda: extras.tx_noise,
+                                  factory=lambda: tx_noise.NoiseSuppressor(high_pass=False),
+                                  gain=gain, max_load=TX_NOISE_MAX_LOAD).install(audio)
+
+
+TX_NOISE_MAX_LOAD = 0.5      # Filter darf höchstens die Hälfte der Blockdauer rechnen

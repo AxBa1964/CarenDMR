@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM, DigiFunkPortable)
 
-Quelle für den Projektstand von CarenDMR. Stand: 26.12.2026, Version 0.2.1.442.
+Quelle für den Projektstand von CarenDMR. Stand: 26.12.2026, Version 0.2.1.443.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -102,6 +102,9 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 - [ ] **LTE über USB + Hotspot am Gerät testen (Axel, Software seit 0.2.1.436):** Kabel nur D+/D-/Masse,
       `install_portable_internet.sh` erneut, dann `--usb`; Hotspot über LTE-Seite (Abschnitt 17).
       Ungeprüft: Modul am USB, usb0-Adresse, PPP über RX/TX nach `--usb` als Rückweg.
+- [ ] **Pi-Test 0.2.1.442 (Axel):** Mikrofon → Klangprofil „Warm“/Höhen mit Papagei prüfen; Empfang Tiefen/Höhen
+      ±12; Rauschfilter ohne Aussetzer (Protokoll „Rauschfilter zu langsam“?); QSO-Knopf und Maske
+      (vorher `qrz.local.json` vom DigiFunk kopieren, Abschnitt 20).
 - [ ] **Pi-Test 0.2.1.439 (Axel):** 20 Lautstärkestufen, Ansagen laut, Tiefen/Höhen, Mikrofon-Seite mit
       Rauschfilter (`pip install livekit`), Station (Standort, QRZ-Schlüssel, Freunde melden), Rückruf,
       Funkfreund-Band, Sperrliste, Ampel, Nachts dunkler (Abschnitt 18).
@@ -111,9 +114,9 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
       Funkfreunde, Sperrliste; über LTE nicht erreichbar; Funk ruckelt nicht (Abschnitt 19).
       0.2.1.441: Tasten (F1–F4 im Bild belegen), Sicherung (sichern, Vorschau, laden), Cockpit ohne Scrollen.
       Offen fürs Studio: Akku-Anzeige (wenn es eine Messung gibt).
-- [ ] **Pi-Test 0.2.1.442 (Axel): Ruf-Hinweis** – auf einer TG hören, eine zweite Station ruft deine DMR-ID
+- [ ] **Pi-Test 0.2.1.443 (Axel): Ruf-Hinweis** – auf einer TG hören, eine zweite Station ruft deine DMR-ID
       privat → Seite „Anruf“, Doppelpiep, Ansage (Ansagen nicht „aus“); Ja ruft zurück, Nein/30 s → Funkseite
-      (Abschnitt 20). Ungeprüft: kommt der Privatruf an, wenn du zuletzt an einem anderen Gerät gesendet hast?
+      (Abschnitt 21). Ungeprüft: kommt der Privatruf an, wenn du zuletzt an einem anderen Gerät gesendet hast?
 - [ ] **Später (Axel 26.12., „wirklich hinten“):** Beleuchtung wirklich abschalten (Treiber prüfen).
       Nicht fürs Portable: Runden, Spektrum, Mitschnitte, Sprachassistent, Web-Verwaltung,
       Bluetooth (UART gehört dem LTE).

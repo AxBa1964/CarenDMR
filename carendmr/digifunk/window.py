@@ -285,7 +285,7 @@ class MenuDialog(FocusDialog):
         self.accept()
 
 
-PRIVATE_ASK_SECONDS = 30.0     # Ruf-Hinweis: so lange steht die Frage, dann gilt Nein (0.2.1.442)
+PRIVATE_ASK_SECONDS = 30.0     # Ruf-Hinweis: so lange steht die Frage, dann gilt Nein (0.2.1.443)
 GO_BUTTON_HEIGHT = 40          # Knopf „Hinwechseln“ (0.2.1.273)
 
 
@@ -2623,7 +2623,7 @@ class DigiFunkWindow(QMainWindow):
             self.offer_talkgroup(seen.talkgroup)
 
     def report_private_calls(self) -> None:
-        """Ruf-Hinweis (Wunsch Axel 26.12.2026, 0.2.1.442): Privatruf an die eigene ID, während eine
+        """Ruf-Hinweis (Wunsch Axel 26.12.2026, 0.2.1.443): Privatruf an die eigene ID, während eine
         TG läuft → ansagen und fragen „DL1ABC ruft dich privat. Antworten?“ (Ja/Nein, nach
         ``PRIVATE_ASK_SECONDS`` gilt Nein). Ja = Privatruf zurück, „zurück“ führt zur TG.
         Beim Senden keine Rückfrage, nur Meldung mit Knopf „Antworten“."""
@@ -2703,7 +2703,7 @@ class DigiFunkWindow(QMainWindow):
         talkgroup = self._offer_talkgroup
         private = getattr(self, "_offer_private", None)
         self.clear_offer()
-        if private is not None:                 # Ruf-Hinweis: privat zurückrufen (0.2.1.442)
+        if private is not None:                 # Ruf-Hinweis: privat zurückrufen (0.2.1.443)
             self.answer_private(private)
             return
         if talkgroup is None:

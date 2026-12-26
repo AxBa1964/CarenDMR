@@ -608,7 +608,45 @@ Runden, Spektrum, Aufnahmen, Ausguck.
 `Pakete/Automatisch/` (die letzten 7). Gerätesicherung = Gruppen, FAV 1–4, Einstellungen und Tasten,
 Mikrofon, Funkfreunde, Sperrliste – ohne Station und QRZ-Schlüssel. Pakete vom DigiFunk laden nur die Gruppen.
 
-## 20. Ruf-Hinweis: Privatruf an dich (0.2.1.442)
+## 20. Mikrofonklang, Empfangsklang, Rauschfilter, QSO-Maske (0.2.1.442)
+
+**Einstellungen → Mikrofon → Klangprofil, Tiefen, Präsenz, Höhen.** Derselbe Klangregler fürs Senden
+wie im Audiofenster am PC (gespeichert in `config/audio_send.local.json`, `tx_audio_tuner`). Profile
+Neutral, Klar, Warm, DX; jedes Band −12 … +12 dB in 2-dB-Schritten, ein geändertes Band heißt
+„Eigene“. Gegen eine zu helle Modulation: „Warm“ (Tiefen +2, Präsenz −1, Höhen −2) oder die Höhen
+weiter absenken. Gilt ab dem nächsten Drücken der PTT; prüfen mit dem Papagei (TG 9990, Privatruf).
+
+**Klang → Tiefen/Höhen (Empfang):** jetzt mit − und +, −12 … +12 dB (3-dB-Schritte), Tiefen bei
+500 Hz, Höhen bei 2,5 kHz. Der Regler sitzt hinter der AGC, sie gleicht ihn nicht mehr aus.
+
+**Rauschfilter (Mikrofon):** Bis 0.2.1.441 sah der Filter das leise Signal vor der Mikrofonverstärkung
+und schnitt leise Silben weg (abgehackt). Jetzt rechnet er mit dem verstärkten Signal, ohne seinen
+eingebauten Tiefenschnitt. Braucht er mehr als die Hälfte der Zeit, sendet der Rest des Durchgangs
+ungefiltert und im Protokoll steht „Rauschfilter zu langsam“:
+
+```bash
+journalctl -u carendmr-portable --since "30 min ago" --no-pager | grep -i -E "rausch" | tail -20
+```
+
+**QSO-Maske:** Spricht jemand, steht rechts im grünen Band **QSO**. Antippen öffnet eine Seite fest auf
+diese Station: Bild und Angaben von QRZ.com, Entfernung/Richtung (eigener Standort unter
+Einstellungen → Station), „Gearbeitet“ aus dem Logbuch; Knöpfe Ins Logbuch, Privatruf, Funkfreund,
+Sperren, QSO beenden. Spricht jemand anderes dazwischen, bleibt die Seite stehen.
+
+Die Angaben kommen aus der QRZ.com-Datenbank (XML) mit Benutzername und Kennwort in
+`config/qrz.local.json` – nicht der Logbuch-Schlüssel. Wie viel QRZ.com liefert (Bild, Standort),
+hängt vom QRZ-Abo ab. Am einfachsten die Datei vom großen DigiFunk übernehmen:
+
+```bash
+cd ~/CarenDMR
+scp axel@digifunk.local:CarenDMR/config/qrz.local.json config/qrz.local.json
+sudo systemctl restart carendmr-portable
+```
+
+Daten: geladen wird erst beim Antippen von „QSO“, je Rufzeichen einmal je Programmlauf – Abfrage
+etwa 2–3 KB, Bild höchstens 500 KB (meist 50–300 KB).
+
+## 21. Ruf-Hinweis: Privatruf an dich (0.2.1.443)
 
 Ruft dich jemand **privat** an deiner DMR-ID, während du eine TG hörst, wechselt das Display auf die
 Seite „Anruf“: Station, „privat an dich“, Knöpfe **Ja, antworten** (oder F1) und **Nein** (oder F2).

@@ -22,11 +22,17 @@ TONE_LABELS = {"leise": "Leise", "laut": "Laut", "aus": "Aus"}
 # 0.2.1.439: Klang = Empfang und Töne; Mikrofon, Rauschfilter und Mikrofontest auf eigener Seite
 # (Einstellungen → Mikrofon), „Ansagen“ (was angesagt wird) unter Betrieb.
 ROWS = (("vol", "Lautstärke", "step"), ("annvol", "Ansagen laut", "step"),
-        ("agc", "AGC (Empfang)", "toggle"), ("bass", "Tiefen", "toggle"), ("treble", "Höhen", "toggle"),
+        ("agc", "AGC (Empfang)", "toggle"), ("bass", "Tiefen", "step"), ("treble", "Höhen", "step"),
         ("rxextra", "Empfang extra", "toggle"),            # 0.2.1.434: 0/+3/+6 dB
         ("tones", "Töne", "toggle"))
-MIC_ROWS = (("mic", "Mikrofon", "step"), ("noise", "Rauschfilter", "toggle"),
-            ("mictest", "Mikrofontest", "toggle"))
+# 0.2.1.441 (Axel: Modulation zu hell): Klangregler fürs Senden – derselbe 4-Band-Regler wie am PC
+# (``audio/tuner.py``, gespeichert in ``audio_send.local.json`` → ``tx_audio_tuner``).
+MIC_ROWS = (("mic", "Mikrofon", "step"), ("txprof", "Klangprofil", "toggle"),
+            ("txlow", "Tiefen", "step"), ("txpres", "Präsenz", "step"), ("txhigh", "Höhen", "step"),
+            ("noise", "Rauschfilter", "toggle"), ("mictest", "Mikrofontest", "toggle"))
+TX_PROFILES = ("Neutral", "Klar", "Warm", "DX")
+TX_BANDS = {"txlow": "low_db", "txpres": "presence_db", "txhigh": "high_db"}
+TX_STEP_DB, TX_MAX_DB = 2.0, 12.0
 MIC_TEST_SECONDS = 3.0           # 0.2.1.426: 3 s sprechen, danach Spitze in % (gut etwa 40–80 %)
 
 
@@ -79,8 +85,21 @@ class PortableSettings:
         mic_text = "?" if mic is None else f"{mic:+.0f} dB"
         ex = self._extras
         noise = (ex.noise_label(), ex.tx_noise and ex.noise_available is not False) if ex is not None else ("-", False)
-        return (("mic", mic_text, False), ("noise", *noise),
+        tuner = self.tx_tuner()
+        if tuner is None:
+            sound = (("txprof", "-", False), ("txlow", "-", False), ("txpres", "-", False), ("txhigh", "-", False))
+        else:
+            sound = (("txprof", tuner.profile, tuner.profile != "Neutral"),
+                     *((key, f"{getattr(tuner, field):+.0f} dB" if getattr(tuner, field) else "0 dB",
+                        bool(getattr(tuner, field))) for key, field in TX_BANDS.items()))
+        return (("mic", mic_text, False), *sound, ("noise", *noise),
                 ("mictest", self.mic_test or "Starten (3 s)", self.mic_test.startswith("Sprechen")))
+
+    def tx_tuner(self):
+        try:
+            return self._audio().tx_audio_tuner_settings
+        except Exception:
+            return None
 
     def announce_value(self) -> tuple[str, str, bool]:
         from .sound import ANNOUNCE_LABELS
@@ -97,7 +116,14 @@ class PortableSettings:
         elif key == "annvol" and self._extras is not None:
             self._extras.step_announce(step)
         elif key in ("bass", "treble") and self._extras is not None:
-            self._extras.cycle_tone(key)
+            if step:
+                self._extras.step_tone(key, step)
+            else:
+                self._extras.cycle_tone(key)
+        elif key == "txprof":
+            self._cycle_tx_profile()
+        elif key in TX_BANDS:
+            self._step_tx_band(TX_BANDS[key], step or 1)
         elif key == "noise" and self._extras is not None:
             if self._extras.noise_available is not False:
                 self._extras.toggle_noise()
@@ -112,6 +138,37 @@ class PortableSettings:
         elif key == "announce" and self._announce is not None:
             cycle = getattr(self._announce, "cycle", None)
             cycle() if callable(cycle) else self._announce.toggle()
+
+    def _save_tuner(self, settings) -> None:
+        audio = self._audio()
+        if audio is None:
+            return
+        try:
+            audio.set_tx_audio_tuner_settings(settings)
+            audio.set_agc_enabled(bool(getattr(self._actions.operation, "agc_enabled", True)))
+            audio.save_settings()
+        except Exception as error:
+            _log.warning("Klangregler nicht geändert: %s", error)
+            return
+        _log.info("Mikrofon-Klang: %s (Tiefen %+.0f, Präsenz %+.0f, Höhen %+.0f dB)", settings.profile,
+                  settings.low_db, settings.presence_db, settings.high_db)
+
+    def _cycle_tx_profile(self) -> None:
+        from carendmr.audio.tuner import preset
+
+        current = self.tx_tuner()
+        name = getattr(current, "profile", "Neutral")
+        nxt = TX_PROFILES[(TX_PROFILES.index(name) + 1) % len(TX_PROFILES)] if name in TX_PROFILES else "Neutral"
+        self._save_tuner(preset(nxt))
+
+    def _step_tx_band(self, field: str, step: int) -> None:
+        from dataclasses import replace
+
+        from carendmr.audio.tuner import TxAudioTunerSettings
+
+        current = self.tx_tuner() or TxAudioTunerSettings()
+        value = max(-TX_MAX_DB, min(TX_MAX_DB, float(getattr(current, field)) + (TX_STEP_DB if step > 0 else -TX_STEP_DB)))
+        self._save_tuner(replace(current, profile="Eigene", **{field: value}).normalized())
 
     def _change_mic(self, step: int) -> None:
         audio = self._audio()

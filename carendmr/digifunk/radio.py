@@ -235,7 +235,7 @@ class DmrBackend:
         from carendmr.digifunk.rx_hub import RxHub
 
         self.rx_hub = RxHub()                               # Empfang verteilen, Sperrliste (0.2.1.257)
-        self.private_calls = None                           # Ruf-Hinweis: Privatruf an mich (0.2.1.442)
+        self.private_calls = None                           # Ruf-Hinweis: Privatruf an mich (0.2.1.443)
         if core is not None:
             from carendmr.digifunk import rx_output
             from carendmr.digifunk.menu_services import AudioControls
@@ -435,7 +435,7 @@ class DigiFunkRadio:
             return None
 
     def take_private_calls(self) -> tuple:
-        """Ruf-Hinweis (0.2.1.442): neue Privatrufe an die eigene ID (nur DMR), sonst leer."""
+        """Ruf-Hinweis (0.2.1.443): neue Privatrufe an die eigene ID (nur DMR), sonst leer."""
         calls = getattr(self._backends.get("dmr"), "private_calls", None)
         if calls is None:
             return ()
