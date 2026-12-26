@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.2.1.437 – DigiFunkPortable Entwurf 4: Montagebügel mit Füßen
+
+- Axel 26.12.: Bügel an den seitlichen M5-Einschmelzmuttern (Antwort: M5, nicht M6), stehend bis 45° nach
+  oben neigbar, umgedreht hängend anschraubbar, Grundplatte mit 4 gesenkten Löchern Ø 4,5. PETG.
+- Zwei Füße 140 mm mit Schwalbenschwanz und Rastnase, unter den Armen aufschiebbar und zum Verstauen abziehbar.
+- Klemmung per Reibung: gedruckte Knöpfe für M5 × 20 DIN 933 und Reibscheiben 1 mm.
+- Neues Skript `hardware/portable/cad/entwurf4/buegel4.py`: prüft Schwenkbereich gegen das ganze Gerät
+  (stehend −30…+45°, hängend −45…+30°), Schraubengriff, Kippreserve, Druck (flach, keine schwebenden Regionen).
+- Dateien `buegel.3mf`, `buegel_fuesse.3mf`, `buegel_kleinteile.3mf`, Bilder `e4_buegel_*.png`;
+  Test `tests/test_portable_buegel4_021437.py`. Gehäuseteile unverändert.
+
 ## 0.2.1.436 – DigiFunkPortable: LTE über USB und Hotspot (vorbereitet)
 
 - Axel 26.12. („USB-LTE und Hotspot vorbereiten“): Software liegt bereit, bevor das USB-Kabel gebaut ist.

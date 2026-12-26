@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.436
+# CarenDMR 0.2.1.437
+
+DigiFunkPortable Entwurf 4: Montagebügel (PETG) mit abnehmbaren Füßen, stehend bis 45° neigbar oder hängend.
+
+Aus 0.2.1.436:
 
 DigiFunkPortable: LTE über USB (usb0) und Hotspot vorbereitet; ohne Kabel unverändert über RX/TX.
 

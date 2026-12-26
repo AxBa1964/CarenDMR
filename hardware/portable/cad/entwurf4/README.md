@@ -100,6 +100,27 @@ nach oben. Unter ihm bleiben über 10 mm bis zu den Dupont-Steckern der LTE-Leis
 6. Antenne innen auf die Fase kleben. Lautsprecher in den Deckel legen, 4 Klemmen festschrauben, Litzen an
    den PAM8302. Deckel auflegen (Clips vorn), 4 Schrauben.
 
+## Montagebügel (0.2.1.437)
+
+Axel 26.12.: Bügel an den beiden M5-Einschmelzmuttern, stehend auf dem Tisch bis 45° neigbar oder
+umgedreht hängend anschraubbar, mit abnehmbaren Füßen gegen Kippen. Druck in **PETG**. Skript `buegel4.py`.
+
+- **Bügel** (`buegel.3mf`): U 218 breit, innen 207 (Verstärkungen 204 + 2 × 1 mm Reibscheibe), Arme 20 × 6,
+  Drehpunkt 62 mm über der Grundplatte. Grundplatte 218 × 20 × 6 mit 4 Löchern Ø 4,5 (90° gesenkt) bei
+  X 20 / 62 / 130 / 172 zum Festschrauben; Eckversteifungen 12 mm innen am Arm.
+- **Schwenkbereich** (im Skript gegen das ganze Gerät geprüft, Schritt 5°): stehend −30° bis +45°
+  (+ = Display schaut nach oben), hängend −45° bis +30°.
+- **Füße** (`buegel_fuesse.3mf`, 2 Stück): 140 × 16 × 8, Schwalbenschwanz (8 → 11 breit, 3 tief, 0,2 Luft je
+  Flanke) unter den Armen, von vorn oder hinten aufschieben, Rastnase rastet in die Mulde in der Nutmitte.
+  Fuß steht 95 vor und 45 hinter dem Drehpunkt (Gerät ist vorn schwerer); das Schwerpunktlot bleibt
+  bei 0° und 45° mindestens 54 mm innerhalb der Füße. Zum Verstauen abziehen.
+- **Kleinteile** (`buegel_kleinteile.3mf`): 2 Knöpfe Ø 22 mit Sechskanttasche SW 8, 2 Reibscheiben 14 × 1.
+- **Schrauben:** 2 × M5 × 20 Sechskant (DIN 933) in die Knöpfe drücken. Greifen 6 mm in die
+  Einschmelzmutter, 3,4 mm Rest bis zum Innenende. Für einen fertigen Rändelknopf M5 × 16 nehmen.
+- Der Winkel hält per Reibung (Knopf festdrehen). Feste Raststufen bräuchten ein neues Unterteil.
+- Druck: Bügel liegt auf der Seite (Armfläche aufs Bett, 20 hoch), Löcher als Tropfen, Kopf mit 45°-Fasen;
+  Füße flach, Zunge oben; Knöpfe Tasche oben. Alle ohne Stützen, keine schwebenden Regionen.
+
 ## Druck
 
 Alle Teile liegen in der Datei schon richtig: flach auf der größten Fläche, ohne Stützen.
@@ -115,4 +136,5 @@ Alle Teile liegen in der Datei schon richtig: flach auf der größten Fläche, o
   Seitenwand ab, der Deckel-Schraubdom daneben hing ab 31 mm frei in der Luft.
 
 Bilder: `e4_plan.png` (beschriftet), `e4_explosion.png`, `e4_innen_schraeg.png`, `e4_draufsicht.png`,
-`e4_hinten_links.png`, `e4_hinten_rechts.png`, `e4_deckel_lautsprecher.png`.
+`e4_hinten_links.png`, `e4_hinten_rechts.png`, `e4_deckel_lautsprecher.png`, `e4_buegel_gerade.png`,
+`e4_buegel_45grad.png`, `e4_buegel_haengend.png`.
