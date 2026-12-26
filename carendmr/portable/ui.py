@@ -46,10 +46,11 @@ from .pages import (
     MAX_PASSWORD, MENU, NET, PARENT, ROWS_PER_PAGE, SETTINGS, SHUTDOWN_ACTION, SOUND, SYSTEM, WIFI,
     WIFI_KIND, WIFI_PROFILE, WIFI_SCAN, WIFI_SCAN_ACTION, LTE, OPERATION, KEYS, SETTING_PAGES, Row, UiView,
     BLOCKS, CALLBACK, FRIEND, FRIENDS, MIC, NEW_ACTION, PICK, STATION, STATION_SET,
+    QSO, QSO_END_ACTION,
 )
 from carendmr.box.keypad.controller import FAV, LOUDER, POWER, PTT, QUIETER
 
-from .render import BROWSE_ZONE, MENU_HIT, MUTE_KEY, key_at
+from .render import BROWSE_ZONE, MENU_HIT, MUTE_KEY, QSO_ZONE, key_at
 
 BROWSE_SECONDS = 8.0          # so lange bleibt das Blättern ohne Tastendruck stehen
 CONFIRM_SECONDS = 4.0         # „Ausschalten“: zweites Tippen innerhalb dieser Zeit
@@ -103,7 +104,7 @@ class PortableUi:
                  announce=None, settings=None, internet: Callable[[], str] | None = None,
                  connection=None, system=None, wifi=None, lte=None,
                  operation_settings=None, keys=None, touch_cal=None, stations=None, mic=None,
-                 station_settings=None, link=None, studio=None) -> None:
+                 station_settings=None, link=None, studio=None, qso=None) -> None:
         self._actions = actions
         self._stations = stations          # stations.PortableStations (0.2.1.439)
         self._mic = mic                    # settings.MicSettings
@@ -113,6 +114,7 @@ class PortableUi:
         self._link = link                  # () -> (Farbe, „42 ms“) oder None: Verbindungsampel
         self._kb_purpose = "wifi"
         self._station = None               # gewählte Station (Eintrag aus „Zuletzt gehört“)
+        self._qso = qso                    # qso.PortableQso (0.2.1.441)
         self._friend_index = 0
         self._pick: list = []              # Rückruf: mehrere DMR-IDs zum Rufzeichen
         self._announce = announce          # AnnounceSetting (Ansagen ein/aus) oder None
@@ -290,6 +292,8 @@ class PortableUi:
                 return self._system_view(announce)
             if self.page == STATION:
                 return self._station_view(announce)
+            if self.page == QSO:
+                return self._qso_view(announce)
             if self.page == FRIEND:
                 return self._friend_view(announce)
             if self.page == pages.TOUCHCAL:
@@ -372,6 +376,41 @@ class PortableUi:
                    ("do:st_block", "Entsperren" if blocked else "Sperren", True))
         return UiView(STATION, announce=announce, lines=lines, buttons=buttons, message=st.message)
 
+    def _qso_view(self, announce: bool) -> UiView:
+        qso, st = self._qso, self._stations
+        partner = getattr(qso, "partner", None)
+        if partner is None:
+            return UiView(QSO, announce=announce, title="QSO", buttons=((QSO_END_ACTION, "QSO beenden", True),))
+        source_id, callsign = partner.source_id, partner.callsign
+        friend = st is not None and st.friend_index(source_id, callsign) is not None
+        blocked = st is not None and st.blocked(source_id, callsign)
+        enabled, has_key = st.qrz_state() if st is not None else (False, False)
+        buttons = (("do:st_log", "Ins Logbuch" + (" + QRZ" if enabled and has_key else ""), st is not None),
+                   ("do:st_call", "Privatruf", bool(source_id)),
+                   ("do:st_friend", "Kein Freund" if friend else "Funkfreund", st is not None),
+                   ("do:st_block", "Entsperren" if blocked else "Sperren", st is not None),
+                   (QSO_END_ACTION, "QSO beenden", True))
+        return UiView(QSO, announce=announce, title=f"QSO mit {callsign}"[:22], lines=qso.lines(),
+                      buttons=buttons, photo=qso.photo_key(), note=(st.message if st is not None else ""))
+
+    def start_qso(self) -> bool:
+        """„QSO“ im grünen Band: Maske für die gerade sprechende Station öffnen."""
+        if self._qso is None:
+            return False
+        from .qso import partner_from_call
+
+        operation = getattr(self._actions, "operation", None)
+        try:
+            partner = partner_from_call(operation.current_call())
+        except Exception:
+            partner = None
+        if partner is None:
+            return False
+        self._qso.start(partner)
+        self._station = partner
+        self._open(QSO)
+        return True
+
     def _friend_view(self, announce: bool) -> UiView:
         st = self._stations
         friends = st.friends.entries() if st is not None else ()
@@ -428,6 +467,8 @@ class PortableUi:
             self._run(lambda: st.call_private(source_id, callsign))
         elif action == "do:st_log":
             self._guard(lambda: st.log_qso(source_id, callsign))
+            if self._qso is not None:
+                self._qso.forget_worked()
         elif action == "do:st_friend":
             self._guard(lambda: st.toggle_friend(source_id, callsign, name))
         elif action == "do:st_block":
@@ -630,6 +671,10 @@ class PortableUi:
                     and MENU_HIT.y <= y < MENU_HIT.y + MENU_HIT.h):
                 self._open(MENU)
                 return
+            if (self._qso is not None and QSO_ZONE.x <= x < QSO_ZONE.x + QSO_ZONE.w
+                    and BROWSE_ZONE.y <= y < BROWSE_ZONE.y + BROWSE_ZONE.h and self._browsed() is None
+                    and self.start_qso()):
+                return                              # „QSO“ im grünen Band (0.2.1.441)
             in_band = (BROWSE_ZONE.x <= x < BROWSE_ZONE.x + BROWSE_ZONE.w
                        and BROWSE_ZONE.y <= y < BROWSE_ZONE.y + BROWSE_ZONE.h)
             if in_band and self._browsed() is not None:
@@ -825,6 +870,10 @@ class PortableUi:
         elif action == NEW_ACTION:
             if self.page in (FRIENDS, BLOCKS):
                 self._keyboard_for("friend" if self.page == FRIENDS else "block")
+        elif action == QSO_END_ACTION:
+            if self._qso is not None:
+                self._qso.stop()
+            self._open(MAIN)
         elif action.startswith("do:st_") or action.startswith("do:fr_"):
             self._station_action(action)
         elif action == WIFI_SCAN_ACTION:

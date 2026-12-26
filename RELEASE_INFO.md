@@ -1,4 +1,9 @@
-# CarenDMR 0.2.1.440
+# CarenDMR 0.2.1.441
+
+DigiFunkPortable: Mikrofonklang (Profil, Tiefen, Präsenz, Höhen), Empfangsklang hörbar, Rauschfilter
+ohne Aussetzer, QSO-Knopf im grünen Band mit QSO-Maske und QRZ-Bild.
+
+Aus 0.2.1.440:
 
 DigiFunk Studio fürs DigiFunkPortable: ein Studio mit Gerätewahl oben; Cockpit, Gruppen, Logbuch/ADIF, Funkfreunde, Sperrliste, Einstellungen, Gerät, WLAN – nur über WLAN/Hotspot.
 

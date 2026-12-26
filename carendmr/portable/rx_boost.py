@@ -128,8 +128,6 @@ def install_rx_boost(mixer, boost: RxBoost, extras=None, blocked=None) -> bool:
         rate = int(getattr(mixer, "_out_rate", 0) or 48000)
         if boost.db > 0:
             values = highpass(values, rate)
-        if shelf is not None:
-            values = shelf(values, rate)
         if mixer._rx_agc_enabled() and values.size:
             rms = float(np.sqrt(np.mean(values * values)))
             if rms < 80.0:
@@ -143,7 +141,10 @@ def install_rx_boost(mixer, boost: RxBoost, extras=None, blocked=None) -> bool:
         factor = volume_factor(float(mixer._rx_volume()) * 100.0)
         if mixer._rx_agc_enabled():
             factor *= box_audio.AGC_VOLUME_SCALE
-        gained = box_audio.soft_limit(values * (mixer._agc_gain * factor * boost.factor))
+        gained = values * (mixer._agc_gain * factor * boost.factor)
+        if shelf is not None:               # 0.2.1.441: hinter der AGC, sonst gleicht sie es wieder aus
+            gained = shelf(gained, rate)
+        gained = box_audio.soft_limit(gained)
         if mixer._rx_level_callback is not None:
             peak = float(np.max(np.abs(gained))) / 32767.0 * 100.0 if gained.size else 0.0
             mixer._rx_level_callback(max(0.0, min(100.0, peak)))

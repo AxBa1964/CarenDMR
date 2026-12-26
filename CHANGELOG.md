@@ -1,5 +1,21 @@
 # Changelog
 
+## 0.2.1.441 – DigiFunkPortable: Mikrofonklang, Empfangsklang, Rauschfilter ohne Aussetzer, QSO-Maske
+
+- Axel 26.12.: Modulation zu hell (auch ohne Filter), Tiefen/Höhen beim Empfang kaum hörbar, Rauschfilter
+  macht Aussetzer; dazu QSO-Knopf im grünen Band mit Maske wie beim großen DigiFunk.
+- Einstellungen → Mikrofon: Klangprofil (Neutral/Klar/Warm/DX/Eigene), Tiefen, Präsenz, Höhen ±12 dB –
+  der vorhandene Sende-Klangregler `audio/tuner.py` (wie am PC), gespeichert in `audio_send.local.json`.
+- Empfang: Tiefen/Höhen hinter der AGC, ±12 dB (3-dB-Schritte, − und +), 500 Hz / 2,5 kHz.
+- Rauschfilter (`digifunk/tx_noise.py`, neue Parameter, DigiFunk unverändert): rechnet mit dem Signal nach der
+  Mikrofonverstärkung (vorher wurden leise Silben als Rauschen entfernt), ohne WebRTC-Hochpass, bei
+  mehr als 50 % Rechenzeit Rest des Durchgangs ungefiltert mit Protokollzeile.
+- QSO-Maske (`portable/qso.py`): Knopf „QSO“ im grünen Band, Seite mit QRZ-Bild (höchstens 500 KB,
+  verkleinert zwischengespeichert), Name/QTH/Land/Locator/Entfernung/Gearbeitet über
+  `digifunk/station_info.py` (QRZ-XML aus `qrz.local.json`), Knöpfe Ins Logbuch, Privatruf, Funkfreund,
+  Sperren, QSO beenden.
+- Anleitung Abschnitt 20; Test `tests/test_portable_klang_qso_021441.py`.
+
 ## 0.2.1.440 – DigiFunk Studio fürs DigiFunkPortable (ein Studio, Gerätewahl oben)
 
 - Axel 26.12.: Studio wie beim großen DigiFunk, abgespeckt aufs Portable; Entscheidung „Ein Studio,

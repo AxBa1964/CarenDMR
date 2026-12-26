@@ -64,6 +64,20 @@ class Icon:
     color: tuple
 
 
+@dataclass(frozen=True)
+class Photo:
+    """Bild der QSO-Seite (0.2.1.441): ``key`` = Rufzeichen im Bildspeicher von ``qso``."""
+    x: int
+    y: int
+    w: int
+    h: int
+    key: str
+
+
+QSO_ZONE = Box(WIDTH - PAD - 84, BAND_Y + 6, 78, BAND_H - 12, GREEN)   # „QSO“ im grünen Band
+QSO_GREEN = (20, 90, 40)
+
+
 def draw_icon(draw, icon: Icon) -> None:
     cx, cy, c = icon.x - 6, icon.y, icon.color
     draw.rectangle([cx - 14, cy - 7, cx - 6, cy + 7], fill=c)
@@ -194,7 +208,11 @@ def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT,
         ops.append(Text(PAD + 6, BAND_Y + 3, sp.callsign[:12], 26, TEXT, True))
         detail = " · ".join(p for p in (sp.name, sp.city) if p)
         if detail:
-            ops.append(Text(PAD + 6, BAND_Y + 33, detail[:46], 15, TEXT))
+            ops.append(Text(PAD + 6, BAND_Y + 33, detail[:36], 15, TEXT))
+        q = QSO_ZONE                                      # Knopf „QSO“ rechts (0.2.1.441)
+        ops.append(Box(q.x, q.y, q.w, q.h, TEXT))
+        ops.append(Box(q.x + 2, q.y + 2, q.w - 4, q.h - 4, QSO_GREEN))
+        ops.append(Text(q.x + q.w // 2, q.y + q.h // 2, "QSO", 22, TEXT, True, "mm"))
     elif friend:                                          # Funkfreund aktiv (0.2.1.439)
         ops.append(Box(PAD, BAND_Y, INNER_W, BAND_H, PURPLE))
         ops.append(Text(PAD + 6, BAND_Y + 3, friend[:38], 18, TEXT, True))
@@ -264,6 +282,12 @@ def render_image(status, width: int = WIDTH, height: int = HEIGHT):
             draw.rectangle([op.x, op.y, op.x + op.w - 1, op.y + op.h - 1], fill=op.color)
         elif isinstance(op, Icon):
             draw_icon(draw, op)
+        elif isinstance(op, Photo):
+            from .qso import thumbnail
+
+            picture = thumbnail(op.key)
+            if picture is not None:
+                image.paste(picture, (op.x + (op.w - picture.width) // 2, op.y + (op.h - picture.height) // 2))
         else:
             draw.text((op.x, op.y), op.text, fill=op.color,
                       font=_font(op.size, op.bold), anchor=op.anchor)

@@ -180,6 +180,11 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
             link = LinkQuality(client)
         except Exception as error:
             _log.info("Verbindungsampel nicht verfügbar: %s", error)
+        from .qso import PortableQso
+        from .stations import _history
+
+        qso = PortableQso(project_root, history=lambda: _history(actions),        # QSO-Maske (0.2.1.441)
+                          locator=stations.locator if stations is not None else None)
         ui = None
         if controller is not None:
             install_save_current(actions)
@@ -198,6 +203,7 @@ def make_status_display(config: PortableConfig, setting: AnnounceSetting | None 
                             stations=stations,
                             station_settings=StationSettings(stations) if stations is not None else None,
                             link=(lambda: link_state["value"]) if link is not None else None,
+                            qso=qso,
                             internet=lambda: internet.path,
                             connection=connection,
                             system=system,

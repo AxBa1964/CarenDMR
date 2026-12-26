@@ -1,6 +1,6 @@
 # CarenDMR – offene Punkte (Box für Caren, Desktop, FM, DigiFunkPortable)
 
-Quelle für den Projektstand von CarenDMR. Stand: 26.12.2026, Version 0.2.1.440.
+Quelle für den Projektstand von CarenDMR. Stand: 26.12.2026, Version 0.2.1.441.
 DigiFunk (Gerät für Sehende, Pi 5) hat eine eigene Liste: `docs/offene-punkte-digifunk.md`.
 
 Nur Offenes: je Punkt höchstens drei Zeilen und ein Verweis. Erledigtes steht im
@@ -102,6 +102,9 @@ Was wo liegt (je Baustein): `docs/DOKU_UEBERSICHT.md`.
 - [ ] **LTE über USB + Hotspot am Gerät testen (Axel, Software seit 0.2.1.436):** Kabel nur D+/D-/Masse,
       `install_portable_internet.sh` erneut, dann `--usb`; Hotspot über LTE-Seite (Abschnitt 17).
       Ungeprüft: Modul am USB, usb0-Adresse, PPP über RX/TX nach `--usb` als Rückweg.
+- [ ] **Pi-Test 0.2.1.441 (Axel):** Mikrofon → Klangprofil „Warm“/Höhen mit Papagei prüfen; Empfang Tiefen/Höhen
+      ±12; Rauschfilter ohne Aussetzer (Protokoll „Rauschfilter zu langsam“?); QSO-Knopf und Maske
+      (vorher `qrz.local.json` vom DigiFunk kopieren, Abschnitt 20).
 - [ ] **Pi-Test 0.2.1.439 (Axel):** 20 Lautstärkestufen, Ansagen laut, Tiefen/Höhen, Mikrofon-Seite mit
       Rauschfilter (`pip install livekit`), Station (Standort, QRZ-Schlüssel, Freunde melden), Rückruf,
       Funkfreund-Band, Sperrliste, Ampel, Nachts dunkler (Abschnitt 18).
