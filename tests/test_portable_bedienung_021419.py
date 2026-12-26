@@ -142,9 +142,7 @@ def test_ausschalten_erst_beim_zweiten_tippen(tmp_path):
 def test_einstellungen_aendern_und_passen(tmp_path):
     ui, actions, tones = _ui(tmp_path, [0.0])
     ui._open(MENU)
-    ui.key("fav4", True)                                # F4 = Einstellungen
-    assert ui.page == SETTINGS
-    ui.key("fav1", True)                                # 0.2.1.422: F1 = Klang
+    ui.key("fav2", True)                                # 0.2.1.432: F2 im Menü = Klang
     assert ui.page == SOUND
     zones = dict(pages.page_zones(ui.view()))
     for action in ("set:mic:+1", "set:mic:+1", "set:vol:-1", "set:agc", "set:tones"):
@@ -161,9 +159,7 @@ def test_einstellungen_aendern_und_passen(tmp_path):
         if hasattr(op, "text"):
             op.text.encode("latin-1")
     ui.key("menu", True)
-    assert ui.page == SETTINGS
-    ui.key("menu", True)
-    assert ui.page == MENU
+    assert ui.page == MENU                              # 0.2.1.432: Klang liegt direkt im Menü
 
 
 def test_toene_vorgabe_leise_und_aus_der_datei(tmp_path):

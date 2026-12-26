@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.431
+# CarenDMR 0.2.1.432
+
+DigiFunkPortable: Menü mit Klang und Verbindung; TG eingeben und Zuletzt gehört nur noch auf der Funkseite.
+
+Aus 0.2.1.431:
 
 DigiFunkPortable: WLAN-Seite erkennt „Nur LTE“ und bietet „WLAN einschalten“; Fehlermeldungen auf Deutsch und vollständig.
 

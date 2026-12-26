@@ -56,16 +56,21 @@ def test_untermenue_und_zurueck():
     ui._open(SETTINGS)
     assert [a for a, _ in pages.page_zones(ui.view())][1:] == pages.settings_actions()
     _check_layout(ui.view())
-    for key, page in (("fav1", SOUND), ("fav2", NET), ("fav3", SYSTEM)):
+    for key, page in (("fav1", SYSTEM), ("fav2", pages.OPERATION), ("fav3", pages.KEYS)):
         ui._open(SETTINGS)
         ui.key(key, True)
         assert ui.page == page
         _check_layout(ui.view())
         ui.key("menu", True)
         assert ui.page == SETTINGS
-    ui.key("fav4", True)                       # 0.2.1.426: F4 = Betrieb
-    assert ui.page == pages.OPERATION
-    ui.key("menu", True)
+    for key, page in (("fav2", SOUND), ("fav3", NET)):     # 0.2.1.432: Klang, Verbindung im Menü
+        ui._open(MENU)
+        ui.key(key, True)
+        assert ui.page == page
+        _check_layout(ui.view())
+        ui.key("menu", True)
+        assert ui.page == MENU
+    ui._open(SETTINGS)
     box = dict(pages.page_zones(ui.view()))["open:menu"]    # Kachel „Zurück“
     ui.press(box.x + 5, box.y + 5)
     assert ui.page == MENU

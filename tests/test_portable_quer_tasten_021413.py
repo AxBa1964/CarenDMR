@@ -131,9 +131,7 @@ def test_menue_und_listen_mit_tasten():
     assert ui.page == FAVS
     ui.key("fav3", True)                                            # 3. Zeile wählen
     assert ui.page == MAIN and actions.calls == [("select", 2)]
-    ui.key("menu", True)
-    ui.key("fav2", True)                                            # TG eingeben
-    assert ui.page == ENTRY
+    ui._open(ENTRY)                         # 0.2.1.432: TG eingeben nur noch auf der Funkseite
     ui.digits = "2623"
     ui.key("menu", True)                                            # OK mit Nummer = verbinden
     assert ui.page == MAIN and actions.calls[-1] == ("entry", "2623")
@@ -193,7 +191,7 @@ def test_menue_quer_zwei_spalten_alle_knoepfe_gross():
     zones = pages.page_zones(pages.UiView(MENU))
     boxes = [box for action, box in zones if action != "back"]
     assert len(boxes) == 6 and all(b.h >= 60 and b.x + b.w <= 480 and b.y + b.h <= 320 for b in boxes)
-    assert pages.menu_actions() == ["open:favs", "open:entry", "open:heard", "open:settings",
+    assert pages.menu_actions() == ["open:favs", "open:sound", "open:net", "open:settings",
                                     pages.SHUTDOWN_ACTION, "open:main"]
 
 

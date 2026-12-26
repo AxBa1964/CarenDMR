@@ -138,14 +138,12 @@ Handmikro):
 im blauen Band, **erst OK verbindet**. Ohne Tastendruck endet das Blättern nach 8 s, dann öffnet
 OK wieder das Menü.
 
-Menü (seit 0.2.1.419; F1–F4 wählen die ersten vier Knöpfe):
+Menü (seit 0.2.1.432; F1–F4 wählen die ersten vier Knöpfe):
 
 - **Favoriten:** Liste mit „Auf“/„Ab“; antippen verbindet (9990 Papagei automatisch privat).
-- **TG eingeben:** Ziffernblock, `<-` löscht, „OK“ verbindet und legt die TG als Favorit an.
-- **Zuletzt gehört:** Rufer mit TG; antippen wechselt auf diese TG.
-- **Einstellungen:** Mikrofon (−/+ in 2-dB-Schritten, gilt ab dem nächsten Senden), Lautstärke
-  (Stufe 1–10), AGC des Empfangs ein/aus, Töne leise/laut/aus, Ansagen ein/aus. Alles wird
-  gespeichert. Die Soundkarte bleibt fest die Sabrent.
+- **Klang:** Mikrofon, Lautstärke, AGC, Töne, Ansagen, Mikrofontest (siehe Abschnitt 10).
+- **Verbindung:** Internet über WLAN/LTE, WLAN- und LTE-Seite.
+- **Einstellungen:** System, Betrieb, Tasten.
 - **Ausschalten** (rot): zweimal tippen (beim ersten Mal steht „Nochmal = aus“). Fährt wie früher
   „Stumm 3 s“ sauber herunter; erst wenn die grüne Lampe am Zero aus ist, den Schalter aus.
 - **Zurück** führt jeweils eine Seite zurück.
@@ -325,7 +323,9 @@ eingeschaltet (Taste PWRKEY auf der LTE-Platine), Antenne, SIM-PIN noch aktiv.
 
 ## 10. Einstellungen und Update (0.2.1.422)
 
-Menü → **Einstellungen** ist ein Untermenü (F1–F3 wählen, OK geht eine Ebene zurück):
+Klang und Verbindung stehen seit 0.2.1.432 direkt im Menü; Menü → **Einstellungen** enthält System,
+Betrieb und Tasten (F1–F3 wählen, OK geht eine Ebene zurück). „TG eingeben“ und „Zuletzt gehört“ gibt es
+nur noch auf der Funkseite (mit Tasten: F1–F4 unter Einstellungen → Tasten darauf legen):
 
 | Kachel | Inhalt |
 |---|---|

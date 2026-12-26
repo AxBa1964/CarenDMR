@@ -43,13 +43,15 @@ TITLES = {MENU: "Menü", FAVS: "Favoriten", ENTRY: "TG eingeben", HEARD: "Zuletz
           SETTINGS: "Einstellungen", SOUND: "Klang", NET: "Verbindung", SYSTEM: "System",
           WIFI: "WLAN", WIFI_SCAN: "WLAN suchen", WIFI_PROFILE: "WLAN-Netz", WIFI_KIND: "Netz speichern als",
           KEYBOARD: "Kennwort", LTE: "LTE und Internet", OPERATION: "Betrieb", KEYS: "Tasten F1-F4"}
-SETTINGS_ITEMS = ((SOUND, "Klang"), (NET, "Verbindung"), (SYSTEM, "System"), (OPERATION, "Betrieb"),
-                  (KEYS, "Tasten"))
-PARENT = {MENU: MAIN, SETTINGS: MENU, SOUND: SETTINGS, NET: SETTINGS, SYSTEM: SETTINGS,
+# 0.2.1.432 (Axel 26.12.2026): Klang und Verbindung stehen direkt im Menü, „TG eingeben“ und
+# „Zuletzt gehört“ nur noch auf der Funkseite (waren doppelt). In den Einstellungen bleibt der Rest.
+SETTINGS_ITEMS = ((SYSTEM, "System"), (OPERATION, "Betrieb"), (KEYS, "Tasten"))
+PARENT = {MENU: MAIN, SETTINGS: MENU, SOUND: MENU, NET: MENU, SYSTEM: SETTINGS, ENTRY: MAIN, HEARD: MAIN,
           WIFI: NET, WIFI_SCAN: WIFI, WIFI_PROFILE: WIFI, KEYBOARD: WIFI_SCAN, WIFI_KIND: WIFI_SCAN, LTE: NET, OPERATION: SETTINGS, KEYS: SETTINGS}
-MENU_ITEMS = ((FAVS, "Favoriten"), (ENTRY, "TG eingeben"), (HEARD, "Zuletzt gehört"),
+MENU_ITEMS = ((FAVS, "Favoriten"), (SOUND, "Klang"), (NET, "Verbindung"),
               (SETTINGS, "Einstellungen"), (MAIN, "Zurück"))
-PAGE_LABELS = {**dict(MENU_ITEMS), **dict(SETTINGS_ITEMS), MENU: "Zurück", WIFI: "WLAN ...", LTE: "LTE ..."}
+PAGE_NAMES = {ENTRY: "TG eingeben", HEARD: "Zuletzt gehört"}       # nur noch auf der Funkseite
+PAGE_LABELS = {**PAGE_NAMES, **dict(MENU_ITEMS), **dict(SETTINGS_ITEMS), MENU: "Zurück", WIFI: "WLAN ...", LTE: "LTE ..."}
 WIFI_SCAN_ACTION = "do:wifi_scan"       # dritter Knopf in der Spalte rechts der WLAN-Listen
 WIFI_ON_ACTION = "do:wifi_on"           # „WLAN einschalten“ bei „Nur LTE“ (0.2.1.431)
 WIFI_ON_BOX = Box(PAD, HEADER_H + GAP + 70, INNER_W - 84 - GAP, 70, GREEN)
@@ -150,7 +152,7 @@ def menu_actions() -> list[str]:
 
 
 def settings_actions() -> list[str]:
-    """Kacheln im Untermenü Einstellungen (F1–F3 wählen sie), danach „Zurück“."""
+    """Kacheln im Untermenü Einstellungen (System, Betrieb, Tasten; F1–F3), danach „Zurück“."""
     return [f"open:{page}" for page, _ in SETTINGS_ITEMS] + [f"open:{MENU}"]
 
 

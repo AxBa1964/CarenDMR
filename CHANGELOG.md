@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.1.432 – DigiFunkPortable: Menü mit Klang und Verbindung
+
+- Axel 26.12.: „TG eingeben“ und „Zuletzt gehört“ standen im Menü und auf der Funkseite doppelt. Menü jetzt:
+  Favoriten, Klang, Verbindung, Einstellungen, Ausschalten, Zurück. Einstellungen: System, Betrieb, Tasten.
+- Zurück aus Klang/Verbindung führt ins Menü, aus TG eingeben/Zuletzt gehört auf die Funkseite.
+  Test `tests/test_portable_menue_021432.py`.
+
 ## 0.2.1.431 – DigiFunkPortable: WLAN-Seite bei „Nur LTE“, deutsche Fehlermeldungen
 
 - Axel 26.12.: Nach „Nur LTE“ ließ sich das WLAN nicht mehr verbinden – oben stand gekürzt „Connection

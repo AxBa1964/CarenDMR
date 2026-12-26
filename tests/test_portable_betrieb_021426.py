@@ -46,7 +46,7 @@ def test_betrieb_werte_und_speichern(tmp_path):
     settings = OperationSettings(tmp_path, actions)
     ui = PortableUi(actions, lambda *a: None, run=_now, operation_settings=settings)
     ui._open(SETTINGS)
-    ui.key("fav4", True)
+    ui.key("fav2", True)                            # 0.2.1.432: System, Betrieb, Tasten
     assert ui.page == OPERATION
     _check(ui.view())
     zones = dict(pages.page_zones(ui.view()))
@@ -156,7 +156,7 @@ def test_tasten_frei_belegen_und_seiten_oeffnen(tmp_path):
     assert ui.page == ENTRY
     ui._open(SETTINGS)
     router.feed("key:F1", True, 0.0)                # im Menü wählt F1 weiter die erste Kachel
-    assert ui.page == pages.SOUND
+    assert ui.page == pages.SYSTEM
 
 
 def test_mikrofon_bis_30_db():
