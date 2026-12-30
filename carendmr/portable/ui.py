@@ -44,7 +44,7 @@ from . import pages
 from .pages import (
     ANNOUNCE_ACTION, ENTRY, FAVS, HEARD, INFO_PAGES, KEYBOARD, LIST_PAGES, MAIN, MAX_DIGITS,
     MAX_PASSWORD, MENU, NET, PARENT, ROWS_PER_PAGE, SETTINGS, SHUTDOWN_ACTION, SOUND, SYSTEM, WIFI,
-    WIFI_KIND, WIFI_PROFILE, WIFI_SCAN, WIFI_SCAN_ACTION, LTE, OPERATION, KEYS, SETTING_PAGES, Row, UiView,
+    WIFI_KIND, WIFI_PROFILE, WIFI_SCAN, WIFI_SCAN_ACTION, LTE, LTE_CHECK, OPERATION, KEYS, SETTING_PAGES, Row, UiView,
     BLOCKS, CALLBACK, CALLIN, FRIEND, FRIENDS, MIC, NEW_ACTION, PICK, STATION, STATION_SET,
     QSO, QSO_END_ACTION,
     YSF_HOSTS, YSF_ROOMS, YSF_SEARCH, YSF_ROOM, NET_SWITCH_ACTION, REC_ACTION, QSO_PHOTO_ACTION, REC_BOX,
@@ -54,6 +54,7 @@ from carendmr.box.keypad.controller import FAV, LOUDER, POWER, PTT, QUIETER
 from .render import BROWSE_ZONE, MENU_HIT, MUTE_KEY, NET_HIT, QSO_ZONE, REC_ZONE, key_at
 
 BROWSE_SECONDS = 8.0          # so lange bleibt das Blättern ohne Tastendruck stehen
+LTE_CHECK_ACTION = "do:lte_check"   # Knopf „LTE prüfen“ (0.2.1.448)
 CONFIRM_SECONDS = 4.0         # „Ausschalten“: zweites Tippen innerhalb dieser Zeit
 DOUBLE_OK_SECONDS = 0.5       # OK zweimal so schnell = direkt auf die Funkseite (0.2.1.434)
 
@@ -385,7 +386,8 @@ class PortableUi:
                 friend = self._friend_notice()
                 return UiView(MAIN, announce=announce, browse=browse, internet=internet, dark=self._dark(),
                               friend=friend[0] if friend else "", link=self._link_state(),
-                              rec=self._rec_text(), rec_confirm=self._rec_confirming())
+                              rec=self._rec_text(), rec_confirm=self._rec_confirming(),
+                              lte_bars=self._lte_bars() if internet == "LTE" else None)
             if self.page == SETTINGS:
                 return UiView(SETTINGS, announce=announce)
             if self.page in SETTING_PAGES:
@@ -420,6 +422,8 @@ class PortableUi:
                                                      cal.message, cal.seconds_left()))
             if self.page == LTE:
                 return self._lte_view(announce)
+            if self.page == LTE_CHECK:
+                return self._lte_check_view(announce)
             if self.page == pages.STUDIO:
                 return self._studio_view(announce)
             if self.page == pages.STUDIO_QR:
@@ -809,6 +813,7 @@ class PortableUi:
 
         buttons = tuple((f"do:mode:{mode}", label_of(mode, label),
                          lte.installed and not lte.busy, lte.mode == mode) for mode, label in MODES)
+        buttons += ((LTE_CHECK_ACTION, "LTE prüfen", lte.installed and not lte.signal.busy, False),)
         message = lte.message
         if not message and not lte.installed and lines and lines[0][1] == "nicht eingerichtet":
             message = "erst einrichten (Abschn. 9)"
@@ -1142,6 +1147,10 @@ class PortableUi:
                 if self.page != WIFI_SCAN:
                     self._open(WIFI_SCAN)
                 self._wifi.scan()
+        elif action == LTE_CHECK_ACTION:
+            signal = getattr(self._lte, "signal", None)
+            if signal is not None and signal.probe():
+                self.page = LTE_CHECK
         elif action.startswith("do:mode:"):
             self._mode_action(action)
         elif action.startswith("do:wifi_") or action.startswith("do:kind:"):
@@ -1234,6 +1243,29 @@ class PortableUi:
                 self.kb_mode = "abc" if self.kb_mode == "sym" else "sym"
         if action == "kb:ok":
             self._keyboard_done()
+
+    def _lte_bars(self) -> tuple | None:
+        """(0–4, live) für die Balken hinter „LTE“ oder None (noch nicht gemessen)."""
+        signal = getattr(self._lte, "signal", None)
+        try:
+            return signal.value() if signal is not None else None
+        except Exception:
+            return None
+
+    def _lte_check_view(self, announce: bool) -> UiView:
+        """Ergebnis von „LTE prüfen“ (0.2.1.448): erste Zeile Ergebnis, darunter die Einzelwerte."""
+        lte = self._lte
+        signal = getattr(lte, "signal", None)
+        if signal is None:
+            return UiView(LTE_CHECK, announce=announce)
+        if signal.busy:
+            lines = (("Ergebnis", "prüfe ..."), ("Hinweis", "LTE ist kurz unterbrochen"))
+        elif signal.result is not None:
+            lines = (("Ergebnis", signal.result.summary),) + tuple(signal.result.lines)
+        else:
+            lines = (("Ergebnis", signal.message or "-"),)
+        buttons = ((LTE_CHECK_ACTION, "Nochmal prüfen", not signal.busy),)
+        return UiView(LTE_CHECK, announce=announce, lines=lines[:6], buttons=buttons)
 
     def _mode_action(self, action: str) -> None:
         """Internet-Modus; „Nur LTE“ und „Hotspot“ trennen das WLAN (und SSH) – deshalb zweimal tippen."""

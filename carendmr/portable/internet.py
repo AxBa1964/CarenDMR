@@ -117,10 +117,28 @@ def reconnect_dmr(actions) -> Callable[[str, str], None]:
     def run(_old: str, _new: str) -> None:
         operation = getattr(actions, "operation", None)
         if operation is None or getattr(operation, "transmitting", False):
+            if operation is not None:
+                _log.info("Wegwechsel %s → %s während des Sendens: Neuanmeldung übernimmt der Wächter", _old, _new)
             return
         reconnect = getattr(operation, "reconnect", None)
-        if callable(reconnect):
-            threading.Thread(target=reconnect, name="portable-reconnect", daemon=True).start()
+        if not callable(reconnect):
+            return
+
+        def job() -> None:                 # Ergebnis ins Protokoll (0.2.1.448)
+            started = time.monotonic()
+            try:
+                ok = reconnect()
+            except Exception as error:
+                _log.warning("Neuanmeldung bei BrandMeister nach Wegwechsel %s → %s: Fehler %s", _old, _new, error)
+                return
+            seconds = time.monotonic() - started
+            if ok is False:
+                _log.warning("Neuanmeldung bei BrandMeister nach Wegwechsel %s → %s fehlgeschlagen (%.1f s)"
+                             " – der Verbindungswächter versucht es weiter", _old, _new, seconds)
+            else:
+                _log.info("Neuanmeldung bei BrandMeister nach Wegwechsel %s → %s erfolgreich (%.1f s)",
+                          _old, _new, seconds)
+        threading.Thread(target=job, name="portable-reconnect", daemon=True).start()
 
     return run
 

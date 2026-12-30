@@ -27,7 +27,7 @@ from dataclasses import replace
 from dataclasses import dataclass
 
 from carendmr.box.display.render import (
-    BACKGROUND, BLUE, GREEN, MUTED_TEXT, PANEL, PURPLE, RED, TEXT, Box, Text,
+    BACKGROUND, BLUE, GREEN, MUTED_TEXT, PANEL, PURPLE, RED, TEXT, YELLOW, Box, Text,
     _call_type_text, _font, _state_text,
 )
 from carendmr.box.display.status import DisplayStatus
@@ -97,6 +97,8 @@ def draw_icon(draw, icon: Icon) -> None:
 BROWSE_KEY = "browse"                                 # Band beim Blättern: Tippen = verbinden
 BROWSE_ZONE = Box(PAD, BAND_Y, INNER_W, BAND_H, BLUE)
 INTERNET_COLORS = {"WLAN": GREEN, "LTE": TEXT, "offline": RED}   # Kopfzeile (0.2.1.421)
+BAR_EMPTY = (62, 70, 84)          # LTE-Balken leer (0.2.1.448)
+BAR_W, BAR_GAP, BARS_W = 3, 1, 15  # vier Balken: 4 × 3 px + 3 × 1 px
 
 
 def _row(keys, y: int, h: int) -> list[tuple[str, Box]]:
@@ -203,13 +205,15 @@ def fit_texts(ops: list) -> list:
 
 def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT,
            browse: tuple | None = None, internet: str = "", friend: str = "",
-           link: tuple[str, str] | None = None, rec: str = "", rec_confirm: bool = False) -> list:
+           link: tuple[str, str] | None = None, rec: str = "", rec_confirm: bool = False,
+           lte_bars: tuple | None = None) -> list:
     """Liste aus Box/Text in Zeichenreihenfolge.
 
     ``browse`` = (Talkgroup, Name) des gerade geblätterten Favoriten oder None.
     ``internet`` = „WLAN“, „LTE“ oder „offline“ (links neben der Uhr, 0.2.1.421).
     ``friend`` = Meldung „Funkfreund … auf TG …“ (Band, antippen = hin), ``link`` = (Farbe, „42 ms“)
-    der Verbindungsampel (0.2.1.439)."""
+    der Verbindungsampel (0.2.1.439). ``lte_bars`` = (0–4, live): Empfangsbalken hinter „LTE“, grau = Wert
+    der letzten Einwahl bzw. von „LTE prüfen“, farbig = live über USB (0.2.1.448)."""
     ops: list = [Box(0, 0, WIDTH, HEIGHT, BACKGROUND)]
     zone = dict(zones())
     mid = WIDTH // 2
@@ -223,8 +227,18 @@ def layout(status: DisplayStatus, width: int = WIDTH, height: int = HEIGHT,
     ops.append(Text(PAD + 58, 9, state.replace("…", "..."), 14, color, True))
     menu = MENU_ZONE
     ops.append(Text(menu.x - 8, 8, status.clock, 16, MUTED_TEXT, False, "ra"))
+    bars = lte_bars if internet == "LTE" else None
     if internet:
-        ops.append(Text(menu.x - 62, 10, internet, 13, INTERNET_COLORS.get(internet, MUTED_TEXT), True, "ra"))
+        right = menu.x - 62 - (BARS_W + 4 if bars is not None else 0)
+        ops.append(Text(right, 10, internet, 13, INTERNET_COLORS.get(internet, MUTED_TEXT), True, "ra"))
+    if bars is not None:                                  # Empfang wie beim Handy (0.2.1.448)
+        level, live = int(bars[0]), bool(bars[1])
+        fill = (GREEN if level >= 3 else YELLOW if level == 2 else RED) if live else MUTED_TEXT
+        x0 = menu.x - 62 - BARS_W
+        for index in range(4):
+            h = 4 + 3 * index
+            ops.append(Box(x0 + index * (BAR_W + BAR_GAP), 23 - h, BAR_W, h,
+                           fill if index < level else BAR_EMPTY))
     ops.append(Text(menu.x - 124, 11, short_version(), 12, MUTED_TEXT, False, "ra"))   # 0.2.1.434
     if rec:                                               # laufende Aufnahme (0.2.1.445)
         r = REC_ZONE
@@ -322,6 +336,7 @@ def render_image(status, width: int = WIDTH, height: int = HEIGHT):
     internet = ""
     friend, link, night = "", None, False
     rec, rec_confirm = "", False
+    lte_bars = None
     if isinstance(status, tuple):
         status, view = status
         if (getattr(view, "dark", False) and view.page != "notice"
@@ -335,10 +350,11 @@ def render_image(status, width: int = WIDTH, height: int = HEIGHT):
         internet = view.internet
         friend, link = getattr(view, "friend", ""), getattr(view, "link", None)
         rec, rec_confirm = getattr(view, "rec", ""), bool(getattr(view, "rec_confirm", False))
+        lte_bars = getattr(view, "lte_bars", None)
         night = bool(getattr(view, "night", False)) and view.page != "notice"
     if ops is None:
         ops = layout(status, browse=browse, internet=internet, friend=friend, link=link, rec=rec,
-                     rec_confirm=rec_confirm)
+                     rec_confirm=rec_confirm, lte_bars=lte_bars)
     image = Image.new("RGB", (WIDTH, HEIGHT), BACKGROUND)
     draw = ImageDraw.Draw(image)
     for op in ops:

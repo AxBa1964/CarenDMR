@@ -35,6 +35,9 @@ NMCONF=/etc/NetworkManager/conf.d/carendmr-dns.conf
 UNIT=/etc/systemd/system/carendmr-lte.service
 RESOLV_BACKUP=/etc/resolv.conf.carendmr-alt
 SUDOERS=/etc/sudoers.d/carendmr-lte
+# 0.2.1.448: Empfang bei jeder Einwahl (chat REPORT) und Prüfen per Knopf „LTE prüfen“
+REPORT=/run/carendmr-lte.report
+PROBE=/usr/local/sbin/carendmr-lte-pruefen
 SERIAL=/dev/serial0
 APN="internet.telekom"
 MODE=install
@@ -117,7 +120,7 @@ remove() {
   systemctl disable --now carendmr-lte 2>/dev/null || true
   nmcli connection delete "$USB_PROFILE" >/dev/null 2>&1 || true
   nmcli connection delete "$HOTSPOT_PROFILE" >/dev/null 2>&1 || true
-  rm -f "$UNIT" "$PEER" "$CHAT" "$UP" "$DOWN" "$DISPATCH" "$NMCONF" "$DNS" "$SUDOERS"
+  rm -f "$UNIT" "$PEER" "$CHAT" "$UP" "$DOWN" "$DISPATCH" "$NMCONF" "$DNS" "$SUDOERS" "$PROBE" "$REPORT"
   systemctl daemon-reload
   if [ -e "$RESOLV_BACKUP" ] || [ -L "$RESOLV_BACKUP" ]; then
     rm -f /etc/resolv.conf
@@ -196,6 +199,15 @@ fi
 install -d /etc/chatscripts /etc/ppp/peers /etc/ppp/ip-up.d /etc/ppp/ip-down.d
 cat > "$CHAT" <<CHATEOF
 # DigiFunkPortable (install_portable_internet.sh) – A7670E, APN ${APN}
+# 0.2.1.448: erst auflegen. Hängt das Modul noch in einer alten Datenverbindung (pppd hart beendet,
+# das Kabel hat keine Steuerleitung zum Auflegen), überhört es sonst jedes AT. „+++“ mit Pausen holt es
+# in den Befehlsmodus, ATH legt auf. War es schon im Befehlsmodus, gibt es nur ein ERROR (noch kein ABORT).
+TIMEOUT 3
+"" "\\d+++\\d\\d\\c"
+"" "\\rAT"
+OK-AT-OK ATH
+REPORT "+CSQ:"
+REPORT "+COPS:"
 ABORT "BUSY"
 ABORT "NO CARRIER"
 ABORT "NO DIALTONE"
@@ -205,6 +217,8 @@ TIMEOUT 30
 "" AT
 OK ATE0
 OK AT+CGDCONT=1,"IP","${APN}"
+OK AT+CSQ
+OK AT+COPS?
 OK ATD*99#
 CONNECT ""
 CHATEOF
@@ -213,7 +227,7 @@ cat > "$PEER" <<'PEEREOF'
 # DigiFunkPortable (install_portable_internet.sh) – LTE über /dev/serial0
 /dev/serial0
 115200
-connect "/usr/sbin/chat -v -f /etc/chatscripts/carendmr-lte"
+connect "/usr/sbin/chat -v -r /run/carendmr-lte.report -f /etc/chatscripts/carendmr-lte"
 noauth
 local
 nocrtscts
@@ -297,6 +311,48 @@ NMEOF
 nm_reload
 "$DNS"
 
+# ------------------------------------------------------------------ LTE prüfen (0.2.1.448)
+# Knopf „LTE prüfen“ und Empfangsbalken. Über RX/TX hält das Skript pppd kurz an (nur eine Leitung zum
+# Modul) und startet ihn danach wieder, sofern er lief. Mit USB-Kabel fragt es über ttyUSB1, ohne pppd
+# anzufassen. Es fragt nur ab und ändert nichts am Modul.
+cat > "$PROBE" <<'PROBEEOF'
+#!/bin/bash
+# DigiFunkPortable (install_portable_internet.sh): pruefen = alles, empfang = nur Feldstärke (nur USB)
+SERIAL=/dev/serial0
+send() {
+  printf '%s\r' "$1" >&3
+  timeout 2 cat <&3 | tr -d '\r' | grep -v '^$' | grep -v '^AT' || true
+}
+case "${1:-}" in
+  pruefen) CMDS="AT AT+CPIN? AT+CSQ AT+CPSI? AT+CEREG? AT+COPS? AT+CGDCONT? AT+CGATT?" ;;
+  empfang) CMDS="AT+CSQ" ;;
+  *) echo "Aufruf: $0 pruefen|empfang" >&2; exit 2 ;;
+esac
+PORT=$SERIAL
+RESTART=""
+if [ -e /dev/ttyUSB1 ]; then
+  PORT=/dev/ttyUSB1
+elif [ "$1" = "empfang" ]; then
+  exit 3                                   # ohne USB nur per „LTE prüfen“ (LTE kurz unterbrochen)
+elif systemctl is-active --quiet carendmr-lte; then
+  RESTART=1
+  systemctl stop carendmr-lte
+  sleep 2
+fi
+stty -F "$PORT" 115200 raw -echo 2>/dev/null || true
+exec 3<>"$PORT"
+if [ -n "$RESTART" ]; then                 # hängt das Modul noch in der Datenverbindung: zurückholen
+  sleep 1; printf '+++' >&3; sleep 1.5
+  send "ATH" >/dev/null
+fi
+for c in $CMDS; do send "$c"; done
+exec 3>&-
+[ -n "$RESTART" ] && systemctl start carendmr-lte
+exit 0
+PROBEEOF
+chmod 0755 "$PROBE"
+chown root:root "$PROBE"
+
 # ------------------------------------------------------------------ Dienst
 cat > "$UNIT" <<'UNITEOF'
 [Unit]
@@ -308,6 +364,8 @@ Wants=network.target
 Type=simple
 # LTE über USB verbunden → pppd nicht starten (0.2.1.435); fällt usb0 weg, startet der NM-Hook ihn neu
 ExecCondition=/bin/sh -c '! ip -o addr show usb0 2>/dev/null | grep -q " inet "'
+# Empfang der letzten Einwahl für die Anzeige (0.2.1.448), lesbar für das Programm
+ExecStartPre=-/bin/sh -c ': > /run/carendmr-lte.report; chmod 0644 /run/carendmr-lte.report'
 ExecStart=/usr/sbin/pppd call carendmr-lte nodetach
 Restart=always
 RestartSec=20
@@ -356,6 +414,7 @@ if [ -n "$USER_NAME" ] && [ "$USER_NAME" != "root" ]; then
 # DigiFunkPortable (install_portable_internet.sh): Internet-Modus am Gerät
 ${USER_NAME} ALL=(root) NOPASSWD: ${SYSTEMCTL} enable --now carendmr-lte, ${SYSTEMCTL} disable --now carendmr-lte
 ${USER_NAME} ALL=(root) NOPASSWD: ${NMCLI} radio wifi on, ${NMCLI} radio wifi off
+${USER_NAME} ALL=(root) NOPASSWD: ${PROBE} pruefen, ${PROBE} empfang
 SUDOEOF
   if visudo -cf "$SUDO_TMP" >/dev/null 2>&1; then
     install -m 0440 -o root -g root "$SUDO_TMP" "$SUDOERS"

@@ -37,6 +37,7 @@ MAIN, MENU, FAVS, ENTRY, HEARD, SETTINGS = "main", "menu", "favs", "entry", "hea
 SOUND, NET, SYSTEM = "sound", "net", "system"          # Untermenü Einstellungen (0.2.1.422)
 WIFI, WIFI_SCAN, WIFI_PROFILE, WIFI_KIND, KEYBOARD = "wifi", "wifiscan", "wifiprofile", "wifikind", "keyboard"
 LTE = "lte"                                             # Internet-Modus und LTE-Zustand (0.2.1.424)
+LTE_CHECK = "ltecheck"                                  # Ergebnis „LTE prüfen“ (0.2.1.448)
 OPERATION, KEYS = "operation", "keys"                   # Betrieb, Tasten F1–F4 (0.2.1.426)
 NOTICE = "notice"                                       # Meldung beim Ausschalten/Neustart (0.2.1.430)
 TOUCHCAL = "touchcal"                                   # Touch kalibrieren (0.2.1.433)
@@ -61,12 +62,12 @@ QSO_PHOTO_ACTION = "do:qso_photo"
 QSO_BIG = (PAD, HEADER_H + GAP, 262, 320 - HEADER_H - GAP - PAD)   # Bild groß (x, y, w, h)
 SETTING_PAGES = (SOUND, OPERATION, KEYS, MIC, STATION_SET)   # Zeilen mit − + bzw. einem Knopf
 LIST_PAGES = (FAVS, HEARD, WIFI, WIFI_SCAN, FRIENDS, BLOCKS, PICK, YSF_HOSTS, YSF_ROOMS)   # Liste mit Auf/Ab rechts
-INFO_PAGES = (NET, SYSTEM, WIFI_PROFILE, WIFI_KIND, LTE, STATION, FRIEND, STUDIO, CALLIN)   # Zeilen oben, Knöpfe darunter
+INFO_PAGES = (NET, SYSTEM, WIFI_PROFILE, WIFI_KIND, LTE, LTE_CHECK, STATION, FRIEND, STUDIO, CALLIN)   # Zeilen oben, Knöpfe darunter
 NEW_ACTION = "do:new"                   # „Neu“ rechts neben Funkfreunde/Sperrliste
 TITLES = {MENU: "Menü", FAVS: "Favoriten", ENTRY: "TG eingeben", HEARD: "Zuletzt gehört",
           SETTINGS: "Einstellungen", SOUND: "Klang", NET: "Verbindung", SYSTEM: "System",
           WIFI: "WLAN", WIFI_SCAN: "WLAN suchen", WIFI_PROFILE: "WLAN-Netz", WIFI_KIND: "Netz speichern als",
-          KEYBOARD: "Kennwort", LTE: "LTE und Internet", TOUCHCAL: "Touch kalibrieren", OPERATION: "Betrieb", KEYS: "Tasten F1-F4",
+          KEYBOARD: "Kennwort", LTE: "LTE und Internet", LTE_CHECK: "LTE prüfen", TOUCHCAL: "Touch kalibrieren", OPERATION: "Betrieb", KEYS: "Tasten F1-F4",
           MIC: "Mikrofon", STATION_SET: "Station", FRIENDS: "Funkfreunde", BLOCKS: "Sperrliste", PICK: "Rückruf an",
           STATION: "Station", FRIEND: "Funkfreund", CALLIN: "Anruf",
           STUDIO: "Studio (Browser)", STUDIO_QR: "Studio koppeln", QSO: "QSO",
@@ -76,7 +77,7 @@ TITLES = {MENU: "Menü", FAVS: "Favoriten", ENTRY: "TG eingeben", HEARD: "Zuletz
 SETTINGS_ITEMS = ((SYSTEM, "System"), (OPERATION, "Betrieb"), (MIC, "Mikrofon"), (STATION_SET, "Station"),
                   (KEYS, "Tasten"), (TOUCHCAL, "Touch"), (STUDIO, "Studio"))
 PARENT = {MENU: MAIN, SETTINGS: MENU, TOUCHCAL: SETTINGS, SOUND: MENU, NET: MENU, SYSTEM: SETTINGS, ENTRY: MAIN, HEARD: MAIN,
-          WIFI: NET, WIFI_SCAN: WIFI, WIFI_PROFILE: WIFI, KEYBOARD: WIFI_SCAN, WIFI_KIND: WIFI_SCAN, LTE: NET, OPERATION: SETTINGS, KEYS: SETTINGS,
+          WIFI: NET, WIFI_SCAN: WIFI, WIFI_PROFILE: WIFI, KEYBOARD: WIFI_SCAN, WIFI_KIND: WIFI_SCAN, LTE: NET, LTE_CHECK: LTE, OPERATION: SETTINGS, KEYS: SETTINGS,
           MIC: SETTINGS, STATION_SET: SETTINGS, FRIENDS: MENU, BLOCKS: STATION_SET, PICK: MENU, STATION: HEARD,
           FRIEND: FRIENDS, STUDIO: SETTINGS, STUDIO_QR: STUDIO, QSO: MAIN, CALLIN: MAIN,
           YSF_HOSTS: MENU, YSF_ROOMS: MENU}
@@ -183,6 +184,7 @@ class UiView:
     setting_rows: tuple = ()         # Einstellungszeilen, wenn sie wechseln (Tasten: Ansicht, 0.2.1.445)
     rec: str = ""                    # laufende Aufnahme „12:34“ (rot in der Kopfzeile, 0.2.1.445)
     rec_confirm: bool = False        # REC einmal getippt – nochmal = Aufnahme beenden
+    lte_bars: tuple | None = None    # (0–4, live) LTE-Empfang neben „LTE“ (0.2.1.448)
     photo_big: bool = False          # QSO: Bild groß (antippen = klein, 0.2.1.445)
     ysf: bool = False                # Menü: YSF aktiv (Reflektor/Raum statt Rückruf/Funkfreunde)
 
@@ -219,7 +221,8 @@ def button_zones(view: UiView) -> list[tuple[str, Box]]:
     if not view.buttons:
         return []
     keys = [button[0] for button in view.buttons]
-    rows = [keys[i:i + 2] for i in range(0, len(keys), 2)]
+    per_row = 3 if view.page == LTE else 2           # LTE: 4 Modi + „LTE prüfen“ in 2 Reihen (0.2.1.448)
+    rows = [keys[i:i + per_row] for i in range(0, len(keys), per_row)]
     top = LIST_Y + len(view.lines) * INFO_LINE_H + GAP
     return _grid(rows, top, HEIGHT - PAD)
 

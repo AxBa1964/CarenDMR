@@ -736,3 +736,34 @@ sudo systemctl restart carendmr-portable
 Ungeprüft am Gerät: ob das grüne Bild nach dem Abschalten stehen bleibt oder das Display danach doch
 weiß wird (Beleuchtung hängt fest an 5 V). Weiß **nach** Grün und Doppelton heißt: Pi ist aus.
 Bei Neustart (Einstellungen → System) passiert nichts davon.
+
+## 24. LTE: Auflegen vor dem Wählen · Empfangsbalken · „LTE prüfen“ · Protokoll (0.2.1.448)
+
+Einmal das Internet-Skript erneut ausführen (neues Wählskript, Helfer und sudoers-Regel):
+
+```bash
+cd ~/CarenDMR
+git pull
+sudo bash packaging/install_portable_internet.sh
+sudo systemctl restart carendmr-portable
+```
+
+- **Auflegen vor dem Wählen:** Das Wählskript schickt zuerst `+++` und `ATH`. Hängt das Modul nach einem
+  harten Abbruch noch in der alten Datenverbindung, nimmt es so wieder Befehle an.
+- **Balken hinter „LTE“** (oben): Empfang wie beim Handy, 4 Stufen aus `AT+CSQ`
+  (unter 10 = 1, 10–14 = 2, 15–19 = 3, ab 20 = 4 Balken; 99 = kein Empfang). **Grau** heißt: Wert der
+  letzten Einwahl oder von „LTE prüfen“, nicht live. Über RX/TX belegt die Einwahl die einzige Leitung
+  zum Modul. Mit USB-Kabel (`/dev/ttyUSB1`) werden die Balken farbig und alle 30 s aktualisiert.
+- **Einstellungen → Verbindung → LTE → „LTE prüfen“:** hält LTE etwa 20 s an, fragt SIM, Empfang (dBm),
+  Netz und Band, Anbieter, Anmeldung und APN ab und zeigt „LTE in Ordnung“ oder die wahrscheinliche
+  Ursache (zum Beispiel „kein Empfang: Antenne an der LTE-Buchse?“). Danach wählt LTE wieder ein.
+- **Protokoll:** Wegwechsel („Internet: WLAN → LTE“) und das Ergebnis der Neuanmeldung bei BrandMeister
+  stehen jetzt in `logs/box_keypad.log` und im Journal:
+
+```bash
+grep -E "Internet:|Neuanmeldung|LTE prüfen" ~/CarenDMR/logs/box_keypad.log | tail -20
+```
+
+Ungeprüft am Gerät: ob der A7670E `+++` und `ATH` wie erwartet beantwortet und ob chat den Empfang in
+`/run/carendmr-lte.report` schreibt (sonst bleiben die Balken leer, bis „LTE prüfen“ lief).
+

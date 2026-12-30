@@ -538,9 +538,29 @@ def portable_hardware(project_root: Path, config: PortableConfig | None = None,
     )
 
 
+SHARED_LOGGERS = ("carendmr.portable", "carendmr.box.connection")
+
+
+def share_logging(project_root: Path) -> None:
+    """Meldungen des Portable (Wegwechsel WLAN/LTE, Neuanmeldung, LTE prüfen) und des Verbindungswächters
+    landen wie die der Box in ``logs/box_keypad.log`` und im Journal (0.2.1.448; vorher gingen INFO-Zeilen
+    verloren, weil nur der Box-Logger Ausgaben hatte)."""
+    from carendmr.box.keypad import runner
+
+    runner._setup_logging(project_root)
+    for name in SHARED_LOGGERS:
+        target = logging.getLogger(name)
+        target.setLevel(logging.INFO)
+        target.propagate = False
+        for handler in runner._log.handlers:
+            if handler not in target.handlers:
+                target.addHandler(handler)
+
+
 def run_portable(project_root: Path, *, say: Callable[[str], None] = print) -> int:
     from carendmr.box.keypad.runner import run_box_keypad
 
+    share_logging(project_root)
     exit_request = ExitRequest()
     code = run_box_keypad(project_root, say=say, hardware=portable_hardware(project_root,
                                                                            exit_request=exit_request))

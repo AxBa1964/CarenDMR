@@ -1,5 +1,23 @@
 # Changelog
 
+## 0.2.1.448 – Portable: LTE legt vor dem Wählen auf, Empfangsbalken, „LTE prüfen“, Protokoll
+
+- Axel 30.12. (externe Antenne, über LTE keine Verbindung; Abfrage von Hand: Empfang 18, SIM/Netz/APN in
+  Ordnung; „umsetzen“ für Punkt 1–4).
+- **Auflegen vor dem Wählen:** Wählskript schickt zuerst `+++` und `ATH`, damit ein Modul, das nach hartem
+  Abbruch noch in der Datenverbindung hängt, wieder Befehle annimmt. Dazu `AT+CSQ`/`AT+COPS?` mit
+  `REPORT` in `/run/carendmr-lte.report` (pppd-Aufruf `chat -r`).
+- **Protokoll:** `carendmr.portable` und `carendmr.box.connection` schreiben wie die Box in
+  `logs/box_keypad.log` und ins Journal (`hardware.share_logging`); Wegwechsel und Ergebnis der
+  Neuanmeldung bei BrandMeister (`internet.reconnect_dmr`) mit Dauer.
+- **„LTE prüfen“:** neuer Helfer `/usr/local/sbin/carendmr-lte-pruefen` (sudoers), hält pppd über RX/TX
+  kurz an, fragt SIM, Empfang, Netz, Anmeldung, Anbieter, APN, Datendienst ab, startet pppd wieder.
+  Ergebnisseite mit „in Ordnung“ oder wahrscheinlicher Ursache (`carendmr/portable/lte_signal.py`).
+- **Empfangsbalken:** vier Balken hinter „LTE“ in der Kopfzeile und Zeile „Empfang“ auf der LTE-Seite;
+  grau = Wert der letzten Einwahl bzw. von „LTE prüfen“, farbig und live (alle 30 s) mit USB-Kabel
+  (`/dev/ttyUSB1`).
+- Test `tests/test_portable_lte_empfang_021448.py`.
+
 ## 0.2.1.447 – Portable: Texte passen in die Knöpfe, Zeichen zum Ausschalten
 
 - Axel 26.12. (Foto: „die schrift läuft aus dem Button“; Ausschalten: versprochener Ton kam nie,

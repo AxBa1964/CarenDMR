@@ -46,7 +46,10 @@ def _lte(tmp_path, system=None):
     stats.mkdir()
     (stats / "rx_bytes").write_text("12500000")
     (stats / "tx_bytes").write_text("3100000")
-    return PortableLte(runner=system or FakeSystem(), run=_now, chatscript=chat, stats=stats)
+    from carendmr.portable.lte_signal import LteSignal
+
+    signal = LteSignal(runner=lambda a: (1, ""), run=_now, report=tmp_path / "report", usb_port=tmp_path / "usb")
+    return PortableLte(runner=system or FakeSystem(), run=_now, chatscript=chat, stats=stats, signal=signal)
 
 
 def test_modus_aus_dem_system():
@@ -58,7 +61,7 @@ def test_zeilen_zustand_apn_daten(tmp_path):
     lte = _lte(tmp_path)
     lte.read()
     lines = dict(lte.lines())
-    assert lines == {"Zustand": "verbunden 10.20.30.40", "APN": "internet.telekom",
+    assert lines == {"Zustand": "verbunden 10.20.30.40", "Empfang": "noch nicht gemessen", "APN": "internet.telekom",
                      "Daten": "empf. 12,5 MB / ges. 3,1 MB"}
     assert lte.mode == AUTO and lte.installed
     assert read_apn(tmp_path / "fehlt") == "" and data_used(tmp_path / "fehlt") == "-"
@@ -85,7 +88,7 @@ def test_modus_umstellen_nur_lte_zweimal(tmp_path):
     assert ui.page == LTE
     lte.read()
     view = ui.view()
-    assert [b[3] for b in view.buttons] == [True, False, False, False]
+    assert [b[3] for b in view.buttons] == [True, False, False, False, False]   # + „LTE prüfen“ (0.2.1.448)
     for op in pages.page_layout(view, "12:00"):
         assert op.x + getattr(op, "w", 0) <= 480 and op.y + getattr(op, "h", 0) <= 320
         if hasattr(op, "text"):

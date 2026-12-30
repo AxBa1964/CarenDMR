@@ -11,9 +11,9 @@ Der Modus steckt im System selbst und überlebt einen Neustart: LTE über ``syst
 des Dienstes ``carendmr-lte``, WLAN über ``nmcli radio wifi`` (NetworkManager merkt es sich). Die nötigen
 Rechte richtet ``install_portable_internet.sh`` ein (sudoers nur für diese Befehle).
 
-Empfangsstärke und Anbieter lassen sich nicht abfragen, solange pppd die serielle Schnittstelle belegt
-(das Modul hat nur diesen einen Anschluss). Angezeigt werden Zustand, APN und die Datenmenge seit dem
-Verbindungsaufbau.
+Empfangsstärke und Anbieter lassen sich nicht laufend abfragen, solange pppd die serielle Schnittstelle
+belegt (das Modul hat nur diesen einen Anschluss). Seit 0.2.1.448 zeigt die Zeile „Empfang“ den Wert der
+letzten Einwahl oder von „LTE prüfen“ (``lte_signal.py``), mit USB-Kabel live.
 
 Seit 0.2.1.435 (Pi 4, vorbereitet für das USB-Kabel):
 
@@ -96,13 +96,19 @@ def data_used(stats: Path = STATS) -> str:
 class PortableLte:
     def __init__(self, *, runner: Runner | None = None, clock: Callable[[], float] = time.monotonic,
                  run: Callable[[Callable[[], None]], None] | None = None,
-                 chatscript: Path = CHATSCRIPT, stats: Path = STATS, usb_stats: Path = USB_STATS) -> None:
+                 chatscript: Path = CHATSCRIPT, stats: Path = STATS, usb_stats: Path = USB_STATS,
+                 signal=None) -> None:
         self._runner = runner or _default_runner
         self._clock = clock
         self._run = run or (lambda job: threading.Thread(target=job, daemon=True).start())
         self._chatscript = chatscript
         self._stats = stats
         self._usb_stats = usb_stats
+        if signal is None:                 # Empfang: Balken und „LTE prüfen“ (0.2.1.448)
+            from .lte_signal import LteSignal
+
+            signal = LteSignal(run=self._run)
+        self.signal = signal
         self.hotspot = ("", "")         # (Netzname, Kennwort), solange der Hotspot läuft
         self.busy = False
         self.message = ""
@@ -138,10 +144,12 @@ class PortableLte:
         else:
             state = {"active": "wählt ein ...", "activating": "startet ...", "failed": "gestört"}.get(active, "aus")
         stats = self._usb_stats if usb_ip else self._stats
-        lines = [("Zustand", state), ("APN", read_apn(self._chatscript) or "-"),
+        lines = [("Zustand", state), ("Empfang", self.signal.line() if self.installed else "-"),
+                 ("APN", read_apn(self._chatscript) or "-"),
                  ("Daten", data_used(stats) if (ip or usb_ip) else "-")]
         self.hotspot = self._hotspot_info() if hotspot_on else ("", "")
-        if hotspot_on:
+        if hotspot_on:                     # Platz für die Knöpfe: APN dann nur unter „LTE prüfen“
+            lines = [line for line in lines if line[0] != "APN"]
             lines += [("Hotspot", self.hotspot[0] or "?"), ("Kennwort", self.hotspot[1] or "?")]
         self._lines = tuple(lines)
 

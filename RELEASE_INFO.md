@@ -1,4 +1,8 @@
-# CarenDMR 0.2.1.447
+# CarenDMR 0.2.1.448
+
+DigiFunkPortable: LTE legt vor dem Wählen auf, vier Empfangsbalken neben „LTE“, Knopf „LTE prüfen“ mit Ursache, Wegwechsel und Neuanmeldung im Protokoll.
+
+Aus 0.2.1.447:
 
 DigiFunkPortable: Knopftexte passen sich an (alle Seiten geprüft); beim Ausschalten erst grünes Bild „Jetzt ausschalten“ und Doppelton, wenn die Karte sicher ist, kein Flackern mehr.
 
